@@ -1,10 +1,9 @@
 import type { LotView } from '#source/application/scenario-editing';
 import type { CostLine } from '#source/domain/cost-line';
 import { csvResponse } from '#source/adapters/http/responses';
+import { centsToInput } from '#source/contract/money-text';
 
 const formulaStarts = ['\t', '\r', '+', '-', '=', '@'] as const;
-const CENTS_PER_REAL = 100;
-const FRACTION_DIGIT_COUNT = 2;
 
 export function costsCsvResponse(view: LotView): Response {
   const amounts = view.analysis.evaluation.result?.lineAmountsInCents ?? [];
@@ -39,15 +38,4 @@ function inertText(text: string): string {
 
 function csvCell(text: string): string {
   return /[",\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
-function centsToInput(amountInCents: number | null): string {
-  if (amountInCents == null) {
-    return '';
-  }
-  const sign = amountInCents < 0 ? '-' : '';
-  const magnitude = Math.abs(amountInCents);
-  const reais = Math.trunc(magnitude / CENTS_PER_REAL);
-  const cents = String(magnitude % CENTS_PER_REAL).padStart(FRACTION_DIGIT_COUNT, '0');
-  return `${sign}${String(reais)}.${cents}`;
 }

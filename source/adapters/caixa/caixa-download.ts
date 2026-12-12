@@ -1,6 +1,7 @@
 import type { ListCheck, ListProbe } from '#source/application/ports';
 import { caixaListUrl } from '#source/adapters/caixa/caixa-format';
-import { decodeListFile, hasCaixaHeader } from '#source/adapters/caixa/caixa-list';
+import { hasCaixaHeader } from '#source/adapters/caixa/caixa-list';
+import { decodeListFile } from '#source/contract/list-import';
 
 const HEAD_BYTE_COUNT = 4096;
 const UNANSWERED_STATUS = 0;

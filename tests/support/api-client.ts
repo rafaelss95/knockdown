@@ -1,11 +1,12 @@
 import type { Ports } from '#source/application/ports';
-import type { CreatedGroup, InvitationsView } from '#source/contract/api';
+import type { CreatedGroup, CreatedLot, InvitationsView } from '#source/contract/api';
 import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
 import { handleRequest } from '#source/adapters/http/application-handler';
-import { sampleGroupName } from '#tests/support/fake';
+import { sampleCity, sampleGroupName, sampleStreetAddress } from '#tests/support/fake';
 
 const ORIGIN = 'http://localhost';
 const OWNER_EMAIL = 'owner@example.test';
+const HOUSE_PRICE_IN_CENTS = 9_000_000;
 
 export function apiClient(ports: Ports, email: string | null = OWNER_EMAIL): ApiClient {
   const dependencies = {
@@ -37,6 +38,29 @@ export async function newGroupPath(client: ApiClient): Promise<string> {
   return `/api/groups/${created.group.id}`;
 }
 
+export async function newHouse(client: ApiClient, groupPath: string): Promise<string> {
+  const created = await jsonOf<CreatedLot>(
+    client.post(`${groupPath}/opportunities`, {
+      address: sampleStreetAddress,
+      city: sampleCity,
+      kind: 'house',
+      priceInCents: HOUSE_PRICE_IN_CENTS,
+      saleType: 'judicial',
+      state: 'to',
+    }),
+  );
+  return created.opportunity.id;
+}
+
+export async function groupWithHouse(ports: Ports): Promise<GroupWithHouse> {
+  const client = apiClient(ports);
+  const groupPath = await newGroupPath(client);
+  return {
+    groupId: groupPath.replace('/api/groups/', ''),
+    opportunityId: await newHouse(client, groupPath),
+  };
+}
+
 export async function joinGroup(ports: Ports, groupPath: string, email: string): Promise<void> {
   const owner = apiClient(ports);
   await owner.post(`${groupPath}/invitations`, { email });
@@ -51,3 +75,5 @@ export type ApiClient = {
   get: (path: string) => Promise<Response>;
   post: (path: string, body: unknown, origin?: string) => Promise<Response>;
 };
+
+export type GroupWithHouse = { groupId: string; opportunityId: string };

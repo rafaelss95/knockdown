@@ -33,11 +33,12 @@ import type { Comparable } from '#source/domain/comparable';
 import type { CostLine } from '#source/domain/cost-line';
 import type { Debt } from '#source/domain/debt';
 import type { DecisionSubject, VoteChoice } from '#source/domain/decision';
-import type { ChecklistAnswer, SaleType } from '#source/domain/diligence';
+import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
 import type { GroupRole, ShareMode } from '#source/domain/group';
 import type { ListSearch } from '#source/domain/list-search';
-import type { LotField, LotFieldValue, PropertyKind, SavedSearch } from '#source/domain/lot';
+import type { LotField, LotFieldValue, SavedSearch } from '#source/domain/lot';
+import type { LotEdit } from '#source/domain/lot-edit';
 import type { PilotMetrics } from '#source/domain/pilot-metrics';
 import type { PipelineColumn } from '#source/domain/pipeline';
 import type { PostalAddress } from '#source/domain/place';
@@ -196,25 +197,7 @@ export type MoveRequest = { reason: string; to: PipelineColumn };
 
 export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
-export type NewLotRequest = {
-  address: string;
-  appraisalValueInCents: number | null;
-  bathroomCount: number | null;
-  bedroomCount: number | null;
-  city: string;
-  description: string;
-  floorNumber: number | null;
-  kind: PropertyKind | null;
-  link: string;
-  neighborhood: string;
-  parkingSpaceCount: number | null;
-  priceInCents: number | null;
-  privateAreaInSquareDecimeters: number | null;
-  recordNumber: string;
-  saleType: SaleType | null;
-  state: string;
-  totalAreaInSquareDecimeters: number | null;
-};
+export type NewLotRequest = LotEdit;
 
 type RejectedLine = { lineNumber: number; problem: string };
 

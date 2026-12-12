@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { importLots } from '#source/application/list-import';
 import { updateDocuments } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
@@ -14,22 +13,13 @@ import {
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { PipelineColumn, MoveReason } from '#source/domain/pipeline';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedLot } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const FEED_LENGTH = 20;
 
 async function cardInDiligence(): Promise<CardSetup> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [imported] = await ports.opportunities.forGroup(group.id);
-  if (imported == null) {
-    throw new RangeError('missing opportunity');
-  }
+  const { group, opportunity: imported, owner, ports } = await importedLot();
   await moveCard(ports, owner, imported.id, PipelineColumn.IN_ANALYSIS, '');
   const opportunity = await updateDocuments(ports, owner, imported.id, {
     noticeLink: 'https://example.test/notice.pdf',
@@ -90,14 +80,7 @@ test('undoes only the latest automatic move of a card from the feed', async () =
 });
 
 test('refuses to undo a card without an automatic move and hides the feed from strangers', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const { group, opportunity, owner, ports } = await importedLot();
   await expect(undoAutomaticMove(ports, owner, opportunity?.id ?? '')).rejects.toThrow(
     ValidationError,
   );

@@ -20,52 +20,39 @@ const resultColumns: readonly DataColumn<ResultLine>[] = [
   { label: copy.scenario.formula, value: (line) => line.formula },
   { isNumeric: true, label: copy.common.result, value: (line) => line.value },
 ];
+const caseNameColumn: DataColumn<CaseLine> = {
+  label: copy.scenario.case,
+  value: (line) => scenarioCaseLabel(line.scenarioCase),
+};
+const profitColumn: DataColumn<ProfitLine> = {
+  isNumeric: true,
+  label: copy.verdict.profit,
+  value: (line) => formatMoney(line.profitInCents),
+};
 const caseColumns: readonly DataColumn<CaseLine>[] = [
-  { label: copy.scenario.case, value: (line) => scenarioCaseLabel(line.scenarioCase) },
+  caseNameColumn,
   {
     isNumeric: true,
     label: copy.scenario.monthsColumn,
     value: (line) => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
   },
-  {
-    isNumeric: true,
-    label: copy.lot.salePrice,
-    value: (line) => formatMoney(line.salePriceInCents),
-  },
-  { isNumeric: true, label: copy.verdict.profit, value: (line) => formatMoney(line.profitInCents) },
-  {
-    isNumeric: true,
-    label: copy.verdict.returnOnTotalCost,
-    value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
-  },
-  {
-    isNumeric: true,
-    label: copy.verdict.annualizedReturn,
-    value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
-  },
+  ...caseFigureColumns({
+    returnLabel: copy.verdict.returnOnTotalCost,
+    saleLabel: copy.lot.salePrice,
+    yearLabel: copy.verdict.annualizedReturn,
+  }),
 ];
 const shortCaseColumns: readonly DataColumn<CaseLine>[] = [
-  { label: copy.scenario.case, value: (line) => scenarioCaseLabel(line.scenarioCase) },
-  {
-    isNumeric: true,
-    label: copy.scenario.caseSale,
-    value: (line) => formatMoney(line.salePriceInCents),
-  },
-  { isNumeric: true, label: copy.verdict.profit, value: (line) => formatMoney(line.profitInCents) },
-  {
-    isNumeric: true,
-    label: copy.scenario.caseReturn,
-    value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
-  },
-  {
-    isNumeric: true,
-    label: copy.scenario.caseYear,
-    value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
-  },
+  caseNameColumn,
+  ...caseFigureColumns({
+    returnLabel: copy.scenario.caseReturn,
+    saleLabel: copy.scenario.caseSale,
+    yearLabel: copy.scenario.caseYear,
+  }),
 ];
 const sensitivityColumns: readonly DataColumn<SensitivityLine>[] = [
   { label: copy.lot.salePrice, value: (line) => line.heading },
-  { isNumeric: true, label: copy.verdict.profit, value: (line) => formatMoney(line.profitInCents) },
+  profitColumn,
   {
     isNumeric: true,
     label: copy.verdict.returnOnTotalCost,
@@ -134,8 +121,16 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
   }
   return props.analysis.scenarioCases.length > 0 ? (
     <Panel look={PanelStyle.PLAIN} title={copy.scenario.cases}>
+      <CasesTable analysis={props.analysis} columns={shortCaseColumns} />
+    </Panel>
+  ) : null;
+}
+
+function CasesTable(props: CasesTableProps): ReactNode {
+  return (
+    <>
       <DataView
-        columns={shortCaseColumns}
+        columns={props.columns}
         isCardsOnly
         name="cases"
         rowKey={(line) => line.scenarioCase}
@@ -145,8 +140,29 @@ export function ScenarioCasesPanel(props: ResultsPanelProps): ReactNode {
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
         {scenarioCasesNote(caseSettings)}
       </Paragraph>
-    </Panel>
-  ) : null;
+    </>
+  );
+}
+
+function caseFigureColumns(labels: CaseFigureLabels): readonly DataColumn<CaseLine>[] {
+  return [
+    {
+      isNumeric: true,
+      label: labels.saleLabel,
+      value: (line) => formatMoney(line.salePriceInCents),
+    },
+    profitColumn,
+    {
+      isNumeric: true,
+      label: labels.returnLabel,
+      value: (line) => formatPercent(line.returnOnTotalCostInBasisPoints),
+    },
+    {
+      isNumeric: true,
+      label: labels.yearLabel,
+      value: (line) => formatPercent(line.annualizedReturnInBasisPoints),
+    },
+  ];
 }
 
 function MissingResults(props: ResultsPanelProps): ReactNode {
@@ -166,17 +182,7 @@ function ScenarioCases(props: ResultsPanelProps): ReactNode {
   return props.analysis.scenarioCases.length > 0 ? (
     <>
       <Subheading>{copy.scenario.cases}</Subheading>
-      <DataView
-        columns={caseColumns}
-        isCardsOnly
-        name="cases"
-        rowKey={(line) => line.scenarioCase}
-        rowTone={caseTone}
-        rows={props.analysis.scenarioCases}
-      />
-      <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
-        {scenarioCasesNote(caseSettings)}
-      </Paragraph>
+      <CasesTable analysis={props.analysis} columns={caseColumns} />
     </>
   ) : null;
 }
@@ -255,7 +261,13 @@ function annualizedFormula(
   return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }
 
+type CaseFigureLabels = { returnLabel: string; saleLabel: string; yearLabel: string };
+
 type CaseLine = LotAnalysis['scenarioCases'][number];
+
+type CasesTableProps = { analysis: LotAnalysis; columns: readonly DataColumn<CaseLine>[] };
+
+type ProfitLine = { profitInCents: number | null };
 
 type ResultLine = { formula: string; metric: string; value: string };
 

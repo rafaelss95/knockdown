@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { CreatedLot } from '#source/contract/api';
 import { runDailyJob } from '#source/application/pipeline-automation';
 import { copy, pipelineColumnLabel } from '#source/client/copy';
 import { PipelineColumn } from '#source/domain/pipeline';
@@ -8,13 +7,11 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { sectionNamed } from '#tests/client/sections';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { apiClient, groupWithHouse } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
-import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 import { sampleAddress } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
-const PRICE_IN_CENTS = 9_000_000;
 const TICK_COUNT = 3;
 
 async function openReferenceLot(): Promise<ReferenceLot> {
@@ -26,19 +23,8 @@ async function openReferenceLot(): Promise<ReferenceLot> {
 }
 
 async function newLotId(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
-  const client = apiClient(worker.ports);
-  const groupPath = await newGroupPath(client);
-  const created = await jsonOf<CreatedLot>(
-    client.post(`${groupPath}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
-      kind: 'house',
-      priceInCents: PRICE_IN_CENTS,
-      saleType: 'judicial',
-      state: 'to',
-    }),
-  );
-  return created.opportunity.id;
+  const { opportunityId } = await groupWithHouse(worker.ports);
+  return opportunityId;
 }
 
 function section(name: string): HTMLElement {

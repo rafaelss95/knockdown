@@ -65,14 +65,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
             <DialogBody>{props.children}</DialogBody>
             <ProblemList problems={props.problems} />
           </DialogForm>
-          <DiscardDialog
-            isOpen={isAsking}
-            onDiscard={() => {
-              setIsAsking(false);
-              close();
-            }}
-            onKeep={() => setIsAsking(false)}
-          />
+          <DiscardDialog isOpen={isAsking} onDiscard={close} onHide={() => setIsAsking(false)} />
         </>
       )}
     </Dialog>
@@ -84,8 +77,9 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
     <AlertDialog
       isBusy={false}
       isOpen={props.isOpen}
-      onCancel={props.onKeep}
+      onCancel={props.onHide}
       onConfirm={async () => {
+        props.onHide();
         props.onDiscard();
         return true;
       }}
@@ -95,7 +89,7 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
   );
 }
 
-type DiscardDialogProps = { isOpen: boolean; onDiscard: () => void; onKeep: () => void };
+type DiscardDialogProps = { isOpen: boolean; onDiscard: () => void; onHide: () => void };
 
 type FormDialogProps = {
   children: ReactNode;

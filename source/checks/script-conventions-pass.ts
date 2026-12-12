@@ -1,8 +1,7 @@
-import ts from 'typescript';
 import { blankLineBetweenMemberProblemsFromSource } from '#source/checks/blank-line-rules';
 import { booleanPrefixProblemsFromSource } from '#source/checks/boolean-prefix-rules';
 import { clientStyleText } from '#source/checks/client-styles';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { scriptSource } from '#source/checks/file-kinds';
 import { polarityScriptProblemsFromSource } from '#source/checks/polarity-rules';
 import { timingNamingProblemsFromSource } from '#source/checks/timing-naming-rules';
 
@@ -26,16 +25,10 @@ export function siteStylesheetConventionProblems(root: string): readonly string[
 }
 
 export function scriptConventionProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
+  const source = scriptSource(filePath, text);
+  if (source == null) {
     return [];
   }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
   return [
     ...booleanPrefixProblemsFromSource(source, filePath),
     ...timingNamingProblemsFromSource(source, filePath),

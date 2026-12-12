@@ -1,5 +1,5 @@
 import type { Database, Row } from '#source/adapters/database/database';
-import type { CheckedSaleTerms, SaleTermsRepository } from '#source/application/ports';
+import type { AuditStamp, CheckedSaleTerms, SaleTermsRepository } from '#source/application/ports';
 import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms';
 import {
   enumMember,
@@ -57,42 +57,12 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
         .prepare(
           'INSERT INTO sale_terms (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id) DO UPDATE SET auctioneer = excluded.auctioneer, stages = excluded.stages, commission_rule = excluded.commission_rule, payment_rules = excluded.payment_rules, financing_acceptance = excluded.financing_acceptance, fgts_acceptance = excluded.fgts_acceptance, occupancy = excluded.occupancy, declared_debts = excluded.declared_debts, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
-        .bind(
-          opportunityId,
-          terms.auctioneer,
-          JSON.stringify(terms.stages),
-          terms.commissionRule,
-          terms.paymentRules,
-          terms.financingAcceptance,
-          terms.fgtsAcceptance,
-          terms.occupancy,
-          terms.declaredDebts,
-          terms.source,
-          stamp.at,
-          stamp.by,
-          stamp.at,
-          stamp.by,
-        );
+        .bind(...termsRow(opportunityId, terms, stamp));
       const version = database
         .prepare(
           'INSERT INTO sale_terms_versions (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
-        .bind(
-          opportunityId,
-          terms.auctioneer,
-          JSON.stringify(terms.stages),
-          terms.commissionRule,
-          terms.paymentRules,
-          terms.financingAcceptance,
-          terms.fgtsAcceptance,
-          terms.occupancy,
-          terms.declaredDebts,
-          terms.source,
-          stamp.at,
-          stamp.by,
-          stamp.at,
-          stamp.by,
-        );
+        .bind(...termsRow(opportunityId, terms, stamp));
       await database.batch([current, version]);
     },
   };
@@ -135,4 +105,27 @@ function stagesFrom(text: string): AuctionStage[] {
       startsOn: textColumn(stage, 'startsOn'),
     };
   });
+}
+
+function termsRow(
+  opportunityId: string,
+  terms: SaleTerms,
+  stamp: AuditStamp,
+): readonly (number | string | null)[] {
+  return [
+    opportunityId,
+    terms.auctioneer,
+    JSON.stringify(terms.stages),
+    terms.commissionRule,
+    terms.paymentRules,
+    terms.financingAcceptance,
+    terms.fgtsAcceptance,
+    terms.occupancy,
+    terms.declaredDebts,
+    terms.source,
+    stamp.at,
+    stamp.by,
+    stamp.at,
+    stamp.by,
+  ];
 }

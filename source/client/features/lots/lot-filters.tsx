@@ -15,9 +15,7 @@ import {
   lotOrderLabel,
   lotStatusLabel,
   pipelineColumnLabel,
-  propertyKindLabel,
   removeSearchText,
-  saleTypeLabel,
   sortText,
   stateNameOf,
   verdictLabel,
@@ -62,6 +60,11 @@ import { ToastTone, useNotify } from '#source/client/design-system/toast';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
+import {
+  cityOptions,
+  kindOptions,
+  saleTypeOptions,
+} from '#source/client/features/common/select-options';
 import { filterChips } from '#source/client/filter-chips';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format';
 import { formQuery, formText, submittedForm } from '#source/client/forms';
@@ -73,8 +76,6 @@ import {
   ListQueryName,
   lotOrderList,
 } from '#source/contract/list-query';
-import { SaleType } from '#source/domain/diligence';
-import { PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { pipelineColumns } from '#source/domain/pipeline';
 import { stateCodes } from '#source/domain/place';
@@ -103,17 +104,9 @@ const columnOptions = pipelineColumns.map((column) => ({
   label: pipelineColumnLabel(column),
   value: column,
 }));
-const kindOptions = Object.values(PropertyKind).map((kind) => ({
-  label: propertyKindLabel(kind),
-  value: kind,
-}));
 const standingOptions = lotStatuses.map((status: LotStatus) => ({
   label: lotStatusLabel(status),
   value: status,
-}));
-const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
-  label: saleTypeLabel(saleType),
-  value: saleType,
 }));
 const COUNT_CHOICE_COUNT = 4;
 const FLOOR_DIGIT_COUNT = 2;
@@ -383,11 +376,6 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
       />
     </>
   );
-}
-
-function cityOptions(names: readonly string[], chosen: string): readonly SelectOption[] {
-  const all = chosen.length === 0 || names.includes(chosen) ? names : [chosen, ...names];
-  return all.map((name) => ({ label: name, value: name }));
 }
 
 function FilterForm(props: FilterFormProps): ReactNode {

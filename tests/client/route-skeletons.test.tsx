@@ -6,6 +6,7 @@ import { ListView, saveListView } from '#source/client/design-system/view-prefer
 import { ListScreen } from '#source/client/features/common/list-screen';
 import { RouteShapeContext, RouteSkeleton } from '#source/client/features/common/route-skeleton';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
 
@@ -27,8 +28,7 @@ function watchSkeletons(): SkeletonShapes {
 }
 
 test('draws the cards of the stored view from the first skeleton of the lots', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath } = await workerGroup();
   saveListView(ListScreen.LOTS, ListView.CARDS);
   const shapes = watchSkeletons();
   openApplication(groupPath.replace('/api', ''));
@@ -37,8 +37,7 @@ test('draws the cards of the stored view from the first skeleton of the lots', a
 });
 
 test('draws the table of the stored view from the first skeleton of the lots', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath } = await workerGroup();
   saveListView(ListScreen.LOTS, ListView.TABLE);
   const shapes = watchSkeletons();
   openApplication(groupPath.replace('/api', ''));

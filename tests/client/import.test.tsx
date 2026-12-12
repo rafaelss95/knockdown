@@ -4,6 +4,7 @@ import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { workerGroup } from '#tests/client/worker-lots';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 
@@ -14,8 +15,7 @@ const LAST_REQUEST_COUNT = 2;
 const FAILURE_COUNT = 4;
 
 async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath, worker } = await workerGroup();
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
   fireEvent.click(await screen.findByRole('button', { name: copy.import.manual }));
   fireEvent.click(await screen.findByRole('menuitem', { name: /^Enviar a lista da CAIXA/u }));
@@ -142,8 +142,7 @@ test('runs the daily job at 06:00 in Brasília, the time the imports screen name
 });
 
 test('shows the expected format and the last run of the group', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath } = await workerGroup();
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
   await expect(screen.findByText(copy.import.lastRun)).resolves.toBeVisible();
   expect(

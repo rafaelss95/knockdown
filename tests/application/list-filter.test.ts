@@ -20,7 +20,8 @@ import { PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { Verdict } from '#source/domain/verdict';
 import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { partnerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;
@@ -37,15 +38,7 @@ const LOW_PRICE = 9_000_000;
 const HIGH_PRICE = 15_000_000;
 
 async function listedLots(): Promise<OpportunityListItem[]> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
+  const { group, owner, ports } = await partnerGroup();
   await importLots(
     ports,
     owner,

@@ -8,13 +8,8 @@ import {
   kindFromDescription,
   saleTypeFromText,
 } from '#source/adapters/caixa/caixa-format';
-import {
-  brazilianAmount,
-  decodeListFile,
-  readCaixaList,
-  readCaixaRows,
-} from '#source/adapters/caixa/caixa-list';
-import { ListProblem, RowProblem } from '#source/contract/list-import';
+import { brazilianAmount, readCaixaList, readCaixaRows } from '#source/adapters/caixa/caixa-list';
+import { decodeListFile, ListProblem, RowProblem } from '#source/contract/list-import';
 import { SaleType } from '#source/domain/diligence';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { repositoryRoot } from '#tests/repository-root';

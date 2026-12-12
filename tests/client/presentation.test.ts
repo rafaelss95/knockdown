@@ -26,7 +26,6 @@ import {
 } from '#source/client/copy';
 import {
   basisPointsToField,
-  centsToInput,
   formatArea,
   formatDateTime,
   formatMoney,
@@ -36,6 +35,7 @@ import {
   parseWholeNumber,
 } from '#source/client/format';
 import { RowProblem } from '#source/contract/list-import';
+import { centsToInput } from '#source/contract/money-text';
 import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared';
 import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';

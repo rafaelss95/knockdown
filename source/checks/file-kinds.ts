@@ -157,3 +157,35 @@ export function scriptKindForPath(filePath: string): ts.ScriptKind {
   }
   return ts.ScriptKind.TS;
 }
+
+export function parsedScript(filePath: string, text: string): ts.SourceFile {
+  return ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKindForPath(filePath),
+  );
+}
+
+export function scriptSource(filePath: string, text: string): ts.SourceFile | null {
+  return isScriptFile(filePath) ? parsedScript(filePath, text) : null;
+}
+
+export function everyNodeProblems(
+  filePath: string,
+  text: string,
+  inspect: (node: ts.Node, source: ts.SourceFile) => readonly string[],
+): readonly string[] {
+  const source = scriptSource(filePath, text);
+  if (source == null) {
+    return [];
+  }
+  const problems: string[] = [];
+  const visit = (node: ts.Node): void => {
+    problems.push(...inspect(node, source));
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return problems;
+}

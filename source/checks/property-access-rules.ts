@@ -1,19 +1,9 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { everyNodeProblems } from '#source/checks/file-kinds';
 
 export function bracketAccessProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
-    return [];
-  }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
+  return everyNodeProblems(filePath, text, (node, source) => {
+    const problems: string[] = [];
     const name = dottedName(node);
     if (name != null) {
       const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
@@ -21,10 +11,8 @@ export function bracketAccessProblems(filePath: string, text: string): readonly 
         `${filePath}:${String(line + 1)} reads ${name} with brackets, write .${name} instead`,
       );
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return problems;
+    return problems;
+  });
 }
 
 function dottedName(node: ts.Node): string | null {

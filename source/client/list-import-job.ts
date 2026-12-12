@@ -5,7 +5,7 @@ import {
   sendListPart,
   settlePipeline,
 } from '#source/client/api/groups';
-import { HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import';
+import { decodeListFile, HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import';
 
 const MAXIMUM_FAILURE_COUNT = 4;
 const MINIMUM_PART_LINE_COUNT = 1;
@@ -19,7 +19,7 @@ export enum ImportEnd {
 }
 
 export async function importListInParts(job: ListImportJob): Promise<ImportOutcome> {
-  const lines = decodedText(job.bytes).split(/\r?\n/u);
+  const lines = decodeListFile(job.bytes).split(/\r?\n/u);
   const head = lines.slice(0, HEAD_LINE_COUNT);
   const totals = emptyTotals();
   let start = 0;
@@ -76,14 +76,6 @@ async function keptFileId(job: ListImportJob): Promise<string> {
     return kept.fileId;
   } catch {
     return '';
-  }
-}
-
-function decodedText(bytes: Uint8Array): string {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('');
   }
 }
 

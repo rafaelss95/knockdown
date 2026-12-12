@@ -7,20 +7,12 @@ import {
 import { ValidationError } from '#source/application/validation-error';
 import { ListSearchProblem } from '#source/domain/list-search';
 import { sampleCity } from '#tests/support/fake';
-import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { ownerGroup, partnerGroup } from '#tests/support/lot-setup';
 
 const SAVED_COUNT = 2;
 
 test('keeps each person searches apart and replaces one saved again with the same name', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   await saveListSearch(ports, owner, group.id, { name: ' Casas ', query: 'kind=house' });
   await saveListSearch(ports, owner, group.id, { name: 'Terrenos', query: 'kind=land' });
   const replaced = await saveListSearch(ports, owner, group.id, {
@@ -40,12 +32,7 @@ test('keeps each person searches apart and replaces one saved again with the sam
 });
 
 test('refuses a search without a name', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner, ports } = await ownerGroup();
   await expect(saveListSearch(ports, owner, group.id, { name: '  ', query: '' })).rejects.toEqual(
     new ValidationError([ListSearchProblem.NAME]),
   );

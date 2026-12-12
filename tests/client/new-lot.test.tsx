@@ -8,6 +8,7 @@ import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, chooseSuggestion } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 import { sampleLot, testPorts } from '#tests/support/ports';
 
@@ -35,9 +36,7 @@ async function openManualEntry(path: string): Promise<void> {
 }
 
 test('adds a lot by hand and opens it', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  const groupId = groupPath.replace('/api/groups/', '');
+  const { groupId, worker } = await workerGroup();
   openApplication(`/groups/${groupId}/opportunities/new`);
   await screen.findByRole('heading', { name: copy.lot.add });
   expect(screen.getByText(copy.lot.addHelp)).toBeVisible();
@@ -78,8 +77,7 @@ test('adds a lot by hand and opens it', async () => {
 });
 
 test('asks for the link when Salvar is pressed before the lot has data', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath, worker } = await workerGroup();
   openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
   await screen.findByRole('heading', { name: copy.lot.add });
   expect(screen.queryByLabelText(copy.address.street)).toBeNull();
@@ -96,9 +94,7 @@ test('asks for the link when Salvar is pressed before the lot has data', async (
 });
 
 test('registers a parking space and a lot whose kind is not identified', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  const groupId = groupPath.replace('/api/groups/', '');
+  const { groupId, worker } = await workerGroup();
   await openManualEntry(`/groups/${groupId}/opportunities/new`);
   type(copy.address.street, 'Rua da Garagem');
   type(copy.address.number, '1');
@@ -132,9 +128,7 @@ test('registers a parking space and a lot whose kind is not identified', async (
 });
 
 test('suggests the neighborhoods the group already knows in the chosen city', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  const groupId = groupPath.replace('/api/groups/', '');
+  const { groupId, worker } = await workerGroup();
   const owner = await signIn(worker.ports, 'owner@example.test');
   const city = 'Cidade Vizinha';
   await createOpportunity(
@@ -248,8 +242,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
 });
 
 test('keeps only digits in number fields and shapes the CEP as it is typed', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath } = await workerGroup();
   await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
   type(copy.property.floor, '1a2º');
   expect(screen.getByLabelText(copy.property.floor)).toHaveValue('12');
@@ -362,8 +355,7 @@ test('fills every kind of value the reader finds and saves them with the lot', a
 });
 
 test('says the link could not be read when the request fails', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
+  const { groupPath } = await workerGroup();
   openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
   await screen.findByRole('heading', { name: copy.lot.add });
   vi.stubGlobal('fetch', async () => {

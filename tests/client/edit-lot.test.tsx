@@ -1,8 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
-import { importLots } from '#source/application/list-import';
-import { signIn } from '#source/application/people';
 import { copy, editLotTitle, lastModifiedText, pageTitle } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
@@ -12,6 +10,7 @@ import { editLotPath, lotPath } from '#source/client/paths';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleCity, sampleNeighborhood, sampleStreetAddress } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
@@ -87,10 +86,10 @@ test('edits a lot registered by hand from its page and saves who changed it', as
 });
 
 test('locks what came from the CAIXA list and saves what a member fills in', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, 'owner@example.test');
-  await importLots(worker.ports, owner, groupId, [sampleLot({ bathroomCount: null })], 'list.csv');
+  const { groupId, worker } = await workerGroupWithLots(
+    [sampleLot({ bathroomCount: null })],
+    'list.csv',
+  );
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}/edit`);
   await expect(screen.findByLabelText(copy.address.street)).resolves.toBeDisabled();
@@ -114,10 +113,10 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
 });
 
 test('closes the edit dialog back to the lot page without saving', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, 'owner@example.test');
-  await importLots(worker.ports, owner, groupId, [sampleLot({ bathroomCount: null })], 'list.csv');
+  const { groupId, worker } = await workerGroupWithLots(
+    [sampleLot({ bathroomCount: null })],
+    'list.csv',
+  );
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   const opportunityId = imported?.id ?? '';
   openApplication(editLotPath(opportunityId));

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import type { Ports } from '#source/application/ports';
 import type { LotPageView } from '#source/contract/api';
 import { bidProgressStatusLabel, copy, lotNumberText } from '#source/client/copy';
 import { BidProgressStatus } from '#source/domain/bid';
@@ -15,6 +16,14 @@ const FIRST_EMAIL = 'first@example.test';
 const COLUMN_COUNT = 4;
 const HIGH_BID_IN_CENTS = 12_000_000;
 
+async function placeHighBid(ports: Ports, opportunityId: string): Promise<void> {
+  await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunityId}/bids`, {
+    amountInCents: HIGH_BID_IN_CENTS,
+    isConfirmed: true,
+    progressStatus: 'placed',
+    terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
+  });
+}
 test('shows every lane of the triage with the lot in its own', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
@@ -47,12 +56,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/bids`);
   await expect(screen.findByText(copy.bid.empty)).resolves.toBeVisible();
-  await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
-    amountInCents: HIGH_BID_IN_CENTS,
-    isConfirmed: true,
-    progressStatus: 'placed',
-    terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
-  });
+  await placeHighBid(ports, opportunity.id);
   cleanup();
   openApplication(`/groups/${opportunity.groupId}/bids`);
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });
@@ -124,12 +128,7 @@ test('lists no bid at first and then the bids of the group with my share', async
 test('shows each bid as a lot card with its status beside the lot number', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
-  await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
-    amountInCents: HIGH_BID_IN_CENTS,
-    isConfirmed: true,
-    progressStatus: 'placed',
-    terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
-  });
+  await placeHighBid(ports, opportunity.id);
   openApplication(`/groups/${opportunity.groupId}/bids`);
   fireEvent.click(await screen.findByRole('button', { name: copy.view.cards }));
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });

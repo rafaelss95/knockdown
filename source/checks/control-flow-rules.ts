@@ -1,22 +1,12 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { everyNodeProblems } from '#source/checks/file-kinds';
 
 const minimumChainLength = 2;
 const builtinNamespaces = new Set(['Math', 'Node', 'Number', 'Symbol']);
 
 export function controlFlowProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
-    return [];
-  }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
+  return everyNodeProblems(filePath, text, (node, source) => {
+    const problems: string[] = [];
     if (ts.isIfStatement(node) && isNegatedLogicalCondition(node.expression)) {
       problems.push(`${filePath} negates a logical group instead of negating each condition`);
     }
@@ -44,10 +34,8 @@ export function controlFlowProblems(filePath: string, text: string): readonly st
     ) {
       problems.push(...exclusiveIfProblems(filePath, node.statements, source));
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return problems;
+    return problems;
+  });
 }
 
 function isEnumComparison(expression: ts.Expression): boolean {

@@ -25,20 +25,7 @@
 }
 
 .stretched-checkbox-box {
-  align-items: center;
   background: var(--color-surface);
-  border: 0.0625rem solid var(--color-control);
-  border-radius: 0.1875rem;
-  box-sizing: border-box;
-  display: inline-flex;
-  flex: none;
-  height: 0.875rem;
-  justify-content: center;
-  transition:
-    background var(--motion-quick) ease-out,
-    border-color var(--motion-quick) ease-out,
-    transform var(--motion-press) var(--ease-press);
-  width: 0.875rem;
 }
 
 .stretched-checkbox:active > .stretched-checkbox-box {
@@ -70,10 +57,4 @@
 .stretched-checkbox[data-look="card"] .checkbox-mark .icon {
   height: 0.875rem;
   width: 0.875rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stretched-checkbox-box {
-    transition: none;
-  }
 }

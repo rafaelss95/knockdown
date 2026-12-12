@@ -10,8 +10,6 @@ import {
   copy,
   decisionRuleLabel,
   decisionSubjectLabel,
-  propertyKindLabel,
-  saleTypeLabel,
 } from '#source/client/copy';
 import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
@@ -30,6 +28,7 @@ import { useNotify } from '#source/client/design-system/toast';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { Loaded } from '#source/client/features/common/loaded';
+import { kindOptions, saleTypeOptions } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { basisPointsToField, centsToField } from '#source/client/format';
 import {
@@ -48,14 +47,6 @@ import { PipelineColumn, pipelineColumns } from '#source/domain/pipeline';
 const ruleOptions = Object.values(DecisionRule).map((rule) => ({
   label: decisionRuleLabel(rule),
   value: rule,
-}));
-const kindOptions = Object.values(PropertyKind).map((kind) => ({
-  label: propertyKindLabel(kind),
-  value: kind,
-}));
-const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
-  label: saleTypeLabel(saleType),
-  value: saleType,
 }));
 
 export function TriageRules(props: TriageRulesProps): ReactNode {
@@ -82,14 +73,7 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
             onClose={close}
             onEdit={() => setIsEdited(true)}
           />
-          <DiscardDialog
-            isOpen={isAsking}
-            onDiscard={() => {
-              setIsAsking(false);
-              close();
-            }}
-            onKeep={() => setIsAsking(false)}
-          />
+          <DiscardDialog isOpen={isAsking} onDiscard={close} onHide={() => setIsAsking(false)} />
         </>
       )}
     </Dialog>

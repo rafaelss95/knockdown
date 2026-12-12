@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { CheckIcon } from '#source/client/design-system/icon';
+import '#source/client/design-system/check-box.css';
 import '#source/client/design-system/checkbox-field.css';
 import '#source/client/design-system/stretched-checkbox.css';
 
@@ -18,7 +19,7 @@ export function StretchedCheckbox(props: StretchedCheckboxProps): ReactNode {
       data-look={props.look}
       onCheckedChange={(isChecked) => props.onChange(isChecked)}
     >
-      <span className="stretched-checkbox-box">
+      <span className="stretched-checkbox-box check-box">
         <Checkbox.Indicator className="checkbox-mark">
           <CheckIcon />
         </Checkbox.Indicator>

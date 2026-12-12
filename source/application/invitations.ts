@@ -1,4 +1,4 @@
-import type { Invitation, Person, Ports } from '#source/application/ports';
+import type { Invitation, Person, Ports, PurchaseGroup } from '#source/application/ports';
 import type { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin } from '#source/application/access';
@@ -55,14 +55,7 @@ export async function cancelInvitation(
   groupId: string,
   invitationId: string,
 ): Promise<void> {
-  const group = await requireAdmin(ports, actor.id, groupId);
-  const invitation = await ports.invitations.find(invitationId);
-  if (invitation?.groupId !== group.id) {
-    throw new AbsentResourceError(`invitation ${invitationId}`);
-  }
-  if (!isPending(invitation.responseStatus)) {
-    throw new ValidationError([InvitationProblem.ANSWERED]);
-  }
+  const { invitation } = await pendingInvitation(ports, actor, groupId, invitationId);
   await ports.invitations.answer(
     invitation.id,
     InvitationResponseStatus.CANCELED,
@@ -76,6 +69,21 @@ export async function resendInvitation(
   groupId: string,
   invitationId: string,
 ): Promise<void> {
+  const { group, invitation } = await pendingInvitation(ports, actor, groupId, invitationId);
+  const delivery = await ports.notifier.sendInvitation({
+    groupName: group.name,
+    inviterName: actor.displayName,
+    recipient: invitation.email,
+  });
+  await ports.invitations.markDelivery(invitation.id, delivery, auditStamp(ports, actor));
+}
+
+async function pendingInvitation(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  invitationId: string,
+): Promise<GroupInvitation> {
   const group = await requireAdmin(ports, actor.id, groupId);
   const invitation = await ports.invitations.find(invitationId);
   if (invitation?.groupId !== group.id) {
@@ -84,12 +92,7 @@ export async function resendInvitation(
   if (!isPending(invitation.responseStatus)) {
     throw new ValidationError([InvitationProblem.ANSWERED]);
   }
-  const delivery = await ports.notifier.sendInvitation({
-    groupName: group.name,
-    inviterName: actor.displayName,
-    recipient: invitation.email,
-  });
-  await ports.invitations.markDelivery(invitation.id, delivery, auditStamp(ports, actor));
+  return { group, invitation };
 }
 
 export async function groupInvitations(
@@ -200,3 +203,5 @@ export type ReceivedInvitation = {
   inviterName: string;
   memberCount: number;
 };
+
+type GroupInvitation = { group: PurchaseGroup; invitation: Invitation };

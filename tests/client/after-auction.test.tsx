@@ -18,11 +18,7 @@ const OTHER_ADDRESS = 'Rua Vizinha, 20';
 const THIRD_ADDRESS = 'Rua Terceira, 30';
 
 test('lists the steps after winning and the documents for the resale', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const recorded = await recordBid(
     ports,
     first,
@@ -49,11 +45,7 @@ test('lists the steps after winning and the documents for the resale', async () 
 });
 
 test('links the lots auctioned at the same time', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await importLots(
     ports,
     first,
@@ -81,11 +73,7 @@ test('links the lots auctioned at the same time', async () => {
 });
 
 test('names every lot auctioned at the same time when there are several', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await importLots(
     ports,
     first,

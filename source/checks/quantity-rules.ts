@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { everyNodeProblems } from '#source/checks/file-kinds';
 
 const numberWords = [
   'billion',
@@ -72,18 +72,8 @@ const unitWords = [
 ];
 
 export function quantityNameProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
-    return [];
-  }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
+  return everyNodeProblems(filePath, text, (node) => {
+    const problems: string[] = [];
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
@@ -92,10 +82,8 @@ export function quantityNameProblems(filePath: string, text: string): readonly s
     ) {
       problems.push(...nameProblems(filePath, node.name.text));
     }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return problems;
+    return problems;
+  });
 }
 
 function nameProblems(filePath: string, name: string): readonly string[] {

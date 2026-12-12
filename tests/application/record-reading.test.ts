@@ -14,19 +14,15 @@ import {
   SaleObject,
 } from '#source/domain/record-reading';
 import { Verdict } from '#source/domain/verdict';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const CHEAP_PRICE_IN_CENTS = 3_000_000;
 const BALANCE_IN_CENTS = 2_500_000;
 const TARGET_IN_BASIS_POINTS = 1000;
 
 test('saves the reading, flags the risk, and adds the contract balance as a cost', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   await saveAssumptions(ports, owner, group.id, {
     ...emptyAssumptions(),
     targetReturnInBasisPoints: TARGET_IN_BASIS_POINTS,

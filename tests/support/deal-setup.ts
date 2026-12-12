@@ -1,14 +1,18 @@
 import type { Opportunity, Person, Ports } from '#source/application/ports';
 import { joinDeal, updateDealMember } from '#source/application/deal';
-import { importLots } from '#source/application/list-import';
+import { saveSaleTerms } from '#source/application/sale-terms';
 import {
   removeCostLine,
   saveCostLine,
   saveScenarioInputs,
 } from '#source/application/scenario-editing';
+import { castVote } from '#source/application/votes';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { EvidenceClass } from '#source/domain/evidence';
 import { MemberRole } from '#source/domain/group';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { emptySaleTerms } from '#source/domain/sale-terms';
+import { importedSampleLot } from '#tests/support/lot-setup';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 import {
   aggregateLine,
   FIRST_CONTRIBUTION_IN_CENTS,
@@ -30,11 +34,7 @@ export async function referenceDeal(): Promise<ReferenceDeal> {
   if (first == null || second == null || third == null) {
     throw new RangeError('the reference deal needs three people');
   }
-  await importLots(ports, first, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  if (opportunity == null) {
-    throw new RangeError('the reference deal needs an opportunity');
-  }
+  const opportunity = await importedSampleLot(ports, first, group.id);
   await saveScenarioInputs(ports, first, opportunity.id, {
     monthsToSale: REFERENCE_MONTHS_TO_SALE,
     plannedBidInCents: REFERENCE_BID_IN_CENTS,
@@ -61,7 +61,41 @@ export async function referenceDeal(): Promise<ReferenceDeal> {
       typedShareInBasisPoints: null,
     });
   }
-  return { opportunity, people, ports };
+  return { first, opportunity, people, ports, second, third };
 }
 
-export type ReferenceDeal = { opportunity: Opportunity; people: readonly Person[]; ports: Ports };
+export async function voteToEnterAuction(entry: AuctionEntry): Promise<void> {
+  const [first] = entry.people;
+  if (first == null) {
+    throw new RangeError('the deal needs a person');
+  }
+  await saveSaleTerms(entry.ports, first, entry.opportunity.id, {
+    ...emptySaleTerms(),
+    stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: entry.auctionDate }],
+  });
+  for (const person of entry.people) {
+    await castVote(
+      entry.ports,
+      person,
+      entry.opportunity.id,
+      DecisionSubject.ENTER_AUCTION,
+      VoteChoice.FOR,
+    );
+  }
+}
+
+type AuctionEntry = {
+  auctionDate: string;
+  opportunity: Opportunity;
+  people: readonly Person[];
+  ports: Ports;
+};
+
+export type ReferenceDeal = {
+  first: Person;
+  opportunity: Opportunity;
+  people: readonly Person[];
+  ports: Ports;
+  second: Person;
+  third: Person;
+};

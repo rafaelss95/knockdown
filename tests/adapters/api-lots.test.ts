@@ -12,10 +12,9 @@ import type {
   SimulationView,
 } from '#source/contract/api';
 import type { ApiClient } from '#tests/support/api-client';
-import { decodeListFile } from '#source/adapters/caixa/caixa-list';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { runDailyJob } from '#source/application/pipeline-automation';
-import { HEAD_LINE_COUNT } from '#source/contract/list-import';
+import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { testPorts } from '#tests/support/ports';

@@ -1,18 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy, openPhotosText, photoCounterText } from '#source/client/copy';
+import { copy, openPhotosText } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
+import { galleryLabels } from '#source/client/features/lot/lot-photos';
 import { markupProblems } from '#tests/client/clean-markup';
 
-const labels = {
-  counter: photoCounterText,
-  next: copy.photo.next,
-  open: openPhotosText,
-  original: copy.lot.openOriginal,
-  previous: copy.photo.previous,
-  title: copy.photo.title,
-  zoom: copy.photo.zoom,
-};
+const labels = galleryLabels;
 const photos = ['sala', 'cozinha', 'quarto'].map((room) => ({
   alt: `Foto ${room}`,
   caption: `legenda ${room}`,

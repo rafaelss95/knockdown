@@ -11,7 +11,8 @@ import { ActivityKind } from '#source/domain/activity';
 import { SelectionProblem } from '#source/domain/lot-selection';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { ManualMoveProblem, PipelineColumn } from '#source/domain/pipeline';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { partnerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;
@@ -19,15 +20,7 @@ const TOO_MANY_COUNT = 201;
 const links = { noticeLink: '', propertyRecordLink: '' };
 
 async function groupWithLots(count: number): Promise<LotsSetup> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   const opportunityIds: string[] = [];
   for (let index = 0; index < count; index += 1) {
     const lot = sampleLot({ sourceIdentifier: `lot-${String(index)}` });

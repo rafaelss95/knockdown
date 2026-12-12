@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect } from 'vitest';
+import { copy } from '#source/client/copy';
 
 export async function chooseOption(trigger: HTMLElement, name: string): Promise<void> {
   fireEvent.click(trigger);
@@ -75,6 +76,17 @@ export async function shownDialog(): Promise<HTMLElement> {
     return open;
   });
   return loadedDialog(shown);
+}
+
+export async function keepEditing(ask: HTMLElement): Promise<void> {
+  fireEvent.click(within(ask).getByRole('button', { name: copy.action.cancel }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog', { name: copy.common.discardTitle })).toBeNull();
+  });
+}
+
+export function typeInto(field: HTMLElement, value: string): void {
+  fireEvent.input(field, { target: { value } });
 }
 
 export async function dialogClosed(): Promise<void> {

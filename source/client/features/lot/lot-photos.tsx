@@ -6,7 +6,7 @@ import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { formatLocalDay } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 
-const galleryLabels = {
+export const galleryLabels = {
   counter: photoCounterText,
   next: copy.photo.next,
   open: openPhotosText,

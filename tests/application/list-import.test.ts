@@ -10,7 +10,8 @@ import { ActivityKind } from '#source/domain/activity';
 import { LotField, LotSource } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { coastCity, sampleCity } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const NEW_PRICE_IN_CENTS = 7_000_000;
@@ -27,11 +28,7 @@ const FINISH_QUERY_COUNT = 4;
 
 async function setup(database: Database = sqliteDatabase()): Promise<Setup> {
   const ports = testPorts(database);
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
+  const { group, owner } = await ownerGroup(ports);
   return { group, owner, ports };
 }
 
@@ -115,6 +112,12 @@ async function importQueryCounts(lotCount: number): Promise<ImportQueryCounts> {
   return { changedQueryCount, createdQueryCount, delistedQueryCount, unchangedQueryCount };
 }
 
+async function firstListed(): Promise<FirstListed> {
+  const { group, owner, ports } = await setup();
+  const lot = sampleLot();
+  await importLots(ports, owner, group.id, [lot], 'first.csv');
+  return { group, lot, other: sampleLot({ sourceIdentifier: '2000000000002' }), owner, ports };
+}
 test('imports a list, skips lots outside the search, and records changes as versions', async () => {
   const { group, owner, ports } = await setup();
   await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
@@ -145,10 +148,7 @@ test('imports a list, skips lots outside the search, and records changes as vers
 });
 
 test('marks a lot missing from a later list of the same state and restores it when it returns', async () => {
-  const { group, owner, ports } = await setup();
-  const lot = sampleLot();
-  await importLots(ports, owner, group.id, [lot], 'first.csv');
-  const other = sampleLot({ sourceIdentifier: '2000000000002' });
+  const { group, lot, other, owner, ports } = await firstListed();
   const later = await importLots(ports, owner, group.id, [other], 'second.csv');
   expect(later.delisted).toBe(1);
   await expect(
@@ -265,10 +265,7 @@ test('imports a list in parts with the same result as one import', async () => {
 });
 
 test('leaves the list flags and the list activity to the end of an import in parts', async () => {
-  const { group, owner, ports } = await setup();
-  const lot = sampleLot();
-  await importLots(ports, owner, group.id, [lot], 'first.csv');
-  const other = sampleLot({ sourceIdentifier: '2000000000002' });
+  const { group, lot, other, owner, ports } = await firstListed();
   const summary = await importListPart(ports, owner, group.id, [other], 'second.csv');
   expect(summary).toEqual({ changed: 0, created: 1, delisted: 0, skipped: 0, unchanged: 0 });
   await expect(
@@ -352,6 +349,8 @@ test('imports a list in the same number of queries however many lots it has', as
   expect(many).toEqual(few);
 });
 
+type FirstListed = ListedPair & Setup;
+
 type GroupRecords = { activities: readonly RecordedActivity[]; lots: readonly ImportedLot[] };
 
 type ImportedLot = {
@@ -366,6 +365,8 @@ type ImportQueryCounts = {
   delistedQueryCount: number;
   unchangedQueryCount: number;
 };
+
+type ListedPair = { lot: Lot; other: Lot };
 
 type RecordedActivity = { detail: Activity['detail']; kind: ActivityKind };
 

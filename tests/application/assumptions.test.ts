@@ -9,6 +9,7 @@ import type {
   StoredCostLine,
 } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
+import type { AuctionStage } from '#source/domain/sale-terms';
 import { assumedLotCount } from '#source/application/analysis';
 import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions';
 import {
@@ -39,7 +40,8 @@ import {
   sampleGroupName,
   sampleNeighborhood,
 } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const LOSING_PRICE_IN_CENTS = 13_093_000;
@@ -93,16 +95,18 @@ function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssum
   };
 }
 
+const cityWidePrice = {
+  city: sampleCity,
+  neighborhood: '',
+  pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
+  state: 'TO',
+};
+
 async function importedLot(
   assumptions: GroupAssumptions,
   lot: Lot = sampleLot(),
 ): Promise<ImportedLot> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner, ports } = await ownerGroup();
   await saveAssumptions(ports, owner, group.id, assumptions);
   await importLots(ports, owner, group.id, [lot], 'list.csv');
   const [opportunity] = await ports.opportunities.forGroup(group.id);
@@ -112,6 +116,17 @@ async function importedLot(
   return { groupId: group.id, opportunityId: opportunity.id, owner, ports };
 }
 
+async function lotWithStages(stages: readonly AuctionStage[]): Promise<ImportedLot> {
+  const lot = await importedLot(
+    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
+  );
+  await saveSaleTerms(lot.ports, lot.owner, lot.opportunityId, {
+    ...emptySaleTerms(),
+    source: 'Auction notice',
+    stages,
+  });
+  return lot;
+}
 test('fills every missing input of a new lot from the group assumptions', async () => {
   const { opportunityId, owner, ports } = await importedLot(groupAssumptions());
   const { analysis } = await showLot(ports, owner, opportunityId, null);
@@ -227,12 +242,7 @@ test('leaves a lot incomplete when not even the defaults can price it', async ()
 });
 
 test('stores the assumptions, logs the change, and refuses negative values', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   await saveAssumptions(ports, owner, group.id, groupAssumptions());
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({
     assumptions: groupAssumptions(),
@@ -246,12 +256,7 @@ test('stores the assumptions, logs the change, and refuses negative values', asy
 });
 
 test('refuses an assumed percentage above 100 percent', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   await saveAssumptions(
     ports,
     owner,
@@ -279,12 +284,7 @@ test('refuses an assumed percentage above 100 percent', async () => {
 });
 
 test('refuses a saved search with a discount above 100 percent or a negative price', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   await expect(
     saveSearch(ports, owner, group.id, {
       ...openSearch(),
@@ -350,19 +350,12 @@ test('brings a lot the verdict discarded back and moves a worthwhile lot to anal
 });
 
 test('judges every upcoming auction stage and heads with the cheapest one', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
-  );
-  await saveSaleTerms(ports, owner, opportunityId, {
-    ...emptySaleTerms(),
-    source: 'Auction notice',
-    stages: [
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-11-30' },
-      { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-20' },
-      { minimumPriceInCents: null, startsAt: null, startsOn: '2026-12-27' },
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-05' },
-    ],
-  });
+  const { opportunityId, owner, ports } = await lotWithStages([
+    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-11-30' },
+    { minimumPriceInCents: FIRST_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-20' },
+    { minimumPriceInCents: null, startsAt: null, startsOn: '2026-12-27' },
+    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-05' },
+  ]);
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(analysis.stageJudgments.map((stage) => [stage.startsOn, stage.judgment.verdict])).toEqual([
     ['2026-12-20', Verdict.LOSS],
@@ -408,14 +401,7 @@ test('prices rural lots and parking spaces without the urban price per square me
   for (const kind of [PropertyKind.PARKING_SPACE, PropertyKind.RURAL]) {
     const { opportunityId, owner, ports } = await importedLot(
       groupAssumptions({
-        cityPrices: [
-          {
-            city: sampleCity,
-            neighborhood: '',
-            pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-            state: 'TO',
-          },
-        ],
+        cityPrices: [cityWidePrice],
         renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
       }),
       sampleLot({ kind }),
@@ -432,14 +418,7 @@ test('keeps the appraisal estimate when it is lower or the lot has no area', asy
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({
       appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS,
-      cityPrices: [
-        {
-          city: sampleCity,
-          neighborhood: '',
-          pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-          state: 'TO',
-        },
-      ],
+      cityPrices: [cityWidePrice],
     }),
   );
   const { analysis } = await showLot(ports, owner, opportunityId, null);
@@ -447,12 +426,7 @@ test('keeps the appraisal estimate when it is lower or the lot has no area', asy
 });
 
 test('refuses a city price without a two-letter state', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   await expect(
     saveAssumptions(
       ports,
@@ -468,16 +442,9 @@ test('refuses a city price without a two-letter state', async () => {
 });
 
 test('the daily job counts the worthwhile lots and e-mails the summary to every member', async () => {
-  const { groupId, opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
-  );
-  await saveSaleTerms(ports, owner, opportunityId, {
-    ...emptySaleTerms(),
-    source: 'Auction notice',
-    stages: [
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
-    ],
-  });
+  const { groupId, opportunityId, ports } = await lotWithStages([
+    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
+  ]);
   const mails: DigestMail[] = [];
   const notifier: Notifier = {
     ...ports.notifier,
@@ -542,19 +509,13 @@ test('the daily job checks the CAIXA list of every state in the saved search', a
 });
 
 test('prefers the price of the neighborhood of the lot over the price of its city', async () => {
-  const cityWide = {
-    city: sampleCity,
-    neighborhood: '',
-    pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-    state: 'TO',
-  };
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({
       cityPrices: [
-        cityWide,
-        { ...cityWide, neighborhood: otherNeighborhood, pricePerSquareMeterInCents: 1 },
+        cityWidePrice,
+        { ...cityWidePrice, neighborhood: otherNeighborhood, pricePerSquareMeterInCents: 1 },
         {
-          ...cityWide,
+          ...cityWidePrice,
           neighborhood: ` ${sampleNeighborhood.toLowerCase()} `,
           pricePerSquareMeterInCents: NEIGHBORHOOD_PRICE_IN_CENTS,
         },
@@ -575,12 +536,7 @@ test('falls back to the price of the city when the neighborhood has none', async
           pricePerSquareMeterInCents: 1,
           state: 'TO',
         },
-        {
-          city: sampleCity,
-          neighborhood: '',
-          pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-          state: 'TO',
-        },
+        cityWidePrice,
       ],
     }),
   );

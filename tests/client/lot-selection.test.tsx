@@ -21,9 +21,9 @@ import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, shownToast, toggleOptions } from '#tests/client/controls';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
-import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { workerGroup } from '#tests/client/worker-lots';
 import { fakeAddresses, fakeSource } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
@@ -35,9 +35,7 @@ const LOT_COUNT = 3;
 const streets = fakeAddresses(LOT_COUNT);
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  const groupId = groupPath.replace('/api/groups/', '');
+  const { groupId, worker } = await workerGroup();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const lots = streets.map((address, index) =>
     sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
@@ -48,6 +46,34 @@ async function groupWithThreeLots(): Promise<GroupSetup> {
 
 async function startSelecting(): Promise<void> {
   fireEvent.click(await screen.findByRole('button', { name: copy.action.select }));
+}
+
+async function selectingThreeLots(): Promise<GroupSetup> {
+  const setup = await groupWithThreeLots();
+  openApplication(`/groups/${setup.groupId}`);
+  await startSelecting();
+  return setup;
+}
+
+async function shownLotCheck(street: string): Promise<HTMLElement> {
+  return screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
+}
+
+async function classifyChosenTo(column: PipelineColumn): Promise<void> {
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: pipelineColumnLabel(column) }));
+}
+
+async function archivedDirectly(archived: DirectArchive): Promise<string> {
+  const opportunities = await archived.ports.opportunities.forGroup(archived.groupId);
+  const lot = opportunities.find((opportunity) => opportunity.lot.address === archived.street);
+  await archived.ports.opportunities.changeArchive({
+    activities: [],
+    archive: { archivedAt: archived.archivedAt, archivedBy: lot?.createdBy ?? '' },
+    opportunityIds: [lot?.id ?? ''],
+    stamp: { at: archived.archivedAt, by: lot?.createdBy ?? '' },
+  });
+  return lot?.id ?? '';
 }
 
 function lotCheck(street: string): HTMLElement {
@@ -66,13 +92,9 @@ function selectionBar(): HTMLElement {
 }
 
 test('moves the chosen lots to a column and asks why before a move that goes back', async () => {
-  const { groupId, ports, requests } = await groupWithThreeLots();
+  const { groupId, ports, requests } = await selectingThreeLots();
   const [first = '', second = '', third = ''] = streets;
-  openApplication(`/groups/${groupId}`);
-  await startSelecting();
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
-  );
+  fireEvent.click(await shownLotCheck(first));
   fireEvent.click(lotCheck(second));
   expect(screen.getByText('2 lotes selecionados')).toBeVisible();
   expect(lotCheck(second).closest('tr')).toHaveAttribute('data-selected', 'true');
@@ -94,10 +116,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(lotCheck(third));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
-  fireEvent.click(
-    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
-  );
+  await classifyChosenTo(PipelineColumn.DILIGENCE);
   expect(
     within(selectionBar()).getByRole('button', { name: copy.action.archive }),
   ).not.toHaveAttribute('aria-busy', 'true');
@@ -106,9 +125,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   ).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, third)).resolves.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
-  );
+  fireEvent.click(await shownLotCheck(first));
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
   await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
   const classifyCount = requests.filter((request) => request.includes('/classify')).length;
@@ -128,10 +145,8 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
 });
 
 test('archives the chosen lots, shows them with the status filter, and restores them', async () => {
-  const { groupId, ports } = await groupWithThreeLots();
+  const { groupId, ports } = await selectingThreeLots();
   const [first = '', second = '', third = ''] = streets;
-  openApplication(`/groups/${groupId}`);
-  await startSelecting();
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
   expect(screen.getByText('3 lotes selecionados')).toBeVisible();
   fireEvent.click(lotCheck(third));
@@ -218,13 +233,9 @@ function statusChip(): HTMLElement {
 
 test('chooses lots on the cards of a small screen', async () => {
   smallScreen();
-  const { groupId } = await groupWithThreeLots();
+  await selectingThreeLots();
   const [first = ''] = streets;
-  openApplication(`/groups/${groupId}`);
-  await startSelecting();
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
-  );
+  fireEvent.click(await shownLotCheck(first));
   expect(screen.getByText('1 lote selecionado')).toBeVisible();
   expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
@@ -238,25 +249,11 @@ test('chooses lots on the cards of a small screen', async () => {
 });
 
 test('shows the problem when the lots cannot be archived', async () => {
-  const { groupId, ports } = await groupWithThreeLots();
+  const { groupId, ports } = await selectingThreeLots();
   const [first = ''] = streets;
-  openApplication(`/groups/${groupId}`);
-  await startSelecting();
-  fireEvent.click(
-    await screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${first}` }),
-  );
-  const opportunities = await ports.opportunities.forGroup(groupId);
-  const lot = opportunities.find((opportunity) => opportunity.lot.address === first);
-  await ports.opportunities.changeArchive({
-    activities: [],
-    archive: { archivedAt: '2026-12-11T07:00:00.000Z', archivedBy: lot?.createdBy ?? '' },
-    opportunityIds: [lot?.id ?? ''],
-    stamp: { at: '2026-12-11T07:00:00.000Z', by: lot?.createdBy ?? '' },
-  });
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
-  fireEvent.click(
-    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
-  );
+  fireEvent.click(await shownLotCheck(first));
+  await archivedDirectly({ archivedAt: '2026-12-11T07:00:00.000Z', groupId, ports, street: first });
+  await classifyChosenTo(PipelineColumn.DILIGENCE);
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
 
@@ -291,20 +288,20 @@ test('shows the checks only while selecting and leaves no link or menu behind th
   );
 });
 
+type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };
+
 type GroupSetup = { groupId: string; ports: Ports; requests: readonly string[] };
 
 test('marks an archived lot on its page and restores it from there', async () => {
   const { groupId, ports } = await groupWithThreeLots();
   const [first = ''] = streets;
-  const opportunities = await ports.opportunities.forGroup(groupId);
-  const lot = opportunities.find((opportunity) => opportunity.lot.address === first);
-  await ports.opportunities.changeArchive({
-    activities: [],
-    archive: { archivedAt: '2026-12-10T15:00:00.000Z', archivedBy: lot?.createdBy ?? '' },
-    opportunityIds: [lot?.id ?? ''],
-    stamp: { at: '2026-12-10T15:00:00.000Z', by: lot?.createdBy ?? '' },
+  const lotId = await archivedDirectly({
+    archivedAt: '2026-12-10T15:00:00.000Z',
+    groupId,
+    ports,
+    street: first,
   });
-  openApplication(`/opportunities/${lot?.id ?? ''}`);
+  openApplication(`/opportunities/${lotId}`);
   await expect(
     screen.findByText(
       'Este lote está arquivado desde 10/12. Ele saiu da lista e do quadro, mas nada foi apagado.',
@@ -314,5 +311,5 @@ test('marks an archived lot on its page and restores it from there', async () =>
   await waitFor(() => {
     expect(screen.queryByText(/Este lote está arquivado/u)).toBeNull();
   });
-  await expect(ports.opportunities.find(lot?.id ?? '')).resolves.toMatchObject({ archive: null });
+  await expect(ports.opportunities.find(lotId)).resolves.toMatchObject({ archive: null });
 });

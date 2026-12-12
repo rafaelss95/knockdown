@@ -1,26 +1,14 @@
 import type { ReactNode } from 'react';
 import type { GroupBid } from '#source/contract/shared';
-import { bidProgressStatusLabel, copy, lotNumberText, registeredText } from '#source/client/copy';
+import { bidProgressStatusLabel, copy, registeredText } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { FigureList } from '#source/client/design-system/figure-list';
-import {
-  Alignment,
-  Direction,
-  Justification,
-  Space,
-  Stack,
-} from '#source/client/design-system/layout';
 import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
-import {
-  Paragraph,
-  Text,
-  TextSize,
-  TextTone,
-  TextWeight,
-} from '#source/client/design-system/typography';
+import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 import { bidTermsText } from '#source/client/features/bids/bid-lot';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
 import { bidTone, myShareText } from '#source/client/features/bids/bid-text';
+import { LotCardHead } from '#source/client/features/common/lot-card-head';
 import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
@@ -48,19 +36,14 @@ function BidCard(props: BidCardProps): ReactNode {
         source: opportunity.lot.photoLink,
       }}
     >
-      <Stack
-        align={Alignment.CENTER}
-        direction={Direction.ROW}
-        gap={Space.MEDIUM}
-        justify={Justification.BETWEEN}
-      >
-        <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
-          {lotNumberText(opportunity.lot.sourceIdentifier)}
-        </Text>
-        <Badge tone={bidTone(bid.progressStatus)}>
-          {bidProgressStatusLabel(bid.progressStatus)}
-        </Badge>
-      </Stack>
+      <LotCardHead
+        badge={
+          <Badge tone={bidTone(bid.progressStatus)}>
+            {bidProgressStatusLabel(bid.progressStatus)}
+          </Badge>
+        }
+        sourceIdentifier={opportunity.lot.sourceIdentifier}
+      />
       <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
         {opportunity.lot.address}
       </Paragraph>

@@ -7,7 +7,7 @@ import {
   isOxlintConfigFile,
   isPackageLockJsonFile,
   isTypeScriptSourceFile,
-  scriptKindForPath,
+  parsedScript,
 } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 import { stripJsonComments } from '#source/checks/oxlint-rules';
@@ -121,13 +121,7 @@ function jsonKeyProblems(filePath: string, value: unknown, pointer: string): str
 }
 
 function structureProblems(filePath: string, text: string): string[] {
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
+  const sourceFile = parsedScript(filePath, text);
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isEnumDeclaration(node) && ts.isIdentifier(node.name)) {
@@ -179,13 +173,7 @@ function isLiteralCollectionFile(filePath: string): boolean {
 }
 
 function literalCollectionProblems(filePath: string, text: string): string[] {
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
+  const sourceFile = parsedScript(filePath, text);
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isVariableStatement(node) && hasConstModifier(node)) {

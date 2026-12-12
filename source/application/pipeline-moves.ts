@@ -120,26 +120,32 @@ export async function activityFeed(
   const entries: FeedEntry[] = [];
   for (const activity of await ports.activities.feed(groupId, feedKinds, limit)) {
     const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
-    const isLatestMove =
-      activity.kind === ActivityKind.CARD_MOVED &&
-      opportunity != null &&
-      !movedIds.has(opportunity.id);
-    if (isLatestMove) {
-      movedIds.add(opportunity.id);
-    }
     entries.push({
       activity,
-      canUndo: isLatestMove && automaticMoveOrigin(activity, opportunity) != null,
+      canUndo: isUndoableMove(activity, opportunity, movedIds),
       opportunity,
     });
   }
   return entries;
 }
 
-export function automaticMoveOrigin(
+export function isUndoableMove(
   activity: Activity,
-  opportunity: Opportunity,
-): PipelineColumn | null {
+  opportunity: Opportunity | null,
+  movedIds: Set<string>,
+): boolean {
+  const isLatestMove =
+    activity.kind === ActivityKind.CARD_MOVED &&
+    opportunity != null &&
+    !movedIds.has(opportunity.id);
+  if (!isLatestMove) {
+    return false;
+  }
+  movedIds.add(opportunity.id);
+  return automaticMoveOrigin(activity, opportunity) != null;
+}
+
+function automaticMoveOrigin(activity: Activity, opportunity: Opportunity): PipelineColumn | null {
   const to = pipelineColumnNamed(String(activity.detail.to ?? ''));
   if (!activity.isAutomatic || to !== opportunity.pipelineColumn) {
     return null;

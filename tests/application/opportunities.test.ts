@@ -11,21 +11,14 @@ import { moveCard } from '#source/application/pipeline-moves';
 import { ValidationError } from '#source/application/validation-error';
 import { LotSource } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedSampleLot, partnerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const NOTICE_LINK = 'https://example.test/notice.pdf';
 const RECORD_LINK = 'https://example.test/record.pdf';
 
 async function setup(): Promise<Setup> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
+  const { group, owner, ports } = await partnerGroup();
   return { group, owner, ports };
 }
 
@@ -58,9 +51,7 @@ test('lists opportunities with their analysis and triage', async () => {
 
 test('moves a card by hand only with a reason when it goes back or out', async () => {
   const { group, owner, ports } = await setup();
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  const id = opportunity?.id ?? '';
+  const { id } = await importedSampleLot(ports, owner, group.id);
   await expect(moveCard(ports, owner, id, PipelineColumn.DISCARDED, ' ')).rejects.toThrow(
     ValidationError,
   );
@@ -79,9 +70,7 @@ test('moves a card by hand only with a reason when it goes back or out', async (
 
 test('records the document links and moves an analyzed card to diligence', async () => {
   const { group, owner, ports } = await setup();
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  const id = opportunity?.id ?? '';
+  const { id } = await importedSampleLot(ports, owner, group.id);
   await moveCard(ports, owner, id, PipelineColumn.IN_ANALYSIS, '');
   const updated = await updateDocuments(ports, owner, id, {
     noticeLink: NOTICE_LINK,

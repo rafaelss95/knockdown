@@ -3,11 +3,11 @@ import type { Database, Row } from '#source/adapters/database/database';
 import type { Opportunity, Person, Ports, PurchaseGroup } from '#source/application/ports';
 import { joinDeal, leaveDeal } from '#source/application/deal';
 import { recordDebt, removeDebt } from '#source/application/debts';
-import { importLots } from '#source/application/list-import';
 import { addGroupMember, removeMember, showGroup } from '#source/application/people';
 import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { fakeDescription } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedSampleLot } from '#tests/support/lot-setup';
+import { groupWithPeople, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const PRINCIPAL_IN_CENTS = 50_000;
@@ -23,11 +23,7 @@ async function setup(): Promise<Setup> {
   if (first == null || second == null) {
     throw new RangeError('the test needs two people');
   }
-  await importLots(ports, first, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  if (opportunity == null) {
-    throw new RangeError('the test needs a lot');
-  }
+  const opportunity = await importedSampleLot(ports, first, group.id);
   return { database, first, group, opportunity, ports, second };
 }
 

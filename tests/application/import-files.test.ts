@@ -11,7 +11,7 @@ import { finishListImport } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
-import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
 
 const GZIP_FIRST_BYTE = 31;
 const GZIP_SECOND_BYTE = 139;
@@ -35,12 +35,7 @@ function laterPorts(ports: Ports, days: number): Ports {
 }
 
 test('keeps a compressed file for the members of the group and hands it back', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   const fileId = await keepImportFile(ports, owner, group.id, {
     content: gzip(),
     fileName: ' lista-to.csv ',
@@ -55,12 +50,7 @@ test('keeps a compressed file for the members of the group and hands it back', a
 });
 
 test('refuses a file without a name, too large, or not compressed', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   const large = new Uint8Array(TOO_LARGE_BYTE_COUNT);
   large.set(GZIP_HEAD);
   const refused = [
@@ -75,12 +65,7 @@ test('refuses a file without a name, too large, or not compressed', async () => 
 });
 
 test('lets a file go after 90 days and removes it at the next upload', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   const oldId = await keepImportFile(ports, owner, group.id, {
     content: gzip(),
     fileName: 'a.csv',
@@ -98,12 +83,7 @@ test('lets a file go after 90 days and removes it at the next upload', async () 
 });
 
 test('names the kept file in the import record and drops an unknown one', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   const fileId = await keepImportFile(ports, owner, group.id, {
     content: gzip(),
     fileName: 'a.csv',

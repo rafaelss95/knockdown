@@ -79,9 +79,7 @@ export async function changeBidProgressStatus(
   bidId: string,
   progressStatus: BidProgressStatus,
 ): Promise<void> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const bids = await ports.bids.forOpportunity(opportunity.id);
-  const bid = bids.find((item) => item.id === bidId) ?? null;
+  const { bid, opportunity } = await foundBid(ports, actor, opportunityId, bidId);
   if (bid == null || !canChangeProgressStatus(bid.progressStatus, progressStatus)) {
     throw new ValidationError([BidProblem.PROGRESS_STATUS]);
   }
@@ -96,12 +94,7 @@ export async function editBid(
   bidId: string,
   change: BidChange,
 ): Promise<BidRecord> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const bids = await ports.bids.forOpportunity(opportunity.id);
-  const bid = bids.find((item) => item.id === bidId) ?? null;
-  if (bid == null || bid.createdBy !== actor.id) {
-    throw new ValidationError(['bid-owner']);
-  }
+  const { bid, opportunity } = await ownBid(ports, actor, opportunityId, bidId);
   if (!Number.isSafeInteger(change.amountInCents) || change.amountInCents <= 0) {
     throw new ValidationError(['amount']);
   }
@@ -159,12 +152,7 @@ export async function undoBid(
   opportunityId: string,
   bidId: string,
 ): Promise<void> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const bids = await ports.bids.forOpportunity(opportunity.id);
-  const bid = bids.find((item) => item.id === bidId) ?? null;
-  if (bid == null || bid.createdBy !== actor.id) {
-    throw new ValidationError(['bid-owner']);
-  }
+  const { bid, opportunity } = await ownBid(ports, actor, opportunityId, bidId);
   const now = ports.clock();
   await ports.bids.remove(bid.id, { at: now, by: actor.id });
   await ports.activities.add({
@@ -223,6 +211,30 @@ export function bidView(bid: Bid): BidView {
   };
 }
 
+async function foundBid(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  bidId: string,
+): Promise<FoundBid> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  const bids = await ports.bids.forOpportunity(opportunity.id);
+  return { bid: bids.find((item) => item.id === bidId) ?? null, opportunity };
+}
+
+async function ownBid(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  bidId: string,
+): Promise<OwnBid> {
+  const { bid, opportunity } = await foundBid(ports, actor, opportunityId, bidId);
+  if (bid == null || bid.createdBy !== actor.id) {
+    throw new ValidationError(['bid-owner']);
+  }
+  return { bid, opportunity };
+}
+
 export type BidRecord = { bid: Bid; isAboveCeiling: boolean };
 
 export type BidChange = {
@@ -246,3 +258,7 @@ export type GroupBid = {
   myShareInCents: number | null;
   opportunity: Opportunity;
 };
+
+type FoundBid = { bid: Bid | null; opportunity: Opportunity };
+
+type OwnBid = { bid: Bid; opportunity: Opportunity };

@@ -6,7 +6,7 @@ import { copy } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, openDialog } from '#tests/client/controls';
+import { dialogClosed, keepEditing, openDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import {
@@ -22,6 +22,11 @@ const INVITATION_COUNT = 2;
 const OWNER_EMAIL = 'owner@example.test';
 const FIRST_REQUEST_COUNT = 2;
 
+async function openedGroupCreation(): Promise<HTMLElement> {
+  openApplication('/groups');
+  await screen.findByText(/Crie um grupo/u);
+  return openDialog(document.body, copy.group.create);
+}
 test('lists no group at first and explains how to start', async () => {
   serveLocalWorker();
   openApplication('/groups');
@@ -57,9 +62,7 @@ test('lists the groups of the person with a link to each one', async () => {
 
 test('creates a group and opens its page', async () => {
   const worker = serveLocalWorker();
-  openApplication('/groups');
-  await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, copy.group.create);
+  const dialog = await openedGroupCreation();
   fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
     target: { value: `  ${exampleGroupName}  ` },
   });
@@ -83,9 +86,7 @@ test('creates a group and opens its page', async () => {
 
 test('shows the problem when the name is blank and keeps the form', async () => {
   serveLocalWorker();
-  openApplication('/groups');
-  await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, copy.group.create);
+  const dialog = await openedGroupCreation();
   const field = within(dialog).getByLabelText(copy.group.name);
   fireEvent.input(field, { target: { value: '   ' } });
   fireEvent.submit(field.closest('form') ?? field);
@@ -105,9 +106,7 @@ test('opens the groups from the start page when the person has none', async () =
 
 test('asks before discarding a typed form and shows the save in progress', async () => {
   const worker = serveLocalWorker();
-  openApplication('/groups');
-  await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, copy.group.create);
+  const dialog = await openedGroupCreation();
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
   const again = await openDialog(document.body, copy.group.create);
@@ -117,10 +116,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(ask).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.common.discardTitle })).toBeNull();
-  });
+  await keepEditing(ask);
   expect(within(again).getByLabelText(copy.group.name)).toHaveValue(copy.member.partners);
   fireEvent.keyDown(within(again).getByLabelText(copy.group.name), { key: 'Escape' });
   const escaped = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
@@ -151,9 +147,7 @@ test('asks before discarding a typed form and shows the save in progress', async
 
 test('discards a typed form after confirming', async () => {
   serveLocalWorker();
-  openApplication('/groups');
-  await screen.findByText(/Crie um grupo/u);
-  const dialog = await openDialog(document.body, copy.group.create);
+  const dialog = await openedGroupCreation();
   fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
     target: { value: copy.member.partners },
   });

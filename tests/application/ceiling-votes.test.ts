@@ -17,11 +17,7 @@ const LARGER_CONTRIBUTION_IN_CENTS = 6_000_000;
 const ABOVE_CEILING_IN_CENTS = 5_700_000;
 
 test('freezes the group ceiling the members approved and judges bids against it', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second, third] = people;
-  if (first == null || second == null || third == null) {
-    throw new RangeError('the deal needs three people');
-  }
+  const { first, opportunity, people, ports, second, third } = await referenceDeal();
   const open = await castVote(
     ports,
     first,
@@ -79,11 +75,7 @@ test('freezes the group ceiling the members approved and judges bids against it'
 });
 
 test('refuses a ceiling vote on a lot without a ceiling', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    throw new RangeError('the deal needs a person');
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const bare = await createOpportunity(
     ports,
     first,
@@ -100,11 +92,7 @@ test('refuses a ceiling vote on a lot without a ceiling', async () => {
 });
 
 test('lists the latest decisions of the group across its lots', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second, third] = people;
-  if (first == null || second == null || third == null) {
-    throw new RangeError('the deal needs three people');
-  }
+  const { first, opportunity, people, ports } = await referenceDeal();
   await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
   await castVote(ports, first, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
   for (const person of people) {

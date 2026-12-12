@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import type { Person, Ports } from '#source/application/ports';
 import {
   addComparable,
   removeComparable,
@@ -10,7 +11,8 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;
@@ -22,12 +24,7 @@ const FEED_LENGTH = 10;
 const LISTING_COUNT = 3;
 
 async function lotWithArea(area: number | null): Promise<LotSetup> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner, ports } = await ownerGroup();
   await importLots(
     ports,
     owner,
@@ -90,9 +87,4 @@ test('refuses to suggest a price without listings or without the lot area', asyn
   );
 });
 
-type LotSetup = {
-  groupId: string;
-  opportunityId: string;
-  owner: Awaited<ReturnType<typeof groupWithPeople>>['people'][number];
-  ports: ReturnType<typeof testPorts>;
-};
+type LotSetup = { groupId: string; opportunityId: string; owner: Person; ports: Ports };

@@ -9,18 +9,10 @@ import {
 import { changeMemberRole, openSearch, saveSearch } from '#source/application/people';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
-import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { partnerGroup, trioGroup } from '#tests/support/lot-setup';
 
 test('lists what the others did in the groups of the person and counts it until read', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    return;
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   await saveSearch(ports, owner, group.id, openSearch());
   await saveSearch(ports, partner, group.id, openSearch());
   const first = await notifications(ports, owner);
@@ -49,15 +41,7 @@ test('lists what the others did in the groups of the person and counts it until 
 });
 
 test('reads and unreads one notification at a time and clears every choice when all are read', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    return;
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   await saveSearch(ports, partner, group.id, openSearch());
   await saveSearch(ports, partner, group.id, openSearch());
   const listed = await notifications(ports, owner);
@@ -79,16 +63,7 @@ test('reads and unreads one notification at a time and clears every choice when 
 });
 
 test('keeps invitations and role changes for the admins of the group', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-    'third@example.test',
-  ]);
-  const [owner, partner, third] = people;
-  if (owner == null || partner == null || third == null) {
-    return;
-  }
+  const { group, owner, partner, ports, third } = await trioGroup();
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await saveSearch(ports, owner, group.id, openSearch());
   const seenByPartner = await notifications(ports, partner);

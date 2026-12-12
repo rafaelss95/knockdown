@@ -7,20 +7,14 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
 import { FieldProblem } from '#source/domain/lot-evidence';
 import { TaskEffect, TaskKind } from '#source/domain/tasks';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedLot } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 7_000_000;
 
 test('keeps a confirmed correction through later lists and shows every version', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'first.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const { group, opportunity, owner, ports } = await importedLot(undefined, 'first.csv');
   const id = opportunity?.id ?? '';
   const corrected = await recordLotField(
     ports,
@@ -67,14 +61,7 @@ test('keeps a confirmed correction through later lists and shows every version',
 });
 
 test('never lets a later list overwrite a confirmed value and asks the group to settle it', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'first.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const { group, opportunity, owner, ports } = await importedLot(undefined, 'first.csv');
   const id = opportunity?.id ?? '';
   const confirmedPrice = sampleLot().priceInCents;
   await recordLotField(ports, owner, id, LotField.PRICE, confirmedPrice, {

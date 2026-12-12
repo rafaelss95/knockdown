@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import type { ReferenceDeal } from '#tests/support/deal-setup';
 import {
   copy,
   decisionRuleLabel,
@@ -17,6 +18,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
   dialogClosed,
+  keepEditing,
   loadedDialog,
   openDialog,
   shownToast,
@@ -32,12 +34,7 @@ const FAR_IN_PIXELS = 120;
 const NEAR_IN_PIXELS = 2;
 
 test('drags a card forward to the column under the pointer', async () => {
-  const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', {
-    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
-  });
+  const { handle } = await openedPipeline();
   expect(handle.closest('li')).toHaveTextContent(
     /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
   );
@@ -77,12 +74,7 @@ test('drags a card forward to the column under the pointer', async () => {
 });
 
 test('lifts the dragged card under the pointer and springs it back when it stays', async () => {
-  const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', {
-    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
-  });
+  const { handle } = await openedPipeline();
   const card = handle.closest('li') ?? document.body;
   pointAt('discovered');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
@@ -114,12 +106,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
 });
 
 test('asks why before a card is discarded and lists it under Descartados', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', {
-    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
-  });
+  const { handle, people } = await openedPipeline();
   expect(
     screen.queryByRole('heading', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
   ).toBeNull();
@@ -128,13 +115,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
   fireEvent.pointerMove(window, { clientX: NEAR_IN_PIXELS, clientY: 0 });
   expect(screen.queryByText(copy.import.dropHere)).toBeNull();
   fireEvent.pointerUp(window);
-  fireEvent.click(handle);
-  fireEvent.click(
-    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
-  );
-  const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: classificationTitle(1) }),
-  );
+  const dialog = await discardDialog(handle);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
     within(dialog).findByText('Diga por que o card volta ou sai do quadro.'),
@@ -165,12 +146,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
 });
 
 test('groups analysis and diligence in one lane and names the stage of each card', async () => {
-  const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', {
-    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
-  });
+  const { handle } = await openedPipeline();
   expect(
     screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
   ).toEqual([
@@ -199,12 +175,7 @@ test('groups analysis and diligence in one lane and names the stage of each card
 });
 
 test('moves a card without dragging and puts it back when the move fails', async () => {
-  const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, FIRST_EMAIL);
-  openApplication(`/groups/${opportunity.groupId}/pipeline`);
-  const handle = await screen.findByRole('button', {
-    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
-  });
+  const { handle } = await openedPipeline();
   fireEvent.click(handle);
   expect(handle).toHaveAttribute('aria-expanded', 'true');
   const menu = await screen.findByRole('menu', { name: copy.action.moveTo });
@@ -216,13 +187,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   await waitFor(() => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
-  fireEvent.click(handle);
-  fireEvent.click(
-    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
-  );
-  const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: classificationTitle(1) }),
-  );
+  const dialog = await discardDialog(handle);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
   vi.stubGlobal(
@@ -296,10 +261,7 @@ test('shows the rules of each column and edits the saved search and the group vo
   await chooseOption(savedVote ?? reopened, copy.filter.anyChoice);
   fireEvent.click(within(reopened).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
-  fireEvent.click(within(ask).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.common.discardTitle })).toBeNull();
-  });
+  await keepEditing(ask);
   fireEvent.click(within(reopened).getByRole('button', { name: copy.action.cancel }));
   fireEvent.click(
     within(await screen.findByRole('alertdialog', { name: copy.common.discardTitle })).getByRole(
@@ -357,3 +319,33 @@ test('shows on the card and in the list how long until the next auction', async 
   await expect(screen.findByText('1ª praça · 11/12 · faltam 2 dias')).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+async function discardDialog(handle: HTMLElement): Promise<HTMLElement> {
+  fireEvent.click(handle);
+  fireEvent.click(
+    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
+  );
+  return loadedDialog(await screen.findByRole('dialog', { name: classificationTitle(1) }));
+}
+
+async function openedPipeline(): Promise<OpenedPipeline> {
+  const deal = await referenceDeal();
+  serveLocalWorker(deal.ports, FIRST_EMAIL);
+  openApplication(`/groups/${deal.opportunity.groupId}/pipeline`);
+  const handle = await screen.findByRole('button', {
+    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
+  });
+  return {
+    first: deal.first,
+    handle,
+    opportunity: deal.opportunity,
+    people: deal.people,
+    ports: deal.ports,
+    second: deal.second,
+    third: deal.third,
+  };
+}
+
+type CardHandle = { handle: HTMLElement };
+
+type OpenedPipeline = CardHandle & ReferenceDeal;

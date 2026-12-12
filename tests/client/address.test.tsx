@@ -1,28 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { CreatedLot } from '#source/contract/api';
+import type { GroupWithHouse } from '#tests/support/api-client';
 import { copy } from '#source/client/copy';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
-import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
+import { groupWithHouse } from '#tests/support/api-client';
 
-const PRICE_IN_CENTS = 9_000_000;
-
-async function groupWithLot(): Promise<GroupWithLot> {
-  const worker = serveLocalWorker();
-  const client = apiClient(worker.ports);
-  const groupPath = await newGroupPath(client);
-  const created = await jsonOf<CreatedLot>(
-    client.post(`${groupPath}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
-      kind: 'house',
-      priceInCents: PRICE_IN_CENTS,
-      saleType: 'judicial',
-      state: 'to',
-    }),
-  );
-  return { groupId: groupPath.replace('/api/groups/', ''), opportunityId: created.opportunity.id };
+async function groupWithLot(): Promise<GroupWithHouse> {
+  return groupWithHouse(serveLocalWorker().ports);
 }
 
 test('drops a parameter that no page reads', async () => {
@@ -63,5 +47,3 @@ test('writes the lot filters back in their canonical form', async () => {
     expect(window.location.search).toBe('?neighborhood=Centro&dialog=filters');
   });
 });
-
-type GroupWithLot = { groupId: string; opportunityId: string };

@@ -9,7 +9,8 @@ import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
 import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedLot, ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
@@ -18,14 +19,7 @@ const DAYS_TO_STAGE = 21;
 const FEED_LENGTH = 20;
 
 test('records the sale terms of a lot and shows the next auction stage', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const { group, opportunity, owner, ports } = await importedLot();
   const id = opportunity?.id ?? '';
   const empty = await showLot(ports, owner, id, null);
   expect(empty.saleTerms).toEqual(emptySaleTerms());
@@ -62,14 +56,7 @@ test('records the sale terms of a lot and shows the next auction stage', async (
 });
 
 test('keeps every version of the sale terms with its source, author, and time', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const { opportunity, owner, ports } = await importedLot();
   const id = opportunity?.id ?? '';
   const first = await saveSaleTerms(ports, owner, id, {
     ...emptySaleTerms(),
@@ -111,11 +98,7 @@ test('asks for a fresh check of the sale terms in the week of the auction', asyn
       return `id-${String(sequence)}`;
     },
   );
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner } = await ownerGroup(ports);
   await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
   const [opportunity] = await ports.opportunities.forGroup(group.id);
   const id = opportunity?.id ?? '';
@@ -142,12 +125,7 @@ test('asks for a fresh check of the sale terms in the week of the auction', asyn
 });
 
 test('warns about the other lots auctioned at the same time', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
+  const { group, owner, ports } = await ownerGroup();
   await importLots(
     ports,
     owner,

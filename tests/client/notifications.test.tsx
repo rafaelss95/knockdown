@@ -15,7 +15,7 @@ import { loadedDialog } from '#tests/client/controls';
 import { liveSockets } from '#tests/client/live-socket';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { ReachedObserver } from '#tests/client/reached-observer';
-import { groupWithPeople } from '#tests/support/ports';
+import { partnerGroup } from '#tests/support/lot-setup';
 
 const CHANGE_COUNT = 2;
 const FIRST_PAGE_COUNT = 30;
@@ -28,14 +28,7 @@ afterEach(() => {
 
 test('counts what the others did, lists it in a sheet, and reads it one at a time', async () => {
   const worker = serveLocalWorker();
-  const { group, people } = await groupWithPeople(worker.ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    return;
-  }
+  const { group, owner, partner } = await partnerGroup(worker.ports);
   await saveSearch(worker.ports, partner, group.id, openSearch());
   await saveSearch(worker.ports, partner, group.id, openSearch());
   openApplication(`/groups/${group.id}`);
@@ -88,14 +81,7 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
 
 test('loads the older notifications at the end of the sheet and reads one of them', async () => {
   const worker = serveLocalWorker();
-  const { group, people } = await groupWithPeople(worker.ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    return;
-  }
+  const { group, owner, partner } = await partnerGroup(worker.ports);
   for (let count = 0; count < MANY_CHANGE_COUNT; count += 1) {
     await saveSearch(worker.ports, partner, group.id, openSearch());
   }
@@ -134,14 +120,7 @@ test('loads the older notifications at the end of the sheet and reads one of the
 
 test('looks again as soon as the live socket says something changed', async () => {
   const worker = serveLocalWorker();
-  const { group, people } = await groupWithPeople(worker.ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [, partner] = people;
-  if (partner == null) {
-    return;
-  }
+  const { group, partner } = await partnerGroup(worker.ports);
   openApplication(`/groups/${group.id}`);
   await screen.findByRole('button', { name: notificationsLabel(0) });
   const [socket] = liveSockets();
@@ -154,14 +133,7 @@ test('looks again as soon as the live socket says something changed', async () =
 test('says when nothing is new and looks again every minute', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const worker = serveLocalWorker();
-  const { group, people } = await groupWithPeople(worker.ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [, partner] = people;
-  if (partner == null) {
-    return;
-  }
+  const { group, partner } = await partnerGroup(worker.ports);
   openApplication(`/groups/${group.id}`);
   fireEvent.click(await screen.findByRole('button', { name: notificationsLabel(0) }));
   const sheet = await loadedDialog(

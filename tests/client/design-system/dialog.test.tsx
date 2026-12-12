@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
@@ -78,24 +79,19 @@ test('writes an open dialog into the route and closes it from there', async () =
       };
     },
   };
-  const { rerender } = render(
+  const routed = (): ReactNode => (
     <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
       <Dialog route={NEW_DEBT_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
         <p>{copy.common.reason}</p>
       </Dialog>
-    </DialogRouterProvider>,
+    </DialogRouterProvider>
   );
+  const { rerender } = render(routed());
   fireEvent.click(screen.getByRole('button', { name: copy.debt.add }));
   expect(routes).toEqual([NEW_DEBT_ROUTE]);
   expect(registered).toEqual([NEW_DEBT_ROUTE]);
   await expect(screen.findByRole('dialog', { name: copy.debt.add })).resolves.toBeVisible();
-  rerender(
-    <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
-      <Dialog route={NEW_DEBT_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
-        <p>{copy.common.reason}</p>
-      </Dialog>
-    </DialogRouterProvider>,
-  );
+  rerender(routed());
   const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
   expect(routes).toEqual([]);

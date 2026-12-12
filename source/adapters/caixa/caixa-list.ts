@@ -20,14 +20,6 @@ const UNIT_WITH_FLOOR_LENGTH = 3;
 const UNITS_PER_FLOOR = 100;
 const requiredColumns = Object.values(CaixaColumn);
 
-export function decodeListFile(bytes: Uint8Array): string {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('');
-  }
-}
-
 export function hasCaixaHeader(text: string): boolean {
   return text.split(/\r?\n/u).some((line) => isHeader(line));
 }

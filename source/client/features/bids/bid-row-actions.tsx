@@ -5,13 +5,7 @@ import type { GroupBid } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
 import { editBid, undoBid } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
-import {
-  bidProgressStatusLabel,
-  copy,
-  lastModifiedText,
-  paymentMethodLabel,
-  stageLabel,
-} from '#source/client/copy';
+import { bidProgressStatusLabel, copy, lastModifiedText, stageLabel } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
@@ -21,8 +15,8 @@ import { PenIcon, TrashIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { SelectField } from '#source/client/design-system/select-field';
 import { bidFrom } from '#source/client/features/common/bid-form';
+import { paymentOptions } from '#source/client/features/common/payment-options';
 import { centsToField, formatShortMoment } from '#source/client/format';
-import { PaymentMethod } from '#source/domain/bid';
 
 const STAGE_CHOICE_COUNT = 2;
 const stageOptions = [
@@ -30,13 +24,6 @@ const stageOptions = [
   ...Array.from({ length: STAGE_CHOICE_COUNT }, (_, index) => ({
     label: stageLabel(index + 1),
     value: String(index + 1),
-  })),
-];
-const paymentOptions = [
-  { label: copy.common.blankChoice, value: '' },
-  ...Object.values(PaymentMethod).map((method) => ({
-    label: paymentMethodLabel(method),
-    value: method,
   })),
 ];
 

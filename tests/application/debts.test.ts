@@ -23,11 +23,7 @@ const INTEREST_IN_CENTS = 6000;
 const TAX_YEAR = 2025;
 
 test('turns the debts the buyer pays into one cost line and asks a lawyer who pays', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const before = await showLot(ports, first, opportunity.id, null);
   expect(before.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.CHECK_PROPERTY_TAX);
   const stored = await recordDebt(ports, first, opportunity.id, {
@@ -70,11 +66,7 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
 });
 
 test('closes the property tax task when the checklist says the tax was checked', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await answerChecklistItem(ports, first, opportunity.id, {
     answerStatus: ChecklistAnswerStatus.CLEAR,
     item: ChecklistItem.MUNICIPAL_PROPERTY_TAX,

@@ -21,11 +21,6 @@ export enum SkeletonVariant {
 }
 
 export function ScreenSkeleton(props: SkeletonShape): ReactNode {
-  const isSmallScreen = useSmallScreen();
-  const variant =
-    isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
-  const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
-  const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
   return (
     <output aria-busy="true" aria-label={designText().loading} className="skeleton">
       <div className="page-header">
@@ -57,22 +52,34 @@ export function ScreenSkeleton(props: SkeletonShape): ReactNode {
       {(props.sections ?? []).map((section, index) => (
         <span className="skeleton-bar" data-size={section} key={`${section}-${String(index)}`} />
       ))}
-      <SkeletonRows columns={columns} rows={rows} variant={variant} />
+      <ShapedRows
+        columnCount={props.columnCount}
+        rowCount={props.rowCount}
+        variant={props.variant}
+      />
     </output>
   );
 }
 
 export function ListSkeleton(props: SkeletonShape): ReactNode {
+  return (
+    <output aria-busy="true" aria-label={designText().loading} className="skeleton">
+      <ShapedRows
+        columnCount={props.columnCount}
+        rowCount={props.rowCount}
+        variant={props.variant}
+      />
+    </output>
+  );
+}
+
+function ShapedRows(props: RowsShape): ReactNode {
   const isSmallScreen = useSmallScreen();
   const variant =
     isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
   const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
   const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
-  return (
-    <output aria-busy="true" aria-label={designText().loading} className="skeleton">
-      <SkeletonRows columns={columns} rows={rows} variant={variant} />
-    </output>
-  );
+  return <SkeletonRows columns={columns} rows={rows} variant={variant} />;
 }
 
 function SkeletonRows(props: SkeletonRowsProps): ReactNode {
@@ -173,3 +180,5 @@ export type SkeletonShape = {
   sections?: readonly SkeletonSection[] | undefined;
   variant: SkeletonVariant;
 };
+
+type RowsShape = { columnCount: number; rowCount: number; variant: SkeletonVariant };

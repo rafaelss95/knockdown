@@ -12,11 +12,14 @@
 }
 
 .sheet-column-head {
-  color: var(--color-text-faint);
-  font-size: var(--font-size-caption);
   font-weight: 400;
   letter-spacing: 0.0625rem;
   text-transform: uppercase;
+}
+
+.sheet:not([data-look="framed"]) .sheet-column-head {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-caption);
 }
 
 .sheet-cell {
@@ -71,9 +74,6 @@
 .sheet[data-look="framed"] .sheet-column-head {
   color: var(--color-text-soft);
   font-size: var(--font-size-tiny);
-  font-weight: 400;
-  letter-spacing: 0.0625rem;
-  text-transform: uppercase;
 }
 
 .sheet[data-look="framed"] .sheet-row-head {

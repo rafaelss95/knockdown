@@ -3,7 +3,6 @@ import { changeBidProgressStatus, recordBid, undoBid } from '#source/application
 import { listOpportunities, updateDocuments } from '#source/application/opportunities';
 import { ruleFor, saveDecisionRule } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
-import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { castVote } from '#source/application/votes';
@@ -18,8 +17,7 @@ import {
   VoteChoice,
 } from '#source/domain/decision';
 import { PipelineColumn } from '#source/domain/pipeline';
-import { emptySaleTerms } from '#source/domain/sale-terms';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { referenceDeal, voteToEnterAuction } from '#tests/support/deal-setup';
 
 const AUCTION_DATE = '2027-01-15';
 const NOTICE_LINK = 'https://example.test/notice.pdf';
@@ -29,11 +27,7 @@ const RECENT_ACTIVITY_COUNT = 50;
 const AUTOMATIC_MOVE_COUNT = 5;
 
 test('walks a lot from triage to won with automatic moves', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second, third] = people;
-  if (first == null || second == null || third == null) {
-    return;
-  }
+  const { first, opportunity, people, ports, second, third } = await referenceDeal();
   const open = await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   expect(open.tally).toEqual({
     outcome: DecisionOutcome.OPEN,
@@ -53,13 +47,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
     sourceLink: '',
   });
   expect(documented.pipelineColumn).toBe(PipelineColumn.DILIGENCE);
-  await saveSaleTerms(ports, first, opportunity.id, {
-    ...emptySaleTerms(),
-    stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: AUCTION_DATE }],
-  });
-  for (const person of people) {
-    await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
-  }
+  await voteToEnterAuction({ auctionDate: AUCTION_DATE, opportunity, people, ports });
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     pipelineColumn: PipelineColumn.READY_TO_BID,
   });
@@ -96,11 +84,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
 });
 
 test('rejects a lot when most people discard it', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.AGAINST);
   const result = await castVote(
     ports,
@@ -113,11 +97,7 @@ test('rejects a lot when most people discard it', async () => {
 });
 
 test('records, refuses, and undoes bids', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   const planned = await recordBid(
     ports,
     first,
@@ -169,11 +149,7 @@ test('settles every card in the daily job and logs the run', async () => {
 });
 
 test('follows a group rule that needs everyone in triage', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   await saveDecisionRule(ports, first, opportunity.groupId, {
     rule: DecisionRule.EVERYONE,
     subject: DecisionSubject.TRIAGE,
@@ -193,11 +169,7 @@ test('follows a group rule that needs everyone in triage', async () => {
 });
 
 test('lists who voted and who has not voted yet while a decision is open', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second, third] = people;
-  if (first == null || second == null || third == null) {
-    return;
-  }
+  const { first, opportunity, ports, second, third } = await referenceDeal();
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   const view = await showLot(ports, first, opportunity.id, null);
   expect(view.decisions).toEqual([

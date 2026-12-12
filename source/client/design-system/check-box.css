@@ -1,0 +1,18 @@
+.check-box {
+  align-items: center;
+  border: 0.0625rem solid var(--color-control);
+  border-radius: 0.1875rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  height: 0.875rem;
+  justify-content: center;
+  transition: var(--transition-control);
+  width: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-box {
+    transition: none;
+  }
+}

@@ -32,22 +32,16 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 import { bidFrom } from '#source/client/features/common/bid-form';
+import { paymentOptions } from '#source/client/features/common/payment-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField, formatMoney } from '#source/client/format';
 import { submittedForm } from '#source/client/forms';
-import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
+import { BidProgressStatus } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;
 const progressStatusOptions = [BidProgressStatus.PLANNED, BidProgressStatus.PLACED].map(
   (progressStatus) => ({ label: bidProgressStatusLabel(progressStatus), value: progressStatus }),
 );
-const paymentOptions = [
-  { label: copy.common.blankChoice, value: '' },
-  ...Object.values(PaymentMethod).map((method) => ({
-    label: paymentMethodLabel(method),
-    value: method,
-  })),
-];
 
 function needsConfirmation(progressStatus: BidProgressStatus): boolean {
   switch (progressStatus) {

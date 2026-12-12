@@ -1,18 +1,16 @@
 import { expect, test } from 'vitest';
+import type { Person, Ports } from '#source/application/ports';
 import { readListing } from '#source/application/listing-readings';
 import { ValidationError } from '#source/application/validation-error';
 import { ListingField, ListingReadingResultStatus } from '#source/domain/listing-reading';
-import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { testPorts } from '#tests/support/ports';
 
 const PAGE_TEXT = 'Apartamento com 2 quartos. Valor de Avaliação: R$ 150.000,00';
 
 async function owned(pageText: string | null): Promise<Setup> {
   const ports = { ...testPorts(), listingPages: { text: async () => pageText } };
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner } = await ownerGroup(ports);
   return { groupId: group.id, owner, ports };
 }
 
@@ -53,8 +51,4 @@ test('reads pasted text without the link and refuses private or broken links', a
   }
 });
 
-type Setup = {
-  groupId: string;
-  owner: Awaited<ReturnType<typeof groupWithPeople>>['people'][number];
-  ports: ReturnType<typeof testPorts>;
-};
+type Setup = { groupId: string; owner: Person; ports: Ports };

@@ -20,30 +20,7 @@ import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typo
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import '#source/client/design-system/dialog.css';
 
-export function Dialog(props: DialogProps): ReactNode {
-  return (
-    <DialogFrame
-      description={props.description}
-      headAction={props.headAction}
-      isCloseBlocked={props.isCloseBlocked}
-      isCloseShown={props.isCloseShown}
-      isOpen={props.isOpen}
-      isTriggerIconOnly={props.isTriggerIconOnly}
-      onBlockedClose={props.onBlockedClose}
-      onClose={props.onClose}
-      onOpenChange={props.onOpenChange}
-      route={props.route}
-      title={props.title}
-      triggerIcon={props.triggerIcon}
-      triggerLabel={props.triggerLabel}
-      triggerRow={props.triggerRow}
-      triggerSize={props.triggerSize}
-      triggerTone={props.triggerTone}
-    >
-      {props.children}
-    </DialogFrame>
-  );
-}
+export const Dialog: (props: DialogProps) => ReactNode = DialogFrame;
 
 export function DialogForm(props: DialogFormProps): ReactNode {
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -19,11 +19,7 @@ const DEPOSIT_IN_CENTS = 500_000;
 const SECOND_STAGE_NUMBER = 2;
 
 test('shows each member the bidder and their own share of a group bid', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   const outsider = await signIn(ports, 'outsider@example.test');
   await ports.groups.addMember(opportunity.groupId, outsider.id, GroupRole.PARTNER, {
     at: ports.clock(),
@@ -51,11 +47,7 @@ test('shows each member the bidder and their own share of a group bid', async ()
 });
 
 test('keeps the stage, the deposit, and the payment method of a bid', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const terms = {
     depositInCents: DEPOSIT_IN_CENTS,
     paymentMethod: PaymentMethod.FINANCING,
@@ -81,11 +73,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
 });
 
 test('lets the author edit the amount, the progress status, and the terms of a bid', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   const { bid } = await recordBid(
     ports,
     first,

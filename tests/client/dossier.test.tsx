@@ -21,10 +21,6 @@ async function openReference(path: string): Promise<string> {
   return opportunity.groupId;
 }
 
-function section(name: string): HTMLElement {
-  return panelSection(name);
-}
-
 test('prints the dossier of a lot with every number and its evidence', async () => {
   const groupId = await openReference('dossier');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -32,17 +28,17 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   );
   expect(document.body).toHaveTextContent('Gerado por first');
   expect(document.body).toHaveTextContent('R$ 101.425,89');
-  expect(section(copy.cost.sheet)).toHaveTextContent(costKindLabel(CostLineKind.AGGREGATE));
-  expect(section(copy.lot.facts)).toHaveTextContent(copy.filter.price);
-  expect(section(copy.debt.title)).toHaveTextContent(copy.debt.empty);
-  expect(section(copy.common.history)).toHaveTextContent('list.csv');
+  expect(panelSection(copy.cost.sheet)).toHaveTextContent(costKindLabel(CostLineKind.AGGREGATE));
+  expect(panelSection(copy.lot.facts)).toHaveTextContent(copy.filter.price);
+  expect(panelSection(copy.debt.title)).toHaveTextContent(copy.debt.empty);
+  expect(panelSection(copy.common.history)).toHaveTextContent('list.csv');
   await waitFor(() => {
     expect(within(appBar()).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
       'href',
       `/groups/${groupId}`,
     );
   });
-  const checklist = section(copy.checklist.title);
+  const checklist = panelSection(copy.checklist.title);
   const [first] = within(checklist).getAllByRole('listitem');
   fireEvent.click(within(first ?? checklist).getByRole('button'));
   const item = await loadedDialog(await screen.findByRole('dialog'));
@@ -51,7 +47,7 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   });
   fireEvent.click(within(item).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(section(copy.checklist.title)).toHaveTextContent('Tudo certo');
+    expect(panelSection(copy.checklist.title)).toHaveTextContent('Tudo certo');
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -69,11 +65,11 @@ test('exports the dossier with the sections the person chose', async () => {
   await waitFor(() => {
     expect(print).toHaveBeenCalledWith();
   });
-  expect(section(copy.common.history).closest('[data-print]')).toHaveAttribute(
+  expect(panelSection(copy.common.history).closest('[data-print]')).toHaveAttribute(
     'data-print',
     'hidden',
   );
-  expect(section(copy.cost.sheet).closest('[data-print]')).toBeNull();
+  expect(panelSection(copy.cost.sheet).closest('[data-print]')).toBeNull();
 });
 
 test('simulates another group without changing the deal', async () => {

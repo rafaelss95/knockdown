@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { costTemplate } from '#source/application/cost-template';
-import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import {
   removeCostLine,
@@ -15,7 +14,7 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { BindingLimit } from '#source/domain/group';
 import { TaskKind } from '#source/domain/tasks';
 import { referenceDeal } from '#tests/support/deal-setup';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedLot } from '#tests/support/lot-setup';
 import { aggregateLine, costLine, REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 
 const FIXED_COST_IN_CENTS = 100_000;
@@ -23,14 +22,7 @@ const WHOLE_RATE_IN_BASIS_POINTS = 10_000;
 const PLAN_BID_IN_CENTS = 5_642_589;
 
 test('opens a new lot with the cost template filled from the system defaults', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
+  const { opportunity, owner, ports } = await importedLot();
   const view = await showLot(ports, owner, opportunity?.id ?? '', null);
   expect(view.analysis.evaluation.result).not.toBeNull();
   expect(view.analysis.scenario.costLines.map((line) => line.label)).toEqual(
@@ -52,11 +44,7 @@ test('opens a new lot with the cost template filled from the system defaults', a
 });
 
 test('reproduces the reference deal through the use cases', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const view = await showLot(ports, first, opportunity.id, null);
   expect(view.analysis.evaluation.result).toMatchObject({
     profitInCents: 2_286_911,
@@ -80,11 +68,7 @@ test('reproduces the reference deal through the use cases', async () => {
 });
 
 test('edits and removes cost lines and refuses invalid input', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await saveCostLine(
     ports,
     first,
@@ -131,11 +115,7 @@ test('edits and removes cost lines and refuses invalid input', async () => {
 });
 
 test('refuses a cost rate above 100 percent', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const rate = costLine({
     kind: CostLineKind.PERCENTAGE_OF_BID,
     rateInBasisPoints: WHOLE_RATE_IN_BASIS_POINTS + 1,
@@ -155,11 +135,7 @@ test('hides a lot from people outside its group', async () => {
 });
 
 test('refuses to mark the aggregate itself as an itemized part', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await expect(
     saveCostLine(ports, first, opportunity.id, { ...aggregateLine(), isItemized: true }, null),
   ).rejects.toThrow(new ValidationError(['itemized-kind']));

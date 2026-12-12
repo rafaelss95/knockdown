@@ -40,6 +40,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import { LotCardHead } from '#source/client/features/common/lot-card-head';
 import { MiniRuler } from '#source/client/features/common/mini-ruler';
 import {
   VerdictBadge,
@@ -255,17 +256,10 @@ function LotCard(props: LotCardProps): ReactNode {
             }
       }
     >
-      <Stack
-        align={Alignment.CENTER}
-        direction={Direction.ROW}
-        gap={Space.MEDIUM}
-        justify={Justification.BETWEEN}
-      >
-        <Text isSingleLine size={TextSize.BODY} tone={TextTone.SOFT}>
-          {lotNumberText(lot.sourceIdentifier)}
-        </Text>
-        <VerdictBadge verdict={analysis.judgment.verdict} />
-      </Stack>
+      <LotCardHead
+        badge={<VerdictBadge verdict={analysis.judgment.verdict} />}
+        sourceIdentifier={lot.sourceIdentifier}
+      />
       <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
         {lotHeadline(lot)}
       </Paragraph>

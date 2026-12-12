@@ -166,19 +166,6 @@
   justify-content: flex-start;
 }
 
-.select-box {
-  align-items: center;
-  border: 0.0625rem solid var(--color-control);
-  border-radius: 0.1875rem;
-  box-sizing: border-box;
-  display: inline-flex;
-  flex: none;
-  height: 0.875rem;
-  justify-content: center;
-  transition: background var(--motion-quick) ease-out, border-color var(--motion-quick) ease-out;
-  width: 0.875rem;
-}
-
 .select-option[data-selected] .select-box {
   background: var(--color-button);
   border-color: var(--color-button);
@@ -197,8 +184,7 @@
   .select-icon,
   .select-list,
   .select-option,
-  .select-trigger,
-  .select-box {
+  .select-trigger {
     transition: none;
   }
 }

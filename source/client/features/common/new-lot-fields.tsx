@@ -5,13 +5,7 @@ import type { ListingSuggestion } from '#source/domain/listing-reading';
 import type { Lot } from '#source/domain/lot';
 import type { LotLock } from '#source/domain/lot-edit';
 import { lookUpPostalCode } from '#source/client/api/places';
-import {
-  copy,
-  propertyKindLabel,
-  saleTypeLabel,
-  stateNameOf,
-  suggestionSourceText,
-} from '#source/client/copy';
+import { copy, stateNameOf, suggestionSourceText } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { DecimalField } from '#source/client/design-system/decimal-field';
 import { FieldRow } from '#source/client/design-system/form-section';
@@ -27,6 +21,11 @@ import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { ListingReadingPanel } from '#source/client/features/common/listing-reading-panel';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
+import {
+  cityOptions,
+  kindOptions,
+  saleTypeOptions,
+} from '#source/client/features/common/select-options';
 import { centsToField } from '#source/client/format';
 import { useListingReading } from '#source/client/listing-reading';
 import { SaleType } from '#source/domain/diligence';
@@ -63,14 +62,6 @@ const emptyFacts: LotFacts = {
 const stateOptions: readonly SelectOption[] = stateCodes
   .map((code) => ({ label: stateNameOf(code), value: code }))
   .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR'));
-const kindOptions = Object.values(PropertyKind).map((kind) => ({
-  label: propertyKindLabel(kind),
-  value: kind,
-}));
-const saleTypeOptions = Object.values(SaleType).map((saleType) => ({
-  label: saleTypeLabel(saleType),
-  value: saleType,
-}));
 
 function isLinkShown(entry: LotEntry): boolean {
   switch (entry) {
@@ -519,11 +510,6 @@ function placeFieldOf(part: Exclude<PlacePart, 'state'>): PlaceField {
     case 'neighborhood':
       return ListingField.NEIGHBORHOOD;
   }
-}
-
-function cityOptions(names: readonly string[], chosen: string): readonly SelectOption[] {
-  const all = chosen.length === 0 || names.includes(chosen) ? names : [chosen, ...names];
-  return all.map((name) => ({ label: name, value: name }));
 }
 
 type LotFacts = Readonly<Record<FactField, string>>;

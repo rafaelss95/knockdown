@@ -33,11 +33,7 @@ const POCKET_BID_LIMIT_IN_CENTS = 5_642_589;
 const WHOLE_SHARE_IN_BASIS_POINTS = 10_000;
 
 test('keeps one bidder and lets the group switch the share mode', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   await joinDeal(ports, first, opportunity.id);
   await updateDealMember(ports, first, opportunity.id, {
     maximumContributionInCents: null,
@@ -56,11 +52,7 @@ test('keeps one bidder and lets the group switch the share mode', async () => {
 });
 
 test('plans with proportional shares once every contribution is known', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await setShareMode(ports, first, opportunity.id, ShareMode.PROPORTIONAL);
   const view = await showLot(ports, first, opportunity.id, null);
   expect(view.analysis.groupPlan?.groupBidCeilingInCents).toBe(PROPORTIONAL_CEILING_IN_CENTS);
@@ -99,11 +91,7 @@ test('adds only group members to a deal and removes them on request', async () =
 });
 
 test('records the purchase structure and the exit rule and asks for them while missing', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const before = await showLot(ports, first, opportunity.id, null);
   expect(before.analysis.tasks.map((task) => task.kind)).toContain(
     TaskKind.CHOOSE_PURCHASE_STRUCTURE,
@@ -123,11 +111,7 @@ test('records the purchase structure and the exit rule and asks for them while m
 });
 
 test('turns a checklist concern into a critical task until it is cleared', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await answerChecklistItem(ports, first, opportunity.id, {
     answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.LIENS,
@@ -169,11 +153,7 @@ test('turns a checklist concern into a critical task until it is cleared', async
 });
 
 test('keeps the shared checklist answers and drops the others when the sale type changes', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   for (const item of [ChecklistItem.EVICTION_STEPS, ChecklistItem.LIENS]) {
     await answerChecklistItem(ports, first, opportunity.id, {
       answerStatus: ChecklistAnswerStatus.CONCERN,
@@ -195,11 +175,7 @@ test('keeps the shared checklist answers and drops the others when the sale type
 });
 
 test('asks for a professional review until a member records one for every subject', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const before = await showLot(ports, first, opportunity.id, null);
   expect(before.analysis.tasks).toContainEqual({
     effects: [TaskEffect.EVIDENCE],
@@ -255,11 +231,7 @@ test('asks for a professional review until a member records one for every subjec
 });
 
 test('simulates another share mode or member count and keeps the saved deal', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   const contributionsInCents = [
     FIRST_CONTRIBUTION_IN_CENTS,
     SECOND_CONTRIBUTION_IN_CENTS,

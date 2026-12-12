@@ -13,7 +13,8 @@ import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { LotEditProblem, lockedLotFields } from '#source/domain/lot-edit';
 import { thirdNeighborhood } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const NEW_PRICE_IN_CENTS = 8_200_000;
 const NEW_AREA_IN_SQUARE_DECIMETERS = 4425;
@@ -42,12 +43,7 @@ function editOf(lot: Lot): LotEdit {
 }
 
 async function setup(): Promise<EditSetup> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner, ports } = await ownerGroup();
   return { groupId: group.id, owner, ports };
 }
 

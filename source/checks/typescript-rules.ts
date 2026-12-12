@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import ts from 'typescript';
-import { scriptKindForPath } from '#source/checks/file-kinds';
+import { parsedScript } from '#source/checks/file-kinds';
 
 const visibleAttributeNames = new Set(['alt', 'aria-label', 'placeholder', 'title']);
 
@@ -9,13 +9,7 @@ function isCopyFile(filePath: string): boolean {
 }
 
 export function typescriptProblems(filePath: string, text: string): readonly string[] {
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
+  const sourceFile = parsedScript(filePath, text);
   const problems: string[] = [];
   if (hasComment(sourceFile)) {
     problems.push(`${filePath} has a comment`);

@@ -7,7 +7,8 @@ import { saveAssumptions, signIn } from '#source/application/people';
 import { groupNeighborhoods, postalAddress, stateCities } from '#source/application/places';
 import { ValidationError } from '#source/application/validation-error';
 import { coastCity, otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot, testPorts } from '#tests/support/ports';
 
 const CITY_PRICE_IN_CENTS = 250_000;
 
@@ -41,12 +42,7 @@ test('checks the CEP and the state before asking the providers', async () => {
 });
 
 test('suggests the neighborhoods of a city from the lots and the prices of the group', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner, ports } = await ownerGroup();
   const links = { noticeLink: '', propertyRecordLink: '' };
   await createOpportunity(
     ports,

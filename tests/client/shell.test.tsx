@@ -1,5 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import type { Person, PurchaseGroup } from '#source/application/ports';
+import type { LocalWorker } from '#tests/client/local-worker';
 import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
 import { initialsOf } from '#source/client/account';
@@ -17,6 +19,20 @@ import { sampleLot } from '#tests/support/ports';
 
 const NEW_NAME = fakePersonName();
 
+async function openAccountMenu(): Promise<void> {
+  open('/nowhere');
+  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
+  const avatar = await within(appBar()).findByText('OW');
+  fireEvent.click(avatar.closest('button') ?? avatar);
+}
+
+async function twoGroups(): Promise<TwoGroups> {
+  const worker = serveLocalWorker();
+  const owner = await signIn(worker.ports, 'owner@example.test');
+  const first = await createGroup(worker.ports, owner, `${partnersGroupName} de ${sampleCity}`);
+  const second = await createGroup(worker.ports, owner, familyGroupName);
+  return { first, owner, second, worker };
+}
 test('shows the missing page inside the shell with the links to the groups', async () => {
   open('/nowhere');
   await expect(
@@ -61,10 +77,7 @@ test('toggles between the light and the dark theme and keeps the choice', async 
 
 test('lists the identity, the theme, the terms and the sign out in the account menu', async () => {
   serveLocalWorker();
-  open('/nowhere');
-  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
-  const avatar = await within(appBar()).findByText('OW');
-  fireEvent.click(avatar.closest('button') ?? avatar);
+  await openAccountMenu();
   const terms = await screen.findByRole('link', { name: copy.terms.title });
   expect(screen.getByText('owner@example.test')).toBeVisible();
   expect(screen.getByText(copy.account.accessIdentity)).toBeVisible();
@@ -144,10 +157,7 @@ test('shows the terms and privacy page', async () => {
 test('restarts the onboarding from the account menu', async () => {
   serveLocalWorker();
   window.localStorage.setItem('onboarding', 'finished');
-  open('/nowhere');
-  await screen.findByRole('heading', { name: copy.app.missingPageTitle });
-  const avatar = await within(appBar()).findByText('OW');
-  fireEvent.click(avatar.closest('button') ?? avatar);
+  await openAccountMenu();
   fireEvent.click(await screen.findByRole('link', { name: copy.account.restartOnboarding }));
   await waitFor(() => {
     expect(window.location.pathname).toBe('/onboarding');
@@ -206,10 +216,7 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
 });
 
 test('switches the group from the selector beside the brand and keeps the screen', async () => {
-  const worker = serveLocalWorker();
-  const owner = await signIn(worker.ports, 'owner@example.test');
-  const first = await createGroup(worker.ports, owner, `${partnersGroupName} de ${sampleCity}`);
-  const second = await createGroup(worker.ports, owner, familyGroupName);
+  const { first, second } = await twoGroups();
   open(`/groups/${first.id}/pipeline`);
   fireEvent.click(
     await within(appBar()).findByRole('button', { name: `${partnersGroupName} de ${sampleCity}` }),
@@ -238,10 +245,7 @@ test('switches the group from the selector beside the brand and keeps the screen
 });
 
 test('switches to the lots of another group from a lot page', async () => {
-  const worker = serveLocalWorker();
-  const owner = await signIn(worker.ports, 'owner@example.test');
-  const first = await createGroup(worker.ports, owner, `${partnersGroupName} de ${sampleCity}`);
-  const second = await createGroup(worker.ports, owner, familyGroupName);
+  const { first, owner, second, worker } = await twoGroups();
   await importLots(worker.ports, owner, first.id, [sampleLot()], 'list.csv');
   const [opportunity] = await worker.ports.opportunities.forGroup(first.id);
   open(`/opportunities/${opportunity?.id ?? ''}`);
@@ -290,3 +294,10 @@ test('keeps the page when the logo points to the page already shown', async () =
   fireEvent.click(brand);
   expect(window.location.search).toBe('?verdict=worthwhile');
 });
+
+type TwoGroups = {
+  first: PurchaseGroup;
+  owner: Person;
+  second: PurchaseGroup;
+  worker: LocalWorker;
+};

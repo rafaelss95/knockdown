@@ -6,19 +6,15 @@ import { automaticActivity } from '#source/application/pipeline-automation';
 import { moveCard } from '#source/application/pipeline-moves';
 import { ActivityKind } from '#source/domain/activity';
 import { MoveReason, PipelineColumn } from '#source/domain/pipeline';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot } from '#tests/support/ports';
 
 const DISCARDED_COUNT = 2;
 const ARCHIVED_COUNT = 2;
 const SOURCE_IDENTIFIERS = ['2000000000001', '2000000000002', '2000000000003'] as const;
 
 test('says why each lot in the discarded column is there and leaves the others out', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
+  const { group, owner, ports } = await ownerGroup();
   await importLots(
     ports,
     owner,

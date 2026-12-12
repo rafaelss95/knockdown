@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { CreatedLot } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { contentKey } from '#source/client/keys';
@@ -9,30 +8,15 @@ import { Store } from '#source/client/store';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
-import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
+import { groupWithHouse } from '#tests/support/api-client';
 
-const PRICE_IN_CENTS = 9_000_000;
 const SECONDARY_BUTTON = 1;
 const FIRST_VALUE = 1;
 const SECOND_VALUE = 2;
 const THIRD_VALUE = 3;
 
 async function openLots(): Promise<string> {
-  const worker = serveLocalWorker();
-  const client = apiClient(worker.ports);
-  const groupPath = await newGroupPath(client);
-  await jsonOf<CreatedLot>(
-    client.post(`${groupPath}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
-      kind: 'house',
-      priceInCents: PRICE_IN_CENTS,
-      saleType: 'judicial',
-      state: 'to',
-    }),
-  );
-  const groupId = groupPath.replace('/api/groups/', '');
+  const { groupId } = await groupWithHouse(serveLocalWorker().ports);
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   return groupId;

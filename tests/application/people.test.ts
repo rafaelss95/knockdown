@@ -18,6 +18,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { sampleCity, sampleFirstName, sampleGroupName } from '#tests/support/fake';
+import { partnerGroup, trioGroup } from '#tests/support/lot-setup';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
 const TOO_LONG_NAME_LENGTH = 41;
@@ -95,15 +96,7 @@ test('signs in the same new person once when two requests arrive together', asyn
 });
 
 test('lets only the admin rename the group, with a name of 1 to 60 characters', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-  ]);
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   const roles = await ports.groups.members(group.id);
   expect(roles.map((member) => member.role)).toEqual([GroupRole.ADMIN, GroupRole.PARTNER]);
   await expect(renameGroup(ports, partner, group.id, 'Grupo Teste')).rejects.toEqual(
@@ -132,16 +125,7 @@ test('lets only the admin rename the group, with a name of 1 to 60 characters', 
 });
 
 test('lets an admin change roles and remove members but never leave the group without an admin', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [
-    'owner@example.test',
-    'partner@example.test',
-    'third@example.test',
-  ]);
-  const [owner, partner, third] = people;
-  if (owner == null || partner == null || third == null) {
-    throw new RangeError('the group needs three people');
-  }
+  const { group, owner, partner, ports, third } = await trioGroup();
   const adminOnly = new ValidationError([GroupSettingsProblem.ADMIN_ONLY]);
   await expect(addGroupMember(ports, partner, group.id, 'new@example.test')).rejects.toEqual(
     adminOnly,

@@ -1,6 +1,6 @@
 import { sep } from 'node:path';
 import ts from 'typescript';
-import { isTypeScriptSourceFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
 
 const DATABASE_FOLDER = `${sep}source${sep}adapters${sep}database${sep}`;
 const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
@@ -33,13 +33,7 @@ export function sqlAuditProblems(filePath: string, text: string): readonly strin
 }
 
 function queriesIn(filePath: string, text: string): readonly string[] {
-  const tree = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
+  const tree = parsedScript(filePath, text);
   const queries: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isStringLiteralLike(node)) {

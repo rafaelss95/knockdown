@@ -168,7 +168,7 @@ Sort JSON keys, enum members, `type` fields, the attributes of each JSX element 
 
 ## Checks
 
-`npm run check` runs oxlint, oxfmt, Stylelint, the TypeScript compiler, the sort check, the line ending check, the source rules, the dead code check, the tests, and the commit subject check.
+`npm run check` runs oxlint, oxfmt, Stylelint, the TypeScript compiler, the sort check, the line ending check, the source rules, the dead code check, the duplicate code check, the tests, and the commit subject check. The duplicate code check is jscpd with no clone allowed in the scripts, the source, or the tests, counting blocks of 50 tokens and 5 lines and leaving import lists out. A repeated block becomes a shared function, component, constant, or test helper.
 
 Run `npm run check` before handing off a change. For a reported regression, add a test that reproduces it first. Review the final diff. If a check cannot run, report the blocker and do not claim it passed.
 

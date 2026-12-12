@@ -24,7 +24,8 @@ import { LotField } from '#source/domain/lot';
 import { Profession } from '#source/domain/review';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { referenceDeal } from '#tests/support/deal-setup';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importedLot, ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const DEBT_IN_CENTS = 150_000;
@@ -74,11 +75,7 @@ async function addRecords(ports: Ports, actor: Person, opportunity: Opportunity)
 async function groupQueryCounts(lotCount: number): Promise<GroupQueryCounts> {
   const { counter, database } = countedDatabase(sqliteDatabase());
   const ports = testPorts(database);
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner } = await ownerGroup(ports);
   const lots = Array.from({ length: lotCount }, (_, index) =>
     sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
   );
@@ -97,11 +94,7 @@ async function groupQueryCounts(lotCount: number): Promise<GroupQueryCounts> {
 }
 
 test('analyzes every lot of a group read at once exactly as it analyzes one lot', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   await addRecords(ports, first, opportunity);
   await importLots(
     ports,
@@ -136,11 +129,7 @@ test('analyzes every lot of a group read at once exactly as it analyzes one lot'
 });
 
 test('reads the latest vote of each person and every bid of each lot in a group', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, second] = people;
-  if (first == null || second == null) {
-    return;
-  }
+  const { first, opportunity, ports, second } = await referenceDeal();
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   await castVote(ports, second, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.AGAINST);
@@ -175,17 +164,7 @@ type GroupQueryCounts = {
 };
 
 test('leaves the sensitivity tables out of a summary for the lists', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
-  if (owner == null) {
-    return;
-  }
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  if (opportunity == null) {
-    return;
-  }
+  const { group, opportunity, ports } = await importedLot();
   const records = await groupRecords(ports, group.id);
   const summary = analyzeRecords(
     opportunity,

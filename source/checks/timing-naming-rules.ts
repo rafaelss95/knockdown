@@ -1,21 +1,15 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { scriptSource } from '#source/checks/file-kinds';
 
 const TIME_CONSTANT_MILLISECONDS_SUFFIX = '_IN_MILLISECONDS';
 const timeMeasurePattern =
   /(?:Delay|Duration|Timeout|Interval|Hold|Stagger|Pause|Wait|Vibrate|SampleWindow)/u;
 
 export function timingNamingProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
+  const source = scriptSource(filePath, text);
+  if (source == null) {
     return [];
   }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
   return timingNamingProblemsFromSource(source, filePath);
 }
 

@@ -1,7 +1,7 @@
 import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { auditStamp } from '#source/application/audit';
-import { automaticMoveOrigin } from '#source/application/pipeline-moves';
+import { isUndoableMove } from '#source/application/pipeline-moves';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
 
@@ -53,19 +53,12 @@ export async function notifications(
       continue;
     }
     const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
-    const isLatestMove =
-      activity.kind === ActivityKind.CARD_MOVED &&
-      opportunity != null &&
-      !movedIds.has(opportunity.id);
-    if (isLatestMove) {
-      movedIds.add(opportunity.id);
-    }
     const state = states.get(activity.activityNumber);
     entries.push({
       activity,
       activityNumber: activity.activityNumber,
       actorName: activity.createdBy == null ? null : (roster.names.get(activity.createdBy) ?? null),
-      canUndo: isLatestMove && automaticMoveOrigin(activity, opportunity) != null,
+      canUndo: isUndoableMove(activity, opportunity, movedIds),
       groupName: groupNames.get(activity.groupId) ?? '',
       isUnread: state == null ? readAt == null || activity.createdAt > readAt : !state,
       lotAddress: opportunity?.lot.address ?? null,

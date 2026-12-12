@@ -83,11 +83,7 @@ test('records who changed each part of a lot and keeps what a member removed', a
 });
 
 test('records each change of the group settings in the feed', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await saveDecisionRule(ports, first, opportunity.groupId, {
     rule: DecisionRule.EVERYONE,
     subject: DecisionSubject.TRIAGE,

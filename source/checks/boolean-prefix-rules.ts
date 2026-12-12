@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { scriptSource } from '#source/checks/file-kinds';
 import { formatList } from '#source/checks/format-list';
 
 export const BOOLEAN_PREFIXES = ['can', 'has', 'is', 'should'] as const;
@@ -9,16 +9,10 @@ export function booleanPrefixViolationMessage(filePath: string, name: string): s
 }
 
 export function booleanPrefixProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
+  const source = scriptSource(filePath, text);
+  if (source == null) {
     return [];
   }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(filePath),
-  );
   return booleanPrefixProblemsFromSource(source, filePath);
 }
 

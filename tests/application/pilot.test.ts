@@ -3,14 +3,12 @@ import { recordBid } from '#source/application/bids';
 import { updateDocuments } from '#source/application/opportunities';
 import { groupPilotMetrics } from '#source/application/pilot';
 import { resumeAutomaticMoves, undoAutomaticMove } from '#source/application/pipeline-moves';
-import { saveSaleTerms } from '#source/application/sale-terms';
 import { saveScenarioInputs } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { EvidenceClass } from '#source/domain/evidence';
-import { emptySaleTerms } from '#source/domain/sale-terms';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { referenceDeal, voteToEnterAuction } from '#tests/support/deal-setup';
 import {
   REFERENCE_BID_IN_CENTS,
   REFERENCE_MONTHS_TO_SALE,
@@ -52,11 +50,7 @@ test('measures the pilot from the triage moves, the scenarios, and the bids', as
 });
 
 test('counts the inputs of the decided lots and only the first triage of each lot', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first] = people;
-  if (first == null) {
-    return;
-  }
+  const { first, opportunity, people, ports } = await referenceDeal();
   await saveScenarioInputs(ports, first, opportunity.id, {
     monthsToSale: REFERENCE_MONTHS_TO_SALE,
     plannedBidInCents: REFERENCE_BID_IN_CENTS,
@@ -77,13 +71,7 @@ test('counts the inputs of the decided lots and only the first triage of each lo
     propertyRecordLink: RECORD_LINK,
     sourceLink: '',
   });
-  await saveSaleTerms(ports, first, opportunity.id, {
-    ...emptySaleTerms(),
-    stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: AUCTION_DATE }],
-  });
-  for (const person of people) {
-    await castVote(ports, person, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
-  }
+  await voteToEnterAuction({ auctionDate: AUCTION_DATE, opportunity, people, ports });
   const readyToBid = await groupPilotMetrics(ports, first, opportunity.groupId);
   expect(readyToBid.confirmedInputShareInBasisPoints).toBe(HALF_IN_BASIS_POINTS);
 });

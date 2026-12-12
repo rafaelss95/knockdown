@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy, selectedLotsText } from '#source/client/copy';
@@ -8,12 +9,15 @@ import { markupProblems } from '#tests/client/clean-markup';
 
 const CHOSEN_COUNT = 2;
 
-test('says how many items are chosen and shows the actions for them', () => {
-  const bar = (isShown: boolean) => (
+function bar(isShown: boolean): ReactNode {
+  return (
     <SelectionBar count={selectedLotsText(CHOSEN_COUNT)} isShown={isShown}>
       <Button>{copy.action.archive}</Button>
     </SelectionBar>
   );
+}
+
+test('says how many items are chosen and shows the actions for them', () => {
   const { rerender } = render(bar(false));
   rerender(bar(true));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toHaveAttribute('aria-live', 'polite');
@@ -24,11 +28,6 @@ test('says how many items are chosen and shows the actions for them', () => {
 });
 
 test('slides in when something is chosen and out when the choice is cleared', async () => {
-  const bar = (isShown: boolean) => (
-    <SelectionBar count={selectedLotsText(CHOSEN_COUNT)} isShown={isShown}>
-      <Button>{copy.action.archive}</Button>
-    </SelectionBar>
-  );
   const { container, rerender } = render(bar(false));
   expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).not.toBeInTheDocument();
   rerender(bar(true));

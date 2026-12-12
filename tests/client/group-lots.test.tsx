@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { runDailyJob } from '#source/application/pipeline-automation';
@@ -34,7 +33,8 @@ import {
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { ReachedObserver } from '#tests/client/reached-observer';
-import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { workerGroupWithLots } from '#tests/client/worker-lots';
+import { apiClient, joinGroup, newGroupPath, newHouse } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
 import {
   coastCity,
@@ -47,7 +47,6 @@ import { sampleAddress, sampleLot, testPorts } from '#tests/support/ports';
 
 const TYPED_LETTER_COUNT = 4;
 const OWNER_EMAIL = 'owner@example.test';
-const PRICE_IN_CENTS = 9_000_000;
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
 const NEXT_PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
@@ -67,19 +66,16 @@ async function newLot(
   worker: ReturnType<typeof serveLocalWorker>,
   groupId: string,
 ): Promise<string> {
-  const created = await jsonOf<CreatedLot>(
-    apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
-      kind: 'house',
-      priceInCents: PRICE_IN_CENTS,
-      saleType: 'judicial',
-      state: 'to',
-    }),
-  );
-  return created.opportunity.id;
+  return newHouse(apiClient(worker.ports), `/api/groups/${groupId}`);
 }
 
+async function longListGroup(): Promise<string> {
+  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
+    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
+  );
+  const { groupId } = await workerGroupWithLots(lots, 'long.csv');
+  return groupId;
+}
 test('starts an empty group with the way to add a lot and an empty feed', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
@@ -169,13 +165,7 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
 });
 
 test('pages through a long list as it scrolls', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-  );
-  await importLots(worker.ports, owner, groupId, lots, 'long.csv');
+  const groupId = await longListGroup();
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${groupId}`);
   await waitFor(
@@ -189,13 +179,7 @@ test('pages through a long list as it scrolls', async () => {
 });
 
 test('keeps loading and tries the next page of lots again by itself after it fails', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-  );
-  await importLots(worker.ports, owner, groupId, lots, 'long.csv');
+  const groupId = await longListGroup();
   const workerFetch = globalThis.fetch;
   let isFailing = true;
   let failedCount = 0;
@@ -226,10 +210,7 @@ test('keeps loading and tries the next page of lots again by itself after it fai
 });
 
 test('filters and sorts the lots from the filters sheet', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  const { groupId } = await workerGroupWithLots([sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: copy.filter.title }));
   const kinds = await screen.findByLabelText(copy.property.kind);
@@ -339,10 +320,7 @@ test('filters by state, city, a suggested neighborhood, garage, and floor and cl
 });
 
 test('says when the search finds no lot and clears only the search', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  const { groupId } = await workerGroupWithLots([sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}?kind=apartment&search=inexistente`);
   await expect(
     screen.findByText('Nenhum lote encontrado para "inexistente"'),
@@ -420,10 +398,7 @@ test('saves a search for the person on this device and removes it', async () => 
 });
 
 test('tells when a search could not be saved or removed and lets the removal be dropped', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  const { groupId, worker } = await workerGroupWithLots([sampleLot()], 'short.csv');
   await apiClient(worker.ports).post(`/api/groups/${groupId}/searches`, {
     name: 'Casas',
     query: 'kind=house',
@@ -509,13 +484,7 @@ test('shows on the imports page whether the CAIXA list could be downloaded', asy
 });
 
 test('filters the lots by a price range and shows the chosen values', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await importLots(
-    worker.ports,
-    owner,
-    groupId,
+  const { groupId } = await workerGroupWithLots(
     [
       sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS, sourceIdentifier: 'cheap' }),
       sampleLot({ priceInCents: DEAR_PRICE_IN_CENTS, sourceIdentifier: 'dear' }),
@@ -539,13 +508,7 @@ test('filters the lots by a price range and shows the chosen values', async () =
 });
 
 test('shows the CAIXA photo of a lot, hides it when it fails, and links the map', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await importLots(
-    worker.ports,
-    owner,
-    groupId,
+  const { groupId } = await workerGroupWithLots(
     [sampleLot({ photoLink: PHOTO_LINK })],
     'photo.csv',
   );
