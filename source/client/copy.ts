@@ -21,6 +21,13 @@ import {
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
+import {
+  MAXIMUM_LIST_LENGTH,
+  NumberKind,
+  numberLimits,
+  TextKind,
+  textLimits,
+} from '#source/domain/field-limits';
 import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import {
   BindingLimit,
@@ -49,6 +56,8 @@ import { Verdict } from '#source/domain/verdict';
 
 const CHOICE_SUMMARY_LENGTH = 26;
 const BASIS_POINTS_PER_PERCENT = 100;
+const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
+const groupedNumbers = new Intl.NumberFormat('pt-BR');
 const MAXIMUM_SHOWN_UNREAD_COUNT = 9;
 const stateNames: Readonly<Record<string, string>> = {
   AC: 'Acre',
@@ -841,10 +850,11 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'admin-only': 'Só o admin do grupo pode fazer isso.',
   'already-invited': 'Essa pessoa já tem um convite pendente para este grupo.',
   'already-member': 'Essa pessoa já é membro do grupo.',
-  amount: 'Um valor está negativo ou não é um número válido.',
+  amount: 'Um valor está negativo, passa do limite ou não é um número válido.',
   answered: 'Este convite já foi respondido ou cancelado.',
   'appraisal-date': 'Digite uma data válida para o laudo.',
   archived: 'Este lote está arquivado. Desarquive antes de mudar a etapa.',
+  area: `Digite uma área de até ${groupedNumber(numberLimits[NumberKind.AREA].maximum / SQUARE_DECIMETERS_PER_SQUARE_METER)} m².`,
   'attachment-count': 'Digite a quantidade de penhoras como um número inteiro.',
   bid: 'Digite o valor do lance e escolha o status.',
   'bid-confirmation':
@@ -860,6 +870,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'city-price':
     'Cada cidade precisa de nome, UF com duas letras e um valor de zero ou mais por m².',
   'class-without-value': 'Digite o valor ou marque que ele está faltando.',
+  'code-length': `Cada número de registro pode ter até ${groupedNumber(textLimits[TextKind.CODE].maximumLength)} caracteres.`,
   column: 'Escolha a coluna para onde o card vai.',
   comparable: 'Escolha onde fica o imóvel do anúncio.',
   'comparable-area':
@@ -870,13 +881,16 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'confirmation-without-source': 'Um valor confirmado precisa da fonte.',
   'contract-balance': 'O saldo do contrato não pode ser negativo.',
   contributions: 'Digite pelo menos um aporte, cada um de zero ou mais.',
+  count: `Digite um número inteiro de 0 a ${groupedNumber(numberLimits[NumberKind.COUNT].maximum)}.`,
   'cross-origin': 'Pedidos de outro site não podem alterar dados.',
+  date: 'Digite uma data válida.',
   debt: 'Escolha o tipo da dívida, o status e quem paga.',
   'debt-amounts':
     'Digite o valor principal, a multa e os juros. Nenhum pode ser negativo, e o total precisa ser maior que zero.',
   'debt-source': 'Diga onde a dívida foi encontrada.',
   'debt-year': 'Digite um ano válido para a dívida.',
-  'display-name': 'Digite um nome de 1 a 40 caracteres.',
+  'description-length': `Cada texto pode ter até ${groupedNumber(textLimits[TextKind.DESCRIPTION].maximumLength)} caracteres.`,
+  'display-name': `Digite um nome de 1 a ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   duplicate: 'Este lote já está no grupo.',
   email: 'Digite um e-mail válido.',
   failed:
@@ -884,17 +898,20 @@ export const problemTexts: Readonly<Record<string, string>> = {
   field: 'Escolha o dado a registrar e como ele é conhecido.',
   file: 'Escolha o arquivo da lista da CAIXA para importar.',
   floor: 'Digite um andar de 0 a 99.',
-  'group-name': 'Digite um nome de 1 a 60 caracteres.',
+  'group-name': `Digite um nome de 1 a ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   'group-role': 'Escolha admin ou sócio.',
   'invitation-failed':
     'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
   'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
   label: 'Digite um nome para a linha de custo.',
   'last-admin': 'O grupo precisa de pelo menos um admin.',
+  'line-length': `Cada campo de uma linha pode ter até ${groupedNumber(textLimits[TextKind.LINE].maximumLength)} caracteres.`,
   link: 'Cole um link público que comece com http:// ou https://.',
+  'link-length': `Cada link pode ter até ${groupedNumber(textLimits[TextKind.LINK].maximumLength)} caracteres.`,
   'link-missing': 'Cole o link do lote ou escolha Registrar manualmente.',
   'link-unread':
     'Ainda não há dados lidos deste link. Cole o texto do anúncio ou escolha Registrar manualmente.',
+  'list-length': `Envie até ${groupedNumber(MAXIMUM_LIST_LENGTH)} itens de cada vez.`,
   'list-part':
     'O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
   'list-report':
@@ -904,7 +921,9 @@ export const problemTexts: Readonly<Record<string, string>> = {
   missing: 'Esta página não existe ou é de outro grupo.',
   'months-to-sale': 'Digite os meses até a venda como um número inteiro de zero ou mais.',
   name: 'Digite um nome.',
+  'name-length': `Cada nome pode ter até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   'outdated-page': 'Esta página está desatualizada em relação ao servidor. Recarregue a página.',
+  'page-length': `O texto colado pode ter até ${groupedNumber(textLimits[TextKind.PAGE].maximumLength)} caracteres.`,
   percentage: 'Digite um percentual de 0% a 100%.',
   person: 'Essa pessoa não é membro deste grupo.',
   'postal-code': 'Digite um CEP com 8 números.',
@@ -934,6 +953,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   state: 'Digite o estado com duas letras, como SE.',
   subjects: 'Escolha só assuntos que esta profissão cobre neste lote.',
   'target-profit': 'Digite o lucro desejado como um valor.',
+  time: 'Digite um horário válido, como 10:00.',
   undo: 'Este card não tem movimento automático para desfazer.',
   'unexpected-answer':
     'O servidor respondeu num formato que esta página não conhece. Recarregue a página.',
@@ -941,6 +961,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'value-out-of-range': 'Esse valor está fora do intervalo que este dado aceita.',
   'value-without-class': 'Escolha como o valor é conhecido.',
   vote: 'Escolha o que está votando e o seu voto.',
+  year: `Digite um ano de ${String(numberLimits[NumberKind.YEAR].minimum)} a ${String(numberLimits[NumberKind.YEAR].maximum)}.`,
 };
 
 export function acceptanceLabel(acceptance: Acceptance): string {
@@ -2880,6 +2901,10 @@ export function verdictLabel(verdict: Verdict): string {
     case Verdict.WORTHWHILE:
       return 'Vale a pena';
   }
+}
+
+function groupedNumber(value: number): string {
+  return groupedNumbers.format(value);
 }
 
 export type AttachmentPatterns = { canceled: RegExp; mentioned: RegExp };

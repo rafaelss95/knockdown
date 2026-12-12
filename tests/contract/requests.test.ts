@@ -80,7 +80,10 @@ test('refuses bodies of the wrong shape with the problems the API answers', () =
     payer: DebtPayer.BUYER,
     paymentStatus: DebtPaymentStatus.OPEN,
   };
-  expect(problemsOf(() => parseDebtRequest({ ...debt, kind: 'unknown-kind' }))).toEqual(['debt']);
+  expect(problemsOf(() => parseDebtRequest({ ...debt, kind: 'unknown-kind' }))).toEqual([
+    'debt',
+    DebtProblem.AMOUNTS,
+  ]);
   expect(problemsOf(() => parseDebtRequest(debt))).toEqual([DebtProblem.AMOUNTS]);
   expect(carriedProblems(new Error('x'))).toBeNull();
   expect(carriedProblems(new ValidationError([DebtProblem.AMOUNTS]))).toEqual([

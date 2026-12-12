@@ -624,6 +624,19 @@ Each budget sits at the size it guards rounded up to the next 5 kB, so growth sh
 
 Why: the first script had grown to 218.8 kB against a 220 kB budget, and nothing watched the stylesheet total, the fonts, or the sum. A budget per part names the part that grew.
 
+### D-104 Every field has a limit, set by its kind
+
+Every field the API accepts has a limit, and the limit comes from the kind of the field, never from its domain: a description has the same maximum in a lot, a debt, or a review. The kinds and their limits live in `source/domain/field-limits.ts`.
+
+- Texts: a name 60 characters, a code such as a record number or an identifier 60, a line such as an address, a city, a label, or a reason 200, a description such as a note, a rule, a scope, or a source 2,000, a link 2,000, an email 254, a date 10, a time 5, a state 2, and a pasted page 400,000.
+- Numbers: an amount from 0 to 1 billion reais, a signed amount of the same size either way, an area up to 100,000,000 square meters, a percentage from 0 to 100, a count from 0 to 99, and a year from 1900 to 2100.
+- Lists: at most 50 items.
+- Choices: only the members of their enum.
+
+Each request is a Valibot schema built from these kinds, so its limits sit in the schema. A test walks every request schema and fails on a text without a maximum length, a number without a range, or a list without a maximum count, and another fails when a code a schema can answer has no text in the app. Data that comes from outside, such as the CAIXA list, is cut to the same limits before it is stored. A new field picks a kind, and a new kind or a new limit needs the owner. The display name grew from 40 to 60 characters to match every other name.
+
+Why: a field without a limit lets one request store any amount of text and breaks the screens and exports that expect sane sizes. Limits by kind keep fields of the same kind alike everywhere, so the app, the API, and the owner deal with one rule per kind instead of one per field. The longest values stored in production when this was decided fit well within them: a description of 706 characters and an address of 80.
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).

@@ -13,9 +13,11 @@ import {
   union,
 } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
+import type { NumberLimit } from '#source/domain/field-limits';
 import type { Lot, LotFieldValue } from '#source/domain/lot';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass, evidenceProblem, evidenceSchema } from '#source/domain/evidence';
+import { NumberKind, numberLimits } from '#source/domain/field-limits';
 import { isFloorNumber, LotField, lotFieldValue } from '#source/domain/lot';
 
 export enum FieldProblem {
@@ -24,8 +26,6 @@ export enum FieldProblem {
   VALUE_OUT_OF_RANGE = 'value-out-of-range',
   VALUE_WITHOUT_CLASS = 'value-without-class',
 }
-
-const MAXIMUM_DISCOUNT_IN_BASIS_POINTS = 10_000;
 
 export function fieldProblems(field: LotField, value: LotFieldValue, evidence: Evidence): string[] {
   const problems: string[] = [];
@@ -148,22 +148,26 @@ function isOutOfRange(field: LotField, value: number): boolean {
   }
   switch (field) {
     case LotField.APPRAISAL_VALUE:
-    case LotField.BATHROOMS:
-    case LotField.DISCOUNT:
     case LotField.PRICE:
-    case LotField.PRIVATE_AREA:
-    case LotField.SALE_TYPE:
-    case LotField.TOTAL_AREA:
-      return isDiscountAboveWhole(field, value);
+      return isOutside(value, numberLimits[NumberKind.AMOUNT]);
+    case LotField.BATHROOMS:
+      return isOutside(value, numberLimits[NumberKind.COUNT]);
+    case LotField.DISCOUNT:
+      return isOutside(value, numberLimits[NumberKind.PERCENTAGE]);
     case LotField.ELEVATOR:
-      return value > 1;
+      return value < 0 || value > 1;
     case LotField.FLOOR:
       return !isFloorNumber(value);
+    case LotField.PRIVATE_AREA:
+    case LotField.TOTAL_AREA:
+      return isOutside(value, numberLimits[NumberKind.AREA]);
+    case LotField.SALE_TYPE:
+      return false;
   }
 }
 
-function isDiscountAboveWhole(field: LotField, value: number): boolean {
-  return field === LotField.DISCOUNT && value > MAXIMUM_DISCOUNT_IN_BASIS_POINTS;
+function isOutside(value: number, limit: NumberLimit): boolean {
+  return value < limit.minimum || value > limit.maximum;
 }
 
 const fieldVersionSchema = object({

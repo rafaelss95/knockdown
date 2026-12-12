@@ -4,10 +4,11 @@ import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestSatisfying } from '#source/domain/bisection';
 import { returnCeiling } from '#source/domain/ceiling';
 import { isPaidBeforeSale } from '#source/domain/cost-line';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
 
-export const maximumGroupNameLength = 60;
+export const maximumGroupNameLength = textLimits[TextKind.NAME].maximumLength;
 const MINIMUM_MEMBER_COUNT = 2;
 const ZERO_WEIGHT = 0n;
 

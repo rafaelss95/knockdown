@@ -101,6 +101,8 @@ Space siblings with `gap` on their flex or grid parent. Reach for a margin only 
 
 Every route is declared once in `source/contract/endpoints.ts`, with its method, path, body, and answer. The Worker builds its route tables from that file with `route(endpoints.name, handler)`, and the client calls `callApi(endpoints.name, { body, parameters })`. A test checks that the Worker serves exactly the endpoints of the table. Rules that both sides check, such as the floor range or the length of a name, live in the contract or the domain and are imported by both.
 
+Every field has a limit, and the limit comes from the kind of the field, never from its domain (D-104). Each request body is a Valibot schema in `source/contract/*-requests.ts`, built with the field builders of `source/contract/request-fields.ts` from the kinds in `source/domain/field-limits.ts`: `textField(TextKind.DESCRIPTION)` for any description, `optionalNumberField(NumberKind.AMOUNT)` for any amount, `listField(item)` for any list. A new field picks the kind that fits it and never a number of its own. A test fails when a request field lacks a limit or a code a schema can answer lacks a text in the app.
+
 Every write to D1 passes an `AuditStamp`, so each row records who created it, who changed it last, and when (D-99). A person's deletion sets `is_deleted` instead of removing the row, and every read of those tables skips deleted rows.
 
 ## Interface

@@ -5,7 +5,7 @@ import type { LocalWorker } from '#tests/client/local-worker';
 import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
 import { initialsOf } from '#source/client/account';
-import { copy } from '#source/client/copy';
+import { copy, problemTexts } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
@@ -124,7 +124,7 @@ test('renames the account from the account menu', async () => {
   fireEvent.input(within(naming).getByLabelText(copy.account.name), { target: { value: '   ' } });
   fireEvent.click(within(naming).getByRole('button', { name: copy.action.save }));
   await expect(within(naming).findByRole('alert')).resolves.toHaveTextContent(
-    'Digite um nome de 1 a 40 caracteres.',
+    problemTexts['display-name'] ?? '',
   );
   fireEvent.input(within(naming).getByLabelText(copy.account.name), {
     target: { value: NEW_NAME },

@@ -1,11 +1,14 @@
 import { expect, test } from 'vitest';
 import { problemText, problemTexts } from '#source/client/copy';
 import { ApiProblem } from '#source/contract/api';
+import { answeredCodes } from '#source/contract/request-limits';
+import { requestParsers } from '#source/contract/request-parsers';
 import { BidProblem } from '#source/domain/bid';
 import { ComparableProblem } from '#source/domain/comparable';
 import { DebtProblem } from '#source/domain/debt';
 import { VoteProblem } from '#source/domain/decision';
 import { EvidenceProblem } from '#source/domain/evidence';
+import { LimitProblem } from '#source/domain/field-limits';
 import { ManualMoveProblem } from '#source/domain/funnel';
 import { GroupSettingsProblem } from '#source/domain/group';
 import { InvitationProblem } from '#source/domain/invitation';
@@ -50,6 +53,7 @@ test('explains every problem the domain and the API can report', () => {
     FieldProblem,
     GroupSettingsProblem,
     InvitationProblem,
+    LimitProblem,
     ManualMoveProblem,
     ReviewProblem,
     SaleTermsProblem,
@@ -68,4 +72,11 @@ test('explains every problem code written in the source', () => {
 test('names the part of the form when a problem has no text', () => {
   expect(problemText('name')).toBe('Digite um nome.');
   expect(problemText('mystery')).toBe('Confira esta parte do formulário: mystery');
+});
+
+test('explains every problem a request schema can answer', () => {
+  const codes = Object.values(requestParsers).flatMap((parser) =>
+    'schema' in parser ? answeredCodes(parser.schema) : [],
+  );
+  expect([...new Set(codes)].filter((code) => problemTexts[code] == null)).toEqual([]);
 });

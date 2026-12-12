@@ -1,6 +1,7 @@
 import type { ErrorMessage, InferOutput, ObjectEntries, ObjectIssue, ObjectSchema } from 'valibot';
-import { email, maxLength, minLength, object, optional, pipe, string, trim } from 'valibot';
+import { email, maxLength, minLength, nullish, object, pipe, string, trim } from 'valibot';
 import { memberNamed } from '#source/domain/enum-member';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
 
 const EMAIL_PROBLEM = 'email';
@@ -20,7 +21,7 @@ enum CheckType {
 
 export const groupNameForm = object({
   name: pipe(
-    optional(string(), EMPTY_TEXT),
+    nullish(string(), EMPTY_TEXT),
     trim(),
     minLength(MINIMUM_TEXT_LENGTH, GroupSettingsProblem.NAME),
     maxLength(maximumGroupNameLength, GroupSettingsProblem.NAME),
@@ -29,9 +30,10 @@ export const groupNameForm = object({
 
 export const memberForm = object({
   email: pipe(
-    optional(string(), EMPTY_TEXT),
+    nullish(string(), EMPTY_TEXT),
     trim(),
     minLength(MINIMUM_TEXT_LENGTH, EMAIL_PROBLEM),
+    maxLength(textLimits[TextKind.EMAIL].maximumLength, EMAIL_PROBLEM),
     email(EMAIL_PROBLEM),
   ),
 });
@@ -49,7 +51,7 @@ export function formFields(form: FormSchema): readonly FormField[] {
       kind: checks.some((check) => check.type === CheckType.EMAIL)
         ? FieldKind.EMAIL
         : FieldKind.TEXT,
-      maximumLength: maximumLengthOf(checks),
+      maximumLength: maximumLengthIn(checks),
       name,
     };
   });
@@ -84,7 +86,7 @@ function checksOf(entry: object): readonly Check[] {
   return checks;
 }
 
-function maximumLengthOf(checks: readonly Check[]): number | null {
+function maximumLengthIn(checks: readonly Check[]): number | null {
   for (const check of checks) {
     if (check.type === CheckType.MAXIMUM_LENGTH && typeof check.requirement === 'number') {
       return check.requirement;

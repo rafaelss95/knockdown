@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
 import { ValidationError } from '#source/application/validation-error';
 import { FieldKind, formFields, groupNameForm, memberForm } from '#source/contract/forms';
-import { bodyFields } from '#source/contract/request-body';
+import { fieldsFrom } from '#source/contract/request-fields';
 import { parseMemberRequest, parseNewGroupRequest } from '#source/contract/requests';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
 import { exampleGroupName } from '#tests/support/fake';
 
@@ -10,7 +11,7 @@ const BODY_PROBLEM = 'request-body';
 const EMAIL_PROBLEM = 'email';
 
 test('reads every field of a form from the body, trimmed', () => {
-  expect(bodyFields({ extra: true, name: `  ${exampleGroupName}  ` }, groupNameForm)).toEqual({
+  expect(fieldsFrom(groupNameForm, { extra: true, name: `  ${exampleGroupName}  ` })).toEqual({
     name: exampleGroupName,
   });
   expect(parseMemberRequest({ email: ' pessoa@exemplo.test ' })).toEqual({
@@ -39,7 +40,12 @@ test('describes each field of a form for the screens to draw', () => {
     { isRequired: true, kind: FieldKind.TEXT, maximumLength: maximumGroupNameLength, name: 'name' },
   ]);
   expect(formFields(memberForm)).toEqual([
-    { isRequired: true, kind: FieldKind.EMAIL, maximumLength: null, name: 'email' },
+    {
+      isRequired: true,
+      kind: FieldKind.EMAIL,
+      maximumLength: textLimits[TextKind.EMAIL].maximumLength,
+      name: 'email',
+    },
   ]);
 });
 

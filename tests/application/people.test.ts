@@ -16,12 +16,13 @@ import {
 } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { sampleCity, sampleFirstName, sampleGroupName } from '#tests/support/fake';
 import { partnerGroup, trioGroup } from '#tests/support/lot-setup';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 
-const TOO_LONG_NAME_LENGTH = 41;
+const TOO_LONG_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength + 1;
 const TOO_LONG_GROUP_NAME_LENGTH = 61;
 const FEED_LENGTH = 20;
 const MEMBER_COUNT = 3;

@@ -11,6 +11,7 @@ import {
 import { brazilianAmount, readCaixaList, readCaixaRows } from '#source/adapters/caixa/caixa-list';
 import { decodeListFile, ListProblem, RowProblem } from '#source/contract/list-import';
 import { SaleType } from '#source/domain/diligence';
+import { textLimits, TextKind } from '#source/domain/field-limits';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { repositoryRoot } from '#tests/repository-root';
 
@@ -181,4 +182,29 @@ test('reads the floor of an apartment from its address and the bathrooms when co
     (lot) => lot.sourceIdentifier === '1000000000002',
   );
   expect(house?.floorNumber).toBeNull();
+});
+
+test('cuts the texts of a lot to the limits of their kinds', () => {
+  const head = [caixaHeadings.join(';')];
+  const longLine = 'x'.repeat(textLimits[TextKind.LINE].maximumLength + 1);
+  const longDescription = 'y'.repeat(textLimits[TextKind.DESCRIPTION].maximumLength + 1);
+  const row = [
+    '1000000000009',
+    'TO',
+    longLine,
+    longLine,
+    longLine,
+    '100.000,00',
+    '200.000,00',
+    '50,00',
+    longDescription,
+    'Venda Direta Online',
+    `https://example.test/${'z'.repeat(textLimits[TextKind.LINK].maximumLength)}`,
+  ].join(';');
+  const [lot] = readCaixaRows(head, [row], LATER_LINE_NUMBER).lots;
+  expect(lot?.address).toHaveLength(textLimits[TextKind.LINE].maximumLength);
+  expect(lot?.city).toHaveLength(textLimits[TextKind.LINE].maximumLength);
+  expect(lot?.neighborhood).toHaveLength(textLimits[TextKind.LINE].maximumLength);
+  expect(lot?.description).toHaveLength(textLimits[TextKind.DESCRIPTION].maximumLength);
+  expect(lot?.link).toHaveLength(textLimits[TextKind.LINK].maximumLength);
 });

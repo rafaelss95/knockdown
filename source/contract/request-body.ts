@@ -1,5 +1,3 @@
-import { safeParse } from 'valibot';
-import type { FormSchema, FormValues } from '#source/contract/forms';
 import { ValidationError } from '#source/application/validation-error';
 
 const BODY_PROBLEM = 'request-body';
@@ -38,34 +36,6 @@ export function bodyInteger(body: JsonBody, name: string): number | null {
   return value;
 }
 
-export function bodyIntegers(body: JsonBody, name: string): (number | null)[] {
-  const value = body.get(name) ?? [];
-  if (!Array.isArray(value)) {
-    throw new ValidationError([BODY_PROBLEM]);
-  }
-  const items: readonly unknown[] = value;
-  const numbers: (number | null)[] = [];
-  for (const item of items) {
-    if (item != null && (typeof item !== 'number' || !Number.isSafeInteger(item))) {
-      throw new ValidationError([BODY_PROBLEM]);
-    }
-    numbers.push(item ?? null);
-  }
-  return numbers;
-}
-
-export function bodyBoolean(body: JsonBody, name: string): boolean {
-  const value = body.get(name) ?? false;
-  if (typeof value !== 'boolean') {
-    throw new ValidationError([BODY_PROBLEM]);
-  }
-  return value;
-}
-
-export function bodyObject(body: JsonBody, name: string): JsonBody {
-  return bodyOf(body.get(name) ?? {});
-}
-
 export function bodyObjects(body: JsonBody, name: string): JsonBody[] {
   const value = body.get(name) ?? [];
   if (!Array.isArray(value)) {
@@ -83,22 +53,6 @@ export function bodyEnum<T extends string>(
   return members.find((member) => member === text) ?? null;
 }
 
-export function bodyEnums<T extends string>(
-  body: JsonBody,
-  name: string,
-  members: readonly T[],
-): T[] {
-  const values: T[] = [];
-  for (const text of bodyTexts(body, name)) {
-    const member = members.find((item) => item === text) ?? null;
-    if (member == null) {
-      throw new ValidationError([BODY_PROBLEM]);
-    }
-    values.push(member);
-  }
-  return values;
-}
-
 export function bodyOf(value: unknown): JsonBody {
   if (typeof value !== 'object' || value == null || Array.isArray(value)) {
     throw new ValidationError([BODY_PROBLEM]);
@@ -107,14 +61,3 @@ export function bodyOf(value: unknown): JsonBody {
 }
 
 export type JsonBody = ReadonlyMap<string, unknown>;
-
-export function bodyFields<Form extends FormSchema>(value: unknown, form: Form): FormValues<Form> {
-  if (Array.isArray(value)) {
-    throw new ValidationError([BODY_PROBLEM]);
-  }
-  const result = safeParse(form, value, { message: BODY_PROBLEM });
-  if (!result.success) {
-    throw new ValidationError([...new Set(result.issues.map((issue) => issue.message))]);
-  }
-  return result.output;
-}
