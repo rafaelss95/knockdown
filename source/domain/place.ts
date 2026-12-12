@@ -36,4 +36,9 @@ export function isPostalCode(text: string): boolean {
   return /^\d{8}$/u.test(text);
 }
 
-export type PostalAddress = { city: string; neighborhood: string; state: string; street: string };
+export type PostalAddress = {
+  readonly city: string;
+  readonly neighborhood: string;
+  readonly state: string;
+  readonly street: string;
+};

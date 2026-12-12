@@ -22,6 +22,9 @@ export function ValueBox(props: ValueBoxProps): ReactNode {
   );
 }
 
-type InlineFormProps = { children: ReactNode; onSubmit: (event: FormSubmit) => void };
+type InlineFormProps = {
+  readonly children: ReactNode;
+  readonly onSubmit: (event: FormSubmit) => void;
+};
 
-type ValueBoxProps = { children: ReactNode };
+type ValueBoxProps = { readonly children: ReactNode };

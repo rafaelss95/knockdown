@@ -55,13 +55,13 @@ export function PrintSection(props: PrintSectionProps): ReactNode {
   );
 }
 
-type DocumentSheetProps = { children: ReactNode };
+type DocumentSheetProps = { readonly children: ReactNode };
 
 type DocumentHeaderProps = {
-  breadcrumb: BreadcrumbTrail;
-  meta: ReactNode;
-  subtitle: string;
-  title: string;
+  readonly breadcrumb: BreadcrumbTrail;
+  readonly meta: ReactNode;
+  readonly subtitle: string;
+  readonly title: string;
 };
 
-type PrintSectionProps = { children: ReactNode; isHidden: boolean };
+type PrintSectionProps = { readonly children: ReactNode; readonly isHidden: boolean };

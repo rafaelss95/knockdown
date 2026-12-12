@@ -97,19 +97,19 @@ function isPositiveAmount(value: number): boolean {
 }
 
 export type Comparable = {
-  areaInSquareDecimeters: number;
-  link: string;
-  observedOn: string;
-  priceInCents: number;
-  reach: ComparableReach;
+  readonly areaInSquareDecimeters: number;
+  readonly link: string;
+  readonly observedOn: string;
+  readonly priceInCents: number;
+  readonly reach: ComparableReach;
 };
 
 export type ComparableSummary = {
-  count: number;
-  highestPerSquareMeterInCents: number;
-  isStrong: boolean;
-  lowestPerSquareMeterInCents: number;
-  medianPerSquareMeterInCents: number;
-  negotiationDiscountInBasisPoints: number;
-  suggestedSalePriceInCents: number | null;
+  readonly count: number;
+  readonly highestPerSquareMeterInCents: number;
+  readonly isStrong: boolean;
+  readonly lowestPerSquareMeterInCents: number;
+  readonly medianPerSquareMeterInCents: number;
+  readonly negotiationDiscountInBasisPoints: number;
+  readonly suggestedSalePriceInCents: number | null;
 };

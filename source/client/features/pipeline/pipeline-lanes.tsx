@@ -351,35 +351,41 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
   );
 }
 
-type PipelineLaneProps = { lane: PipelineLane; moves: PipelineMoves };
+type PipelineLaneProps = { readonly lane: PipelineLane; readonly moves: PipelineMoves };
 
 type CardBodyProps = {
-  column: PipelineColumn;
-  item: OpportunityListItem;
-  look: CardLook;
-  note: string | null;
+  readonly column: PipelineColumn;
+  readonly item: OpportunityListItem;
+  readonly look: CardLook;
+  readonly note: string | null;
 };
 
-type CardSummaryProps = { item: OpportunityListItem };
+type CardSummaryProps = { readonly item: OpportunityListItem };
 
 type DiscardNote = PipelineView['discards'][number];
 
-type DiscardedLotsProps = { moves: PipelineMoves; notes: readonly DiscardNote[] };
+type DiscardedLotsProps = { readonly moves: PipelineMoves; readonly notes: readonly DiscardNote[] };
 
 type PipelineCardProps = {
-  item: OpportunityListItem;
-  look: CardLook;
-  moves: PipelineMoves;
-  note: string | null;
+  readonly item: OpportunityListItem;
+  readonly look: CardLook;
+  readonly moves: PipelineMoves;
+  readonly note: string | null;
 };
 
-type ReasonDialogProps = { items: readonly OpportunityListItem[]; moves: PipelineMoves };
+type ReasonDialogProps = {
+  readonly items: readonly OpportunityListItem[];
+  readonly moves: PipelineMoves;
+};
 
-type PipelineLanesProps = { items: readonly OpportunityListItem[]; moves: PipelineMoves };
+type PipelineLanesProps = {
+  readonly items: readonly OpportunityListItem[];
+  readonly moves: PipelineMoves;
+};
 
 type PipelinePauseProps = {
-  assumptions: PipelineView['group']['assumptions'];
-  groupId: string;
-  isAdmin: boolean;
-  onChanged: () => void;
+  readonly assumptions: PipelineView['group']['assumptions'];
+  readonly groupId: string;
+  readonly isAdmin: boolean;
+  readonly onChanged: () => void;
 };

@@ -35,7 +35,7 @@ export function bidFrom(form: FormData): RequestedBid {
 }
 
 export type RequestedBid = {
-  amountInCents: number;
-  progressStatus: BidProgressStatus;
-  terms: BidTerms;
+  readonly amountInCents: number;
+  readonly progressStatus: BidProgressStatus;
+  readonly terms: BidTerms;
 };

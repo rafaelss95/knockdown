@@ -158,6 +158,9 @@ function reviewFrom(form: FormData, options: readonly ReviewOption[]): ReviewReq
   };
 }
 
-type ReviewsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type ReviewsPanelProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};
 
-type ReviewsSummaryProps = { view: LotPageView };
+type ReviewsSummaryProps = { readonly view: LotPageView };

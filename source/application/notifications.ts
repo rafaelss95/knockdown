@@ -172,19 +172,22 @@ async function opportunitiesOf(
 }
 
 export type NotificationEntry = {
-  activity: Activity;
-  activityNumber: number;
-  actorName: string | null;
-  canUndo: boolean;
-  groupName: string;
-  isUnread: boolean;
-  lotAddress: string | null;
+  readonly activity: Activity;
+  readonly activityNumber: number;
+  readonly actorName: string | null;
+  readonly canUndo: boolean;
+  readonly groupName: string;
+  readonly isUnread: boolean;
+  readonly lotAddress: string | null;
 };
 
 export type NotificationList = {
-  entries: readonly NotificationEntry[];
-  hasMore: boolean;
-  unreadCount: number;
+  readonly entries: readonly NotificationEntry[];
+  readonly hasMore: boolean;
+  readonly unreadCount: number;
 };
 
-type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };
+type Roster = {
+  readonly adminGroupIds: ReadonlySet<string>;
+  readonly names: ReadonlyMap<string, string>;
+};

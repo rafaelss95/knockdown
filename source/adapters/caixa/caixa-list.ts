@@ -191,9 +191,9 @@ function wholeNumber(description: string, pattern: RegExp): number | null {
 }
 
 export type CaixaList = {
-  lots: readonly Lot[];
-  problem: ListProblem | null;
-  rejectedRows: readonly RejectedRow[];
+  readonly lots: readonly Lot[];
+  readonly problem: ListProblem | null;
+  readonly rejectedRows: readonly RejectedRow[];
 };
 
-export type RejectedRow = { lineNumber: number; problem: RowProblem };
+export type RejectedRow = { readonly lineNumber: number; readonly problem: RowProblem };

@@ -67,7 +67,7 @@ export function isAboveCeiling(amountInCents: number, ceilingInCents: number | n
 }
 
 export type BidTerms = {
-  depositInCents: number | null;
-  paymentMethod: PaymentMethod | null;
-  stageNumber: number | null;
+  readonly depositInCents: number | null;
+  readonly paymentMethod: PaymentMethod | null;
+  readonly stageNumber: number | null;
 };

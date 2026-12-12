@@ -90,4 +90,4 @@ function isInsideReducedMotion(parent: Container | undefined): boolean {
   return atRule.params === REDUCED_MOTION_QUERY || isInsideReducedMotion(atRule.parent);
 }
 
-type Coverage = { key: string; motion: Motion; selector: string };
+type Coverage = { readonly key: string; readonly motion: Motion; readonly selector: string };

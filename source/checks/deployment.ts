@@ -64,4 +64,4 @@ export function deployConfiguration(
   return `${JSON.stringify(configuration, null, JSON_INDENT_IN_SPACES)}\n`;
 }
 
-export type DeploySettings = { accessAudience: string; accessTeamDomain: string };
+export type DeploySettings = { readonly accessAudience: string; readonly accessTeamDomain: string };

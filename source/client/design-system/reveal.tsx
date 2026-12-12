@@ -18,4 +18,8 @@ export function Reveal(props: RevealProps): ReactNode {
   );
 }
 
-type RevealProps = { children: ReactNode; isShown: boolean; isSticky?: boolean | undefined };
+type RevealProps = {
+  readonly children: ReactNode;
+  readonly isShown: boolean;
+  readonly isSticky?: boolean | undefined;
+};

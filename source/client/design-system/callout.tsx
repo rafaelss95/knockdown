@@ -38,10 +38,10 @@ export function Callout(props: CalloutProps): ReactNode {
 }
 
 type CalloutProps = {
-  action?: ReactNode;
-  children: ReactNode;
-  icon?: IconComponent | undefined;
-  isAnnounced?: boolean | undefined;
-  title?: string | undefined;
-  tone: Tone.DANGER | Tone.WARNING;
+  readonly action?: ReactNode;
+  readonly children: ReactNode;
+  readonly icon?: IconComponent | undefined;
+  readonly isAnnounced?: boolean | undefined;
+  readonly title?: string | undefined;
+  readonly tone: Tone.DANGER | Tone.WARNING;
 };

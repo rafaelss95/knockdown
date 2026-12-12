@@ -28,4 +28,4 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
   );
 }
 
-type ViewToggleProps = { onChoose: (view: ListView) => void; view: ListView };
+type ViewToggleProps = { readonly onChoose: (view: ListView) => void; readonly view: ListView };

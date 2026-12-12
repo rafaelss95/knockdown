@@ -174,4 +174,7 @@ function comparableFrom(form: FormData): ComparableRequest {
   };
 }
 
-type ComparablesPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type ComparablesPanelProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};

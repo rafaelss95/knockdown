@@ -62,28 +62,28 @@ export function sameLabel(label: string): string {
 }
 
 export type FieldProps = {
-  autoComplete?: string | undefined;
-  defaultValue?: string | null | undefined;
-  disabledReason?: string | null | undefined;
-  hint?: string | undefined;
-  isExample?: boolean | undefined;
-  isLabelHidden?: boolean | undefined;
-  isRequired?: boolean | undefined;
-  label: string;
-  maximumLength?: number | undefined;
-  name?: string | undefined;
-  onChange?: ((value: string) => void) | undefined;
-  placeholder?: string | undefined;
-  value?: string | null | undefined;
+  readonly autoComplete?: string | undefined;
+  readonly defaultValue?: string | null | undefined;
+  readonly disabledReason?: string | null | undefined;
+  readonly hint?: string | undefined;
+  readonly isExample?: boolean | undefined;
+  readonly isLabelHidden?: boolean | undefined;
+  readonly isRequired?: boolean | undefined;
+  readonly label: string;
+  readonly maximumLength?: number | undefined;
+  readonly name?: string | undefined;
+  readonly onChange?: ((value: string) => void) | undefined;
+  readonly placeholder?: string | undefined;
+  readonly value?: string | null | undefined;
 };
 
 export type InputFormat = {
-  clean: (text: string) => string;
-  inputMode: InputMode;
-  label: (label: string) => string;
-  type: string;
+  readonly clean: (text: string) => string;
+  readonly inputMode: InputMode;
+  readonly label: (label: string) => string;
+  readonly type: string;
 };
 
 type InputMode = Exclude<HTMLAttributes<HTMLInputElement>['inputMode'], undefined>;
 
-type TextInputProps = { field: FieldProps; format: InputFormat };
+type TextInputProps = { readonly field: FieldProps; readonly format: InputFormat };

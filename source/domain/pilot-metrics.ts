@@ -75,23 +75,23 @@ function weekStartOf(day: string): string {
 }
 
 type PilotInput = {
-  bids: readonly PilotBid[];
-  creations: readonly TimedEvent[];
-  decidedEvidence: readonly Evidence[];
-  now: string;
-  triageDecisions: readonly TimedEvent[];
+  readonly bids: readonly PilotBid[];
+  readonly creations: readonly TimedEvent[];
+  readonly decidedEvidence: readonly Evidence[];
+  readonly now: string;
+  readonly triageDecisions: readonly TimedEvent[];
 };
 
 export type PilotMetrics = {
-  bidsAboveCeilingCount: number;
-  confirmedInputShareInBasisPoints: number | null;
-  medianDecisionHours: number | null;
-  quickTriageShareInBasisPoints: number | null;
-  weeklyTriageCounts: readonly WeekCount[];
+  readonly bidsAboveCeilingCount: number;
+  readonly confirmedInputShareInBasisPoints: number | null;
+  readonly medianDecisionHours: number | null;
+  readonly quickTriageShareInBasisPoints: number | null;
+  readonly weeklyTriageCounts: readonly WeekCount[];
 };
 
-type PilotBid = { amountInCents: number; ceilingInCents: number | null };
+type PilotBid = { readonly amountInCents: number; readonly ceilingInCents: number | null };
 
-type TimedEvent = { at: string; opportunityId: string };
+type TimedEvent = { readonly at: string; readonly opportunityId: string };
 
-type WeekCount = { count: number; weekStart: string };
+type WeekCount = { readonly count: number; readonly weekStart: string };

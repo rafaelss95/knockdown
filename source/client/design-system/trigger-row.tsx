@@ -31,11 +31,11 @@ export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
 }
 
 export type TriggerRow = {
-  badge?: string | null | undefined;
-  fill?: FillLevel | null | undefined;
-  note?: string | null | undefined;
-  title: string;
-  value?: string | null | undefined;
+  readonly badge?: string | null | undefined;
+  readonly fill?: FillLevel | null | undefined;
+  readonly note?: string | null | undefined;
+  readonly title: string;
+  readonly value?: string | null | undefined;
 };
 
-type TriggerRowContentProps = { row: TriggerRow };
+type TriggerRowContentProps = { readonly row: TriggerRow };

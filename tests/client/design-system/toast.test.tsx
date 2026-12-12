@@ -69,4 +69,4 @@ function Notifier(props: NotifierProps): ReactNode {
   );
 }
 
-type NotifierProps = { text: string; tone?: ToastTone | undefined };
+type NotifierProps = { readonly text: string; readonly tone?: ToastTone | undefined };

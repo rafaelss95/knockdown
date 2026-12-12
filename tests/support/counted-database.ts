@@ -23,6 +23,6 @@ export async function queriesOf(
   return counter.queryCount - before;
 }
 
-type CountedDatabase = { counter: QueryCounter; database: Database };
+type CountedDatabase = { readonly counter: QueryCounter; readonly database: Database };
 
-type QueryCounter = { queryCount: number };
+type QueryCounter = { readonly queryCount: number };

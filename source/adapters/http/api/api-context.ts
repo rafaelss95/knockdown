@@ -5,11 +5,11 @@ export function parameter(context: ApiContext, name: string): string {
 }
 
 export type ApiContext = {
-  actor: Person;
-  parameters: Readonly<Record<string, string>>;
-  ports: Ports;
-  request: Request;
-  url: URL;
+  readonly actor: Person;
+  readonly parameters: Readonly<Record<string, string>>;
+  readonly ports: Ports;
+  readonly request: Request;
+  readonly url: URL;
 };
 
 export type ApiHandler = (context: ApiContext) => Promise<Response>;

@@ -152,25 +152,25 @@ function isDiscountAboveWhole(field: LotField, value: number): boolean {
 }
 
 export type FieldVersion = {
-  authorName: string;
-  createdAt: string;
-  evidence: Evidence;
-  field: LotField;
-  isFromList: boolean;
-  value: LotFieldValue;
+  readonly authorName: string;
+  readonly createdAt: string;
+  readonly evidence: Evidence;
+  readonly field: LotField;
+  readonly isFromList: boolean;
+  readonly value: LotFieldValue;
 };
 
 export type FieldView = {
-  current: FieldVersion | null;
-  field: LotField;
-  hasConflict: boolean;
-  history: readonly FieldVersion[];
+  readonly current: FieldVersion | null;
+  readonly field: LotField;
+  readonly hasConflict: boolean;
+  readonly history: readonly FieldVersion[];
 };
 
 export type ReportedVersion = {
-  authorName: string;
-  changedFields: readonly LotField[];
-  createdAt: string;
-  lot: Lot;
-  origin: string;
+  readonly authorName: string;
+  readonly changedFields: readonly LotField[];
+  readonly createdAt: string;
+  readonly lot: Lot;
+  readonly origin: string;
 };

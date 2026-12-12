@@ -3,7 +3,7 @@ import { isAstroFile, isScriptFile, scriptKindForPath } from '#source/checks/fil
 
 const FRONTMATTER_FENCE_LENGTH = 3;
 
-type LineSpan = { end: number; start: number };
+type LineSpan = { readonly end: number; readonly start: number };
 
 export function blankLineAfterImportProblems(filePath: string, text: string): readonly string[] {
   if (isAstroFile(filePath)) {
@@ -292,7 +292,12 @@ function insideSpan(offset: number, spans: readonly LineSpan[]): boolean {
   return false;
 }
 
-type ScriptSlice = { end: number; kind: ts.ScriptKind; start: number; text: string };
+type ScriptSlice = {
+  readonly end: number;
+  readonly kind: ts.ScriptKind;
+  readonly start: number;
+  readonly text: string;
+};
 
 function scriptSlices(text: string): readonly ScriptSlice[] {
   const slices: ScriptSlice[] = [];
@@ -310,7 +315,7 @@ function scriptSlices(text: string): readonly ScriptSlice[] {
   return slices;
 }
 
-type FrontmatterSlice = { end: number; start: number; text: string };
+type FrontmatterSlice = { readonly end: number; readonly start: number; readonly text: string };
 
 function frontmatterSlice(text: string): FrontmatterSlice | null {
   if (!text.startsWith('---')) {

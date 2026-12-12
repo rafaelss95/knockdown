@@ -296,8 +296,8 @@ test('keeps the page when the logo points to the page already shown', async () =
 });
 
 type TwoGroups = {
-  first: PurchaseGroup;
-  owner: Person;
-  second: PurchaseGroup;
-  worker: LocalWorker;
+  readonly first: PurchaseGroup;
+  readonly owner: Person;
+  readonly second: PurchaseGroup;
+  readonly worker: LocalWorker;
 };

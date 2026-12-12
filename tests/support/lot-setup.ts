@@ -61,13 +61,17 @@ export async function importedLot(
 
 export type ImportedLot = LotOpportunity & OwnerGroup;
 
-type LotOpportunity = { opportunity: Opportunity };
+type LotOpportunity = { readonly opportunity: Opportunity };
 
-type Partner = { partner: Person };
+type Partner = { readonly partner: Person };
 
-type Third = { third: Person };
+type Third = { readonly third: Person };
 
-export type OwnerGroup = { group: PurchaseGroup; owner: Person; ports: Ports };
+export type OwnerGroup = {
+  readonly group: PurchaseGroup;
+  readonly owner: Person;
+  readonly ports: Ports;
+};
 
 export type PartnerGroup = OwnerGroup & Partner;
 

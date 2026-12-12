@@ -155,30 +155,33 @@ export function usePipelineMoves(
 }
 
 export type PipelineLane = {
-  columns: readonly PipelineColumn[];
-  label: string;
-  note: string;
-  target: PipelineColumn;
+  readonly columns: readonly PipelineColumn[];
+  readonly label: string;
+  readonly note: string;
+  readonly target: PipelineColumn;
 };
 
 export type PipelineMoves = {
-  announcement: () => string;
-  arrivedId: () => string | null;
-  busyId: () => string | null;
-  chooserId: () => string | null;
-  closeChooser: () => void;
-  closeReason: () => void;
-  columnOf: (item: OpportunityListItem) => PipelineColumn;
-  drag: CardDrag;
-  isDropTarget: (column: PipelineColumn, laneColumns: readonly PipelineColumn[]) => boolean;
-  itemsIn: (column: PipelineColumn) => readonly OpportunityListItem[];
-  move: (item: OpportunityListItem, to: PipelineColumn, reason: string) => Promise<void>;
-  pending: () => PendingMove | null;
-  problemsOf: (opportunityId: string) => readonly string[];
-  request: (item: OpportunityListItem, to: PipelineColumn) => void;
-  toggleChooser: (opportunityId: string) => void;
+  readonly announcement: () => string;
+  readonly arrivedId: () => string | null;
+  readonly busyId: () => string | null;
+  readonly chooserId: () => string | null;
+  readonly closeChooser: () => void;
+  readonly closeReason: () => void;
+  readonly columnOf: (item: OpportunityListItem) => PipelineColumn;
+  readonly drag: CardDrag;
+  readonly isDropTarget: (
+    column: PipelineColumn,
+    laneColumns: readonly PipelineColumn[],
+  ) => boolean;
+  readonly itemsIn: (column: PipelineColumn) => readonly OpportunityListItem[];
+  readonly move: (item: OpportunityListItem, to: PipelineColumn, reason: string) => Promise<void>;
+  readonly pending: () => PendingMove | null;
+  readonly problemsOf: (opportunityId: string) => readonly string[];
+  readonly request: (item: OpportunityListItem, to: PipelineColumn) => void;
+  readonly toggleChooser: (opportunityId: string) => void;
 };
 
-type CardProblems = { opportunityId: string; problems: readonly string[] };
+type CardProblems = { readonly opportunityId: string; readonly problems: readonly string[] };
 
-type PendingMove = { opportunityId: string; to: PipelineColumn };
+type PendingMove = { readonly opportunityId: string; readonly to: PipelineColumn };

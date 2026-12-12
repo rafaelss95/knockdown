@@ -211,13 +211,13 @@ export function LotMenu(props: LotMenuProps): ReactNode {
 }
 
 type LotActions = {
-  busyAction: LotAction | null;
-  feedback: ReactNode;
-  handleArchive: () => void;
-  handleClassify: () => void;
-  handleRestore: () => void;
+  readonly busyAction: LotAction | null;
+  readonly feedback: ReactNode;
+  readonly handleArchive: () => void;
+  readonly handleClassify: () => void;
+  readonly handleRestore: () => void;
 };
 
-export type LotActionsTarget = { groupId: string; onDone: () => void };
+export type LotActionsTarget = { readonly groupId: string; readonly onDone: () => void };
 
-type LotMenuProps = { item: OpportunityListItem; target: LotActionsTarget };
+type LotMenuProps = { readonly item: OpportunityListItem; readonly target: LotActionsTarget };

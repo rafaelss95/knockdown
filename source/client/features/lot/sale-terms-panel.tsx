@@ -258,10 +258,13 @@ function stagesFrom(form: FormData): AuctionStage[] {
   return stages;
 }
 
-type SaleTermsFiguresProps = { terms: SaleTerms };
+type SaleTermsFiguresProps = { readonly terms: SaleTerms };
 
-type SaleTermsHistoryProps = { history: readonly SaleTermsChange[] };
+type SaleTermsHistoryProps = { readonly history: readonly SaleTermsChange[] };
 
-type StageFieldsProps = { number: number; stage: AuctionStage | null };
+type StageFieldsProps = { readonly number: number; readonly stage: AuctionStage | null };
 
-type SaleTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type SaleTermsPanelProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};

@@ -37,8 +37,8 @@ export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
 }
 
 export type ViewAction<T> = {
-  attempt: (work: () => Promise<void>) => Promise<boolean>;
-  isSaving: () => boolean;
-  problems: () => readonly string[];
-  run: (call: () => Promise<T>) => Promise<boolean>;
+  readonly attempt: (work: () => Promise<void>) => Promise<boolean>;
+  readonly isSaving: () => boolean;
+  readonly problems: () => readonly string[];
+  readonly run: (call: () => Promise<T>) => Promise<boolean>;
 };

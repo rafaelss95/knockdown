@@ -115,33 +115,33 @@ function taskKindFor(input: ScenarioInput): TaskKind {
 }
 
 export type AnalyzedTask = {
-  effects: readonly TaskEffect[];
-  isCritical: boolean;
-  kind: TaskKind;
-  subject: string;
-  suggestedPersonId: string;
+  readonly effects: readonly TaskEffect[];
+  readonly isCritical: boolean;
+  readonly kind: TaskKind;
+  readonly subject: string;
+  readonly suggestedPersonId: string;
 };
 
 export type Task = {
-  isCritical: boolean;
-  kind: TaskKind;
-  subject: string;
-  suggestedPersonId: string;
+  readonly isCritical: boolean;
+  readonly kind: TaskKind;
+  readonly subject: string;
+  readonly suggestedPersonId: string;
 };
 
 export type TaskFacts = {
-  bidderId: string | null;
-  concerns: readonly ChecklistItem[];
-  conflictingFields: readonly LotField[];
-  groupProblems: readonly GroupProblem[];
-  hasAuctionDates: boolean;
-  hasNoticeLink: boolean;
-  hasPropertyRecordLink: boolean;
-  hasSourceLink: boolean;
-  lotOwnerId: string;
-  missingInputs: readonly MissingInput[];
-  needsPropertyTaxCheck: boolean;
-  needsPurchaseStructure: boolean;
-  needsSaleTermsCheck: boolean;
-  professionsToAsk: readonly Profession[];
+  readonly bidderId: string | null;
+  readonly concerns: readonly ChecklistItem[];
+  readonly conflictingFields: readonly LotField[];
+  readonly groupProblems: readonly GroupProblem[];
+  readonly hasAuctionDates: boolean;
+  readonly hasNoticeLink: boolean;
+  readonly hasPropertyRecordLink: boolean;
+  readonly hasSourceLink: boolean;
+  readonly lotOwnerId: string;
+  readonly missingInputs: readonly MissingInput[];
+  readonly needsPropertyTaxCheck: boolean;
+  readonly needsPurchaseStructure: boolean;
+  readonly needsSaleTermsCheck: boolean;
+  readonly professionsToAsk: readonly Profession[];
 };

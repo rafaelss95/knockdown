@@ -26,4 +26,7 @@ export function DealTermsFields(props: DealTermsFieldsProps): ReactNode {
   );
 }
 
-type DealTermsFieldsProps = { exitRule: string; purchaseStructure: PurchaseStructure | null };
+type DealTermsFieldsProps = {
+  readonly exitRule: string;
+  readonly purchaseStructure: PurchaseStructure | null;
+};

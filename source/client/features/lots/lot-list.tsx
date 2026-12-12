@@ -344,24 +344,24 @@ function notesText(item: OpportunityListItem): string {
   return `${outcomeLabel(item.triage.outcome)} · ${pipelineColumnLabel(item.opportunity.pipelineColumn)}`;
 }
 
-type ArchivedMarkProps = { archive: ArchiveNote };
+type ArchivedMarkProps = { readonly archive: ArchiveNote };
 type LotCardProps = LotItemProps & SelectionHolder;
 
-type LotIdentityProps = { isSelecting: boolean; item: OpportunityListItem };
+type LotIdentityProps = { readonly isSelecting: boolean; readonly item: OpportunityListItem };
 
-type LotItemProps = { item: OpportunityListItem; target: LotActionsTarget };
+type LotItemProps = { readonly item: OpportunityListItem; readonly target: LotActionsTarget };
 
-type LotItemViewProps = { item: OpportunityListItem };
+type LotItemViewProps = { readonly item: OpportunityListItem };
 
 type LotListProps = {
-  items: readonly OpportunityListItem[];
-  selection: LotSelection | null;
-  target: LotActionsTarget;
+  readonly items: readonly OpportunityListItem[];
+  readonly selection: LotSelection | null;
+  readonly target: LotActionsTarget;
 };
 
 export type LotSelection = {
-  chosenIds: ReadonlySet<string>;
-  onChange: (chosenIds: ReadonlySet<string>) => void;
+  readonly chosenIds: ReadonlySet<string>;
+  readonly onChange: (chosenIds: ReadonlySet<string>) => void;
 };
 
-type SelectionHolder = { selection: LotSelection | null };
+type SelectionHolder = { readonly selection: LotSelection | null };

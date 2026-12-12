@@ -46,16 +46,16 @@ export function Group(props: GroupProps): ReactNode {
 }
 
 type FormProps = {
-  children: ReactNode;
-  isBusy?: boolean | undefined;
-  look: FormLook;
-  onEdit?: ((event: FormEvent<HTMLFormElement>) => void) | undefined;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => unknown;
+  readonly children: ReactNode;
+  readonly isBusy?: boolean | undefined;
+  readonly look: FormLook;
+  readonly onEdit?: ((event: FormEvent<HTMLFormElement>) => void) | undefined;
+  readonly onSubmit: (event: FormEvent<HTMLFormElement>) => unknown;
 };
 
 type GroupProps = {
-  children: ReactNode;
-  label?: string | undefined;
-  legend?: ReactNode;
-  look: GroupLook;
+  readonly children: ReactNode;
+  readonly label?: string | undefined;
+  readonly legend?: ReactNode;
+  readonly look: GroupLook;
 };

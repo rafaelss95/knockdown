@@ -66,13 +66,13 @@ export function rulerGeometry(analysis: LotAnalysis): RulerGeometry | null {
   };
 }
 
-type Segment = { start: number; width: number };
+type Segment = { readonly start: number; readonly width: number };
 
 export type RulerGeometry = {
-  bid: Segment;
-  costs: Segment;
-  hammer: number;
-  isLoss: boolean;
-  profit: Segment;
-  sale: number;
+  readonly bid: Segment;
+  readonly costs: Segment;
+  readonly hammer: number;
+  readonly isLoss: boolean;
+  readonly profit: Segment;
+  readonly sale: number;
 };

@@ -10,6 +10,6 @@ export async function handleRequest(
 }
 
 export type Dependencies = {
-  authenticate: (request: Request) => Promise<string | null>;
-  ports: Ports;
+  readonly authenticate: (request: Request) => Promise<string | null>;
+  readonly ports: Ports;
 };

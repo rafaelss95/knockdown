@@ -121,24 +121,24 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
   return { isOpen: options.isOpen ?? (route == null ? isOwnOpen : isShownOpen), setOpen };
 }
 
-type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
+type DialogOpen = { readonly isOpen: boolean; readonly setOpen: (isOpen: boolean) => void };
 
 type DialogOpenOptions = {
-  isOpen: boolean | undefined;
-  onOpenChange: ((isOpen: boolean) => void) | undefined;
-  route: string | null;
+  readonly isOpen: boolean | undefined;
+  readonly onOpenChange: ((isOpen: boolean) => void) | undefined;
+  readonly route: string | null;
 };
 
-type DialogBodyProps = { children: ReactNode };
+type DialogBodyProps = { readonly children: ReactNode };
 
 export type DialogRouter = {
-  close: (route: string) => void;
-  hold: () => () => void;
-  open: (route: string) => void;
-  openRoutes: readonly string[];
-  register: (route: string) => () => void;
+  readonly close: (route: string) => void;
+  readonly hold: () => () => void;
+  readonly open: (route: string) => void;
+  readonly openRoutes: readonly string[];
+  readonly register: (route: string) => () => void;
 };
 
-type DialogRouterProviderProps = { children: ReactNode; value: DialogRouter };
+type DialogRouterProviderProps = { readonly children: ReactNode; readonly value: DialogRouter };
 
-type ExpectedRoute = { isOpen: boolean; routes: readonly string[] };
+type ExpectedRoute = { readonly isOpen: boolean; readonly routes: readonly string[] };

@@ -293,15 +293,23 @@ type ImportWork = {
   versions: VersionRecord[];
 };
 
-type KnownLot = { confirmed: readonly LotField[]; latestLot: Lot; opportunity: Opportunity };
+type KnownLot = {
+  readonly confirmed: readonly LotField[];
+  readonly latestLot: Lot;
+  readonly opportunity: Opportunity;
+};
 
-type ListRun = { fileId: string; rejectedRowCount: number; states: readonly string[] };
+type ListRun = {
+  readonly fileId: string;
+  readonly rejectedRowCount: number;
+  readonly states: readonly string[];
+};
 
 export type ListReport = {
-  fileId: string;
-  listedIdentifiers: readonly string[];
-  origin: string;
-  rejectedRowCount: number;
-  states: readonly string[];
-  summary: ImportSummary;
+  readonly fileId: string;
+  readonly listedIdentifiers: readonly string[];
+  readonly origin: string;
+  readonly rejectedRowCount: number;
+  readonly states: readonly string[];
+  readonly summary: ImportSummary;
 };

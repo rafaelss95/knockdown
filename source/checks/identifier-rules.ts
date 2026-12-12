@@ -128,4 +128,4 @@ function isChecked(filePath: string): boolean {
   return isMarkupFile(filePath) || isScriptWithCjsFile(filePath) || isCssFile(filePath);
 }
 
-type SourceText = { filePath: string; text: string };
+type SourceText = { readonly filePath: string; readonly text: string };

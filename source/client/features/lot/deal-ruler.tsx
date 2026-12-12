@@ -175,9 +175,9 @@ function RulerFigures(props: RulerPartProps): ReactNode {
 }
 
 type DealRulerProps = {
-  analysis: LotAnalysis;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
+  readonly analysis: LotAnalysis;
+  readonly onView: (view: LotPageView) => void;
+  readonly opportunityId: string;
 };
 
-type RulerPartProps = { analysis: LotAnalysis };
+type RulerPartProps = { readonly analysis: LotAnalysis };

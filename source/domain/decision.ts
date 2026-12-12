@@ -175,21 +175,24 @@ function latestByPerson<T extends PricedVote>(votes: readonly T[]): readonly T[]
 }
 
 type Counts = {
-  againstCount: number;
-  againstWeight: number;
-  forCount: number;
-  forWeight: number;
-  totalWeight: number;
+  readonly againstCount: number;
+  readonly againstWeight: number;
+  readonly forCount: number;
+  readonly forWeight: number;
+  readonly totalWeight: number;
 };
 
-export type ApprovedAmount = { amountInCents: number; approvedAt: string };
+export type ApprovedAmount = { readonly amountInCents: number; readonly approvedAt: string };
 
 type PricedVote = Vote & PriceAndTime;
 
-type PriceAndTime = { amountInCents: number | null; createdAt: string };
+type PriceAndTime = { readonly amountInCents: number | null; readonly createdAt: string };
 
-export type Tally = { outcome: DecisionOutcome; pendingPersonIds: readonly string[] };
+export type Tally = {
+  readonly outcome: DecisionOutcome;
+  readonly pendingPersonIds: readonly string[];
+};
 
-export type Vote = { choice: VoteChoice; personId: string };
+export type Vote = { readonly choice: VoteChoice; readonly personId: string };
 
-export type Voter = { personId: string; weight: number };
+export type Voter = { readonly personId: string; readonly weight: number };

@@ -40,6 +40,6 @@ export function PilotPanel(props: PilotPanelProps): ReactNode {
   );
 }
 
-type PilotFigure = { label: string; value: string };
+type PilotFigure = { readonly label: string; readonly value: string };
 
-type PilotPanelProps = { view: SettingsView };
+type PilotPanelProps = { readonly view: SettingsView };

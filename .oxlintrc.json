@@ -155,6 +155,29 @@
     "sort-imports": "off",
     "sort-keys": "error",
     "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      {
+        "allow": [
+          {
+            "from": "lib",
+            "name": [
+              "Element",
+              "Event",
+              "HTMLElement",
+              "Node",
+              "Request",
+              "Response",
+              "URL",
+              "URLSearchParams"
+            ]
+          },
+          { "from": "package", "name": ["Node", "SourceFile"], "package": "typescript" }
+        ],
+        "ignoreInferredTypes": true,
+        "treatMethodsAsReadonly": true
+      }
+    ],
     "typescript/switch-exhaustiveness-check": [
       "error",
       {

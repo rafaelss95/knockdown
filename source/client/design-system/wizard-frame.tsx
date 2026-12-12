@@ -107,14 +107,22 @@ function itemClass(look: WizardListLook): string {
   }
 }
 
-type WizardBarProps = { brandMark: ReactNode; brandName: string; end: ReactNode };
+type WizardBarProps = {
+  readonly brandMark: ReactNode;
+  readonly brandName: string;
+  readonly end: ReactNode;
+};
 
-type WizardFrameProps = { children: ReactNode };
+type WizardFrameProps = { readonly children: ReactNode };
 
-type WizardListItemProps = { children: ReactNode; look: WizardListLook };
+type WizardListItemProps = { readonly children: ReactNode; readonly look: WizardListLook };
 
-type WizardListProps = { children: ReactNode; look: WizardListLook };
+type WizardListProps = { readonly children: ReactNode; readonly look: WizardListLook };
 
-type WizardPanelProps = { children: ReactNode; label: string; look: WizardPanelLook };
+type WizardPanelProps = {
+  readonly children: ReactNode;
+  readonly label: string;
+  readonly look: WizardPanelLook;
+};
 
-type WizardPartProps = { children: ReactNode; part: WizardPart };
+type WizardPartProps = { readonly children: ReactNode; readonly part: WizardPart };

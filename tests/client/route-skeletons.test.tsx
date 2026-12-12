@@ -15,7 +15,7 @@ const SECOND_PRICE_IN_CENTS = 8_000_000;
 const LOT_PRICES_IN_CENTS = [FIRST_PRICE_IN_CENTS, SECOND_PRICE_IN_CENTS] as const;
 const STORED_ROW_COUNT = 2;
 
-type SkeletonShapes = { hasCards: boolean; hasTable: boolean };
+type SkeletonShapes = { readonly hasCards: boolean; readonly hasTable: boolean };
 
 function watchSkeletons(): SkeletonShapes {
   const shapes = { hasCards: false, hasTable: false };

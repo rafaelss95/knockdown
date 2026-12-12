@@ -143,27 +143,31 @@ export function NumberedSteps(props: NumberedStepsProps): ReactNode {
 }
 
 type WizardCardProps = {
-  actions: ReactNode;
-  children: ReactNode;
-  eyebrow: string;
-  text: ReactNode;
-  title: string;
+  readonly actions: ReactNode;
+  readonly children: ReactNode;
+  readonly eyebrow: string;
+  readonly text: ReactNode;
+  readonly title: string;
 };
 
-type WizardAsideProps = { children: ReactNode; eyebrow?: string | undefined; title: string };
+type WizardAsideProps = {
+  readonly children: ReactNode;
+  readonly eyebrow?: string | undefined;
+  readonly title: string;
+};
 
-type WizardTextProps = { children: ReactNode };
+type WizardTextProps = { readonly children: ReactNode };
 
-type WizardWhyProps = { children: ReactNode; title: string };
+type WizardWhyProps = { readonly children: ReactNode; readonly title: string };
 
-type NoteGridProps = { notes: readonly GridNote[] };
+type NoteGridProps = { readonly notes: readonly GridNote[] };
 
-type GridNote = { tag: string; text: string };
+type GridNote = { readonly tag: string; readonly text: string };
 
-type LegendListProps = { entries: readonly LegendEntry[] };
+type LegendListProps = { readonly entries: readonly LegendEntry[] };
 
-type LegendEntry = { fill: FillLevel; name: string; note: string };
+type LegendEntry = { readonly fill: FillLevel; readonly name: string; readonly note: string };
 
-type NumberedStepsProps = { firstNumber: number; steps: readonly NumberedStep[] };
+type NumberedStepsProps = { readonly firstNumber: number; readonly steps: readonly NumberedStep[] };
 
-type NumberedStep = { name: string; note: string };
+type NumberedStep = { readonly name: string; readonly note: string };

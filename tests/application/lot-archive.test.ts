@@ -174,9 +174,9 @@ test('refuses an empty, repeated, or oversized selection and lots outside the gr
 });
 
 type LotsSetup = {
-  groupId: string;
-  opportunityIds: readonly string[];
-  owner: Person;
-  partner: Person;
-  ports: Ports;
+  readonly groupId: string;
+  readonly opportunityIds: readonly string[];
+  readonly owner: Person;
+  readonly partner: Person;
+  readonly ports: Ports;
 };

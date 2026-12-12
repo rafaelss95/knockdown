@@ -14,4 +14,8 @@ export function SplitLayout(props: SplitLayoutProps): ReactNode {
   );
 }
 
-type SplitLayoutProps = { main: ReactNode; side: ReactNode; sideLabel: string };
+type SplitLayoutProps = {
+  readonly main: ReactNode;
+  readonly side: ReactNode;
+  readonly sideLabel: string;
+};

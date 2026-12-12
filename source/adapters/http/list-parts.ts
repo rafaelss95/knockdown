@@ -140,20 +140,20 @@ function originFrom(value: unknown): string | null {
   return origin.length === 0 || origin.length > MAXIMUM_ORIGIN_LENGTH ? null : origin;
 }
 
-type FinishedList = { rejectedRows: readonly RejectedRow[]; report: ListReport };
+type FinishedList = { readonly rejectedRows: readonly RejectedRow[]; readonly report: ListReport };
 
 type PartCounts = {
-  changed: number | null;
-  created: number | null;
-  skipped: number | null;
-  unchanged: number | null;
+  readonly changed: number | null;
+  readonly created: number | null;
+  readonly skipped: number | null;
+  readonly unchanged: number | null;
 };
 
 type SubmittedList = {
-  counts: PartCounts;
-  fileId: string;
-  listedIdentifiers: readonly string[];
-  origin: string | null;
-  rejectedRows: readonly RejectedRow[];
-  states: readonly string[];
+  readonly counts: PartCounts;
+  readonly fileId: string;
+  readonly listedIdentifiers: readonly string[];
+  readonly origin: string | null;
+  readonly rejectedRows: readonly RejectedRow[];
+  readonly states: readonly string[];
 };

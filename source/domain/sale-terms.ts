@@ -145,27 +145,27 @@ export function upcomingStages(stages: readonly AuctionStage[], now: string): Up
 }
 
 export type AuctionStage = {
-  minimumPriceInCents: number | null;
-  startsAt: string | null;
-  startsOn: string;
+  readonly minimumPriceInCents: number | null;
+  readonly startsAt: string | null;
+  readonly startsOn: string;
 };
 
 export type SaleTerms = {
-  auctioneer: string;
-  commissionRule: string;
-  declaredDebts: string;
-  fgtsAcceptance: Acceptance;
-  financingAcceptance: Acceptance;
-  occupancy: Occupancy;
-  paymentRules: string;
-  source: string;
-  stages: readonly AuctionStage[];
+  readonly auctioneer: string;
+  readonly commissionRule: string;
+  readonly declaredDebts: string;
+  readonly fgtsAcceptance: Acceptance;
+  readonly financingAcceptance: Acceptance;
+  readonly occupancy: Occupancy;
+  readonly paymentRules: string;
+  readonly source: string;
+  readonly stages: readonly AuctionStage[];
 };
 
 export type UpcomingStage = {
-  dayCount: number;
-  minimumPriceInCents: number | null;
-  stageNumber: number;
-  startsAt: string | null;
-  startsOn: string;
+  readonly dayCount: number;
+  readonly minimumPriceInCents: number | null;
+  readonly stageNumber: number;
+  readonly startsAt: string | null;
+  readonly startsOn: string;
 };

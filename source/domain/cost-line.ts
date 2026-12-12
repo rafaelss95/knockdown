@@ -119,14 +119,18 @@ export function incomeTaxAmount(line: CostLine, profitBeforeTaxInCents: number):
 }
 
 export type CostLine = {
-  amountInCents: number | null;
-  evidence: Evidence;
-  group: CostGroup;
-  isItemized: boolean;
-  kind: CostLineKind;
-  label: string;
-  rateInBasisPoints: number | null;
-  timing: CostTiming;
+  readonly amountInCents: number | null;
+  readonly evidence: Evidence;
+  readonly group: CostGroup;
+  readonly isItemized: boolean;
+  readonly kind: CostLineKind;
+  readonly label: string;
+  readonly rateInBasisPoints: number | null;
+  readonly timing: CostTiming;
 };
 
-export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };
+export type LineContext = {
+  readonly bidInCents: number;
+  readonly monthsToSale: number;
+  readonly salePriceInCents: number;
+};

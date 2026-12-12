@@ -66,7 +66,10 @@ export function centsOrZero(form: FormData, name: string): number | null {
 
 export type FormSubmit = FormEvent<HTMLFormElement>;
 
-type SubmitLike = { currentTarget: EventTarget | null; preventDefault: () => void };
+type SubmitLike = {
+  readonly currentTarget: EventTarget | null;
+  readonly preventDefault: () => void;
+};
 
 export function formRequest<Form extends FormSchema>(
   form: FormData,

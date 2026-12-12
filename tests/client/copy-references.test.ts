@@ -82,4 +82,4 @@ function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   return name.endsWith('ByRole') || name.endsWith('AllByRole');
 }
 
-type CopyText = { path: string; text: string };
+type CopyText = { readonly path: string; readonly text: string };

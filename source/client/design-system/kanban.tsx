@@ -114,28 +114,28 @@ export function KanbanCard(props: KanbanCardProps): ReactNode {
   );
 }
 
-type KanbanProps = { children: ReactNode; isDragging: boolean };
+type KanbanProps = { readonly children: ReactNode; readonly isDragging: boolean };
 
 type KanbanColumnProps = {
-  children: ReactNode;
-  columnId: string;
-  count: number;
-  isDropTarget: boolean;
-  isHighlighted?: boolean | undefined;
-  label: string;
-  note: string;
+  readonly children: ReactNode;
+  readonly columnId: string;
+  readonly count: number;
+  readonly isDropTarget: boolean;
+  readonly isHighlighted?: boolean | undefined;
+  readonly label: string;
+  readonly note: string;
 };
 
-type KanbanCardsProps = { children: ReactNode };
+type KanbanCardsProps = { readonly children: ReactNode };
 
-type KanbanSlotProps = { label: string };
+type KanbanSlotProps = { readonly label: string };
 
 type KanbanCardProps = {
-  cardId: string;
-  children: ReactNode;
-  dragOffset: KanbanOffset | null;
-  isBusy: boolean;
-  isHighlighted: boolean;
+  readonly cardId: string;
+  readonly children: ReactNode;
+  readonly dragOffset: KanbanOffset | null;
+  readonly isBusy: boolean;
+  readonly isHighlighted: boolean;
 };
 
-type KanbanOffset = { x: number; y: number };
+type KanbanOffset = { readonly x: number; readonly y: number };

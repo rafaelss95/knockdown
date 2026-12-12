@@ -42,14 +42,14 @@ export function TextAreaField(props: TextAreaFieldProps): ReactNode {
 }
 
 type TextAreaFieldProps = {
-  defaultValue?: string | null | undefined;
-  disabledReason?: string | null | undefined;
-  hint?: string | undefined;
-  isRequired?: boolean | undefined;
-  label: string;
-  name: string;
-  onChange?: ((value: string) => void) | undefined;
-  placeholder?: string | undefined;
-  rowCount?: number | undefined;
-  value?: string | undefined;
+  readonly defaultValue?: string | null | undefined;
+  readonly disabledReason?: string | null | undefined;
+  readonly hint?: string | undefined;
+  readonly isRequired?: boolean | undefined;
+  readonly label: string;
+  readonly name: string;
+  readonly onChange?: ((value: string) => void) | undefined;
+  readonly placeholder?: string | undefined;
+  readonly rowCount?: number | undefined;
+  readonly value?: string | undefined;
 };

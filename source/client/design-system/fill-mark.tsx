@@ -11,4 +11,4 @@ export function FillMark(props: FillMarkProps): ReactNode {
   return <span aria-hidden="true" className="fill-mark" data-level={props.level} />;
 }
 
-type FillMarkProps = { level: FillLevel };
+type FillMarkProps = { readonly level: FillLevel };

@@ -10,6 +10,6 @@ export function Note(props: NoteProps): ReactNode {
   );
 }
 
-type NoteProps = { children: ReactNode; tone: NoteTone };
+type NoteProps = { readonly children: ReactNode; readonly tone: NoteTone };
 
 export type NoteTone = Tone.DANGER | Tone.NEUTRAL | Tone.SUCCESS | Tone.WARNING;

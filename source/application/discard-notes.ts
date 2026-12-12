@@ -47,9 +47,9 @@ export async function discardNotes(
 }
 
 export type DiscardNote = {
-  automaticReason: MoveReason | null;
-  movedAt: string;
-  movedByName: string | null;
-  opportunityId: string;
-  reasonText: string | null;
+  readonly automaticReason: MoveReason | null;
+  readonly movedAt: string;
+  readonly movedByName: string | null;
+  readonly opportunityId: string;
+  readonly reasonText: string | null;
 };

@@ -111,22 +111,22 @@ function columnAt(x: number, y: number, opportunityId: string): PipelineColumn |
 }
 
 export type CardDrag = {
-  consumeDrag: () => boolean;
-  draggedId: () => string | null;
-  offset: () => DragOffset;
-  press: (opportunityId: string, event: PointerLike) => void;
-  target: () => PipelineColumn | null;
+  readonly consumeDrag: () => boolean;
+  readonly draggedId: () => string | null;
+  readonly offset: () => DragOffset;
+  readonly press: (opportunityId: string, event: PointerLike) => void;
+  readonly target: () => PipelineColumn | null;
 };
 
-type DragOffset = { x: number; y: number };
+type DragOffset = { readonly x: number; readonly y: number };
 
-type PointerStart = { opportunityId: string; x: number; y: number };
+type PointerStart = { readonly opportunityId: string; readonly x: number; readonly y: number };
 
 type DragListeners = {
-  follow: (event: PointerEvent) => void;
-  release: () => void;
-  stop: () => void;
-  unlisten: () => void;
+  readonly follow: (event: PointerEvent) => void;
+  readonly release: () => void;
+  readonly stop: () => void;
+  readonly unlisten: () => void;
 };
 
 type DragState = {
@@ -136,4 +136,4 @@ type DragState = {
   start: PointerStart | null;
 };
 
-type PointerLike = { button: number; clientX: number; clientY: number };
+type PointerLike = { readonly button: number; readonly clientX: number; readonly clientY: number };

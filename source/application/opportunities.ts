@@ -218,21 +218,25 @@ function changedLinks(previous: Opportunity, next: Opportunity): LinkKind[] {
   return changed;
 }
 
-export type DocumentLinks = { noticeLink: string; propertyRecordLink: string };
+export type DocumentLinks = { readonly noticeLink: string; readonly propertyRecordLink: string };
 
-export type LinkUpdate = { noticeLink: string; propertyRecordLink: string; sourceLink: string };
+export type LinkUpdate = {
+  readonly noticeLink: string;
+  readonly propertyRecordLink: string;
+  readonly sourceLink: string;
+};
 
 export function statusOf(opportunity: Opportunity): LotStatus {
   return opportunity.archive == null ? LotStatus.ACTIVE : LotStatus.ARCHIVED;
 }
 
-export type ArchiveNote = { archivedAt: string; archivedByName: string };
+export type ArchiveNote = { readonly archivedAt: string; readonly archivedByName: string };
 
 export type OpportunityListItem = {
-  analysis: LotAnalysis;
-  archive: ArchiveNote | null;
-  myTriageChoice: VoteChoice | null;
-  opportunity: Opportunity;
-  triage: Tally;
-  waitingNames: readonly string[];
+  readonly analysis: LotAnalysis;
+  readonly archive: ArchiveNote | null;
+  readonly myTriageChoice: VoteChoice | null;
+  readonly opportunity: Opportunity;
+  readonly triage: Tally;
+  readonly waitingNames: readonly string[];
 };

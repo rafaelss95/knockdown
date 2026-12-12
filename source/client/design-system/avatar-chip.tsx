@@ -63,6 +63,11 @@ function pillTone(tone: AvatarChipTone): PillTone {
   }
 }
 
-type ChipListProps = { children: ReactNode };
+type ChipListProps = { readonly children: ReactNode };
 
-type AvatarChipProps = { initials: string; label: string; name: string; tone: AvatarChipTone };
+type AvatarChipProps = {
+  readonly initials: string;
+  readonly label: string;
+  readonly name: string;
+  readonly tone: AvatarChipTone;
+};

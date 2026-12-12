@@ -64,4 +64,8 @@ function PipelineContent(props: PipelineContentProps): ReactNode {
   );
 }
 
-type PipelineContentProps = { groupId: string; onChanged: () => void; view: PipelineView };
+type PipelineContentProps = {
+  readonly groupId: string;
+  readonly onChanged: () => void;
+  readonly view: PipelineView;
+};

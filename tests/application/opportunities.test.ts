@@ -81,4 +81,4 @@ test('records the document links and moves an analyzed card to diligence', async
   expect(updated.lot.link).toBe('https://example.test/lot');
 });
 
-type Setup = { group: PurchaseGroup; owner: Person; ports: Ports };
+type Setup = { readonly group: PurchaseGroup; readonly owner: Person; readonly ports: Ports };

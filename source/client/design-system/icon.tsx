@@ -365,6 +365,6 @@ function IconPath(props: IconPathProps): ReactNode {
 
 export type IconComponent = (props: IconProps) => ReactNode;
 
-type IconPathProps = { path: string; tone: IconTone | undefined };
+type IconPathProps = { readonly path: string; readonly tone: IconTone | undefined };
 
-type IconProps = { tone?: IconTone | undefined };
+type IconProps = { readonly tone?: IconTone | undefined };

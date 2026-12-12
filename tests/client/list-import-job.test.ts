@@ -56,4 +56,4 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   expect(pauses).toEqual([FIRST_RETRY_DELAY_IN_MILLISECONDS]);
 });
 
-type SentPart = { lines: readonly string[] };
+type SentPart = { readonly lines: readonly string[] };

@@ -248,30 +248,30 @@ function parameterText(line: StoredCostLine): string {
 }
 
 type AggregateNoteProps = {
-  amountInCents: number | null;
-  itemizedInCents: number | null;
-  line: StoredCostLine;
+  readonly amountInCents: number | null;
+  readonly itemizedInCents: number | null;
+  readonly line: StoredCostLine;
 };
 
 type CostLineDialogProps = {
-  line: StoredCostLine | null;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-  row?: TriggerRow | undefined;
+  readonly line: StoredCostLine | null;
+  readonly onView: (view: LotPageView) => void;
+  readonly opportunityId: string;
+  readonly row?: TriggerRow | undefined;
 };
 
 type CostLineItemProps = {
-  amountInCents: number | null;
-  itemizedInCents: number | null;
-  line: StoredCostLine;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
+  readonly amountInCents: number | null;
+  readonly itemizedInCents: number | null;
+  readonly line: StoredCostLine;
+  readonly onView: (view: LotPageView) => void;
+  readonly opportunityId: string;
 };
 
 type CostSheetProps = {
-  analysis: LotAnalysis;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
+  readonly analysis: LotAnalysis;
+  readonly onView: (view: LotPageView) => void;
+  readonly opportunityId: string;
 };
 
-type DebtCostLineProps = { line: CostLine };
+type DebtCostLineProps = { readonly line: CostLine };

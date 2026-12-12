@@ -23,7 +23,7 @@ export function SelectCheck(props: SelectCheckProps): ReactNode {
 }
 
 type SelectCheckProps = {
-  isChecked: boolean;
-  label: string;
-  onChange: (isChecked: boolean) => void;
+  readonly isChecked: boolean;
+  readonly label: string;
+  readonly onChange: (isChecked: boolean) => void;
 };

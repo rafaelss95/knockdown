@@ -187,21 +187,21 @@ async function ownInvitation(
   return invitation;
 }
 
-export type AcceptedInvitation = { groupId: string; groupName: string };
+export type AcceptedInvitation = { readonly groupId: string; readonly groupName: string };
 
 export type PendingInvitation = {
-  createdAt: string;
-  delivery: InvitationDeliveryStatus;
-  email: string;
-  id: string;
+  readonly createdAt: string;
+  readonly delivery: InvitationDeliveryStatus;
+  readonly email: string;
+  readonly id: string;
 };
 
 export type ReceivedInvitation = {
-  createdAt: string;
-  groupName: string;
-  id: string;
-  inviterName: string;
-  memberCount: number;
+  readonly createdAt: string;
+  readonly groupName: string;
+  readonly id: string;
+  readonly inviterName: string;
+  readonly memberCount: number;
 };
 
-type GroupInvitation = { group: PurchaseGroup; invitation: Invitation };
+type GroupInvitation = { readonly group: PurchaseGroup; readonly invitation: Invitation };

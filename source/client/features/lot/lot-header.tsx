@@ -179,7 +179,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
 }
 
 type LotHeaderProps = {
-  onRegisterBid: () => void;
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
+  readonly onRegisterBid: () => void;
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
 };

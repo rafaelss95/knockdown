@@ -56,7 +56,7 @@ function costRise(scenario: Scenario, result: ScenarioResult): number | null {
 }
 
 export type BreakEvenPoints = {
-  bidLimitInCents: number | null;
-  costRiseInBasisPoints: number | null;
-  saleDropInBasisPoints: number | null;
+  readonly bidLimitInCents: number | null;
+  readonly costRiseInBasisPoints: number | null;
+  readonly saleDropInBasisPoints: number | null;
 };

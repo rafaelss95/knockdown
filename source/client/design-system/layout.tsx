@@ -98,23 +98,27 @@ export function Grid(props: GridProps): ReactNode {
 }
 
 type StackProps = {
-  align?: Alignment | undefined;
-  children: ReactNode;
-  direction?: Direction | undefined;
-  element?: StackElement | undefined;
-  gap?: Space | undefined;
-  isGroup?: boolean | undefined;
-  isGrowing?: boolean | undefined;
-  isPrintHidden?: boolean | undefined;
-  isRaised?: boolean | undefined;
-  isWrapped?: boolean | undefined;
-  justify?: Justification | undefined;
-  label?: string | undefined;
-  labelledBy?: string | undefined;
-  smallScreenLayout?: SmallScreenLayout | undefined;
-  width?: StackWidth | undefined;
+  readonly align?: Alignment | undefined;
+  readonly children: ReactNode;
+  readonly direction?: Direction | undefined;
+  readonly element?: StackElement | undefined;
+  readonly gap?: Space | undefined;
+  readonly isGroup?: boolean | undefined;
+  readonly isGrowing?: boolean | undefined;
+  readonly isPrintHidden?: boolean | undefined;
+  readonly isRaised?: boolean | undefined;
+  readonly isWrapped?: boolean | undefined;
+  readonly justify?: Justification | undefined;
+  readonly label?: string | undefined;
+  readonly labelledBy?: string | undefined;
+  readonly smallScreenLayout?: SmallScreenLayout | undefined;
+  readonly width?: StackWidth | undefined;
 };
 
-type GridProps = { children: ReactNode; columnSize: ColumnSize; gap?: Space | undefined };
+type GridProps = {
+  readonly children: ReactNode;
+  readonly columnSize: ColumnSize;
+  readonly gap?: Space | undefined;
+};
 
-type ColumnsProps = { main: ReactNode; side: ReactNode };
+type ColumnsProps = { readonly main: ReactNode; readonly side: ReactNode };

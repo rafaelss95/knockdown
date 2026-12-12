@@ -305,7 +305,12 @@ function lineOf(lines: readonly StoredCostLine[], item: TemplateItem): StoredCos
   return lines[index] ?? null;
 }
 
-type ImportedLot = { groupId: string; opportunityId: string; owner: Person; ports: Ports };
+type ImportedLot = {
+  readonly groupId: string;
+  readonly opportunityId: string;
+  readonly owner: Person;
+  readonly ports: Ports;
+};
 
 test('the daily job discards a lot that loses money and a member can undo it', async () => {
   const { opportunityId, owner, ports } = await importedLot(

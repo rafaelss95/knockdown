@@ -274,21 +274,21 @@ export function automaticActivity(
 }
 
 type PipelineContext = {
-  auctionRule: DecisionRule;
-  triageRule: DecisionRule;
-  voters: readonly Voter[];
+  readonly auctionRule: DecisionRule;
+  readonly triageRule: DecisionRule;
+  readonly voters: readonly Voter[];
 };
 
 type CardRecords = {
-  auctionVotes: readonly StoredVote[];
-  bids: readonly Bid[];
-  discardReason: MoveReason | null;
-  triageVotes: readonly StoredVote[];
+  readonly auctionVotes: readonly StoredVote[];
+  readonly bids: readonly Bid[];
+  readonly discardReason: MoveReason | null;
+  readonly triageVotes: readonly StoredVote[];
 };
 
 type GroupRun = {
-  checkedCount: number;
-  criticalTaskCount: number;
-  entries: readonly DigestEntry[];
-  movedCount: number;
+  readonly checkedCount: number;
+  readonly criticalTaskCount: number;
+  readonly entries: readonly DigestEntry[];
+  readonly movedCount: number;
 };

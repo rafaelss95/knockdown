@@ -29,11 +29,11 @@ export function ScrubSlider(props: ScrubSliderProps): ReactNode {
 }
 
 type ScrubSliderProps = {
-  label: string;
-  largeStep: number;
-  maximum: number;
-  minimum: number;
-  onChange: (value: number) => void;
-  step: number;
-  value: number;
+  readonly label: string;
+  readonly largeStep: number;
+  readonly maximum: number;
+  readonly minimum: number;
+  readonly onChange: (value: number) => void;
+  readonly step: number;
+  readonly value: number;
 };

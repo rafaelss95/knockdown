@@ -58,9 +58,9 @@ function rowFrom(
 }
 
 export type SensitivityRow = {
-  monthsToSale: number;
-  profitInCents: number;
-  returnOnTotalCostInBasisPoints: number | null;
-  salePriceInCents: number;
-  shareOfSalePriceInBasisPoints: number;
+  readonly monthsToSale: number;
+  readonly profitInCents: number;
+  readonly returnOnTotalCostInBasisPoints: number | null;
+  readonly salePriceInCents: number;
+  readonly shareOfSalePriceInBasisPoints: number;
 };

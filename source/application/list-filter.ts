@@ -306,37 +306,41 @@ function isAwaitingVote(item: OpportunityListItem): boolean {
 }
 
 export type ListFilter = {
-  auctionDayCount: number | null;
-  city: string;
-  columns: readonly PipelineColumn[];
-  floorNumber: number | null;
-  hasElevator: boolean;
-  isAwaitingMyVote: boolean;
-  isUnknownKept: boolean;
-  kinds: readonly PropertyKind[];
-  maximumAreaInSquareDecimeters: number | null;
-  maximumPriceInCents: number | null;
-  minimumAreaInSquareDecimeters: number | null;
-  minimumBathroomCount: number | null;
-  minimumBedroomCount: number | null;
-  minimumDiscountInBasisPoints: number | null;
-  minimumParkingSpaceCount: number | null;
-  minimumPriceInCents: number | null;
-  neighborhood: string;
-  order: LotOrder;
-  saleTypes: readonly SaleType[];
-  searchText: string;
-  state: string;
-  statuses: readonly LotStatus[];
-  verdicts: readonly Verdict[];
+  readonly auctionDayCount: number | null;
+  readonly city: string;
+  readonly columns: readonly PipelineColumn[];
+  readonly floorNumber: number | null;
+  readonly hasElevator: boolean;
+  readonly isAwaitingMyVote: boolean;
+  readonly isUnknownKept: boolean;
+  readonly kinds: readonly PropertyKind[];
+  readonly maximumAreaInSquareDecimeters: number | null;
+  readonly maximumPriceInCents: number | null;
+  readonly minimumAreaInSquareDecimeters: number | null;
+  readonly minimumBathroomCount: number | null;
+  readonly minimumBedroomCount: number | null;
+  readonly minimumDiscountInBasisPoints: number | null;
+  readonly minimumParkingSpaceCount: number | null;
+  readonly minimumPriceInCents: number | null;
+  readonly neighborhood: string;
+  readonly order: LotOrder;
+  readonly saleTypes: readonly SaleType[];
+  readonly searchText: string;
+  readonly state: string;
+  readonly statuses: readonly LotStatus[];
+  readonly verdicts: readonly Verdict[];
 };
 
 export type ListRanges = {
-  areaInSquareDecimeters: NumberRange;
-  discountInBasisPoints: NumberRange;
-  priceInCents: NumberRange;
+  readonly areaInSquareDecimeters: NumberRange;
+  readonly discountInBasisPoints: NumberRange;
+  readonly priceInCents: NumberRange;
 };
 
-export type ListPage<T> = { items: readonly T[]; pageCount: number; pageNumber: number };
+export type ListPage<T> = {
+  readonly items: readonly T[];
+  readonly pageCount: number;
+  readonly pageNumber: number;
+};
 
-type NumberRange = { maximum: number; minimum: number };
+type NumberRange = { readonly maximum: number; readonly minimum: number };

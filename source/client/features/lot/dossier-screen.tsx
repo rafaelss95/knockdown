@@ -156,12 +156,15 @@ async function nextFrame(): Promise<void> {
 }
 
 type CostRow = {
-  amountInCents: number | null;
-  evidence: EvidenceClass;
-  kind: CostLineKind;
-  label: string;
+  readonly amountInCents: number | null;
+  readonly evidence: EvidenceClass;
+  readonly kind: CostLineKind;
+  readonly label: string;
 };
 
-type DossierPartProps = { view: LotPageView };
+type DossierPartProps = { readonly view: LotPageView };
 
-type DossierContentProps = { onLot: (lot: LotPageView) => void; view: DossierView };
+type DossierContentProps = {
+  readonly onLot: (lot: LotPageView) => void;
+  readonly view: DossierView;
+};

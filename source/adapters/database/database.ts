@@ -1,17 +1,17 @@
 export type BoundValue = number | string | null;
 
 export type Database = {
-  batch: (statements: readonly PreparedStatement[]) => Promise<unknown>;
-  prepare: (query: string) => PreparedStatement;
+  readonly batch: (statements: readonly PreparedStatement[]) => Promise<unknown>;
+  readonly prepare: (query: string) => PreparedStatement;
 };
 
 export type PreparedStatement = {
-  all: () => Promise<QueryResult>;
-  bind: (...values: readonly BoundValue[]) => PreparedStatement;
-  first: () => Promise<Row | null>;
-  run: () => Promise<unknown>;
+  readonly all: () => Promise<QueryResult>;
+  readonly bind: (...values: readonly BoundValue[]) => PreparedStatement;
+  readonly first: () => Promise<Row | null>;
+  readonly run: () => Promise<unknown>;
 };
 
-type QueryResult = { results: readonly Row[] };
+type QueryResult = { readonly results: readonly Row[] };
 
 export type Row = Readonly<Record<string, unknown>>;

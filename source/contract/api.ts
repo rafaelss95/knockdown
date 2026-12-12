@@ -53,26 +53,26 @@ export enum ApiProblem {
   SIGNED_OUT = 'signed-out',
 }
 
-export type ApiError = { problems: readonly string[] };
+export type ApiError = { readonly problems: readonly string[] };
 
 export type AssumptionsRequest = GroupAssumptions;
 
 export type BidRequest = {
-  amountInCents: number;
-  isConfirmed: boolean;
-  progressStatus: BidProgressStatus;
-  terms: BidTerms;
+  readonly amountInCents: number;
+  readonly isConfirmed: boolean;
+  readonly progressStatus: BidProgressStatus;
+  readonly terms: BidTerms;
 };
 
-export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
+export type BidProgressStatusRequest = { readonly progressStatus: BidProgressStatus };
 
-export type BidsView = { bids: readonly GroupBid[] };
+export type BidsView = { readonly bids: readonly GroupBid[] };
 
 export type PipelineView = {
-  discards: readonly DiscardNote[];
-  group: PurchaseGroup;
-  isAdmin: boolean;
-  items: readonly OpportunityListItem[];
+  readonly discards: readonly DiscardNote[];
+  readonly group: PurchaseGroup;
+  readonly isAdmin: boolean;
+  readonly items: readonly OpportunityListItem[];
 };
 
 export type ChecklistRequest = ChecklistAnswer;
@@ -81,9 +81,9 @@ export type ClassifyRequest = LotSelectionRequest & MoveRequest;
 
 export type CostLineRequest = CostLine;
 
-export type CreatedGroup = { group: PurchaseGroup };
+export type CreatedGroup = { readonly group: PurchaseGroup };
 
-export type CreatedLot = { opportunity: Opportunity };
+export type CreatedLot = { readonly opportunity: Opportunity };
 
 export type DealMemberRequest = Omit<DealMemberUpdate, 'personId'>;
 
@@ -95,115 +95,126 @@ export type DebtRequest = Debt;
 
 export type DocumentsRequest = LinkUpdate;
 
-export type DossierView = { generatedAt: string; generatedBy: string; lot: LotView };
-
-export type FieldRequest = { evidence: Evidence; field: LotField; value: LotFieldValue };
-
-export type GroupLotsView = {
-  archivedCount: number;
-  digest: Digest;
-  feed: readonly FeedEntry[];
-  group: PurchaseGroup;
-  importFileIds: readonly string[];
-  isAdmin: boolean;
-  list: LotListView;
+export type DossierView = {
+  readonly generatedAt: string;
+  readonly generatedBy: string;
+  readonly lot: LotView;
 };
 
-export type KeptImportFileView = { fileId: string };
+export type FieldRequest = {
+  readonly evidence: Evidence;
+  readonly field: LotField;
+  readonly value: LotFieldValue;
+};
+
+export type GroupLotsView = {
+  readonly archivedCount: number;
+  readonly digest: Digest;
+  readonly feed: readonly FeedEntry[];
+  readonly group: PurchaseGroup;
+  readonly importFileIds: readonly string[];
+  readonly isAdmin: boolean;
+  readonly list: LotListView;
+};
+
+export type KeptImportFileView = { readonly fileId: string };
 
 export type GroupSimulationRequest = {
-  contributionsInCents: readonly number[];
-  shareMode: ShareMode;
-  typedSharesInBasisPoints: readonly (number | null)[];
+  readonly contributionsInCents: readonly number[];
+  readonly shareMode: ShareMode;
+  readonly typedSharesInBasisPoints: readonly (number | null)[];
 };
 
 export type GroupSimulationView = SimulatedGroup;
 
 export type GroupsView = {
-  groups: readonly PurchaseGroup[];
-  pendingInvitationCount: number;
-  person: Person;
+  readonly groups: readonly PurchaseGroup[];
+  readonly pendingInvitationCount: number;
+  readonly person: Person;
 };
 
 export type ImportFinishRequest = {
-  changed: number;
-  created: number;
-  fileId: string;
-  listedIdentifiers: readonly string[];
-  origin: string;
-  rejectedRows: readonly RejectedLine[];
-  skipped: number;
-  states: readonly string[];
-  unchanged: number;
+  readonly changed: number;
+  readonly created: number;
+  readonly fileId: string;
+  readonly listedIdentifiers: readonly string[];
+  readonly origin: string;
+  readonly rejectedRows: readonly RejectedLine[];
+  readonly skipped: number;
+  readonly states: readonly string[];
+  readonly unchanged: number;
 };
 
 export type ImportPartRequest = {
-  firstLineNumber: number;
-  head: readonly string[];
-  lines: readonly string[];
-  origin: string;
+  readonly firstLineNumber: number;
+  readonly head: readonly string[];
+  readonly lines: readonly string[];
+  readonly origin: string;
 };
 
 export type ImportPartView = {
-  changed: number;
-  created: number;
-  listedIdentifiers: readonly string[];
-  problem: string | null;
-  rejectedRows: readonly RejectedLine[];
-  skipped: number;
-  states: readonly string[];
-  unchanged: number;
+  readonly changed: number;
+  readonly created: number;
+  readonly listedIdentifiers: readonly string[];
+  readonly problem: string | null;
+  readonly rejectedRows: readonly RejectedLine[];
+  readonly skipped: number;
+  readonly states: readonly string[];
+  readonly unchanged: number;
 };
 
-export type ImportResultView = { rejectedRows: readonly RejectedLine[]; summary: ImportSummary };
+export type ImportResultView = {
+  readonly rejectedRows: readonly RejectedLine[];
+  readonly summary: ImportSummary;
+};
 
 type LotListView = {
-  filter: ListFilter;
-  matchCount: number;
-  page: ListPage<OpportunityListItem>;
-  ranges: ListRanges;
-  totalCount: number;
+  readonly filter: ListFilter;
+  readonly matchCount: number;
+  readonly page: ListPage<OpportunityListItem>;
+  readonly ranges: ListRanges;
+  readonly totalCount: number;
 };
 
-export type CitiesView = { cities: readonly string[] };
+export type CitiesView = { readonly cities: readonly string[] };
 
 export type ListingReadingRequest = ListingRequest;
 
 export type ListingReadingView = ListingReading;
 
-export type NeighborhoodsView = { neighborhoods: readonly string[] };
+export type NeighborhoodsView = { readonly neighborhoods: readonly string[] };
 
-export type ListSearchesView = { searches: readonly ListSearchView[] };
+export type ListSearchesView = { readonly searches: readonly ListSearchView[] };
 
 export type ListSearchRequest = ListSearch;
 
-export type ListSearchView = { id: string; name: string; query: string };
+export type ListSearchView = { readonly id: string; readonly name: string; readonly query: string };
 
 export type LotPageView = LotView;
 
-export type PostalAddressView = { address: PostalAddress | null };
+export type PostalAddressView = { readonly address: PostalAddress | null };
 
 export type MemberRequest = InferOutput<typeof memberForm>;
 
-export type DisplayNameRequest = { displayName: string };
+export type DisplayNameRequest = { readonly displayName: string };
 
 export type NotificationsView = NotificationList;
 
-export type PersonView = { person: Person };
+export type PersonView = { readonly person: Person };
 
-export type LotSelectionRequest = { opportunityIds: readonly string[] };
+export type LotSelectionRequest = { readonly opportunityIds: readonly string[] };
 
-export type MoveRequest = { reason: string; to: PipelineColumn };
+export type MoveRequest = { readonly reason: string; readonly to: PipelineColumn };
 
 export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
 export type NewLotRequest = LotEdit;
 
-type RejectedLine = { lineNumber: number; problem: string };
+type RejectedLine = { readonly lineNumber: number; readonly problem: string };
 
 export type ReviewRequest = ProfessionalReview;
 
-export type RoleRequest = { role: GroupRole };
+export type RoleRequest = { readonly role: GroupRole };
 
 export type RuleRequest = GroupRule;
 
@@ -215,25 +226,25 @@ export type ScenarioRequest = ScenarioInputs;
 
 export type SearchRequest = SavedSearch;
 
-export type SettleView = { moved: number };
+export type SettleView = { readonly moved: number };
 
 export type SelectionResultView = SelectionResult;
 
 export type SettingsView = {
-  assumedLotCount: number;
-  decisions: readonly GroupDecision[];
-  details: GroupDetails;
-  invitations: readonly PendingInvitation[];
-  isAdmin: boolean;
-  metrics: PilotMetrics;
+  readonly assumedLotCount: number;
+  readonly decisions: readonly GroupDecision[];
+  readonly details: GroupDetails;
+  readonly invitations: readonly PendingInvitation[];
+  readonly isAdmin: boolean;
+  readonly metrics: PilotMetrics;
 };
 
-export type InvitationsView = { invitations: readonly ReceivedInvitation[] };
+export type InvitationsView = { readonly invitations: readonly ReceivedInvitation[] };
 
 export type JoinedGroupView = AcceptedInvitation;
 
-export type ShareModeRequest = { shareMode: ShareMode };
+export type ShareModeRequest = { readonly shareMode: ShareMode };
 
-export type SimulationView = { analysis: LotAnalysis };
+export type SimulationView = { readonly analysis: LotAnalysis };
 
-export type VoteRequest = { choice: VoteChoice; subject: DecisionSubject };
+export type VoteRequest = { readonly choice: VoteChoice; readonly subject: DecisionSubject };

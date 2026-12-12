@@ -22,4 +22,7 @@ export function useCurrentGroupId(): string | null {
   return useContext(CurrentGroupContext).groupId;
 }
 
-export type CurrentGroup = { groupId: string | null; show: (groupId: string | null) => void };
+export type CurrentGroup = {
+  readonly groupId: string | null;
+  readonly show: (groupId: string | null) => void;
+};

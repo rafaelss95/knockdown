@@ -72,8 +72,8 @@ export async function joinGroup(ports: Ports, groupPath: string, email: string):
 }
 
 export type ApiClient = {
-  get: (path: string) => Promise<Response>;
-  post: (path: string, body: unknown, origin?: string) => Promise<Response>;
+  readonly get: (path: string) => Promise<Response>;
+  readonly post: (path: string, body: unknown, origin?: string) => Promise<Response>;
 };
 
-export type GroupWithHouse = { groupId: string; opportunityId: string };
+export type GroupWithHouse = { readonly groupId: string; readonly opportunityId: string };

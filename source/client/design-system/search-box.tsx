@@ -50,10 +50,10 @@ export function SearchBox(props: SearchBoxProps): ReactNode {
 }
 
 type SearchBoxProps = {
-  clearLabel: string;
-  defaultValue: string;
-  label: string;
-  name: string;
-  onSearch: (text: string) => void;
-  submitLabel: string;
+  readonly clearLabel: string;
+  readonly defaultValue: string;
+  readonly label: string;
+  readonly name: string;
+  readonly onSearch: (text: string) => void;
+  readonly submitLabel: string;
 };

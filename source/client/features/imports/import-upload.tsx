@@ -149,14 +149,18 @@ function ImportEndNotice(props: ImportEndNoticeProps): ReactNode {
   }
 }
 
-type ForeignListPanelProps = { problem: string };
+type ForeignListPanelProps = { readonly problem: string };
 
-type ImportEndNoticeProps = { outcome: ImportOutcome };
+type ImportEndNoticeProps = { readonly outcome: ImportOutcome };
 
-type ImportProgress = { lineCount: number; sentLineCount: number };
+type ImportProgress = { readonly lineCount: number; readonly sentLineCount: number };
 
-type ImportResultProps = { result: ImportResultView };
+type ImportResultProps = { readonly result: ImportResultView };
 
-type ResultFigure = { count: number; label: string };
+type ResultFigure = { readonly count: number; readonly label: string };
 
-type UploadFormProps = { groupId: string; onCancel: () => void; onDone: () => void };
+type UploadFormProps = {
+  readonly groupId: string;
+  readonly onCancel: () => void;
+  readonly onDone: () => void;
+};

@@ -79,16 +79,16 @@ function AlertTrigger(props: AlertTriggerProps): ReactNode {
 }
 
 type AlertDialogProps = {
-  children?: ReactNode;
-  isBusy: boolean;
-  isOpen?: boolean | undefined;
-  onCancel?: (() => void) | undefined;
-  onConfirm: () => Promise<boolean>;
-  text: string;
-  title: string;
-  trigger?: AlertDialogTrigger | undefined;
+  readonly children?: ReactNode;
+  readonly isBusy: boolean;
+  readonly isOpen?: boolean | undefined;
+  readonly onCancel?: (() => void) | undefined;
+  readonly onConfirm: () => Promise<boolean>;
+  readonly text: string;
+  readonly title: string;
+  readonly trigger?: AlertDialogTrigger | undefined;
 };
 
-type AlertDialogTrigger = { icon: IconComponent | null; label: string };
+type AlertDialogTrigger = { readonly icon: IconComponent | null; readonly label: string };
 
-type AlertTriggerProps = { trigger: AlertDialogTrigger };
+type AlertTriggerProps = { readonly trigger: AlertDialogTrigger };

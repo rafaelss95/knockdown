@@ -31,9 +31,9 @@ export function Avatar(props: AvatarProps): ReactNode {
 }
 
 type AvatarProps = {
-  icon?: IconComponent | undefined;
-  isDecorative?: boolean | undefined;
-  size: AvatarSize;
-  text?: string | undefined;
-  tone?: AvatarTone | undefined;
+  readonly icon?: IconComponent | undefined;
+  readonly isDecorative?: boolean | undefined;
+  readonly size: AvatarSize;
+  readonly text?: string | undefined;
+  readonly tone?: AvatarTone | undefined;
 };

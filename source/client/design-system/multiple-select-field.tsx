@@ -24,10 +24,10 @@ export function MultipleSelectField(props: MultipleSelectFieldProps): ReactNode 
 }
 
 type MultipleSelectFieldProps = {
-  defaultValues: readonly string[];
-  label: string;
-  name: string;
-  onChange?: ((values: readonly string[]) => void) | undefined;
-  options: readonly SelectOption[];
-  summary: (values: readonly string[]) => string;
+  readonly defaultValues: readonly string[];
+  readonly label: string;
+  readonly name: string;
+  readonly onChange?: ((values: readonly string[]) => void) | undefined;
+  readonly options: readonly SelectOption[];
+  readonly summary: (values: readonly string[]) => string;
 };

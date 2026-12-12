@@ -14,4 +14,4 @@ export function LiveRegion(props: LiveRegionProps): ReactNode {
   );
 }
 
-type LiveRegionProps = { children: ReactNode; isVisible?: boolean | undefined };
+type LiveRegionProps = { readonly children: ReactNode; readonly isVisible?: boolean | undefined };

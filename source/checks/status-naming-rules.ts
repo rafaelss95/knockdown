@@ -108,4 +108,4 @@ function statusEnums(tree: ts.SourceFile): readonly ts.EnumDeclaration[] {
   return enums;
 }
 
-type SourceText = { filePath: string; text: string };
+type SourceText = { readonly filePath: string; readonly text: string };

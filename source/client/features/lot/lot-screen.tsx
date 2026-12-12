@@ -159,7 +159,7 @@ function LotContent(props: LotContentProps): ReactNode {
 }
 
 type LotContentProps = {
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-  view: LotPageView;
+  readonly onView: (view: LotPageView) => void;
+  readonly opportunityId: string;
+  readonly view: LotPageView;
 };

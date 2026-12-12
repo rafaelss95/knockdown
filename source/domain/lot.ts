@@ -204,37 +204,37 @@ function isAtLeastMinimum(amount: number | null, minimum: number | null): boolea
 }
 
 export type Lot = {
-  address: string;
-  appraisalValueInCents: number | null;
-  bathroomCount: number | null;
-  bedroomCount: number | null;
-  city: string | null;
-  description: string;
-  discountInBasisPoints: number | null;
-  floorNumber: number | null;
-  hasElevator: boolean | null;
-  kind: PropertyKind;
-  link: string;
-  neighborhood: string;
-  parkingSpaceCount: number | null;
-  photoLink: string | null;
-  priceInCents: number | null;
-  privateAreaInSquareDecimeters: number | null;
-  recordNumber: string;
-  saleType: SaleType | null;
-  source: LotSource;
-  sourceIdentifier: string;
-  state: string;
-  totalAreaInSquareDecimeters: number | null;
+  readonly address: string;
+  readonly appraisalValueInCents: number | null;
+  readonly bathroomCount: number | null;
+  readonly bedroomCount: number | null;
+  readonly city: string | null;
+  readonly description: string;
+  readonly discountInBasisPoints: number | null;
+  readonly floorNumber: number | null;
+  readonly hasElevator: boolean | null;
+  readonly kind: PropertyKind;
+  readonly link: string;
+  readonly neighborhood: string;
+  readonly parkingSpaceCount: number | null;
+  readonly photoLink: string | null;
+  readonly priceInCents: number | null;
+  readonly privateAreaInSquareDecimeters: number | null;
+  readonly recordNumber: string;
+  readonly saleType: SaleType | null;
+  readonly source: LotSource;
+  readonly sourceIdentifier: string;
+  readonly state: string;
+  readonly totalAreaInSquareDecimeters: number | null;
 };
 
 export type LotFieldValue = number | SaleType | null;
 
 export type SavedSearch = {
-  cities: readonly string[];
-  kinds: readonly PropertyKind[];
-  maximumPriceInCents: number | null;
-  minimumDiscountInBasisPoints: number | null;
-  saleTypes: readonly SaleType[];
-  states: readonly string[];
+  readonly cities: readonly string[];
+  readonly kinds: readonly PropertyKind[];
+  readonly maximumPriceInCents: number | null;
+  readonly minimumDiscountInBasisPoints: number | null;
+  readonly saleTypes: readonly SaleType[];
+  readonly states: readonly string[];
 };

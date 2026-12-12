@@ -25,9 +25,12 @@ export function LoadedScreen<T>(props: LoadedScreenProps<T>): ReactNode {
 }
 
 type LoadedProps<T> = {
-  children: (view: T) => ReactNode;
-  fallback: ReactNode;
-  loaded: LoadedView<T>;
+  readonly children: (view: T) => ReactNode;
+  readonly fallback: ReactNode;
+  readonly loaded: LoadedView<T>;
 };
 
-type LoadedScreenProps<T> = { children: (view: T) => ReactNode; loaded: LoadedView<T> };
+type LoadedScreenProps<T> = {
+  readonly children: (view: T) => ReactNode;
+  readonly loaded: LoadedView<T>;
+};

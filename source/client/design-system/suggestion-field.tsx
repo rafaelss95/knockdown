@@ -73,10 +73,10 @@ function searchableText(text: string): string {
 }
 
 type SuggestionChoice = {
-  onChange: (value: string) => void;
-  suggestions: readonly string[];
-  suggestionsLabel: string;
-  value: string;
+  readonly onChange: (value: string) => void;
+  readonly suggestions: readonly string[];
+  readonly suggestionsLabel: string;
+  readonly value: string;
 };
 
 type SuggestionFieldProps = FieldProps & SuggestionChoice;

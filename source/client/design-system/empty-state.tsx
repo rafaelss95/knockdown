@@ -33,9 +33,9 @@ export function EmptyState(props: EmptyStateProps): ReactNode {
 }
 
 type EmptyStateProps = {
-  children?: ReactNode;
-  icon: IconComponent;
-  text?: string;
-  title: string;
-  tone: EmptyTone;
+  readonly children?: ReactNode;
+  readonly icon: IconComponent;
+  readonly text?: string;
+  readonly title: string;
+  readonly tone: EmptyTone;
 };

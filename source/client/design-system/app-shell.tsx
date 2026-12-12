@@ -85,27 +85,35 @@ export function Navigation(props: NavigationProps): ReactNode {
   );
 }
 
-export type NavigationLink = { href: string; isCurrent: boolean; label: string };
+export type NavigationLink = {
+  readonly href: string;
+  readonly isCurrent: boolean;
+  readonly label: string;
+};
 
 type AppShellProps = {
-  appBar: ReactNode;
-  banner: ReactNode;
-  children: ReactNode;
-  skipText: string;
-  tabBar: ReactNode;
+  readonly appBar: ReactNode;
+  readonly banner: ReactNode;
+  readonly children: ReactNode;
+  readonly skipText: string;
+  readonly tabBar: ReactNode;
 };
 
-type AppBarProps = { end: ReactNode; start: ReactNode };
+type AppBarProps = { readonly end: ReactNode; readonly start: ReactNode };
 
 type BrandLinkProps = {
-  href: string;
-  isCurrent?: boolean | undefined;
-  mark: ReactNode;
-  name: string;
+  readonly href: string;
+  readonly isCurrent?: boolean | undefined;
+  readonly mark: ReactNode;
+  readonly name: string;
 };
 
-type NavigationProps = { label: string; links: readonly NavigationLink[]; look: NavigationLook };
+type NavigationProps = {
+  readonly label: string;
+  readonly links: readonly NavigationLink[];
+  readonly look: NavigationLook;
+};
 
-type OfflineBannerProps = { children: ReactNode };
+type OfflineBannerProps = { readonly children: ReactNode };
 
-type TabBarProps = { children: ReactNode };
+type TabBarProps = { readonly children: ReactNode };

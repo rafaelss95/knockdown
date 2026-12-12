@@ -89,27 +89,31 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
   );
 }
 
-type DiscardDialogProps = { isOpen: boolean; onDiscard: () => void; onHide: () => void };
+type DiscardDialogProps = {
+  readonly isOpen: boolean;
+  readonly onDiscard: () => void;
+  readonly onHide: () => void;
+};
 
 type FormDialogProps = {
-  children: ReactNode;
-  description?: string | undefined;
-  doneText: string | null;
-  isOpen?: boolean | undefined;
-  isSaving: boolean;
-  isTriggerIconOnly?: boolean | undefined;
-  note?: string | undefined;
-  onClose?: (() => void) | undefined;
-  onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  onSubmit: (form: FormData) => Promise<boolean>;
-  problems: readonly string[];
-  route: string;
-  secondaryAction?: ReactNode;
-  submitLabel?: string | undefined;
-  title: string;
-  triggerIcon?: IconComponent | undefined;
-  triggerLabel?: string | undefined;
-  triggerRow?: TriggerRow | undefined;
-  triggerSize?: ButtonSize | undefined;
-  triggerTone?: ButtonTone | undefined;
+  readonly children: ReactNode;
+  readonly description?: string | undefined;
+  readonly doneText: string | null;
+  readonly isOpen?: boolean | undefined;
+  readonly isSaving: boolean;
+  readonly isTriggerIconOnly?: boolean | undefined;
+  readonly note?: string | undefined;
+  readonly onClose?: (() => void) | undefined;
+  readonly onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  readonly onSubmit: (form: FormData) => Promise<boolean>;
+  readonly problems: readonly string[];
+  readonly route: string;
+  readonly secondaryAction?: ReactNode;
+  readonly submitLabel?: string | undefined;
+  readonly title: string;
+  readonly triggerIcon?: IconComponent | undefined;
+  readonly triggerLabel?: string | undefined;
+  readonly triggerRow?: TriggerRow | undefined;
+  readonly triggerSize?: ButtonSize | undefined;
+  readonly triggerTone?: ButtonTone | undefined;
 };

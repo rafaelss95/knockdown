@@ -277,9 +277,9 @@ export async function saveSearch(
 }
 
 export type GroupDetails = {
-  group: PurchaseGroup;
-  members: readonly GroupMember[];
-  rules: readonly GroupRule[];
+  readonly group: PurchaseGroup;
+  readonly members: readonly GroupMember[];
+  readonly rules: readonly GroupRule[];
 };
 
-export type RoleChange = { personId: string; role: GroupRole };
+export type RoleChange = { readonly personId: string; readonly role: GroupRole };

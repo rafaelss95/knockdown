@@ -15,4 +15,4 @@ export function TagList(props: TagListProps): ReactNode {
   );
 }
 
-type TagListProps = { tags: readonly string[] };
+type TagListProps = { readonly tags: readonly string[] };

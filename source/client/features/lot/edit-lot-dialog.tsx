@@ -40,4 +40,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
   );
 }
 
-type EditLotDialogProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type EditLotDialogProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};

@@ -274,25 +274,25 @@ function sum(values: readonly number[]): number {
 }
 
 export type GroupPlan = {
-  bindingLimit: BindingLimit;
-  groupBidCeilingInCents: number | null;
-  limitingMemberIndexes: readonly number[];
-  members: readonly MemberPlan[];
-  pocketBidLimitInCents: number | null;
-  pocketCeilingInCents: number | null;
-  returnCeilingInCents: number | null;
-  sharesInBasisPoints: readonly number[];
+  readonly bindingLimit: BindingLimit;
+  readonly groupBidCeilingInCents: number | null;
+  readonly limitingMemberIndexes: readonly number[];
+  readonly members: readonly MemberPlan[];
+  readonly pocketBidLimitInCents: number | null;
+  readonly pocketCeilingInCents: number | null;
+  readonly returnCeilingInCents: number | null;
+  readonly sharesInBasisPoints: readonly number[];
 };
 
 export type Member = {
-  maximumContributionInCents: number | null;
-  role: MemberRole;
-  typedShareInBasisPoints: number | null;
+  readonly maximumContributionInCents: number | null;
+  readonly role: MemberRole;
+  readonly typedShareInBasisPoints: number | null;
 };
 
 type MemberPlan = {
-  bidShareInCents: number;
-  cashBeforeSaleInCents: number;
-  profitShareInCents: number;
-  shortfallInCents: number | null;
+  readonly bidShareInCents: number;
+  readonly cashBeforeSaleInCents: number;
+  readonly profitShareInCents: number;
+  readonly shortfallInCents: number | null;
 };

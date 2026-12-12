@@ -123,8 +123,8 @@ export function textIn(entry: FeedEntry, key: string): string {
   return String(entry.activity.detail[key] ?? '');
 }
 
-type ManualImportMenuProps = { onFormat: () => void; onSend: () => void };
+type ManualImportMenuProps = { readonly onFormat: () => void; readonly onSend: () => void };
 
-type RunCounterProps = { count: number; label: string };
+type RunCounterProps = { readonly count: number; readonly label: string };
 
-type RunCountersProps = { entry: FeedEntry };
+type RunCountersProps = { readonly entry: FeedEntry };

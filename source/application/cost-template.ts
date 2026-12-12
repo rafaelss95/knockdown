@@ -133,12 +133,12 @@ export function debtLineText(): DebtLineText {
   return { label: debtLineLabel, source: debtLineSource };
 }
 
-type DebtLineText = { label: string; source: string };
+type DebtLineText = { readonly label: string; readonly source: string };
 
 type TemplateLine = {
-  group: CostGroup;
-  item: TemplateItem;
-  kind: CostLineKind;
-  label: string;
-  timing: CostTiming;
+  readonly group: CostGroup;
+  readonly item: TemplateItem;
+  readonly kind: CostLineKind;
+  readonly label: string;
+  readonly timing: CostTiming;
 };

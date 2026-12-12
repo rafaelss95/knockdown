@@ -96,10 +96,13 @@ function answerText(answer: ChecklistAnswer | null): string {
 }
 
 type ChecklistItemViewProps = {
-  answer: ChecklistAnswer | null;
-  entry: ChecklistEntry;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
+  readonly answer: ChecklistAnswer | null;
+  readonly entry: ChecklistEntry;
+  readonly onView: (view: LotPageView) => void;
+  readonly opportunityId: string;
 };
 
-type ChecklistPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type ChecklistPanelProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};

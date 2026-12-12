@@ -102,9 +102,9 @@ function addPart(totals: ImportTotals, result: ImportPartView): void {
 }
 
 export type ImportOutcome = {
-  end: ImportEnd;
-  problem: string | null;
-  result: ImportResultView | null;
+  readonly end: ImportEnd;
+  readonly problem: string | null;
+  readonly result: ImportResultView | null;
 };
 
 type ImportTotals = {
@@ -118,11 +118,15 @@ type ImportTotals = {
 };
 
 export type ListImportJob = {
-  bytes: Uint8Array<ArrayBuffer>;
-  groupId: string;
-  onProgress: (sentLineCount: number, lineCount: number) => void;
-  origin: string;
-  pause: (milliseconds: number) => Promise<void>;
+  readonly bytes: Uint8Array<ArrayBuffer>;
+  readonly groupId: string;
+  readonly onProgress: (sentLineCount: number, lineCount: number) => void;
+  readonly origin: string;
+  readonly pause: (milliseconds: number) => Promise<void>;
 };
 
-type SentPart = { firstLineNumber: number; head: readonly string[]; lines: readonly string[] };
+type SentPart = {
+  readonly firstLineNumber: number;
+  readonly head: readonly string[];
+  readonly lines: readonly string[];
+};

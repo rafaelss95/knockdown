@@ -7,4 +7,4 @@ export function StatePage(props: StatePageProps): ReactNode {
   return props.isAnnounced === true ? <Announcement>{page}</Announcement> : page;
 }
 
-type StatePageProps = { children: ReactNode; isAnnounced?: boolean | undefined };
+type StatePageProps = { readonly children: ReactNode; readonly isAnnounced?: boolean | undefined };

@@ -25,4 +25,4 @@ export function LotCardHead(props: LotCardHeadProps): ReactNode {
   );
 }
 
-type LotCardHeadProps = { badge: ReactNode; sourceIdentifier: string };
+type LotCardHeadProps = { readonly badge: ReactNode; readonly sourceIdentifier: string };

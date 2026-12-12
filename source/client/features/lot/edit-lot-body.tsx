@@ -12,4 +12,4 @@ export function EditLotBody(props: EditLotBodyProps): ReactNode {
   );
 }
 
-type EditLotBodyProps = { view: LotPageView };
+type EditLotBodyProps = { readonly view: LotPageView };

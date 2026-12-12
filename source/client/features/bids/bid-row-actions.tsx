@@ -118,4 +118,4 @@ function editRequest(form: FormData): BidRequest {
   return { ...bidFrom(form), isConfirmed: true };
 }
 
-type BidRowActionsProps = { item: GroupBid; onChanged: () => void };
+type BidRowActionsProps = { readonly item: GroupBid; readonly onChanged: () => void };

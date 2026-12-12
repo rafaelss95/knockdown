@@ -34,13 +34,13 @@ export function LinkCard(props: LinkCardProps): ReactNode {
   );
 }
 
-type LinkCardListProps = { children: ReactNode };
+type LinkCardListProps = { readonly children: ReactNode };
 
 type LinkCardProps = {
-  actionText: string;
-  badge?: ReactNode;
-  href: string;
-  icon: IconComponent;
-  isCurrent: boolean;
-  label: string;
+  readonly actionText: string;
+  readonly badge?: ReactNode;
+  readonly href: string;
+  readonly icon: IconComponent;
+  readonly isCurrent: boolean;
+  readonly label: string;
 };

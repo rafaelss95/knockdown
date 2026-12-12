@@ -77,4 +77,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
   );
 }
 
-type DealTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type DealTermsPanelProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};

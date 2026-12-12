@@ -334,33 +334,45 @@ function emptyResults(
   };
 }
 
-type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
-type EmptyResults = { clearLabel: string; clearPath: string; text: string; title: string };
+type AllChoice = {
+  readonly isChecked: boolean;
+  readonly label: string;
+  readonly onChange: (isChecked: boolean) => void;
+};
+type EmptyResults = {
+  readonly clearLabel: string;
+  readonly clearPath: string;
+  readonly text: string;
+  readonly title: string;
+};
 
 type LotResultsProps = {
-  filter: ListFilter;
-  hasItems: boolean;
-  isRefreshing: boolean;
-  list: InfiniteList<OpportunityListItem>;
-  listPath: (query: URLSearchParams) => string;
-  selection: LotSelection | null;
-  target: LotActionsTarget;
-  view: ListView;
+  readonly filter: ListFilter;
+  readonly hasItems: boolean;
+  readonly isRefreshing: boolean;
+  readonly list: InfiniteList<OpportunityListItem>;
+  readonly listPath: (query: URLSearchParams) => string;
+  readonly selection: LotSelection | null;
+  readonly target: LotActionsTarget;
+  readonly view: ListView;
 };
 
 type LotsContentProps = {
-  groupId: string;
-  isRefreshing: boolean;
-  onChanged: () => void;
-  onRefresh: () => void;
-  view: GroupLotsView;
+  readonly groupId: string;
+  readonly isRefreshing: boolean;
+  readonly onChanged: () => void;
+  readonly onRefresh: () => void;
+  readonly view: GroupLotsView;
 };
 
-type SearchFieldProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };
+type SearchFieldProps = {
+  readonly filter: ListFilter;
+  readonly listPath: (query: URLSearchParams) => string;
+};
 
 type LotListProps = {
-  items: GroupLotsView['list']['page']['items'];
-  selection: LotSelection | null;
-  target: LotActionsTarget;
-  view: ListView;
+  readonly items: GroupLotsView['list']['page']['items'];
+  readonly selection: LotSelection | null;
+  readonly target: LotActionsTarget;
+  readonly view: ListView;
 };

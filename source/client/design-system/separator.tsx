@@ -11,4 +11,4 @@ export function Separator(props: SeparatorProps): ReactNode {
   return <hr className={props.look ?? SeparatorLook.PLAIN} />;
 }
 
-type SeparatorProps = { look?: SeparatorLook | undefined };
+type SeparatorProps = { readonly look?: SeparatorLook | undefined };

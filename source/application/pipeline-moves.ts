@@ -190,8 +190,12 @@ async function recordManualMove(
 
 type ClassifyRequest = RequestedMove & SelectionRequest;
 
-export type FeedEntry = { activity: Activity; canUndo: boolean; opportunity: Opportunity | null };
+export type FeedEntry = {
+  readonly activity: Activity;
+  readonly canUndo: boolean;
+  readonly opportunity: Opportunity | null;
+};
 
-type RequestedMove = { reason: string; to: PipelineColumn };
+type RequestedMove = { readonly reason: string; readonly to: PipelineColumn };
 
-type SelectionRequest = { opportunityIds: readonly string[] };
+type SelectionRequest = { readonly opportunityIds: readonly string[] };

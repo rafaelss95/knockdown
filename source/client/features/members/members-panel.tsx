@@ -312,20 +312,20 @@ function MemberName(props: MemberNameProps): ReactNode {
 
 type GroupMember = SettingsView['details']['members'][number];
 
-type MemberNameProps = { name: string };
+type MemberNameProps = { readonly name: string };
 
-type RoleBadgeProps = { role: GroupRole };
+type RoleBadgeProps = { readonly role: GroupRole };
 
 type SettingsPartProps = {
-  groupId: string;
-  onView: (view: SettingsView) => void;
-  view: SettingsView;
+  readonly groupId: string;
+  readonly onView: (view: SettingsView) => void;
+  readonly view: SettingsView;
 };
 
-type MemberActionsProps = { handlers: MemberHandlers; member: GroupMember };
+type MemberActionsProps = { readonly handlers: MemberHandlers; readonly member: GroupMember };
 
 type MemberHandlers = {
-  isBusy: boolean;
-  remove: (member: GroupMember) => Promise<boolean>;
-  setRole: (member: GroupMember, role: GroupRole) => void;
+  readonly isBusy: boolean;
+  readonly remove: (member: GroupMember) => Promise<boolean>;
+  readonly setRole: (member: GroupMember, role: GroupRole) => void;
 };

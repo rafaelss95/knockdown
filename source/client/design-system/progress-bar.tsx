@@ -17,4 +17,8 @@ export function ProgressBar(props: ProgressBarProps): ReactNode {
   );
 }
 
-type ProgressBarProps = { label: string; maximum: number; value: number };
+type ProgressBarProps = {
+  readonly label: string;
+  readonly maximum: number;
+  readonly value: number;
+};

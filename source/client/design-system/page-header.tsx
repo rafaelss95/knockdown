@@ -39,11 +39,11 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
 }
 
 type PageHeaderProps = {
-  actions?: ReactNode;
-  breadcrumb?: BreadcrumbTrail | undefined;
-  details?: ReactNode;
-  isCompact?: boolean;
-  subtitle?: ReactNode;
-  title: string;
-  titleId?: string;
+  readonly actions?: ReactNode;
+  readonly breadcrumb?: BreadcrumbTrail | undefined;
+  readonly details?: ReactNode;
+  readonly isCompact?: boolean;
+  readonly subtitle?: ReactNode;
+  readonly title: string;
+  readonly titleId?: string;
 };

@@ -20,6 +20,6 @@ export function HeaderSlot(props: HeaderSlotProps): ReactNode {
   return <div className={props.area}>{props.children}</div>;
 }
 
-type HeaderGridProps = { children: ReactNode; isCompact?: boolean | undefined };
+type HeaderGridProps = { readonly children: ReactNode; readonly isCompact?: boolean | undefined };
 
-type HeaderSlotProps = { area: HeaderArea; children: ReactNode };
+type HeaderSlotProps = { readonly area: HeaderArea; readonly children: ReactNode };

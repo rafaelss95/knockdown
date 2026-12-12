@@ -271,23 +271,23 @@ function isLowPrice(context: AlertContext): boolean {
 }
 
 export type AlertContext = {
-  appraisalValueInCents: number | null;
-  bidInCents: number | null;
-  now: string;
-  saleType: SaleType | null;
+  readonly appraisalValueInCents: number | null;
+  readonly bidInCents: number | null;
+  readonly now: string;
+  readonly saleType: SaleType | null;
 };
 
-export type AlertEntry = { alert: RecordAlert; weight: AlertWeight };
+export type AlertEntry = { readonly alert: RecordAlert; readonly weight: AlertWeight };
 
 export type RecordReading = {
-  appraisalDate: string | null;
-  attachmentCount: number;
-  contractBalanceInCents: number | null;
-  flags: readonly RecordFlag[];
-  isDebtorNotified: boolean | null;
-  isDebtorToldOfDates: boolean | null;
-  isMortgageCreditorNotified: boolean | null;
-  noticeKind: NoticeKind | null;
-  saleObject: SaleObject;
-  source: string;
+  readonly appraisalDate: string | null;
+  readonly attachmentCount: number;
+  readonly contractBalanceInCents: number | null;
+  readonly flags: readonly RecordFlag[];
+  readonly isDebtorNotified: boolean | null;
+  readonly isDebtorToldOfDates: boolean | null;
+  readonly isMortgageCreditorNotified: boolean | null;
+  readonly noticeKind: NoticeKind | null;
+  readonly saleObject: SaleObject;
+  readonly source: string;
 };

@@ -22,10 +22,10 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
 }
 
 type TabsProps<T extends string> = {
-  label: string;
-  onChoose: (value: T) => void;
-  tabs: readonly TabItem<T>[];
-  value: T;
+  readonly label: string;
+  readonly onChoose: (value: T) => void;
+  readonly tabs: readonly TabItem<T>[];
+  readonly value: T;
 };
 
-type TabItem<T extends string> = { label: string; value: T };
+type TabItem<T extends string> = { readonly label: string; readonly value: T };

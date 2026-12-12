@@ -44,13 +44,13 @@ export function Surface(props: SurfaceProps): ReactNode {
   );
 }
 
-type SurfaceMediaProps = { children: ReactNode };
+type SurfaceMediaProps = { readonly children: ReactNode };
 
 type SurfaceProps = {
-  children: ReactNode;
-  element?: SurfaceElement | undefined;
-  label?: string | undefined;
-  labelledBy?: string | undefined;
-  look?: SurfaceLook | undefined;
-  tone?: Tone | null | undefined;
+  readonly children: ReactNode;
+  readonly element?: SurfaceElement | undefined;
+  readonly label?: string | undefined;
+  readonly labelledBy?: string | undefined;
+  readonly look?: SurfaceLook | undefined;
+  readonly tone?: Tone | null | undefined;
 };

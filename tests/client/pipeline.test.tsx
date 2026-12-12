@@ -346,6 +346,6 @@ async function openedPipeline(): Promise<OpenedPipeline> {
   };
 }
 
-type CardHandle = { handle: HTMLElement };
+type CardHandle = { readonly handle: HTMLElement };
 
 type OpenedPipeline = CardHandle & ReferenceDeal;

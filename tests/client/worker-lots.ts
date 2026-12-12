@@ -22,6 +22,14 @@ export async function workerGroupWithLots(
   return { groupId, owner, worker };
 }
 
-export type WorkerGroup = { groupId: string; owner: Person; worker: LocalWorker };
+export type WorkerGroup = {
+  readonly groupId: string;
+  readonly owner: Person;
+  readonly worker: LocalWorker;
+};
 
-export type WorkerGroupPath = { groupId: string; groupPath: string; worker: LocalWorker };
+export type WorkerGroupPath = {
+  readonly groupId: string;
+  readonly groupPath: string;
+  readonly worker: LocalWorker;
+};

@@ -68,4 +68,4 @@ export function SessionExpiredPage(): ReactNode {
   );
 }
 
-type FailurePanelProps = { error: unknown; onRetry: () => void };
+type FailurePanelProps = { readonly error: unknown; readonly onRetry: () => void };

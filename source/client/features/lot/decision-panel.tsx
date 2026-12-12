@@ -209,18 +209,21 @@ function outcomeTone(outcome: DecisionOutcome): BadgeTone {
 }
 
 type DecisionItemProps = {
-  approved: LotPageView['approvedCeiling'];
-  decision: DecisionView;
-  votes: ReactNode;
+  readonly approved: LotPageView['approvedCeiling'];
+  readonly decision: DecisionView;
+  readonly votes: ReactNode;
 };
 
-type DecisionPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type DecisionPanelProps = {
+  readonly onView: (view: LotPageView) => void;
+  readonly view: LotPageView;
+};
 
-type VoteChipProps = { choice: VoteChoice | null; name: string };
+type VoteChipProps = { readonly choice: VoteChoice | null; readonly name: string };
 
 type VoteButtonsProps = {
-  caption?: string | undefined;
-  isBusy: boolean;
-  label: string;
-  onVote: (choice: VoteChoice) => Promise<boolean>;
+  readonly caption?: string | undefined;
+  readonly isBusy: boolean;
+  readonly label: string;
+  readonly onVote: (choice: VoteChoice) => Promise<boolean>;
 };

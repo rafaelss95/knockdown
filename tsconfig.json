@@ -9,6 +9,7 @@
     "noEmit": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
+    "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
     "paths": { "#source/*": ["./source/*"], "#tests/*": ["./tests/*"] },
     "skipLibCheck": true,

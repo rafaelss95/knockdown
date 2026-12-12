@@ -39,8 +39,13 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
   };
 }
 
-export type EmailBinding = { send: (message: EmailMessage) => Promise<unknown> };
+export type EmailBinding = { readonly send: (message: EmailMessage) => Promise<unknown> };
 
-type EmailMessage = { from: string; subject: string; text: string; to: string };
+type EmailMessage = {
+  readonly from: string;
+  readonly subject: string;
+  readonly text: string;
+  readonly to: string;
+};
 
-type EmailSettings = { applicationUrl: string; sender: string };
+type EmailSettings = { readonly applicationUrl: string; readonly sender: string };

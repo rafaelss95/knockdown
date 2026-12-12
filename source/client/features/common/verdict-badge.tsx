@@ -63,4 +63,4 @@ function badgeTone(verdict: Verdict): BadgeTone {
   }
 }
 
-type VerdictBadgeProps = { verdict: Verdict };
+type VerdictBadgeProps = { readonly verdict: Verdict };

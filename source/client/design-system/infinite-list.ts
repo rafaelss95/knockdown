@@ -82,18 +82,18 @@ function stopNothing(): null {
   return null;
 }
 
-type FailureRetry = { fail: () => void; hasFailed: boolean };
+type FailureRetry = { readonly fail: () => void; readonly hasFailed: boolean };
 
 export type InfiniteList<T> = {
-  hasMore: boolean;
-  isLoading: boolean;
-  items: readonly T[];
-  sentinel: (element: HTMLElement | null) => void;
+  readonly hasMore: boolean;
+  readonly isLoading: boolean;
+  readonly items: readonly T[];
+  readonly sentinel: (element: HTMLElement | null) => void;
 };
 
 export type InfiniteSource<T> = {
-  firstItems: readonly T[];
-  firstPageNumber: number;
-  load: (pageNumber: number) => Promise<readonly T[]>;
-  pageCount: number;
+  readonly firstItems: readonly T[];
+  readonly firstPageNumber: number;
+  readonly load: (pageNumber: number) => Promise<readonly T[]>;
+  readonly pageCount: number;
 };

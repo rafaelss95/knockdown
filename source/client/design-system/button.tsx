@@ -285,95 +285,101 @@ function sizeOf(size: ButtonSize | undefined): string | null {
   return size == null || size === ButtonSize.COMPACT ? null : size;
 }
 
-type ButtonLook = { className: string; size: string | null };
+type ButtonLook = { readonly className: string; readonly size: string | null };
 
 type ChipButtonProps = {
-  children: ReactNode;
-  isActive: boolean;
-  isExpanded: boolean;
-  onClick: () => void;
+  readonly children: ReactNode;
+  readonly isActive: boolean;
+  readonly isExpanded: boolean;
+  readonly onClick: () => void;
 };
 
-type PendingClick = { click: () => void; isPending: boolean };
+type PendingClick = { readonly click: () => void; readonly isPending: boolean };
 
 type RowButtonProps = {
-  icon: IconComponent;
-  label: string;
-  note?: string | undefined;
-  onClick: () => void;
+  readonly icon: IconComponent;
+  readonly label: string;
+  readonly note?: string | undefined;
+  readonly onClick: () => void;
 };
 
-type RowLinkProps = { href: string; icon: IconComponent; label: string };
+type RowLinkProps = { readonly href: string; readonly icon: IconComponent; readonly label: string };
 
 type RowContentProps = {
-  icon: IconComponent;
-  label: string;
-  note?: string | undefined;
-  trailingIcon: IconComponent;
+  readonly icon: IconComponent;
+  readonly label: string;
+  readonly note?: string | undefined;
+  readonly trailingIcon: IconComponent;
 };
 
 type HandleButtonProps = {
-  isExpanded: boolean;
-  label: string;
-  onClick: () => void;
-  onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
-  ref: RefObject<HTMLButtonElement | null>;
-  tooltip: string;
+  readonly isExpanded: boolean;
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
+  readonly ref: RefObject<HTMLButtonElement | null>;
+  readonly tooltip: string;
 };
 
 type ButtonContentProps = {
-  children: ReactNode;
-  icon?: IconComponent | undefined;
-  trailingIcon?: IconComponent | undefined;
+  readonly children: ReactNode;
+  readonly icon?: IconComponent | undefined;
+  readonly trailingIcon?: IconComponent | undefined;
 };
 
-type ButtonProps = {
-  children: ReactNode;
-  disabledReason?: string | undefined;
-  icon?: IconComponent | undefined;
-  isBusy?: boolean | undefined;
-  isExample?: boolean | undefined;
-  isExpanded?: boolean | undefined;
-  isPressed?: boolean | undefined;
-  isSubmit?: boolean | undefined;
-  label?: string | undefined;
-  onClick?: (() => unknown) | undefined;
-  size?: ButtonSize | undefined;
-  tone?: ButtonTone | undefined;
-  trailingIcon?: IconComponent | undefined;
+type ButtonFaceProps = {
+  readonly children: ReactNode;
+  readonly icon?: IconComponent | undefined;
+  readonly label?: string | undefined;
+  readonly onClick?: (() => unknown) | undefined;
+  readonly size?: ButtonSize | undefined;
+  readonly tone?: ButtonTone | undefined;
+  readonly trailingIcon?: IconComponent | undefined;
 };
 
-type IconLinkProps = { href: string; icon: IconComponent; label: string };
+type ButtonProps = ButtonFaceProps & ButtonStateProps;
+
+type ButtonStateProps = {
+  readonly disabledReason?: string | undefined;
+  readonly isBusy?: boolean | undefined;
+  readonly isExample?: boolean | undefined;
+  readonly isExpanded?: boolean | undefined;
+  readonly isPressed?: boolean | undefined;
+  readonly isSubmit?: boolean | undefined;
+};
+
+type IconLinkProps = {
+  readonly href: string;
+  readonly icon: IconComponent;
+  readonly label: string;
+};
 
 type IconButtonProps = {
-  badge?: string | null | undefined;
-  icon: IconComponent;
-  isBusy?: boolean | undefined;
-  isDanger?: boolean | undefined;
-  isExample?: boolean | undefined;
-  isPressed?: boolean | undefined;
-  label: string;
-  onClick?: (() => unknown) | undefined;
-  shape: IconButtonShape;
-  tooltip?: string | undefined;
+  readonly badge?: string | null | undefined;
+  readonly icon: IconComponent;
+  readonly isBusy?: boolean | undefined;
+  readonly isDanger?: boolean | undefined;
+  readonly isExample?: boolean | undefined;
+  readonly isPressed?: boolean | undefined;
+  readonly label: string;
+  readonly onClick?: (() => unknown) | undefined;
+  readonly shape: IconButtonShape;
+  readonly tooltip?: string | undefined;
 };
 
-type ButtonLinkProps = {
-  children: ReactNode;
-  href: string;
-  icon?: IconComponent | undefined;
-  label?: string | undefined;
-  onClick?: (() => unknown) | undefined;
-  size?: ButtonSize | undefined;
-  tone?: ButtonTone | undefined;
-  trailingIcon?: IconComponent | undefined;
-};
+type ButtonLinkProps = ButtonFaceProps & LinkTarget;
 
 type ToggleButtonProps = {
-  children: ReactNode;
-  isPressed: boolean;
-  look: ToggleLook;
-  onClick: () => void;
+  readonly children: ReactNode;
+  readonly isPressed: boolean;
+  readonly look: ToggleLook;
+  readonly onClick: () => void;
 };
 
-type ZoomButtonProps = { children: ReactNode; label: string; onClick: () => void };
+type ZoomButtonProps = {
+  readonly children: ReactNode;
+  readonly label: string;
+  readonly onClick: () => void;
+};
+
+type LinkTarget = { readonly href: string };

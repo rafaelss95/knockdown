@@ -56,4 +56,4 @@ async function gzippedKilobytes(path: string): Promise<number> {
   return bytes.byteLength / BYTES_PER_KILOBYTE;
 }
 
-type Budget = { kilobytes: number; part: string };
+type Budget = { readonly kilobytes: number; readonly part: string };

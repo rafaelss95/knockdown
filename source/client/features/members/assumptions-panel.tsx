@@ -97,7 +97,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>((view) => props.onView(view));
   const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
-    const request: AssumptionsRequest = { ...saved };
+    const request: AssumptionsDraft = { ...saved };
     for (const field of assumptionFields) {
       request[field.name] = typedAssumption(form, field);
     }
@@ -264,19 +264,25 @@ function AssumptionInput(props: AssumptionInputProps): ReactNode {
 }
 
 type AssumptionInputProps = {
-  defaultValue: string;
-  label: string;
-  name: string;
-  placeholder: string | undefined;
-  unit: AssumptionUnit;
+  readonly defaultValue: string;
+  readonly label: string;
+  readonly name: string;
+  readonly placeholder: string | undefined;
+  readonly unit: AssumptionUnit;
 };
 
-type AssumptionField = { label: string; name: NumericAssumption; unit: AssumptionUnit };
+type AssumptionField = {
+  readonly label: string;
+  readonly name: NumericAssumption;
+  readonly unit: AssumptionUnit;
+};
 
 type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
 
 type SettingsPartProps = {
-  groupId: string;
-  onView: (view: SettingsView) => void;
-  view: SettingsView;
+  readonly groupId: string;
+  readonly onView: (view: SettingsView) => void;
+  readonly view: SettingsView;
 };
+
+type AssumptionsDraft = { -readonly [Key in keyof AssumptionsRequest]: AssumptionsRequest[Key] };
