@@ -4,19 +4,25 @@ import type { Tone } from '#source/client/design-system/tone';
 import '#source/client/design-system/surface.css';
 
 export enum SurfaceElement {
+  ARTICLE = 'article',
   DIV = 'div',
+  HEADER = 'header',
   SECTION = 'section',
   SPAN = 'span',
 }
 
 export enum SurfaceLook {
   CARD = 'card',
+  DOCUMENT = 'document',
+  DOCUMENT_HEAD = 'document-head',
+  DOCUMENT_META = 'document-meta',
   FLOATING = 'floating',
   FRAMED = 'framed',
   NOTICE = 'notice',
   OUTLINE = 'outline',
   PANEL = 'panel',
   RAIL = 'rail',
+  READING = 'reading',
   TILE = 'tile',
 }
 

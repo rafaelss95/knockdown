@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb';
 import { Breadcrumb } from '#source/client/design-system/breadcrumb';
+import { HeaderArea, HeaderGrid, HeaderSlot } from '#source/client/design-system/header-grid';
 import {
   Heading,
   HeadingLevel,
   TextSize,
   TextWeight,
 } from '#source/client/design-system/typography';
-import '#source/client/design-system/page-header.css';
 
 const PageHeaderAccessoryContext = createContext<ReactNode>(null);
 export const PageHeaderAccessory = PageHeaderAccessoryContext.Provider;
@@ -16,11 +16,11 @@ export const PageHeaderAccessory = PageHeaderAccessoryContext.Provider;
 export function PageHeader(props: PageHeaderProps): ReactNode {
   const accessory = useContext(PageHeaderAccessoryContext);
   return (
-    <header className="page-header" data-size={props.isCompact === true ? 'compact' : undefined}>
+    <HeaderGrid isCompact={props.isCompact}>
       {props.breadcrumb == null ? null : (
         <Breadcrumb label={props.title} trail={props.breadcrumb} />
       )}
-      <div className="page-title">
+      <HeaderSlot area={HeaderArea.TITLE}>
         <Heading
           id={props.titleId}
           level={HeadingLevel.ONE}
@@ -29,12 +29,12 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
         >
           {props.title}
         </Heading>
-      </div>
-      {props.actions ? <div className="page-actions">{props.actions}</div> : null}
+      </HeaderSlot>
+      {props.actions ? <HeaderSlot area={HeaderArea.ACTIONS}>{props.actions}</HeaderSlot> : null}
       {accessory}
-      {props.subtitle ? <div className="page-subtitle">{props.subtitle}</div> : null}
-      {props.details ? <div className="page-details">{props.details}</div> : null}
-    </header>
+      {props.subtitle ? <HeaderSlot area={HeaderArea.SUBTITLE}>{props.subtitle}</HeaderSlot> : null}
+      {props.details ? <HeaderSlot area={HeaderArea.DETAILS}>{props.details}</HeaderSlot> : null}
+    </HeaderGrid>
   );
 }
 

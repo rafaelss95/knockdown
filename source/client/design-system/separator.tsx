@@ -3,21 +3,12 @@ import '#source/client/design-system/menu.css';
 import '#source/client/design-system/separator.css';
 
 export enum SeparatorLook {
-  MENU = 'menu',
-  PLAIN = 'plain',
+  MENU = 'menu-divider',
+  PLAIN = 'separator',
 }
 
 export function Separator(props: SeparatorProps): ReactNode {
-  return <hr className={separatorClass(props.look ?? SeparatorLook.PLAIN)} />;
-}
-
-function separatorClass(look: SeparatorLook): string {
-  switch (look) {
-    case SeparatorLook.MENU:
-      return 'menu-divider';
-    case SeparatorLook.PLAIN:
-      return 'separator';
-  }
+  return <hr className={props.look ?? SeparatorLook.PLAIN} />;
 }
 
 type SeparatorProps = {

@@ -73,7 +73,7 @@ test('exports the dossier with the sections the person chose', async () => {
     'data-print',
     'hidden',
   );
-  expect(section(copy.cost.sheet).closest('.print-part')).not.toHaveAttribute('data-print');
+  expect(section(copy.cost.sheet).closest('[data-print]')).toBeNull();
 });
 
 test('simulates another group without changing the deal', async () => {

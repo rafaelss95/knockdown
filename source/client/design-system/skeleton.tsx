@@ -4,7 +4,7 @@ import { useSmallScreen } from '#source/client/design-system/view-preference';
 import '#source/client/design-system/breadcrumb.css';
 import '#source/client/design-system/layout.css';
 import '#source/client/design-system/media-card.css';
-import '#source/client/design-system/page-header.css';
+import '#source/client/design-system/header-grid.css';
 import '#source/client/design-system/skeleton.css';
 
 export enum SkeletonSection {

@@ -69,6 +69,7 @@ const primitiveFiles = [
   'empty-state.tsx',
   'fill-mark.tsx',
   'form.tsx',
+  'header-grid.tsx',
   'icon.tsx',
   'kanban.tsx',
   'layout.tsx',
@@ -99,7 +100,7 @@ const primitiveFiles = [
   'typography.tsx',
   'vector.tsx',
 ] as const;
-const compositeMigrationFiles = ['document-sheet.tsx', 'page-header.tsx', 'wizard.tsx'] as const;
+const compositeMigrationFiles = ['wizard.tsx'] as const;
 const textPrimitiveFiles = [
   'app-shell.tsx',
   'button.tsx',

@@ -30,7 +30,6 @@ const eagerDialogMigration: readonly string[] = [
   'source/client/features/pipeline/pipeline-lanes.tsx',
   'source/client/features/pipeline/triage-rules.tsx',
   'source/client/features/shell/account-menu.tsx',
-  'source/client/features/shell/notifications.tsx',
 ];
 
 export function lazyDialogProblems(
