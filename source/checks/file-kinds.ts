@@ -91,7 +91,7 @@ export function isMjsFile(filePath: string): boolean {
   return hasExtension(filePath, MJS_EXTENSION);
 }
 
-function isTsxFile(filePath: string): boolean {
+export function isTsxFile(filePath: string): boolean {
   return hasExtension(filePath, TSX_EXTENSION);
 }
 

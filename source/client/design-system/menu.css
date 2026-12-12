@@ -217,3 +217,13 @@
 .menu-row-action:active {
   transform: scale(0.92);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel,
+  .menu-row-action,
+  .menu-choice,
+  .menu-selector,
+  .menu-item {
+    transition: none;
+  }
+}

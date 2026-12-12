@@ -8,6 +8,8 @@ import {
   Text,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/app-shell.css';
+import '#source/client/design-system/wizard.css';
 
 export enum StepState {
   CURRENT = 'current',

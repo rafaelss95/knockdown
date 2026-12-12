@@ -3,6 +3,8 @@ import { Popover } from '@base-ui/react/popover';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { Paragraph, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import '#source/client/design-system/avatar-menu.css';
+import '#source/client/design-system/menu.css';
 
 const POPUP_OFFSET_IN_PIXELS = 8;
 

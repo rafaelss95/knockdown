@@ -8,6 +8,8 @@ import {
 } from '#source/client/design-system/stretched-checkbox';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import '#source/client/design-system/media-card.css';
+import '#source/client/design-system/stretched-link.css';
 
 export function CardGrid(props: CardGridProps): ReactNode {
   return <ul className="card-grid">{props.children}</ul>;

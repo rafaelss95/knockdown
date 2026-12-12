@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/stretched-link.css';
+import '#source/client/design-system/typography.css';
 
 export function StretchedLink(props: StretchedLinkProps): ReactNode {
   return (

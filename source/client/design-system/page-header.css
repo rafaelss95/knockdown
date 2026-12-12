@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .page-header {
   box-sizing: border-box;
 }

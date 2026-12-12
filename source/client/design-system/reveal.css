@@ -32,3 +32,9 @@
 .reveal-content {
   pointer-events: auto;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-panel {
+    transition: none;
+  }
+}

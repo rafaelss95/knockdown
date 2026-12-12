@@ -192,3 +192,13 @@
 .select-trigger:active {
   transform: scale(0.98);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .select-icon,
+  .select-list,
+  .select-option,
+  .select-trigger,
+  .select-box {
+    transition: none;
+  }
+}

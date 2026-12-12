@@ -6,3 +6,9 @@
   height: 1.125rem;
   width: 1.125rem;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

@@ -209,3 +209,11 @@
   background: var(--color-selected-background);
   box-shadow: inset 0.1875rem 0 0 var(--color-selected);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-look="framed"] .sheet-row,
+  .sheet-row:has(.stretched-link),
+  .data-card:has(.stretched-link) {
+    transition: none;
+  }
+}

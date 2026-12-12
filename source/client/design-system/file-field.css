@@ -50,3 +50,9 @@
   box-sizing: border-box;
   width: 100%;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .file-drop {
+    transition: none;
+  }
+}

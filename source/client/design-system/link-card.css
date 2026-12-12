@@ -42,3 +42,9 @@
 .group-link[data-current="true"] {
   border-color: var(--color-button);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .group-link {
+    transition: none;
+  }
+}

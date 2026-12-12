@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { useId, useState } from 'react';
+import '#source/client/design-system/field.css';
+import '#source/client/design-system/slider.css';
 
 export function SliderField(props: SliderFieldProps): ReactNode {
   const [value, setValue] = useState(props.defaultValue);

@@ -3,6 +3,7 @@ import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/but
 import { designText } from '#source/client/design-system/design-text';
 import { Spinner } from '#source/client/design-system/spinner';
 import { Status, TextSize, TextWeight } from '#source/client/design-system/typography';
+import '#source/client/design-system/list-sentinel.css';
 
 export function ListSentinel(props: ListSentinelProps): ReactNode {
   return (

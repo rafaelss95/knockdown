@@ -18,6 +18,7 @@ import {
 } from '#source/client/design-system/layout';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Paragraph, Text, TextSize, TextTone } from '#source/client/design-system/typography';
+import '#source/client/design-system/photo-gallery.css';
 
 const FIRST_INDEX = 0;
 const BROWSABLE_COUNT = 2;

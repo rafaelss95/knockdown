@@ -9,6 +9,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/panel.css';
 
 export enum PanelStyle {
   FRAMED = 'framed',

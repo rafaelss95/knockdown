@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Paragraph, TextSize, TextTone, Time } from '#source/client/design-system/typography';
+import '#source/client/design-system/timeline.css';
 
 export function Timeline(props: TimelineProps): ReactNode {
   return <ol className="timeline">{props.children}</ol>;

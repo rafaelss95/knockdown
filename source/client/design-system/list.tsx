@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Space } from '#source/client/design-system/layout';
+import '#source/client/design-system/list.css';
 
 export enum DefinitionLook {
   CARD_COLUMNS = 'card-columns',

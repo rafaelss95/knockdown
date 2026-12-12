@@ -25,3 +25,9 @@
   color: var(--color-text);
   font-weight: 600;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-button {
+    transition: none;
+  }
+}

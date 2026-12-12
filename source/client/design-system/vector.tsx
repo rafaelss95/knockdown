@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { contentKey } from '#source/client/keys';
+import '#source/client/design-system/vector.css';
 
 export enum VectorMotion {
   STRIKE = 'strike',

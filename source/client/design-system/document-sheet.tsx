@@ -9,6 +9,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/document-sheet.css';
 
 export function DocumentSheet(props: DocumentSheetProps): ReactNode {
   return <article className="document-sheet">{props.children}</article>;

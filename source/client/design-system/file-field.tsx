@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { FileUpIcon } from '#source/client/design-system/icon';
+import '#source/client/design-system/field.css';
+import '#source/client/design-system/file-field.css';
 
 export function FileField(props: FileFieldProps): ReactNode {
   const id = useId();

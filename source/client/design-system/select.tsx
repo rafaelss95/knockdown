@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { useFormEdit } from '#source/client/design-system/form-edit';
 import { CheckIcon, ChevronDownIcon } from '#source/client/design-system/icon';
+import '#source/client/design-system/select.css';
+import '#source/client/design-system/select-check.css';
 
 const LIST_OFFSET_IN_PIXELS = 6;
 

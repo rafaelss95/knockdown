@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { contentKey } from '#source/client/keys';
+import '#source/client/design-system/tabs.css';
 
 export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
   return (

@@ -4,6 +4,7 @@ import type { SelectOption } from '#source/client/design-system/select';
 import { designText } from '#source/client/design-system/design-text';
 import { Select } from '#source/client/design-system/select';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/field.css';
 
 export function SelectField(props: SelectFieldProps): ReactNode {
   const id = useId();

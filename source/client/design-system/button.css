@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .icon-action {
   align-items: center;
   background: transparent;
@@ -377,5 +379,23 @@
     height: 2rem;
     opacity: 1;
     width: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-spinner {
+    animation: none;
+  }
+
+  .card-handle,
+  .toggle[data-look="segment"],
+  .toggle[data-look="view"],
+  .button,
+  .icon-action,
+  .text-link,
+  .icon-pill,
+  .filter-button,
+  .row-button {
+    transition: none;
   }
 }

@@ -18,3 +18,9 @@
 .thumbnail[data-state="broken"] {
   color: var(--color-danger);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail {
+    transition: none;
+  }
+}

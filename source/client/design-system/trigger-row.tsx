@@ -3,6 +3,7 @@ import type { FillLevel } from '#source/client/design-system/fill-mark';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { FillMark } from '#source/client/design-system/fill-mark';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import '#source/client/design-system/trigger-row.css';
 
 export function TriggerRowContent(props: TriggerRowContentProps): ReactNode {
   const { row } = props;

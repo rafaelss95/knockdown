@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import type { SelectOption } from '#source/client/design-system/select';
 import { MultipleSelect } from '#source/client/design-system/select';
+import '#source/client/design-system/field.css';
 
 export function MultipleSelectField(props: MultipleSelectFieldProps): ReactNode {
   const id = useId();

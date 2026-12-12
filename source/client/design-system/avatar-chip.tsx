@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/avatar-chip.css';
+import '#source/client/design-system/typography.css';
 
 export enum AvatarChipTone {
   DANGER = 'danger',

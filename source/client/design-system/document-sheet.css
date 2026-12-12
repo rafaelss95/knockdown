@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .print-part {
   display: flex;
   flex-direction: column;
@@ -77,5 +79,11 @@
 
   .document-meta {
     text-align: left;
+  }
+}
+
+@media print {
+  .document-meta .button {
+    display: none;
   }
 }

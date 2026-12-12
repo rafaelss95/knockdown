@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
+import '#source/client/design-system/reveal.css';
 
 export function Reveal(props: RevealProps): ReactNode {
   return (

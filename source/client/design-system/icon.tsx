@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/icon.css';
 
 export enum IconTone {
   HIGHLIGHT = 'highlight',

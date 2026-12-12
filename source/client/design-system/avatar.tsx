@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/avatar.css';
 
 export enum AvatarSize {
   LARGE = 'large',

@@ -52,3 +52,11 @@
   gap: 0.5rem;
   padding-top: 0.5rem;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-panel,
+  .collapsible-trigger .icon,
+  .collapsible-trigger {
+    transition: none;
+  }
+}

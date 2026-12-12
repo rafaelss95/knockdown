@@ -4,6 +4,9 @@ import { Field } from '@base-ui/react/field';
 import type { FieldProps, InputFormat } from '#source/client/design-system/text-input';
 import { keptText } from '#source/client/design-system/masks';
 import { sameLabel, TextInput } from '#source/client/design-system/text-input';
+import '#source/client/design-system/field.css';
+import '#source/client/design-system/select.css';
+import '#source/client/design-system/typography.css';
 
 const MAXIMUM_SHOWN_COUNT = 6;
 const LIST_OFFSET_IN_PIXELS = 4;

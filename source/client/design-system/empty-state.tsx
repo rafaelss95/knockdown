@@ -8,6 +8,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/empty-state.css';
 
 export enum EmptyTone {
   ERROR = 'error',

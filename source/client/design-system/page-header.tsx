@@ -8,6 +8,7 @@ import {
   TextSize,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/page-header.css';
 
 const PageHeaderAccessoryContext = createContext<ReactNode>(null);
 export const PageHeaderAccessory = PageHeaderAccessoryContext.Provider;

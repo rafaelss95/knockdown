@@ -14,3 +14,9 @@
   transform-box: view-box;
   transform-origin: 90% 88%;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .vector [data-motion="strike"] {
+    animation: none;
+  }
+}

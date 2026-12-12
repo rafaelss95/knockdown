@@ -16,6 +16,7 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/kanban.css';
 
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
 const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;

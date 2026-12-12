@@ -9,6 +9,7 @@ import { FormEdit } from '#source/client/design-system/form-edit';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
+import '#source/client/design-system/dialog.css';
 
 export function Dialog(props: DialogProps): ReactNode {
   return (

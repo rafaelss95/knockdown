@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/fill-mark.css';
 
 export enum FillLevel {
   EMPTY = 'empty',

@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .toast-viewport {
   bottom: 1.5rem;
   position: fixed;
@@ -155,5 +157,17 @@
     left: 1.25rem;
     right: 1.25rem;
     width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast-content,
+  .toast-close {
+    transition: none;
+  }
+
+  .toast-timer-ring {
+    animation: none;
   }
 }

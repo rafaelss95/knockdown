@@ -1,8 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { isCssFile, isTsxFile } from '#source/checks/file-kinds';
+import { listFiles } from '#source/checks/files';
 
 const ENTRY_PATH = join('source', 'client', 'main.css');
+const GLOBAL_FOLDER = join('source', 'client', 'styles');
+const COMPONENT_FOLDER = join('source', 'client', 'design-system');
 const importPattern = /^@import "#source\/(?<path>[^"]+)";$/u;
+const scriptImportPattern = /^import '#source\/(?<path>[^']+\.css)';$/gmu;
 
 export function clientStyleEntryPath(): string {
   return ENTRY_PATH;
@@ -13,8 +18,13 @@ export function clientStyleText(root: string): string {
   if (!existsSync(entry)) {
     return '';
   }
-  return importedStylePaths(readFileSync(entry, 'utf8'))
-    .map((path) => join(root, path))
+  const globalSheets = importedStylePaths(readFileSync(entry, 'utf8')).map((path) =>
+    join(root, path),
+  );
+  const componentSheets = listFiles(root).filter(
+    (path) => isCssFile(path) && relative(root, dirname(path)) === COMPONENT_FOLDER,
+  );
+  return [...globalSheets, ...componentSheets]
     .filter((path) => existsSync(path))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
@@ -34,7 +44,7 @@ export function styleEntryProblems(
     if (line.length === 0 || importPattern.test(line)) {
       continue;
     }
-    problems.push(`${ENTRY_PATH} holds ${line}; it only imports the style sheets, one per line`);
+    problems.push(`${ENTRY_PATH} holds ${line}; it only imports the global style sheets`);
   }
   const imported = importedStylePaths(text);
   const seen = new Set<string>();
@@ -46,13 +56,18 @@ export function styleEntryProblems(
     if (!existsSync(join(root, path))) {
       problems.push(`${ENTRY_PATH} imports ${path}, which does not exist`);
     }
+    if (dirname(path) !== GLOBAL_FOLDER) {
+      problems.push(`${ENTRY_PATH} imports ${path}; a component imports its own sheet`);
+    }
   }
+  const componentImports = scriptStyleImports(root);
   for (const stylesheet of stylesheets) {
     const path = relative(root, stylesheet);
-    if (path === ENTRY_PATH || seen.has(path)) {
+    if (path === ENTRY_PATH || seen.has(path) || componentImports.has(path)) {
       continue;
     }
-    problems.push(`${path} is never imported by ${ENTRY_PATH}, so the app never loads it`);
+    const owner = dirname(path) === GLOBAL_FOLDER ? ENTRY_PATH : 'a component';
+    problems.push(`${path} is never imported by ${owner}, so the app never loads it`);
   }
   return problems;
 }
@@ -65,6 +80,19 @@ function importedStylePaths(text: string): readonly string[] {
       continue;
     }
     paths.push(join('source', path));
+  }
+  return paths;
+}
+
+function scriptStyleImports(root: string): ReadonlySet<string> {
+  const paths = new Set<string>();
+  for (const file of listFiles(root)) {
+    if (!isTsxFile(file)) {
+      continue;
+    }
+    for (const match of readFileSync(file, 'utf8').matchAll(scriptImportPattern)) {
+      paths.add(join('source', match.groups?.path ?? ''));
+    }
   }
   return paths;
 }

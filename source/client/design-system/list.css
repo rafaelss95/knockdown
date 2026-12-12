@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .list[data-gap="none"] {
   gap: 0;
 }

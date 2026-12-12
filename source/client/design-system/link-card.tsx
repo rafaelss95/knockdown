@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { ChevronRightIcon } from '#source/client/design-system/icon';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import '#source/client/design-system/link-card.css';
 
 export function LinkCardList(props: LinkCardListProps): ReactNode {
   return <ul className="group-list">{props.children}</ul>;

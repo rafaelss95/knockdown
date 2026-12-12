@@ -3,6 +3,7 @@ import { Toast } from '@base-ui/react/toast';
 import { designText } from '#source/client/design-system/design-text';
 import { AlertIcon, CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/toast.css';
 
 export const TOAST_TIMEOUT_IN_MILLISECONDS = 5000;
 const TOAST_LIMIT = 3;

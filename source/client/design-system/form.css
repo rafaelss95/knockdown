@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .form[data-look="page-panel"] {
   background: var(--color-surface);
   border-radius: var(--radius-panel);

@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .wizard-aside,
 .wizard-card {
   box-sizing: border-box;

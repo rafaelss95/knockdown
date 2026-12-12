@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { ChevronRightIcon } from '#source/client/design-system/icon';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Text } from '#source/client/design-system/typography';
+import '#source/client/design-system/breadcrumb.css';
 
 export function Breadcrumb(props: BreadcrumbProps): ReactNode {
   return (

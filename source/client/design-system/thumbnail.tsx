@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ImageOffIcon } from '#source/client/design-system/icon';
+import '#source/client/design-system/thumbnail.css';
 
 export function Thumbnail(props: ThumbnailProps): ReactNode {
   const [isBroken, setIsBroken] = useState(false);

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
 import type { Tone } from '#source/client/design-system/tone';
+import '#source/client/design-system/surface.css';
 
 export enum SurfaceElement {
   DIV = 'div',

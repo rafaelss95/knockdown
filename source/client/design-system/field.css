@@ -80,3 +80,9 @@
   color: var(--color-text-soft);
   pointer-events: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .field-control {
+    transition: none;
+  }
+}

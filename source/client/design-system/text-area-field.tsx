@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/field.css';
 
 export function TextAreaField(props: TextAreaFieldProps): ReactNode {
   const id = useId();

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
 import { Group, GroupLook } from '#source/client/design-system/form';
+import '#source/client/design-system/menu.css';
+import '#source/client/design-system/segmented-control.css';
 
 export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>): ReactNode {
   return (

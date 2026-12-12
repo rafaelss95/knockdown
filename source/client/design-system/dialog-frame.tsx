@@ -12,6 +12,8 @@ import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
 import { Paragraph } from '#source/client/design-system/typography';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
+import '#source/client/design-system/button.css';
+import '#source/client/design-system/dialog.css';
 
 export function DialogFrame(props: DialogFrameProps): ReactNode {
   const open = useDialogOpen({

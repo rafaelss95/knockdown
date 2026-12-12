@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { WifiOffIcon } from '#source/client/design-system/icon';
 import { Text } from '#source/client/design-system/typography';
+import '#source/client/design-system/app-shell.css';
 
 export function AppShell(props: AppShellProps): ReactNode {
   return (

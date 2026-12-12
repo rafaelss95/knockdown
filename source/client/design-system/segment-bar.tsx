@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/segment-bar.css';
 
 export enum SegmentBarSize {
   LARGE = 'large',

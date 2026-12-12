@@ -25,3 +25,9 @@
 .progress::-moz-progress-bar {
   background: var(--color-button);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .progress::-webkit-progress-value {
+    transition: none;
+  }
+}

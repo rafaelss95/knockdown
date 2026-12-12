@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { CloseIcon, SearchIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/search-box.css';
 
 export function SearchBox(props: SearchBoxProps): ReactNode {
   const [text, setText] = useState(props.defaultValue);

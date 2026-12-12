@@ -42,3 +42,9 @@
   min-width: 6.875rem;
   text-align: right;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .row-trigger {
+    transition: none;
+  }
+}

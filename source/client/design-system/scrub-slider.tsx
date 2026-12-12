@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
+import '#source/client/design-system/scrub-slider.css';
+import '#source/client/design-system/slider.css';
 
 export function ScrubSlider(props: ScrubSliderProps): ReactNode {
   return (

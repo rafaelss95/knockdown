@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { SelectOption } from '#source/client/design-system/select';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
+import '#source/client/design-system/checkbox-group-field.css';
+import '#source/client/design-system/field.css';
 
 export function CheckboxGroupField(props: CheckboxGroupFieldProps): ReactNode {
   return (

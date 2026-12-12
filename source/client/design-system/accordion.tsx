@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { ChevronRightIcon } from '#source/client/design-system/icon';
+import '#source/client/design-system/accordion.css';
 
 export function Accordion(props: AccordionProps): ReactNode {
   return (

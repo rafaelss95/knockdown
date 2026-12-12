@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/pill.css';
 
 export enum PillTone {
   DEFAULT = 'default',

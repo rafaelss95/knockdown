@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .empty-state {
   box-sizing: border-box;
 }
@@ -56,5 +58,12 @@
     align-items: stretch;
     flex-direction: column;
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-state,
+  .empty-state > .icon {
+    animation: none;
   }
 }

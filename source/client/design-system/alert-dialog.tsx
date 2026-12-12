@@ -11,6 +11,8 @@ import {
 } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/button.css';
+import '#source/client/design-system/dialog.css';
 
 export function AlertDialog(props: AlertDialogProps): ReactNode {
   const [isOwnOpen, setIsOwnOpen] = useState(false);

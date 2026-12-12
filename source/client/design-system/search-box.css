@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .search-field {
   align-items: center;
   background: var(--color-surface);
@@ -92,5 +94,12 @@
 @media (--small-screen) {
   .search-field {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-submit,
+  .search-clear {
+    transition: none;
   }
 }

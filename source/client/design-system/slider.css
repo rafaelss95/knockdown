@@ -27,8 +27,11 @@
   height: 100%;
 }
 
-.slider-thumb {
+.slider-thumb:not(.scrub-slider-thumb) {
   background: var(--color-button);
+}
+
+.slider-thumb {
   border-radius: var(--radius-avatar);
   cursor: grab;
   height: 0.875rem;
@@ -39,4 +42,10 @@
 .slider-thumb[data-dragging] {
   cursor: grabbing;
   transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider-thumb {
+    transition: none;
+  }
 }

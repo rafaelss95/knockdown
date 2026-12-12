@@ -40,3 +40,9 @@
 .account-button:active {
   transform: scale(0.95);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .account-button {
+    transition: none;
+  }
+}

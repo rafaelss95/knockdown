@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .dialog-backdrop,
 .sheet-backdrop {
   background: var(--color-overlay);
@@ -351,5 +353,15 @@
 
   .dialog-body:has(> .form[data-look="dialog"]) {
     padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog-backdrop,
+  .sheet-backdrop,
+  .side-sheet,
+  .dialog-close {
+    transition: none;
   }
 }

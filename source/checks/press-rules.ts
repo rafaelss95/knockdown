@@ -12,6 +12,7 @@ export function pressProblems(filePath: string, text: string): readonly string[]
   const pressed: string[] = [];
   for (const [, prelude = '', body = ''] of text
     .replace(/\/\*[\s\S]*?\*\//gu, ' ')
+    .replaceAll(/^@[a-z-]+[^{;]*;$/gmu, '')
     .matchAll(rulePattern)) {
     for (const selector of prelude.split(',').map((part) => part.trim())) {
       if (selector.includes(ACTIVE)) {

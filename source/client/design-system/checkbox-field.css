@@ -69,3 +69,11 @@
   opacity: 0;
   transform: scale(0.5);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .checkbox,
+  .checkbox-mark,
+  .check-label {
+    transition: none;
+  }
+}

@@ -15,6 +15,9 @@ import {
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
+import '#source/client/design-system/data-view.css';
+import '#source/client/design-system/stretched-link.css';
+import '#source/client/design-system/typography.css';
 
 export enum ColumnEmphasis {
   SOFT = 'soft',

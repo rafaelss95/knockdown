@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TextSize, TextTone } from '#source/client/design-system/typography';
 import { Text } from '#source/client/design-system/typography';
+import '#source/client/design-system/text-link.css';
 
 export function TextLink(props: TextLinkProps): ReactNode {
   return (

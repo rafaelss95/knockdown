@@ -9,6 +9,8 @@ import {
 } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { Text, TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
+import '#source/client/design-system/button.css';
+import '#source/client/design-system/icon.css';
 
 export enum ButtonTone {
   DANGER = 'danger',

@@ -1,3 +1,5 @@
+@import "#source/client/styles/breakpoints.css";
+
 .card-grid {
   display: grid;
   gap: var(--space-card-gap);
@@ -117,5 +119,12 @@
   .card-grid {
     gap: 0.75rem;
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-card,
+  .media-card-image {
+    transition: none;
   }
 }

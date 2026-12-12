@@ -23,3 +23,9 @@
 .tooltip[data-instant] {
   transition: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    transition: none;
+  }
+}

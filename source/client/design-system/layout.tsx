@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
+import '#source/client/design-system/layout.css';
 
 export enum Space {
   LARGE = 'large',

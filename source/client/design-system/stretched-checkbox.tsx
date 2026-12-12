@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { CheckIcon } from '#source/client/design-system/icon';
+import '#source/client/design-system/checkbox-field.css';
+import '#source/client/design-system/stretched-checkbox.css';
 
 export enum StretchedCheckboxLook {
   CARD = 'card',

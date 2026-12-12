@@ -16,6 +16,8 @@ import {
   TextTone,
   TextWeight,
 } from '#source/client/design-system/typography';
+import '#source/client/design-system/button.css';
+import '#source/client/design-system/menu.css';
 
 const MENU_OFFSET_IN_PIXELS = 8;
 
