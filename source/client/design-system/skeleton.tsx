@@ -4,10 +4,12 @@ import { useSmallScreen } from '#source/client/design-system/view-preference';
 
 export enum SkeletonSection {
   PANEL = 'panel',
+  TABS = 'tabs',
   TOOLBAR = 'toolbar',
 }
 
 export enum SkeletonVariant {
+  COLUMNS = 'columns',
   FORM = 'form',
   TABLE = 'table',
 }
@@ -21,12 +23,30 @@ export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
   return (
     <output aria-busy="true" aria-label={designText().loading} className="skeleton">
       <div className="page-header">
+        {props.hasBreadcrumb === true ? (
+          <div className="breadcrumb">
+            <span className="skeleton-bar" data-size="crumb" />
+          </div>
+        ) : null}
         <div className="page-title">
           <span className="skeleton-bar" data-size="title" />
         </div>
-        <div className="page-subtitle">
-          <span className="skeleton-bar" data-size="line" />
-        </div>
+        {props.hasActions === true ? (
+          <div className="page-actions">
+            <span className="skeleton-bar" data-size="actions" />
+          </div>
+        ) : null}
+        {props.hasSubtitle === false ? null : (
+          <div className="page-subtitle">
+            <span className="skeleton-bar" data-size="line" />
+          </div>
+        )}
+        {props.hasDetails === true ? (
+          <div className="page-details skeleton-details">
+            <span className="skeleton-bar" data-size="chips" />
+            <span className="skeleton-bar" data-size="line" />
+          </div>
+        ) : null}
       </div>
       {(props.sections ?? []).map((section, index) => (
         <span className="skeleton-bar" data-size={section} key={`${section}-${String(index)}`} />
@@ -50,6 +70,33 @@ export function ListSkeleton(props: ScreenSkeletonProps): ReactNode {
 }
 
 function SkeletonRows(props: SkeletonRowsProps): ReactNode {
+  switch (props.variant) {
+    case SkeletonVariant.COLUMNS:
+      return <SkeletonColumns columns={props.columns} rows={props.rows} />;
+    case SkeletonVariant.FORM:
+    case SkeletonVariant.TABLE:
+      return <SkeletonList columns={props.columns} rows={props.rows} variant={props.variant} />;
+  }
+}
+
+function SkeletonColumns(props: SkeletonColumnsProps): ReactNode {
+  return (
+    <div className="columns">
+      <div className="skeleton-column">
+        {props.rows.map((row) => (
+          <span className="skeleton-bar" data-size="panel" key={row} />
+        ))}
+      </div>
+      <div className="skeleton-column">
+        {props.columns.map((column) => (
+          <span className="skeleton-bar" data-size="aside" key={column} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SkeletonList(props: SkeletonRowsProps): ReactNode {
   return (
     <div className="skeleton-body" data-variant={props.variant}>
       <SkeletonHead columns={props.columns} variant={props.variant} />
@@ -67,6 +114,7 @@ function SkeletonRows(props: SkeletonRowsProps): ReactNode {
 
 function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   switch (props.variant) {
+    case SkeletonVariant.COLUMNS:
     case SkeletonVariant.FORM:
       return null;
     case SkeletonVariant.TABLE:
@@ -79,6 +127,11 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
       );
   }
 }
+
+type SkeletonColumnsProps = {
+  columns: readonly number[];
+  rows: readonly number[];
+};
 
 type SkeletonHeadProps = {
   columns: readonly number[];
@@ -93,6 +146,10 @@ type SkeletonRowsProps = {
 
 type ScreenSkeletonProps = {
   columnCount: number;
+  hasActions?: boolean | undefined;
+  hasBreadcrumb?: boolean | undefined;
+  hasDetails?: boolean | undefined;
+  hasSubtitle?: boolean | undefined;
   rowCount: number;
   sections?: readonly SkeletonSection[] | undefined;
   variant: SkeletonVariant;

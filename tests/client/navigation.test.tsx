@@ -69,6 +69,18 @@ test('follows a link inside the app without reloading the page', async () => {
   });
 });
 
+test('keeps the navigation of the group while a lot of it loads', async () => {
+  const groupId = await openLots();
+  fireEvent.click(await screen.findByRole('link', { name: /^Casa/u }));
+  expect(window.location.pathname).toMatch(/^\/opportunities\//u);
+  expect(within(appBar()).getByRole('link', { name: copy.triage })).toHaveAttribute(
+    'href',
+    `/groups/${groupId}/pipeline`,
+  );
+  await screen.findByRole('heading', { level: 1 });
+  expect(within(appBar()).getByRole('link', { name: copy.triage })).toBeVisible();
+});
+
 test('leaves the browser to open a link with a modifier key, another button, or another target', async () => {
   const groupId = await openLots();
   const link = within(appBar()).getByRole('link', { name: copy.triage });

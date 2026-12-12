@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useMatch } from 'react-router';
 import type { NavigationLink } from '#source/client/design-system/app-shell';
 import { AccountProvider, useAccount, useAccountState } from '#source/client/account';
@@ -116,8 +116,14 @@ function OfflineStrip(): ReactNode {
 
 function useShellGroupId(): string | null {
   const groupMatch = useMatch('/groups/:groupId/*');
+  const isOnLot = useMatch('/opportunities/*') != null;
   const screenGroupId = useCurrentGroupId();
-  return groupMatch?.params.groupId ?? screenGroupId;
+  const groupId = groupMatch?.params.groupId ?? screenGroupId;
+  const [lastGroupId, setLastGroupId] = useState(groupId);
+  if (groupId != null && groupId !== lastGroupId) {
+    setLastGroupId(groupId);
+  }
+  return groupId ?? (isOnLot ? lastGroupId : null);
 }
 
 function GroupNavigation(props: GroupNavigationProps): ReactNode {

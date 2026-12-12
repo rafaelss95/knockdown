@@ -6,7 +6,11 @@ import type { LotPageView } from '#source/contract/api';
 import { loadLot } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import {
+  ScreenSkeleton,
+  SkeletonSection,
+  SkeletonVariant,
+} from '#source/client/design-system/skeleton';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tabs } from '#source/client/design-system/tabs';
 import { Loaded } from '#source/client/features/common/loaded';
@@ -41,6 +45,7 @@ import { usePageTitle } from '#source/client/page-title';
 
 const SKELETON_ROW_COUNT = 4;
 const SKELETON_COLUMN_COUNT = 3;
+const lotSkeletonSections = [SkeletonSection.TABS] as const;
 
 enum LotTab {
   CHECK = 'check',
@@ -64,8 +69,13 @@ export function LotScreen(): ReactNode {
       fallback={
         <ScreenSkeleton
           columnCount={SKELETON_COLUMN_COUNT}
+          hasActions
+          hasBreadcrumb
+          hasDetails
+          hasSubtitle={false}
           rowCount={SKELETON_ROW_COUNT}
-          variant={SkeletonVariant.FORM}
+          sections={lotSkeletonSections}
+          variant={SkeletonVariant.COLUMNS}
         />
       }
       loaded={loaded}
