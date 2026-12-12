@@ -23,16 +23,21 @@ const notificationKinds = [
   ActivityKind.VOTE_CAST,
 ] as const;
 
-export async function notifications(ports: Ports, actor: Person): Promise<NotificationList> {
+export async function notifications(
+  ports: Ports,
+  actor: Person,
+  beforeNumber: number | null = null,
+): Promise<NotificationList> {
   const groups = await ports.groups.forPerson(actor.id);
   const readAt = await ports.people.notificationsReadAt(actor.id);
   const states = await ports.people.notificationStates(actor.id);
-  const activities = await ports.activities.byOthers(
+  const fetched = await ports.activities.byOthers(
     groups.map((group) => group.id),
     notificationKinds,
     actor.id,
-    NOTIFICATION_LIMIT,
+    { beforeNumber, limit: NOTIFICATION_LIMIT + 1 },
   );
+  const activities = fetched.slice(0, NOTIFICATION_LIMIT);
   const groupNames = new Map(groups.map((group) => [group.id, group.name]));
   const roster = await rosterOf(
     ports,
@@ -66,7 +71,11 @@ export async function notifications(ports: Ports, actor: Person): Promise<Notifi
       lotAddress: opportunity?.lot.address ?? null,
     });
   }
-  return { entries, unreadCount: entries.filter((entry) => entry.isUnread).length };
+  return {
+    entries,
+    hasMore: fetched.length > NOTIFICATION_LIMIT,
+    unreadCount: entries.filter((entry) => entry.isUnread).length,
+  };
 }
 
 export async function readNotifications(ports: Ports, actor: Person): Promise<NotificationList> {
@@ -80,7 +89,7 @@ export async function markNotification(
   activityNumber: number,
   isRead: boolean,
 ): Promise<NotificationList> {
-  const list = await notifications(ports, actor);
+  const list = await notifications(ports, actor, activityNumber + 1);
   if (!list.entries.some((entry) => entry.activityNumber === activityNumber)) {
     throw new AbsentResourceError();
   }
@@ -179,6 +188,10 @@ export type NotificationEntry = {
   lotAddress: string | null;
 };
 
-export type NotificationList = { entries: readonly NotificationEntry[]; unreadCount: number };
+export type NotificationList = {
+  entries: readonly NotificationEntry[];
+  hasMore: boolean;
+  unreadCount: number;
+};
 
 type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };

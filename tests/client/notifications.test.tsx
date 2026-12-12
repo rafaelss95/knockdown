@@ -14,9 +14,12 @@ import { ActivityKind } from '#source/contract/shared';
 import { loadedDialog } from '#tests/client/controls';
 import { liveSockets } from '#tests/client/live-socket';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { ReachedObserver } from '#tests/client/reached-observer';
 import { groupWithPeople } from '#tests/support/ports';
 
 const CHANGE_COUNT = 2;
+const FIRST_PAGE_COUNT = 30;
+const MANY_CHANGE_COUNT = 33;
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 
 afterEach(() => {
@@ -81,6 +84,52 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
   await expect(
     screen.findByRole('button', { name: notificationsLabel(0) }),
   ).resolves.not.toHaveTextContent('1');
+});
+
+test('loads the older notifications at the end of the sheet and reads one of them', async () => {
+  const worker = serveLocalWorker();
+  const { group, people } = await groupWithPeople(worker.ports, [
+    'owner@example.test',
+    'partner@example.test',
+  ]);
+  const [owner, partner] = people;
+  if (owner == null || partner == null) {
+    return;
+  }
+  for (let count = 0; count < MANY_CHANGE_COUNT; count += 1) {
+    await saveSearch(worker.ports, partner, group.id, openSearch());
+  }
+  vi.stubGlobal('IntersectionObserver', ReachedObserver);
+  openApplication(`/groups/${group.id}`);
+  fireEvent.click(
+    await screen.findByRole('button', { name: notificationsLabel(FIRST_PAGE_COUNT) }),
+  );
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.notification.title }),
+  );
+  const title = notificationTitle(
+    partner.displayName,
+    activityLabel(ActivityKind.SETTINGS_CHANGED),
+  );
+  const markReadName = `${copy.notification.markRead}: ${title}`;
+  await waitFor(() => {
+    expect(within(sheet).getAllByRole('button', { name: markReadName })).toHaveLength(
+      MANY_CHANGE_COUNT,
+    );
+  });
+  expect(within(sheet).queryByText(copy.notification.loadingMore)).toBeNull();
+  expect(worker.requests.some((request) => request.startsWith('GET /api/notifications?'))).toBe(
+    true,
+  );
+  const oldest = within(sheet).getAllByRole('button', { name: markReadName }).at(-1);
+  fireEvent.click(oldest ?? sheet);
+  await waitFor(() => {
+    expect(within(sheet).getAllByRole('button', { name: markReadName })).toHaveLength(
+      MANY_CHANGE_COUNT - 1,
+    );
+  });
+  const page = await notifications(worker.ports, owner);
+  expect(page).toMatchObject({ hasMore: true, unreadCount: FIRST_PAGE_COUNT });
 });
 
 test('looks again as soon as the live socket says something changed', async () => {

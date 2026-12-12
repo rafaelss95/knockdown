@@ -33,6 +33,7 @@ import {
   toggleOptions,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { ReachedObserver } from '#tests/client/reached-observer';
 import { apiClient, joinGroup, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
 import {
@@ -563,26 +564,6 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
-
-class ReachedObserver {
-  private readonly callback: ObserverCallback;
-
-  public constructor(callback: ObserverCallback) {
-    this.callback = callback;
-  }
-
-  public observe(): void {
-    this.callback([{ isIntersecting: true }]);
-  }
-
-  public unobserve(): number {
-    return this.callback.length;
-  }
-}
-
-type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
-
-type ObserverEntry = { isIntersecting: boolean };
 
 function lotRows(): readonly HTMLElement[] {
   const [, body] = screen.getAllByRole('rowgroup');

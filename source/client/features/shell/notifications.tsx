@@ -26,6 +26,7 @@ const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 export function NotificationBell(): ReactNode {
   const [view, setView] = useState<NotificationsView | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [readRound, setReadRound] = useState(0);
   useEffect(() => {
     let isMounted = true;
     const refresh = async (): Promise<void> => {
@@ -76,7 +77,10 @@ export function NotificationBell(): ReactNode {
         headAction={
           unreadCount === 0 ? null : (
             <Button
-              onClick={async () => setView(await readNotifications())}
+              onClick={async () => {
+                setView(await readNotifications());
+                setReadRound((round) => round + 1);
+              }}
               size={ButtonSize.SMALL}
               tone={ButtonTone.TEXT}
             >
@@ -89,7 +93,12 @@ export function NotificationBell(): ReactNode {
         route={NOTIFICATIONS_ROUTE}
         title={copy.notification.title}
       >
-        <NotificationList entries={view?.entries ?? []} onView={setView} />
+        <NotificationList
+          entries={view?.entries ?? []}
+          hasMore={view?.hasMore ?? false}
+          key={readRound}
+          onView={setView}
+        />
       </Sheet>
     </>
   );

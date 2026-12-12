@@ -15,6 +15,8 @@ import {
   IconButtonShape,
 } from '#source/client/design-system/button';
 import { CheckIcon, CircleDotIcon } from '#source/client/design-system/icon';
+import { useSentinel } from '#source/client/design-system/infinite-list';
+import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Timeline, TimelineItem } from '#source/client/design-system/timeline';
@@ -27,6 +29,41 @@ import { lotPath } from '#source/client/paths';
 
 export function NotificationList(props: NotificationListProps): ReactNode {
   const [problems, setProblems] = useState<readonly string[]>([]);
+  const [older, setOlder] = useState<readonly NotificationEntry[]>([]);
+  const [hasMoreOlder, setHasMoreOlder] = useState<boolean | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+  const entries = shownEntries(props.entries, older);
+  const hasMore = hasMoreOlder ?? props.hasMore;
+  const loadOlder = async (): Promise<void> => {
+    const last = entries.at(-1);
+    if (last == null) {
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const page = await loadNotifications(last.activityNumber);
+      setOlder((shown) => [shown, entries, page.entries].flat());
+      setHasMoreOlder(page.hasMore);
+    } catch {
+      setHasFailed(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const sentinel = useSentinel(hasMore && !hasFailed && !isLoading, () => {
+    void loadOlder();
+  });
+  const mark = async (activityNumber: number, isRead: boolean): Promise<void> => {
+    props.onView(
+      await (isRead ? readNotification(activityNumber) : unreadNotification(activityNumber)),
+    );
+    setOlder((shown) =>
+      shown.map((entry) =>
+        entry.activityNumber === activityNumber ? markedEntry(entry, !isRead) : entry,
+      ),
+    );
+  };
   const undo = async (opportunityId: string): Promise<void> => {
     try {
       await undoMove(opportunityId);
@@ -37,7 +74,7 @@ export function NotificationList(props: NotificationListProps): ReactNode {
       setProblems(problemsOf(error));
     }
   };
-  if (props.entries.length === 0) {
+  if (entries.length === 0) {
     return (
       <Paragraph size={TextSize.SMALL} tone={TextTone.SOFT}>
         {copy.notification.empty}
@@ -48,17 +85,45 @@ export function NotificationList(props: NotificationListProps): ReactNode {
     <>
       <ProblemList problems={problems} />
       <Timeline>
-        {props.entries.map((entry) => (
-          <NotificationItem
-            entry={entry}
-            key={contentKey(entry)}
-            onUndo={undo}
-            onView={props.onView}
-          />
+        {entries.map((entry) => (
+          <NotificationItem entry={entry} key={contentKey(entry)} onMark={mark} onUndo={undo} />
         ))}
       </Timeline>
+      {hasMore ? (
+        <ListSentinel
+          failedText={copy.notification.loadingMoreFailed}
+          hasFailed={hasFailed}
+          isLoading={isLoading}
+          loadingText={copy.notification.loadingMore}
+          onRetry={() => setHasFailed(false)}
+          sentinel={sentinel}
+        />
+      ) : null}
     </>
   );
+}
+
+function shownEntries(
+  first: readonly NotificationEntry[],
+  older: readonly NotificationEntry[],
+): readonly NotificationEntry[] {
+  const byNumber = new Map<number, NotificationEntry>();
+  for (const entry of [older, first].flat()) {
+    byNumber.set(entry.activityNumber, entry);
+  }
+  return [...byNumber.values()].toSorted((one, other) => other.activityNumber - one.activityNumber);
+}
+
+function markedEntry(entry: NotificationEntry, isUnread: boolean): NotificationEntry {
+  return {
+    activity: entry.activity,
+    activityNumber: entry.activityNumber,
+    actorName: entry.actorName,
+    canUndo: entry.canUndo,
+    groupName: entry.groupName,
+    isUnread,
+    lotAddress: entry.lotAddress,
+  };
 }
 
 function NotificationItem(props: NotificationItemProps): ReactNode {
@@ -69,9 +134,7 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
     .join(' · ');
   const undoneId = props.entry.canUndo ? activity.opportunityId : null;
   const { activityNumber, isUnread } = props.entry;
-  const markRead = async (): Promise<void> => {
-    props.onView(await readNotification(activityNumber));
-  };
+  const markRead = async (): Promise<void> => props.onMark(activityNumber, true);
   return (
     <TimelineItem
       actions={
@@ -88,9 +151,7 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
           <IconButton
             icon={isUnread ? CheckIcon : CircleDotIcon}
             label={`${isUnread ? copy.notification.markRead : copy.notification.markUnread}: ${title}`}
-            onClick={async () =>
-              isUnread ? markRead() : props.onView(await unreadNotification(activityNumber))
-            }
+            onClick={async () => props.onMark(activityNumber, isUnread)}
             shape={IconButtonShape.SQUARE}
             tooltip={isUnread ? copy.notification.markRead : copy.notification.markUnread}
           />
@@ -120,11 +181,12 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
 
 type NotificationItemProps = {
   entry: NotificationEntry;
+  onMark: (activityNumber: number, isRead: boolean) => Promise<void>;
   onUndo: (opportunityId: string) => Promise<void>;
-  onView: (view: NotificationsView) => void;
 };
 
 type NotificationListProps = {
   entries: readonly NotificationEntry[];
+  hasMore: boolean;
   onView: (view: NotificationsView) => void;
 };

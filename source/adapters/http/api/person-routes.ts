@@ -22,6 +22,7 @@ import {
 } from '#source/application/notifications';
 import { renamePerson } from '#source/application/people';
 import { endpoints } from '#source/contract/endpoints';
+import { beforeNumberFrom } from '#source/contract/notification-query';
 import { parseDisplayNameRequest } from '#source/contract/requests';
 
 const routes: readonly Route<ApiHandler>[] = [
@@ -48,7 +49,11 @@ async function rename(context: ApiContext): Promise<Response> {
 }
 
 async function notificationList(context: ApiContext): Promise<Response> {
-  const view: NotificationsView = await notifications(context.ports, context.actor);
+  const view: NotificationsView = await notifications(
+    context.ports,
+    context.actor,
+    beforeNumberFrom(context.url.searchParams),
+  );
   return jsonResponse(view);
 }
 

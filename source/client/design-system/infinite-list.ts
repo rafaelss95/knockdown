@@ -29,36 +29,37 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
       setIsLoading(false);
     }
   }, [pageNumber]);
+  const sentinel = useSentinel(hasMore && !hasFailed && !isLoading, () => {
+    void loadMore();
+  });
+  return { hasFailed, hasMore, isLoading, items, retry: () => setHasFailed(false), sentinel };
+}
+
+export function useSentinel(
+  isWatching: boolean,
+  onReached: () => void,
+): (element: HTMLElement | null) => void {
   const [element, setElement] = useState<HTMLElement | null>(null);
+  const latest = useRef(onReached);
   useEffect(() => {
-    if (
-      element == null ||
-      !hasMore ||
-      hasFailed ||
-      isLoading ||
-      typeof IntersectionObserver !== 'function'
-    ) {
+    latest.current = onReached;
+  });
+  useEffect(() => {
+    if (element == null || !isWatching || typeof IntersectionObserver !== 'function') {
       return stopNothing;
     }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         observer.unobserve(element);
-        void loadMore();
+        latest.current();
       }
     });
     observer.observe(element);
     return () => {
       observer.unobserve(element);
     };
-  }, [element, hasFailed, hasMore, isLoading, loadMore]);
-  return {
-    hasFailed,
-    hasMore,
-    isLoading,
-    items,
-    retry: () => setHasFailed(false),
-    sentinel: setElement,
-  };
+  }, [element, isWatching]);
+  return setElement;
 }
 
 function stopNothing(): null {

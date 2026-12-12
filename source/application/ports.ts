@@ -36,13 +36,15 @@ type LoggedActivity = Activity & ActivityNumber;
 
 type ActivityNumber = { activityNumber: number };
 
+type ActivityPage = { beforeNumber: number | null; limit: number };
+
 export type ActivityRepository = {
   add: (activity: Activity) => Promise<void>;
   byOthers: (
     groupIds: readonly string[],
     kinds: readonly ActivityKind[],
     personId: string,
-    limit: number,
+    page: ActivityPage,
   ) => Promise<readonly LoggedActivity[]>;
   feed: (
     groupId: string,

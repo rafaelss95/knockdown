@@ -564,6 +564,8 @@ export const copy = {
   notification: {
     digestsEmailed: 'Resumos enviados por e-mail',
     empty: 'Nada novo nos seus grupos.',
+    loadingMore: 'Carregando mais notificações…',
+    loadingMoreFailed: 'Não deu para carregar mais notificações.',
     markAllRead: 'Marcar todas como lidas',
     markRead: 'Marcar como lida',
     markUnread: 'Marcar como não lida',
