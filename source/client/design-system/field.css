@@ -4,50 +4,27 @@
   gap: 0.25rem;
 }
 
-.field label {
-  color: var(--color-text-soft);
-  font-size: var(--font-size-small);
-}
-
-.field input,
-.field select,
-.field textarea {
-  background: var(--color-surface);
-  border: 0.0625rem solid var(--color-control-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-  max-width: 100%;
-  min-height: 2.25rem;
-  min-width: 0;
-  padding: 0.5rem 0.625rem;
-}
-
-.field textarea {
-  min-height: 4rem;
-  resize: vertical;
-}
-
 .field [aria-invalid="true"] {
   border-color: var(--color-danger);
 }
 
 .field-label {
-  color: var(--color-muted);
+  color: var(--color-text-soft);
   font-size: var(--font-size-small);
 }
 
 .field-control {
-  background: transparent;
+  background: var(--color-surface);
   border: 0.0625rem solid var(--color-control-border);
   border-radius: var(--radius-control);
   box-sizing: border-box;
   color: var(--color-text);
   font-family: var(--font-text);
-  font-size: var(--font-size-medium);
+  font-size: var(--font-size-body);
+  max-width: 100%;
   min-height: 2.25rem;
   min-width: 0;
-  padding: 0 0.75rem;
+  padding: 0.5rem 0.625rem;
   transition: border-color var(--motion-quick) ease-out;
   width: 100%;
 }
@@ -60,7 +37,7 @@
   line-height: normal;
 }
 
-textarea.field-control {
+.field-area {
   min-height: 4.5rem;
   padding: 0.5rem 0.75rem;
   resize: vertical;

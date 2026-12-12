@@ -34,7 +34,7 @@
   gap: 0.875rem;
 }
 
-.wizard-bar-end a {
+.wizard-bar-end .inline-link {
   color: var(--color-text-soft);
 }
 
@@ -48,13 +48,13 @@
   padding: 1.25rem 2rem 0;
 }
 
-.wizard-steps li {
+.wizard-step {
   align-items: center;
   display: flex;
   gap: 0.4375rem;
 }
 
-.wizard-steps li + li::before {
+.wizard-step + .wizard-step::before {
   background: var(--color-line);
   content: "";
   height: 0.0625rem;
@@ -85,14 +85,14 @@
   display: none;
 }
 
-.wizard-steps li[data-state="current"] .step-number,
-.wizard-steps li[data-state="done"] .step-number {
+.wizard-step[data-state="current"] .step-number,
+.wizard-step[data-state="done"] .step-number {
   background: var(--color-selected);
   border-color: transparent;
   color: var(--color-on-button);
 }
 
-.wizard-steps li[data-state="current"] .step-name {
+.wizard-step[data-state="current"] .step-name {
   color: var(--color-text);
   font-weight: 600;
 }
@@ -156,7 +156,7 @@
   list-style: none;
 }
 
-.note-grid li {
+.note-grid-item {
   background: var(--color-card);
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-control);
@@ -208,7 +208,7 @@
   list-style: none;
 }
 
-.legend-list li {
+.legend-item {
   align-items: center;
   column-gap: 0.5rem;
   display: grid;
@@ -255,7 +255,7 @@
   list-style: none;
 }
 
-.numbered-steps li {
+.numbered-step {
   column-gap: 0.5rem;
   display: grid;
   grid-template-columns: 0.75rem minmax(0, 1fr);
@@ -329,7 +329,7 @@
     padding: 0;
   }
 
-  .wizard-steps li {
+  .wizard-step {
     align-items: stretch;
     flex: 1;
     flex-direction: column;
@@ -337,8 +337,8 @@
     min-width: 0;
   }
 
-  .wizard-steps li::before,
-  .wizard-steps li + li::before {
+  .wizard-step::before,
+  .wizard-step + .wizard-step::before {
     background: var(--color-line);
     border-radius: 0.125rem;
     content: "";
@@ -347,8 +347,8 @@
     width: 100%;
   }
 
-  .wizard-steps li[data-state="current"]::before,
-  .wizard-steps li[data-state="done"]::before {
+  .wizard-step[data-state="current"]::before,
+  .wizard-step[data-state="done"]::before {
     background: var(--color-selected);
   }
 
@@ -366,7 +366,7 @@
     white-space: nowrap;
   }
 
-  .wizard-steps li[data-state="current"] .step-name-numbered {
+  .wizard-step[data-state="current"] .step-name-numbered {
     color: var(--color-text);
   }
 
@@ -415,7 +415,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .note-grid li {
+  .note-grid-item {
     border: 0;
     gap: 0.125rem;
     padding: 0.5rem 0.625rem;
@@ -452,7 +452,7 @@
     font-size: var(--font-size-medium);
   }
 
-  .legend-list li {
+  .legend-item {
     display: flex;
     padding: 0;
   }
@@ -494,7 +494,7 @@
     gap: 0.375rem;
   }
 
-  .numbered-steps li {
+  .numbered-step {
     color: var(--color-text-soft);
     display: flex;
     font-size: var(--font-size-body);

@@ -85,7 +85,7 @@
 .media-card {
   cursor: pointer;
   position: relative;
-  transition: transform: var(--motion-press) var(--ease-press);
+  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .media-card:active {
@@ -100,11 +100,6 @@
   justify-content: space-between;
   margin-top: auto;
   padding-top: 0.625rem;
-}
-
-.media-card:has(.stretched-link) :is(a, button):not(.stretched-link) {
-  position: relative;
-  z-index: 1;
 }
 
 .media-card[data-selected] {

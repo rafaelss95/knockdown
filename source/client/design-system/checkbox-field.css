@@ -10,10 +10,10 @@
 }
 
 .check-label {
-  color: var(--color-text);
+  color: var(--color-text-soft);
   cursor: pointer;
-  font-size: var(--font-size-body);
-  transition: transform: var(--motion-press) var(--ease-press);
+  font-size: var(--font-size-small);
+  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .check-label:active {
@@ -35,7 +35,7 @@
     background var(--motion-quick) ease-out,
     border-color var(--motion-quick) ease-out;
   width: 0.875rem;
-  transition: transform: var(--motion-press) var(--ease-press);
+  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .checkbox:active {

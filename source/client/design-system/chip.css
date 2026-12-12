@@ -23,7 +23,7 @@
   font-weight: 500;
   list-style: none;
   padding: 0.375rem 0.5625rem;
-  transition: transform: var(--motion-press) var(--ease-press);
+  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .chip:active {

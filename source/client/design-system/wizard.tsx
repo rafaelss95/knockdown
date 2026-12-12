@@ -35,7 +35,7 @@ export function Stepper(props: StepperProps): ReactNode {
   return (
     <ol className="wizard-steps">
       {props.steps.map((step, index) => (
-        <li data-state={step.state} key={step.name}>
+        <li className="wizard-step" data-state={step.state} key={step.name}>
           <span className="step-number">{String(index + 1)}</span>
           <span className="step-name">{step.name}</span>
           <span className="step-name-numbered">{step.numberedName}</span>
@@ -121,7 +121,7 @@ export function NoteGrid(props: NoteGridProps): ReactNode {
   return (
     <ul className="note-grid">
       {props.notes.map((note) => (
-        <li key={note.tag}>
+        <li className="note-grid-item" key={note.tag}>
           <span className="note-grid-tag">
             <Text>{note.tag}</Text>
           </span>
@@ -138,7 +138,7 @@ export function LegendList(props: LegendListProps): ReactNode {
   return (
     <ul className="legend-list">
       {props.entries.map((entry) => (
-        <li key={entry.name}>
+        <li className="legend-item" key={entry.name}>
           <FillMark level={entry.fill} />
           <span className="legend-name">
             <Text>{entry.name}</Text>
@@ -156,7 +156,7 @@ export function NumberedSteps(props: NumberedStepsProps): ReactNode {
   return (
     <ol className="numbered-steps">
       {props.steps.map((step, index) => (
-        <li key={step.name}>
+        <li className="numbered-step" key={step.name}>
           <span className="numbered-step-number">
             <Text>{String(index + props.firstNumber)}</Text>
           </span>

@@ -64,7 +64,7 @@ Each style sheet holds one responsibility. `source/client/main.css` only imports
 
 No file passes 1000 lines. The copy (`source/client/copy.ts`) and the generated `package-lock.json` are the only exceptions.
 
-Style elements with classes or element selectors. Do not style an id selector or an inline style.
+Style parts with classes. Element selectors live only in `styles/base.css`, for the defaults of each element, and every part a component renders gets its own class, such as `.sheet-cell` instead of `.sheet td`. Do not style an id selector or an inline style. A declaration value never holds a colon, as in `transition: transform: …`, since the browser drops the whole declaration.
 
 Use CSS variables for colors and the font.
 
@@ -198,6 +198,7 @@ These checks complement the prose rules above. They run in `npm run check:source
 | SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                                      | `source/checks/sql-audit-rules.ts`                                                 |
 | `main.css` only imports the style sheets, each once, and loads every sheet, and breakpoints live in `styles/breakpoints.css`          | `source/checks/client-styles.ts` and `source/checks/breakpoint-rules.ts`           |
 | No file passes 1000 lines, except the copy and the lock file                                                                          | `source/checks/file-size-rules.ts`                                                 |
+| Element selectors only in `styles/base.css`, and no colon inside a declaration value                                                  | `source/checks/selector-element-rules.ts`                                          |
 
 ## Guardrails
 

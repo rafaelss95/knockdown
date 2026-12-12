@@ -13,7 +13,7 @@
   font-size: var(--font-size-body);
   font-weight: 500;
   padding: 0.4375rem 0.625rem;
-  transition: transform: var(--motion-press) var(--ease-press);
+  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .tab-button:active {

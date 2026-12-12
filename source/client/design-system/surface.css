@@ -97,31 +97,10 @@
   padding: var(--space-panel);
 }
 
-.surface:is([data-look="panel"], [data-look="framed"]) h2:not(.text) {
-  color: var(--color-text-faint);
-  font-size: var(--font-size-caption);
-  font-weight: 400;
-  letter-spacing: 0.0625rem;
-  text-transform: uppercase;
-}
-
-.surface:is([data-look="panel"], [data-look="framed"]) h3 {
-  font-size: var(--font-size-body);
-  font-weight: 600;
-}
-
 .surface[data-look="framed"] {
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-card);
   padding: 1rem 1.125rem;
-}
-
-.surface[data-look="framed"] > h2 {
-  color: var(--color-text);
-  font-size: var(--font-size-medium);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .surface:is([data-look="panel"], [data-look="framed"]) .button {
@@ -134,10 +113,6 @@
 .surface:is([data-look="panel"], [data-look="framed"]) .button-quiet {
   border-color: var(--color-line);
   font-weight: 600;
-}
-
-.surface:is([data-look="panel"], [data-look="framed"]) input[type="range"] {
-  accent-color: var(--color-button);
 }
 
 .surface:is([data-look="panel"], [data-look="framed"]) > .button,

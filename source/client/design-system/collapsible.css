@@ -16,7 +16,7 @@
   font-weight: 600;
   gap: 0.25rem;
   padding: 0.25rem 0;
-  transition: color var(--motion-quick) ease-out, transform: var(--motion-press) var(--ease-press);
+  transition: color var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
 }
 
 .collapsible-trigger:active {

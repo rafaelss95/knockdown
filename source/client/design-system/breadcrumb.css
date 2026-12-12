@@ -7,7 +7,3 @@
   grid-area: breadcrumb;
   margin-bottom: 0.5rem;
 }
-
-.breadcrumb a {
-  color: var(--color-text-soft);
-}

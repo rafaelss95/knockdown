@@ -101,7 +101,7 @@
   position: absolute;
   right: -0.625rem;
   top: -0.625rem;
-  transition: transform: var(--motion-press) var(--ease-press);
+  transition: transform var(--motion-press) var(--ease-press);
   width: 1.75rem;
 }
 
@@ -136,7 +136,7 @@
   width: 100%;
 }
 
-.toast-timer circle {
+.toast-timer-ring {
   animation: toast-timer var(--toast-timeout) linear forwards;
   fill: none;
   stroke: var(--color-text-soft);
@@ -145,7 +145,7 @@
   stroke-width: 1.25;
 }
 
-.toast-viewport[data-expanded] .toast-timer circle {
+.toast-viewport[data-expanded] .toast-timer-ring {
   animation-play-state: paused;
 }
 

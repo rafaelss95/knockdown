@@ -64,7 +64,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
           <thead>
             <tr>
               {selection == null ? null : (
-                <th className="sheet-cell" data-width="check" scope="col">
+                <th className="sheet-cell sheet-column-head" data-width="check" scope="col">
                   <SelectCheck
                     isChecked={isEveryRowChosen(selection, rowKeys)}
                     label={selection.allLabel}
@@ -74,7 +74,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
               )}
               {props.columns.map((column) => (
                 <th
-                  className="sheet-cell"
+                  className="sheet-cell sheet-column-head"
                   data-align={alignmentOf(column)}
                   data-width={column.width}
                   key={column.label}
@@ -92,6 +92,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
           <tbody>
             {props.rows.map((row) => (
               <tr
+                className="sheet-row"
                 data-selected={
                   selection?.chosenKeys.has(props.rowKey(row)) === true ? 'true' : undefined
                 }
@@ -113,7 +114,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                   </td>
                 )}
                 <th
-                  className="sheet-cell"
+                  className="sheet-cell sheet-row-head"
                   data-emphasis={first.emphasis}
                   data-width={first.width}
                   scope="row"

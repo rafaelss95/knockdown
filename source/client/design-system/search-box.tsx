@@ -16,6 +16,7 @@ export function SearchBox(props: SearchBoxProps): ReactNode {
       >
         <input
           aria-label={props.label}
+          className="search-input"
           name={props.name}
           onChange={(event) => setText(event.currentTarget.value)}
           placeholder={props.label}

@@ -129,7 +129,7 @@
 .media-card,
 .media-card-image,
 .thumbnail,
-.sheet[data-look="framed"] tbody tr,
+.sheet[data-look="framed"] .sheet-row,
 .menu-row-action,
 .account-button,
 .menu-choice,

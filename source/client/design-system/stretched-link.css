@@ -8,3 +8,10 @@
   outline: 0.125rem solid var(--color-focus);
   outline-offset: -0.125rem;
 }
+
+.data-card:has(.stretched-link) :is(.button, .card-handle, .checkbox, .chip, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle),
+.media-card:has(.stretched-link) :is(.button, .card-handle, .checkbox, .chip, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle),
+.sheet-row:has(.stretched-link) :is(.button, .card-handle, .checkbox, .chip, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle) {
+  position: relative;
+  z-index: 1;
+}

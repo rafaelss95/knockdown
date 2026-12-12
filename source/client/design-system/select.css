@@ -142,7 +142,7 @@
   justify-content: space-between;
   outline: 0;
   padding: 0.5rem 0.625rem;
-  transition: background var(--motion-press) ease-out, transform: var(--motion-press) var(--ease-press);
+  transition: background var(--motion-press) ease-out, transform var(--motion-press) var(--ease-press);
 }
 
 .select-option:active {

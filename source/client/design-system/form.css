@@ -8,37 +8,6 @@
   padding: var(--space-panel);
 }
 
-.form label {
-  color: var(--color-text-soft);
-  font-size: var(--font-size-small);
-}
-
-.form input,
-.form select,
-.form textarea {
-  background: var(--color-surface);
-  border: 0.0625rem solid var(--color-control-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-  max-width: 100%;
-  min-height: 2.25rem;
-  min-width: 0;
-  padding: 0.5rem 0.625rem;
-}
-
-.form textarea {
-  min-height: 4rem;
-  resize: vertical;
-}
-
-.form input[type="checkbox"],
-.form input[type="radio"] {
-  accent-color: var(--color-selected);
-  min-height: 0;
-  padding: 0;
-}
-
 .form [aria-invalid="true"] {
   border-color: var(--color-danger);
 }

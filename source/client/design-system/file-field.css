@@ -18,7 +18,7 @@
   transition:
     background var(--motion-quick) ease-out,
     border-color var(--motion-quick) ease-out;
-  transition: transform: var(--motion-press) var(--ease-press);
+  transition: transform var(--motion-press) var(--ease-press);
 }
 
 .file-drop:active {

@@ -65,6 +65,10 @@ import {
   scriptConventionProblems,
   siteStylesheetConventionProblems,
 } from '#source/checks/script-conventions-pass';
+import {
+  declarationValueProblems,
+  elementSelectorProblems,
+} from '#source/checks/selector-element-rules';
 import { sqlAuditProblems } from '#source/checks/sql-audit-rules';
 import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
@@ -152,6 +156,8 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...cssSpacingProblems(filePath, text));
       problems.push(...breakpointProblems(filePath, text));
       problems.push(...pressProblems(filePath, text));
+      problems.push(...elementSelectorProblems(filePath, text));
+      problems.push(...declarationValueProblems(filePath, text));
       problems.push(...customPropertyOrderProblems(filePath, text));
       problems.push(...propertyOrderProblems(filePath, text));
       problems.push(...typeScaleProblems(filePath, text));

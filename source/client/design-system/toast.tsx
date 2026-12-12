@@ -50,7 +50,7 @@ function ToastList(): ReactNode {
         <Tooltip label={designText().close}>
           <Toast.Close aria-label={designText().close} className="toast-close">
             <svg aria-hidden="true" className="toast-timer" viewBox="0 0 28 28">
-              <circle cx="14" cy="14" pathLength="1" r="13" />
+              <circle className="toast-timer-ring" cx="14" cy="14" pathLength="1" r="13" />
             </svg>
             <CloseIcon />
           </Toast.Close>
