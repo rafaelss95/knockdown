@@ -2,8 +2,11 @@ import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { TextField } from '#source/client/design-system/text-field';
 import { markupProblems } from '#tests/client/clean-markup';
-import { fakeLabel, sampleCity } from '#tests/support/fake';
+import { shownTooltip } from '#tests/client/controls';
+import { fakeLabel, sampleCity, sampleStreetAddress } from '#tests/support/fake';
 
+const EXAMPLE_LABEL = fakeLabel();
+const STREET_VALUE = sampleStreetAddress;
 const STREET_HINT = fakeLabel();
 const LOCK_REASON = fakeLabel();
 const NAME_LABEL = fakeLabel();
@@ -17,7 +20,7 @@ test('takes plain text', () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('locks a field with its reason and still sends its value', () => {
+test('locks a field with its reason as the hint and the tooltip and still sends its value', async () => {
   const { container } = render(
     <form>
       <TextField
@@ -25,7 +28,7 @@ test('locks a field with its reason and still sends its value', () => {
         hint={STREET_HINT}
         label={STREET_LABEL}
         name="address"
-        value="Rua Nova"
+        value={STREET_VALUE}
       />
       <TextField disabledReason={LOCK_REASON} label={NEIGHBORHOOD_LABEL} name="neighborhood" />
       <TextField
@@ -34,16 +37,18 @@ test('locks a field with its reason and still sends its value', () => {
         label={CITY_LABEL}
         name="city"
       />
-      <TextField isExample label="Exemplo" name="example" />
+      <TextField isExample label={EXAMPLE_LABEL} name="example" />
     </form>,
   );
   expect(screen.getByLabelText(STREET_LABEL)).toBeDisabled();
   expect(screen.getByLabelText(STREET_LABEL)).toHaveAccessibleDescription(LOCK_REASON);
   expect(screen.queryByText(STREET_HINT)).toBeNull();
-  expect(screen.getByLabelText('Exemplo')).toBeDisabled();
+  expect(screen.getByLabelText(EXAMPLE_LABEL)).toBeDisabled();
   const form = container.querySelector('form') ?? document.createElement('form');
   const sent = new FormData(form);
-  expect(sent.get('address')).toBe('Rua Nova');
+  expect(sent.get('address')).toBe(STREET_VALUE);
   expect(sent.get('neighborhood')).toBe('');
   expect(sent.get('city')).toBe(sampleCity);
+  const street = screen.getByLabelText(STREET_LABEL);
+  await shownTooltip(street.closest('.disabled-control') ?? street, LOCK_REASON);
 });

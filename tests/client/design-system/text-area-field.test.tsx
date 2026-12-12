@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { shownTooltip } from '#tests/client/controls';
 import { fakeDescription, fakeLabel } from '#tests/support/fake';
 
 const NOTES_HINT = fakeLabel();
@@ -15,7 +16,7 @@ test('takes several lines with its hint', () => {
   expect(screen.getByText(NOTES_HINT)).toHaveClass('field-hint');
 });
 
-test('locks a text area with its reason in place of the hint and still sends its value', () => {
+test('locks a text area with its reason as the hint and the tooltip and still sends its value', async () => {
   const { container } = render(
     <form>
       <TextAreaField
@@ -34,4 +35,5 @@ test('locks a text area with its reason in place of the hint and still sends its
   expect(screen.queryByText(NOTES_HINT)).toBeNull();
   const form = container.querySelector('form') ?? document.createElement('form');
   expect(new FormData(form).getAll('description')).toEqual([DESCRIPTION]);
+  await shownTooltip(area.closest('.disabled-control') ?? area, LOCK_REASON);
 });

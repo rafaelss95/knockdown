@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function TextInput(props: TextInputProps): ReactNode {
   const { field, format } = props;
@@ -43,7 +44,9 @@ export function TextInput(props: TextInputProps): ReactNode {
         input
       ) : (
         <>
-          <div className="disabled-control">{input}</div>
+          <Tooltip label={disabledReason}>
+            <div className="disabled-control">{input}</div>
+          </Tooltip>
           <input name={field.name} type="hidden" value={field.value ?? field.defaultValue ?? ''} />
         </>
       )}

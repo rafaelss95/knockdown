@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
+import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function TextAreaField(props: TextAreaFieldProps): ReactNode {
   const id = useId();
@@ -28,7 +29,9 @@ export function TextAreaField(props: TextAreaFieldProps): ReactNode {
         control
       ) : (
         <>
-          <div className="disabled-control">{control}</div>
+          <Tooltip label={disabledReason}>
+            <div className="disabled-control">{control}</div>
+          </Tooltip>
           <input name={props.name} type="hidden" value={props.value ?? props.defaultValue ?? ''} />
         </>
       )}

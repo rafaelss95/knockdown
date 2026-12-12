@@ -95,3 +95,13 @@ export async function shownToast(): Promise<HTMLElement> {
     return toast;
   });
 }
+
+export async function shownTooltip(trigger: Element, text: string): Promise<void> {
+  fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
+  fireEvent.mouseEnter(trigger);
+  fireEvent.pointerMove(trigger, { pointerType: 'mouse' });
+  fireEvent.mouseMove(trigger);
+  await waitFor(() => {
+    expect(screen.getAllByText(text).map((element) => element.className)).toContain('tooltip');
+  });
+}
