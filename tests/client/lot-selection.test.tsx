@@ -11,6 +11,7 @@ import {
   copy,
   lotStatusLabel,
   pipelineColumnLabel,
+  problemText,
   restoredDoneText,
   selectedLotsText,
   selectLotText,
@@ -18,7 +19,7 @@ import {
 import { LotStatus } from '#source/domain/lot-status';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog, toggleOptions } from '#tests/client/controls';
+import { chooseOption, loadedDialog, toggleOptions } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroup } from '#tests/client/worker-lots';
@@ -26,6 +27,7 @@ import { fakeAddresses, fakeSource } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';
+const CHOSEN_PAIR_COUNT = 2;
 const ARCHIVED_COUNT = 2;
 const CHOSEN_COUNT = 2;
 const ROWS_LEFT_COUNT = 2;
@@ -57,9 +59,17 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
   return screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
 }
 
-async function classifyChosenTo(column: PipelineColumn): Promise<void> {
+async function classifyChosen(chosenCount: number, column: PipelineColumn): Promise<HTMLElement> {
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: pipelineColumnLabel(column) }));
+  const dialog = await loadedDialog(
+    await screen.findByRole('dialog', { name: classificationTitle(chosenCount) }),
+  );
+  await chooseOption(
+    within(dialog).getByLabelText(copy.pipeline.stage),
+    pipelineColumnLabel(column),
+  );
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
+  return dialog;
 }
 
 async function archivedDirectly(archived: DirectArchive): Promise<string> {
@@ -90,7 +100,7 @@ function selectionBar(): HTMLElement {
 }
 
 test('moves the chosen lots to a column and asks why before a move that goes back', async () => {
-  const { groupId, ports, requests } = await selectingThreeLots();
+  const { groupId, ports } = await selectingThreeLots();
   const [first = '', second = '', third = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
   fireEvent.click(lotCheck(second));
@@ -101,11 +111,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
-  await expect(screen.findByText('Aplicar aos 2 selecionados')).resolves.toBeVisible();
-  fireEvent.click(
-    screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DILIGENCE) }),
-  );
+  await classifyChosen(CHOSEN_PAIR_COUNT, PipelineColumn.DILIGENCE);
   await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryByText(/selecionados?$/u)).toBeNull();
@@ -114,26 +120,16 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(lotCheck(third));
-  await classifyChosenTo(PipelineColumn.DILIGENCE);
-  expect(
-    within(selectionBar()).getByRole('button', { name: copy.action.archive }),
-  ).not.toHaveAttribute('aria-busy', 'true');
+  await classifyChosen(1, PipelineColumn.DILIGENCE);
   await expect(
     screen.findByText(classifiedText(PipelineColumn.DILIGENCE, 1)),
   ).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, third)).resolves.toBe(PipelineColumn.DILIGENCE);
   await startSelecting();
   fireEvent.click(await shownLotCheck(first));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.pipeline.classify }));
-  await expect(screen.findByText('Aplicar ao lote selecionado')).resolves.toBeVisible();
-  const classifyCount = requests.filter((request) => request.includes('/classify')).length;
-  fireEvent.click(
-    screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
-  );
-  const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: classificationTitle(1) }),
-  );
-  expect(requests.filter((request) => request.includes('/classify'))).toHaveLength(classifyCount);
+  const dialog = await classifyChosen(1, PipelineColumn.DISCOVERED);
+  await expect(within(dialog).findByText(problemText('reason-required'))).resolves.toBeVisible();
+  await expect(columnOf(ports, groupId, first)).resolves.toBe(PipelineColumn.DILIGENCE);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
     target: { value: fakeSource() },
   });
@@ -260,7 +256,7 @@ test('shows the problem when the lots cannot be archived', async () => {
   const [first = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
   await archivedDirectly({ archivedAt: '2026-12-11T07:00:00.000Z', groupId, ports, street: first });
-  await classifyChosenTo(PipelineColumn.DILIGENCE);
+  await classifyChosen(1, PipelineColumn.DILIGENCE);
   await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
 });
 

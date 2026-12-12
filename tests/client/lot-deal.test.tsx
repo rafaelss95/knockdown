@@ -226,8 +226,8 @@ test('records a planned bid and moves the card by hand', async () => {
     );
   });
   const move = await openDialog(
-    panelSection(copy.action.move),
-    copy.action.move,
+    panelSection(copy.pipeline.stage),
+    copy.pipeline.classify,
     classificationTitle(1),
   );
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));

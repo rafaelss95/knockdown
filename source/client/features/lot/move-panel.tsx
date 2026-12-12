@@ -31,7 +31,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
       return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });
   return (
-    <Panel look={PanelStyle.PLAIN} title={copy.action.move}>
+    <Panel look={PanelStyle.PLAIN} title={copy.pipeline.stage}>
       <Paragraph size={TextSize.TINY} tone={TextTone.SOFT}>
         {pipelineColumnLabel(current)}
       </Paragraph>
@@ -43,7 +43,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         route="move"
         title={classificationTitle(1)}
         triggerIcon={ArrowRightIcon}
-        triggerLabel={copy.action.move}
+        triggerLabel={copy.pipeline.classify}
         triggerSize={ButtonSize.SMALL}
       >
         <MoveFields current={current} />

@@ -8,6 +8,7 @@ import {
   archivedDoneText,
   archiveText,
   archiveTitle,
+  classificationTitle,
   classifiedText,
   copy,
   lotActionsLabel,
@@ -141,12 +142,23 @@ test('lists each lot with its facts, its ruler, and a menu that classifies and a
   const menuName = lotActionsLabel(`Casa · ${sampleStreetAddress}`);
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.pipeline.classify }));
-  expect(
-    screen.queryByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
-  ).toBeNull();
-  fireEvent.click(
-    await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.IN_ANALYSIS) }),
+  const classification = await loadedDialog(
+    await screen.findByRole('dialog', { name: classificationTitle(1) }),
   );
+  expect(within(classification).getByRole('listitem')).toHaveTextContent(
+    `Casa · ${sampleStreetAddress}`,
+  );
+  const stage = within(classification).getByLabelText(copy.pipeline.stage);
+  fireEvent.click(stage);
+  await expect(
+    screen.findByRole('option', { name: pipelineColumnLabel(PipelineColumn.IN_ANALYSIS) }),
+  ).resolves.toBeVisible();
+  expect(
+    screen.queryByRole('option', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
+  ).toBeNull();
+  fireEvent.keyDown(stage, { key: 'Escape' });
+  await chooseOption(stage, pipelineColumnLabel(PipelineColumn.IN_ANALYSIS));
+  fireEvent.click(within(classification).getByRole('button', { name: copy.action.save }));
   await expect(
     screen.findByText(classifiedText(PipelineColumn.IN_ANALYSIS, 1)),
   ).resolves.toBeVisible();

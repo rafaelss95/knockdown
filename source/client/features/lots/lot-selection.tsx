@@ -1,20 +1,10 @@
 import type { ReactNode } from 'react';
 import type { OpportunityListItem } from '#source/contract/shared';
-import {
-  applyToSelectedText,
-  copy,
-  pipelineColumnLabel,
-  selectedLotsText,
-} from '#source/client/copy';
+import { copy, selectedLotsText } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { ChevronDownIcon } from '#source/client/design-system/icon';
-import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu';
+import { KanbanIcon } from '#source/client/design-system/icon';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
-import {
-  classifyColumns,
-  LotAction,
-  useLotActions,
-} from '#source/client/features/lots/lot-actions';
+import { LotAction, useLotActions } from '#source/client/features/lots/lot-actions';
 
 export function SelectionActions(props: SelectionActionsProps): ReactNode {
   const actions = useLotActions(
@@ -33,25 +23,14 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         count={selectedLotsText(chosenCount)}
         isShown={props.isShown}
       >
-        {classifyBlockedReason == null ? null : (
-          <Button
-            disabledReason={classifyBlockedReason}
-            size={ButtonSize.SMALL}
-            trailingIcon={ChevronDownIcon}
-          >
-            {copy.pipeline.classify}
-          </Button>
-        )}
-        {classifyBlockedReason != null ? null : (
-          <Menu label={copy.pipeline.classify} look={MenuTriggerLook.PRIMARY}>
-            <MenuNote>{applyToSelectedText(chosenCount)}</MenuNote>
-            {classifyColumns.map((column) => (
-              <MenuAction key={column} onClick={() => actions.handleClassify(column)}>
-                {pipelineColumnLabel(column)}
-              </MenuAction>
-            ))}
-          </Menu>
-        )}
+        <Button
+          disabledReason={classifyBlockedReason ?? undefined}
+          icon={KanbanIcon}
+          onClick={actions.handleClassify}
+          size={ButtonSize.SMALL}
+        >
+          {copy.pipeline.classify}
+        </Button>
         {isArchiveShown ? (
           <Button
             disabledReason={chosenCount === 0 ? copy.lot.chooseFirst : undefined}

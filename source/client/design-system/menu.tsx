@@ -8,12 +8,7 @@ import {
   ButtonSize,
   ButtonTone,
 } from '#source/client/design-system/button';
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  MoreIcon,
-} from '#source/client/design-system/icon';
+import { CheckIcon, ChevronDownIcon, MoreIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import {
   Paragraph,
@@ -147,25 +142,6 @@ export function MenuAction(props: MenuActionProps): ReactNode {
         </span>
       )}
     </BaseMenu.Item>
-  );
-}
-
-export function MenuSubmenu(props: MenuSubmenuProps): ReactNode {
-  return (
-    <BaseMenu.SubmenuRoot>
-      <BaseMenu.SubmenuTrigger className="menu-choice" data-tone="action">
-        <props.icon />
-        <span className="menu-choice-label">{props.label}</span>
-        <ChevronRightIcon />
-      </BaseMenu.SubmenuTrigger>
-      <BaseMenu.Portal>
-        <BaseMenu.Positioner className="menu-positioner" sideOffset={MENU_OFFSET_IN_PIXELS}>
-          <BaseMenu.Popup className="menu-list menu-panel" data-size="compact">
-            {props.children}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
-    </BaseMenu.SubmenuRoot>
   );
 }
 
@@ -308,8 +284,6 @@ type IconTriggerProps = {
   label: string;
   tooltip: string | undefined;
 };
-
-type MenuSubmenuProps = { children: ReactNode; icon: IconComponent; label: string };
 
 type MenuTriggerProps = {
   icon?: IconComponent | undefined;

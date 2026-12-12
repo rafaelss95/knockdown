@@ -94,8 +94,7 @@
 }
 
 .menu-choice:hover,
-.menu-choice[data-highlighted],
-.menu-choice[data-popup-open] {
+.menu-choice[data-highlighted] {
   background: var(--color-neutral-100);
   text-decoration: none;
 }
@@ -125,10 +124,6 @@
   flex: none;
   height: 1rem;
   width: 1rem;
-}
-
-.menu-choice-label {
-  flex-grow: 1;
 }
 
 .menu-choice-text {

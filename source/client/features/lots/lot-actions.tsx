@@ -13,7 +13,6 @@ import {
   classifiedText,
   copy,
   lotActionsLabel,
-  pipelineColumnLabel,
   restoredDoneText,
 } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
@@ -23,19 +22,19 @@ import {
   Menu,
   MenuAction,
   MenuAlignment,
-  MenuSubmenu,
   MenuTriggerLook,
 } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
+import { enumValue } from '#source/client/enums';
 import { LotNames } from '#source/client/features/common/classified-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
-import { movesAskingReason, PipelineColumn } from '#source/domain/pipeline';
+import { PipelineColumn } from '#source/domain/pipeline';
 
-const ClassifyReasonForm = lazy(async () =>
-  import('#source/client/features/lots/classify-reason-form').then((module) => ({
-    default: module.ClassifyReasonForm,
+const ClassifyForm = lazy(async () =>
+  import('#source/client/features/lots/classify-form').then((module) => ({
+    default: module.ClassifyForm,
   })),
 );
 
@@ -45,7 +44,7 @@ export enum LotAction {
   RESTORE = 'restore',
 }
 
-export const classifyColumns = [
+const classifyColumns = [
   PipelineColumn.DISCOVERED,
   PipelineColumn.IN_ANALYSIS,
   PipelineColumn.DILIGENCE,
@@ -60,7 +59,7 @@ export function useLotActions(
   const notify = useNotify();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [busyAction, setBusyAction] = useState<LotAction | null>(null);
-  const [askedColumn, setAskedColumn] = useState<PipelineColumn | null>(null);
+  const [isClassifying, setIsClassifying] = useState(false);
   const [isArchiveAsked, setIsArchiveAsked] = useState(false);
   const opportunityIds = items.map((item) => item.opportunity.id);
   const lots = items.map((item) => ({
@@ -82,7 +81,7 @@ export function useLotActions(
     try {
       const result = await send();
       setProblems([]);
-      setAskedColumn(null);
+      setIsClassifying(false);
       notify(doneText(result.changedCount));
       target.onDone();
       return true;
@@ -110,15 +109,18 @@ export function useLotActions(
         ),
       archivedDoneText,
     );
-  const submitReason = async (event: FormSubmit): Promise<void> => {
+  const submitClassification = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    if (askedColumn != null) {
-      await classify(askedColumn, formText(form, 'reason'));
+    const to = enumValue(classifyColumns, formText(form, 'to'));
+    if (to == null) {
+      setProblems(['column']);
+      return;
     }
+    await classify(to, formText(form, 'reason'));
   };
   const feedback = (
     <>
-      {askedColumn == null ? <ProblemList problems={problems} /> : null}
+      {isClassifying ? null : <ProblemList problems={problems} />}
       <AlertDialog
         isBusy={busyAction === LotAction.ARCHIVE}
         isOpen={isArchiveAsked}
@@ -136,22 +138,24 @@ export function useLotActions(
         <LotNames lots={activeLots} />
       </AlertDialog>
       <Dialog
-        isOpen={askedColumn != null}
+        isOpen={isClassifying}
         onOpenChange={(isOpen) => {
           if (!isOpen) {
-            setAskedColumn(null);
+            setIsClassifying(false);
             setProblems([]);
           }
         }}
-        route="classify-reason"
+        route="classify"
         title={classificationTitle(items.length)}
       >
-        <ClassifyReasonForm
-          column={askedColumn}
+        <ClassifyForm
+          columns={classifyColumns.filter(
+            (column) => items.length > 1 || column !== items[0]?.opportunity.pipelineColumn,
+          )}
           isBusy={busyAction === LotAction.CLASSIFY}
           lots={lots}
-          onCancel={() => setAskedColumn(null)}
-          onSubmit={submitReason}
+          onCancel={() => setIsClassifying(false)}
+          onSubmit={submitClassification}
           problems={problems}
         />
       </Dialog>
@@ -161,13 +165,9 @@ export function useLotActions(
     busyAction,
     feedback,
     handleArchive: () => setIsArchiveAsked(true),
-    handleClassify: (to) => {
-      if (isAskingReason(items, to)) {
-        setProblems([]);
-        setAskedColumn(to);
-        return;
-      }
-      void classify(to, '');
+    handleClassify: () => {
+      setProblems([]);
+      setIsClassifying(true);
     },
     handleRestore: () => {
       void run(
@@ -191,15 +191,9 @@ export function LotMenu(props: LotMenuProps): ReactNode {
         tooltip={copy.lot.actions}
       >
         {item.archive == null ? (
-          <MenuSubmenu icon={KanbanIcon} label={copy.pipeline.classify}>
-            {classifyColumns.map((column) =>
-              column === item.opportunity.pipelineColumn ? null : (
-                <MenuAction key={column} onClick={() => actions.handleClassify(column)}>
-                  {pipelineColumnLabel(column)}
-                </MenuAction>
-              ),
-            )}
-          </MenuSubmenu>
+          <MenuAction icon={KanbanIcon} onClick={actions.handleClassify}>
+            {copy.pipeline.classify}
+          </MenuAction>
         ) : null}
         {item.archive == null ? (
           <MenuAction icon={ArchiveIcon} onClick={actions.handleArchive}>
@@ -216,17 +210,11 @@ export function LotMenu(props: LotMenuProps): ReactNode {
   );
 }
 
-function isAskingReason(items: readonly OpportunityListItem[], to: PipelineColumn): boolean {
-  return items.some((item) =>
-    movesAskingReason[item.opportunity.pipelineColumn].some((column) => column === to),
-  );
-}
-
 type LotActions = {
   busyAction: LotAction | null;
   feedback: ReactNode;
   handleArchive: () => void;
-  handleClassify: (to: PipelineColumn) => void;
+  handleClassify: () => void;
   handleRestore: () => void;
 };
 

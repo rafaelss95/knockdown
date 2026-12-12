@@ -644,6 +644,7 @@ export const copy = {
     pausedTitle: 'Automação pausada',
     pilotMetrics: 'Métricas do piloto',
     quickTriage: 'Lotes triados em até dois dias depois da importação',
+    reasonHint: 'Obrigatório quando o lote volta uma etapa ou é descartado.',
     resumeMoves: 'Retomar os movimentos automáticos',
     rulesAndAutomation: 'Regras e automação',
     rulesSaved: 'Regras salvas.',
@@ -1375,10 +1376,6 @@ export function selectedLotsText(count: number): string {
   }
 }
 
-export function applyToSelectedText(count: number): string {
-  return count === 1 ? 'Aplicar ao lote selecionado' : `Aplicar aos ${String(count)} selecionados`;
-}
-
 export function clashingAuctionTitle(count: number): string {
   return count === 1 ? 'Outro leilão do mesmo horário' : 'Outros leilões do mesmo horário';
 }
@@ -1613,7 +1610,7 @@ export function archiveText(count: number): string {
 }
 
 export function classificationTitle(count: number): string {
-  return count === 1 ? 'Classificação do lote' : 'Classificação dos lotes';
+  return count === 1 ? 'Classificar lote' : 'Classificar lotes';
 }
 
 export function destinationText(column: PipelineColumn, count: number): string {
