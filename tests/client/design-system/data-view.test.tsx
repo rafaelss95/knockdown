@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
-import { doNothing } from '#source/client/design-system/do-nothing';
+import { noop } from '#source/client/design-system/noop';
 import { markupProblems } from '#tests/client/clean-markup';
 import { smallScreen } from '#tests/client/small-screen';
 import { coastCity, fakeLabel, sampleCity } from '#tests/support/fake';
@@ -88,7 +88,7 @@ test('chooses rows one by one or all at once and marks the chosen rows', () => {
 });
 
 test('leaves the choice of all rows off when there are no rows', () => {
-  render(<ChoosableTable onChange={doNothing} rows={[]} />);
+  render(<ChoosableTable onChange={noop} rows={[]} />);
   expect(screen.getByRole('checkbox', { name: ALL_LABEL })).not.toBeChecked();
 });
 

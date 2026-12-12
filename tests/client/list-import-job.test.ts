@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { doNothing } from '#source/client/design-system/do-nothing';
+import { noop } from '#source/client/design-system/noop';
 import { ImportEnd, importListInParts } from '#source/client/list-import-job';
 import { jsonBody } from '#tests/support/api-client';
 
@@ -45,7 +45,7 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   const outcome = await importListInParts({
     bytes: latinBytes,
     groupId: 'group',
-    onProgress: doNothing,
+    onProgress: noop,
     origin: 'list.csv',
     pause: async (milliseconds) => {
       pauses.push(milliseconds);

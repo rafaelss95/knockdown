@@ -7,7 +7,7 @@ import {
   openLiveSocket,
 } from '#source/adapters/http/live-socket';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
-import { doNothing } from '#source/client/design-system/do-nothing';
+import { noop } from '#source/client/design-system/noop';
 import { dependencies } from '#source/infrastructure/composition';
 import { LiveHub } from '#source/infrastructure/live-hub';
 import worker from '#source/infrastructure/worker';
@@ -120,7 +120,7 @@ test('sends a change to every socket of the hub', async () => {
       },
     },
   ];
-  const hub = new LiveHub({ acceptWebSocket: doNothing, getWebSockets: () => sockets });
+  const hub = new LiveHub({ acceptWebSocket: noop, getWebSockets: () => sockets });
   const answer = await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
   expect(answer.status).toBe(HttpResponseStatus.EMPTY);
   expect(sent).toEqual(['first changed', 'second changed']);

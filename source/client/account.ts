@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { LoadedView } from '#source/client/loaded-view';
 import type { GroupsView } from '#source/contract/api';
 import { loadGroups } from '#source/client/api/groups';
-import { doNothing } from '#source/client/design-system/do-nothing';
+import { noop } from '#source/client/design-system/noop';
 import { useLoadedView } from '#source/client/loaded-view';
 
 const INITIAL_COUNT = 2;
@@ -11,9 +11,9 @@ const AccountContext = createContext<LoadedView<GroupsView>>({
   error: null,
   isRefreshing: false,
   lastView: null,
-  refresh: doNothing,
-  reload: doNothing,
-  show: doNothing,
+  refresh: noop,
+  reload: noop,
+  show: noop,
   view: null,
 });
 
