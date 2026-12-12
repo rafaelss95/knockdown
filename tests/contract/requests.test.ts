@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { ValidationError } from '#source/application/validation-error';
+import { carriedProblems } from '#source/contract/carried-problems';
 import { allEndpoints, endpoints, HttpMethod } from '#source/contract/endpoints';
-import { carriedProblems } from '#source/contract/request-body';
+import { requestParsers } from '#source/contract/request-parsers';
 import {
   parseLotMoveRequest,
   parseDebtRequest,
@@ -35,14 +36,14 @@ function problemsOf(read: () => unknown): readonly string[] | null {
 
 test('gives every JSON endpoint the parser the Worker and the client share', () => {
   const posted = allEndpoints().filter((endpoint) => endpoint.method === HttpMethod.POST);
-  const unparsed = posted.filter((endpoint) => endpoint.parse == null).map((each) => each.path);
+  const unparsed = posted.filter((endpoint) => endpoint.request == null).map((each) => each.path);
   expect(unparsed.toSorted()).toEqual([endpoints.finishImport.path, endpoints.sendListPart.path]);
   const parsedReads = allEndpoints().filter(
-    (endpoint) => endpoint.method === HttpMethod.GET && endpoint.parse != null,
+    (endpoint) => endpoint.method === HttpMethod.GET && endpoint.request != null,
   );
   expect(parsedReads).toEqual([]);
-  expect(endpoints.createGroup.parse).toBe(parseNewGroupRequest);
-  expect(endpoints.renameMe.parse).toBe(parseDisplayNameRequest);
+  expect(endpoints.createGroup.request?.(requestParsers)).toBe(parseNewGroupRequest);
+  expect(endpoints.renameMe.request?.(requestParsers)).toBe(parseDisplayNameRequest);
 });
 
 test('reads typed requests and trims their texts', () => {

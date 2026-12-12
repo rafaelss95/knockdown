@@ -106,10 +106,6 @@ export function bodyOf(value: unknown): JsonBody {
   return new Map(Object.entries(value));
 }
 
-export function carriedProblems(error: unknown): readonly string[] | null {
-  return error instanceof ValidationError ? error.problems : null;
-}
-
 export type JsonBody = ReadonlyMap<string, unknown>;
 
 export function bodyFields<Form extends FormSchema>(value: unknown, form: Form): FormValues<Form> {

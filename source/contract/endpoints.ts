@@ -59,41 +59,8 @@ import type {
   InvitationsView,
   JoinedGroupView,
 } from '#source/contract/api';
+import type { RequestParsers } from '#source/contract/request-parsers';
 import type { EmptyRequest, FileRequest } from '#source/contract/requests';
-import {
-  parseAssumptionsRequest,
-  parseBidRequest,
-  parseBidProgressStatusRequest,
-  parseChecklistRequest,
-  parseLotMoveRequest,
-  parseComparableRequest,
-  parseCostLineRequest,
-  parseDealMemberRequest,
-  parseDealTermsRequest,
-  parseDebtRequest,
-  parseDisplayNameRequest,
-  parseDocumentsRequest,
-  parseEmptyRequest,
-  parseFieldRequest,
-  parseFileRequest,
-  parseGroupSimulationRequest,
-  parseListingReadingRequest,
-  parseListSearchRequest,
-  parseLotSelectionRequest,
-  parseMemberRequest,
-  parseMoveRequest,
-  parseNewGroupRequest,
-  parseNewLotRequest,
-  parseRecordReadingRequest,
-  parseReviewRequest,
-  parseRoleRequest,
-  parseRuleRequest,
-  parseSaleTermsRequest,
-  parseScenarioRequest,
-  parseSearchRequest,
-  parseShareModeRequest,
-  parseVoteRequest,
-} from '#source/contract/requests';
 
 export enum HttpMethod {
   GET = 'GET',
@@ -104,69 +71,72 @@ export const LIVE_NOTIFICATIONS_PATH = '/api/notifications/live';
 export const endpoints = {
   acceptInvitation: post<EmptyRequest, JoinedGroupView>(
     (schemas) => schemas.acceptedInvitationSchema,
-  )('/api/invitations/:invitationId/accept', parseEmptyRequest),
+  )('/api/invitations/:invitationId/accept', (parsers) => parsers.parseEmptyRequest),
   addCostLine: post<CostLineRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/cost-lines',
-    parseCostLineRequest,
+    (parsers) => parsers.parseCostLineRequest,
   ),
   adoptComparablePrice: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/comparables/sale-price',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   answerChecklist: post<ChecklistRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/checklist',
-    parseChecklistRequest,
+    (parsers) => parsers.parseChecklistRequest,
   ),
   archiveLots: post<LotSelectionRequest, SelectionResultView>(
     (schemas) => schemas.selectionResultSchema,
-  )('/api/groups/:groupId/archive', parseLotSelectionRequest),
+  )('/api/groups/:groupId/archive', (parsers) => parsers.parseLotSelectionRequest),
   bids: get<BidsView>((schemas) => schemas.bidsViewSchema)('/api/groups/:groupId/bids'),
   cancelInvitation: post<EmptyRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/invitations/:invitationId/cancel',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   castVote: post<VoteRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/votes',
-    parseVoteRequest,
+    (parsers) => parsers.parseVoteRequest,
   ),
   changeBidProgressStatus: post<BidProgressStatusRequest, LotPageView>(
     (schemas) => schemas.lotViewSchema,
-  )('/api/opportunities/:opportunityId/bids/:bidId/progress-status', parseBidProgressStatusRequest),
+  )(
+    '/api/opportunities/:opportunityId/bids/:bidId/progress-status',
+    (parsers) => parsers.parseBidProgressStatusRequest,
+  ),
   changeRole: post<RoleRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/members/:personId/role',
-    parseRoleRequest,
+    (parsers) => parsers.parseRoleRequest,
   ),
   chooseShareMode: post<ShareModeRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/deal/share-mode',
-    parseShareModeRequest,
+    (parsers) => parsers.parseShareModeRequest,
   ),
   cities: get<CitiesView>((schemas) => schemas.citiesViewSchema)('/api/states/:state/cities'),
   costsCsv: get<FileAnswer>(null)('/api/opportunities/:opportunityId/costs.csv'),
   createGroup: post<NewGroupRequest, CreatedGroup>((schemas) => schemas.createdGroupSchema)(
     '/api/groups',
-    parseNewGroupRequest,
+    (parsers) => parsers.parseNewGroupRequest,
   ),
   createLot: post<NewLotRequest, CreatedLot>((schemas) => schemas.createdLotSchema)(
     '/api/groups/:groupId/opportunities',
-    parseNewLotRequest,
+    (parsers) => parsers.parseNewLotRequest,
   ),
   declineInvitation: post<EmptyRequest, InvitationsView>(
     (schemas) => schemas.invitationsViewSchema,
-  )('/api/invitations/:invitationId/decline', parseEmptyRequest),
+  )('/api/invitations/:invitationId/decline', (parsers) => parsers.parseEmptyRequest),
   dossier: get<DossierView>((schemas) => schemas.dossierViewSchema)(
     '/api/opportunities/:opportunityId/dossier',
   ),
   editBid: post<BidRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/bids/:bidId',
-    parseBidRequest,
+    (parsers) => parsers.parseBidRequest,
   ),
   editCostLine: post<CostLineRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/cost-lines/:lineId',
-    parseCostLineRequest,
+    (parsers) => parsers.parseCostLineRequest,
   ),
   editLot: post<NewLotRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/lot',
-    parseNewLotRequest,
+    (parsers) => parsers.parseNewLotRequest,
   ),
   finishImport: post<ImportFinishRequest, ImportResultView>(
     (schemas) => schemas.importResultViewSchema,
@@ -177,26 +147,26 @@ export const endpoints = {
   importFile: get<FileAnswer>(null)('/api/groups/:groupId/import-files/:fileId'),
   inviteMember: post<MemberRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/invitations',
-    parseMemberRequest,
+    (parsers) => parsers.parseMemberRequest,
   ),
   joinDeal: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/deal/join',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   keepImportFile: post<FileRequest, KeptImportFileView>(
     (schemas) => schemas.keptImportFileViewSchema,
-  )('/api/groups/:groupId/import-files', parseFileRequest),
+  )('/api/groups/:groupId/import-files', (parsers) => parsers.parseFileRequest),
   listSearches: get<ListSearchesView>((schemas) => schemas.listSearchesViewSchema)(
     '/api/groups/:groupId/searches',
   ),
   lot: get<LotPageView>((schemas) => schemas.lotViewSchema)('/api/opportunities/:opportunityId'),
   moveCard: post<MoveRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/move',
-    parseMoveRequest,
+    (parsers) => parsers.parseMoveRequest,
   ),
   moveLots: post<LotMoveRequest, SelectionResultView>((schemas) => schemas.selectionResultSchema)(
     '/api/groups/:groupId/move',
-    parseLotMoveRequest,
+    (parsers) => parsers.parseLotMoveRequest,
   ),
   myInvitations: get<InvitationsView>((schemas) => schemas.invitationsViewSchema)(
     '/api/invitations',
@@ -209,108 +179,108 @@ export const endpoints = {
   ),
   placeBid: post<BidRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/bids',
-    parseBidRequest,
+    (parsers) => parsers.parseBidRequest,
   ),
   postalCode: get<PostalAddressView>((schemas) => schemas.postalAddressViewSchema)(
     '/api/postal-codes/:postalCode',
   ),
   readListing: post<ListingReadingRequest, ListingReadingView>(
     (schemas) => schemas.listingReadingSchema,
-  )('/api/groups/:groupId/listing-readings', parseListingReadingRequest),
+  )('/api/groups/:groupId/listing-readings', (parsers) => parsers.parseListingReadingRequest),
   readNotification: post<EmptyRequest, NotificationsView>(
     (schemas) => schemas.notificationListSchema,
-  )('/api/notifications/:activityNumber/read', parseEmptyRequest),
+  )('/api/notifications/:activityNumber/read', (parsers) => parsers.parseEmptyRequest),
   readNotifications: post<EmptyRequest, NotificationsView>(
     (schemas) => schemas.notificationListSchema,
-  )('/api/notifications/read', parseEmptyRequest),
+  )('/api/notifications/read', (parsers) => parsers.parseEmptyRequest),
   recordComparable: post<ComparableRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/comparables',
-    parseComparableRequest,
+    (parsers) => parsers.parseComparableRequest,
   ),
   recordDebt: post<DebtRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/debts',
-    parseDebtRequest,
+    (parsers) => parsers.parseDebtRequest,
   ),
   recordField: post<FieldRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/fields',
-    parseFieldRequest,
+    (parsers) => parsers.parseFieldRequest,
   ),
   recordReview: post<ReviewRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/reviews',
-    parseReviewRequest,
+    (parsers) => parsers.parseReviewRequest,
   ),
   removeComparable: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/comparables/:comparableId/remove',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   removeCostLine: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/cost-lines/:lineId/remove',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   removeDebt: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/debts/:debtId/remove',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   removeListSearch: post<EmptyRequest, ListSearchesView>(
     (schemas) => schemas.listSearchesViewSchema,
-  )('/api/groups/:groupId/searches/:searchId/remove', parseEmptyRequest),
+  )('/api/groups/:groupId/searches/:searchId/remove', (parsers) => parsers.parseEmptyRequest),
   removeMember: post<EmptyRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/members/:personId/remove',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   renameGroup: post<NewGroupRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/name',
-    parseNewGroupRequest,
+    (parsers) => parsers.parseNewGroupRequest,
   ),
   renameMe: post<DisplayNameRequest, PersonView>((schemas) => schemas.personViewSchema)(
     '/api/me/name',
-    parseDisplayNameRequest,
+    (parsers) => parsers.parseDisplayNameRequest,
   ),
   resendInvitation: post<EmptyRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/invitations/:invitationId/resend',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   restoreLots: post<LotSelectionRequest, SelectionResultView>(
     (schemas) => schemas.selectionResultSchema,
-  )('/api/groups/:groupId/restore', parseLotSelectionRequest),
+  )('/api/groups/:groupId/restore', (parsers) => parsers.parseLotSelectionRequest),
   resumeMoves: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/move/resume',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   saveAssumptions: post<AssumptionsRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/assumptions',
-    parseAssumptionsRequest,
+    (parsers) => parsers.parseAssumptionsRequest,
   ),
   saveDealTerms: post<DealTermsRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/deal/terms',
-    parseDealTermsRequest,
+    (parsers) => parsers.parseDealTermsRequest,
   ),
   saveDocuments: post<DocumentsRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/documents',
-    parseDocumentsRequest,
+    (parsers) => parsers.parseDocumentsRequest,
   ),
   saveListSearch: post<ListSearchRequest, ListSearchesView>(
     (schemas) => schemas.listSearchesViewSchema,
-  )('/api/groups/:groupId/searches', parseListSearchRequest),
+  )('/api/groups/:groupId/searches', (parsers) => parsers.parseListSearchRequest),
   saveRecordReading: post<RecordReadingRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/record-reading',
-    parseRecordReadingRequest,
+    (parsers) => parsers.parseRecordReadingRequest,
   ),
   saveRule: post<RuleRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/rules',
-    parseRuleRequest,
+    (parsers) => parsers.parseRuleRequest,
   ),
   saveSaleTerms: post<SaleTermsRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/sale-terms',
-    parseSaleTermsRequest,
+    (parsers) => parsers.parseSaleTermsRequest,
   ),
   saveScenario: post<ScenarioRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/scenario',
-    parseScenarioRequest,
+    (parsers) => parsers.parseScenarioRequest,
   ),
   saveSearch: post<SearchRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/search',
-    parseSearchRequest,
+    (parsers) => parsers.parseSearchRequest,
   ),
   sendListPart: post<ImportPartRequest, ImportPartView>((schemas) => schemas.importPartViewSchema)(
     '/api/groups/:groupId/import/parts',
@@ -321,28 +291,31 @@ export const endpoints = {
   ),
   settleFunnel: post<EmptyRequest, SettleView>((schemas) => schemas.settleViewSchema)(
     '/api/groups/:groupId/settle',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   simulateBid: get<SimulationView>((schemas) => schemas.simulationViewSchema)(
     '/api/opportunities/:opportunityId/simulation',
   ),
   simulateGroup: post<GroupSimulationRequest, GroupSimulationView>(
     (schemas) => schemas.simulatedGroupSchema,
-  )('/api/opportunities/:opportunityId/group-simulation', parseGroupSimulationRequest),
+  )(
+    '/api/opportunities/:opportunityId/group-simulation',
+    (parsers) => parsers.parseGroupSimulationRequest,
+  ),
   undoBid: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/bids/:bidId/undo',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   undoMove: post<EmptyRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/move/undo',
-    parseEmptyRequest,
+    (parsers) => parsers.parseEmptyRequest,
   ),
   unreadNotification: post<EmptyRequest, NotificationsView>(
     (schemas) => schemas.notificationListSchema,
-  )('/api/notifications/:activityNumber/unread', parseEmptyRequest),
+  )('/api/notifications/:activityNumber/unread', (parsers) => parsers.parseEmptyRequest),
   updateDealMember: post<DealMemberRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/deal/members/:personId',
-    parseDealMemberRequest,
+    (parsers) => parsers.parseDealMemberRequest,
   ),
 } as const;
 
@@ -363,16 +336,16 @@ export function allEndpoints(): readonly Endpoint<unknown, unknown, string>[] {
 function get<Answer>(
   answer: AnswerPick<Answer> | null,
 ): <Path extends string>(path: Path) => Endpoint<null, Answer, Path> {
-  return (path) => ({ answer, method: HttpMethod.GET, parse: null, path });
+  return (path) => ({ answer, method: HttpMethod.GET, path, request: null });
 }
 
 function post<Body, Answer>(
   answer: AnswerPick<Answer>,
 ): <Path extends string>(
   path: Path,
-  parse: RequestParser<Body> | null,
+  request: RequestPick<Body> | null,
 ) => Endpoint<Body, Answer, Path> {
-  return (path, parse) => ({ answer, method: HttpMethod.POST, parse, path });
+  return (path, request) => ({ answer, method: HttpMethod.POST, path, request });
 }
 
 export type AnswerPick<Answer> = (schemas: AnswerSchemas) => AnswerSchema<Answer>;
@@ -383,11 +356,13 @@ export type Endpoint<Body, Answer, Path extends string> = {
   answer: AnswerPick<Answer> | null;
   carried?: Carried<Answer, Body>;
   method: HttpMethod;
-  parse: RequestParser<Body> | null;
   path: Path;
+  request: RequestPick<Body> | null;
 };
 
 type RequestParser<Body> = (value: unknown) => Body;
+
+export type RequestPick<Body> = (parsers: RequestParsers) => RequestParser<Body>;
 
 export type FileAnswer = Blob;
 

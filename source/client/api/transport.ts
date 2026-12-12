@@ -4,8 +4,8 @@ import { FormError } from '#source/client/forms';
 import { markSignedIn, markSignedOut } from '#source/client/session';
 import { answerFrom } from '#source/contract/answers';
 import { ApiProblem } from '#source/contract/api';
+import { carriedProblems } from '#source/contract/carried-problems';
 import { HttpMethod, pathOf } from '#source/contract/endpoints';
-import { carriedProblems } from '#source/contract/request-body';
 
 const UNAUTHORIZED_STATUS = 401;
 const SIGN_IN_RELOAD_KEY = 'signInReloadAt';
@@ -46,7 +46,7 @@ async function postCall<Body, Answer, Path extends string>(
   body: Body,
 ): Promise<Response> {
   if (body instanceof Uint8Array) {
-    checkBody(endpoint, body);
+    await checkBody(endpoint, body);
     return send(target, {
       body: new Uint8Array(body),
       headers: { 'Content-Type': 'application/gzip' },
@@ -54,7 +54,7 @@ async function postCall<Body, Answer, Path extends string>(
     });
   }
   const text = JSON.stringify(body ?? {});
-  checkBody(endpoint, JSON.parse(text));
+  await checkBody(endpoint, JSON.parse(text));
   return send(target, {
     body: text,
     headers: { 'Content-Type': 'application/json' },
@@ -62,12 +62,17 @@ async function postCall<Body, Answer, Path extends string>(
   });
 }
 
-function checkBody<Body, Answer, Path extends string>(
+async function checkBody<Body, Answer, Path extends string>(
   endpoint: Endpoint<Body, Answer, Path>,
   sent: unknown,
-): void {
+): Promise<void> {
+  const { request } = endpoint;
+  if (request == null) {
+    return;
+  }
+  const { requestParsers } = await import('#source/contract/request-parsers');
   try {
-    endpoint.parse?.(sent);
+    request(requestParsers)(sent);
   } catch (error) {
     throw new FormError(carriedProblems(error) ?? [ApiProblem.FAILED]);
   }
