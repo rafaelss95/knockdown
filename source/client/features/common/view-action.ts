@@ -5,6 +5,7 @@ export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const run = async (call: () => Promise<T>): Promise<boolean> => {
+    setProblems([]);
     setIsSaving(true);
     try {
       const view = await call();
@@ -19,6 +20,7 @@ export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
     }
   };
   const attempt = async (work: () => Promise<void>): Promise<boolean> => {
+    setProblems([]);
     setIsSaving(true);
     try {
       await work();

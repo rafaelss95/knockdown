@@ -14,7 +14,13 @@ import { PropertyKind } from '#source/domain/lot';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
+import {
+  chooseOption,
+  dialogClosed,
+  loadedDialog,
+  openDialog,
+  shownToast,
+} from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
@@ -221,7 +227,7 @@ test('moves a card without dragging and puts it back when the move fails', async
       within(columnNamed('A triar')).getByRole('link', { name: containing(sampleAddress) }),
     ).toBeVisible();
   });
-  await expect(screen.findByRole('alert')).resolves.toBeVisible();
+  await expect(shownToast()).resolves.toBeVisible();
 });
 
 test('shows the rules of each column and edits the saved search and the group vote', async () => {

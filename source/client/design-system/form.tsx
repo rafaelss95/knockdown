@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
+import { FormScope } from '#source/client/design-system/form-scope';
 
 export enum FormLook {
   DIALOG = 'dialog',
@@ -26,7 +27,7 @@ export function Form(props: FormProps): ReactNode {
         props.onSubmit(event);
       }}
     >
-      {props.children}
+      <FormScope value>{props.children}</FormScope>
     </form>
   );
 }

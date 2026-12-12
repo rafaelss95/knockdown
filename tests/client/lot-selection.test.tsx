@@ -18,7 +18,7 @@ import { SelectionProblem } from '#source/domain/lot-selection';
 import { LotStanding } from '#source/domain/lot-standing';
 import { PipelineColumn } from '#source/domain/pipeline';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog, toggleOptions } from '#tests/client/controls';
+import { loadedDialog, shownToast, toggleOptions } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
@@ -185,9 +185,8 @@ test('opens the selection bar at once and lets an empty choice be pressed', asyn
   expect(screen.getByRole('button', { name: copy.cancel })).toHaveAttribute('aria-pressed', 'true');
   expect(within(selectionBar()).queryByRole('button', { name: copy.clearSelection })).toBeNull();
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.archive }));
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-    problemText(SelectionProblem.SELECTION),
-  );
+  await expect(shownToast()).resolves.toHaveTextContent(problemText(SelectionProblem.SELECTION));
+  expect(screen.queryByRole('alert')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.cancel }));
   await waitFor(() => {
     expect(screen.queryByText(selectedLotsText(0))).toBeNull();

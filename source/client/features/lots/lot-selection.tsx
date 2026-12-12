@@ -53,6 +53,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
     send: () => Promise<SelectionResultView>,
     doneText: (count: number) => string,
   ): Promise<boolean> => {
+    setProblems([]);
     setBusyAction(action);
     try {
       const result = await send();

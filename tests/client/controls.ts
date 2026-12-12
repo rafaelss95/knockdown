@@ -85,3 +85,13 @@ export async function dialogClosed(): Promise<void> {
     }
   });
 }
+
+export async function shownToast(): Promise<HTMLElement> {
+  return waitFor(() => {
+    const toast = document.querySelector<HTMLElement>('.toast');
+    if (toast == null) {
+      throw new Error('no toast is shown');
+    }
+    return toast;
+  });
+}

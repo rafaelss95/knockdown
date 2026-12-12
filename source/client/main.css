@@ -2512,11 +2512,6 @@ textarea,
     transform var(--motion-press) var(--ease-press);
 }
 
-.filter-button[data-state="active"] {
-  border-color: var(--color-button);
-  color: var(--color-button);
-}
-
 .filter-button:hover {
   background: var(--color-neutral-100);
 }
@@ -2532,6 +2527,7 @@ textarea,
   overflow: clip;
 }
 
+.filter-button[data-state="active"],
 .select-trigger[data-look="chip"][data-active] {
   background: var(--color-surface);
   border-color: var(--color-line);
