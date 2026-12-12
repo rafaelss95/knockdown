@@ -97,7 +97,7 @@
 .form[data-look="dialog"] > .dialog-footer {
   flex: none;
   overflow: visible;
-  padding-block: 0.25rem;
+  padding-block: 0.5rem;
   padding-inline: 1.5rem;
 }
 

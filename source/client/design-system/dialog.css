@@ -2,7 +2,7 @@
 
 .dialog-backdrop,
 .sheet-backdrop {
-  background: var(--color-overlay);
+  background: var(--color-scrim);
   inset: 0;
   position: fixed;
   transition: opacity 200ms ease-out;
@@ -265,6 +265,10 @@
 .dialog-body:has(> .form[data-look="dialog"]) {
   overflow: clip;
   padding-inline: 0;
+}
+
+.dialog[data-look="alert"] .dialog-body {
+  padding-block: 0.25rem;
 }
 
 .dialog-scroll {

@@ -29,6 +29,7 @@
   --color-on-selected: var(--color-on-button);
   --color-on-tooltip: #c8ccc5;
   --color-overlay: #f3f4f199;
+  --color-scrim: #14171a59;
   --color-secondary: #5f6762;
   --color-selected: var(--color-button);
   --color-selected-background: #e3efe8;
@@ -114,6 +115,7 @@
     --color-on-selected: var(--color-on-button);
     --color-on-tooltip: #c8ccc5;
     --color-overlay: #0e111399;
+    --color-scrim: #0e111399;
     --color-secondary: #9aa29e;
     --color-selected: var(--color-button);
     --color-selected-background: #1b2e25;
@@ -162,6 +164,7 @@
     --color-on-selected: var(--color-on-button);
     --color-on-tooltip: #c8ccc5;
     --color-overlay: #0e111399;
+    --color-scrim: #0e111399;
     --color-secondary: #9aa29e;
     --color-selected: var(--color-button);
     --color-selected-background: #1b2e25;
