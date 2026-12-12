@@ -15,12 +15,6 @@ import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { SearchBox } from '#source/client/design-system/search-box';
 import {
-  ListSkeleton,
-  ScreenSkeleton,
-  SkeletonSection,
-  SkeletonVariant,
-} from '#source/client/design-system/skeleton';
-import {
   ListView,
   saveListView,
   storedListView,
@@ -30,6 +24,11 @@ import { ViewToggle } from '#source/client/design-system/view-toggle';
 import { openDialogRoutes, pageSearch, useAcceptedParameters } from '#source/client/dialog-routing';
 import { Loaded } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
+import {
+  LOTS_SCREEN,
+  LotsListSkeleton,
+  LotsSkeleton,
+} from '#source/client/features/common/screen-skeletons';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { FilterBar } from '#source/client/features/lots/lot-filters';
 import { LotCards, LotTable } from '#source/client/features/lots/lot-list';
@@ -43,12 +42,8 @@ import { groupLotsPath, importPath } from '#source/client/paths';
 import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
 import { ListQueryName, listQuery } from '#source/contract/list-query';
 
-const LOTS_SCREEN = 'lots';
 const listQueryNames = Object.values(ListQueryName);
 const FIRST_PAGE_NUMBER = 1;
-const SKELETON_ROW_COUNT = 6;
-const lotsSkeletonSections = [SkeletonSection.PANEL, SkeletonSection.TOOLBAR] as const;
-const SKELETON_COLUMN_COUNT = 5;
 
 export function GroupLotsScreen(): ReactNode {
   const params = useParams();
@@ -93,17 +88,7 @@ export function GroupLotsScreen(): ReactNode {
     );
   }
   return (
-    <Loaded
-      fallback={
-        <ScreenSkeleton
-          columnCount={SKELETON_COLUMN_COUNT}
-          rowCount={SKELETON_ROW_COUNT}
-          sections={lotsSkeletonSections}
-          variant={skeletonVariantOf(storedListView(LOTS_SCREEN))}
-        />
-      }
-      loaded={loaded}
-    >
+    <Loaded fallback={<LotsSkeleton />} loaded={loaded}>
       {() => null}
     </Loaded>
   );
@@ -140,13 +125,7 @@ function isSameQuery(one: URLSearchParams, other: URLSearchParams): boolean {
 function LotResults(props: LotResultsProps): ReactNode {
   const { list } = props;
   if (props.isRefreshing) {
-    return (
-      <ListSkeleton
-        columnCount={SKELETON_COLUMN_COUNT}
-        rowCount={SKELETON_ROW_COUNT}
-        variant={skeletonVariantOf(props.view)}
-      />
-    );
+    return <LotsListSkeleton view={props.view} />;
   }
   if (!props.hasItems) {
     const empty = emptyResults(props.filter, props.listPath);
@@ -190,15 +169,6 @@ function LotList(props: LotListProps): ReactNode {
       return (
         <LotTable items={props.items} onChanged={props.onChanged} selection={props.selection} />
       );
-  }
-}
-
-function skeletonVariantOf(view: ListView): SkeletonVariant {
-  switch (view) {
-    case ListView.CARDS:
-      return SkeletonVariant.CARDS;
-    case ListView.TABLE:
-      return SkeletonVariant.TABLE;
   }
 }
 

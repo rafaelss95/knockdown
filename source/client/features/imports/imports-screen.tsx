@@ -8,9 +8,9 @@ import { DataView } from '#source/client/design-system/data-view';
 import { Dialog } from '#source/client/design-system/dialog';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
 import { Loaded } from '#source/client/features/common/loaded';
+import { ImportsSkeleton } from '#source/client/features/common/screen-skeletons';
 import {
   countIn,
   FormatList,
@@ -36,10 +36,7 @@ export function ImportScreen(): ReactNode {
   const handleChanged = loaded.reload;
   usePageTitle(copy.imports);
   return (
-    <Loaded
-      fallback={<ScreenSkeleton columnCount={4} rowCount={4} variant={SkeletonVariant.TABLE} />}
-      loaded={loaded}
-    >
+    <Loaded fallback={<ImportsSkeleton />} loaded={loaded}>
       {(view) => <ImportContent groupId={groupId} onChanged={handleChanged} view={view} />}
     </Loaded>
   );

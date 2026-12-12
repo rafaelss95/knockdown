@@ -1,12 +1,46 @@
 import type { ReactNode } from 'react';
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { matchPath, Route, Routes, useLocation } from 'react-router';
 import { usePendingWork } from '#source/client/dialog-routing';
 import { MissingScreen } from '#source/client/features/common/missing-screen';
+import {
+  BidsSkeleton,
+  DossierSkeleton,
+  GroupSimulationSkeleton,
+  GroupsSkeleton,
+  HomeSkeleton,
+  ImportsSkeleton,
+  LotSkeleton,
+  LotsSkeleton,
+  MembersSkeleton,
+  NewLotSkeleton,
+  OnboardingSkeleton,
+  PipelineSkeleton,
+  ReadingSkeleton,
+} from '#source/client/features/common/screen-skeletons';
 
-const SKELETON_COLUMN_COUNT = 4;
-const SKELETON_ROW_COUNT = 6;
+const routeSkeletons: readonly RouteSkeleton[] = [
+  { path: '/', skeleton: <HomeSkeleton /> },
+  { path: '/groups', skeleton: <GroupsSkeleton /> },
+  { path: '/groups/:groupId', skeleton: <LotsSkeleton /> },
+  { path: '/groups/:groupId/archived', skeleton: <LotsSkeleton /> },
+  { path: '/groups/:groupId/bids', skeleton: <BidsSkeleton /> },
+  { path: '/groups/:groupId/board', skeleton: <PipelineSkeleton /> },
+  { path: '/groups/:groupId/import', skeleton: <ImportsSkeleton /> },
+  { path: '/groups/:groupId/opportunities/new', skeleton: <NewLotSkeleton /> },
+  { path: '/groups/:groupId/pipeline', skeleton: <PipelineSkeleton /> },
+  { path: '/groups/:groupId/settings', skeleton: <MembersSkeleton /> },
+  { path: '/onboarding', skeleton: <OnboardingSkeleton /> },
+  { path: '/opportunities/:opportunityId', skeleton: <LotSkeleton /> },
+  { path: '/opportunities/:opportunityId/dossier', skeleton: <DossierSkeleton /> },
+  { path: '/opportunities/:opportunityId/edit', skeleton: <LotSkeleton /> },
+  {
+    path: '/opportunities/:opportunityId/group-simulation',
+    skeleton: <GroupSimulationSkeleton />,
+  },
+  { path: '/terms', skeleton: <ReadingSkeleton /> },
+  { path: '/vocabulary', skeleton: <ReadingSkeleton /> },
+];
 const ArchivedRedirect = lazy(async () =>
   import('#source/client/features/lots/archived-redirect').then((module) => ({
     default: module.ArchivedRedirect,
@@ -95,13 +129,9 @@ const VocabularyScreen = lazy(async () =>
 
 function LoadingScreen(): ReactNode {
   usePendingWork(true);
-  return (
-    <ScreenSkeleton
-      columnCount={SKELETON_COLUMN_COUNT}
-      rowCount={SKELETON_ROW_COUNT}
-      variant={SkeletonVariant.TABLE}
-    />
-  );
+  const { pathname } = useLocation();
+  const route = routeSkeletons.find((entry) => matchPath(entry.path, pathname) != null) ?? null;
+  return route?.skeleton ?? <ReadingSkeleton />;
 }
 
 export function ApplicationRoutes(): ReactNode {
@@ -133,3 +163,8 @@ export function ApplicationRoutes(): ReactNode {
     </Suspense>
   );
 }
+
+type RouteSkeleton = {
+  path: string;
+  skeleton: ReactNode;
+};

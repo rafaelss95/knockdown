@@ -12,7 +12,6 @@ import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state'
 import { HowPanel } from '#source/client/design-system/how-panel';
 import { HammerIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import {
   ListView,
   saveListView,
@@ -25,13 +24,12 @@ import { BidLot } from '#source/client/features/bids/bid-lot';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
 import { bidTone, myShareText } from '#source/client/features/bids/bid-text';
 import { Loaded } from '#source/client/features/common/loaded';
+import { BidsSkeleton } from '#source/client/features/common/screen-skeletons';
 import { formatMoney, moneyOrDash } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 
 const BIDS_SCREEN = 'bids';
-const SKELETON_ROW_COUNT = 5;
-const SKELETON_COLUMN_COUNT = 6;
 function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
   return [
     { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
@@ -66,16 +64,7 @@ export function BidsScreen(): ReactNode {
   const loaded = useLoadedView(async () => loadBids(groupId), groupId);
   usePageTitle(copy.bids);
   return (
-    <Loaded
-      fallback={
-        <ScreenSkeleton
-          columnCount={SKELETON_COLUMN_COUNT}
-          rowCount={SKELETON_ROW_COUNT}
-          variant={SkeletonVariant.TABLE}
-        />
-      }
-      loaded={loaded}
-    >
+    <Loaded fallback={<BidsSkeleton />} loaded={loaded}>
       {(view) => <BidsContent onChanged={() => loaded.reload()} view={view} />}
     </Loaded>
   );

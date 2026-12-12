@@ -6,10 +6,10 @@ import { adminLinkText, copy, groupSummaryText } from '#source/client/copy';
 import { Callout } from '#source/client/design-system/callout';
 import { AlertIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
-import { ScreenSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tone } from '#source/client/design-system/tone';
 import { Loaded } from '#source/client/features/common/loaded';
+import { MembersSkeleton } from '#source/client/features/common/screen-skeletons';
 import { askedAdminAction } from '#source/client/features/members/admin-action';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel';
 import { DecisionsPanel } from '#source/client/features/members/decisions-panel';
@@ -34,10 +34,7 @@ export function MembersScreen(): ReactNode {
   const handleView = loaded.show;
   usePageTitle(copy.members);
   return (
-    <Loaded
-      fallback={<ScreenSkeleton columnCount={2} rowCount={6} variant={SkeletonVariant.FORM} />}
-      loaded={loaded}
-    >
+    <Loaded fallback={<MembersSkeleton />} loaded={loaded}>
       {(view) => (
         <>
           <PageHeader

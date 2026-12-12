@@ -6,14 +6,10 @@ import type { LotPageView } from '#source/contract/api';
 import { loadLot } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
-import {
-  ScreenSkeleton,
-  SkeletonSection,
-  SkeletonVariant,
-} from '#source/client/design-system/skeleton';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tabs } from '#source/client/design-system/tabs';
 import { Loaded } from '#source/client/features/common/loaded';
+import { LotSkeleton } from '#source/client/features/common/screen-skeletons';
 import { AfterAuctionPanel } from '#source/client/features/lot/after-auction-panel';
 import { BidsPanel } from '#source/client/features/lot/bids-panel';
 import { CeilingPanel } from '#source/client/features/lot/ceiling-panel';
@@ -43,10 +39,6 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { lotTitle } from '#source/client/lot-summary';
 import { usePageTitle } from '#source/client/page-title';
 
-const SKELETON_ROW_COUNT = 4;
-const SKELETON_COLUMN_COUNT = 3;
-const lotSkeletonSections = [SkeletonSection.TABS] as const;
-
 enum LotTab {
   CHECK = 'check',
   DECIDE = 'decide',
@@ -65,21 +57,7 @@ export function LotScreen(): ReactNode {
   usePageTitle(loaded.view == null ? null : lotTitle(loaded.view.opportunity.lot));
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
-    <Loaded
-      fallback={
-        <ScreenSkeleton
-          columnCount={SKELETON_COLUMN_COUNT}
-          hasActions
-          hasBreadcrumb
-          hasDetails
-          hasSubtitle={false}
-          rowCount={SKELETON_ROW_COUNT}
-          sections={lotSkeletonSections}
-          variant={SkeletonVariant.COLUMNS}
-        />
-      }
-      loaded={loaded}
-    >
+    <Loaded fallback={<LotSkeleton />} loaded={loaded}>
       {(view) => <LotContent onView={handleView} opportunityId={opportunityId} view={view} />}
     </Loaded>
   );

@@ -10,9 +10,11 @@ test('loads every screen of the router on demand', () => {
     '<Route element={<LotsScreen />} path="/groups/:groupId" />',
     '<Route element={<BidsScreen />} path="/groups/:groupId/bids" />',
     '<Route element={<MissingScreen />} path="*" />',
+    "{ path: '/groups/:groupId', skeleton: <LotsSkeleton /> },",
   ].join('\n');
   expect(lazyRouteProblems(ROUTER, text)).toEqual([
     `${ROUTER} renders BidsScreen without lazy(); load every screen on demand`,
+    `${ROUTER} loads /groups/:groupId/bids with no skeleton of its own, so add it to routeSkeletons`,
   ]);
   expect(lazyRouteProblems(join('/', 'repository', 'source', 'client', 'other.tsx'), text)).toEqual(
     [],
