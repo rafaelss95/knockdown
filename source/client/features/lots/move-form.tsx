@@ -4,7 +4,7 @@ import type { FormSubmit } from '#source/client/forms';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
-import { DialogCancel, DialogForm } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
@@ -14,10 +14,10 @@ import { textLimits, TextKind } from '#source/domain/field-limits';
 
 export function MoveForm(props: MoveFormProps): ReactNode {
   return (
-    <DialogForm
+    <DialogForm.Root
       actions={
         <>
-          <DialogCancel onClick={props.onCancel} />
+          <DialogForm.Cancel onClick={props.onCancel} />
           <Button isBusy={props.isBusy} isSubmit>
             {copy.action.save}
           </Button>
@@ -41,7 +41,7 @@ export function MoveForm(props: MoveFormProps): ReactNode {
         name="reason"
       />
       <ProblemList problems={props.problems} />
-    </DialogForm>
+    </DialogForm.Root>
   );
 }
 

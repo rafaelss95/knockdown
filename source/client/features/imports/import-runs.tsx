@@ -9,14 +9,8 @@ import {
   ListChecksIcon,
   UploadIcon,
 } from '#source/client/design-system/icon';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
-import {
-  Menu,
-  MenuAction,
-  MenuAlignment,
-  MenuNote,
-  MenuTriggerLook,
-} from '#source/client/design-system/menu';
+import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { Menu, MenuAlignment, MenuTriggerLook } from '#source/client/design-system/menu';
 import { TagList } from '#source/client/design-system/tag-list';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Emphasis } from '#source/client/design-system/tone';
@@ -26,24 +20,24 @@ import { caixaHeadings } from '#source/client/texts/content';
 
 export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
   return (
-    <Menu
+    <Menu.Root
       align={MenuAlignment.END}
       icon={FileUpIcon}
       label={copy.import.manual}
       look={MenuTriggerLook.BUTTON}
     >
-      <MenuAction description={copy.import.sendCsvNote} icon={UploadIcon} onClick={props.onSend}>
+      <Menu.Action description={copy.import.sendCsvNote} icon={UploadIcon} onClick={props.onSend}>
         {copy.import.sendCsv}
-      </MenuAction>
-      <MenuAction
+      </Menu.Action>
+      <Menu.Action
         description={copy.import.expectedFormatNote}
         icon={ListChecksIcon}
         onClick={props.onFormat}
       >
         {copy.import.expectedFormat}
-      </MenuAction>
-      <MenuNote>{copy.import.manualNote}</MenuNote>
-    </Menu>
+      </Menu.Action>
+      <Menu.Note>{copy.import.manualNote}</Menu.Note>
+    </Menu.Root>
   );
 }
 
@@ -87,13 +81,13 @@ export function runColumns(
 
 export function RunCounters(props: RunCountersProps): ReactNode {
   return (
-    <DefinitionList look={DefinitionLook.GRID}>
+    <DefinitionList.Root look={DefinitionLook.GRID}>
       <RunCounter count={countIn(props.entry, 'created')} label={copy.import.changesNew} />
       <RunCounter count={countIn(props.entry, 'changed')} label={copy.import.changesChanged} />
       <RunCounter count={countIn(props.entry, 'unchanged')} label={copy.import.lotsUnchanged} />
       <RunCounter count={countIn(props.entry, 'delisted')} label={copy.import.changesDelisted} />
       <RunCounter count={countIn(props.entry, 'rejected')} label={copy.import.changesRejected} />
-    </DefinitionList>
+    </DefinitionList.Root>
   );
 }
 
@@ -103,7 +97,7 @@ export function FormatList(): ReactNode {
 
 function RunCounter(props: RunCounterProps): ReactNode {
   return (
-    <Definition
+    <DefinitionList.Item
       term={
         <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {props.label}
@@ -113,7 +107,7 @@ function RunCounter(props: RunCounterProps): ReactNode {
       <Text isNumeric size={TextSize.TITLE} weight={TextWeight.BOLD}>
         {props.count}
       </Text>
-    </Definition>
+    </DefinitionList.Item>
   );
 }
 

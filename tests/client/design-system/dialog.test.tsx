@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
-import { Dialog, DialogCancel, DialogForm, Sheet } from '#source/client/design-system/dialog';
+import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
 import { TextField } from '#source/client/design-system/text-field';
 import { smallScreen } from '#tests/client/small-screen';
@@ -147,17 +147,17 @@ test('locks a dialog form while it saves', async () => {
   render(
     <Dialog route={PLAIN_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
       {(close) => (
-        <DialogForm
+        <DialogForm.Root
           actions={
             <>
-              <DialogCancel onClick={close} />
+              <DialogForm.Cancel onClick={close} />
               <Button isSubmit>{copy.action.save}</Button>
             </>
           }
           onSubmit={saved}
         >
           <TextField label={copy.common.reason} maximumLength={FIELD_LENGTH} name="reason" />
-        </DialogForm>
+        </DialogForm.Root>
       )}
     </Dialog>,
   );

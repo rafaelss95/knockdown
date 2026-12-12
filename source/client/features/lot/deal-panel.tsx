@@ -13,7 +13,7 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { PenIcon, UsersIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { PercentField } from '#source/client/design-system/percent-field';
@@ -74,7 +74,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         value={props.view.opportunity.shareMode}
       />
       <ProblemList problems={action.problems()} />
-      <List gap={Space.NONE} look={ListLook.DIVIDED}>
+      <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.analysis.members.map((member, index) => (
           <MemberItem
             index={index}
@@ -86,7 +86,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
           />
         ))}
         {outsiders.map((person) => (
-          <ListItem key={person.id}>
+          <List.Item key={person.id}>
             <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
               <Avatar size={AvatarSize.SMALL} text={initialsOf(person.displayName)} />
               <Stack gap={Space.XXSMALL} isGrowing>
@@ -98,9 +98,9 @@ export function DealPanel(props: DealPanelProps): ReactNode {
                 </Paragraph>
               </Stack>
             </Stack>
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {copy.deal.note}
       </Paragraph>
@@ -137,7 +137,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
       }),
     );
   return (
-    <ListItem>
+    <List.Item>
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Avatar size={AvatarSize.SMALL} text={String(props.index + 1)} />
         <Stack gap={Space.XXSMALL} isGrowing>
@@ -195,7 +195,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
           />
         </FormDialog>
       </Stack>
-    </ListItem>
+    </List.Item>
   );
 }
 

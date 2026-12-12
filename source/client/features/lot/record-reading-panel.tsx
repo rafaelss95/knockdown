@@ -12,7 +12,7 @@ import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Note } from '#source/client/design-system/note';
 import { NumberField } from '#source/client/design-system/number-field';
@@ -222,9 +222,9 @@ function answerOf(form: FormData, name: string): boolean | null {
 
 function AlertList(props: AlertListProps): ReactNode {
   return props.alerts.length > 0 ? (
-    <List gap={Space.MEDIUM}>
+    <List.Root gap={Space.MEDIUM}>
       {props.alerts.map((entry) => (
-        <ListItem key={contentKey(entry)}>
+        <List.Item key={contentKey(entry)}>
           <Note tone={toneOf(entry.weight)}>
             <Paragraph
               size={TextSize.BODY}
@@ -234,9 +234,9 @@ function AlertList(props: AlertListProps): ReactNode {
               {recordAlertText(entry.alert)}
             </Paragraph>
           </Note>
-        </ListItem>
+        </List.Item>
       ))}
-    </List>
+    </List.Root>
   ) : (
     <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
       {copy.reading.recordClear}

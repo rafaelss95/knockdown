@@ -30,7 +30,7 @@ export enum MenuTriggerLook {
   SELECTOR = 'selector',
 }
 
-export function Menu(props: MenuProps): ReactNode {
+function MenuRoot(props: MenuProps): ReactNode {
   return (
     <BaseMenu.Root modal={false} onOpenChange={(isOpen) => props.onOpenChange?.(isOpen)}>
       <MenuTrigger
@@ -54,7 +54,7 @@ export function Menu(props: MenuProps): ReactNode {
   );
 }
 
-export function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
+function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
   return (
     <BaseMenu.Root
       modal={false}
@@ -87,7 +87,7 @@ export function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
   );
 }
 
-export function MenuLink(props: MenuLinkProps): ReactNode {
+function MenuLink(props: MenuLinkProps): ReactNode {
   const link = (
     <BaseMenu.LinkItem
       aria-current={props.isCurrent === true ? 'true' : undefined}
@@ -122,7 +122,7 @@ export function MenuLink(props: MenuLinkProps): ReactNode {
   );
 }
 
-export function MenuAction(props: MenuActionProps): ReactNode {
+function MenuAction(props: MenuActionProps): ReactNode {
   return (
     <BaseMenu.Item className="menu-choice" data-look={actionLook(props)} onClick={props.onClick}>
       {props.icon == null ? null : <props.icon />}
@@ -142,7 +142,7 @@ export function MenuAction(props: MenuActionProps): ReactNode {
   );
 }
 
-export function MenuDivider(): ReactNode {
+function MenuDivider(): ReactNode {
   return <BaseMenu.Separator className="menu-divider" />;
 }
 
@@ -168,7 +168,7 @@ export function IdentityCard(props: IdentityCardProps): ReactNode {
   );
 }
 
-export function MenuNote(props: MenuNoteProps): ReactNode {
+function MenuNote(props: MenuNoteProps): ReactNode {
   return (
     <div className="menu-note">
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
@@ -243,6 +243,15 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
       );
   }
 }
+
+export const Menu = {
+  Action: MenuAction,
+  Anchored: AnchoredMenu,
+  Divider: MenuDivider,
+  Link: MenuLink,
+  Note: MenuNote,
+  Root: MenuRoot,
+} as const;
 
 type ButtonTriggerProps = {
   icon: IconComponent | undefined;

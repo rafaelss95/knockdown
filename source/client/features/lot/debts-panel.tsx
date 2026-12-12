@@ -12,7 +12,7 @@ import { FieldRow } from '#source/client/design-system/form-section';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
 import { LinkField } from '#source/client/design-system/link-field';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
@@ -149,11 +149,11 @@ export function DebtsSummary(props: DebtsSummaryProps): ReactNode {
       {props.view.debtGroups.map((group) => (
         <Fragment key={contentKey(group)}>
           {group.period == null ? null : <Subheading>{debtPeriodLabel(group.period)}</Subheading>}
-          <List gap={Space.LARGE}>
+          <List.Root gap={Space.LARGE}>
             {group.debts.map((entry) => (
               <DebtItem entry={entry} key={contentKey(entry)} onRemove={props.onRemove} />
             ))}
-          </List>
+          </List.Root>
         </Fragment>
       ))}
       <Paragraph size={TextSize.BODY}>
@@ -171,7 +171,7 @@ function DebtItem(props: DebtItemProps): ReactNode {
   const { onRemove } = props;
   const { likelihood } = props.entry;
   return (
-    <ListItem>
+    <List.Item>
       <Paragraph size={TextSize.BODY}>
         <Text weight={TextWeight.SEMIBOLD}>
           {debtKindLabel(props.entry.debt.kind)}{' '}
@@ -199,7 +199,7 @@ function DebtItem(props: DebtItemProps): ReactNode {
           {copy.action.remove}
         </Button>
       ) : null}
-    </ListItem>
+    </List.Item>
   );
 }
 

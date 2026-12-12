@@ -12,7 +12,7 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { PenIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
@@ -185,9 +185,9 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
   const entries = props.history.toReversed();
   return (
     <Collapsible label={copy.saleTerms.history}>
-      <List gap={Space.LARGE}>
+      <List.Root gap={Space.LARGE}>
         {entries.map((entry) => (
-          <ListItem key={contentKey(entry)}>
+          <List.Item key={contentKey(entry)}>
             <Paragraph size={TextSize.BODY}>
               {formatDateTime(entry.createdAt)} · {entry.authorName} ·{' '}
               {entry.terms.source.length === 0 ? copy.lot.sourcePending : entry.terms.source}
@@ -200,9 +200,9 @@ function SaleTermsHistory(props: SaleTermsHistoryProps): ReactNode {
                 ? copy.common.checkedAgain
                 : `${copy.common.changedParts}: ${entry.changedParts.map((part) => saleTermsPartLabel(part)).join(', ')}`}
             </Paragraph>
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
     </Collapsible>
   );
 }

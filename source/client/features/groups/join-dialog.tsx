@@ -18,7 +18,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { Emphasis } from '#source/client/design-system/tone';
@@ -101,17 +101,17 @@ function InvitationList(props: InvitationListProps): ReactNode {
     <Stack gap={Space.MEDIUM}>
       <Paragraph tone={Emphasis.SOFT}>{pendingInvitationsText(invitations.length)}</Paragraph>
       <ProblemList problems={problems} />
-      <List look={ListLook.BOXED}>
+      <List.Root look={ListLook.BOXED}>
         {invitations.map((invitation) => (
-          <ListItem key={invitation.id}>
+          <List.Item key={invitation.id}>
             <InvitationRow
               invitation={invitation}
               isBusy={busyId === invitation.id}
               onAnswer={(isAccepted) => void answer(invitation.id, isAccepted)}
             />
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
     </Stack>
   );
 }

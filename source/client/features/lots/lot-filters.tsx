@@ -12,7 +12,6 @@ import { Button, ButtonLook, ChipButton } from '#source/client/design-system/but
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import {
   Dialog,
-  DialogCancel,
   DialogForm,
   Sheet,
   SheetForm,
@@ -27,14 +26,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import {
-  Menu,
-  MenuAction,
-  MenuLink,
-  MenuNote,
-  MenuDivider,
-  MenuTriggerLook,
-} from '#source/client/design-system/menu';
+import { Menu, MenuTriggerLook } from '#source/client/design-system/menu';
 import { MultipleSelectField } from '#source/client/design-system/multiple-select-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { RangeSliderField } from '#source/client/design-system/range-slider-field';
@@ -266,12 +258,12 @@ function MySearches(props: MySearchesProps): ReactNode {
   };
   return (
     <>
-      <Menu label={copy.search.title} look={MenuTriggerLook.CHIP}>
+      <Menu.Root label={copy.search.title} look={MenuTriggerLook.CHIP}>
         {listSearches.searches.length === 0 ? (
-          <MenuNote>{copy.search.empty}</MenuNote>
+          <Menu.Note>{copy.search.empty}</Menu.Note>
         ) : (
           listSearches.searches.map((search) => (
-            <MenuLink
+            <Menu.Link
               href={props.listPath(new URLSearchParams(search.query))}
               key={search.id}
               secondaryAction={{
@@ -283,19 +275,19 @@ function MySearches(props: MySearchesProps): ReactNode {
               }}
             >
               {search.name}
-            </MenuLink>
+            </Menu.Link>
           ))
         )}
-        <MenuDivider />
-        <MenuAction
+        <Menu.Divider />
+        <Menu.Action
           icon={PlusIcon}
           onClick={() => {
             setIsSaving(true);
           }}
         >
           {copy.search.add}
-        </MenuAction>
-      </Menu>
+        </Menu.Action>
+      </Menu.Root>
       <Dialog
         isCloseShown={false}
         isOpen={isSaving}
@@ -303,10 +295,10 @@ function MySearches(props: MySearchesProps): ReactNode {
         route="save-search"
         title={copy.search.add}
       >
-        <DialogForm
+        <DialogForm.Root
           actions={
             <>
-              <DialogCancel
+              <DialogForm.Cancel
                 onClick={() => {
                   setIsSaving(false);
                 }}
@@ -325,7 +317,7 @@ function MySearches(props: MySearchesProps): ReactNode {
             maximumLength={textLimits[TextKind.NAME].maximumLength}
             name="searchName"
           />
-        </DialogForm>
+        </DialogForm.Root>
       </Dialog>
       <AlertDialog
         isBusy={isBusy}

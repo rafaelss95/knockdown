@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarLook, AvatarSize } from '#source/client/design-system/avatar';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Emphasis } from '#source/client/design-system/tone';
 import {
   Paragraph,
@@ -12,17 +12,17 @@ import {
   Time,
 } from '#source/client/design-system/typography';
 
-export function Timeline(props: TimelineProps): ReactNode {
+function TimelineRoot(props: TimelineProps): ReactNode {
   return (
-    <List gap={Space.NONE} look={ListLook.TIMELINE}>
+    <List.Root gap={Space.NONE} look={ListLook.TIMELINE}>
       {props.children}
-    </List>
+    </List.Root>
   );
 }
 
-export function TimelineItem(props: TimelineItemProps): ReactNode {
+function TimelineItem(props: TimelineItemProps): ReactNode {
   return (
-    <ListItem>
+    <List.Item>
       <Avatar
         icon={props.icon}
         isDecorative
@@ -54,9 +54,11 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
         </Time>
         {props.actions}
       </Stack>
-    </ListItem>
+    </List.Item>
   );
 }
+
+export const Timeline = { Item: TimelineItem, Root: TimelineRoot } as const;
 
 type TimelineProps = { children: ReactNode };
 

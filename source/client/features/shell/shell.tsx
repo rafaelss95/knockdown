@@ -17,7 +17,7 @@ import {
 } from '#source/client/design-system/app-shell';
 import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button';
 import { ArrowRightIcon, BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
-import { Menu, MenuLink, MenuDivider, MenuTriggerLook } from '#source/client/design-system/menu';
+import { Menu, MenuTriggerLook } from '#source/client/design-system/menu';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { useCloseEveryDialog } from '#source/client/dialog-routing';
@@ -179,7 +179,7 @@ function GroupSelector(): ReactNode {
     return null;
   }
   return (
-    <Menu
+    <Menu.Root
       label={current.name}
       look={MenuTriggerLook.SELECTOR}
       onOpenChange={(isOpen) => {
@@ -189,19 +189,19 @@ function GroupSelector(): ReactNode {
       }}
     >
       {groups.map((group) => (
-        <MenuLink
+        <Menu.Link
           href={switchedGroupPath(location.pathname, group.id)}
           isCurrent={group.id === groupId}
           key={group.id}
         >
           {group.name}
-        </MenuLink>
+        </Menu.Link>
       ))}
-      <MenuDivider />
-      <MenuLink href={groupsPath()} isQuiet trailingIcon={ArrowRightIcon}>
+      <Menu.Divider />
+      <Menu.Link href={groupsPath()} isQuiet trailingIcon={ArrowRightIcon}>
         {copy.group.seeAll}
-      </MenuLink>
-    </Menu>
+      </Menu.Link>
+    </Menu.Root>
   );
 }
 

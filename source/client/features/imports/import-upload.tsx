@@ -10,7 +10,7 @@ import { DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FileField } from '#source/client/design-system/file-field';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProgressBar } from '#source/client/design-system/progress-bar';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
@@ -58,7 +58,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
   return (
     <Stack gap={Space.LARGE}>
       {outcome == null ? null : <ImportEndNotice outcome={outcome} />}
-      <DialogForm
+      <DialogForm.Root
         actions={
           <>
             <Button look={ButtonLook.SECONDARY} onClick={props.onCancel}>
@@ -79,7 +79,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
             value={progress.sentLineCount}
           />
         ) : null}
-      </DialogForm>
+      </DialogForm.Root>
     </Stack>
   );
 }
@@ -117,13 +117,13 @@ function ImportResult(props: ImportResultProps): ReactNode {
           <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
             {copy.import.rejectedRowsHelp}
           </Paragraph>
-          <List gap={Space.LARGE}>
+          <List.Root gap={Space.LARGE}>
             {props.result.rejectedRows.map((row) => (
-              <ListItem key={contentKey(row)}>
+              <List.Item key={contentKey(row)}>
                 {copy.import.fileLine} {row.lineNumber}: {rowProblemText(row.problem)}
-              </ListItem>
+              </List.Item>
             ))}
-          </List>
+          </List.Root>
         </Panel>
       ) : null}
     </>

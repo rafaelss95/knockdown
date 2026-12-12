@@ -11,7 +11,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import {
@@ -123,9 +123,9 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
       {props.analysis.stageJudgments.length > 1 ? (
         <>
           <Subheading>{copy.verdict.stages}</Subheading>
-          <List gap={Space.SMALL}>
+          <List.Root gap={Space.SMALL}>
             {props.analysis.stageJudgments.map((stage) => (
-              <ListItem key={contentKey(stage)}>
+              <List.Item key={contentKey(stage)}>
                 <Stack
                   align={Alignment.CENTER}
                   direction={Direction.ROW}
@@ -137,9 +137,9 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
                   </Text>
                   <VerdictBadge verdict={stage.judgment.verdict} />
                 </Stack>
-              </ListItem>
+              </List.Item>
             ))}
-          </List>
+          </List.Root>
         </>
       ) : null}
       <Paragraph size={TextSize.CAPTION} tone={Emphasis.FAINT}>

@@ -8,7 +8,7 @@ import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook, HandleButton } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { Dialog, DialogCancel, DialogForm, Sheet } from '#source/client/design-system/dialog';
+import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { EmptyState } from '#source/client/design-system/empty-state';
 import { PauseIcon, StopIcon } from '#source/client/design-system/icon';
 import {
@@ -26,7 +26,7 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
-import { AnchoredMenu, MenuAction } from '#source/client/design-system/menu';
+import { Menu } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { TextField } from '#source/client/design-system/text-field';
@@ -212,7 +212,7 @@ function FunnelCard(props: FunnelCardProps): ReactNode {
         ref={handle}
         tooltip={copy.action.move}
       />
-      <AnchoredMenu
+      <Menu.Anchored
         anchor={handle}
         isOpen={props.moves.chooserId() === opportunityId}
         label={copy.action.moveTo}
@@ -223,16 +223,16 @@ function FunnelCard(props: FunnelCardProps): ReactNode {
         {funnelColumns
           .filter((column) => column !== current)
           .map((column) => (
-            <MenuAction
+            <Menu.Action
               key={column}
               onClick={() => {
                 props.moves.request(props.item, column);
               }}
             >
               {funnelColumnLabel(column)}
-            </MenuAction>
+            </Menu.Action>
           ))}
-      </AnchoredMenu>
+      </Menu.Anchored>
       <ProblemList problems={props.moves.problemsOf(opportunityId)} />
     </KanbanCard>
   );
@@ -334,10 +334,10 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
       route="move-reason"
       title={moveLotsTitle(1)}
     >
-      <DialogForm
+      <DialogForm.Root
         actions={
           <>
-            <DialogCancel
+            <DialogForm.Cancel
               onClick={() => {
                 props.moves.closeReason();
               }}
@@ -363,7 +363,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
         <ProblemList
           problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}
         />
-      </DialogForm>
+      </DialogForm.Root>
     </Dialog>
   );
 }

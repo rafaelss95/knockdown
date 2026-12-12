@@ -9,13 +9,7 @@ import { DateField } from '#source/client/design-system/date-field';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { Space, Stack } from '#source/client/design-system/layout';
-import {
-  Definition,
-  DefinitionList,
-  DefinitionLook,
-  List,
-  ListItem,
-} from '#source/client/design-system/list';
+import { DefinitionList, DefinitionLook, List } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
@@ -101,9 +95,9 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   return (
     <>
       <Subheading>{copy.review.needed}</Subheading>
-      <DefinitionList look={DefinitionLook.ROWS}>
+      <DefinitionList.Root look={DefinitionLook.ROWS}>
         {props.view.analysis.neededReviews.map((subject) => (
-          <Definition
+          <DefinitionList.Item
             key={subject}
             term={
               <Stack gap={Space.XXSMALL}>
@@ -119,25 +113,25 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
             ) : (
               <Badge tone={Tone.SUCCESS}>{copy.review.reviewed}</Badge>
             )}
-          </Definition>
+          </DefinitionList.Item>
         ))}
-      </DefinitionList>
+      </DefinitionList.Root>
       {props.view.analysis.reviews.length === 0 ? (
         <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
           {copy.review.empty}
         </Paragraph>
       ) : null}
-      <List gap={Space.SMALL}>
+      <List.Root gap={Space.SMALL}>
         {props.view.analysis.reviews.map((entry) => (
-          <ListItem key={contentKey(entry)}>
+          <List.Item key={contentKey(entry)}>
             {formatCalendarDate(entry.review.reviewedOn)} ·{' '}
             {professionLabel(entry.review.profession)} · {entry.review.professionalName} (
             {entry.review.registrationNumber}) · {entry.review.scope} ·{' '}
             {entry.review.subjects.map((subject) => reviewSubjectLabel(subject)).join(', ')} ·{' '}
             {copy.common.author} {entry.authorName}
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
     </>
   );
 }

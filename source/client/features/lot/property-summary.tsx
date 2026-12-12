@@ -3,14 +3,7 @@ import type { LotPageView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { RowButton } from '#source/client/design-system/button';
 import { AlertIcon, LinkIcon } from '#source/client/design-system/icon';
-import {
-  Definition,
-  DefinitionList,
-  DefinitionLook,
-  List,
-  ListItem,
-  ListLook,
-} from '#source/client/design-system/list';
+import { DefinitionList, DefinitionLook, List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
@@ -57,9 +50,9 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
       media={props.view.photos.length === 0 ? null : <LotPhotos view={props.view} />}
       title={copy.lot.summary}
     >
-      <DefinitionList look={DefinitionLook.GRID}>
+      <DefinitionList.Root look={DefinitionLook.GRID}>
         {facts.map((fact) => (
-          <Definition
+          <DefinitionList.Item
             key={fact.label}
             term={
               <Text size={TextSize.CAPTION} tone={Emphasis.SOFT}>
@@ -70,9 +63,9 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
             <Text isNumeric size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
               {fact.value ?? copy.common.emptyCell}
             </Text>
-          </Definition>
+          </DefinitionList.Item>
         ))}
-      </DefinitionList>
+      </DefinitionList.Root>
       {lot.description.trim().length === 0 ? null : (
         <Paragraph hasLineBreaks size={TextSize.MEDIUM} tone={Emphasis.SOFT}>
           {lot.description}
@@ -100,9 +93,9 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
           {copy.task.nothingPending}
         </Paragraph>
       ) : (
-        <List look={ListLook.DIVIDED}>
+        <List.Root look={ListLook.DIVIDED}>
           {missingDataCount === 0 ? null : (
-            <ListItem>
+            <List.Item>
               <RowButton
                 icon={AlertIcon}
                 label={missingDataText(missingDataCount)}
@@ -110,10 +103,10 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
                   props.onCheck(LotAnchor.FACTS);
                 }}
               />
-            </ListItem>
+            </List.Item>
           )}
           {missingLinkCount === 0 ? null : (
-            <ListItem>
+            <List.Item>
               <RowButton
                 icon={LinkIcon}
                 label={missingLinksText(missingLinkCount)}
@@ -121,9 +114,9 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
                   props.onCheck(LotAnchor.DOCUMENTS);
                 }}
               />
-            </ListItem>
+            </List.Item>
           )}
-        </List>
+        </List.Root>
       )}
     </Panel>
   );

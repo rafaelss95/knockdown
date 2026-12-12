@@ -9,17 +9,20 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 import {
+  WizardBar,
+  WizardColumns,
   WizardList,
   WizardListItem,
   WizardListLook,
   WizardPanel,
   WizardPanelLook,
   WizardPart,
+  WizardRoot,
   WizardSlot,
   WizardSpan,
 } from '#source/client/design-system/wizard-frame';
 
-export function WizardCard(props: WizardCardProps): ReactNode {
+function WizardCard(props: WizardCardProps): ReactNode {
   return (
     <WizardPanel label={props.title} look={WizardPanelLook.CARD}>
       <WizardSlot part={WizardPart.EYEBROW}>
@@ -39,7 +42,7 @@ export function WizardCard(props: WizardCardProps): ReactNode {
   );
 }
 
-export function WizardAside(props: WizardAsideProps): ReactNode {
+function WizardAside(props: WizardAsideProps): ReactNode {
   return (
     <WizardPanel label={props.title} look={WizardPanelLook.ASIDE}>
       {props.eyebrow == null ? null : (
@@ -60,7 +63,7 @@ export function WizardAside(props: WizardAsideProps): ReactNode {
   );
 }
 
-export function WizardFootnote(props: WizardTextProps): ReactNode {
+function WizardFootnote(props: WizardTextProps): ReactNode {
   return (
     <WizardSlot part={WizardPart.FOOTNOTE}>
       <Paragraph>{props.children}</Paragraph>
@@ -68,7 +71,7 @@ export function WizardFootnote(props: WizardTextProps): ReactNode {
   );
 }
 
-export function WizardSource(props: WizardTextProps): ReactNode {
+function WizardSource(props: WizardTextProps): ReactNode {
   return (
     <WizardSlot part={WizardPart.SOURCE}>
       <Paragraph>{props.children}</Paragraph>
@@ -76,7 +79,7 @@ export function WizardSource(props: WizardTextProps): ReactNode {
   );
 }
 
-export function WizardWhy(props: WizardWhyProps): ReactNode {
+function WizardWhy(props: WizardWhyProps): ReactNode {
   return (
     <WizardSlot part={WizardPart.WHY}>
       <WizardSpan part={WizardPart.WHY_TITLE}>
@@ -141,6 +144,22 @@ export function NumberedSteps(props: NumberedStepsProps): ReactNode {
     </WizardList>
   );
 }
+
+export const Wizard = {
+  Aside: WizardAside,
+  Bar: WizardBar,
+  Card: WizardCard,
+  Columns: WizardColumns,
+  Footnote: WizardFootnote,
+  List: WizardList,
+  ListItem: WizardListItem,
+  Panel: WizardPanel,
+  Root: WizardRoot,
+  Slot: WizardSlot,
+  Source: WizardSource,
+  Span: WizardSpan,
+  Why: WizardWhy,
+} as const;
 
 type WizardCardProps = {
   actions: ReactNode;

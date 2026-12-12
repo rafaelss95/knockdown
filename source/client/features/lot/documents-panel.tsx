@@ -6,7 +6,7 @@ import { copy } from '#source/client/copy';
 import { ButtonSize, RowButton, RowLink } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FileIcon, PenIcon } from '#source/client/design-system/icon';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
@@ -32,9 +32,9 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   ] as const;
   return (
     <Panel anchorId={LotAnchor.DOCUMENTS} look={PanelLook.PLAIN} title={copy.common.documents}>
-      <List look={ListLook.DIVIDED}>
+      <List.Root look={ListLook.DIVIDED}>
         {documents.map((document) => (
-          <ListItem key={document.name}>
+          <List.Item key={document.name}>
             {document.link.length > 0 ? (
               <RowLink href={document.link} icon={FileIcon} label={document.label} />
             ) : (
@@ -47,9 +47,9 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
                 }}
               />
             )}
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
       <FormDialog
         doneText={copy.lot.linksSaved}
         isOpen={isEditing}

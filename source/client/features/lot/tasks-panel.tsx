@@ -4,7 +4,7 @@ import type { AnalyzedTask } from '#source/domain/tasks';
 import { copy } from '#source/client/copy';
 import { AlertIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/typography';
@@ -17,9 +17,9 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
     props.view.people.find((person) => person.id === personId)?.displayName ?? '';
   return (
     <Panel look={PanelLook.PLAIN} title={copy.task.title}>
-      <List gap={Space.MEDIUM} look={ListLook.BOXED}>
+      <List.Root gap={Space.MEDIUM} look={ListLook.BOXED}>
         {props.view.analysis.tasks.map((task) => (
-          <ListItem key={contentKey(task)}>
+          <List.Item key={contentKey(task)}>
             <Stack align={Alignment.START} direction={Direction.ROW} gap={Space.MEDIUM}>
               <AlertIcon tone={task.isCritical ? Tone.WARNING : Emphasis.SOFT} />
               <Stack gap={Space.XXSMALL}>
@@ -33,9 +33,9 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
                 </Paragraph>
               </Stack>
             </Stack>
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
     </Panel>
   );
 }

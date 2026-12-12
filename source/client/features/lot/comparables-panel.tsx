@@ -9,7 +9,7 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { LinkField } from '#source/client/design-system/link-field';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
@@ -87,9 +87,9 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
         </Paragraph>
       )}
       {props.view.comparables.length > 0 ? (
-        <List gap={Space.LARGE}>
+        <List.Root gap={Space.LARGE}>
           {props.view.comparables.map((entry) => (
-            <ListItem key={entry.id}>
+            <List.Item key={entry.id}>
               <Paragraph size={TextSize.BODY}>
                 <Text weight={TextWeight.SEMIBOLD}>
                   {comparableReachLabel(entry.comparable.reach)}
@@ -111,9 +111,9 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
               >
                 {copy.action.remove}
               </Button>
-            </ListItem>
+            </List.Item>
           ))}
-        </List>
+        </List.Root>
       ) : null}
       <ProblemList problems={action.problems()} />
       <FormDialog

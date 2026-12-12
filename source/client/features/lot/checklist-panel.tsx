@@ -6,7 +6,7 @@ import { copy } from '#source/client/copy';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
@@ -28,7 +28,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
     props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
   return props.view.opportunity.lot.saleType != null ? (
     <Panel look={PanelLook.PLAIN} title={copy.checklist.title}>
-      <List gap={Space.NONE} look={ListLook.FLUSH}>
+      <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.analysis.checklist.map((entry) => (
           <ChecklistItemView
             answer={answerOf(entry)}
@@ -38,7 +38,7 @@ export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
             opportunityId={props.view.opportunity.id}
           />
         ))}
-      </List>
+      </List.Root>
     </Panel>
   ) : null;
 }
@@ -54,7 +54,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
     source: formText(form, 'source'),
   });
   return (
-    <ListItem>
+    <List.Item>
       <FormDialog
         doneText={copy.checklist.answerSaved}
         isSaving={action.isSaving()}
@@ -90,7 +90,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
           name="source"
         />
       </FormDialog>
-    </ListItem>
+    </List.Item>
   );
 }
 

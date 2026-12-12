@@ -15,7 +15,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
@@ -68,7 +68,7 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
   };
   return (
     <Panel look={PanelLook.PLAIN} title={copy.decision.voting}>
-      <List gap={Space.NONE} look={ListLook.DIVIDED}>
+      <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
         {props.view.decisions.map((decision) => (
           <DecisionItem
             approved={props.view.approvedCeiling}
@@ -77,7 +77,7 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
             votes={votesOf(decision)}
           />
         ))}
-      </List>
+      </List.Root>
       <ProblemList problems={action.problems()} />
     </Panel>
   );
@@ -115,7 +115,7 @@ function VoteButtons(props: VoteButtonsProps): ReactNode {
 function DecisionItem(props: DecisionItemProps): ReactNode {
   const { decision } = props;
   return (
-    <ListItem>
+    <List.Item>
       <Stack gap={Space.SMALL}>
         <Stack
           align={Alignment.CENTER}
@@ -157,7 +157,7 @@ function DecisionItem(props: DecisionItemProps): ReactNode {
         </ChipList>
         {props.votes}
       </Stack>
-    </ListItem>
+    </List.Item>
   );
 }
 

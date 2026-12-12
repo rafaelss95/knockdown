@@ -13,7 +13,7 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { Space } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
@@ -54,7 +54,7 @@ export function CostSheet(props: CostSheetProps): ReactNode {
     props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
     <Panel look={PanelLook.PLAIN} title={copy.cost.sheet}>
-      <List gap={Space.NONE} look={ListLook.FLUSH}>
+      <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
         {props.analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
             amountInCents={amountAt(index)}
@@ -66,7 +66,7 @@ export function CostSheet(props: CostSheetProps): ReactNode {
           />
         ))}
         {props.analysis.debtLine ? <DebtCostLine line={props.analysis.debtLine} /> : null}
-      </List>
+      </List.Root>
       <CostLineDialog line={null} onView={props.onView} opportunityId={props.opportunityId} />
     </Panel>
   );
@@ -74,7 +74,7 @@ export function CostSheet(props: CostSheetProps): ReactNode {
 
 function CostLineItem(props: CostLineItemProps): ReactNode {
   return (
-    <ListItem>
+    <List.Item>
       <CostLineDialog
         line={props.line}
         onView={props.onView}
@@ -100,13 +100,13 @@ function CostLineItem(props: CostLineItemProps): ReactNode {
         itemizedInCents={props.itemizedInCents}
         line={props.line}
       />
-    </ListItem>
+    </List.Item>
   );
 }
 
 function DebtCostLine(props: DebtCostLineProps): ReactNode {
   return (
-    <ListItem>
+    <List.Item>
       <Paragraph size={TextSize.SMALL}>
         <Text weight={TextWeight.SEMIBOLD}>{copy.debt.buyerTitle}</Text>{' '}
         <Text tone={Emphasis.SOFT}>
@@ -114,7 +114,7 @@ function DebtCostLine(props: DebtCostLineProps): ReactNode {
         </Text>{' '}
         <Text isNumeric>{formatMoney(props.line.amountInCents)}</Text>
       </Paragraph>
-    </ListItem>
+    </List.Item>
   );
 }
 

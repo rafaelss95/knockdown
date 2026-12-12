@@ -19,7 +19,7 @@ import { useFailureRetry, useSentinel } from '#source/client/design-system/infin
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
-import { Timeline, TimelineItem } from '#source/client/design-system/timeline';
+import { Timeline } from '#source/client/design-system/timeline';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { activityIcon } from '#source/client/features/common/activity-icon';
@@ -87,11 +87,11 @@ export function NotificationList(props: NotificationListProps): ReactNode {
   return (
     <>
       <ProblemList problems={problems} />
-      <Timeline>
+      <Timeline.Root>
         {entries.map((entry) => (
           <NotificationItem entry={entry} key={contentKey(entry)} onMark={mark} onUndo={undo} />
         ))}
-      </Timeline>
+      </Timeline.Root>
       {hasMore ? (
         <ListSentinel
           isLoading={isLoading}
@@ -136,7 +136,7 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
   const { activityNumber, isUnread } = props.entry;
   const markRead = async (): Promise<void> => props.onMark(activityNumber, true);
   return (
-    <TimelineItem
+    <Timeline.Item
       actions={
         <>
           {undoneId == null ? null : (

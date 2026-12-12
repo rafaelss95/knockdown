@@ -8,7 +8,7 @@ import { DecimalField } from '#source/client/design-system/decimal-field';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
@@ -55,7 +55,7 @@ const saleTypeOptions = [
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
     <Panel anchorId={LotAnchor.FACTS} look={PanelLook.PLAIN} title={copy.lot.facts}>
-      <List gap={Space.NONE} look={ListLook.FLUSH}>
+      <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
         {props.view.fields.map((entry) => (
           <FactItem
             entry={entry}
@@ -64,7 +64,7 @@ export function LotFacts(props: LotFactsProps): ReactNode {
             opportunityId={props.view.opportunity.id}
           />
         ))}
-      </List>
+      </List.Root>
     </Panel>
   );
 }
@@ -78,7 +78,7 @@ function FactItem(props: FactItemProps): ReactNode {
   const value: LotFieldValue = props.entry.current?.value ?? null;
   const label = lotFieldLabel(props.entry.field);
   return (
-    <ListItem>
+    <List.Item>
       <FormDialog
         doneText={copy.common.factSaved}
         isSaving={action.isSaving()}
@@ -105,22 +105,22 @@ function FactItem(props: FactItemProps): ReactNode {
             <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
               {copy.common.fieldHistory}
             </Text>
-            <List>
+            <List.Root>
               {props.entry.history.map((version) => (
-                <ListItem key={contentKey(version)}>
+                <List.Item key={contentKey(version)}>
                   <Text size={TextSize.SMALL}>
                     {formatDateTime(version.createdAt)} ·{' '}
                     {fieldValueText(props.entry.field, version.value)} ·{' '}
                     {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
                     {version.authorName}
                   </Text>
-                </ListItem>
+                </List.Item>
               ))}
-            </List>
+            </List.Root>
           </Stack>
         ) : null}
       </FormDialog>
-    </ListItem>
+    </List.Item>
   );
 }
 

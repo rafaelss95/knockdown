@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import type { Tone } from '#source/client/design-system/tone';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function FigureList(props: FigureListProps): ReactNode {
   return (
-    <DefinitionList
+    <DefinitionList.Root
       look={props.isAlignedWithCards === true ? DefinitionLook.CARD_COLUMNS : DefinitionLook.GRID}
     >
       {props.figures.map((figure) => (
-        <Definition
+        <DefinitionList.Item
           key={figure.label}
           term={
             <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
@@ -26,9 +26,9 @@ export function FigureList(props: FigureListProps): ReactNode {
           >
             {figure.value}
           </Text>
-        </Definition>
+        </DefinitionList.Item>
       ))}
-    </DefinitionList>
+    </DefinitionList.Root>
   );
 }
 

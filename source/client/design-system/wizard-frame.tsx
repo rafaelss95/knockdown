@@ -33,7 +33,7 @@ export enum WizardPart {
   WHY_TITLE = 'wizard-why-title',
 }
 
-export function Wizard(props: WizardFrameProps): ReactNode {
+export function WizardRoot(props: WizardFrameProps): ReactNode {
   return <div className="wizard">{props.children}</div>;
 }
 

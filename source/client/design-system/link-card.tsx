@@ -2,22 +2,22 @@ import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { ChevronRightIcon } from '#source/client/design-system/icon';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { CardLink } from '#source/client/design-system/text-link';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function LinkCardList(props: LinkCardListProps): ReactNode {
   return (
-    <List gap={Space.MEDIUM} look={ListLook.LINKS}>
+    <List.Root gap={Space.MEDIUM} look={ListLook.LINKS}>
       {props.children}
-    </List>
+    </List.Root>
   );
 }
 
 export function LinkCard(props: LinkCardProps): ReactNode {
   return (
-    <ListItem>
+    <List.Item>
       <CardLink href={props.href} isCurrent={props.isCurrent}>
         <props.icon />
         <Stack isGrowing>
@@ -31,7 +31,7 @@ export function LinkCard(props: LinkCardProps): ReactNode {
         </Text>
         <ChevronRightIcon />
       </CardLink>
-    </ListItem>
+    </List.Item>
   );
 }
 

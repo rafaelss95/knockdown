@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { SettingsView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Emphasis } from '#source/client/design-system/tone';
@@ -26,9 +26,9 @@ export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
           {copy.decision.empty}
         </Paragraph>
       ) : (
-        <List gap={Space.NONE} look={ListLook.DIVIDED}>
+        <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
           {decisions.map((decision) => (
-            <ListItem key={`${decision.opportunityId}-${decision.subject}`}>
+            <List.Item key={`${decision.opportunityId}-${decision.subject}`}>
               <Stack gap={Space.XXSMALL}>
                 <TextLink href={lotPath(decision.opportunityId)} size={TextSize.MEDIUM}>
                   {groupDecisionTitle(
@@ -52,9 +52,9 @@ export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
                   )}
                 </Text>
               </Stack>
-            </ListItem>
+            </List.Item>
           ))}
-        </List>
+        </List.Root>
       )}
     </Panel>
   );

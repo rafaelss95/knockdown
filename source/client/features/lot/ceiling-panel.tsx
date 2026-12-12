@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
@@ -19,7 +19,7 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
   });
   return (
     <Panel look={PanelLook.PLAIN} title={copy.verdict.ceiling}>
-      <DefinitionList look={DefinitionLook.ROWS}>
+      <DefinitionList.Root look={DefinitionLook.ROWS}>
         <CeilingRow
           label={copy.verdict.ceilingToday}
           note={plan == null ? copy.verdict.calculationPending : bindingLabel(plan.bindingLimit)}
@@ -53,14 +53,14 @@ export function CeilingPanel(props: CeilingPanelProps): ReactNode {
             />
           </>
         )}
-      </DefinitionList>
+      </DefinitionList.Root>
     </Panel>
   );
 }
 
 function CeilingRow(props: CeilingRowProps): ReactNode {
   return (
-    <Definition
+    <DefinitionList.Item
       term={
         <Stack gap={Space.XXSMALL}>
           <Text size={TextSize.BODY} weight={TextWeight.MEDIUM}>
@@ -77,7 +77,7 @@ function CeilingRow(props: CeilingRowProps): ReactNode {
       <Text isNumeric size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
         {props.value}
       </Text>
-    </Definition>
+    </DefinitionList.Item>
   );
 }
 

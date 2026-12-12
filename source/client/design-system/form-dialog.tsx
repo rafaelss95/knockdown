@@ -6,7 +6,7 @@ import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Button } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { Dialog, DialogCancel, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { DialogBody } from '#source/client/design-system/dialog-route';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
@@ -41,11 +41,11 @@ export function FormDialog(props: FormDialogProps): ReactNode {
     >
       {(close) => (
         <>
-          <DialogForm
+          <DialogForm.Root
             actions={
               <>
                 {props.secondaryAction}
-                <DialogCancel
+                <DialogForm.Cancel
                   onClick={() => {
                     if (isEdited) {
                       setIsAsking(true);
@@ -76,7 +76,7 @@ export function FormDialog(props: FormDialogProps): ReactNode {
           >
             <DialogBody>{props.children}</DialogBody>
             <ProblemList problems={props.problems} />
-          </DialogForm>
+          </DialogForm.Root>
           <DiscardDialog
             isOpen={isAsking}
             onDiscard={close}

@@ -34,7 +34,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
@@ -193,9 +193,9 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
   return (
     <Panel look={PanelLook.PLAIN} title={pendingInvitationsTitle(invitations.length)}>
       <ProblemList problems={action.problems()} />
-      <List look={ListLook.DIVIDED}>
+      <List.Root look={ListLook.DIVIDED}>
         {invitations.map((invitation) => (
-          <ListItem key={invitation.id}>
+          <List.Item key={invitation.id}>
             {hasBounced(invitation.delivery) ? (
               <Callout icon={AlertIcon} tone={Tone.WARNING}>
                 {bouncedInvitationText(invitation.email)}
@@ -238,9 +238,9 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
                 </RowActions>
               ) : null}
             </Stack>
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
     </Panel>
   );
 }

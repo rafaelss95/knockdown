@@ -12,17 +12,7 @@ import { Stepper, StepState } from '#source/client/design-system/stepper';
 import { TextLink } from '#source/client/design-system/text-link';
 import { Tone } from '#source/client/design-system/tone';
 import { Text } from '#source/client/design-system/typography';
-import {
-  LegendList,
-  NoteGrid,
-  NumberedSteps,
-  WizardAside,
-  WizardCard,
-  WizardFootnote,
-  WizardSource,
-  WizardWhy,
-} from '#source/client/design-system/wizard';
-import { Wizard, WizardBar, WizardColumns } from '#source/client/design-system/wizard-frame';
+import { LegendList, NoteGrid, NumberedSteps, Wizard } from '#source/client/design-system/wizard';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { finishOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
@@ -60,8 +50,8 @@ export function onboardingStepName(stepNumber: number): string {
 export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
   const current = props.group;
   return current ? (
-    <Wizard>
-      <WizardBar
+    <Wizard.Root>
+      <Wizard.Bar
         brandMark={<BrandMark tone={Tone.ACCENT} />}
         brandName={copy.app.productName}
         end={
@@ -78,12 +68,12 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactNode {
           state: stepState(index + 1, props.stepNumber),
         }))}
       />
-      <WizardColumns>
+      <Wizard.Columns>
         <EvidenceClasses />
         <StepCard group={current} onStep={props.onStep} stepNumber={props.stepNumber} />
         <NextSteps />
-      </WizardColumns>
-    </Wizard>
+      </Wizard.Columns>
+    </Wizard.Root>
   ) : (
     <FirstGroup />
   );
@@ -105,7 +95,7 @@ function StepCard(props: StepCardProps): ReactNode {
   const next = nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER];
   const isFirst = props.stepNumber === 1;
   return (
-    <WizardCard
+    <Wizard.Card
       actions={
         <>
           <Button
@@ -140,7 +130,7 @@ function StepCard(props: StepCardProps): ReactNode {
       {isFirst ? (
         <>
           <NoteGrid notes={limits.map(([tag, text]) => ({ tag, text }))} />
-          <WizardSource>{copy.common.exampleShort}</WizardSource>
+          <Wizard.Source>{copy.common.exampleShort}</Wizard.Source>
         </>
       ) : null}
       {props.stepNumber === STEP_COUNT ? (
@@ -148,28 +138,28 @@ function StepCard(props: StepCardProps): ReactNode {
           {copy.onboarding.whyText}
         </Callout>
       ) : null}
-    </WizardCard>
+    </Wizard.Card>
   );
 }
 
 function EvidenceClasses(): ReactNode {
   return (
-    <WizardAside eyebrow={copy.onboarding.classLabel} title={copy.onboarding.classTitle}>
+    <Wizard.Aside eyebrow={copy.onboarding.classLabel} title={copy.onboarding.classTitle}>
       <LegendList entries={evidenceClasses.map(([fill, name, note]) => ({ fill, name, note }))} />
-      <WizardFootnote>{copy.onboarding.classFooter}</WizardFootnote>
-    </WizardAside>
+      <Wizard.Footnote>{copy.onboarding.classFooter}</Wizard.Footnote>
+    </Wizard.Aside>
   );
 }
 
 function NextSteps(): ReactNode {
   return (
-    <WizardAside title={copy.onboarding.nextLabel}>
+    <Wizard.Aside title={copy.onboarding.nextLabel}>
       <NumberedSteps
         firstNumber={FIRST_NEXT_STEP_NUMBER}
         steps={nextSteps.map(([name, note]) => ({ name, note }))}
       />
-      <WizardWhy title={copy.onboarding.why}>{copy.onboarding.whyText}</WizardWhy>
-    </WizardAside>
+      <Wizard.Why title={copy.onboarding.why}>{copy.onboarding.whyText}</Wizard.Why>
+    </Wizard.Aside>
   );
 }
 

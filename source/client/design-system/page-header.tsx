@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 import type { BreadcrumbTrail } from '#source/client/design-system/breadcrumb';
 import { Breadcrumb } from '#source/client/design-system/breadcrumb';
-import { HeaderArea, HeaderGrid, HeaderSlot } from '#source/client/design-system/header-grid';
+import { HeaderArea, HeaderGrid } from '#source/client/design-system/header-grid';
 import {
   Heading,
   HeadingLevel,
@@ -16,11 +16,11 @@ export const PageHeaderAccessory = PageHeaderAccessoryContext.Provider;
 export function PageHeader(props: PageHeaderProps): ReactNode {
   const accessory = useContext(PageHeaderAccessoryContext);
   return (
-    <HeaderGrid isCompact={props.isCompact}>
+    <HeaderGrid.Root isCompact={props.isCompact}>
       {props.breadcrumb == null ? null : (
         <Breadcrumb label={props.title} trail={props.breadcrumb} />
       )}
-      <HeaderSlot area={HeaderArea.TITLE}>
+      <HeaderGrid.Slot area={HeaderArea.TITLE}>
         <Heading
           id={props.titleId}
           level={HeadingLevel.ONE}
@@ -29,18 +29,18 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
         >
           {props.title}
         </Heading>
-      </HeaderSlot>
+      </HeaderGrid.Slot>
       {props.actions == null ? null : (
-        <HeaderSlot area={HeaderArea.ACTIONS}>{props.actions}</HeaderSlot>
+        <HeaderGrid.Slot area={HeaderArea.ACTIONS}>{props.actions}</HeaderGrid.Slot>
       )}
       {accessory}
       {props.subtitle == null ? null : (
-        <HeaderSlot area={HeaderArea.SUBTITLE}>{props.subtitle}</HeaderSlot>
+        <HeaderGrid.Slot area={HeaderArea.SUBTITLE}>{props.subtitle}</HeaderGrid.Slot>
       )}
       {props.details == null ? null : (
-        <HeaderSlot area={HeaderArea.DETAILS}>{props.details}</HeaderSlot>
+        <HeaderGrid.Slot area={HeaderArea.DETAILS}>{props.details}</HeaderGrid.Slot>
       )}
-    </HeaderGrid>
+    </HeaderGrid.Root>
   );
 }
 

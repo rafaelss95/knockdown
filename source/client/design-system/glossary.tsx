@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function Glossary(props: GlossaryProps): ReactNode {
   return (
-    <DefinitionList look={DefinitionLook.DIVIDED}>
+    <DefinitionList.Root look={DefinitionLook.DIVIDED}>
       {props.entries.map((entry) => (
-        <Definition
+        <DefinitionList.Item
           key={entry.term}
           term={
             <Text size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
@@ -18,9 +18,9 @@ export function Glossary(props: GlossaryProps): ReactNode {
           <Text size={TextSize.MEDIUM} tone={Emphasis.SOFT}>
             {entry.definition}
           </Text>
-        </Definition>
+        </DefinitionList.Item>
       ))}
-    </DefinitionList>
+    </DefinitionList.Root>
   );
 }
 

@@ -4,7 +4,7 @@ import type { Activity } from '#source/contract/shared';
 import { activityDetail } from '#source/client/activity';
 import { copy } from '#source/client/copy';
 import { Collapsible } from '#source/client/design-system/collapsible';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
@@ -17,9 +17,9 @@ import { entryCountText } from '#source/client/texts/sentences';
 export function HistoryPanel(props: LotRecordsProps): ReactNode {
   return (
     <Panel look={PanelLook.PLAIN} title={copy.common.history}>
-      <List>
+      <List.Root>
         {props.view.versions.map((version) => (
-          <ListItem key={contentKey(version)}>
+          <List.Item key={contentKey(version)}>
             <Text size={TextSize.SMALL}>
               {formatDateTime(version.createdAt)} · {version.origin} ·{' '}
               {formatMoney(version.lot.priceInCents)}
@@ -27,9 +27,9 @@ export function HistoryPanel(props: LotRecordsProps): ReactNode {
                 ? ` · ${version.changedFields.map((field) => lotFieldLabel(field)).join(', ')}`
                 : ''}
             </Text>
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
     </Panel>
   );
 }
@@ -44,16 +44,16 @@ export function LotActivityPanel(props: LotRecordsProps): ReactNode {
   return props.view.activities.length > 0 ? (
     <Panel look={PanelLook.PLAIN} title={copy.lot.activity}>
       <Collapsible label={entryCountText(props.view.activities.length)}>
-        <List>
+        <List.Root>
           {props.view.activities.map((activity) => (
-            <ListItem key={contentKey(activity)}>
+            <List.Item key={contentKey(activity)}>
               <Paragraph size={TextSize.SMALL}>{activityText(activity)}</Paragraph>
               <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
                 {authorOf(activity)} · {formatDateTime(activity.createdAt)}
               </Paragraph>
-            </ListItem>
+            </List.Item>
           ))}
-        </List>
+        </List.Root>
       </Collapsible>
     </Panel>
   ) : null;

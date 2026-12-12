@@ -9,12 +9,7 @@ import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Dialog } from '#source/client/design-system/dialog';
 import { ArchiveIcon, ArchiveRestoreIcon, KanbanIcon } from '#source/client/design-system/icon';
-import {
-  Menu,
-  MenuAction,
-  MenuAlignment,
-  MenuTriggerLook,
-} from '#source/client/design-system/menu';
+import { Menu, MenuAlignment, MenuTriggerLook } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { Tone } from '#source/client/design-system/tone';
@@ -198,27 +193,27 @@ export function LotMenu(props: LotMenuProps): ReactNode {
   const actions = useLotActions(props.target, [item]);
   return (
     <>
-      <Menu
+      <Menu.Root
         align={MenuAlignment.END}
         label={lotActionsLabel(lotTitle(item.opportunity.lot))}
         look={MenuTriggerLook.ICON}
         tooltip={copy.lot.actions}
       >
         {item.archive == null ? (
-          <MenuAction icon={KanbanIcon} onClick={actions.handleMove}>
+          <Menu.Action icon={KanbanIcon} onClick={actions.handleMove}>
             {copy.funnel.move}
-          </MenuAction>
+          </Menu.Action>
         ) : null}
         {item.archive == null ? (
-          <MenuAction icon={ArchiveIcon} onClick={actions.handleArchive}>
+          <Menu.Action icon={ArchiveIcon} onClick={actions.handleArchive}>
             {copy.action.archive}
-          </MenuAction>
+          </Menu.Action>
         ) : (
-          <MenuAction icon={ArchiveRestoreIcon} onClick={actions.handleRestore}>
+          <Menu.Action icon={ArchiveRestoreIcon} onClick={actions.handleRestore}>
             {copy.action.restore}
-          </MenuAction>
+          </Menu.Action>
         )}
-      </Menu>
+      </Menu.Root>
       {actions.feedback}
     </>
   );

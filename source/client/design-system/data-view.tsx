@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { Tone } from '#source/client/design-system/tone';
 import { designText } from '#source/client/design-system/design-text';
-import { Definition, DefinitionList, DefinitionLook } from '#source/client/design-system/list';
+import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { SelectCheck } from '#source/client/design-system/select-check';
 import '#source/client/design-system/data-view.css';
 import '#source/client/design-system/stretched-link.css';
@@ -160,9 +160,9 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                   </span>
                 ))}
               </div>
-              <DefinitionList look={DefinitionLook.GRID}>
+              <DefinitionList.Root look={DefinitionLook.GRID}>
                 {fields.map((column) => (
-                  <Definition
+                  <DefinitionList.Item
                     key={column.label}
                     term={
                       <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
@@ -173,9 +173,9 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                     <Text isNumeric size={TextSize.BODY}>
                       {cellValue(column, row)}
                     </Text>
-                  </Definition>
+                  </DefinitionList.Item>
                 ))}
-              </DefinitionList>
+              </DefinitionList.Root>
               {actions.map((column) => (
                 <div className="data-card-actions" key={column.label}>
                   {column.value(row)}

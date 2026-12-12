@@ -9,17 +9,12 @@ import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
-import {
-  Dialog,
-  DialogActions,
-  DialogCancel,
-  DialogForm,
-} from '#source/client/design-system/dialog';
+import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListLook } from '#source/client/design-system/list';
+import { List, ListLook } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
@@ -107,10 +102,10 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
         >
           {(close) =>
             pending == null ? (
-              <DialogForm
+              <DialogForm.Root
                 actions={
                   <>
-                    <DialogCancel onClick={close} />
+                    <DialogForm.Cancel onClick={close} />
                     <Button isBusy={action.isSaving()} isSubmit>
                       {copy.action.save}
                     </Button>
@@ -124,7 +119,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               >
                 <BidFields view={props.view} />
                 <ProblemList problems={action.problems()} />
-              </DialogForm>
+              </DialogForm.Root>
             ) : (
               <BidConfirmation
                 bid={pending}
@@ -148,7 +143,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
     >
       <ProblemList problems={listAction.problems()} />
       {props.view.bids.length === 0 ? null : (
-        <List gap={Space.NONE} look={ListLook.DIVIDED}>
+        <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
           {props.view.bids.map((bid) => (
             <BidItem
               bid={bid}
@@ -162,7 +157,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
             />
           ))}
-        </List>
+        </List.Root>
       )}
     </Panel>
   );
@@ -237,7 +232,7 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
         </Paragraph>
       ) : null}
       <ProblemList problems={props.problems} />
-      <DialogActions>
+      <DialogForm.Actions>
         <Button
           look={ButtonLook.SECONDARY}
           onClick={() => {
@@ -253,7 +248,7 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
         >
           {copy.bid.confirm}
         </Button>
-      </DialogActions>
+      </DialogForm.Actions>
     </Fieldset>
   );
 }
@@ -261,7 +256,7 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
 function BidItem(props: BidItemProps): ReactNode {
   const terms = bidTermsText(props.bid);
   return (
-    <ListItem>
+    <List.Item>
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Stack gap={Space.XXSMALL} isGrowing>
           <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
@@ -298,7 +293,7 @@ function BidItem(props: BidItemProps): ReactNode {
           />
         </Stack>
       </Stack>
-    </ListItem>
+    </List.Item>
   );
 }
 

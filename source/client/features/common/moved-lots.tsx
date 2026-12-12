@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem, ListMarker } from '#source/client/design-system/list';
+import { List, ListMarker } from '#source/client/design-system/list';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { destinationText, moreLotsText } from '#source/client/texts/sentences';
@@ -23,12 +23,12 @@ export function LotNames(props: LotNamesProps): ReactNode {
   const shown = props.lots.slice(0, SHOWN_LOT_COUNT);
   const hiddenCount = props.lots.length - shown.length;
   return (
-    <List gap={Space.XSMALL} marker={ListMarker.BULLET}>
+    <List.Root gap={Space.XSMALL} marker={ListMarker.BULLET}>
       {shown.map((lot) => (
-        <ListItem key={lot.id}>{lot.title}</ListItem>
+        <List.Item key={lot.id}>{lot.title}</List.Item>
       ))}
-      {hiddenCount > 0 ? <ListItem>{moreLotsText(hiddenCount)}</ListItem> : null}
-    </List>
+      {hiddenCount > 0 ? <List.Item>{moreLotsText(hiddenCount)}</List.Item> : null}
+    </List.Root>
   );
 }
 

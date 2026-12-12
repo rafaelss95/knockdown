@@ -23,7 +23,7 @@ import { useSmallScreen } from '#source/client/design-system/view-preference';
 
 export const Dialog: (props: DialogProps) => ReactNode = DialogFrame;
 
-export function DialogForm(props: DialogFormProps): ReactNode {
+function DialogFormRoot(props: DialogFormProps): ReactNode {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
   const lock = useContext(DialogLock);
@@ -73,7 +73,7 @@ export function DialogForm(props: DialogFormProps): ReactNode {
   );
 }
 
-export function DialogCancel(props: DialogCancelProps): ReactNode {
+function DialogCancel(props: DialogCancelProps): ReactNode {
   const isBusy = useIsFormBusy();
   return (
     <Button
@@ -86,7 +86,7 @@ export function DialogCancel(props: DialogCancelProps): ReactNode {
   );
 }
 
-export function DialogActions(props: DialogActionsProps): ReactNode {
+function DialogActions(props: DialogActionsProps): ReactNode {
   return <div className="dialog-actions">{props.children}</div>;
 }
 
@@ -151,6 +151,12 @@ export function Sheet(props: SheetProps): ReactNode {
     </Drawer.Root>
   );
 }
+
+export const DialogForm = {
+  Actions: DialogActions,
+  Cancel: DialogCancel,
+  Root: DialogFormRoot,
+} as const;
 
 type DialogProps = DialogFrameProps & RequiredRoute;
 

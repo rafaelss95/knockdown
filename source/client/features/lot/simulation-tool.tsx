@@ -16,7 +16,7 @@ import { DataView } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { Space, Stack } from '#source/client/design-system/layout';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { PageForm } from '#source/client/design-system/page-form';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
@@ -108,15 +108,15 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
   return (
     <Panel look={PanelLook.PLAIN} title={copy.scenario.simulationResult}>
       {props.simulated.problems.length > 0 ? (
-        <List gap={Space.LARGE}>
+        <List.Root gap={Space.LARGE}>
           {props.simulated.problems.map((problem) => (
-            <ListItem key={problem}>
+            <List.Item key={problem}>
               <Text size={TextSize.BODY} tone={Tone.WARNING}>
                 {groupProblemLabel(problem)}
               </Text>
-            </ListItem>
+            </List.Item>
           ))}
-        </List>
+        </List.Root>
       ) : null}
       {plan ? (
         <>

@@ -37,7 +37,7 @@ function isNumbered(marker: ListMarker): boolean {
   }
 }
 
-export function List(props: ListProps): ReactNode {
+function ListRoot(props: ListProps): ReactNode {
   const marker = props.marker ?? ListMarker.NONE;
   const gap = props.gap ?? Space.SMALL;
   const look = props.look ?? ListLook.PLAIN;
@@ -53,11 +53,11 @@ export function List(props: ListProps): ReactNode {
   );
 }
 
-export function ListItem(props: ListItemProps): ReactNode {
+function ListItem(props: ListItemProps): ReactNode {
   return <li className="list-item">{props.children}</li>;
 }
 
-export function DefinitionList(props: DefinitionListProps): ReactNode {
+function DefinitionListRoot(props: DefinitionListProps): ReactNode {
   return (
     <dl className="definition-list" data-look={props.look ?? DefinitionLook.STACKED}>
       {props.children}
@@ -65,7 +65,7 @@ export function DefinitionList(props: DefinitionListProps): ReactNode {
   );
 }
 
-export function Definition(props: DefinitionProps): ReactNode {
+function DefinitionItem(props: DefinitionProps): ReactNode {
   return (
     <div className="definition">
       <dt className="definition-term">{props.term}</dt>
@@ -73,6 +73,9 @@ export function Definition(props: DefinitionProps): ReactNode {
     </div>
   );
 }
+
+export const List = { Item: ListItem, Root: ListRoot } as const;
+export const DefinitionList = { Item: DefinitionItem, Root: DefinitionListRoot } as const;
 
 type ListProps = {
   children: ReactNode;

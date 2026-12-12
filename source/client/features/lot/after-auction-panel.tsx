@@ -3,7 +3,7 @@ import type { LotPageView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Space } from '#source/client/design-system/layout';
-import { List, ListItem } from '#source/client/design-system/list';
+import { List } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import {
@@ -21,9 +21,9 @@ import { resaleChecklist } from '#source/domain/after-auction';
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
   return props.view.afterAuction ? (
     <Panel look={PanelLook.PLAIN} title={copy.checklist.afterAuction}>
-      <List gap={Space.LARGE}>
+      <List.Root gap={Space.LARGE}>
         {props.view.afterAuction.map((entry) => (
-          <ListItem key={contentKey(entry)}>
+          <List.Item key={contentKey(entry)}>
             <Paragraph size={TextSize.BODY} weight={TextWeight.SEMIBOLD}>
               {afterAuctionStepLabel(entry.step)}
               {entry.dueOn != null ? (
@@ -38,15 +38,15 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
             <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
               {afterAuctionStepText(entry.step)}
             </Paragraph>
-          </ListItem>
+          </List.Item>
         ))}
-      </List>
+      </List.Root>
       <Subheading>{copy.checklist.resale}</Subheading>
-      <List gap={Space.LARGE}>
+      <List.Root gap={Space.LARGE}>
         {resaleChecklist.map((document) => (
-          <ListItem key={document}>{resaleDocumentLabel(document)}</ListItem>
+          <List.Item key={document}>{resaleDocumentLabel(document)}</List.Item>
         ))}
-      </List>
+      </List.Root>
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
         {copy.checklist.afterAuctionNote}
       </Paragraph>

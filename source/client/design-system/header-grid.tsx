@@ -8,7 +8,7 @@ export enum HeaderArea {
   TITLE = 'page-title',
 }
 
-export function HeaderGrid(props: HeaderGridProps): ReactNode {
+function HeaderGridRoot(props: HeaderGridProps): ReactNode {
   return (
     <header className="page-header" data-size={props.isCompact === true ? 'compact' : undefined}>
       {props.children}
@@ -16,9 +16,11 @@ export function HeaderGrid(props: HeaderGridProps): ReactNode {
   );
 }
 
-export function HeaderSlot(props: HeaderSlotProps): ReactNode {
+function HeaderSlot(props: HeaderSlotProps): ReactNode {
   return <div className={props.area}>{props.children}</div>;
 }
+
+export const HeaderGrid = { Root: HeaderGridRoot, Slot: HeaderSlot } as const;
 
 type HeaderGridProps = { children: ReactNode; isCompact?: boolean | undefined };
 

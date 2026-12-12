@@ -4,12 +4,10 @@ import { copy } from '#source/client/copy';
 import { Divider } from '#source/client/design-system/divider';
 import { Space } from '#source/client/design-system/layout';
 import {
-  Definition,
   DefinitionList,
   DefinitionLook,
   List,
   ListLook,
-  ListItem,
   ListMarker,
 } from '#source/client/design-system/list';
 import { TextLink } from '#source/client/design-system/text-link';
@@ -18,15 +16,15 @@ import { markupProblems } from '#tests/client/clean-markup';
 test('lists items with bullets, numbers, or nothing, and announces an alert list', () => {
   render(
     <>
-      <List gap={Space.SMALL} look={ListLook.DIVIDED} marker={ListMarker.BULLET}>
-        <ListItem>{copy.common.reason}</ListItem>
-      </List>
-      <List look={ListLook.BOXED} marker={ListMarker.NUMBER}>
-        <ListItem>{copy.action.move}</ListItem>
-      </List>
-      <List isAnnounced look={ListLook.PLAIN} marker={ListMarker.NONE}>
-        <ListItem>{copy.address.city}</ListItem>
-      </List>
+      <List.Root gap={Space.SMALL} look={ListLook.DIVIDED} marker={ListMarker.BULLET}>
+        <List.Item>{copy.common.reason}</List.Item>
+      </List.Root>
+      <List.Root look={ListLook.BOXED} marker={ListMarker.NUMBER}>
+        <List.Item>{copy.action.move}</List.Item>
+      </List.Root>
+      <List.Root isAnnounced look={ListLook.PLAIN} marker={ListMarker.NONE}>
+        <List.Item>{copy.address.city}</List.Item>
+      </List.Root>
     </>,
   );
   const [bullets, numbers] = screen.getAllByRole('list');
@@ -42,18 +40,18 @@ test('lists items with bullets, numbers, or nothing, and announces an alert list
 test('pairs terms with their values on a grid or as a divided list', () => {
   const { container } = render(
     <>
-      <DefinitionList look={DefinitionLook.GRID}>
-        <Definition term={copy.address.city}>{copy.common.reason}</Definition>
-      </DefinitionList>
-      <DefinitionList look={DefinitionLook.DIVIDED}>
-        <Definition term={copy.filter.title}>{copy.action.move}</Definition>
-      </DefinitionList>
-      <DefinitionList look={DefinitionLook.ROWS}>
-        <Definition term={copy.app.loading}>{copy.funnel.title}</Definition>
-      </DefinitionList>
-      <DefinitionList look={DefinitionLook.STACKED}>
-        <Definition term={copy.action.remove}>{copy.action.save}</Definition>
-      </DefinitionList>
+      <DefinitionList.Root look={DefinitionLook.GRID}>
+        <DefinitionList.Item term={copy.address.city}>{copy.common.reason}</DefinitionList.Item>
+      </DefinitionList.Root>
+      <DefinitionList.Root look={DefinitionLook.DIVIDED}>
+        <DefinitionList.Item term={copy.filter.title}>{copy.action.move}</DefinitionList.Item>
+      </DefinitionList.Root>
+      <DefinitionList.Root look={DefinitionLook.ROWS}>
+        <DefinitionList.Item term={copy.app.loading}>{copy.funnel.title}</DefinitionList.Item>
+      </DefinitionList.Root>
+      <DefinitionList.Root look={DefinitionLook.STACKED}>
+        <DefinitionList.Item term={copy.action.remove}>{copy.action.save}</DefinitionList.Item>
+      </DefinitionList.Root>
     </>,
   );
   const [gridTerm, dividedTerm] = screen.getAllByRole('term');
