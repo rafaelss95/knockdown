@@ -84,4 +84,4 @@ function readingText(reading: ListingReading): string | null {
   }
 }
 
-type ListingReadingPanelProps = { readonly reading: ListingReading };
+type ListingReadingPanelProps = { reading: ListingReading };

@@ -76,13 +76,13 @@ function isCycleModule(filePath: string, root: string): boolean {
   return isScriptFile(relative);
 }
 
-type ImportAlias = { readonly prefix: string; readonly target: string };
+type ImportAlias = { prefix: string; target: string };
 
 type ImportAliases = readonly ImportAlias[];
 
-type TypeScriptPaths = { readonly compilerOptions?: TypeScriptCompilerOptions };
+type TypeScriptPaths = { compilerOptions?: TypeScriptCompilerOptions };
 
-type TypeScriptCompilerOptions = { readonly paths?: Record<string, readonly string[]> };
+type TypeScriptCompilerOptions = { paths?: Record<string, readonly string[]> };
 
 function readImportAliases(root: string): ImportAliases {
   const settings = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8')) as TypeScriptPaths;

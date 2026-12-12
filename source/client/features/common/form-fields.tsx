@@ -47,20 +47,12 @@ function SchemaField(props: SchemaFieldProps): ReactNode {
   );
 }
 
-type FieldTexts = {
-  readonly hint?: string | undefined;
-  readonly label: string;
-  readonly placeholder?: string | undefined;
-};
+type FieldTexts = { hint?: string | undefined; label: string; placeholder?: string | undefined };
 
 type FormFieldsProps<Form extends FormSchema> = {
-  readonly defaultValues?: Partial<FormValues<Form>> | undefined;
-  readonly form: Form;
-  readonly texts: Record<keyof FormValues<Form>, FieldTexts>;
+  defaultValues?: Partial<FormValues<Form>> | undefined;
+  form: Form;
+  texts: Record<keyof FormValues<Form>, FieldTexts>;
 };
 
-type SchemaFieldProps = {
-  readonly defaultValue: string | undefined;
-  readonly field: FormField;
-  readonly texts: FieldTexts;
-};
+type SchemaFieldProps = { defaultValue: string | undefined; field: FormField; texts: FieldTexts };

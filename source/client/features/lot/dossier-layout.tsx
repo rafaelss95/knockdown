@@ -71,12 +71,9 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
 }
 
 type DossierHeaderProps = {
-  readonly onExport: (form: FormData) => Promise<boolean>;
-  readonly printed: PrintedParts;
-  readonly view: DossierView;
+  onExport: (form: FormData) => Promise<boolean>;
+  printed: PrintedParts;
+  view: DossierView;
 };
 
-export type PrintedParts = {
-  readonly isCostSheetPrinted: boolean;
-  readonly isHistoryPrinted: boolean;
-};
+export type PrintedParts = { isCostSheetPrinted: boolean; isHistoryPrinted: boolean };

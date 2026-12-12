@@ -62,4 +62,4 @@ export function BidLot(props: BidRowProps): ReactNode {
   );
 }
 
-type BidRowProps = { readonly item: GroupBid };
+type BidRowProps = { item: GroupBid };

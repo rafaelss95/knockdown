@@ -215,21 +215,18 @@ function verdictMove(verdict: Verdict): PipelineMove | null {
   }
 }
 
-export type PipelineMove = { readonly reason: MoveReason; readonly to: PipelineColumn };
+export type PipelineMove = { reason: MoveReason; to: PipelineColumn };
 
 export type CardFacts = {
-  readonly bidProgressStatus: BidProgressStatus | null;
-  readonly criticalTaskCount: number;
-  readonly discardReason: MoveReason | null;
-  readonly hasBidDecision: boolean;
-  readonly hasCeiling: boolean;
-  readonly hasNoticeLink: boolean;
-  readonly hasPropertyRecordLink: boolean;
-  readonly triageOutcome: DecisionOutcome;
-  readonly verdict: Verdict;
+  bidProgressStatus: BidProgressStatus | null;
+  criticalTaskCount: number;
+  discardReason: MoveReason | null;
+  hasBidDecision: boolean;
+  hasCeiling: boolean;
+  hasNoticeLink: boolean;
+  hasPropertyRecordLink: boolean;
+  triageOutcome: DecisionOutcome;
+  verdict: Verdict;
 };
 
-export type Settlement = {
-  readonly column: PipelineColumn;
-  readonly moves: readonly PipelineMove[];
-};
+export type Settlement = { column: PipelineColumn; moves: readonly PipelineMove[] };

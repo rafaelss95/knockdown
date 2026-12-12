@@ -28,8 +28,4 @@ export function photoCandidates(lot: Lot, readAt: string): readonly LotPhoto[] {
   }));
 }
 
-export type LotPhoto = {
-  readonly link: string;
-  readonly readAt: string;
-  readonly source: LotSource;
-};
+export type LotPhoto = { link: string; readAt: string; source: LotSource };

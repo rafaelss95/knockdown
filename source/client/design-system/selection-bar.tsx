@@ -55,15 +55,11 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
   );
 }
 
-type AllChoice = {
-  readonly isChecked: boolean;
-  readonly label: string;
-  readonly onChange: (isChecked: boolean) => void;
-};
+type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
 
 type SelectionBarProps = {
-  readonly allChoice?: AllChoice | null | undefined;
-  readonly children: ReactNode;
-  readonly count: string;
-  readonly isShown: boolean;
+  allChoice?: AllChoice | null | undefined;
+  children: ReactNode;
+  count: string;
+  isShown: boolean;
 };

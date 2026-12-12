@@ -140,7 +140,7 @@ function NameDialog(props: NameDialogProps): ReactNode {
 }
 
 type NameDialogProps = {
-  readonly displayName: string;
-  readonly onClosed: () => void;
-  readonly onRenamed: (person: GroupsView['person']) => void;
+  displayName: string;
+  onClosed: () => void;
+  onRenamed: (person: GroupsView['person']) => void;
 };

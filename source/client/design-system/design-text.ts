@@ -12,22 +12,22 @@ export function designText(): DesignText {
 }
 
 export type DesignText = {
-  readonly cancel: string;
-  readonly chooseOption: string;
-  readonly close: string;
-  readonly confirm: string;
-  readonly discardText: string;
-  readonly discardTitle: string;
-  readonly emptyCell: string;
-  readonly loading: string;
-  readonly moneySuffix: string;
-  readonly problemText: (problem: string) => string;
-  readonly rangeText: (minimum: string | null, maximum: string | null) => string;
-  readonly save: string;
-  readonly viewCards: string;
-  readonly viewLabel: string;
-  readonly viewTable: string;
-  readonly wait: string;
+  cancel: string;
+  chooseOption: string;
+  close: string;
+  confirm: string;
+  discardText: string;
+  discardTitle: string;
+  emptyCell: string;
+  loading: string;
+  moneySuffix: string;
+  problemText: (problem: string) => string;
+  rangeText: (minimum: string | null, maximum: string | null) => string;
+  save: string;
+  viewCards: string;
+  viewLabel: string;
+  viewTable: string;
+  wait: string;
 };
 
 type DesignTextStore = { text: DesignText | null };

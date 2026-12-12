@@ -127,4 +127,4 @@ function domainExports(root: string, moduleName: string): ReadonlyMap<string, Ex
   return existsSync(path) ? exportKinds(readFileSync(path, 'utf8')) : new Map();
 }
 
-type DomainImport = { readonly moduleName: string; readonly name: string };
+type DomainImport = { moduleName: string; name: string };

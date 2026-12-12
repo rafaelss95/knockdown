@@ -304,29 +304,29 @@ function bidTermsText(terms: BidTerms): string {
 }
 
 type BidConfirmationProps = {
-  readonly bid: PendingBid;
-  readonly isSaving: boolean;
-  readonly onCancel: () => void;
-  readonly onConfirm: () => Promise<void>;
-  readonly problems: readonly string[];
+  bid: PendingBid;
+  isSaving: boolean;
+  onCancel: () => void;
+  onConfirm: () => Promise<void>;
+  problems: readonly string[];
 };
 
-type BidFieldsProps = { readonly view: LotPageView };
+type BidFieldsProps = { view: LotPageView };
 
 type BidItemProps = {
-  readonly bid: BidView;
-  readonly isBusy: boolean;
-  readonly onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
-  readonly onUndo: () => Promise<boolean>;
+  bid: BidView;
+  isBusy: boolean;
+  onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
+  onUndo: () => Promise<boolean>;
 };
 
 type BidsPanelProps = {
-  readonly isRecording: boolean;
-  readonly onRecordingChange: (isRecording: boolean) => void;
-  readonly onView: (view: LotPageView) => void;
-  readonly view: LotPageView;
+  isRecording: boolean;
+  onRecordingChange: (isRecording: boolean) => void;
+  onView: (view: LotPageView) => void;
+  view: LotPageView;
 };
 
 type PendingBid = RequestedBid & SimulatedBid;
 
-type SimulatedBid = { readonly analysis: LotAnalysis };
+type SimulatedBid = { analysis: LotAnalysis };

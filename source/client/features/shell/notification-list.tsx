@@ -177,13 +177,13 @@ function NotificationItem(props: NotificationItemProps): ReactNode {
 }
 
 type NotificationItemProps = {
-  readonly entry: NotificationEntry;
-  readonly onMark: (activityNumber: number, isRead: boolean) => Promise<void>;
-  readonly onUndo: (opportunityId: string) => Promise<void>;
+  entry: NotificationEntry;
+  onMark: (activityNumber: number, isRead: boolean) => Promise<void>;
+  onUndo: (opportunityId: string) => Promise<void>;
 };
 
 type NotificationListProps = {
-  readonly entries: readonly NotificationEntry[];
-  readonly hasMore: boolean;
-  readonly onView: (view: NotificationsView) => void;
+  entries: readonly NotificationEntry[];
+  hasMore: boolean;
+  onView: (view: NotificationsView) => void;
 };

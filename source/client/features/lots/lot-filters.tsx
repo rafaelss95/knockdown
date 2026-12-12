@@ -597,37 +597,29 @@ function ceilingOf(value: number, step: number): number {
   return Math.ceil(value / step) * step;
 }
 
-type PlaceFieldsProps = {
-  readonly city: string;
-  readonly groupId: string;
-  readonly neighborhood: string;
-  readonly state: string;
-};
+type PlaceFieldsProps = { city: string; groupId: string; neighborhood: string; state: string };
 
 type MySearchesProps = {
-  readonly filter: ListFilter;
-  readonly groupId: string;
-  readonly listPath: (query: URLSearchParams) => string;
+  filter: ListFilter;
+  groupId: string;
+  listPath: (query: URLSearchParams) => string;
 };
 
 type FilterBarProps = {
-  readonly filter: ListFilter;
-  readonly groupId: string;
-  readonly listPath: (query: URLSearchParams) => string;
-  readonly ranges: ListRanges;
-  readonly search: ReactNode;
-  readonly selectToggle?: ReactNode;
+  filter: ListFilter;
+  groupId: string;
+  listPath: (query: URLSearchParams) => string;
+  ranges: ListRanges;
+  search: ReactNode;
+  selectToggle?: ReactNode;
 };
 
 type FilterFormProps = {
-  readonly filter: ListFilter;
-  readonly groupId: string;
-  readonly listPath: (query: URLSearchParams) => string;
-  readonly onDone: () => void;
-  readonly ranges: ListRanges;
+  filter: ListFilter;
+  groupId: string;
+  listPath: (query: URLSearchParams) => string;
+  onDone: () => void;
+  ranges: ListRanges;
 };
 
-type LotSortProps = {
-  readonly filter: ListFilter;
-  readonly listPath: (query: URLSearchParams) => string;
-};
+type LotSortProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };

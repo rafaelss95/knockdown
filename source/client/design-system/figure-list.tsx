@@ -46,13 +46,6 @@ function figureTextTone(tone: FigureTone | undefined): TextTone {
   }
 }
 
-type Figure = {
-  readonly label: string;
-  readonly tone?: FigureTone | undefined;
-  readonly value: string;
-};
+type Figure = { label: string; tone?: FigureTone | undefined; value: string };
 
-type FigureListProps = {
-  readonly figures: readonly Figure[];
-  readonly isAlignedWithCards?: boolean | undefined;
-};
+type FigureListProps = { figures: readonly Figure[]; isAlignedWithCards?: boolean | undefined };

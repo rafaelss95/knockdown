@@ -256,32 +256,32 @@ function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
 }
 
 export type DataColumn<T> = {
-  readonly emphasis?: ColumnEmphasis | undefined;
-  readonly isAction?: boolean | undefined;
-  readonly isCardBadge?: boolean | undefined;
-  readonly isNumeric?: boolean | undefined;
-  readonly label: string;
-  readonly value: (row: T) => ReactNode;
-  readonly width?: ColumnWidth | undefined;
+  emphasis?: ColumnEmphasis | undefined;
+  isAction?: boolean | undefined;
+  isCardBadge?: boolean | undefined;
+  isNumeric?: boolean | undefined;
+  label: string;
+  value: (row: T) => ReactNode;
+  width?: ColumnWidth | undefined;
 };
 
 type DataViewProps<T> = {
-  readonly columns: readonly DataColumn<T>[];
-  readonly isCardsOnly?: boolean | undefined;
-  readonly isTableOnly?: boolean | undefined;
-  readonly look?: DataViewLook | undefined;
-  readonly name: string;
-  readonly rowKey: (row: T) => string;
-  readonly rowTone?: ((row: T) => string | null) | undefined;
-  readonly rows: readonly T[];
-  readonly selection?: RowSelection<T> | undefined;
+  columns: readonly DataColumn<T>[];
+  isCardsOnly?: boolean | undefined;
+  isTableOnly?: boolean | undefined;
+  look?: DataViewLook | undefined;
+  name: string;
+  rowKey: (row: T) => string;
+  rowTone?: ((row: T) => string | null) | undefined;
+  rows: readonly T[];
+  selection?: RowSelection<T> | undefined;
 };
 
 type RowSelection<T> = {
-  readonly allLabel: string;
-  readonly chosenKeys: ReadonlySet<string>;
-  readonly onChange: (keys: ReadonlySet<string>) => void;
-  readonly rowLabel: (row: T) => string;
+  allLabel: string;
+  chosenKeys: ReadonlySet<string>;
+  onChange: (keys: ReadonlySet<string>) => void;
+  rowLabel: (row: T) => string;
 };
 
-type SheetFrameProps = { readonly children: ReactNode; readonly look: DataViewLook };
+type SheetFrameProps = { children: ReactNode; look: DataViewLook };

@@ -291,18 +291,9 @@ test('shows the checks only while selecting and leaves no link or menu behind th
   );
 });
 
-type DirectArchive = {
-  readonly archivedAt: string;
-  readonly groupId: string;
-  readonly ports: Ports;
-  readonly street: string;
-};
+type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };
 
-type GroupSetup = {
-  readonly groupId: string;
-  readonly ports: Ports;
-  readonly requests: readonly string[];
-};
+type GroupSetup = { groupId: string; ports: Ports; requests: readonly string[] };
 
 test('marks an archived lot on its page and restores it from there', async () => {
   const { groupId, ports } = await groupWithThreeLots();

@@ -47,14 +47,14 @@ export function SelectField(props: SelectFieldProps): ReactNode {
 }
 
 type SelectFieldProps = {
-  readonly defaultValue?: string | undefined;
-  readonly disabledReason?: string | null | undefined;
-  readonly hint?: string | undefined;
-  readonly isExample?: boolean | undefined;
-  readonly label: string;
-  readonly name?: string | undefined;
-  readonly onChange?: ((value: string) => void) | undefined;
-  readonly options: readonly SelectOption[];
-  readonly placeholder?: string | undefined;
-  readonly value?: string | undefined;
+  defaultValue?: string | undefined;
+  disabledReason?: string | null | undefined;
+  hint?: string | undefined;
+  isExample?: boolean | undefined;
+  label: string;
+  name?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+  options: readonly SelectOption[];
+  placeholder?: string | undefined;
+  value?: string | undefined;
 };

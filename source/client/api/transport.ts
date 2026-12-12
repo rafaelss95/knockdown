@@ -150,7 +150,7 @@ function problemsFrom(body: unknown): readonly string[] {
 }
 
 type ApiCall<Body, Path extends string> = {
-  readonly body: Body;
-  readonly parameters: PathParameters<Path>;
-  readonly query?: URLSearchParams | undefined;
+  body: Body;
+  parameters: PathParameters<Path>;
+  query?: URLSearchParams | undefined;
 };

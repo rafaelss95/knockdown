@@ -126,12 +126,12 @@ function returnAt(scenario: Scenario, bidInCents: number): number {
 }
 
 export type Judgment = {
-  readonly bidInCents: number | null;
-  readonly isPessimisticLoss: boolean;
-  readonly maximumBidInCents: number | null;
-  readonly missingInputs: readonly MissingInput[];
-  readonly pessimisticProfitInCents: number | null;
-  readonly returnOnTotalCostInBasisPoints: number | null;
-  readonly targetReturnInBasisPoints: number | null;
-  readonly verdict: Verdict;
+  bidInCents: number | null;
+  isPessimisticLoss: boolean;
+  maximumBidInCents: number | null;
+  missingInputs: readonly MissingInput[];
+  pessimisticProfitInCents: number | null;
+  returnOnTotalCostInBasisPoints: number | null;
+  targetReturnInBasisPoints: number | null;
+  verdict: Verdict;
 };

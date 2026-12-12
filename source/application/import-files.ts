@@ -64,4 +64,4 @@ export function retentionStart(now: string): string {
   return new Date(Date.parse(now) - RETENTION_IN_DAYS * MILLISECONDS_PER_DAY).toISOString();
 }
 
-export type ImportUpload = { readonly content: Uint8Array<ArrayBuffer>; readonly fileName: string };
+export type ImportUpload = { content: Uint8Array<ArrayBuffer>; fileName: string };

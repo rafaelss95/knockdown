@@ -58,4 +58,4 @@ function attributeValue(tag: string, name: string): string | null {
   return value ?? null;
 }
 
-type LabelRange = { readonly end: number; readonly start: number };
+type LabelRange = { end: number; start: number };

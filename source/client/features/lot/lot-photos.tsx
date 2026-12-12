@@ -39,4 +39,4 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
 
 type LotPhoto = LotPageView['photos'][number];
 
-type LotPhotosProps = { readonly view: LotPageView };
+type LotPhotosProps = { view: LotPageView };

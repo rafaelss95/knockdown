@@ -227,6 +227,6 @@ function ThemeToggle(): ReactNode {
   );
 }
 
-type GroupNavigationProps = { readonly look: NavigationLook };
+type GroupNavigationProps = { look: NavigationLook };
 
-type ShellProps = { readonly children: ReactNode };
+type ShellProps = { children: ReactNode };

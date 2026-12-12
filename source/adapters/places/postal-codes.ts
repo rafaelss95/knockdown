@@ -74,13 +74,8 @@ function fieldText(body: unknown, key: string): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-type AddressKeys = {
-  readonly city: string;
-  readonly neighborhood: string;
-  readonly state: string;
-  readonly street: string;
-};
+type AddressKeys = { city: string; neighborhood: string; state: string; street: string };
 
 type Fetcher = (url: string, options: RequestInit) => Promise<Response>;
 
-type PostalCodeProvider = { readonly keys: AddressKeys; readonly url: (digits: string) => string };
+type PostalCodeProvider = { keys: AddressKeys; url: (digits: string) => string };

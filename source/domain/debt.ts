@@ -144,19 +144,16 @@ export function debtProblems(debt: Debt): DebtProblem[] {
 }
 
 export type Debt = {
-  readonly description: string;
-  readonly fineInCents: number;
-  readonly interestInCents: number;
-  readonly kind: DebtKind;
-  readonly payer: DebtPayer;
-  readonly paymentStatus: DebtPaymentStatus;
-  readonly principalInCents: number;
-  readonly referenceDate: string;
-  readonly source: string;
-  readonly year: number | null;
+  description: string;
+  fineInCents: number;
+  interestInCents: number;
+  kind: DebtKind;
+  payer: DebtPayer;
+  paymentStatus: DebtPaymentStatus;
+  principalInCents: number;
+  referenceDate: string;
+  source: string;
+  year: number | null;
 };
 
-export type LikelihoodEntry = {
-  readonly likelihood: DebtLikelihood;
-  readonly reason: LikelihoodReason;
-};
+export type LikelihoodEntry = { likelihood: DebtLikelihood; reason: LikelihoodReason };

@@ -148,14 +148,10 @@ export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[]
 }
 
 export type ChecklistAnswer = {
-  readonly answerStatus: ChecklistAnswerStatus;
-  readonly item: ChecklistItem;
-  readonly note: string;
-  readonly source: string;
+  answerStatus: ChecklistAnswerStatus;
+  item: ChecklistItem;
+  note: string;
+  source: string;
 };
 
-export type ChecklistEntry = {
-  readonly isCritical: boolean;
-  readonly item: ChecklistItem;
-  readonly needsLawyer: boolean;
-};
+export type ChecklistEntry = { isCritical: boolean; item: ChecklistItem; needsLawyer: boolean };

@@ -109,10 +109,10 @@ test('lets a person leave a deal and join it again', async () => {
 });
 
 type Setup = {
-  readonly database: Database;
-  readonly first: Person;
-  readonly group: PurchaseGroup;
-  readonly opportunity: Opportunity;
-  readonly ports: Ports;
-  readonly second: Person;
+  database: Database;
+  first: Person;
+  group: PurchaseGroup;
+  opportunity: Opportunity;
+  ports: Ports;
+  second: Person;
 };

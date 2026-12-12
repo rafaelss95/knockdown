@@ -132,4 +132,4 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
   expect(new FormData(form).get('locked')).toBe('Centro');
 });
 
-type NeighborhoodFieldProps = { readonly onChange: (value: string) => void };
+type NeighborhoodFieldProps = { onChange: (value: string) => void };

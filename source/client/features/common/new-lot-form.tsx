@@ -64,7 +64,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
 }
 
 type NewLotFormProps = {
-  readonly groupId: string;
-  readonly triggerSize?: ButtonSize | undefined;
-  readonly triggerTone?: ButtonTone | undefined;
+  groupId: string;
+  triggerSize?: ButtonSize | undefined;
+  triggerTone?: ButtonTone | undefined;
 };

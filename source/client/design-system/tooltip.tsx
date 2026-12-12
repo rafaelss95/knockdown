@@ -24,6 +24,6 @@ export function Tooltip(props: TooltipProps): ReactNode {
   );
 }
 
-type TooltipProps = { readonly children: ReactElement; readonly label: string };
+type TooltipProps = { children: ReactElement; label: string };
 
-type TooltipProviderProps = { readonly children: ReactNode };
+type TooltipProviderProps = { children: ReactNode };

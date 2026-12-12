@@ -55,10 +55,10 @@ export function TargetForm(props: TargetFormProps): ReactNode {
 }
 
 type TargetFormProps = {
-  readonly assumptions: AssumptionsRequest;
-  readonly groupId: string;
-  readonly onView: (view: SettingsView) => void;
-  readonly triggerIcon?: IconComponent | undefined;
-  readonly triggerLabel?: string | undefined;
-  readonly triggerTone?: ButtonTone | undefined;
+  assumptions: AssumptionsRequest;
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  triggerIcon?: IconComponent | undefined;
+  triggerLabel?: string | undefined;
+  triggerTone?: ButtonTone | undefined;
 };

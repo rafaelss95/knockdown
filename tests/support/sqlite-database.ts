@@ -128,4 +128,4 @@ function toRow(row: object): Row {
   return Object.fromEntries(Object.entries(row));
 }
 
-type StatementSource = { readonly query: string; readonly values: readonly BoundValue[] };
+type StatementSource = { query: string; values: readonly BoundValue[] };

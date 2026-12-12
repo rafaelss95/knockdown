@@ -53,16 +53,16 @@ export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
 }
 
 type RangeSliderFieldProps = {
-  readonly format: (value: number) => string;
-  readonly high: number;
-  readonly highLabel: string;
-  readonly highName: string;
-  readonly label: string;
-  readonly low: number;
-  readonly lowLabel: string;
-  readonly lowName: string;
-  readonly maximum: number;
-  readonly minimum: number;
-  readonly step: number;
-  readonly unit: number;
+  format: (value: number) => string;
+  high: number;
+  highLabel: string;
+  highName: string;
+  label: string;
+  low: number;
+  lowLabel: string;
+  lowName: string;
+  maximum: number;
+  minimum: number;
+  step: number;
+  unit: number;
 };

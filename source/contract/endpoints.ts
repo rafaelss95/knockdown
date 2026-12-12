@@ -359,10 +359,10 @@ function post<Body, Answer>(): <Path extends string>(
 }
 
 export type Endpoint<Body, Answer, Path extends string> = {
-  readonly carried?: Carried<Answer, Body>;
-  readonly method: HttpMethod;
-  readonly parse: RequestParser<Body> | null;
-  readonly path: Path;
+  carried?: Carried<Answer, Body>;
+  method: HttpMethod;
+  parse: RequestParser<Body> | null;
+  path: Path;
 };
 
 type RequestParser<Body> = (value: unknown) => Body;
@@ -378,4 +378,4 @@ export type PathParameters<Path extends string> =
 
 type EmptyParameters = Readonly<Record<never, never>>;
 
-type Carried<Answer, Body> = { readonly answer: Answer; readonly body: Body };
+type Carried<Answer, Body> = { answer: Answer; body: Body };

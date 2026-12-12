@@ -134,9 +134,6 @@ function countText(count: number | null): string | null {
   return count == null ? null : String(count);
 }
 
-type PendingPanelProps = {
-  readonly onCheck: (anchor: LotAnchor) => void;
-  readonly view: LotPageView;
-};
+type PendingPanelProps = { onCheck: (anchor: LotAnchor) => void; view: LotPageView };
 
-type PropertySummaryProps = { readonly view: LotPageView };
+type PropertySummaryProps = { view: LotPageView };

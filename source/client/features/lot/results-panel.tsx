@@ -261,27 +261,20 @@ function annualizedFormula(
   return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }
 
-type CaseFigureLabels = {
-  readonly returnLabel: string;
-  readonly saleLabel: string;
-  readonly yearLabel: string;
-};
+type CaseFigureLabels = { returnLabel: string; saleLabel: string; yearLabel: string };
 
 type CaseLine = LotAnalysis['scenarioCases'][number];
 
-type CasesTableProps = {
-  readonly analysis: LotAnalysis;
-  readonly columns: readonly DataColumn<CaseLine>[];
-};
+type CasesTableProps = { analysis: LotAnalysis; columns: readonly DataColumn<CaseLine>[] };
 
-type ProfitLine = { readonly profitInCents: number | null };
+type ProfitLine = { profitInCents: number | null };
 
-type ResultLine = { readonly formula: string; readonly metric: string; readonly value: string };
+type ResultLine = { formula: string; metric: string; value: string };
 
-type ResultsPanelProps = { readonly analysis: LotAnalysis };
+type ResultsPanelProps = { analysis: LotAnalysis };
 
 type SensitivityLine = {
-  readonly heading: string;
-  readonly profitInCents: number;
-  readonly returnInBasisPoints: number | null;
+  heading: string;
+  profitInCents: number;
+  returnInBasisPoints: number | null;
 };

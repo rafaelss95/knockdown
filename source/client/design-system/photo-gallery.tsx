@@ -193,26 +193,22 @@ function keepNothing(): null {
   return null;
 }
 
-export type GalleryPhoto = {
-  readonly alt: string;
-  readonly caption: string;
-  readonly source: string;
-};
+export type GalleryPhoto = { alt: string; caption: string; source: string };
 
 type GalleryLabels = {
-  readonly counter: (position: number, count: number) => string;
-  readonly next: string;
-  readonly open: (count: number) => string;
-  readonly original: string;
-  readonly previous: string;
-  readonly title: string;
-  readonly zoom: string;
+  counter: (position: number, count: number) => string;
+  next: string;
+  open: (count: number) => string;
+  original: string;
+  previous: string;
+  title: string;
+  zoom: string;
 };
 
 type PhotoGalleryProps = {
-  readonly candidates: readonly GalleryPhoto[];
-  readonly labels: GalleryLabels;
-  readonly originalHref: string;
-  readonly photos: readonly GalleryPhoto[];
-  readonly route: string;
+  candidates: readonly GalleryPhoto[];
+  labels: GalleryLabels;
+  originalHref: string;
+  photos: readonly GalleryPhoto[];
+  route: string;
 };

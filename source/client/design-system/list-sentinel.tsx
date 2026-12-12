@@ -15,7 +15,7 @@ export function ListSentinel(props: ListSentinelProps): ReactNode {
 }
 
 type ListSentinelProps = {
-  readonly isLoading: boolean;
-  readonly loadingText: string;
-  readonly sentinel: (element: HTMLElement | null) => void;
+  isLoading: boolean;
+  loadingText: string;
+  sentinel: (element: HTMLElement | null) => void;
 };

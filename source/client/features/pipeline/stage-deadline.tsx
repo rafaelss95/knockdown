@@ -29,4 +29,4 @@ function dateTimeOf(stage: UpcomingStage): string {
   return stage.startsAt == null ? stage.startsOn : `${stage.startsOn}T${stage.startsAt}-03:00`;
 }
 
-type StageDeadlineProps = { readonly stage: UpcomingStage | null };
+type StageDeadlineProps = { stage: UpcomingStage | null };

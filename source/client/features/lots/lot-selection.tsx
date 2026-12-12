@@ -73,17 +73,13 @@ function blockedClassification(chosenCount: number, hasArchived: boolean): strin
   return hasArchived ? copy.lot.restoreFirst : null;
 }
 
-type AllChoice = {
-  readonly isChecked: boolean;
-  readonly label: string;
-  readonly onChange: (isChecked: boolean) => void;
-};
+type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
 
 type SelectionActionsProps = {
-  readonly allChoice: AllChoice | null;
-  readonly chosenItems: readonly OpportunityListItem[];
-  readonly groupId: string;
-  readonly isShown: boolean;
-  readonly onClear: () => void;
-  readonly onDone: () => void;
+  allChoice: AllChoice | null;
+  chosenItems: readonly OpportunityListItem[];
+  groupId: string;
+  isShown: boolean;
+  onClear: () => void;
+  onDone: () => void;
 };

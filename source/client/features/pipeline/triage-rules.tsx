@@ -276,32 +276,32 @@ function membersOf<T extends string>(members: readonly T[], texts: readonly stri
 }
 
 type RulesContentProps = {
-  readonly groupId: string;
-  readonly onCancel: () => void;
-  readonly onClose: () => void;
-  readonly onEdit: () => void;
+  groupId: string;
+  onCancel: () => void;
+  onClose: () => void;
+  onEdit: () => void;
 };
 
 type RulesSectionsProps = {
-  readonly groupId: string;
-  readonly onCancel: () => void;
-  readonly onClose: () => void;
-  readonly onEdit: () => void;
-  readonly onView: (view: SettingsView) => void;
-  readonly view: SettingsView;
+  groupId: string;
+  onCancel: () => void;
+  onClose: () => void;
+  onEdit: () => void;
+  onView: (view: SettingsView) => void;
+  view: SettingsView;
 };
 
 type ColumnRuleProps = {
-  readonly column: PipelineColumn;
-  readonly groupId: string;
-  readonly onView: (view: SettingsView) => void;
-  readonly search: SavedSearch;
+  column: PipelineColumn;
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  search: SavedSearch;
 };
 
 type SearchDialogProps = {
-  readonly groupId: string;
-  readonly onView: (view: SettingsView) => void;
-  readonly search: SavedSearch;
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  search: SavedSearch;
 };
 
-type TriageRulesProps = { readonly groupId: string };
+type TriageRulesProps = { groupId: string };

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { isCssFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
-type StyleSource = { readonly filePath: string; readonly text: string };
+type StyleSource = { filePath: string; text: string };
 
 const declarationPattern = /(--[a-z0-9-]+)\s*:/giu;
 const usagePattern = /var\(\s*(--[a-z0-9-]+)/giu;

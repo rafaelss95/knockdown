@@ -59,4 +59,4 @@ export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   );
 }
 
-type DecisionsPanelProps = { readonly view: SettingsView };
+type DecisionsPanelProps = { view: SettingsView };

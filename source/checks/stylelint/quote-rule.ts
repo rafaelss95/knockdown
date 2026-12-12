@@ -8,17 +8,17 @@ const everySingleQuotedPattern = new RegExp(SINGLE_QUOTED, 'gu');
 export const quoteRule = styleRule('string-quotes', (root, report) => {
   root.walkAtRules((atRule) => {
     reportSingleQuotes(atRule, atRule.params, report, (fixed) => {
-      atRule.params = fixed;
+      atRule.assign({ params: fixed });
     });
   });
   root.walkRules((rule) => {
     reportSingleQuotes(rule, rule.selector, report, (fixed) => {
-      rule.selector = fixed;
+      rule.assign({ selector: fixed });
     });
   });
   root.walkDecls((declaration) => {
     reportSingleQuotes(declaration, declaration.value, report, (fixed) => {
-      declaration.value = fixed;
+      declaration.assign({ value: fixed });
     });
   });
 });

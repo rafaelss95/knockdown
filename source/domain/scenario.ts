@@ -142,32 +142,32 @@ function total(amounts: readonly number[]): number {
   return amounts.reduce((accumulator, amount) => accumulator + amount, 0);
 }
 
-export type MissingInput = { readonly input: ScenarioInput; readonly label: string };
+export type MissingInput = { input: ScenarioInput; label: string };
 
 export type Scenario = {
-  readonly costLines: readonly CostLine[];
-  readonly monthsToSale: number | null;
-  readonly plannedBidInCents: number | null;
-  readonly salePriceInCents: number | null;
-  readonly targetProfitInCents: number;
+  costLines: readonly CostLine[];
+  monthsToSale: number | null;
+  plannedBidInCents: number | null;
+  salePriceInCents: number | null;
+  targetProfitInCents: number;
 };
 
 export type ScenarioEvaluation = {
-  readonly missingInputs: readonly MissingInput[];
-  readonly result: ScenarioResult | null;
+  missingInputs: readonly MissingInput[];
+  result: ScenarioResult | null;
 };
 
 export type ScenarioResult = {
-  readonly bidInCents: number;
-  readonly cashBeforeSaleInCents: number;
-  readonly costBeforeTaxInCents: number;
-  readonly incomeTaxInCents: number;
-  readonly itemizedInCents: number;
-  readonly lineAmountsInCents: readonly number[];
-  readonly profitBeforeTaxInCents: number;
-  readonly profitInCents: number;
-  readonly returnOnBidInBasisPoints: number | null;
-  readonly returnOnTotalCostInBasisPoints: number | null;
-  readonly salePriceInCents: number;
-  readonly totalCostInCents: number;
+  bidInCents: number;
+  cashBeforeSaleInCents: number;
+  costBeforeTaxInCents: number;
+  incomeTaxInCents: number;
+  itemizedInCents: number;
+  lineAmountsInCents: readonly number[];
+  profitBeforeTaxInCents: number;
+  profitInCents: number;
+  returnOnBidInBasisPoints: number | null;
+  returnOnTotalCostInBasisPoints: number | null;
+  salePriceInCents: number;
+  totalCostInCents: number;
 };

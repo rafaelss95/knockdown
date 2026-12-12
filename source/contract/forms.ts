@@ -92,14 +92,14 @@ function maximumLengthOf(checks: readonly Check[]): number | null {
 }
 
 export type FormField = {
-  readonly isRequired: boolean;
-  readonly kind: FieldKind;
-  readonly maximumLength: number | null;
-  readonly name: string;
+  isRequired: boolean;
+  kind: FieldKind;
+  maximumLength: number | null;
+  name: string;
 };
 
 export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>;
 
 export type FormValues<Form extends FormSchema> = InferOutput<Form>;
 
-type Check = { readonly requirement: unknown; readonly type: string };
+type Check = { requirement: unknown; type: string };

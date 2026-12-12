@@ -26,9 +26,9 @@ export function AvatarMenu(props: AvatarMenuProps): ReactNode {
 }
 
 type AvatarMenuProps = {
-  readonly avatarText: string;
-  readonly children: ReactNode;
-  readonly isOpen: boolean;
-  readonly label: string;
-  readonly onOpenChange: (isOpen: boolean) => void;
+  avatarText: string;
+  children: ReactNode;
+  isOpen: boolean;
+  label: string;
+  onOpenChange: (isOpen: boolean) => void;
 };

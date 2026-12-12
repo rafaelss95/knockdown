@@ -20,7 +20,4 @@ export function TargetFields(props: TargetFieldsProps): ReactNode {
   );
 }
 
-type TargetFieldsProps = {
-  readonly suggested: number | null;
-  readonly targetReturnInBasisPoints: number | null;
-};
+type TargetFieldsProps = { suggested: number | null; targetReturnInBasisPoints: number | null };

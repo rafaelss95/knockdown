@@ -46,9 +46,9 @@ export function useListSearches(groupId: string): ListSearches {
 }
 
 export type ListSearches = {
-  readonly remove: (searchId: string) => Promise<boolean>;
-  readonly save: (search: ListSearchRequest) => Promise<boolean>;
-  readonly searches: readonly ListSearchView[];
+  remove: (searchId: string) => Promise<boolean>;
+  save: (search: ListSearchRequest) => Promise<boolean>;
+  searches: readonly ListSearchView[];
 };
 
-type LoadedSearches = { readonly groupId: string; readonly searches: readonly ListSearchView[] };
+type LoadedSearches = { groupId: string; searches: readonly ListSearchView[] };

@@ -235,30 +235,30 @@ async function ownBid(
   return { bid, opportunity };
 }
 
-export type BidRecord = { readonly bid: Bid; readonly isAboveCeiling: boolean };
+export type BidRecord = { bid: Bid; isAboveCeiling: boolean };
 
 export type BidChange = {
-  readonly amountInCents: number;
-  readonly progressStatus: BidProgressStatus;
-  readonly terms: BidTerms;
+  amountInCents: number;
+  progressStatus: BidProgressStatus;
+  terms: BidTerms;
 };
 
 export type BidView = Bid & BidVerdict;
 
 type BidVerdict = {
-  readonly isAboveCeiling: boolean;
-  readonly nextProgressStatuses: readonly BidProgressStatus[];
-  readonly registeredOn: string;
+  isAboveCeiling: boolean;
+  nextProgressStatuses: readonly BidProgressStatus[];
+  registeredOn: string;
 };
 
 export type GroupBid = {
-  readonly bid: BidView;
-  readonly bidderName: string | null;
-  readonly isInDeal: boolean;
-  readonly myShareInCents: number | null;
-  readonly opportunity: Opportunity;
+  bid: BidView;
+  bidderName: string | null;
+  isInDeal: boolean;
+  myShareInCents: number | null;
+  opportunity: Opportunity;
 };
 
-type FoundBid = { readonly bid: Bid | null; readonly opportunity: Opportunity };
+type FoundBid = { bid: Bid | null; opportunity: Opportunity };
 
-type OwnBid = { readonly bid: Bid; readonly opportunity: Opportunity };
+type OwnBid = { bid: Bid; opportunity: Opportunity };

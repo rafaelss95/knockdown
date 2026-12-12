@@ -116,21 +116,21 @@ function lawyerItems(saleType: SaleType | null): ReviewSubject[] {
 }
 
 export type ProfessionalReview = {
-  readonly profession: Profession;
-  readonly professionalName: string;
-  readonly registrationNumber: string;
-  readonly reviewedOn: string;
-  readonly scope: string;
-  readonly subjects: readonly ReviewSubject[];
+  profession: Profession;
+  professionalName: string;
+  registrationNumber: string;
+  reviewedOn: string;
+  scope: string;
+  subjects: readonly ReviewSubject[];
 };
 
 export type ReviewFacts = {
-  readonly hasDebts: boolean;
-  readonly hasGroupStructure: boolean;
-  readonly hasIncomeTaxRate: boolean;
-  readonly saleType: SaleType | null;
+  hasDebts: boolean;
+  hasGroupStructure: boolean;
+  hasIncomeTaxRate: boolean;
+  saleType: SaleType | null;
 };
 
-export type ReviewOption = { readonly profession: Profession; readonly subject: ReviewSubject };
+export type ReviewOption = { profession: Profession; subject: ReviewSubject };
 
 export type ReviewSubject = ChecklistItem | DealAssumption;

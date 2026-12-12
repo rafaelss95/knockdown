@@ -203,32 +203,32 @@ function triggerLook(props: DialogFrameProps): TriggerLook {
 }
 
 export type DialogFrameProps = {
-  readonly children: ReactNode | ((close: () => void) => ReactNode);
-  readonly description?: string | undefined;
-  readonly headAction?: ReactNode;
-  readonly isCloseBlocked?: boolean | undefined;
-  readonly isCloseShown?: boolean | undefined;
-  readonly isOpen?: boolean | undefined;
-  readonly isTriggerIconOnly?: boolean | undefined;
-  readonly onBlockedClose?: (() => void) | undefined;
-  readonly onClose?: (() => void) | undefined;
-  readonly onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  readonly route: string | null;
-  readonly title: string;
-  readonly triggerIcon?: IconComponent | undefined;
-  readonly triggerLabel?: string | undefined;
-  readonly triggerRow?: TriggerRow | undefined;
-  readonly triggerSize?: ButtonSize | undefined;
-  readonly triggerTone?: ButtonTone | undefined;
+  children: ReactNode | ((close: () => void) => ReactNode);
+  description?: string | undefined;
+  headAction?: ReactNode;
+  isCloseBlocked?: boolean | undefined;
+  isCloseShown?: boolean | undefined;
+  isOpen?: boolean | undefined;
+  isTriggerIconOnly?: boolean | undefined;
+  onBlockedClose?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  route: string | null;
+  title: string;
+  triggerIcon?: IconComponent | undefined;
+  triggerLabel?: string | undefined;
+  triggerRow?: TriggerRow | undefined;
+  triggerSize?: ButtonSize | undefined;
+  triggerTone?: ButtonTone | undefined;
 };
 
 type DialogPopupProps = {
-  readonly children: ReactNode;
-  readonly description?: string | undefined;
-  readonly headAction?: ReactNode;
-  readonly isCloseShown: boolean;
-  readonly isSmallScreen: boolean;
-  readonly title: string;
+  children: ReactNode;
+  description?: string | undefined;
+  headAction?: ReactNode;
+  isCloseShown: boolean;
+  isSmallScreen: boolean;
+  title: string;
 };
 
-type TriggerLook = { readonly className: string; readonly size: string | null };
+type TriggerLook = { className: string; size: string | null };

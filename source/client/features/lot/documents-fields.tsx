@@ -18,6 +18,6 @@ export function DocumentsFields(props: DocumentsFieldsProps): ReactNode {
   );
 }
 
-type DocumentLink = { readonly label: string; readonly link: string; readonly name: string };
+type DocumentLink = { label: string; link: string; name: string };
 
-type DocumentsFieldsProps = { readonly documents: readonly DocumentLink[] };
+type DocumentsFieldsProps = { documents: readonly DocumentLink[] };

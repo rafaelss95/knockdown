@@ -76,6 +76,6 @@ function BidCard(props: BidCardProps): ReactNode {
   );
 }
 
-type BidCardProps = { readonly item: GroupBid; readonly onChanged: () => void };
+type BidCardProps = { item: GroupBid; onChanged: () => void };
 
-type BidCardsProps = { readonly bids: readonly GroupBid[]; readonly onChanged: () => void };
+type BidCardsProps = { bids: readonly GroupBid[]; onChanged: () => void };

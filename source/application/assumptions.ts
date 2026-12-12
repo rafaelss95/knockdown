@@ -345,6 +345,6 @@ function assumedEvidence(isDefault: boolean): Evidence {
   };
 }
 
-type AssumedValue = { readonly isDefault: boolean; readonly value: number };
+type AssumedValue = { isDefault: boolean; value: number };
 
-type LineFacts = { readonly lot: Lot; readonly occupancy: Occupancy };
+type LineFacts = { lot: Lot; occupancy: Occupancy };

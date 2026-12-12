@@ -30,10 +30,10 @@ export function CheckboxField(props: CheckboxFieldProps): ReactNode {
 }
 
 type CheckboxFieldProps = {
-  readonly isChecked?: boolean | undefined;
-  readonly isDefaultChecked?: boolean | undefined;
-  readonly label: string;
-  readonly name?: string | undefined;
-  readonly onChange?: ((isChecked: boolean) => void) | undefined;
-  readonly value?: string | undefined;
+  isChecked?: boolean | undefined;
+  isDefaultChecked?: boolean | undefined;
+  label: string;
+  name?: string | undefined;
+  onChange?: ((isChecked: boolean) => void) | undefined;
+  value?: string | undefined;
 };

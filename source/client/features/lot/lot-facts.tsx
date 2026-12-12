@@ -248,13 +248,13 @@ export function fieldValueText(field: LotField, value: LotFieldValue): string {
 }
 
 type FactItemProps = {
-  readonly entry: FieldView;
-  readonly onView: (view: LotPageView) => void;
-  readonly opportunityId: string;
+  entry: FieldView;
+  onView: (view: LotPageView) => void;
+  opportunityId: string;
 };
 
 type FieldEvidence = FieldRequest['evidence'];
 
-type FieldInputProps = { readonly field: LotField; readonly value: LotFieldValue };
+type FieldInputProps = { field: LotField; value: LotFieldValue };
 
-type LotFactsProps = { readonly onView: (view: LotPageView) => void; readonly view: LotPageView };
+type LotFactsProps = { onView: (view: LotPageView) => void; view: LotPageView };

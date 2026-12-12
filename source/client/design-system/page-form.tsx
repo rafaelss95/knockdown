@@ -16,8 +16,8 @@ export function PageForm(props: PageFormProps): ReactNode {
 }
 
 type PageFormProps = {
-  readonly actions: ReactNode;
-  readonly children: ReactNode;
-  readonly isPlain?: boolean | undefined;
-  readonly onSubmit: (event: FormSubmit) => unknown;
+  actions: ReactNode;
+  children: ReactNode;
+  isPlain?: boolean | undefined;
+  onSubmit: (event: FormSubmit) => unknown;
 };

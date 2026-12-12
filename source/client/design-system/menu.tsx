@@ -248,70 +248,66 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
 }
 
 type ButtonTriggerProps = {
-  readonly icon: IconComponent | undefined;
-  readonly label: string;
-  readonly tone: ButtonTone | undefined;
+  icon: IconComponent | undefined;
+  label: string;
+  tone: ButtonTone | undefined;
 };
 
 type IdentityCardProps = {
-  readonly action: ReactNode;
-  readonly avatarText: string;
-  readonly detail: string;
-  readonly name: string;
-  readonly note: string;
+  action: ReactNode;
+  avatarText: string;
+  detail: string;
+  name: string;
+  note: string;
 };
 
 type MenuProps = {
-  readonly align?: MenuAlignment | undefined;
-  readonly children: ReactNode;
-  readonly icon?: IconComponent | undefined;
-  readonly label: string;
-  readonly look: MenuTriggerLook;
-  readonly onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  readonly tooltip?: string | undefined;
+  align?: MenuAlignment | undefined;
+  children: ReactNode;
+  icon?: IconComponent | undefined;
+  label: string;
+  look: MenuTriggerLook;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  tooltip?: string | undefined;
 };
 
 type AnchoredMenuProps = {
-  readonly anchor: RefObject<HTMLElement | null>;
-  readonly children: ReactNode;
-  readonly isOpen: boolean;
-  readonly label: string;
-  readonly onClose: () => void;
+  anchor: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  isOpen: boolean;
+  label: string;
+  onClose: () => void;
 };
 
 type IconTriggerProps = {
-  readonly icon: IconComponent | undefined;
-  readonly label: string;
-  readonly tooltip: string | undefined;
+  icon: IconComponent | undefined;
+  label: string;
+  tooltip: string | undefined;
 };
 
 type MenuTriggerProps = {
-  readonly icon?: IconComponent | undefined;
-  readonly label: string;
-  readonly look: MenuTriggerLook;
-  readonly tooltip?: string | undefined;
+  icon?: IconComponent | undefined;
+  label: string;
+  look: MenuTriggerLook;
+  tooltip?: string | undefined;
 };
 
 type MenuLinkProps = {
-  readonly children: ReactNode;
-  readonly href: string;
-  readonly isCurrent?: boolean | undefined;
-  readonly isQuiet?: boolean | undefined;
-  readonly secondaryAction?: MenuSecondaryAction | undefined;
-  readonly trailingIcon?: IconComponent | undefined;
+  children: ReactNode;
+  href: string;
+  isCurrent?: boolean | undefined;
+  isQuiet?: boolean | undefined;
+  secondaryAction?: MenuSecondaryAction | undefined;
+  trailingIcon?: IconComponent | undefined;
 };
 
-type MenuSecondaryAction = {
-  readonly icon: IconComponent;
-  readonly label: string;
-  readonly onClick: () => void;
-};
+type MenuSecondaryAction = { icon: IconComponent; label: string; onClick: () => void };
 
 type MenuActionProps = {
-  readonly children: ReactNode;
-  readonly description?: string | undefined;
-  readonly icon?: IconComponent | undefined;
-  readonly onClick: () => void;
+  children: ReactNode;
+  description?: string | undefined;
+  icon?: IconComponent | undefined;
+  onClick: () => void;
 };
 
-type MenuNoteProps = { readonly children: ReactNode };
+type MenuNoteProps = { children: ReactNode };

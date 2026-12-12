@@ -31,4 +31,4 @@ export function BrandMark(props: BrandMarkProps): ReactNode {
   );
 }
 
-type BrandMarkProps = { readonly tone?: Tone.ACTION | undefined };
+type BrandMarkProps = { tone?: Tone.ACTION | undefined };

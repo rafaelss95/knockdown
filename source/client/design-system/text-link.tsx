@@ -38,26 +38,22 @@ export function PopoverLink(props: PopoverLinkProps): ReactNode {
   );
 }
 
-type CardLinkProps = {
-  readonly children: ReactNode;
-  readonly href: string;
-  readonly isCurrent: boolean;
-};
+type CardLinkProps = { children: ReactNode; href: string; isCurrent: boolean };
 
 type PopoverLinkProps = {
-  readonly children: ReactNode;
-  readonly href: string;
-  readonly icon: IconComponent;
-  readonly onFollow?: (() => void) | undefined;
+  children: ReactNode;
+  href: string;
+  icon: IconComponent;
+  onFollow?: (() => void) | undefined;
 };
 
 type TextLinkProps = {
-  readonly children: ReactNode;
-  readonly href: string;
-  readonly icon?: IconComponent | undefined;
-  readonly isExternal?: boolean | undefined;
-  readonly onFollow?: (() => void) | undefined;
-  readonly size?: TextSize | undefined;
-  readonly tone?: TextTone | undefined;
-  readonly weight?: TextWeight | undefined;
+  children: ReactNode;
+  href: string;
+  icon?: IconComponent | undefined;
+  isExternal?: boolean | undefined;
+  onFollow?: (() => void) | undefined;
+  size?: TextSize | undefined;
+  tone?: TextTone | undefined;
+  weight?: TextWeight | undefined;
 };

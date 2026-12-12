@@ -272,53 +272,53 @@ function isWholeOrNull(amount: number | null): boolean {
   return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
-type ClashingLot = { readonly address: string; readonly opportunityId: string };
+type ClashingLot = { address: string; opportunityId: string };
 
 export type LotView = {
-  readonly acquisitionYear: number | null;
-  readonly activities: readonly Activity[];
-  readonly afterAuction: readonly AfterAuctionEntry[] | null;
-  readonly analysis: LotAnalysis;
-  readonly approvedCeiling: ApprovedAmount | null;
-  readonly bids: readonly BidView[];
-  readonly clashingLots: readonly ClashingLot[];
-  readonly comparableSummary: ComparableSummary | null;
-  readonly comparables: readonly PricedComparable[];
-  readonly debtGroups: readonly DebtGroupView[];
-  readonly decisions: readonly DecisionView[];
-  readonly fields: readonly FieldView[];
-  readonly lock: LotLock;
-  readonly opportunity: Opportunity;
-  readonly people: readonly Person[];
-  readonly photoCandidates: readonly LotPhoto[];
-  readonly photos: readonly LotPhoto[];
-  readonly saleTerms: SaleTerms;
-  readonly saleTermsHistory: readonly SaleTermsChange[];
-  readonly today: string;
-  readonly versions: readonly LotVersion[];
+  acquisitionYear: number | null;
+  activities: readonly Activity[];
+  afterAuction: readonly AfterAuctionEntry[] | null;
+  analysis: LotAnalysis;
+  approvedCeiling: ApprovedAmount | null;
+  bids: readonly BidView[];
+  clashingLots: readonly ClashingLot[];
+  comparableSummary: ComparableSummary | null;
+  comparables: readonly PricedComparable[];
+  debtGroups: readonly DebtGroupView[];
+  decisions: readonly DecisionView[];
+  fields: readonly FieldView[];
+  lock: LotLock;
+  opportunity: Opportunity;
+  people: readonly Person[];
+  photoCandidates: readonly LotPhoto[];
+  photos: readonly LotPhoto[];
+  saleTerms: SaleTerms;
+  saleTermsHistory: readonly SaleTermsChange[];
+  today: string;
+  versions: readonly LotVersion[];
 };
 
 type PricedComparable = {
-  readonly comparable: Comparable;
-  readonly createdAt: string;
-  readonly createdBy: string;
-  readonly id: string;
-  readonly pricePerSquareMeterInCents: number;
+  comparable: Comparable;
+  createdAt: string;
+  createdBy: string;
+  id: string;
+  pricePerSquareMeterInCents: number;
 };
 
 export type SaleTermsChange = {
-  readonly authorName: string;
-  readonly changedParts: readonly SaleTermsPart[];
-  readonly createdAt: string;
-  readonly terms: SaleTerms;
+  authorName: string;
+  changedParts: readonly SaleTermsPart[];
+  createdAt: string;
+  terms: SaleTerms;
 };
 
 export type ScenarioInputs = {
-  readonly monthsToSale: number | null;
-  readonly plannedBidInCents: number | null;
-  readonly salePriceEvidence: Evidence;
-  readonly salePriceInCents: number | null;
-  readonly targetProfitInCents: number;
+  monthsToSale: number | null;
+  plannedBidInCents: number | null;
+  salePriceEvidence: Evidence;
+  salePriceInCents: number | null;
+  targetProfitInCents: number;
 };
 
 type CostLineEntries = Readonly<Record<string, number | string | null>>;

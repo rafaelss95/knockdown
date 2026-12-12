@@ -75,18 +75,15 @@ export function Definition(props: DefinitionProps): ReactNode {
 }
 
 type ListProps = {
-  readonly children: ReactNode;
-  readonly gap?: Space | undefined;
-  readonly isAnnounced?: boolean | undefined;
-  readonly look?: ListLook | undefined;
-  readonly marker?: ListMarker | undefined;
+  children: ReactNode;
+  gap?: Space | undefined;
+  isAnnounced?: boolean | undefined;
+  look?: ListLook | undefined;
+  marker?: ListMarker | undefined;
 };
 
-type ListItemProps = { readonly children: ReactNode };
+type ListItemProps = { children: ReactNode };
 
-type DefinitionListProps = {
-  readonly children: ReactNode;
-  readonly look?: DefinitionLook | undefined;
-};
+type DefinitionListProps = { children: ReactNode; look?: DefinitionLook | undefined };
 
-type DefinitionProps = { readonly children: ReactNode; readonly term: ReactNode };
+type DefinitionProps = { children: ReactNode; term: ReactNode };

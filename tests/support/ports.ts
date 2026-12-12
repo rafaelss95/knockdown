@@ -90,4 +90,4 @@ export async function groupWithPeople(
   return { group, people };
 }
 
-export type GroupSetup = { readonly group: PurchaseGroup; readonly people: readonly Person[] };
+export type GroupSetup = { group: PurchaseGroup; people: readonly Person[] };

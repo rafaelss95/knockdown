@@ -147,45 +147,42 @@ function textsOf(values: readonly unknown[]): readonly string[] {
   return values.filter((value) => typeof value === 'string');
 }
 
-export type SelectOption = { readonly label: string; readonly value: string };
+export type SelectOption = { label: string; value: string };
 
 type MultipleSelectProps = {
-  readonly defaultValues?: readonly string[] | undefined;
-  readonly id?: string | undefined;
-  readonly isActive?: boolean | undefined;
-  readonly label?: string | undefined;
-  readonly look?: SelectLook | undefined;
-  readonly name: string;
-  readonly onChange?: ((values: readonly string[]) => void) | undefined;
-  readonly options: readonly SelectOption[];
-  readonly summary: (values: readonly string[]) => string;
-  readonly values?: readonly string[] | undefined;
+  defaultValues?: readonly string[] | undefined;
+  id?: string | undefined;
+  isActive?: boolean | undefined;
+  label?: string | undefined;
+  look?: SelectLook | undefined;
+  name: string;
+  onChange?: ((values: readonly string[]) => void) | undefined;
+  options: readonly SelectOption[];
+  summary: (values: readonly string[]) => string;
+  values?: readonly string[] | undefined;
 };
 
-type SelectListProps = {
-  readonly isMultiple?: boolean | undefined;
-  readonly options: readonly SelectOption[];
-};
+type SelectListProps = { isMultiple?: boolean | undefined; options: readonly SelectOption[] };
 
 type SelectProps = {
-  readonly defaultValue?: string | undefined;
-  readonly id?: string | undefined;
-  readonly isActive?: boolean | undefined;
-  readonly isDisabled?: boolean | undefined;
-  readonly label?: string | undefined;
-  readonly look?: SelectLook | undefined;
-  readonly name?: string | undefined;
-  readonly onChange?: ((value: string) => void) | undefined;
-  readonly options: readonly SelectOption[];
-  readonly placeholder?: string | undefined;
-  readonly summary?: ((values: readonly string[]) => string) | undefined;
-  readonly value?: string | undefined;
+  defaultValue?: string | undefined;
+  id?: string | undefined;
+  isActive?: boolean | undefined;
+  isDisabled?: boolean | undefined;
+  label?: string | undefined;
+  look?: SelectLook | undefined;
+  name?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+  options: readonly SelectOption[];
+  placeholder?: string | undefined;
+  summary?: ((values: readonly string[]) => string) | undefined;
+  value?: string | undefined;
 };
 
 type SelectTriggerProps = {
-  readonly children: ReactNode;
-  readonly id?: string | undefined;
-  readonly isActive?: boolean | undefined;
-  readonly label?: string | undefined;
-  readonly look?: SelectLook | undefined;
+  children: ReactNode;
+  id?: string | undefined;
+  isActive?: boolean | undefined;
+  label?: string | undefined;
+  look?: SelectLook | undefined;
 };

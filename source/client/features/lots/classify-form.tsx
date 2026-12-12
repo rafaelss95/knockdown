@@ -39,10 +39,10 @@ export function ClassifyForm(props: ClassifyFormProps): ReactNode {
 }
 
 type ClassifyFormProps = {
-  readonly columns: readonly PipelineColumn[];
-  readonly isBusy: boolean;
-  readonly lots: readonly NamedLot[];
-  readonly onCancel: () => void;
-  readonly onSubmit: (event: FormSubmit) => Promise<void>;
-  readonly problems: readonly string[];
+  columns: readonly PipelineColumn[];
+  isBusy: boolean;
+  lots: readonly NamedLot[];
+  onCancel: () => void;
+  onSubmit: (event: FormSubmit) => Promise<void>;
+  problems: readonly string[];
 };

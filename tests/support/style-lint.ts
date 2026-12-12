@@ -50,4 +50,4 @@ function lintStyle(
   });
 }
 
-type StyleWarning = { readonly line: number; readonly rule: string; readonly text: string };
+type StyleWarning = { line: number; rule: string; text: string };

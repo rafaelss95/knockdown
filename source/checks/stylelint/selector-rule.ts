@@ -203,6 +203,6 @@ function readIdentifier(text: string, start: number): number {
   return index;
 }
 
-type Pseudo = { readonly argument?: string; readonly end: number; readonly name: string };
+type Pseudo = { argument?: string; end: number; name: string };
 
-type Step = { readonly hasAnchor: boolean; readonly index: number };
+type Step = { hasAnchor: boolean; index: number };

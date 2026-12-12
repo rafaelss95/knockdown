@@ -16,4 +16,4 @@ export class ReachedObserver {
 
 type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
 
-type ObserverEntry = { readonly isIntersecting: boolean };
+type ObserverEntry = { isIntersecting: boolean };

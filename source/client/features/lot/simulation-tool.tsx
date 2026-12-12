@@ -210,16 +210,12 @@ function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLin
   ];
 }
 
-type SimulationResultProps = { readonly simulated: GroupSimulationView };
+type SimulationResultProps = { simulated: GroupSimulationView };
 
-type MemberLine = { readonly member: MemberPlan; readonly number: number };
+type MemberLine = { member: MemberPlan; number: number };
 
 type MemberPlan = GroupPlan['members'][number];
 
-type SimulationRow = {
-  readonly contribution: string;
-  readonly key: string;
-  readonly share: string;
-};
+type SimulationRow = { contribution: string; key: string; share: string };
 
-type SimulationToolProps = { readonly lot: LotPageView; readonly opportunityId: string };
+type SimulationToolProps = { lot: LotPageView; opportunityId: string };

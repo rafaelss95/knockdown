@@ -128,8 +128,4 @@ function ImportContent(props: ImportContentProps): ReactNode {
   );
 }
 
-type ImportContentProps = {
-  readonly groupId: string;
-  readonly onChanged: () => void;
-  readonly view: GroupLotsView;
-};
+type ImportContentProps = { groupId: string; onChanged: () => void; view: GroupLotsView };

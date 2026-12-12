@@ -191,11 +191,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-type ReferenceLot = {
-  readonly groupId: string;
-  readonly opportunityId: string;
-  readonly requests: readonly string[];
-};
+type ReferenceLot = { groupId: string; opportunityId: string; requests: string[] };
 
 function figureValue(container: HTMLElement, label: string): Element | null {
   const term = [...container.querySelectorAll('dt')].find((each) => each.textContent === label);

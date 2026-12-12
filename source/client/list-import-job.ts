@@ -21,7 +21,7 @@ export enum ImportEnd {
 export async function importListInParts(job: ListImportJob): Promise<ImportOutcome> {
   const lines = decodeListFile(job.bytes).split(/\r?\n/u);
   const head = lines.slice(0, HEAD_LINE_COUNT);
-  const totals = emptyTotals();
+  const parts: ImportPartView[] = [];
   let start = 0;
   let lineCount = PART_LINE_COUNT;
   let failureCount = 0;
@@ -44,11 +44,12 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
     if (result.problem != null) {
       return { end: ImportEnd.REFUSED, problem: result.problem, result: null };
     }
-    addPart(totals, result);
+    parts.push(result);
     failureCount = 0;
     start += part.length;
     job.onProgress(start, lines.length);
   }
+  const totals = totalsOf(parts);
   const result = await finishListImport(job.groupId, {
     ...totals,
     fileId: await keptFileId(job),
@@ -79,54 +80,42 @@ async function keptFileId(job: ListImportJob): Promise<string> {
   }
 }
 
-function emptyTotals(): ImportTotals {
+function totalsOf(parts: readonly ImportPartView[]): ImportTotals {
+  const countOf = (pick: (part: ImportPartView) => number): number =>
+    parts.reduce((accumulator, part) => accumulator + pick(part), 0);
   return {
-    changed: 0,
-    created: 0,
-    listedIdentifiers: [],
-    rejectedRows: [],
-    skipped: 0,
-    states: [],
-    unchanged: 0,
+    changed: countOf((part) => part.changed),
+    created: countOf((part) => part.created),
+    listedIdentifiers: parts.flatMap((part) => part.listedIdentifiers),
+    rejectedRows: parts.flatMap((part) => part.rejectedRows),
+    skipped: countOf((part) => part.skipped),
+    states: parts.flatMap((part) => part.states),
+    unchanged: countOf((part) => part.unchanged),
   };
 }
 
-function addPart(totals: ImportTotals, result: ImportPartView): void {
-  totals.changed += result.changed;
-  totals.created += result.created;
-  totals.skipped += result.skipped;
-  totals.unchanged += result.unchanged;
-  totals.listedIdentifiers.push(...result.listedIdentifiers);
-  totals.rejectedRows.push(...result.rejectedRows);
-  totals.states.push(...result.states);
-}
-
 export type ImportOutcome = {
-  readonly end: ImportEnd;
-  readonly problem: string | null;
-  readonly result: ImportResultView | null;
+  end: ImportEnd;
+  problem: string | null;
+  result: ImportResultView | null;
 };
 
 type ImportTotals = {
   changed: number;
   created: number;
-  listedIdentifiers: string[];
-  rejectedRows: ImportPartView['rejectedRows'][number][];
+  listedIdentifiers: readonly string[];
+  rejectedRows: ImportPartView['rejectedRows'];
   skipped: number;
-  states: string[];
+  states: readonly string[];
   unchanged: number;
 };
 
 export type ListImportJob = {
-  readonly bytes: Uint8Array<ArrayBuffer>;
-  readonly groupId: string;
-  readonly onProgress: (sentLineCount: number, lineCount: number) => void;
-  readonly origin: string;
-  readonly pause: (milliseconds: number) => Promise<void>;
+  bytes: Uint8Array<ArrayBuffer>;
+  groupId: string;
+  onProgress: (sentLineCount: number, lineCount: number) => void;
+  origin: string;
+  pause: (milliseconds: number) => Promise<void>;
 };
 
-type SentPart = {
-  readonly firstLineNumber: number;
-  readonly head: readonly string[];
-  readonly lines: readonly string[];
-};
+type SentPart = { firstLineNumber: number; head: readonly string[]; lines: readonly string[] };

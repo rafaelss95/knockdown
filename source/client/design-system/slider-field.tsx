@@ -43,12 +43,12 @@ export function SliderField(props: SliderFieldProps): ReactNode {
 }
 
 type SliderFieldProps = {
-  readonly defaultValue: number;
-  readonly format: (value: number) => string;
-  readonly label: string;
-  readonly maximum: number;
-  readonly minimum: number;
-  readonly name: string;
-  readonly step: number;
-  readonly unit: number;
+  defaultValue: number;
+  format: (value: number) => string;
+  label: string;
+  maximum: number;
+  minimum: number;
+  name: string;
+  step: number;
+  unit: number;
 };

@@ -239,7 +239,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(panelSection(copy.assumption.title)).toHaveTextContent('20,00');
 });
 
-type JudgedLot = { readonly groupId: string; readonly opportunityId: string };
+type JudgedLot = { groupId: string; opportunityId: string };
 
 test('saves a sale price per square meter for a city', async () => {
   const { groupId } = await workerGroup();

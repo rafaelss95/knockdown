@@ -158,9 +158,9 @@ test('reads a whole group in the same number of queries however many lots it has
 });
 
 type GroupQueryCounts = {
-  readonly bidsQueryCount: number;
-  readonly dailyJobQueryCount: number;
-  readonly listQueryCount: number;
+  bidsQueryCount: number;
+  dailyJobQueryCount: number;
+  listQueryCount: number;
 };
 
 test('leaves the sensitivity tables out of a summary for the lists', async () => {

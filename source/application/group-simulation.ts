@@ -36,14 +36,14 @@ export async function simulateGroup(
 }
 
 type GroupSimulation = {
-  readonly contributionsInCents: readonly number[];
-  readonly shareMode: ShareMode;
-  readonly typedSharesInBasisPoints: readonly (number | null)[];
+  contributionsInCents: readonly number[];
+  shareMode: ShareMode;
+  typedSharesInBasisPoints: readonly (number | null)[];
 };
 
 export type SimulatedGroup = {
-  readonly bidInCents: number;
-  readonly opportunity: Opportunity;
-  readonly plan: GroupPlan | null;
-  readonly problems: readonly GroupProblem[];
+  bidInCents: number;
+  opportunity: Opportunity;
+  plan: GroupPlan | null;
+  problems: readonly GroupProblem[];
 };

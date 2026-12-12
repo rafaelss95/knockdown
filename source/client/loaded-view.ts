@@ -69,18 +69,14 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   };
 }
 
-type LoadedState<T> = {
-  readonly error: unknown;
-  readonly key: string | null;
-  readonly view: T | null;
-};
+type LoadedState<T> = { error: unknown; key: string | null; view: T | null };
 
 export type LoadedView<T> = {
-  readonly error: unknown;
-  readonly isRefreshing: boolean;
-  readonly lastView: T | null;
-  readonly refresh: () => void;
-  readonly reload: () => void;
-  readonly show: (view: T) => void;
-  readonly view: T | null;
+  error: unknown;
+  isRefreshing: boolean;
+  lastView: T | null;
+  refresh: () => void;
+  reload: () => void;
+  show: (view: T) => void;
+  view: T | null;
 };

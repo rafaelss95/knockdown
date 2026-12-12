@@ -90,9 +90,4 @@ test('refuses to undo a card without an automatic move and hides the feed from s
   );
 });
 
-type CardSetup = {
-  readonly groupId: string;
-  readonly opportunity: Opportunity;
-  readonly owner: Person;
-  readonly ports: Ports;
-};
+type CardSetup = { groupId: string; opportunity: Opportunity; owner: Person; ports: Ports };

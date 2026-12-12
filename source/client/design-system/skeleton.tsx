@@ -160,32 +160,25 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   }
 }
 
-type SkeletonColumnsProps = {
-  readonly columns: readonly number[];
-  readonly rows: readonly number[];
-};
+type SkeletonColumnsProps = { columns: readonly number[]; rows: readonly number[] };
 
-type SkeletonHeadProps = { readonly columns: readonly number[]; readonly variant: SkeletonVariant };
+type SkeletonHeadProps = { columns: readonly number[]; variant: SkeletonVariant };
 
 type SkeletonRowsProps = {
-  readonly columns: readonly number[];
-  readonly rows: readonly number[];
-  readonly variant: SkeletonVariant;
+  columns: readonly number[];
+  rows: readonly number[];
+  variant: SkeletonVariant;
 };
 
 export type SkeletonShape = {
-  readonly columnCount: number;
-  readonly hasActions?: boolean | undefined;
-  readonly hasBreadcrumb?: boolean | undefined;
-  readonly hasDetails?: boolean | undefined;
-  readonly hasSubtitle?: boolean | undefined;
-  readonly rowCount: number;
-  readonly sections?: readonly SkeletonSection[] | undefined;
-  readonly variant: SkeletonVariant;
+  columnCount: number;
+  hasActions?: boolean | undefined;
+  hasBreadcrumb?: boolean | undefined;
+  hasDetails?: boolean | undefined;
+  hasSubtitle?: boolean | undefined;
+  rowCount: number;
+  sections?: readonly SkeletonSection[] | undefined;
+  variant: SkeletonVariant;
 };
 
-type RowsShape = {
-  readonly columnCount: number;
-  readonly rowCount: number;
-  readonly variant: SkeletonVariant;
-};
+type RowsShape = { columnCount: number; rowCount: number; variant: SkeletonVariant };

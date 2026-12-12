@@ -32,10 +32,10 @@ export function FileField(props: FileFieldProps): ReactNode {
 }
 
 type FileFieldProps = {
-  readonly accept?: string | undefined;
-  readonly hint?: string | undefined;
-  readonly isRequired?: boolean | undefined;
-  readonly label: string;
-  readonly name: string;
-  readonly onChange?: ((file: File | null) => void) | undefined;
+  accept?: string | undefined;
+  hint?: string | undefined;
+  isRequired?: boolean | undefined;
+  label: string;
+  name: string;
+  onChange?: ((file: File | null) => void) | undefined;
 };

@@ -58,15 +58,15 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
   );
 }
 
-type TimelineProps = { readonly children: ReactNode };
+type TimelineProps = { children: ReactNode };
 
 type TimelineItemProps = {
-  readonly actions?: ReactNode;
-  readonly dateTime: string;
-  readonly detail?: string | null | undefined;
-  readonly icon: IconComponent;
-  readonly isHighlighted?: boolean | undefined;
-  readonly momentText: string;
-  readonly title: string;
-  readonly titleLink?: ReactNode;
+  actions?: ReactNode;
+  dateTime: string;
+  detail?: string | null | undefined;
+  icon: IconComponent;
+  isHighlighted?: boolean | undefined;
+  momentText: string;
+  title: string;
+  titleLink?: ReactNode;
 };

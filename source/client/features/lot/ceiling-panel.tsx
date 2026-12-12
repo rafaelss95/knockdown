@@ -78,10 +78,6 @@ function CeilingRow(props: CeilingRowProps): ReactNode {
   );
 }
 
-type CeilingPanelProps = { readonly view: LotPageView };
+type CeilingPanelProps = { view: LotPageView };
 
-type CeilingRowProps = {
-  readonly label: string;
-  readonly note: string | null;
-  readonly value: string;
-};
+type CeilingRowProps = { label: string; note: string | null; value: string };

@@ -166,14 +166,11 @@ function isAmountOrNull(amount: number | null): boolean {
   return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
-export type DealTerms = {
-  readonly exitRule: string;
-  readonly purchaseStructure: PurchaseStructure | null;
-};
+export type DealTerms = { exitRule: string; purchaseStructure: PurchaseStructure | null };
 
 export type DealMemberUpdate = {
-  readonly maximumContributionInCents: number | null;
-  readonly personId: string;
-  readonly role: MemberRole;
-  readonly typedShareInBasisPoints: number | null;
+  maximumContributionInCents: number | null;
+  personId: string;
+  role: MemberRole;
+  typedShareInBasisPoints: number | null;
 };

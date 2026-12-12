@@ -51,4 +51,4 @@ test('reads pasted text without the link and refuses private or broken links', a
   }
 });
 
-type Setup = { readonly groupId: string; readonly owner: Person; readonly ports: Ports };
+type Setup = { groupId: string; owner: Person; ports: Ports };

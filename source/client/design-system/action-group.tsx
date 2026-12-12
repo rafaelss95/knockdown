@@ -18,6 +18,6 @@ export function RowActions(props: RowActionsProps): ReactNode {
   );
 }
 
-type RowActionsProps = { readonly children: ReactNode };
+type RowActionsProps = { children: ReactNode };
 
-type ActionGroupProps = { readonly children: ReactNode; readonly label: string };
+type ActionGroupProps = { children: ReactNode; label: string };

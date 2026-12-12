@@ -522,33 +522,28 @@ type FactField = Exclude<
 type PlaceField = ListingField.ADDRESS | ListingField.CITY | ListingField.NEIGHBORHOOD;
 
 type LotDetailFieldsProps = {
-  readonly change: (key: PlacePart) => (value: string) => void;
-  readonly choosePostalCode: (typed: string) => void;
-  readonly cityNames: readonly string[];
-  readonly disabledReasonOf: (part: PlacePart) => string | null;
-  readonly factOf: (field: ListingField) => (value: string) => void;
-  readonly facts: LotFacts;
-  readonly hintOf: (field: ListingField, hint?: string) => string | undefined;
-  readonly isLooking: boolean;
-  readonly lockOf: (field: ListingField) => string | null;
-  readonly neighborhoodNames: readonly string[];
-  readonly place: Place;
+  change: (key: PlacePart) => (value: string) => void;
+  choosePostalCode: (typed: string) => void;
+  cityNames: readonly string[];
+  disabledReasonOf: (part: PlacePart) => string | null;
+  factOf: (field: ListingField) => (value: string) => void;
+  facts: LotFacts;
+  hintOf: (field: ListingField, hint?: string) => string | undefined;
+  isLooking: boolean;
+  lockOf: (field: ListingField) => string | null;
+  neighborhoodNames: readonly string[];
+  place: Place;
 };
 
 type ReadingSources = Partial<Record<ListingField, string>>;
 
 type NewLotFieldsProps = {
-  readonly groupId: string;
-  readonly lock?: LotLock | undefined;
-  readonly onLinkEntryChange?: ((isLinkEntry: boolean) => void) | undefined;
-  readonly saved?: Lot | null | undefined;
+  groupId: string;
+  lock?: LotLock | undefined;
+  onLinkEntryChange?: ((isLinkEntry: boolean) => void) | undefined;
+  saved?: Lot | null | undefined;
 };
 
-type Place = {
-  readonly address: string;
-  readonly city: string;
-  readonly neighborhood: string;
-  readonly state: string;
-};
+type Place = { address: string; city: string; neighborhood: string; state: string };
 
 type PlacePart = keyof Place;

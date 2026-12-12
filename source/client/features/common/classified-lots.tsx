@@ -31,8 +31,8 @@ export function LotNames(props: LotNamesProps): ReactNode {
   );
 }
 
-type ClassifiedLotsProps = { readonly column: PipelineColumn; readonly lots: readonly NamedLot[] };
+type ClassifiedLotsProps = { column: PipelineColumn; lots: readonly NamedLot[] };
 
-type LotNamesProps = { readonly lots: readonly NamedLot[] };
+type LotNamesProps = { lots: readonly NamedLot[] };
 
-export type NamedLot = { readonly id: string; readonly title: string };
+export type NamedLot = { id: string; title: string };

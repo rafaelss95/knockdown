@@ -41,7 +41,4 @@ function encodeBase64Url(bytes: Uint8Array): string {
     .replace(/=+$/u, '');
 }
 
-export type SigningKeys = {
-  readonly privateKey: CryptoKey;
-  readonly publicKey: JsonWebKeyWithIdentifier;
-};
+export type SigningKeys = { privateKey: CryptoKey; publicKey: JsonWebKeyWithIdentifier };

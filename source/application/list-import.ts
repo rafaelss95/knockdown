@@ -18,6 +18,14 @@ import { ActivityKind } from '#source/domain/activity';
 import { lotChanges, LotSource, matchesSearch, mergeReportedLot } from '#source/domain/lot';
 import { confirmedFields } from '#source/domain/lot-evidence';
 
+enum LotOutcome {
+  CHANGED = 'changed',
+  CREATED = 'created',
+  DELISTED = 'delisted',
+  SKIPPED = 'skipped',
+  UNCHANGED = 'unchanged',
+}
+
 export async function importLots(
   ports: Ports,
   actor: Person,
@@ -35,7 +43,7 @@ export async function importLots(
   delistLots(work, opportunities, new Set(states), listed);
   work.activities.push(listActivity(work, groupId, { fileId: '', rejectedRowCount, states }));
   await ports.imports.save(changesOf(work));
-  return work.summary;
+  return summaryOf(work);
 }
 
 export async function importListPart(
@@ -53,7 +61,7 @@ export async function importListPart(
   const work = await startImport(ports, actor, origin, opportunities);
   readLots(work, group, lots);
   await ports.imports.save(changesOf(work));
-  return work.summary;
+  return summaryOf(work);
 }
 
 export async function finishListImport(
@@ -76,7 +84,7 @@ export async function finishListImport(
     }),
   );
   await ports.imports.save(changesOf(work));
-  return work.summary;
+  return summaryOf(work);
 }
 
 async function startImport(
@@ -109,7 +117,7 @@ function emptyWork(
   ports: Ports,
   actor: Person,
   origin: string,
-  summary: ImportSummary,
+  startingSummary: ImportSummary,
 ): ImportWork {
   return {
     activities: [],
@@ -118,8 +126,9 @@ function emptyWork(
     known: new Map(),
     listingChanges: new Map(),
     origin,
+    outcomes: [],
     ports,
-    summary,
+    startingSummary,
     versions: [],
   };
 }
@@ -132,7 +141,7 @@ function readLots(work: ImportWork, group: PurchaseGroup, lots: readonly Lot[]):
       continue;
     }
     if (!matchesSearch(lot, group.savedSearch)) {
-      work.summary.skipped += 1;
+      work.outcomes.push(LotOutcome.SKIPPED);
       continue;
     }
     addLot(work, group.id, lot);
@@ -152,7 +161,7 @@ function addLot(work: ImportWork, groupId: string, lot: Lot): void {
     }),
   );
   work.known.set(sourceKey(lot), { confirmed: [], latestLot: lot, opportunity: created });
-  work.summary.created += 1;
+  work.outcomes.push(LotOutcome.CREATED);
 }
 
 function updateLot(work: ImportWork, known: KnownLot, lot: Lot): void {
@@ -162,7 +171,7 @@ function updateLot(work: ImportWork, known: KnownLot, lot: Lot): void {
     if (!opportunity.isInLatestList) {
       relist(work, known, opportunity.lot, known.latestLot, work.ports.clock());
     }
-    work.summary.unchanged += 1;
+    work.outcomes.push(LotOutcome.UNCHANGED);
     return;
   }
   const now = work.ports.clock();
@@ -178,7 +187,7 @@ function updateLot(work: ImportWork, known: KnownLot, lot: Lot): void {
       origin: work.origin,
     }),
   );
-  work.summary.changed += 1;
+  work.outcomes.push(LotOutcome.CHANGED);
 }
 
 function relist(
@@ -222,7 +231,7 @@ function delistLots(
       updatedAt: work.ports.clock(),
       updatedBy: work.actor.id,
     });
-    work.summary.delisted += 1;
+    work.outcomes.push(LotOutcome.DELISTED);
   }
 }
 
@@ -231,7 +240,7 @@ function listActivity(work: ImportWork, groupId: string, run: ListRun): Activity
     createdAt: work.ports.clock(),
     createdBy: work.actor.id,
     detail: {
-      ...work.summary,
+      ...summaryOf(work),
       ...(run.fileId.length === 0 ? {} : { fileId: run.fileId }),
       origin: work.origin,
       rejected: run.rejectedRowCount,
@@ -257,6 +266,18 @@ function versionOf(
     createdBy: work.actor.id,
     lot,
     origin: work.origin,
+  };
+}
+
+function summaryOf(work: ImportWork): ImportSummary {
+  const countOf = (outcome: LotOutcome): number =>
+    work.startingSummary[outcome] + work.outcomes.filter((one) => one === outcome).length;
+  return {
+    changed: countOf(LotOutcome.CHANGED),
+    created: countOf(LotOutcome.CREATED),
+    delisted: countOf(LotOutcome.DELISTED),
+    skipped: countOf(LotOutcome.SKIPPED),
+    unchanged: countOf(LotOutcome.UNCHANGED),
   };
 }
 
@@ -288,28 +309,21 @@ type ImportWork = {
   known: Map<string, KnownLot>;
   listingChanges: Map<string, ListingChange>;
   origin: string;
+  outcomes: LotOutcome[];
   ports: Ports;
-  summary: ImportSummary;
+  startingSummary: ImportSummary;
   versions: VersionRecord[];
 };
 
-type KnownLot = {
-  readonly confirmed: readonly LotField[];
-  readonly latestLot: Lot;
-  readonly opportunity: Opportunity;
-};
+type KnownLot = { confirmed: readonly LotField[]; latestLot: Lot; opportunity: Opportunity };
 
-type ListRun = {
-  readonly fileId: string;
-  readonly rejectedRowCount: number;
-  readonly states: readonly string[];
-};
+type ListRun = { fileId: string; rejectedRowCount: number; states: readonly string[] };
 
 export type ListReport = {
-  readonly fileId: string;
-  readonly listedIdentifiers: readonly string[];
-  readonly origin: string;
-  readonly rejectedRowCount: number;
-  readonly states: readonly string[];
-  readonly summary: ImportSummary;
+  fileId: string;
+  listedIdentifiers: readonly string[];
+  origin: string;
+  rejectedRowCount: number;
+  states: readonly string[];
+  summary: ImportSummary;
 };

@@ -116,9 +116,6 @@ test('sends a change to every socket of the hub', async () => {
   expect(sent).toEqual(['first changed', 'second changed']);
 });
 
-type RecordingHubs = { readonly hubs: HubNamespace; readonly reached: string[] };
+type RecordingHubs = { hubs: HubNamespace; reached: string[] };
 
-type SeededEnvironment = {
-  readonly environment: Environment;
-  readonly personIds: readonly string[];
-};
+type SeededEnvironment = { environment: Environment; personIds: readonly string[] };

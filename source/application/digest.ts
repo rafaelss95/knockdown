@@ -70,4 +70,4 @@ export function hasNews(digest: Digest): boolean {
   return digest.worthwhile.length > 0 || digest.auctions.length > 0;
 }
 
-export type DigestEntry = { readonly analysis: LotAnalysis; readonly opportunity: Opportunity };
+export type DigestEntry = { analysis: LotAnalysis; opportunity: Opportunity };

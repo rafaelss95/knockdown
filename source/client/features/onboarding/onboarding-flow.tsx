@@ -194,13 +194,9 @@ function stepState(stepNumber: number, currentNumber: number): StepState {
 type GroupItem = GroupsView['groups'][number];
 
 type OnboardingFlowProps = {
-  readonly group: GroupItem | null;
-  readonly onStep: (stepNumber: number) => void;
-  readonly stepNumber: number;
+  group: GroupItem | null;
+  onStep: (stepNumber: number) => void;
+  stepNumber: number;
 };
 
-type StepCardProps = {
-  readonly group: GroupItem;
-  readonly onStep: (stepNumber: number) => void;
-  readonly stepNumber: number;
-};
+type StepCardProps = { group: GroupItem; onStep: (stepNumber: number) => void; stepNumber: number };

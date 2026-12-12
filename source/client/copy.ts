@@ -2837,10 +2837,10 @@ export function verdictLabel(verdict: Verdict): string {
   }
 }
 
-export type AttachmentPatterns = { readonly canceled: RegExp; readonly mentioned: RegExp };
+export type AttachmentPatterns = { canceled: RegExp; mentioned: RegExp };
 
-export type RecordFlagPattern = { readonly flag: RecordFlag; readonly pattern: RegExp };
+export type RecordFlagPattern = { flag: RecordFlag; pattern: RegExp };
 
-export type TermsSection = { readonly text: string; readonly title: string };
+export type TermsSection = { text: string; title: string };
 
-export type VocabularyTerm = { readonly definition: string; readonly term: string };
+export type VocabularyTerm = { definition: string; term: string };

@@ -60,21 +60,17 @@ export function MediaCardFooter(props: MediaCardFooterProps): ReactNode {
   return <div className="media-card-footer">{props.children}</div>;
 }
 
-type CardGridProps = { readonly children: ReactNode };
+type CardGridProps = { children: ReactNode };
 
 type MediaCardProps = {
-  readonly children: ReactNode;
-  readonly chip?: string | null | undefined;
-  readonly href: string;
-  readonly label: string;
-  readonly photo: MediaCardPhoto;
-  readonly selection?: StretchedCheckboxChoice | null | undefined;
+  children: ReactNode;
+  chip?: string | null | undefined;
+  href: string;
+  label: string;
+  photo: MediaCardPhoto;
+  selection?: StretchedCheckboxChoice | null | undefined;
 };
 
-type MediaCardPhoto = {
-  readonly alt: string;
-  readonly missingText: string;
-  readonly source: string | null;
-};
+type MediaCardPhoto = { alt: string; missingText: string; source: string | null };
 
-type MediaCardFooterProps = { readonly children: ReactNode };
+type MediaCardFooterProps = { children: ReactNode };

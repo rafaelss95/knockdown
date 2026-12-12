@@ -26,8 +26,8 @@ export function Pill(props: PillProps): ReactNode {
 }
 
 type PillProps = {
-  readonly avatar?: ReactNode;
-  readonly children: ReactNode;
-  readonly tone: PillTone;
-  readonly tooltip?: string | undefined;
+  avatar?: ReactNode;
+  children: ReactNode;
+  tone: PillTone;
+  tooltip?: string | undefined;
 };

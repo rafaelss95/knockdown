@@ -16,7 +16,12 @@ function reportExtraBlankLines(container: Container, report: StyleReport): void 
   if (extraBlankLinesPattern.test(closing)) {
     report({
       fix: () => {
-        container.raws.after = closing.replace(extraBlankLinesPattern, SINGLE_BLANK_LINE);
+        container.assign({
+          raws: {
+            ...container.raws,
+            after: closing.replace(extraBlankLinesPattern, SINGLE_BLANK_LINE),
+          },
+        });
       },
       message: 'Keep at most one blank line before the end of a style block',
       node: container,
@@ -29,7 +34,9 @@ function reportExtraBlankLines(container: Container, report: StyleReport): void 
     }
     report({
       fix: () => {
-        node.raws.before = before.replace(extraBlankLinesPattern, SINGLE_BLANK_LINE);
+        node.assign({
+          raws: { ...node.raws, before: before.replace(extraBlankLinesPattern, SINGLE_BLANK_LINE) },
+        });
       },
       message: 'Keep at most one blank line between style statements',
       node,
@@ -47,7 +54,7 @@ function reportCrowdedBlocks(container: Container, report: StyleReport): void {
     }
     report({
       fix: () => {
-        node.raws.before = `\n${before}`;
+        node.assign({ raws: { ...node.raws, before: `\n${before}` } });
       },
       message: 'Start every style block on its own line',
       node,

@@ -57,12 +57,8 @@ export function FieldRow(props: FieldRowProps): ReactNode {
   );
 }
 
-type FormSectionProps = {
-  readonly children: ReactNode;
-  readonly isTitleHidden?: boolean | undefined;
-  readonly title: string;
-};
+type FormSectionProps = { children: ReactNode; isTitleHidden?: boolean | undefined; title: string };
 
-type FieldsetProps = { readonly children: ReactNode; readonly legend: string };
+type FieldsetProps = { children: ReactNode; legend: string };
 
-type FieldRowProps = { readonly children: ReactNode };
+type FieldRowProps = { children: ReactNode };

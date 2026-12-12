@@ -92,6 +92,6 @@ test('leaves the choice of all rows off when there are no rows', () => {
 });
 
 type ChoosableTableProps = {
-  readonly onChange: (keys: ReadonlySet<string>) => void;
-  readonly rows: readonly string[];
+  onChange: (keys: ReadonlySet<string>) => void;
+  rows: readonly string[];
 };

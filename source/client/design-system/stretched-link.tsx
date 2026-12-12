@@ -10,4 +10,4 @@ export function StretchedLink(props: StretchedLinkProps): ReactNode {
   );
 }
 
-type StretchedLinkProps = { readonly href: string; readonly label: string };
+type StretchedLinkProps = { href: string; label: string };

@@ -35,4 +35,4 @@ export function GroupList(props: GroupListProps): ReactNode {
   );
 }
 
-type GroupListProps = { readonly groups: GroupsView['groups'] };
+type GroupListProps = { groups: GroupsView['groups'] };

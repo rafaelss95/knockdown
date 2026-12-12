@@ -29,14 +29,14 @@ export function StretchedCheckbox(props: StretchedCheckboxProps): ReactNode {
 }
 
 export type StretchedCheckboxChoice = {
-  readonly isChecked: boolean;
-  readonly label: string;
-  readonly onChange: (isChecked: boolean) => void;
+  isChecked: boolean;
+  label: string;
+  onChange: (isChecked: boolean) => void;
 };
 
 type StretchedCheckboxProps = {
-  readonly isChecked: boolean;
-  readonly label: string;
-  readonly look: StretchedCheckboxLook;
-  readonly onChange: (isChecked: boolean) => void;
+  isChecked: boolean;
+  label: string;
+  look: StretchedCheckboxLook;
+  onChange: (isChecked: boolean) => void;
 };

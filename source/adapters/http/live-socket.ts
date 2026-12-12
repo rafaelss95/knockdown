@@ -60,11 +60,11 @@ async function announce(hubs: HubNamespace, personIds: readonly string[]): Promi
   );
 }
 
-type HubIdentifier = { readonly toString: () => string };
+type HubIdentifier = { toString: () => string };
 
 export type HubNamespace = {
-  readonly get: (identifier: HubIdentifier) => HubStub;
-  readonly idFromName: (name: string) => HubIdentifier;
+  get: (identifier: HubIdentifier) => HubStub;
+  idFromName: (name: string) => HubIdentifier;
 };
 
-type HubStub = { readonly fetch: (request: Request) => Promise<Response> };
+type HubStub = { fetch: (request: Request) => Promise<Response> };

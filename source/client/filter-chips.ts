@@ -158,4 +158,4 @@ function formatted(value: number | null, format: (value: number) => string): str
   return value == null ? null : format(value);
 }
 
-export type FilterChip = { readonly label: string; readonly remaining: ListFilter };
+export type FilterChip = { label: string; remaining: ListFilter };

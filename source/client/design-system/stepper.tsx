@@ -21,10 +21,6 @@ export function Stepper(props: StepperProps): ReactNode {
   );
 }
 
-type StepperProps = { readonly steps: readonly WizardStep[] };
+type StepperProps = { steps: readonly WizardStep[] };
 
-type WizardStep = {
-  readonly name: string;
-  readonly numberedName: string;
-  readonly state: StepState;
-};
+type WizardStep = { name: string; numberedName: string; state: StepState };

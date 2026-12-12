@@ -351,26 +351,23 @@ test('imports a list in the same number of queries however many lots it has', as
 
 type FirstListed = ListedPair & Setup;
 
-type GroupRecords = {
-  readonly activities: readonly RecordedActivity[];
-  readonly lots: readonly ImportedLot[];
-};
+type GroupRecords = { activities: readonly RecordedActivity[]; lots: readonly ImportedLot[] };
 
 type ImportedLot = {
-  readonly changedFields: readonly (readonly LotField[])[];
-  readonly isInLatestList: boolean;
-  readonly lot: Lot;
+  changedFields: readonly (readonly LotField[])[];
+  isInLatestList: boolean;
+  lot: Lot;
 };
 
 type ImportQueryCounts = {
-  readonly changedQueryCount: number;
-  readonly createdQueryCount: number;
-  readonly delistedQueryCount: number;
-  readonly unchangedQueryCount: number;
+  changedQueryCount: number;
+  createdQueryCount: number;
+  delistedQueryCount: number;
+  unchangedQueryCount: number;
 };
 
-type ListedPair = { readonly lot: Lot; readonly other: Lot };
+type ListedPair = { lot: Lot; other: Lot };
 
-type RecordedActivity = { readonly detail: Activity['detail']; readonly kind: ActivityKind };
+type RecordedActivity = { detail: Activity['detail']; kind: ActivityKind };
 
-type Setup = { readonly group: PurchaseGroup; readonly owner: Person; readonly ports: Ports };
+type Setup = { group: PurchaseGroup; owner: Person; ports: Ports };

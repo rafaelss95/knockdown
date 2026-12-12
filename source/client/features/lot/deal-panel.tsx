@@ -223,12 +223,12 @@ function groupProblemText(problem: GroupProblem, gapInBasisPoints: number): stri
   }
 }
 
-type DealPanelProps = { readonly onView: (view: LotPageView) => void; readonly view: LotPageView };
+type DealPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type MemberItemProps = {
-  readonly index: number;
-  readonly member: DealMember;
-  readonly onView: (view: LotPageView) => void;
-  readonly opportunityId: string;
-  readonly view: LotPageView;
+  index: number;
+  member: DealMember;
+  onView: (view: LotPageView) => void;
+  opportunityId: string;
+  view: LotPageView;
 };

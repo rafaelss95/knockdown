@@ -104,18 +104,18 @@ function shiftedScenario(
 }
 
 export type CaseRow = {
-  readonly annualizedReturnInBasisPoints: number | null;
-  readonly monthsToSale: number | null;
-  readonly profitInCents: number;
-  readonly returnOnTotalCostInBasisPoints: number | null;
-  readonly salePriceInCents: number;
-  readonly scenarioCase: ScenarioCase;
-  readonly totalCostInCents: number;
+  annualizedReturnInBasisPoints: number | null;
+  monthsToSale: number | null;
+  profitInCents: number;
+  returnOnTotalCostInBasisPoints: number | null;
+  salePriceInCents: number;
+  scenarioCase: ScenarioCase;
+  totalCostInCents: number;
 };
 
 export type CaseSettings = {
-  readonly optimisticFewerMonths: number;
-  readonly optimisticSaleRiseInBasisPoints: number;
-  readonly pessimisticExtraMonths: number;
-  readonly pessimisticSaleDropInBasisPoints: number;
+  optimisticFewerMonths: number;
+  optimisticSaleRiseInBasisPoints: number;
+  pessimisticExtraMonths: number;
+  pessimisticSaleDropInBasisPoints: number;
 };

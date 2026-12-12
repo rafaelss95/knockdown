@@ -158,4 +158,4 @@ test('hides the edit of a lot from people outside its group', async () => {
   );
 });
 
-type EditSetup = { readonly groupId: string; readonly owner: Person; readonly ports: Ports };
+type EditSetup = { groupId: string; owner: Person; ports: Ports };

@@ -26,9 +26,9 @@ export function Badge(props: BadgeProps): ReactNode {
 }
 
 type BadgeProps = {
-  readonly children: ReactNode;
-  readonly icon?: IconComponent;
-  readonly isExample?: boolean;
-  readonly isStrong?: boolean;
-  readonly tone: BadgeTone;
+  children: ReactNode;
+  icon?: IconComponent;
+  isExample?: boolean;
+  isStrong?: boolean;
+  tone: BadgeTone;
 };

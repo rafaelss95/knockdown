@@ -74,12 +74,12 @@ export function useListingReading(
 }
 
 export type ListingReading = {
-  readonly isFromText: () => boolean;
-  readonly readLink: (link: string) => void;
-  readonly readText: () => void;
-  readonly resultStatus: () => ListingReadingResultStatus | null;
-  readonly setText: (text: string) => void;
-  readonly state: () => ReadingState;
-  readonly suggestions: () => readonly ListingSuggestion[];
-  readonly text: () => string;
+  isFromText: () => boolean;
+  readLink: (link: string) => void;
+  readText: () => void;
+  resultStatus: () => ListingReadingResultStatus | null;
+  setText: (text: string) => void;
+  state: () => ReadingState;
+  suggestions: () => readonly ListingSuggestion[];
+  text: () => string;
 };

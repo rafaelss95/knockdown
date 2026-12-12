@@ -24,4 +24,4 @@ export function MoveFields(props: MoveFieldsProps): ReactNode {
   );
 }
 
-type MoveFieldsProps = { readonly current: PipelineColumn };
+type MoveFieldsProps = { current: PipelineColumn };

@@ -75,7 +75,4 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   );
 }
 
-type DocumentsPanelProps = {
-  readonly onView: (view: LotPageView) => void;
-  readonly view: LotPageView;
-};
+type DocumentsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };

@@ -113,7 +113,7 @@ function placeDeclarations(
     declaration.remove();
   }
   ordered.forEach((declaration, index) => {
-    declaration.raws.before = spacings[index] ?? '';
+    declaration.assign({ raws: { ...declaration.raws, before: spacings[index] ?? '' } });
     const anchor = container.nodes?.[positions[index] ?? -1];
     if (anchor == null) {
       container.append(declaration);

@@ -153,35 +153,35 @@ export function Sheet(props: SheetProps): ReactNode {
 
 type DialogProps = DialogFrameProps & RequiredRoute;
 
-type DialogCancelProps = { readonly onClick: () => void };
+type DialogCancelProps = { onClick: () => void };
 
 type DialogFormProps = {
-  readonly actions: ReactNode;
-  readonly children: ReactNode;
-  readonly isBusy?: boolean | undefined;
-  readonly note?: string | undefined;
-  readonly onEdit?: (() => void) | undefined;
-  readonly onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<unknown> | void;
+  actions: ReactNode;
+  children: ReactNode;
+  isBusy?: boolean | undefined;
+  note?: string | undefined;
+  onEdit?: (() => void) | undefined;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<unknown> | void;
 };
 
-type DialogActionsProps = { readonly children: ReactNode };
+type DialogActionsProps = { children: ReactNode };
 
-type RequiredRoute = { readonly route: string };
+type RequiredRoute = { route: string };
 
 type SheetFormProps = {
-  readonly actions: ReactNode;
-  readonly children: ReactNode;
-  readonly onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  actions: ReactNode;
+  children: ReactNode;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 type SheetProps = {
-  readonly children: ReactNode;
-  readonly hasFooter?: boolean | undefined;
-  readonly headAction?: ReactNode;
-  readonly isCloseShown?: boolean | undefined;
-  readonly isOpen: boolean;
-  readonly onOpenChange: (isOpen: boolean) => void;
-  readonly route: string;
-  readonly side?: SheetSide | undefined;
-  readonly title: string;
+  children: ReactNode;
+  hasFooter?: boolean | undefined;
+  headAction?: ReactNode;
+  isCloseShown?: boolean | undefined;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  route: string;
+  side?: SheetSide | undefined;
+  title: string;
 };

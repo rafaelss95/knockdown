@@ -159,6 +159,6 @@ test('shows the expected format and the last run of the group', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-type WranglerCrons = { readonly crons: readonly string[] };
+type WranglerCrons = { crons: readonly string[] };
 
-type WranglerTriggers = { readonly triggers: WranglerCrons };
+type WranglerTriggers = { triggers: WranglerCrons };

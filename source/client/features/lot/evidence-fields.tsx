@@ -24,4 +24,4 @@ export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
   );
 }
 
-type EvidenceFieldsProps = { readonly evidenceClass: EvidenceClass; readonly source: string };
+type EvidenceFieldsProps = { evidenceClass: EvidenceClass; source: string };

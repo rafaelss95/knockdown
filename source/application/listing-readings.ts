@@ -45,8 +45,8 @@ function publicLink(text: string): string | null {
 }
 
 export type ListingReading = {
-  readonly resultStatus: ListingReadingResultStatus;
-  readonly suggestions: readonly ListingSuggestion[];
+  resultStatus: ListingReadingResultStatus;
+  suggestions: readonly ListingSuggestion[];
 };
 
-export type ListingRequest = { readonly link: string; readonly text: string };
+export type ListingRequest = { link: string; text: string };

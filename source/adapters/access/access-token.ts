@@ -111,7 +111,7 @@ export function decodeBase64Url(encoded: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(binary, (character) => character.codePointAt(0) ?? 0);
 }
 
-export type AccessSettings = { readonly audience: string; readonly teamDomain: string };
+export type AccessSettings = { audience: string; teamDomain: string };
 
 export type AccessVerifier = (token: string) => Promise<string | null>;
 
@@ -119,6 +119,6 @@ type Claims = Readonly<Record<string, unknown>>;
 
 export type JsonWebKeyWithIdentifier = JsonWebKey & KeyIdentity;
 
-type KeyIdentity = { readonly kid: string };
+type KeyIdentity = { kid: string };
 
 export type KeyFetcher = (url: string) => Promise<readonly JsonWebKeyWithIdentifier[]>;

@@ -220,14 +220,10 @@ function titleCase(text: string): string {
     .join(' ');
 }
 
-export type ListingSuggestion = {
-  readonly field: ListingField;
-  readonly quote: string;
-  readonly value: number | string;
-};
+export type ListingSuggestion = { field: ListingField; quote: string; value: number | string };
 
-type AmountPattern = { readonly field: ListingField; readonly pattern: RegExp };
+type AmountPattern = { field: ListingField; pattern: RegExp };
 
-type KindWord = { readonly kind: PropertyKind; readonly pattern: RegExp };
+type KindWord = { kind: PropertyKind; pattern: RegExp };
 
-type SaleTypeWord = { readonly pattern: RegExp; readonly saleType: SaleType };
+type SaleTypeWord = { pattern: RegExp; saleType: SaleType };

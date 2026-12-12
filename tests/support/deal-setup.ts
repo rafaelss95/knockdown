@@ -85,17 +85,17 @@ export async function voteToEnterAuction(entry: AuctionEntry): Promise<void> {
 }
 
 type AuctionEntry = {
-  readonly auctionDate: string;
-  readonly opportunity: Opportunity;
-  readonly people: readonly Person[];
-  readonly ports: Ports;
+  auctionDate: string;
+  opportunity: Opportunity;
+  people: readonly Person[];
+  ports: Ports;
 };
 
 export type ReferenceDeal = {
-  readonly first: Person;
-  readonly opportunity: Opportunity;
-  readonly people: readonly Person[];
-  readonly ports: Ports;
-  readonly second: Person;
-  readonly third: Person;
+  first: Person;
+  opportunity: Opportunity;
+  people: readonly Person[];
+  ports: Ports;
+  second: Person;
+  third: Person;
 };

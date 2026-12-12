@@ -51,6 +51,6 @@ export function styleRuleName(plugin: stylelint.Plugin): string {
 
 export type StyleCheck = (root: Root, report: StyleReport) => void;
 
-type StyleProblem = { readonly fix?: () => void; readonly message: string; readonly node: Node };
+type StyleProblem = { fix?: () => void; message: string; node: Node };
 
 export type StyleReport = (problem: StyleProblem) => void;

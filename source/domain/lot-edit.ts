@@ -135,23 +135,23 @@ function isFilled(value: number | string | null): boolean {
 }
 
 export type LotEdit = {
-  readonly address: string;
-  readonly appraisalValueInCents: number | null;
-  readonly bathroomCount: number | null;
-  readonly bedroomCount: number | null;
-  readonly city: string;
-  readonly description: string;
-  readonly floorNumber: number | null;
-  readonly kind: PropertyKind | null;
-  readonly link: string;
-  readonly neighborhood: string;
-  readonly parkingSpaceCount: number | null;
-  readonly priceInCents: number | null;
-  readonly privateAreaInSquareDecimeters: number | null;
-  readonly recordNumber: string;
-  readonly saleType: SaleType | null;
-  readonly state: string;
-  readonly totalAreaInSquareDecimeters: number | null;
+  address: string;
+  appraisalValueInCents: number | null;
+  bathroomCount: number | null;
+  bedroomCount: number | null;
+  city: string;
+  description: string;
+  floorNumber: number | null;
+  kind: PropertyKind | null;
+  link: string;
+  neighborhood: string;
+  parkingSpaceCount: number | null;
+  priceInCents: number | null;
+  privateAreaInSquareDecimeters: number | null;
+  recordNumber: string;
+  saleType: SaleType | null;
+  state: string;
+  totalAreaInSquareDecimeters: number | null;
 };
 
-export type LotLock = { readonly fields: readonly ListingField[]; readonly isLinkLocked: boolean };
+export type LotLock = { fields: readonly ListingField[]; isLinkLocked: boolean };

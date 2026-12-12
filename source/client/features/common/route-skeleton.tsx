@@ -88,7 +88,7 @@ function shapeFrom(value: unknown): Partial<SkeletonShape> | null {
     return null;
   }
   const record = value as Record<string, unknown>;
-  const shape: ShapeDraft = {};
+  const shape: Partial<SkeletonShape> = {};
   for (const name of ['columnCount', 'rowCount'] as const) {
     const count = record[name];
     if (typeof count === 'number' && Number.isInteger(count) && count > 0) {
@@ -115,11 +115,9 @@ function shapeFrom(value: unknown): Partial<SkeletonShape> | null {
 }
 
 export type RouteShape = {
-  readonly listScreen?: ListScreen | undefined;
-  readonly path: string;
-  readonly shape: SkeletonShape;
+  listScreen?: ListScreen | undefined;
+  path: string;
+  shape: SkeletonShape;
 };
 
-type RouteListSkeletonProps = { readonly view: ListView };
-
-type ShapeDraft = { -readonly [Key in keyof SkeletonShape]?: SkeletonShape[Key] };
+type RouteListSkeletonProps = { view: ListView };

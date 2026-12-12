@@ -121,37 +121,37 @@ function headingElement(level: HeadingLevel): string {
 }
 
 type TextProps = {
-  readonly children: ReactNode;
-  readonly hasLineBreaks?: boolean | undefined;
-  readonly icon?: IconComponent | undefined;
-  readonly isExample?: boolean | undefined;
-  readonly isLabel?: boolean | undefined;
-  readonly isNumeric?: boolean | undefined;
-  readonly isReaderOnly?: boolean | undefined;
-  readonly isSingleLine?: boolean | undefined;
-  readonly live?: LiveMode | undefined;
-  readonly size?: TextSize | undefined;
-  readonly tone?: TextTone | undefined;
-  readonly weight?: TextWeight | undefined;
+  children: ReactNode;
+  hasLineBreaks?: boolean | undefined;
+  icon?: IconComponent | undefined;
+  isExample?: boolean | undefined;
+  isLabel?: boolean | undefined;
+  isNumeric?: boolean | undefined;
+  isReaderOnly?: boolean | undefined;
+  isSingleLine?: boolean | undefined;
+  live?: LiveMode | undefined;
+  size?: TextSize | undefined;
+  tone?: TextTone | undefined;
+  weight?: TextWeight | undefined;
 };
 
 type HeadingProps = HeadingPlace & TextProps;
 
 type LabelTextProps = TextProps & TextTarget;
 
-type SubheadingProps = { readonly children: ReactNode };
+type SubheadingProps = { children: ReactNode };
 
 type TimeProps = TimeMoment & TextProps;
 
-type TimeMoment = { readonly dateTime: string };
+type TimeMoment = { dateTime: string };
 
-type HeadingPlace = { readonly id?: string | undefined; readonly level: HeadingLevel };
+type HeadingPlace = { id?: string | undefined; level: HeadingLevel };
 
-type TextTarget = { readonly id?: string | undefined };
+type TextTarget = { id?: string | undefined };
 
 type TextElementProps = {
-  readonly dateTime?: string | undefined;
-  readonly element: string;
-  readonly id?: string | undefined;
-  readonly look: TextProps;
+  dateTime?: string | undefined;
+  element: string;
+  id?: string | undefined;
+  look: TextProps;
 };

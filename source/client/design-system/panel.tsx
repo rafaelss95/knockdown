@@ -64,12 +64,12 @@ export function Panel(props: PanelProps): ReactNode {
 }
 
 type PanelProps = {
-  readonly action?: ReactNode;
-  readonly anchorId?: string | undefined;
-  readonly children: ReactNode;
-  readonly isTitleHidden?: boolean | undefined;
-  readonly look: PanelStyle;
-  readonly media?: ReactNode;
-  readonly note?: ReactNode;
-  readonly title: string;
+  action?: ReactNode;
+  anchorId?: string | undefined;
+  children: ReactNode;
+  isTitleHidden?: boolean | undefined;
+  look: PanelStyle;
+  media?: ReactNode;
+  note?: ReactNode;
+  title: string;
 };

@@ -56,14 +56,10 @@ function isListVariant(variant: SkeletonVariant): boolean {
 }
 
 type HeaderShape = {
-  readonly hasActions: boolean;
-  readonly hasBreadcrumb: boolean;
-  readonly hasDetails: boolean;
-  readonly hasSubtitle: boolean;
+  hasActions: boolean;
+  hasBreadcrumb: boolean;
+  hasDetails: boolean;
+  hasSubtitle: boolean;
 };
 
-type ListShape = {
-  readonly columnCount?: number;
-  readonly rowCount: number;
-  readonly variant: SkeletonVariant;
-};
+type ListShape = { columnCount?: number; rowCount: number; variant: SkeletonVariant };

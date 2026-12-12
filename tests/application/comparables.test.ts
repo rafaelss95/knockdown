@@ -87,9 +87,4 @@ test('refuses to suggest a price without listings or without the lot area', asyn
   );
 });
 
-type LotSetup = {
-  readonly groupId: string;
-  readonly opportunityId: string;
-  readonly owner: Person;
-  readonly ports: Ports;
-};
+type LotSetup = { groupId: string; opportunityId: string; owner: Person; ports: Ports };

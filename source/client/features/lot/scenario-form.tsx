@@ -94,7 +94,7 @@ function scenarioFrom(form: FormData): ScenarioRequest {
 }
 
 type ScenarioFormProps = {
-  readonly onView: (view: LotPageView) => void;
-  readonly opportunityId: string;
-  readonly scenario: LotAnalysis['scenario'];
+  onView: (view: LotPageView) => void;
+  opportunityId: string;
+  scenario: LotAnalysis['scenario'];
 };
