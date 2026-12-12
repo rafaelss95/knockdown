@@ -220,6 +220,12 @@ test('chooses lots on the cards of a small screen', async () => {
   expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
+  const all = within(selectionBar()).getByRole('checkbox', { name: copy.selectShownLots });
+  fireEvent.click(all);
+  expect(screen.getByText(selectedLotsText(LOT_COUNT))).toBeVisible();
+  expect(all).toBeChecked();
+  fireEvent.click(all);
+  expect(screen.getByText(selectedLotsText(0))).toBeVisible();
 });
 
 test('shows the problem when the lots cannot be archived', async () => {

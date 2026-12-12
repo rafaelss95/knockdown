@@ -44,3 +44,16 @@ test('drops the table head when a small screen shows the rows as a form', () => 
   expect(container.querySelector('.skeleton-head')).toBeNull();
   expect(container.querySelector('.skeleton > .skeleton-bar')).toBeNull();
 });
+
+test('draws cards on the card grid when the screen shows cards', () => {
+  const { container } = render(
+    <ScreenSkeleton
+      columnCount={COLUMN_COUNT}
+      rowCount={ROW_COUNT}
+      variant={SkeletonVariant.CARDS}
+    />,
+  );
+  expect(container.querySelectorAll('.card-grid > .skeleton-card')).toHaveLength(ROW_COUNT);
+  expect(container.querySelector('.skeleton-head')).toBeNull();
+  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+});

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import {
   Alignment,
   Direction,
@@ -13,6 +14,7 @@ import { Surface, SurfaceElement, SurfaceLook } from '#source/client/design-syst
 import { LiveMode, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
 export function SelectionBar(props: SelectionBarProps): ReactNode {
+  const { allChoice } = props;
   const [shownCount, setShownCount] = useState(props.count);
   if (props.isShown && props.count !== shownCount) {
     setShownCount(props.count);
@@ -27,9 +29,18 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
           isWrapped
           justify={Justification.BETWEEN}
         >
-          <Text live={LiveMode.POLITE} size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
-            {props.isShown ? props.count : shownCount}
-          </Text>
+          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+            {allChoice == null ? null : (
+              <CheckboxField
+                isChecked={allChoice.isChecked}
+                label={allChoice.label}
+                onChange={(isChecked) => allChoice.onChange(isChecked)}
+              />
+            )}
+            <Text live={LiveMode.POLITE} size={TextSize.MEDIUM} weight={TextWeight.BOLD}>
+              {props.isShown ? props.count : shownCount}
+            </Text>
+          </Stack>
           <Stack
             direction={Direction.ROW}
             gap={Space.SMALL}
@@ -44,7 +55,14 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
   );
 }
 
+type AllChoice = {
+  isChecked: boolean;
+  label: string;
+  onChange: (isChecked: boolean) => void;
+};
+
 type SelectionBarProps = {
+  allChoice?: AllChoice | null | undefined;
   children: ReactNode;
   count: string;
   isShown: boolean;

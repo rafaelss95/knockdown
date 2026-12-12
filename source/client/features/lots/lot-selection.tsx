@@ -92,7 +92,11 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
   };
   return (
     <>
-      <SelectionBar count={selectedLotsText(opportunityIds.length)} isShown={props.isShown}>
+      <SelectionBar
+        allChoice={props.allChoice}
+        count={selectedLotsText(opportunityIds.length)}
+        isShown={props.isShown}
+      >
         {hasArchived ? null : (
           <Menu label={copy.classify} look={MenuTriggerLook.PRIMARY}>
             <MenuNote>{applyToSelectedText(opportunityIds.length)}</MenuNote>
@@ -184,7 +188,14 @@ function isAskingReason(items: readonly OpportunityListItem[], to: PipelineColum
   );
 }
 
+type AllChoice = {
+  isChecked: boolean;
+  label: string;
+  onChange: (isChecked: boolean) => void;
+};
+
 type SelectionActionsProps = {
+  allChoice: AllChoice | null;
   chosenItems: readonly OpportunityListItem[];
   groupId: string;
   isShown: boolean;

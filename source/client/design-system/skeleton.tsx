@@ -9,6 +9,7 @@ export enum SkeletonSection {
 }
 
 export enum SkeletonVariant {
+  CARDS = 'cards',
   COLUMNS = 'columns',
   FORM = 'form',
   TABLE = 'table',
@@ -73,10 +74,28 @@ function SkeletonRows(props: SkeletonRowsProps): ReactNode {
   switch (props.variant) {
     case SkeletonVariant.COLUMNS:
       return <SkeletonColumns columns={props.columns} rows={props.rows} />;
+    case SkeletonVariant.CARDS:
+      return <SkeletonCards columns={props.columns} rows={props.rows} />;
     case SkeletonVariant.FORM:
     case SkeletonVariant.TABLE:
       return <SkeletonList columns={props.columns} rows={props.rows} variant={props.variant} />;
   }
+}
+
+function SkeletonCards(props: SkeletonColumnsProps): ReactNode {
+  return (
+    <div className="card-grid">
+      {props.rows.map((row) => (
+        <div className="skeleton-card" key={row}>
+          <span className="skeleton-bar" data-size="photo" />
+          {props.columns.map((column) => (
+            <span className="skeleton-bar" key={column} />
+          ))}
+          <span className="skeleton-bar" data-size="footer" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function SkeletonColumns(props: SkeletonColumnsProps): ReactNode {
@@ -114,6 +133,7 @@ function SkeletonList(props: SkeletonRowsProps): ReactNode {
 
 function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   switch (props.variant) {
+    case SkeletonVariant.CARDS:
     case SkeletonVariant.COLUMNS:
     case SkeletonVariant.FORM:
       return null;

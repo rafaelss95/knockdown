@@ -99,7 +99,7 @@ export function GroupLotsScreen(): ReactNode {
           columnCount={SKELETON_COLUMN_COUNT}
           rowCount={SKELETON_ROW_COUNT}
           sections={lotsSkeletonSections}
-          variant={SkeletonVariant.TABLE}
+          variant={skeletonVariantOf(storedListView(LOTS_SCREEN))}
         />
       }
       loaded={loaded}
@@ -107,6 +107,25 @@ export function GroupLotsScreen(): ReactNode {
       {() => null}
     </Loaded>
   );
+}
+
+function allChoiceFor(
+  view: ListView,
+  items: readonly OpportunityListItem[],
+  chosenItems: readonly OpportunityListItem[],
+  choose: (opportunityIds: ReadonlySet<string>) => void,
+): AllChoice | null {
+  switch (view) {
+    case ListView.CARDS:
+      return {
+        isChecked: items.length > 0 && chosenItems.length === items.length,
+        label: copy.selectShownLots,
+        onChange: (isChecked) =>
+          choose(new Set(isChecked ? items.map((item) => item.opportunity.id) : [])),
+      };
+    case ListView.TABLE:
+      return null;
+  }
 }
 
 function isSameQuery(one: URLSearchParams, other: URLSearchParams): boolean {
@@ -177,7 +196,7 @@ function LotList(props: LotListProps): ReactNode {
 function skeletonVariantOf(view: ListView): SkeletonVariant {
   switch (view) {
     case ListView.CARDS:
-      return SkeletonVariant.FORM;
+      return SkeletonVariant.CARDS;
     case ListView.TABLE:
       return SkeletonVariant.TABLE;
   }
@@ -281,6 +300,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             }
           />
           <SelectionActions
+            allChoice={allChoiceFor(shownView, list.items, chosenItems, setChosenIds)}
             chosenItems={chosenItems}
             groupId={props.groupId}
             isShown={isSelecting}
@@ -354,6 +374,11 @@ function emptyResults(
   };
 }
 
+type AllChoice = {
+  isChecked: boolean;
+  label: string;
+  onChange: (isChecked: boolean) => void;
+};
 type EmptyResults = {
   clearLabel: string;
   clearPath: string;
