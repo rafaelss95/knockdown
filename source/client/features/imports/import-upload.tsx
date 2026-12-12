@@ -67,7 +67,7 @@ export function UploadForm(props: UploadFormProps): ReactNode {
             </Button>
           </>
         }
-        onSubmit={(event) => void submit(event)}
+        onSubmit={submit}
       >
         <FileField accept=".csv,text/csv" isRequired label={copy.import.file} name="file" />
         {isRunning ? (

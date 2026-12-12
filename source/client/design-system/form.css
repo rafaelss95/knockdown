@@ -118,3 +118,22 @@
 .group-legend {
   padding: 0;
 }
+
+.form[data-look="dialog"]:not([aria-busy="true"]) > .dialog-scroll {
+  transition: opacity var(--motion-quick) ease-out;
+}
+
+.form[data-look="dialog"][aria-busy="true"] > .dialog-scroll {
+  opacity: 0.6;
+  transition: opacity var(--motion-quick) ease-out var(--motion-busy-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form[data-look="dialog"]:not([aria-busy="true"]) > .dialog-scroll {
+    transition: none;
+  }
+
+  .form[data-look="dialog"][aria-busy="true"] > .dialog-scroll {
+    transition: none;
+  }
+}

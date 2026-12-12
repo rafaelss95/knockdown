@@ -27,6 +27,7 @@ import { Button, ButtonTone, ChipButton } from '#source/client/design-system/but
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import {
   Dialog,
+  DialogCancel,
   DialogForm,
   Sheet,
   SheetForm,
@@ -303,15 +304,13 @@ function MySearches(props: MySearchesProps): ReactNode {
         <DialogForm
           actions={
             <>
-              <Button onClick={() => setIsSaving(false)} tone={ButtonTone.SECONDARY}>
-                {copy.action.cancel}
-              </Button>
+              <DialogCancel onClick={() => setIsSaving(false)} />
               <Button isBusy={isBusy} isSubmit>
                 {copy.action.save}
               </Button>
             </>
           }
-          onSubmit={(event) => void submit(event)}
+          onSubmit={submit}
         >
           <TextField
             hint={copy.search.hint}

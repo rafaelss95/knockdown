@@ -1,7 +1,8 @@
 import type { FormEvent, ReactNode } from 'react';
 import { Drawer } from '@base-ui/react/drawer';
-import { useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { DialogFrameProps } from '#source/client/design-system/dialog-frame';
+import { Button, ButtonTone } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { DialogFrame } from '#source/client/design-system/dialog-frame';
 import {
@@ -12,6 +13,7 @@ import {
 } from '#source/client/design-system/dialog-route';
 import { Form, FormLook } from '#source/client/design-system/form';
 import { FormEdit } from '#source/client/design-system/form-edit';
+import { DialogLock, useIsFormBusy } from '#source/client/design-system/form-scope';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
@@ -44,16 +46,38 @@ export function Dialog(props: DialogProps): ReactNode {
 }
 
 export function DialogForm(props: DialogFormProps): ReactNode {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitting = useRef(false);
+  const lock = useContext(DialogLock);
+  const isBusy = isSubmitting || props.isBusy === true;
+  useEffect(() => {
+    lock?.(isBusy);
+  }, [isBusy, lock]);
   const edit = (event: FormEvent<HTMLFormElement>): void => {
     const { target } = event;
     if (target instanceof Node && event.currentTarget.contains(target)) {
       props.onEdit?.();
     }
   };
+  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (submitting.current) {
+      return;
+    }
+    submitting.current = true;
+    setIsSubmitting(true);
+    try {
+      await props.onSubmit(event);
+    } finally {
+      submitting.current = false;
+      setIsSubmitting(false);
+    }
+  };
   return (
-    <Form isBusy={props.isBusy} look={FormLook.DIALOG} onEdit={edit} onSubmit={props.onSubmit}>
+    <Form isBusy={isBusy} look={FormLook.DIALOG} onEdit={edit} onSubmit={submit}>
       <FormEdit value={props.onEdit ?? null}>
-        <div className="dialog-scroll" inert={props.isBusy === true}>
+        <div className="dialog-scroll" inert={isBusy}>
           {props.children}
         </div>
       </FormEdit>
@@ -68,6 +92,15 @@ export function DialogForm(props: DialogFormProps): ReactNode {
         <div className="dialog-actions">{props.actions}</div>
       </div>
     </Form>
+  );
+}
+
+export function DialogCancel(props: DialogCancelProps): ReactNode {
+  const isBusy = useIsFormBusy();
+  return (
+    <Button isDisabled={isBusy} onClick={props.onClick} tone={ButtonTone.SECONDARY}>
+      {designText().cancel}
+    </Button>
   );
 }
 
@@ -139,13 +172,17 @@ export function Sheet(props: SheetProps): ReactNode {
 
 type DialogProps = DialogFrameProps & RequiredRoute;
 
+type DialogCancelProps = {
+  onClick: () => void;
+};
+
 type DialogFormProps = {
   actions: ReactNode;
   children: ReactNode;
   isBusy?: boolean | undefined;
   note?: string | undefined;
   onEdit?: (() => void) | undefined;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<unknown> | void;
 };
 
 type DialogActionsProps = {

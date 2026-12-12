@@ -59,6 +59,7 @@
   --font-size-tiny: 0.5625rem;
   --font-size-title: 1.25rem;
   --font-text: "Archivo", system-ui, sans-serif;
+  --motion-busy-delay: 300ms;
   --motion-press: 160ms;
   --motion-quick: 150ms;
   --motion-reveal: 200ms;

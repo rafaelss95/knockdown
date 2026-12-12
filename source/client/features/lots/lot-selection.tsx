@@ -16,7 +16,7 @@ import {
   selectedLotsText,
 } from '#source/client/copy';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog, DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { Menu, MenuAction, MenuNote, MenuTriggerLook } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
@@ -86,10 +86,10 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
     }
     void classify(to, '');
   };
-  const submitReason = (event: FormSubmit): void => {
+  const submitReason = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
     if (askedColumn != null) {
-      void classify(askedColumn, formText(form, 'reason'));
+      await classify(askedColumn, formText(form, 'reason'));
     }
   };
   return (
@@ -166,9 +166,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         <DialogForm
           actions={
             <>
-              <Button onClick={() => setAskedColumn(null)} tone={ButtonTone.SECONDARY}>
-                {copy.action.cancel}
-              </Button>
+              <DialogCancel onClick={() => setAskedColumn(null)} />
               <Button isBusy={busyAction === BatchAction.CLASSIFY} isSubmit>
                 {copy.action.save}
               </Button>

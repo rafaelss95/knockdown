@@ -1,6 +1,7 @@
 import type { PointerEvent, ReactNode, RefObject } from 'react';
 import { useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import { useIsFormBusy } from '#source/client/design-system/form-scope';
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -36,7 +37,9 @@ enum ButtonType {
 
 export function Button(props: ButtonProps): ReactNode {
   const pending = usePendingClick(props.onClick);
-  const isBusy = props.isBusy === true || pending.isPending;
+  const isFormBusy = useIsFormBusy();
+  const isBusy =
+    props.isBusy === true || pending.isPending || (props.isSubmit === true && isFormBusy);
   return (
     <button
       aria-busy={isBusy}

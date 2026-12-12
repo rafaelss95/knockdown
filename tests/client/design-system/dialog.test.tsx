@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
-import { Dialog, Sheet } from '#source/client/design-system/dialog';
+import { Button } from '#source/client/design-system/button';
+import { Dialog, DialogCancel, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
+import { TextField } from '#source/client/design-system/text-field';
 import { smallScreen } from '#tests/client/small-screen';
 
 const PLAIN_ROUTE = 'plain';
@@ -135,4 +137,52 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   await expect(screen.findByRole('dialog', { name: copy.filter.title })).resolves.toBeVisible();
   expect(opened).toEqual([MOVE_ROUTE]);
   expect(dialogRoute('field', 'floor')).toBe('field.floor');
+});
+
+test('locks a dialog form while it saves', async () => {
+  let finish = (): void => undefined;
+  const saved = vi.fn<() => Promise<void>>(
+    async () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  render(
+    <Dialog route={PLAIN_ROUTE} title={copy.debt.add} triggerLabel={copy.debt.add}>
+      {(close) => (
+        <DialogForm
+          actions={
+            <>
+              <DialogCancel onClick={close} />
+              <Button isSubmit>{copy.action.save}</Button>
+            </>
+          }
+          onSubmit={saved}
+        >
+          <TextField label={copy.common.reason} name="reason" />
+        </DialogForm>
+      )}
+    </Dialog>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: copy.debt.add }));
+  const dialog = await screen.findByRole('dialog', { name: copy.debt.add });
+  const form = dialog.querySelector('form') ?? dialog;
+  fireEvent.submit(form);
+  fireEvent.submit(form);
+  expect(saved).toHaveBeenCalledTimes(1);
+  await waitFor(() => {
+    expect(form).toHaveAttribute('aria-busy', 'true');
+  });
+  expect(within(dialog).getByRole('button', { name: copy.action.cancel })).toBeDisabled();
+  expect(within(dialog).getByRole('button', { name: copy.action.save })).toHaveAttribute(
+    'aria-busy',
+    'true',
+  );
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  expect(screen.getByRole('dialog', { name: copy.debt.add })).toBeVisible();
+  finish();
+  await waitFor(() => {
+    expect(form).not.toHaveAttribute('aria-busy');
+  });
+  expect(within(dialog).getByRole('button', { name: copy.action.cancel })).toBeEnabled();
 });

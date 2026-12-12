@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
@@ -13,6 +13,7 @@ import {
   firstField,
   useDialogOpen,
 } from '#source/client/design-system/dialog-route';
+import { DialogLock } from '#source/client/design-system/form-scope';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
@@ -28,6 +29,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     route: props.route,
   });
   const { isOpen } = open;
+  const [isLocked, setIsLocked] = useState(false);
   const isSmallScreen = useSmallScreen();
   const look = triggerLook(props);
   const changeOpen = (isNowOpen: boolean): void => {
@@ -41,6 +43,9 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     changeOpen(false);
   };
   const requestOpen = (isNowOpen: boolean): void => {
+    if (!isNowOpen && isLocked) {
+      return;
+    }
     if (!isNowOpen && props.isCloseBlocked === true) {
       props.onBlockedClose?.();
       return;
@@ -61,9 +66,11 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       isSmallScreen={isSmallScreen}
       title={props.title}
     >
-      <DialogBody>
-        {typeof props.children === 'function' ? props.children(close) : props.children}
-      </DialogBody>
+      <DialogLock value={setIsLocked}>
+        <DialogBody>
+          {typeof props.children === 'function' ? props.children(close) : props.children}
+        </DialogBody>
+      </DialogLock>
     </DialogPopup>
   );
   const triggerIcon =

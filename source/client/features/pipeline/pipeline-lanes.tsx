@@ -18,7 +18,7 @@ import {
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone, HandleButton } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
+import { Dialog, DialogCancel, DialogForm, Sheet } from '#source/client/design-system/dialog';
 import { EmptyState, EmptyTone } from '#source/client/design-system/empty-state';
 import { PauseIcon, StopIcon } from '#source/client/design-system/icon';
 import {
@@ -328,15 +328,13 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
       <DialogForm
         actions={
           <>
-            <Button onClick={() => props.moves.closeReason()} tone={ButtonTone.SECONDARY}>
-              {copy.action.cancel}
-            </Button>
+            <DialogCancel onClick={() => props.moves.closeReason()} />
             <Button isBusy={props.moves.busyId() != null} isSubmit>
               {copy.action.save}
             </Button>
           </>
         }
-        onSubmit={(event) => void submit(event)}
+        onSubmit={submit}
       >
         {pending == null || item == null ? null : (
           <ClassifiedLots

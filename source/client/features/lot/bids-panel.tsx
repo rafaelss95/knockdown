@@ -9,7 +9,12 @@ import { bidProgressStatusLabel, copy, paymentMethodLabel, stageLabel } from '#s
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge, BadgeTone } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
-import { Dialog, DialogActions, DialogForm } from '#source/client/design-system/dialog';
+import {
+  Dialog,
+  DialogActions,
+  DialogCancel,
+  DialogForm,
+} from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
@@ -112,20 +117,16 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               <DialogForm
                 actions={
                   <>
-                    <Button onClick={close} tone={ButtonTone.SECONDARY}>
-                      {copy.action.cancel}
-                    </Button>
+                    <DialogCancel onClick={close} />
                     <Button isBusy={action.isSaving()} isSubmit>
                       {copy.action.save}
                     </Button>
                   </>
                 }
-                onSubmit={(event) => {
-                  void submit(submittedForm(event)).then((isSaved) => {
-                    if (isSaved) {
-                      close();
-                    }
-                  });
+                onSubmit={async (event) => {
+                  if (await submit(submittedForm(event))) {
+                    close();
+                  }
                 }}
               >
                 <BidFields view={props.view} />

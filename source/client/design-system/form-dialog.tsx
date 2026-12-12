@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
-import type { ButtonSize } from '#source/client/design-system/button';
+import { useState } from 'react';
+import type { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
-import { Button, ButtonTone } from '#source/client/design-system/button';
+import { Button } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog, DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { DialogBody } from '#source/client/design-system/dialog-route';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
@@ -14,23 +14,16 @@ import { submittedForm } from '#source/client/forms';
 
 export function FormDialog(props: FormDialogProps): ReactNode {
   const notify = useNotify();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEdited, setIsEdited] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
-  const submitting = useRef(false);
-  const isBusy = props.isSaving || isSubmitting;
   return (
     <Dialog
       description={props.description}
-      isCloseBlocked={isEdited || isBusy}
+      isCloseBlocked={isEdited}
       isCloseShown={false}
       isOpen={props.isOpen}
       isTriggerIconOnly={props.isTriggerIconOnly}
-      onBlockedClose={() => {
-        if (!isBusy) {
-          setIsAsking(true);
-        }
-      }}
+      onBlockedClose={() => setIsAsking(true)}
       onClose={() => {
         setIsEdited(false);
         props.onClose?.();
@@ -50,34 +43,17 @@ export function FormDialog(props: FormDialogProps): ReactNode {
             actions={
               <>
                 {props.secondaryAction}
-                <Button
-                  isDisabled={isBusy}
-                  onClick={() => (isEdited ? setIsAsking(true) : close())}
-                  tone={ButtonTone.SECONDARY}
-                >
-                  {designText().cancel}
-                </Button>
-                <Button isBusy={isBusy} isSubmit>
+                <DialogCancel onClick={() => (isEdited ? setIsAsking(true) : close())} />
+                <Button isBusy={props.isSaving} isSubmit>
                   {props.submitLabel ?? designText().save}
                 </Button>
               </>
             }
-            isBusy={isBusy}
+            isBusy={props.isSaving}
             note={props.note}
             onEdit={() => setIsEdited(true)}
             onSubmit={async (event) => {
-              event.stopPropagation();
-              event.preventDefault();
-              if (submitting.current) {
-                return;
-              }
-              const form = submittedForm(event);
-              submitting.current = true;
-              setIsSubmitting(true);
-              const isDone = await props.onSubmit(form).finally(() => {
-                submitting.current = false;
-                setIsSubmitting(false);
-              });
+              const isDone = await props.onSubmit(submittedForm(event));
               if (isDone) {
                 close();
                 if (props.doneText !== null) {

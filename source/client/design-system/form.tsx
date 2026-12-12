@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
-import { FormScope } from '#source/client/design-system/form-scope';
+import { FormBusy, FormScope } from '#source/client/design-system/form-scope';
 import '#source/client/design-system/form.css';
 
 export enum FormLook {
@@ -29,7 +29,9 @@ export function Form(props: FormProps): ReactNode {
         props.onSubmit(event);
       }}
     >
-      <FormScope value>{props.children}</FormScope>
+      <FormScope value>
+        <FormBusy value={props.isBusy === true}>{props.children}</FormBusy>
+      </FormScope>
     </form>
   );
 }

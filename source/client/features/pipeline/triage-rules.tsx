@@ -16,7 +16,7 @@ import {
 import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog, DialogCancel, DialogForm } from '#source/client/design-system/dialog';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, FormSection } from '#source/client/design-system/form-section';
 import { ListChecksIcon } from '#source/client/design-system/icon';
@@ -144,16 +144,14 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
     <DialogForm
       actions={
         <>
-          <Button onClick={props.onCancel} tone={ButtonTone.SECONDARY}>
-            {copy.action.cancel}
-          </Button>
+          <DialogCancel onClick={props.onCancel} />
           <Button isBusy={action.isSaving()} isSubmit>
             {copy.action.save}
           </Button>
         </>
       }
       onEdit={props.onEdit}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
     >
       <FormSection title={copy.pipeline.columnRules}>
         <Accordion
