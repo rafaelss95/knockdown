@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { useAccount } from '#source/client/account';
-import { Loaded } from '#source/client/features/common/loaded';
-import { HomeSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { hasFinishedOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, onboardingPath } from '#source/client/paths';
 import { invitationsAddress } from '#source/contract/app-addresses';
@@ -10,7 +9,7 @@ import { invitationsAddress } from '#source/contract/app-addresses';
 export function HomeScreen(): ReactNode {
   const account = useAccount();
   return (
-    <Loaded fallback={<HomeSkeleton />} loaded={account}>
+    <LoadedScreen loaded={account}>
       {(view) => (
         <Navigate
           replace
@@ -21,7 +20,7 @@ export function HomeScreen(): ReactNode {
           }
         />
       )}
-    </Loaded>
+    </LoadedScreen>
   );
 }
 

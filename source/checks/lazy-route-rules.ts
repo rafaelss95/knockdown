@@ -24,7 +24,7 @@ export function lazyRouteProblems(filePath: string, text: string): readonly stri
       continue;
     }
     problems.push(
-      `${filePath} loads ${path} with no skeleton of its own, so add it to routeSkeletons`,
+      `${filePath} loads ${path} with no skeleton of its own, so add it to routeShapes`,
     );
   }
   return problems;

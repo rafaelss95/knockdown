@@ -5,9 +5,8 @@ import { loadPipeline } from '#source/client/api/groups';
 import { pipelineSummaryText, copy } from '#source/client/copy';
 import { ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
-import { Loaded } from '#source/client/features/common/loaded';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
-import { PipelineSkeleton } from '#source/client/features/common/screen-skeletons';
 import {
   PipelineLanes,
   PipelinePause,
@@ -25,9 +24,9 @@ export function PipelineScreen(): ReactNode {
   const handleChanged = loaded.reload;
   usePageTitle(copy.triage);
   return (
-    <Loaded fallback={<PipelineSkeleton />} loaded={loaded}>
+    <LoadedScreen loaded={loaded}>
       {(view) => <PipelineContent groupId={groupId} onChanged={handleChanged} view={view} />}
-    </Loaded>
+    </LoadedScreen>
   );
 }
 

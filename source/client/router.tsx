@@ -1,45 +1,65 @@
 import type { ReactNode } from 'react';
 import { lazy, Suspense } from 'react';
 import { matchPath, Route, Routes, useLocation } from 'react-router';
+import type { SkeletonShape } from '#source/client/design-system/skeleton';
+import type { RouteShape } from '#source/client/features/common/route-skeleton';
+import { SkeletonSection, SkeletonVariant } from '#source/client/design-system/skeleton';
 import { usePendingWork } from '#source/client/dialog-routing';
+import { ListScreen } from '#source/client/features/common/list-screen';
 import { MissingScreen } from '#source/client/features/common/missing-screen';
-import {
-  BidsSkeleton,
-  DossierSkeleton,
-  GroupSimulationSkeleton,
-  GroupsSkeleton,
-  HomeSkeleton,
-  ImportsSkeleton,
-  LotSkeleton,
-  LotsSkeleton,
-  MembersSkeleton,
-  NewLotSkeleton,
-  OnboardingSkeleton,
-  PipelineSkeleton,
-  ReadingSkeleton,
-} from '#source/client/features/common/screen-skeletons';
+import { RouteShapeContext, RouteSkeleton } from '#source/client/features/common/route-skeleton';
 
-const routeSkeletons: readonly RouteSkeleton[] = [
-  { path: '/', skeleton: <HomeSkeleton /> },
-  { path: '/groups', skeleton: <GroupsSkeleton /> },
-  { path: '/groups/:groupId', skeleton: <LotsSkeleton /> },
-  { path: '/groups/:groupId/archived', skeleton: <LotsSkeleton /> },
-  { path: '/groups/:groupId/bids', skeleton: <BidsSkeleton /> },
-  { path: '/groups/:groupId/board', skeleton: <PipelineSkeleton /> },
-  { path: '/groups/:groupId/import', skeleton: <ImportsSkeleton /> },
-  { path: '/groups/:groupId/opportunities/new', skeleton: <NewLotSkeleton /> },
-  { path: '/groups/:groupId/pipeline', skeleton: <PipelineSkeleton /> },
-  { path: '/groups/:groupId/settings', skeleton: <MembersSkeleton /> },
-  { path: '/onboarding', skeleton: <OnboardingSkeleton /> },
-  { path: '/opportunities/:opportunityId', skeleton: <LotSkeleton /> },
-  { path: '/opportunities/:opportunityId/dossier', skeleton: <DossierSkeleton /> },
-  { path: '/opportunities/:opportunityId/edit', skeleton: <LotSkeleton /> },
+const formShape: SkeletonShape = { columnCount: 2, rowCount: 6, variant: SkeletonVariant.FORM };
+const lotShape: SkeletonShape = {
+  columnCount: 3,
+  hasActions: true,
+  hasBreadcrumb: true,
+  hasDetails: true,
+  hasSubtitle: false,
+  rowCount: 4,
+  sections: [SkeletonSection.TABS],
+  variant: SkeletonVariant.COLUMNS,
+};
+const lotsShape: SkeletonShape = {
+  columnCount: 5,
+  rowCount: 6,
+  sections: [SkeletonSection.PANEL, SkeletonSection.TOOLBAR],
+  variant: SkeletonVariant.TABLE,
+};
+const pipelineShape: SkeletonShape = {
+  columnCount: 4,
+  rowCount: 4,
+  variant: SkeletonVariant.TABLE,
+};
+const readingShape: SkeletonShape = { columnCount: 1, rowCount: 6, variant: SkeletonVariant.FORM };
+const routeShapes: readonly RouteShape[] = [
+  { path: '/', shape: { columnCount: 4, rowCount: 5, variant: SkeletonVariant.TABLE } },
+  { path: '/groups', shape: { columnCount: 1, rowCount: 3, variant: SkeletonVariant.TABLE } },
+  { listScreen: ListScreen.LOTS, path: '/groups/:groupId', shape: lotsShape },
+  { listScreen: ListScreen.LOTS, path: '/groups/:groupId/archived', shape: lotsShape },
+  {
+    listScreen: ListScreen.BIDS,
+    path: '/groups/:groupId/bids',
+    shape: { columnCount: 6, rowCount: 5, variant: SkeletonVariant.TABLE },
+  },
+  { path: '/groups/:groupId/board', shape: pipelineShape },
+  {
+    path: '/groups/:groupId/import',
+    shape: { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE },
+  },
+  { path: '/groups/:groupId/opportunities/new', shape: formShape },
+  { path: '/groups/:groupId/pipeline', shape: pipelineShape },
+  { path: '/groups/:groupId/settings', shape: formShape },
+  { path: '/onboarding', shape: { columnCount: 3, rowCount: 3, variant: SkeletonVariant.FORM } },
+  { path: '/opportunities/:opportunityId', shape: lotShape },
+  { path: '/opportunities/:opportunityId/dossier', shape: formShape },
+  { path: '/opportunities/:opportunityId/edit', shape: lotShape },
   {
     path: '/opportunities/:opportunityId/group-simulation',
-    skeleton: <GroupSimulationSkeleton />,
+    shape: { columnCount: 2, rowCount: 4, variant: SkeletonVariant.FORM },
   },
-  { path: '/terms', skeleton: <ReadingSkeleton /> },
-  { path: '/vocabulary', skeleton: <ReadingSkeleton /> },
+  { path: '/terms', shape: readingShape },
+  { path: '/vocabulary', shape: readingShape },
 ];
 const ArchivedRedirect = lazy(async () =>
   import('#source/client/features/lots/archived-redirect').then((module) => ({
@@ -129,42 +149,39 @@ const VocabularyScreen = lazy(async () =>
 
 function LoadingScreen(): ReactNode {
   usePendingWork(true);
-  const { pathname } = useLocation();
-  const route = routeSkeletons.find((entry) => matchPath(entry.path, pathname) != null) ?? null;
-  return route?.skeleton ?? <ReadingSkeleton />;
+  return <RouteSkeleton />;
 }
 
 export function ApplicationRoutes(): ReactNode {
+  const { pathname } = useLocation();
+  const route = routeShapes.find((entry) => matchPath(entry.path, pathname) != null) ?? null;
   return (
-    <Suspense fallback={<LoadingScreen />}>
-      <Routes>
-        <Route element={<HomeScreen />} path="/" />
-        <Route element={<OnboardingScreen />} path="/onboarding" />
-        <Route element={<GroupsScreen />} path="/groups" />
-        <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
-        <Route element={<PipelineScreen />} path="/groups/:groupId/pipeline" />
-        <Route element={<PipelineRedirect />} path="/groups/:groupId/board" />
-        <Route element={<ArchivedRedirect />} path="/groups/:groupId/archived" />
-        <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
-        <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
-        <Route element={<ImportScreen />} path="/groups/:groupId/import" />
-        <Route element={<NewLotScreen />} path="/groups/:groupId/opportunities/new" />
-        <Route element={<LotScreen />} path="/opportunities/:opportunityId" />
-        <Route element={<EditLotRedirect />} path="/opportunities/:opportunityId/edit" />
-        <Route element={<DossierScreen />} path="/opportunities/:opportunityId/dossier" />
-        <Route
-          element={<GroupSimulationScreen />}
-          path="/opportunities/:opportunityId/group-simulation"
-        />
-        <Route element={<TermsScreen />} path="/terms" />
-        <Route element={<VocabularyScreen />} path="/vocabulary" />
-        <Route element={<MissingScreen />} path="*" />
-      </Routes>
-    </Suspense>
+    <RouteShapeContext value={route}>
+      <Suspense fallback={<LoadingScreen />}>
+        <Routes>
+          <Route element={<HomeScreen />} path="/" />
+          <Route element={<OnboardingScreen />} path="/onboarding" />
+          <Route element={<GroupsScreen />} path="/groups" />
+          <Route element={<GroupLotsScreen />} path="/groups/:groupId" />
+          <Route element={<PipelineScreen />} path="/groups/:groupId/pipeline" />
+          <Route element={<PipelineRedirect />} path="/groups/:groupId/board" />
+          <Route element={<ArchivedRedirect />} path="/groups/:groupId/archived" />
+          <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
+          <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
+          <Route element={<ImportScreen />} path="/groups/:groupId/import" />
+          <Route element={<NewLotScreen />} path="/groups/:groupId/opportunities/new" />
+          <Route element={<LotScreen />} path="/opportunities/:opportunityId" />
+          <Route element={<EditLotRedirect />} path="/opportunities/:opportunityId/edit" />
+          <Route element={<DossierScreen />} path="/opportunities/:opportunityId/dossier" />
+          <Route
+            element={<GroupSimulationScreen />}
+            path="/opportunities/:opportunityId/group-simulation"
+          />
+          <Route element={<TermsScreen />} path="/terms" />
+          <Route element={<VocabularyScreen />} path="/vocabulary" />
+          <Route element={<MissingScreen />} path="*" />
+        </Routes>
+      </Suspense>
+    </RouteShapeContext>
   );
 }
-
-type RouteSkeleton = {
-  path: string;
-  skeleton: ReactNode;
-};

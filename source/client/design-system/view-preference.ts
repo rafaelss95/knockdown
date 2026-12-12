@@ -30,7 +30,7 @@ export function useSmallScreen(): boolean {
   return useSyncExternalStore(listenToSmallScreen, isSmallScreen);
 }
 
-function isSmallScreen(): boolean {
+export function isSmallScreen(): boolean {
   if (typeof window.matchMedia !== 'function') {
     return false;
   }

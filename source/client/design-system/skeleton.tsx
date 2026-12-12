@@ -20,7 +20,7 @@ export enum SkeletonVariant {
   TABLE = 'table',
 }
 
-export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
+export function ScreenSkeleton(props: SkeletonShape): ReactNode {
   const isSmallScreen = useSmallScreen();
   const variant =
     isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
@@ -62,7 +62,7 @@ export function ScreenSkeleton(props: ScreenSkeletonProps): ReactNode {
   );
 }
 
-export function ListSkeleton(props: ScreenSkeletonProps): ReactNode {
+export function ListSkeleton(props: SkeletonShape): ReactNode {
   const isSmallScreen = useSmallScreen();
   const variant =
     isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
@@ -169,7 +169,7 @@ type SkeletonRowsProps = {
   variant: SkeletonVariant;
 };
 
-type ScreenSkeletonProps = {
+export type SkeletonShape = {
   columnCount: number;
   hasActions?: boolean | undefined;
   hasBreadcrumb?: boolean | undefined;

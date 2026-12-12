@@ -22,13 +22,11 @@ import {
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
 import { openDialogRoutes, pageSearch, useAcceptedParameters } from '#source/client/dialog-routing';
-import { Loaded } from '#source/client/features/common/loaded';
+import { ListScreen } from '#source/client/features/common/list-screen';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
-import {
-  LOTS_SCREEN,
-  LotsListSkeleton,
-  LotsSkeleton,
-} from '#source/client/features/common/screen-skeletons';
+import { RouteListSkeleton } from '#source/client/features/common/route-skeleton';
+import { useShapeRecording } from '#source/client/features/common/shape-recording';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { FilterBar } from '#source/client/features/lots/lot-filters';
 import { LotCards, LotTable } from '#source/client/features/lots/lot-list';
@@ -77,6 +75,7 @@ export function GroupLotsScreen(): ReactNode {
   }, [canonicalView, location.pathname, location.search, navigate]);
   const stale = loaded.lastView?.group.id === groupId ? loaded.lastView : null;
   const shown = loaded.view ?? stale;
+  useShapeRecording(loaded.error == null ? shown : null);
   if (shown != null && loaded.error == null) {
     return (
       <LotsContent
@@ -87,11 +86,7 @@ export function GroupLotsScreen(): ReactNode {
       />
     );
   }
-  return (
-    <Loaded fallback={<LotsSkeleton />} loaded={loaded}>
-      {() => null}
-    </Loaded>
-  );
+  return <LoadedScreen loaded={loaded}>{() => null}</LoadedScreen>;
 }
 
 function allChoiceFor(
@@ -125,7 +120,7 @@ function isSameQuery(one: URLSearchParams, other: URLSearchParams): boolean {
 function LotResults(props: LotResultsProps): ReactNode {
   const { list } = props;
   if (props.isRefreshing) {
-    return <LotsListSkeleton view={props.view} />;
+    return <RouteListSkeleton view={props.view} />;
   }
   if (!props.hasItems) {
     const empty = emptyResults(props.filter, props.listPath);
@@ -173,10 +168,10 @@ function LotList(props: LotListProps): ReactNode {
 }
 
 function LotsContent(props: LotsContentProps): ReactNode {
-  const [listView, setListView] = useState(storedListView(LOTS_SCREEN));
+  const [listView, setListView] = useState(storedListView(ListScreen.LOTS));
   const chooseView = (chosen: ListView): void => {
     setListView(chosen);
-    saveListView(LOTS_SCREEN, chosen);
+    saveListView(ListScreen.LOTS, chosen);
   };
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
   const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());

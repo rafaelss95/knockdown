@@ -6,8 +6,7 @@ import { useCurrentGroup } from '#source/client/current-group';
 import { ButtonLink, ButtonSize, ButtonTone } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Loaded } from '#source/client/features/common/loaded';
-import { GroupSimulationSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { SimulationTool } from '#source/client/features/lot/simulation-tool';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
@@ -20,7 +19,7 @@ export function GroupSimulationScreen(): ReactNode {
   usePageTitle(copy.simulateGroup);
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
-    <Loaded fallback={<GroupSimulationSkeleton />} loaded={loaded}>
+    <LoadedScreen loaded={loaded}>
       {(lot) => (
         <>
           <PageHeader
@@ -41,6 +40,6 @@ export function GroupSimulationScreen(): ReactNode {
           </Panel>
         </>
       )}
-    </Loaded>
+    </LoadedScreen>
   );
 }

@@ -12,8 +12,7 @@ import { useCurrentGroup } from '#source/client/current-group';
 import { DataView } from '#source/client/design-system/data-view';
 import { DocumentSheet, PrintSection } from '#source/client/design-system/document-sheet';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
-import { Loaded } from '#source/client/features/common/loaded';
-import { DossierSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { ChecklistPanel } from '#source/client/features/lot/checklist-panel';
 import { DebtsSummary } from '#source/client/features/lot/debts-panel';
 import { DossierHeader, PrintedPart } from '#source/client/features/lot/dossier-layout';
@@ -57,7 +56,7 @@ export function DossierScreen(): ReactNode {
   usePageTitle(copy.dossier);
   useCurrentGroup(loaded.view?.lot.opportunity.groupId ?? null);
   return (
-    <Loaded fallback={<DossierSkeleton />} loaded={loaded}>
+    <LoadedScreen loaded={loaded}>
       {(view) => (
         <DossierContent
           onLot={(lot) => {
@@ -66,7 +65,7 @@ export function DossierScreen(): ReactNode {
           view={view}
         />
       )}
-    </Loaded>
+    </LoadedScreen>
   );
 }
 

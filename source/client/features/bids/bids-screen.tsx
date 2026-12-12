@@ -23,13 +23,12 @@ import { BidCards } from '#source/client/features/bids/bid-cards';
 import { BidLot } from '#source/client/features/bids/bid-lot';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
 import { bidTone, myShareText } from '#source/client/features/bids/bid-text';
-import { Loaded } from '#source/client/features/common/loaded';
-import { BidsSkeleton } from '#source/client/features/common/screen-skeletons';
+import { ListScreen } from '#source/client/features/common/list-screen';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { formatMoney, moneyOrDash } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 
-const BIDS_SCREEN = 'bids';
 function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
   return [
     { label: copy.lotPage, value: (item) => <BidLot item={item} /> },
@@ -64,9 +63,9 @@ export function BidsScreen(): ReactNode {
   const loaded = useLoadedView(async () => loadBids(groupId), groupId);
   usePageTitle(copy.bids);
   return (
-    <Loaded fallback={<BidsSkeleton />} loaded={loaded}>
+    <LoadedScreen loaded={loaded}>
       {(view) => <BidsContent onChanged={() => loaded.reload()} view={view} />}
-    </Loaded>
+    </LoadedScreen>
   );
 }
 
@@ -93,10 +92,10 @@ function BidList(props: BidListProps): ReactNode {
 
 function BidsContent(props: BidsContentProps): ReactNode {
   const { bids } = props.view;
-  const [listView, setListView] = useState(storedListView(BIDS_SCREEN));
+  const [listView, setListView] = useState(storedListView(ListScreen.BIDS));
   const chooseView = (chosen: ListView): void => {
     setListView(chosen);
-    saveListView(BIDS_SCREEN, chosen);
+    saveListView(ListScreen.BIDS, chosen);
   };
   const isSmallScreen = useSmallScreen();
   const shownView: ListView = isSmallScreen ? ListView.CARDS : listView;

@@ -8,8 +8,7 @@ import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tabs } from '#source/client/design-system/tabs';
-import { Loaded } from '#source/client/features/common/loaded';
-import { LotSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { AfterAuctionPanel } from '#source/client/features/lot/after-auction-panel';
 import { BidsPanel } from '#source/client/features/lot/bids-panel';
 import { CeilingPanel } from '#source/client/features/lot/ceiling-panel';
@@ -57,9 +56,9 @@ export function LotScreen(): ReactNode {
   usePageTitle(loaded.view == null ? null : lotTitle(loaded.view.opportunity.lot));
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
-    <Loaded fallback={<LotSkeleton />} loaded={loaded}>
+    <LoadedScreen loaded={loaded}>
       {(view) => <LotContent onView={handleView} opportunityId={opportunityId} view={view} />}
-    </Loaded>
+    </LoadedScreen>
   );
 }
 

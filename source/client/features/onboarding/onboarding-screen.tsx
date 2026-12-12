@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useAccount } from '#source/client/account';
-import { Loaded } from '#source/client/features/common/loaded';
-import { OnboardingSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import {
   OnboardingFlow,
   onboardingStepName,
@@ -14,7 +13,7 @@ export function OnboardingScreen(): ReactNode {
   usePageTitle(onboardingStepName(stepNumber));
   const account = useAccount();
   return (
-    <Loaded fallback={<OnboardingSkeleton />} loaded={account}>
+    <LoadedScreen loaded={account}>
       {(view) => (
         <OnboardingFlow
           group={view.groups[0] ?? null}
@@ -22,6 +21,6 @@ export function OnboardingScreen(): ReactNode {
           stepNumber={stepNumber}
         />
       )}
-    </Loaded>
+    </LoadedScreen>
   );
 }

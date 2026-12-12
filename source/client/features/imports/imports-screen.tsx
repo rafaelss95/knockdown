@@ -9,8 +9,7 @@ import { Dialog } from '#source/client/design-system/dialog';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { Panel, PanelStyle } from '#source/client/design-system/panel';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
-import { Loaded } from '#source/client/features/common/loaded';
-import { ImportsSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import {
   countIn,
   FormatList,
@@ -36,9 +35,9 @@ export function ImportScreen(): ReactNode {
   const handleChanged = loaded.reload;
   usePageTitle(copy.imports);
   return (
-    <Loaded fallback={<ImportsSkeleton />} loaded={loaded}>
+    <LoadedScreen loaded={loaded}>
       {(view) => <ImportContent groupId={groupId} onChanged={handleChanged} view={view} />}
-    </Loaded>
+    </LoadedScreen>
   );
 }
 

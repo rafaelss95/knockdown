@@ -10,8 +10,7 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { FormFields } from '#source/client/features/common/form-fields';
-import { Loaded } from '#source/client/features/common/loaded';
-import { GroupsSkeleton } from '#source/client/features/common/screen-skeletons';
+import { LoadedScreen } from '#source/client/features/common/loaded';
 import { GroupList } from '#source/client/features/groups/group-list';
 import { JoinDialog } from '#source/client/features/groups/join-dialog';
 import { formRequest } from '#source/client/forms';
@@ -34,9 +33,7 @@ export function GroupsScreen(): ReactNode {
         subtitle={account.view == null ? null : groupsSubtitleText(account.view.groups.length)}
         title={copy.myGroups}
       />
-      <Loaded fallback={<GroupsSkeleton />} loaded={account}>
-        {(view) => <GroupList groups={view.groups} />}
-      </Loaded>
+      <LoadedScreen loaded={account}>{(view) => <GroupList groups={view.groups} />}</LoadedScreen>
     </>
   );
 }

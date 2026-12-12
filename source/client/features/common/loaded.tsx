@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { LoadedView } from '#source/client/loaded-view';
 import { FailurePanel } from '#source/client/features/common/failure-panel';
+import { RouteSkeleton } from '#source/client/features/common/route-skeleton';
+import { useShapeRecording } from '#source/client/features/common/shape-recording';
 
 export function Loaded<T>(props: LoadedProps<T>): ReactNode {
   const handleRetry = props.loaded.reload;
@@ -13,8 +15,22 @@ export function Loaded<T>(props: LoadedProps<T>): ReactNode {
   return props.children(props.loaded.view);
 }
 
+export function LoadedScreen<T>(props: LoadedScreenProps<T>): ReactNode {
+  useShapeRecording(props.loaded.error == null ? props.loaded.view : null);
+  return (
+    <Loaded fallback={<RouteSkeleton />} loaded={props.loaded}>
+      {props.children}
+    </Loaded>
+  );
+}
+
 type LoadedProps<T> = {
   children: (view: T) => ReactNode;
   fallback: ReactNode;
+  loaded: LoadedView<T>;
+};
+
+type LoadedScreenProps<T> = {
+  children: (view: T) => ReactNode;
   loaded: LoadedView<T>;
 };
