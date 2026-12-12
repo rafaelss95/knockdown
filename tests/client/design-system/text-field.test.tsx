@@ -14,6 +14,7 @@ test('locks a field with its reason and still sends its value', () => {
     <form>
       <TextField
         disabledReason="Preenchido pelo CEP"
+        hint="Rua e número"
         label="Logradouro"
         name="address"
         value="Rua Nova"
@@ -29,6 +30,8 @@ test('locks a field with its reason and still sends its value', () => {
     </form>,
   );
   expect(screen.getByLabelText('Logradouro')).toBeDisabled();
+  expect(screen.getByLabelText('Logradouro')).toHaveAccessibleDescription('Preenchido pelo CEP');
+  expect(screen.queryByText('Rua e número')).toBeNull();
   expect(screen.getByLabelText('Exemplo')).toBeDisabled();
   const form = container.querySelector('form') ?? document.createElement('form');
   const sent = new FormData(form);

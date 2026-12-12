@@ -1,12 +1,12 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function TextInput(props: TextInputProps): ReactNode {
   const { field, format } = props;
   const clean = (text: string): string => format.clean(text).slice(0, field.maximumLength);
   const disabledReason = field.disabledReason ?? null;
+  const hint = disabledReason ?? field.hint;
   const input = (
     <Input
       autoComplete={field.autoComplete}
@@ -43,15 +43,11 @@ export function TextInput(props: TextInputProps): ReactNode {
         input
       ) : (
         <>
-          <Tooltip label={disabledReason}>
-            <div className="disabled-control">{input}</div>
-          </Tooltip>
+          <div className="disabled-control">{input}</div>
           <input name={field.name} type="hidden" value={field.value ?? field.defaultValue ?? ''} />
         </>
       )}
-      {field.hint == null ? null : (
-        <Field.Description className="field-hint">{field.hint}</Field.Description>
-      )}
+      {hint == null ? null : <Field.Description className="field-hint">{hint}</Field.Description>}
     </Field.Root>
   );
 }

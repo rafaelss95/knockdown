@@ -88,7 +88,9 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   await expect(screen.findByLabelText(copy.street)).resolves.toBeDisabled();
   expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toBeDisabled();
   expect(screen.getByLabelText(copy.link)).toBeDisabled();
-  expect(screen.getByLabelText(copy.description)).toHaveAttribute('readonly');
+  expect(screen.getByLabelText(copy.link)).toHaveAccessibleDescription(copy.lockedByImport);
+  expect(screen.queryByText(copy.lotLinkHint)).toBeNull();
+  expect(screen.getByLabelText(copy.description)).toBeDisabled();
   expect(screen.getAllByText(copy.lockedByImport).length).toBeGreaterThan(0);
   expect(screen.getByLabelText(copy.filterBathrooms)).toBeEnabled();
   fireEvent.input(screen.getByLabelText(copy.filterBathrooms), { target: { value: '1' } });

@@ -3,10 +3,10 @@ import { useId } from 'react';
 import type { SelectOption } from '#source/client/design-system/select';
 import { designText } from '#source/client/design-system/design-text';
 import { Select } from '#source/client/design-system/select';
-import { Tooltip } from '#source/client/design-system/tooltip';
 
 export function SelectField(props: SelectFieldProps): ReactNode {
   const id = useId();
+  const hint = props.disabledReason ?? props.hint;
   return (
     <div className="field" data-example={props.isExample === true ? 'true' : undefined}>
       <label className="field-label" htmlFor={id}>
@@ -25,21 +25,19 @@ export function SelectField(props: SelectFieldProps): ReactNode {
         />
       ) : (
         <>
-          <Tooltip label={props.disabledReason}>
-            <div className="disabled-control">
-              <Select
-                id={id}
-                isDisabled
-                options={props.options}
-                placeholder={props.placeholder ?? designText().chooseOption}
-                value={props.value}
-              />
-            </div>
-          </Tooltip>
+          <div className="disabled-control">
+            <Select
+              id={id}
+              isDisabled
+              options={props.options}
+              placeholder={props.placeholder ?? designText().chooseOption}
+              value={props.value}
+            />
+          </div>
           <input name={props.name} type="hidden" value={props.value ?? ''} />
         </>
       )}
-      {props.hint == null ? null : <p className="field-hint">{props.hint}</p>}
+      {hint == null ? null : <p className="field-hint">{hint}</p>}
     </div>
   );
 }

@@ -345,8 +345,9 @@ textarea {
   font: inherit;
 }
 
-button:disabled,
-[aria-disabled="true"] {
+:disabled,
+[aria-disabled="true"],
+[data-disabled] {
   cursor: not-allowed;
 }
 
