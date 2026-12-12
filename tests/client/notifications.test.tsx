@@ -88,7 +88,7 @@ test('loads the older notifications at the end of the sheet and reads one of the
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${group.id}`);
   fireEvent.click(
-    await screen.findByRole('button', { name: notificationsLabel(FIRST_PAGE_COUNT) }),
+    await screen.findByRole('button', { name: notificationsLabel(MANY_CHANGE_COUNT) }),
   );
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.notification.title }),

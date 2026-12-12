@@ -1471,6 +1471,9 @@ export function notificationsLabel(unreadCount: number): string {
   if (unreadCount === 0) {
     return copy.notification.title;
   }
+  if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
+    return `${copy.notification.title}, mais de ${String(MAXIMUM_SHOWN_UNREAD_COUNT)} novas`;
+  }
   return unreadCount === 1
     ? `${copy.notification.title}, 1 nova`
     : `${copy.notification.title}, ${String(unreadCount)} novas`;
