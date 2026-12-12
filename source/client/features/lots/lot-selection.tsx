@@ -10,6 +10,7 @@ import {
   archivedDoneText,
   classifiedText,
   copy,
+  archiveText,
   archiveTitle,
   classificationTitle,
   pipelineColumnLabel,
@@ -171,7 +172,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
           }
           return isDone;
         }}
-        text={copy.lot.archiveText}
+        text={archiveText(opportunityIds.length)}
         title={archiveTitle(opportunityIds.length)}
       />
       <Dialog

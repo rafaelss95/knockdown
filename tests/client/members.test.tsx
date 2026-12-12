@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { castVote } from '#source/application/votes';
-import { copy } from '#source/client/copy';
+import { cancelInvitationText, copy, removeMemberText } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
@@ -78,9 +78,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   fireEvent.click(within(discard).getByRole('button', { name: copy.action.confirm }));
   await dialogClosed();
   const confirm = await openAlertDialog(pending, copy.invitation.cancel, copy.invitation.cancel);
-  expect(
-    within(confirm).getByText(/O convite para partner@example.test deixa de valer/u),
-  ).toBeVisible();
+  expect(within(confirm).getByText(cancelInvitationText('partner@example.test'))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await waitFor(() => {
     expect(screen.queryByText(/Convites pendentes/u)).toBeNull();
@@ -166,7 +164,7 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
     copy.action.remove,
     copy.member.remove,
   );
-  expect(within(confirm).getByText(/third perde o acesso aos lotes/u)).toBeVisible();
+  expect(within(confirm).getByText(removeMemberText('third'))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText('2 membros · admin: owner, partner')).resolves.toBeVisible();
   const ownerRow = within(section(copy.member.partners))

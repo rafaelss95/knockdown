@@ -28,6 +28,13 @@ test('groups every text of the copy under its subject', () => {
   expect(flat).toEqual([]);
 });
 
+test('names an operation in every title and leaves the question to the text', () => {
+  const questions = copyTexts().filter(
+    (entry) => /title$/iu.test(entry.path) && entry.text.endsWith('?'),
+  );
+  expect(questions).toEqual([]);
+});
+
 test('uses every text of the copy somewhere in the app', () => {
   const text = clientText();
   const idle = copyTexts().filter(

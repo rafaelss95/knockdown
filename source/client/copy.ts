@@ -246,7 +246,7 @@ export const copy = {
     description: 'Descrição',
     discardText:
       'Tem certeza que deseja descartar o que preencheu? O formulário fecha e os dados digitados se perdem.',
-    discardTitle: 'Descartar alterações?',
+    discardTitle: 'Descartar alterações',
     documentLinkHint: 'Cole o endereço do arquivo ou da página do documento.',
     documents: 'Documentos',
     emptyActivity: 'Nada aconteceu sozinho ainda.',
@@ -506,7 +506,6 @@ export const copy = {
     appraisal: 'Avaliação',
     appraisalDate: 'Data do laudo de avaliação (leilão judicial)',
     appraisalShare: 'Preço de venda estimado (% da avaliação)',
-    archiveText: 'Os lotes arquivados saem da lista e voltam quando alguém os desarquiva.',
     archivedBadge: 'Arquivado',
     description: 'Descrição',
     edit: 'Editar lote',
@@ -1581,7 +1580,7 @@ export function bouncedInvitationText(email: string): string {
 }
 
 export function cancelInvitationText(email: string): string {
-  return `O convite para ${email} deixa de valer. Você pode convidar de novo depois.`;
+  return `Tem certeza que deseja cancelar o convite para ${email}? O convite deixa de valer, e você pode convidar de novo depois.`;
 }
 
 export function adminLinkText(adminNames: string): string {
@@ -1593,11 +1592,19 @@ export function adminLinkText(adminNames: string): string {
 }
 
 export function removeMemberText(name: string): string {
-  return `${name} perde o acesso aos lotes e às decisões do grupo. O que já registrou continua no histórico.`;
+  return `Tem certeza que deseja remover ${name} do grupo? A pessoa perde o acesso aos lotes e às decisões do grupo, e o que já registrou continua no histórico.`;
 }
 
 export function archiveTitle(count: number): string {
-  return count === 1 ? 'Arquivar o lote?' : `Arquivar os ${String(count)} lotes?`;
+  return count === 1 ? 'Arquivar lote' : 'Arquivar lotes';
+}
+
+export function archiveText(count: number): string {
+  const question =
+    count === 1
+      ? 'Tem certeza que deseja arquivar o lote?'
+      : `Tem certeza que deseja arquivar os ${String(count)} lotes?`;
+  return `${question} Os lotes arquivados saem da lista e voltam quando alguém os desarquiva.`;
 }
 
 export function classificationTitle(count: number): string {
