@@ -26,7 +26,6 @@ import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
-  chooseSuggestion,
   dialogClosed,
   loadedDialog,
   openDialog,
@@ -45,9 +44,8 @@ import {
   sampleNeighborhood,
   sampleStreetAddress,
 } from '#tests/support/fake';
-import { sampleAddress, sampleLot, testPorts } from '#tests/support/ports';
+import { sampleAddress, sampleLot } from '#tests/support/ports';
 
-const TYPED_LETTER_COUNT = 4;
 const OWNER_EMAIL = 'owner@example.test';
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
@@ -293,34 +291,24 @@ test('filters and sorts the lots from the filters sheet', async () => {
   expect(window.location.search).toBe('?kind=house&minimumDiscount=30&bedrooms=2&order=discount');
 });
 
-test('filters by state, city, a suggested neighborhood, garage, and floor and clears the search', async () => {
-  const worker = serveLocalWorker({
-    ...testPorts(),
-    places: { address: async () => null, cities: async () => [sampleCity, coastCity] },
-  });
+test('filters by state, cities, neighborhoods, garage, and floor and clears the search', async () => {
+  const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
   openApplication(`/groups/${groupId}?city=${encoded(coastCity)}`);
   fireEvent.click(await screen.findByRole('button', { name: 'Filtros · 1' }));
   const sheet = await loadedDialog(await screen.findByRole('dialog', { name: copy.filter.title }));
-  fireEvent.input(within(sheet).getByLabelText(copy.address.neighborhood), {
-    target: { value: 'Centro' },
-  });
+  expect(within(sheet).getByLabelText(copy.address.city)).toHaveTextContent(coastCity);
   await chooseOption(within(sheet).getByLabelText(copy.address.state), 'Tocantins');
-  expect(within(sheet).getByLabelText(copy.address.neighborhood)).toHaveValue('');
-  await chooseOption(
-    await within(sheet).findByRole('combobox', { name: copy.address.city }),
-    sampleCity,
-  );
-  fireEvent.input(within(sheet).getByLabelText(copy.address.neighborhood), {
-    target: { value: sampleNeighborhood.slice(0, TYPED_LETTER_COUNT).toLowerCase() },
-  });
-  await chooseSuggestion(
-    within(sheet).getByLabelText(copy.address.neighborhood),
+  expect(within(sheet).getByLabelText(copy.address.city)).toHaveTextContent(copy.filter.anyChoice);
+  await toggleOptions(within(sheet).getByLabelText(copy.address.city), [sampleCity]);
+  await toggleOptions(within(sheet).getByLabelText(copy.address.neighborhood), [
+    sampleNeighborhood,
+  ]);
+  expect(within(sheet).getByLabelText(copy.address.neighborhood)).toHaveTextContent(
     sampleNeighborhood,
   );
-  expect(within(sheet).getByLabelText(copy.address.neighborhood)).toHaveValue(sampleNeighborhood);
   await chooseOption(within(sheet).getByLabelText(copy.property.garage), '1 ou mais');
   fireEvent.input(within(sheet).getByLabelText(copy.property.floor), { target: { value: '2' } });
   fireEvent.click(within(sheet).getByRole('button', { name: copy.filter.apply }));

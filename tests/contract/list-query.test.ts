@@ -13,7 +13,7 @@ import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
-import { otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import { otherCity, otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 
 const THIRD_PAGE_NUMBER = 3;
 const FOURTH_FLOOR_NUMBER = 4;
@@ -24,7 +24,7 @@ test('writes every filter and the page into the query and reads them back', () =
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: 7,
-    city: sampleCity,
+    cities: [sampleCity, otherCity],
     columns: [FunnelColumn.IN_ANALYSIS, FunnelColumn.DILIGENCE],
     floorNumber: 0,
     hasElevator: true,
@@ -39,7 +39,7 @@ test('writes every filter and the page into the query and reads them back', () =
     minimumDiscountInBasisPoints: 3000,
     minimumParkingSpaceCount: 1,
     minimumPriceInCents: 10_000_000,
-    neighborhood: sampleNeighborhood,
+    neighborhoods: [sampleNeighborhood],
     order: LotOrder.AUCTION,
     saleTypes: [SaleType.JUDICIAL],
     searchText: '0231',
@@ -49,7 +49,7 @@ test('writes every filter and the page into the query and reads them back', () =
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   expect(query.toString()).toBe(
-    `verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&status=active&status=archived&state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3`,
+    `verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&status=active&status=archived&state=TO&city=${encoded(sampleCity)}&city=${encoded(otherCity)}&neighborhood=${encoded(sampleNeighborhood)}&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3`,
   );
   expect(listFilterFrom(query)).toEqual(filter);
   expect(pageNumberFrom(query)).toBe(THIRD_PAGE_NUMBER);
@@ -111,18 +111,28 @@ test('reads the old ground floor check as floor zero', () => {
 });
 
 test('reads the old district parameter as the neighborhood', () => {
-  expect(listFilterFrom(new URLSearchParams('district=Centro')).neighborhood).toBe('Centro');
+  expect(listFilterFrom(new URLSearchParams('district=Centro')).neighborhoods).toEqual(['Centro']);
   expect(
     listFilterFrom(new URLSearchParams(`neighborhood=${otherNeighborhood}&district=Centro`))
-      .neighborhood,
-  ).toBe(otherNeighborhood);
-  expect(listQuery({ ...emptyListFilter(), neighborhood: 'Centro' }, 1).toString()).toBe(
+      .neighborhoods,
+  ).toEqual([otherNeighborhood]);
+  expect(listQuery({ ...emptyListFilter(), neighborhoods: ['Centro'] }, 1).toString()).toBe(
     'neighborhood=Centro',
   );
 });
 
+test('reads each place once, without blanks or extra spaces', () => {
+  const query = new URLSearchParams(
+    `city=${encoded(sampleCity)}&city=++&city=${encoded(` ${sampleCity.toUpperCase()} `)}&neighborhood=Vila++Nova`,
+  );
+  expect(listFilterFrom(query)).toMatchObject({
+    cities: [sampleCity],
+    neighborhoods: ['Vila Nova'],
+  });
+});
+
 test('leaves the empty filter and the first page out of the query', () => {
-  expect(listQuery({ ...emptyListFilter(), city: '  ' }, 1).toString()).toBe('');
+  expect(listQuery(emptyListFilter(), 1).toString()).toBe('');
   const unknown = new URLSearchParams(
     'column=nowhere&kind=castle&order=random&page=none&bedrooms=many&minimumPrice=-5',
   );

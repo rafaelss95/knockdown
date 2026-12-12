@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import type { SelectOption } from '#source/client/design-system/select';
+import type { MultipleChoiceProps } from '#source/client/design-system/select';
 import { MultipleSelect } from '#source/client/design-system/select';
 import '#source/client/design-system/field.css';
 
@@ -18,16 +18,12 @@ export function MultipleSelectField(props: MultipleSelectFieldProps): ReactNode 
         onChange={props.onChange}
         options={props.options}
         summary={props.summary}
+        values={props.values}
       />
     </div>
   );
 }
 
-type MultipleSelectFieldProps = {
-  defaultValues: readonly string[];
-  label: string;
-  name: string;
-  onChange?: ((values: readonly string[]) => void) | undefined;
-  options: readonly SelectOption[];
-  summary: (values: readonly string[]) => string;
-};
+type FieldLabelProps = { label: string };
+
+type MultipleSelectFieldProps = MultipleChoiceProps & FieldLabelProps;

@@ -2,6 +2,7 @@ import type { InferOutput } from 'valibot';
 import { array, boolean, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { OpportunityListItem } from '#source/application/opportunities';
 import type { Lot } from '#source/domain/lot';
+import type { KnownPlace } from '#source/domain/neighborhood';
 import { statusOf } from '#source/application/opportunities';
 import { DecisionOutcome } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
@@ -39,7 +40,7 @@ export function floorKindList(): readonly PropertyKind[] {
 export function emptyListFilter(): ListFilter {
   return {
     auctionDayCount: null,
-    city: '',
+    cities: [],
     columns: [],
     floorNumber: null,
     hasElevator: false,
@@ -54,7 +55,7 @@ export function emptyListFilter(): ListFilter {
     minimumDiscountInBasisPoints: null,
     minimumParkingSpaceCount: null,
     minimumPriceInCents: null,
-    neighborhood: '',
+    neighborhoods: [],
     order: LotOrder.VERDICT,
     saleTypes: [],
     searchText: '',
@@ -65,8 +66,15 @@ export function emptyListFilter(): ListFilter {
 }
 
 export function isFiltering(filter: ListFilter): boolean {
-  const lists = [filter.columns, filter.kinds, filter.saleTypes, filter.verdicts];
-  const texts = [filter.city, filter.neighborhood, filter.searchText, filter.state];
+  const lists = [
+    filter.cities,
+    filter.columns,
+    filter.kinds,
+    filter.neighborhoods,
+    filter.saleTypes,
+    filter.verdicts,
+  ];
+  const texts = [filter.searchText, filter.state];
   const numbers = [
     filter.auctionDayCount,
     filter.floorNumber,
@@ -113,8 +121,8 @@ export function filterOpportunities(
       continue;
     }
     if (
-      !contains(lot.city ?? '', filter.city) ||
-      !contains(lot.neighborhood, filter.neighborhood)
+      !isPlaceListed(lot.city, filter.cities) ||
+      !isPlaceListed(lot.neighborhood, filter.neighborhoods)
     ) {
       continue;
     }
@@ -206,6 +214,44 @@ function matchesApartment(lot: Lot, filter: ListFilter): boolean {
 
 export function isListed<T>(value: T | null, allowed: readonly T[]): boolean {
   return allowed.length === 0 || (value != null && allowed.includes(value));
+}
+
+export function withKnownSpellings(filter: ListFilter, places: readonly KnownPlace[]): ListFilter {
+  return {
+    ...filter,
+    cities: knownSpellings(
+      filter.cities,
+      places.map((place) => place.city),
+    ),
+    neighborhoods: knownSpellings(
+      filter.neighborhoods,
+      places.flatMap((place) => place.neighborhoods),
+    ),
+  };
+}
+
+function knownSpellings(chosen: readonly string[], known: readonly string[]): readonly string[] {
+  const spellings = new Map<string, string>();
+  for (const name of known) {
+    spellings.set(normalizedPlaceName(name), name);
+  }
+  const names: string[] = [];
+  for (const name of chosen) {
+    const spelling = spellings.get(normalizedPlaceName(name)) ?? name;
+    if (names.includes(spelling)) {
+      continue;
+    }
+    names.push(spelling);
+  }
+  return names;
+}
+
+function isPlaceListed(name: string | null, chosen: readonly string[]): boolean {
+  if (chosen.length === 0) {
+    return true;
+  }
+  const normalized = normalizedPlaceName(name ?? '');
+  return normalized.length > 0 && chosen.some((one) => normalizedPlaceName(one) === normalized);
 }
 
 function isSearched(lot: Lot, searchText: string): boolean {
@@ -308,7 +354,7 @@ function isAwaitingVote(item: OpportunityListItem): boolean {
 
 export const listFilterSchema = object({
   auctionDayCount: nullable(number()),
-  city: string(),
+  cities: pipe(array(string()), readonly()),
   columns: pipe(array(enum_(FunnelColumn)), readonly()),
   floorNumber: nullable(number()),
   hasElevator: boolean(),
@@ -323,7 +369,7 @@ export const listFilterSchema = object({
   minimumDiscountInBasisPoints: nullable(number()),
   minimumParkingSpaceCount: nullable(number()),
   minimumPriceInCents: nullable(number()),
-  neighborhood: string(),
+  neighborhoods: pipe(array(string()), readonly()),
   order: enum_(LotOrder),
   saleTypes: pipe(array(enum_(SaleType)), readonly()),
   searchText: string(),

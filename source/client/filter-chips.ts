@@ -67,16 +67,19 @@ function textChips(filter: ListFilter): FilterChip[] {
       remaining: { ...filter, state: '' },
     });
   }
-  if (filter.city.length > 0) {
+  for (const city of filter.cities) {
     chips.push({
-      label: `${copy.address.city}: ${filter.city}`,
-      remaining: { ...filter, city: '' },
+      label: `${copy.address.city}: ${city}`,
+      remaining: { ...filter, cities: filter.cities.filter((one) => one !== city) },
     });
   }
-  if (filter.neighborhood.length > 0) {
+  for (const neighborhood of filter.neighborhoods) {
     chips.push({
-      label: `${copy.address.neighborhood}: ${filter.neighborhood}`,
-      remaining: { ...filter, neighborhood: '' },
+      label: `${copy.address.neighborhood}: ${neighborhood}`,
+      remaining: {
+        ...filter,
+        neighborhoods: filter.neighborhoods.filter((one) => one !== neighborhood),
+      },
     });
   }
   if (filter.auctionDayCount != null) {

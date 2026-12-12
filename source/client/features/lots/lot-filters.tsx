@@ -5,6 +5,7 @@ import type { SelectOption } from '#source/client/design-system/select';
 import type { FormSubmit } from '#source/client/forms';
 import type { ListSearchView } from '#source/contract/api';
 import type { ListFilter, ListRanges } from '#source/contract/shared';
+import type { KnownPlace } from '#source/domain/neighborhood';
 import {
   atLeastText,
   auctionSoonText,
@@ -17,7 +18,6 @@ import {
   funnelColumnLabel,
   removeSearchText,
   sortText,
-  stateNameOf,
   verdictLabel,
 } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
@@ -54,18 +54,18 @@ import { RangeSliderField } from '#source/client/design-system/range-slider-fiel
 import { labelsOf, MultipleSelect, Select, SelectLook } from '#source/client/design-system/select';
 import { SelectField } from '#source/client/design-system/select-field';
 import { SliderField } from '#source/client/design-system/slider-field';
-import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { useNotify } from '#source/client/design-system/toast';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
-import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
+import { kindOptions, saleTypeOptions } from '#source/client/features/common/select-options';
 import {
-  cityOptions,
-  kindOptions,
-  saleTypeOptions,
-} from '#source/client/features/common/select-options';
+  cityChoices,
+  keptNeighborhoods,
+  neighborhoodChoices,
+  stateChoices,
+} from '#source/client/features/lots/place-choices';
 import { filterChips } from '#source/client/filter-chips';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format';
 import { formQuery, formText, submittedForm } from '#source/client/forms';
@@ -79,7 +79,6 @@ import {
 } from '#source/contract/list-query';
 import { funnelColumns } from '#source/domain/funnel';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
-import { stateCodes } from '#source/domain/place';
 import { Verdict } from '#source/domain/verdict';
 
 const FIRST_PAGE_NUMBER = 1;
@@ -111,12 +110,6 @@ const standingOptions = lotStatuses.map((status: LotStatus) => ({
 }));
 const COUNT_CHOICE_COUNT = 4;
 const FLOOR_DIGIT_COUNT = 2;
-const stateOptions: readonly SelectOption[] = [
-  { label: copy.filter.anyCount, value: ANY_VALUE },
-  ...stateCodes
-    .map((code) => ({ label: stateNameOf(code), value: code }))
-    .toSorted((one, other) => one.label.localeCompare(other.label, 'pt-BR')),
-];
 const countOptions: readonly SelectOption[] = [
   { label: copy.filter.anyCount, value: ANY_VALUE },
   ...Array.from({ length: COUNT_CHOICE_COUNT }, (_, index) => ({
@@ -219,11 +212,11 @@ export function FilterBar(props: FilterBarProps): ReactNode {
       >
         <FilterForm
           filter={props.filter}
-          groupId={props.groupId}
           listPath={props.listPath}
           onDone={() => {
             setIsOpen(false);
           }}
+          places={props.places}
           ranges={props.ranges}
         />
       </Sheet>
@@ -348,10 +341,8 @@ function MySearches(props: MySearchesProps): ReactNode {
 
 function PlaceFields(props: PlaceFieldsProps): ReactNode {
   const [state, setState] = useState(props.state);
-  const [city, setCity] = useState(props.city);
-  const [neighborhood, setNeighborhood] = useState(props.neighborhood);
-  const names = useCityNames(state);
-  const neighborhoodNames = useNeighborhoodNames(props.groupId, state, city);
+  const [cities, setCities] = useState(props.cities);
+  const [neighborhoods, setNeighborhoods] = useState(props.neighborhoods);
   return (
     <>
       <SelectField
@@ -359,35 +350,33 @@ function PlaceFields(props: PlaceFieldsProps): ReactNode {
         name={ListQueryName.STATE}
         onChange={(value) => {
           setState(value);
-          setCity('');
-          setNeighborhood('');
+          setCities([]);
+          setNeighborhoods([]);
         }}
-        options={stateOptions}
+        options={[
+          { label: copy.filter.anyCount, value: ANY_VALUE },
+          ...stateChoices(props.places, state),
+        ]}
         value={state}
       />
-      {names.length > 0 ? (
-        <SelectField
-          label={copy.address.city}
-          name={ListQueryName.CITY}
-          onChange={setCity}
-          options={[{ label: copy.filter.anyCount, value: ANY_VALUE }, ...cityOptions(names, city)]}
-          value={city}
-        />
-      ) : (
-        <TextField
-          label={copy.address.city}
-          name={ListQueryName.CITY}
-          onChange={setCity}
-          value={city}
-        />
-      )}
-      <SuggestionField
+      <MultipleSelectField
+        label={copy.address.city}
+        name={ListQueryName.CITY}
+        onChange={(values) => {
+          setCities(values);
+          setNeighborhoods(keptNeighborhoods(props.places, state, values, neighborhoods));
+        }}
+        options={cityChoices(props.places, state, cities)}
+        summary={choiceSummary}
+        values={cities}
+      />
+      <MultipleSelectField
         label={copy.address.neighborhood}
         name={ListQueryName.NEIGHBORHOOD}
-        onChange={setNeighborhood}
-        suggestions={neighborhoodNames}
-        suggestionsLabel={copy.address.neighborhoodSuggestions}
-        value={neighborhood}
+        onChange={setNeighborhoods}
+        options={neighborhoodChoices(props.places, state, cities, neighborhoods)}
+        summary={choiceSummary}
+        values={neighborhoods}
       />
     </>
   );
@@ -543,9 +532,9 @@ function FilterForm(props: FilterFormProps): ReactNode {
         unit={BASIS_POINTS_PER_PERCENT}
       />
       <PlaceFields
-        city={props.filter.city}
-        groupId={props.groupId}
-        neighborhood={props.filter.neighborhood}
+        cities={props.filter.cities}
+        neighborhoods={props.filter.neighborhoods}
+        places={props.places}
         state={props.filter.state}
       />
       <MultipleSelectField
@@ -621,7 +610,12 @@ function ceilingOf(value: number, step: number): number {
   return Math.ceil(value / step) * step;
 }
 
-type PlaceFieldsProps = { city: string; groupId: string; neighborhood: string; state: string };
+type PlaceFieldsProps = {
+  cities: readonly string[];
+  neighborhoods: readonly string[];
+  places: readonly KnownPlace[];
+  state: string;
+};
 
 type MySearchesProps = {
   filter: ListFilter;
@@ -633,6 +627,7 @@ type FilterBarProps = {
   filter: ListFilter;
   groupId: string;
   listPath: (query: URLSearchParams) => string;
+  places: readonly KnownPlace[];
   ranges: ListRanges;
   search: ReactNode;
   selectToggle?: ReactNode;
@@ -640,9 +635,9 @@ type FilterBarProps = {
 
 type FilterFormProps = {
   filter: ListFilter;
-  groupId: string;
   listPath: (query: URLSearchParams) => string;
   onDone: () => void;
+  places: readonly KnownPlace[];
   ranges: ListRanges;
 };
 

@@ -1,5 +1,5 @@
 import type { InferOutput } from 'valibot';
-import { nullable, number, object } from 'valibot';
+import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Lot } from '#source/domain/lot';
 import { normalizedPlaceName } from '#source/domain/lot';
 import { ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
@@ -83,16 +83,69 @@ export function neighborhoodNames(
     if (isElsewhere || name.length === 0) {
       continue;
     }
-    const spelling = place.neighborhood.trim().replaceAll(/\s+/gu, ' ');
     const spellings = spellingsByName.get(name) ?? new Map<string, number>();
-    spellings.set(spelling, (spellings.get(spelling) ?? 0) + 1);
+    countSpelling(spellings, spacedName(place.neighborhood));
     spellingsByName.set(name, spellings);
   }
   const names: string[] = [];
   for (const spellings of spellingsByName.values()) {
     names.push(preferredSpelling(spellings));
   }
-  return names.toSorted((one, other) => one.localeCompare(other, 'pt-BR'));
+  return names.toSorted(byPlaceName);
+}
+
+export function knownPlaces(places: readonly NeighborhoodPlace[]): readonly KnownPlace[] {
+  const citiesByKey = new Map<string, CitySpellings>();
+  for (const place of places) {
+    const city = spacedName(place.city ?? '');
+    const cityName = normalizedPlaceName(city);
+    if (cityName.length === 0) {
+      continue;
+    }
+    const state = place.state.toUpperCase();
+    const key = `${state}|${cityName}`;
+    const found = citiesByKey.get(key) ?? {
+      cities: new Map<string, number>(),
+      neighborhoods: new Map<string, Map<string, number>>(),
+      state,
+    };
+    countSpelling(found.cities, city);
+    const neighborhood = spacedName(place.neighborhood);
+    const neighborhoodName = normalizedPlaceName(neighborhood);
+    if (neighborhoodName.length > 0) {
+      const spellings = found.neighborhoods.get(neighborhoodName) ?? new Map<string, number>();
+      countSpelling(spellings, neighborhood);
+      found.neighborhoods.set(neighborhoodName, spellings);
+    }
+    citiesByKey.set(key, found);
+  }
+  const known: KnownPlace[] = [];
+  for (const found of citiesByKey.values()) {
+    const neighborhoods: string[] = [];
+    for (const spellings of found.neighborhoods.values()) {
+      neighborhoods.push(preferredSpelling(spellings));
+    }
+    known.push({
+      city: preferredSpelling(found.cities),
+      neighborhoods: neighborhoods.toSorted(byPlaceName),
+      state: found.state,
+    });
+  }
+  return known.toSorted(
+    (one, other) => one.state.localeCompare(other.state) || byPlaceName(one.city, other.city),
+  );
+}
+
+function byPlaceName(one: string, other: string): number {
+  return one.localeCompare(other, 'pt-BR');
+}
+
+function spacedName(text: string): string {
+  return text.trim().replaceAll(/\s+/gu, ' ');
+}
+
+function countSpelling(spellings: Map<string, number>, spelling: string): void {
+  spellings.set(spelling, (spellings.get(spelling) ?? 0) + 1);
 }
 
 function preferredSpelling(spellings: ReadonlyMap<string, number>): string {
@@ -152,12 +205,23 @@ function median(prices: readonly number[]): number {
   return roundedQuotient(BigInt(lower + upper), MEDIAN_PAIR_DIVISOR);
 }
 
+export const knownPlaceSchema = object({
+  city: string(),
+  neighborhoods: pipe(array(string()), readonly()),
+  state: string(),
+});
 export const neighborhoodComparisonSchema = object({
   differenceInBasisPoints: nullable(number()),
   lotCount: number(),
   lotPerSquareMeterInCents: number(),
   medianPerSquareMeterInCents: number(),
 });
+
+type CitySpellings = {
+  cities: Map<string, number>;
+  neighborhoods: Map<string, Map<string, number>>;
+  state: string;
+};
 
 type CountedSpelling = readonly [string, number];
 
@@ -166,5 +230,7 @@ type NeighborhoodBenchmark = { lotCount: number; medianInCents: number };
 export type NeighborhoodBenchmarks = ReadonlyMap<string, NeighborhoodBenchmark>;
 
 export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };
+
+export type KnownPlace = InferOutput<typeof knownPlaceSchema>;
 
 export type NeighborhoodComparison = InferOutput<typeof neighborhoodComparisonSchema>;

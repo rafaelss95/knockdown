@@ -4,6 +4,7 @@ import {
   appraisalPerSquareMeterInCents,
   compareWithNeighborhood,
   isWellAboveNeighborhood,
+  knownPlaces,
   neighborhoodBenchmarks,
   neighborhoodNames,
 } from '#source/domain/neighborhood';
@@ -134,4 +135,29 @@ test('prefers the spelling used most even when it is written in capitals', () =>
       'Cidade Exemplo',
     ),
   ).toEqual(['AURORA']);
+});
+
+test('lists each known city once per state, with its neighborhoods in their most used spelling', () => {
+  const place = (city: string | null, neighborhood: string, state = 'TO') => ({
+    city,
+    neighborhood,
+    state,
+  });
+  expect(
+    knownPlaces([
+      place('Cidade Exemplo', 'Jasmim'),
+      place('CIDADE EXEMPLO', 'Jasmim'),
+      place(' Cidade  Exemplo ', 'jasmim'),
+      place('Cidade Exemplo', 'Aurora'),
+      place('Cidade Exemplo', ''),
+      place('Cidade Vizinha', '   ', 'to'),
+      place('Cidade Exemplo', 'Centro', 'AL'),
+      place(null, 'Girassol'),
+      place('  ', 'Girassol'),
+    ]),
+  ).toEqual([
+    { city: 'Cidade Exemplo', neighborhoods: ['Centro'], state: 'AL' },
+    { city: 'Cidade Exemplo', neighborhoods: ['Aurora', 'Jasmim'], state: 'TO' },
+    { city: 'Cidade Vizinha', neighborhoods: [], state: 'TO' },
+  ]);
 });

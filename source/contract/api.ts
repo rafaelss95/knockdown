@@ -52,6 +52,7 @@ import {
 } from '#source/application/ports';
 import { lotViewSchema } from '#source/application/scenario-editing';
 import { decisionViewSchema, groupDecisionPlaceSchema } from '#source/application/votes';
+import { knownPlaceSchema } from '#source/domain/neighborhood';
 import { pilotMetricsSchema } from '#source/domain/pilot-metrics';
 import { postalAddressSchema } from '#source/domain/place';
 
@@ -103,6 +104,7 @@ const lotListViewSchema = object({
     pageCount: number(),
     pageNumber: number(),
   }),
+  places: pipe(array(knownPlaceSchema), readonly()),
   ranges: listRangesSchema,
   totalCount: number(),
 });

@@ -4,7 +4,7 @@ import { SaleType } from '#source/domain/diligence';
 import { memberNamed } from '#source/domain/enum-member';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
-import { isFloorNumber, PropertyKind } from '#source/domain/lot';
+import { isFloorNumber, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { Verdict } from '#source/domain/verdict';
 
@@ -64,8 +64,8 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
     appendAll(query, ListQueryName.STATUS, filter.statuses);
   }
   appendText(query, ListQueryName.STATE, filter.state);
-  appendText(query, ListQueryName.CITY, filter.city);
-  appendText(query, ListQueryName.NEIGHBORHOOD, filter.neighborhood);
+  appendAll(query, ListQueryName.CITY, filter.cities);
+  appendAll(query, ListQueryName.NEIGHBORHOOD, filter.neighborhoods);
   appendText(query, ListQueryName.SEARCH, filter.searchText.trim());
   appendNumber(query, ListQueryName.MINIMUM_PRICE, filter.minimumPriceInCents, CENTS_PER_REAL);
   appendNumber(query, ListQueryName.MAXIMUM_PRICE, filter.maximumPriceInCents, CENTS_PER_REAL);
@@ -115,7 +115,7 @@ export function listQuery(filter: ListFilter, pageNumber: number): URLSearchPara
 export function listFilterFrom(query: URLSearchParams): ListFilter {
   return {
     auctionDayCount: wholeNumber(query, ListQueryName.AUCTION_DAYS, 1),
-    city: query.get(ListQueryName.CITY) ?? '',
+    cities: placeNames(query.getAll(ListQueryName.CITY)),
     columns: membersNamed(Object.values(FunnelColumn), query.getAll(ListQueryName.COLUMN)),
     floorNumber: floorFrom(query),
     hasElevator: query.get(ListQueryName.ELEVATOR) === CHECKED_VALUE,
@@ -138,8 +138,7 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     minimumDiscountInBasisPoints: percentNumber(query, ListQueryName.MINIMUM_DISCOUNT),
     minimumParkingSpaceCount: wholeNumber(query, ListQueryName.PARKING, 1),
     minimumPriceInCents: wholeNumber(query, ListQueryName.MINIMUM_PRICE, CENTS_PER_REAL),
-    neighborhood:
-      query.get(ListQueryName.NEIGHBORHOOD) ?? query.get(ListQueryName.OLD_NEIGHBORHOOD) ?? '',
+    neighborhoods: neighborhoodsFrom(query),
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
     searchText: (query.get(ListQueryName.SEARCH) ?? '').trim(),
@@ -210,6 +209,24 @@ function membersNamed<T extends string>(members: readonly T[], texts: readonly s
     named.push(member);
   }
   return named;
+}
+
+function neighborhoodsFrom(query: URLSearchParams): readonly string[] {
+  const named = placeNames(query.getAll(ListQueryName.NEIGHBORHOOD));
+  return named.length > 0 ? named : placeNames(query.getAll(ListQueryName.OLD_NEIGHBORHOOD));
+}
+
+function placeNames(texts: readonly string[]): readonly string[] {
+  const names: string[] = [];
+  for (const text of texts) {
+    const name = text.trim().replaceAll(/\s+/gu, ' ');
+    const normalized = normalizedPlaceName(name);
+    if (normalized.length === 0 || names.some((one) => normalizedPlaceName(one) === normalized)) {
+      continue;
+    }
+    names.push(name);
+  }
+  return names;
 }
 
 function statusesFrom(query: URLSearchParams): readonly LotStatus[] {

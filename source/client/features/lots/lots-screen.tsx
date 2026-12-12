@@ -244,6 +244,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             filter={props.view.list.filter}
             groupId={props.groupId}
             listPath={listPath}
+            places={props.view.list.places}
             ranges={props.view.list.ranges}
             search={
               <SearchField

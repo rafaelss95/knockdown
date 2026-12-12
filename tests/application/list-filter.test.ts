@@ -9,6 +9,7 @@ import {
   isFiltering,
   pageOf,
   sortedLots,
+  withKnownSpellings,
 } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
 import { listOpportunities } from '#source/application/opportunities';
@@ -70,22 +71,24 @@ test('keeps every lot when no filter is set', async () => {
   ]);
 });
 
-test('filters the list by column, kind, city, and the lots waiting for my vote', async () => {
+test('filters the list by column, kind, cities, and the lots waiting for my vote', async () => {
   const items = await listedLots();
   const filtered = (filter: Partial<ListFilter>): string[] =>
     identifiers(filterOpportunities(items, { ...emptyListFilter(), ...filter }));
   expect(filtered({ columns: [FunnelColumn.IN_ANALYSIS] })).toEqual(['land']);
   expect(filtered({ kinds: [PropertyKind.HOUSE] })).toEqual(['house']);
   expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toEqual(['house', 'land']);
-  expect(filtered({ city: ` ${nearbyCity.toLowerCase()} ` })).toEqual(['house']);
-  expect(filtered({ city: sampleCity.toUpperCase() })).toEqual(['apartment']);
+  expect(filtered({ cities: [nearbyCity.toLowerCase()] })).toEqual(['house']);
+  expect(filtered({ cities: [sampleCity.toUpperCase()] })).toEqual(['apartment']);
+  expect(filtered({ cities: [nearbyCity, sampleCity] })).toEqual(['apartment', 'house']);
+  expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toEqual([]);
   expect(filtered({ isAwaitingMyVote: true })).toEqual(['house', 'land']);
-  expect(filtered({ city: nearbyCity, kinds: [PropertyKind.LAND] })).toEqual([]);
-  expect(isFiltering({ ...emptyListFilter(), city: '  ' })).toBe(false);
+  expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toEqual([]);
+  expect(isFiltering({ ...emptyListFilter(), cities: [nearbyCity] })).toBe(true);
   expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
 
-test('filters by verdict, sale type, neighborhood, price, area, discount, rooms, and auction', async () => {
+test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms, and auction', async () => {
   const items = await listedLots();
   const [apartment, house, land] = items;
   if (apartment == null || house == null || land == null) {
@@ -118,7 +121,11 @@ test('filters by verdict, sale type, neighborhood, price, area, discount, rooms,
     'house',
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(['house']);
-  expect(filtered({ neighborhood: sampleNeighborhood.toLowerCase() })).toEqual(['apartment']);
+  expect(filtered({ neighborhoods: [sampleNeighborhood.toLowerCase()] })).toEqual(['apartment']);
+  expect(filtered({ neighborhoods: ['centro', sampleNeighborhood] })).toEqual([
+    'apartment',
+    'house',
+  ]);
   expect(filtered({ searchText: sampleNeighborhood.slice(0, -1) })).toEqual(['apartment']);
   expect(filtered({ searchText: 'HOUS' })).toEqual(['house']);
   expect(filtered({ searchText: '12.345' })).toEqual(['land']);
@@ -328,3 +335,16 @@ function dated(item: OpportunityListItem, dayCount: number): OpportunityListItem
     },
   };
 }
+
+test('sends the chosen places back in the spelling the lots use', () => {
+  const places = [{ city: sampleCity, neighborhoods: ['Centro', sampleNeighborhood], state: 'TO' }];
+  const filter = {
+    ...emptyListFilter(),
+    cities: [sampleCity.toUpperCase(), sampleCity, nearbyCity],
+    neighborhoods: ['CENTRO'],
+  };
+  expect(withKnownSpellings(filter, places)).toMatchObject({
+    cities: [sampleCity, nearbyCity],
+    neighborhoods: ['Centro'],
+  });
+});

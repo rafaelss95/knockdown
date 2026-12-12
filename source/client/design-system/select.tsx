@@ -163,17 +163,22 @@ function textsOf(values: readonly unknown[]): readonly string[] {
 
 export type SelectOption = { label: string; value: string };
 
-type MultipleSelectProps = {
+export type MultipleChoiceProps = {
   defaultValues?: readonly string[] | undefined;
-  id?: string | undefined;
-  isActive?: boolean | undefined;
-  label?: string | undefined;
-  look?: SelectLook | undefined;
   name: string;
   onChange?: ((values: readonly string[]) => void) | undefined;
   options: readonly SelectOption[];
   summary: (values: readonly string[]) => string;
   values?: readonly string[] | undefined;
+};
+
+type MultipleSelectProps = MultipleChoiceProps & MultipleTriggerProps;
+
+type MultipleTriggerProps = {
+  id?: string | undefined;
+  isActive?: boolean | undefined;
+  label?: string | undefined;
+  look?: SelectLook | undefined;
 };
 
 type SelectListProps = { isMultiple?: boolean | undefined; options: readonly SelectOption[] };

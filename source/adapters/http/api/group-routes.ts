@@ -43,6 +43,7 @@ import {
   listRanges,
   pageOf,
   sortedLots,
+  withKnownSpellings,
 } from '#source/application/list-filter';
 import { finishListImport, importListPart } from '#source/application/list-import';
 import {
@@ -86,6 +87,7 @@ import {
 import { calendarDateOf } from '#source/domain/calendar';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
+import { knownPlaces } from '#source/domain/neighborhood';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const routes: readonly Route<ApiHandler>[] = [
@@ -154,6 +156,7 @@ async function groupLots(context: ApiContext): Promise<Response> {
   );
   const activeItems = items.filter((item) => item.archive == null);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);
+  const places = knownPlaces(items.map((item) => item.opportunity.lot));
   const view: GroupLotsView = {
     archivedCount: await archivedLotCount(context.ports, context.actor, groupId),
     digest: buildDigest(activeItems, calendarDateOf(context.ports.clock())),
@@ -162,9 +165,10 @@ async function groupLots(context: ApiContext): Promise<Response> {
     importFileIds: await keptImportFileIds(context.ports, groupId),
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     list: {
-      filter,
+      filter: withKnownSpellings(filter, places),
       matchCount: matches.length,
       page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
+      places,
       ranges: listRanges(activeItems),
       totalCount: activeItems.length,
     },

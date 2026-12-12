@@ -15,7 +15,7 @@ import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
-import { otherNeighborhood, sampleCity } from '#tests/support/fake';
+import { otherCity, otherNeighborhood, sampleCity } from '#tests/support/fake';
 
 const AUCTION_DAY_COUNT = 7;
 const MINIMUM_AREA = 5000;
@@ -29,7 +29,7 @@ test('turns every active filter into a chip that removes only itself', () => {
   const filter = {
     ...emptyListFilter(),
     auctionDayCount: AUCTION_DAY_COUNT,
-    city: sampleCity,
+    cities: [sampleCity, otherCity],
     columns: [FunnelColumn.DISCOVERED],
     floorNumber: 0,
     hasElevator: true,
@@ -42,7 +42,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     minimumBedroomCount: ROOM_COUNT,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT,
     minimumParkingSpaceCount: 1,
-    neighborhood: otherNeighborhood,
+    neighborhoods: [otherNeighborhood],
     saleTypes: [SaleType.JUDICIAL],
     state: 'TO',
     verdicts: [Verdict.WORTHWHILE, Verdict.LOSS],
@@ -55,8 +55,9 @@ test('turns every active filter into a chip that removes only itself', () => {
     'Apartamento',
     expect.any(String),
     'Estado: Tocantins',
-    `Cidade: ${sampleCity}`,
-    `Bairro: ${otherNeighborhood}`,
+    `${copy.address.city}: ${sampleCity}`,
+    `${copy.address.city}: ${otherCity}`,
+    `${copy.address.neighborhood}: ${otherNeighborhood}`,
     'Leilão em até 7 dias',
     expect.stringMatching(/^Preço: até R\$\s300\.000$/u),
     'Área: a partir de 50,00 m²',
@@ -70,6 +71,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     copy.filter.unknownKeptChip,
   ]);
   expect(chips[0]?.remaining.verdicts).toEqual([Verdict.LOSS]);
+  expect(chips[6]?.remaining.cities).toEqual([otherCity]);
   expect(chips.at(-1)?.remaining).toEqual({ ...filter, isUnknownKept: false });
   expect(filterChips(emptyListFilter())).toEqual([]);
 });
