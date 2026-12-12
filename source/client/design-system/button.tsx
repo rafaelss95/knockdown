@@ -261,10 +261,7 @@ function sizeOf(size: ButtonSize | undefined): string | null {
   return size == null || size === ButtonSize.COMPACT ? null : size;
 }
 
-type ButtonLook = {
-  className: string;
-  size: string | null;
-};
+type ButtonLook = { className: string; size: string | null };
 
 type ChipButtonProps = {
   children: ReactNode;
@@ -273,10 +270,7 @@ type ChipButtonProps = {
   onClick: () => void;
 };
 
-type PendingClick = {
-  click: () => void;
-  isPending: boolean;
-};
+type PendingClick = { click: () => void; isPending: boolean };
 
 type RowButtonProps = {
   icon: IconComponent;
@@ -285,11 +279,7 @@ type RowButtonProps = {
   onClick: () => void;
 };
 
-type RowLinkProps = {
-  href: string;
-  icon: IconComponent;
-  label: string;
-};
+type RowLinkProps = { href: string; icon: IconComponent; label: string };
 
 type RowContentProps = {
   icon: IconComponent;
@@ -329,11 +319,7 @@ type ButtonProps = {
   trailingIcon?: IconComponent | undefined;
 };
 
-type IconLinkProps = {
-  href: string;
-  icon: IconComponent;
-  label: string;
-};
+type IconLinkProps = { href: string; icon: IconComponent; label: string };
 
 type IconButtonProps = {
   badge?: string | null | undefined;

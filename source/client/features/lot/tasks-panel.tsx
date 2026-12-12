@@ -50,6 +50,4 @@ function taskEffectsText(task: AnalyzedTask): string {
   return `${copy.task.affects}: ${task.effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
 }
 
-type TasksPanelProps = {
-  view: LotPageView;
-};
+type TasksPanelProps = { view: LotPageView };

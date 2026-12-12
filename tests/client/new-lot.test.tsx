@@ -327,9 +327,7 @@ test('reads the link, fills the form, and shows where each value came from', asy
 });
 
 test('fills every kind of value the reader finds and saves them with the lot', async () => {
-  const pages = {
-    text: vi.fn<(link: string) => Promise<string | null>>(async () => FULL_LISTING),
-  };
+  const pages = { text: vi.fn<(link: string) => Promise<string | null>>(async () => FULL_LISTING) };
   const worker = serveLocalWorker({ ...testPorts(), listingPages: pages });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);

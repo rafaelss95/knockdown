@@ -64,8 +64,4 @@ export async function referenceDeal(): Promise<ReferenceDeal> {
   return { opportunity, people, ports };
 }
 
-export type ReferenceDeal = {
-  opportunity: Opportunity;
-  people: readonly Person[];
-  ports: Ports;
-};
+export type ReferenceDeal = { opportunity: Opportunity; people: readonly Person[]; ports: Ports };

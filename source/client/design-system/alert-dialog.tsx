@@ -87,11 +87,6 @@ type AlertDialogProps = {
   trigger?: AlertDialogTrigger | undefined;
 };
 
-type AlertDialogTrigger = {
-  icon: IconComponent | null;
-  label: string;
-};
+type AlertDialogTrigger = { icon: IconComponent | null; label: string };
 
-type AlertTriggerProps = {
-  trigger: AlertDialogTrigger;
-};
+type AlertTriggerProps = { trigger: AlertDialogTrigger };

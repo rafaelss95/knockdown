@@ -257,15 +257,9 @@ function annualizedFormula(
 
 type CaseLine = LotAnalysis['scenarioCases'][number];
 
-type ResultLine = {
-  formula: string;
-  metric: string;
-  value: string;
-};
+type ResultLine = { formula: string; metric: string; value: string };
 
-type ResultsPanelProps = {
-  analysis: LotAnalysis;
-};
+type ResultsPanelProps = { analysis: LotAnalysis };
 
 type SensitivityLine = {
   heading: string;

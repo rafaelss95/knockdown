@@ -133,8 +133,4 @@ export type ListImportJob = {
   pause: (milliseconds: number) => Promise<void>;
 };
 
-type SentPart = {
-  firstLineNumber: number;
-  head: readonly string[];
-  lines: readonly string[];
-};
+type SentPart = { firstLineNumber: number; head: readonly string[]; lines: readonly string[] };

@@ -38,7 +38,4 @@ export async function loadNeighborhoods(
   }
 }
 
-type NeighborhoodPlace = {
-  city: string;
-  state: string;
-};
+type NeighborhoodPlace = { city: string; state: string };

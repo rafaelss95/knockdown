@@ -61,6 +61,4 @@ function activityText(activity: Activity): string {
   return detail.length === 0 ? label : `${label}: ${detail}`;
 }
 
-type LotRecordsProps = {
-  view: LotPageView;
-};
+type LotRecordsProps = { view: LotPageView };

@@ -274,6 +274,4 @@ type CostSheetProps = {
   opportunityId: string;
 };
 
-type DebtCostLineProps = {
-  line: CostLine;
-};
+type DebtCostLineProps = { line: CostLine };

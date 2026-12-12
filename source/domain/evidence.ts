@@ -27,7 +27,4 @@ export function evidenceProblem(evidence: Evidence): EvidenceProblem | null {
   return null;
 }
 
-export type Evidence = {
-  evidenceClass: EvidenceClass;
-  source: string;
-};
+export type Evidence = { evidenceClass: EvidenceClass; source: string };

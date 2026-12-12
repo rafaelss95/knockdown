@@ -66,10 +66,7 @@ export function rulerGeometry(analysis: LotAnalysis): RulerGeometry | null {
   };
 }
 
-type Segment = {
-  start: number;
-  width: number;
-};
+type Segment = { start: number; width: number };
 
 export type RulerGeometry = {
   bid: Segment;

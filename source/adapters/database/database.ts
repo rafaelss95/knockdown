@@ -12,8 +12,6 @@ export type PreparedStatement = {
   run: () => Promise<unknown>;
 };
 
-type QueryResult = {
-  results: readonly Row[];
-};
+type QueryResult = { results: readonly Row[] };
 
 export type Row = Readonly<Record<string, unknown>>;

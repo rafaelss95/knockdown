@@ -215,10 +215,7 @@ function verdictMove(verdict: Verdict): PipelineMove | null {
   }
 }
 
-export type PipelineMove = {
-  reason: MoveReason;
-  to: PipelineColumn;
-};
+export type PipelineMove = { reason: MoveReason; to: PipelineColumn };
 
 export type CardFacts = {
   bidProgressStatus: BidProgressStatus | null;
@@ -232,7 +229,4 @@ export type CardFacts = {
   verdict: Verdict;
 };
 
-export type Settlement = {
-  column: PipelineColumn;
-  moves: readonly PipelineMove[];
-};
+export type Settlement = { column: PipelineColumn; moves: readonly PipelineMove[] };

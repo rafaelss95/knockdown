@@ -12,12 +12,7 @@ test('asks the next provider until one returns a whole address', async () => {
       throw new TypeError('offline');
     },
     () =>
-      Response.json({
-        bairro: 'Centro',
-        localidade: sampleCity,
-        logradouro: 'Rua Nova',
-        uf: 'to',
-      }),
+      Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua Nova', uf: 'to' }),
   ];
   const address = await lookUpPostalCode('49000000', async (url) => {
     asked.push(new URL(url).host);

@@ -82,10 +82,7 @@ async function judgedLotFor(
       state: 'to',
     }),
   );
-  return {
-    groupId: groupPath.replace('/api/groups/', ''),
-    opportunityId: created.opportunity.id,
-  };
+  return { groupId: groupPath.replace('/api/groups/', ''), opportunityId: created.opportunity.id };
 }
 
 function section(name: string): HTMLElement {
@@ -248,10 +245,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(section(copy.assumption.title)).toHaveTextContent('20,00');
 });
 
-type JudgedLot = {
-  groupId: string;
-  opportunityId: string;
-};
+type JudgedLot = { groupId: string; opportunityId: string };
 
 test('saves a sale price per square meter for a city', async () => {
   const worker = serveLocalWorker();

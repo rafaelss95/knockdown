@@ -49,7 +49,4 @@ export type ListingReading = {
   suggestions: readonly ListingSuggestion[];
 };
 
-export type ListingRequest = {
-  link: string;
-  text: string;
-};
+export type ListingRequest = { link: string; text: string };

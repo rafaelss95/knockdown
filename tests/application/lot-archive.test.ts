@@ -144,11 +144,7 @@ test('moves the chosen lots to one column and keeps those already there', async 
     detail: { reason: '', to: PipelineColumn.IN_ANALYSIS },
     isAutomatic: false,
   });
-  const backward = {
-    opportunityIds: [first, second],
-    reason: ' ',
-    to: PipelineColumn.DISCOVERED,
-  };
+  const backward = { opportunityIds: [first, second], reason: ' ', to: PipelineColumn.DISCOVERED };
   await expect(classifyLots(ports, owner, groupId, backward)).rejects.toEqual(
     new ValidationError([ManualMoveProblem.REASON_REQUIRED]),
   );

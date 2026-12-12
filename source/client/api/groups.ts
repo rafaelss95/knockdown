@@ -90,20 +90,14 @@ export async function cancelInvitation(
   groupId: string,
   invitationId: string,
 ): Promise<SettingsView> {
-  return callApi(endpoints.cancelInvitation, {
-    body: {},
-    parameters: { groupId, invitationId },
-  });
+  return callApi(endpoints.cancelInvitation, { body: {}, parameters: { groupId, invitationId } });
 }
 
 export async function resendInvitation(
   groupId: string,
   invitationId: string,
 ): Promise<SettingsView> {
-  return callApi(endpoints.resendInvitation, {
-    body: {},
-    parameters: { groupId, invitationId },
-  });
+  return callApi(endpoints.resendInvitation, { body: {}, parameters: { groupId, invitationId } });
 }
 
 export async function loadInvitations(): Promise<InvitationsView> {

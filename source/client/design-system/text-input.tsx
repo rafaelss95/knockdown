@@ -86,7 +86,4 @@ export type InputFormat = {
 
 type InputMode = Exclude<HTMLAttributes<HTMLInputElement>['inputMode'], undefined>;
 
-type TextInputProps = {
-  field: FieldProps;
-  format: InputFormat;
-};
+type TextInputProps = { field: FieldProps; format: InputFormat };

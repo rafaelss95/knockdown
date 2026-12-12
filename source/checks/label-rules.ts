@@ -58,7 +58,4 @@ function attributeValue(tag: string, name: string): string | null {
   return value ?? null;
 }
 
-type LabelRange = {
-  end: number;
-  start: number;
-};
+type LabelRange = { end: number; start: number };

@@ -9,6 +9,4 @@ export function Announcement(props: AnnouncementProps): ReactNode {
   );
 }
 
-type AnnouncementProps = {
-  children: ReactNode;
-};
+type AnnouncementProps = { children: ReactNode };

@@ -129,8 +129,4 @@ export type CostLine = {
   timing: CostTiming;
 };
 
-export type LineContext = {
-  bidInCents: number;
-  monthsToSale: number;
-  salePriceInCents: number;
-};
+export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };

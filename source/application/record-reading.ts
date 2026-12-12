@@ -14,11 +14,7 @@ export async function saveRecordReading(
   reading: RecordReading,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const cleaned = {
-    ...reading,
-    flags: [...new Set(reading.flags)],
-    source: reading.source.trim(),
-  };
+  const cleaned = { ...reading, flags: [...new Set(reading.flags)], source: reading.source.trim() };
   const problems = recordProblems(cleaned);
   if (problems.length > 0) {
     throw new ValidationError(problems);

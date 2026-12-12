@@ -156,7 +156,4 @@ export type Debt = {
   year: number | null;
 };
 
-export type LikelihoodEntry = {
-  likelihood: DebtLikelihood;
-  reason: LikelihoodReason;
-};
+export type LikelihoodEntry = { likelihood: DebtLikelihood; reason: LikelihoodReason };

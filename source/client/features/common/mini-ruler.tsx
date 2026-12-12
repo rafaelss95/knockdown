@@ -23,6 +23,4 @@ export function MiniRuler(props: MiniRulerProps): ReactNode {
   );
 }
 
-type MiniRulerProps = {
-  analysis: LotAnalysis;
-};
+type MiniRulerProps = { analysis: LotAnalysis };

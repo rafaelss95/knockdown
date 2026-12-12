@@ -102,7 +102,4 @@ export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> |
 
 export type FormValues<Form extends FormSchema> = InferOutput<Form>;
 
-type Check = {
-  requirement: unknown;
-  type: string;
-};
+type Check = { requirement: unknown; type: string };

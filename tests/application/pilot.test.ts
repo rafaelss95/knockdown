@@ -71,10 +71,7 @@ test('counts the inputs of the decided lots and only the first triage of each lo
   await resumeAutomaticMoves(ports, first, opportunity.id);
   const inAnalysis = await groupPilotMetrics(ports, first, opportunity.groupId);
   expect(inAnalysis.confirmedInputShareInBasisPoints).toBeNull();
-  expect(inAnalysis.weeklyTriageCounts.at(-1)).toEqual({
-    count: 1,
-    weekStart: CURRENT_WEEK_START,
-  });
+  expect(inAnalysis.weeklyTriageCounts.at(-1)).toEqual({ count: 1, weekStart: CURRENT_WEEK_START });
   await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,

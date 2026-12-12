@@ -16,7 +16,4 @@ export function readRecordText(text: string): RecordTextReading {
   return { attachmentCount: Math.max(0, mentionCount - canceledCount), flags };
 }
 
-export type RecordTextReading = {
-  attachmentCount: number;
-  flags: readonly RecordFlag[];
-};
+export type RecordTextReading = { attachmentCount: number; flags: readonly RecordFlag[] };

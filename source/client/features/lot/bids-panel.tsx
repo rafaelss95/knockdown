@@ -39,10 +39,7 @@ import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 
 const DEFAULT_STAGE_COUNT = 2;
 const progressStatusOptions = [BidProgressStatus.PLANNED, BidProgressStatus.PLACED].map(
-  (progressStatus) => ({
-    label: bidProgressStatusLabel(progressStatus),
-    value: progressStatus,
-  }),
+  (progressStatus) => ({ label: bidProgressStatusLabel(progressStatus), value: progressStatus }),
 );
 const paymentOptions = [
   { label: copy.common.blankChoice, value: '' },
@@ -161,9 +158,7 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               key={bid.id}
               onProgressStatusChange={(progressStatus) =>
                 listAction.run(async () =>
-                  changeBidProgressStatus(opportunityId, bid.id, {
-                    progressStatus,
-                  }),
+                  changeBidProgressStatus(opportunityId, bid.id, { progressStatus }),
                 )
               }
               onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
@@ -322,9 +317,7 @@ type BidConfirmationProps = {
   problems: readonly string[];
 };
 
-type BidFieldsProps = {
-  view: LotPageView;
-};
+type BidFieldsProps = { view: LotPageView };
 
 type BidItemProps = {
   bid: BidView;
@@ -342,6 +335,4 @@ type BidsPanelProps = {
 
 type PendingBid = RequestedBid & SimulatedBid;
 
-type SimulatedBid = {
-  analysis: LotAnalysis;
-};
+type SimulatedBid = { analysis: LotAnalysis };

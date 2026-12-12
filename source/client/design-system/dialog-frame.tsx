@@ -231,7 +231,4 @@ type DialogPopupProps = {
   title: string;
 };
 
-type TriggerLook = {
-  className: string;
-  size: string | null;
-};
+type TriggerLook = { className: string; size: string | null };

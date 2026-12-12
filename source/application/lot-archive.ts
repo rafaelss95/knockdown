@@ -69,7 +69,4 @@ export async function restoreLots(
   return { changedCount: restoring.length, keptCount: selected.length - restoring.length };
 }
 
-export type SelectionResult = {
-  changedCount: number;
-  keptCount: number;
-};
+export type SelectionResult = { changedCount: number; keptCount: number };

@@ -82,11 +82,7 @@ async function postJson<T>(path: string, text: string): Promise<T> {
 
 async function postBytes<T>(path: string, body: Uint8Array<ArrayBuffer>): Promise<T> {
   return readResponse<T>(
-    await send(path, {
-      body,
-      headers: { 'Content-Type': 'application/gzip' },
-      method: 'POST',
-    }),
+    await send(path, { body, headers: { 'Content-Type': 'application/gzip' }, method: 'POST' }),
   );
 }
 

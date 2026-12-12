@@ -61,10 +61,6 @@ function ToastList(): ReactNode {
   ));
 }
 
-type ToastProviderProps = {
-  children: ReactNode;
-};
+type ToastProviderProps = { children: ReactNode };
 
-type ToneIconProps = {
-  type: string | undefined;
-};
+type ToneIconProps = { type: string | undefined };

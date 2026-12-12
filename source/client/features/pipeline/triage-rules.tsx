@@ -320,6 +320,4 @@ type SearchDialogProps = {
   search: SavedSearch;
 };
 
-type TriageRulesProps = {
-  groupId: string;
-};
+type TriageRulesProps = { groupId: string };

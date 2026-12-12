@@ -120,14 +120,8 @@ function debtEntries(debt: Debt): DebtEntries {
 
 type DebtEntries = Readonly<Record<string, number | string | null>>;
 
-export type DebtGroupView = {
-  debts: readonly DebtView[];
-  period: DebtPeriod | null;
-};
+export type DebtGroupView = { debts: readonly DebtView[]; period: DebtPeriod | null };
 
 export type DebtView = StoredDebt & DebtVerdict;
 
-type DebtVerdict = {
-  likelihood: LikelihoodEntry;
-  totalInCents: number;
-};
+type DebtVerdict = { likelihood: LikelihoodEntry; totalInCents: number };

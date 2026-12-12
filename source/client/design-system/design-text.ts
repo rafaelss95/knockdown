@@ -30,6 +30,4 @@ export type DesignText = {
   viewTable: string;
 };
 
-type DesignTextStore = {
-  text: DesignText | null;
-};
+type DesignTextStore = { text: DesignText | null };

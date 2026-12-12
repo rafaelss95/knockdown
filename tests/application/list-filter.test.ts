@@ -51,16 +51,8 @@ async function listedLots(): Promise<OpportunityListItem[]> {
     owner,
     group.id,
     [
-      sampleLot({
-        city: sampleCity,
-        kind: PropertyKind.APARTMENT,
-        sourceIdentifier: 'apartment',
-      }),
-      sampleLot({
-        city: nearbyCity,
-        kind: PropertyKind.HOUSE,
-        sourceIdentifier: 'house',
-      }),
+      sampleLot({ city: sampleCity, kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
+      sampleLot({ city: nearbyCity, kind: PropertyKind.HOUSE, sourceIdentifier: 'house' }),
       sampleLot({ city: null, kind: PropertyKind.LAND, sourceIdentifier: 'land' }),
     ],
     'list.csv',

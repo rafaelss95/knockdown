@@ -180,6 +180,4 @@ type DealRulerProps = {
   opportunityId: string;
 };
 
-type RulerPartProps = {
-  analysis: LotAnalysis;
-};
+type RulerPartProps = { analysis: LotAnalysis };

@@ -153,15 +153,9 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   }
 }
 
-type SkeletonColumnsProps = {
-  columns: readonly number[];
-  rows: readonly number[];
-};
+type SkeletonColumnsProps = { columns: readonly number[]; rows: readonly number[] };
 
-type SkeletonHeadProps = {
-  columns: readonly number[];
-  variant: SkeletonVariant;
-};
+type SkeletonHeadProps = { columns: readonly number[]; variant: SkeletonVariant };
 
 type SkeletonRowsProps = {
   columns: readonly number[];

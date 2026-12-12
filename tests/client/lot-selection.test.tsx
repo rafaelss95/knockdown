@@ -115,9 +115,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     screen.getByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCOVERED) }),
   );
   const dialog = await loadedDialog(
-    await screen.findByRole('dialog', {
-      name: classificationTitle(1),
-    }),
+    await screen.findByRole('dialog', { name: classificationTitle(1) }),
   );
   expect(requests.filter((request) => request.includes('/classify'))).toHaveLength(classifyCount);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
@@ -296,11 +294,7 @@ test('shows the checks only while selecting and leaves no link or triage behind 
   );
 });
 
-type GroupSetup = {
-  groupId: string;
-  ports: Ports;
-  requests: readonly string[];
-};
+type GroupSetup = { groupId: string; ports: Ports; requests: readonly string[] };
 
 test('marks an archived lot on its page and restores it from there', async () => {
   const { groupId, ports } = await groupWithThreeLots();

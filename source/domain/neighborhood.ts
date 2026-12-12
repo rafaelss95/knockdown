@@ -152,10 +152,7 @@ function median(prices: readonly number[]): number {
 
 type CountedSpelling = readonly [string, number];
 
-type NeighborhoodBenchmark = {
-  lotCount: number;
-  medianInCents: number;
-};
+type NeighborhoodBenchmark = { lotCount: number; medianInCents: number };
 
 export type NeighborhoodBenchmarks = ReadonlyMap<string, NeighborhoodBenchmark>;
 
@@ -166,8 +163,4 @@ export type NeighborhoodComparison = {
   medianPerSquareMeterInCents: number;
 };
 
-export type NeighborhoodPlace = {
-  city: string | null;
-  neighborhood: string;
-  state: string;
-};
+export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };

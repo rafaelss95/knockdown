@@ -52,9 +52,7 @@ export enum ApiProblem {
   SIGNED_OUT = 'signed-out',
 }
 
-export type ApiError = {
-  problems: readonly string[];
-};
+export type ApiError = { problems: readonly string[] };
 
 export type AssumptionsRequest = GroupAssumptions;
 
@@ -65,13 +63,9 @@ export type BidRequest = {
   terms: BidTerms;
 };
 
-export type BidProgressStatusRequest = {
-  progressStatus: BidProgressStatus;
-};
+export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
 
-export type BidsView = {
-  bids: readonly GroupBid[];
-};
+export type BidsView = { bids: readonly GroupBid[] };
 
 export type PipelineView = {
   discards: readonly DiscardNote[];
@@ -86,13 +80,9 @@ export type ClassifyRequest = LotSelectionRequest & MoveRequest;
 
 export type CostLineRequest = CostLine;
 
-export type CreatedGroup = {
-  group: PurchaseGroup;
-};
+export type CreatedGroup = { group: PurchaseGroup };
 
-export type CreatedLot = {
-  opportunity: Opportunity;
-};
+export type CreatedLot = { opportunity: Opportunity };
 
 export type DealMemberRequest = Omit<DealMemberUpdate, 'personId'>;
 
@@ -104,17 +94,9 @@ export type DebtRequest = Debt;
 
 export type DocumentsRequest = LinkUpdate;
 
-export type DossierView = {
-  generatedAt: string;
-  generatedBy: string;
-  lot: LotView;
-};
+export type DossierView = { generatedAt: string; generatedBy: string; lot: LotView };
 
-export type FieldRequest = {
-  evidence: Evidence;
-  field: LotField;
-  value: LotFieldValue;
-};
+export type FieldRequest = { evidence: Evidence; field: LotField; value: LotFieldValue };
 
 export type GroupLotsView = {
   archivedCount: number;
@@ -126,9 +108,7 @@ export type GroupLotsView = {
   list: LotListView;
 };
 
-export type KeptImportFileView = {
-  fileId: string;
-};
+export type KeptImportFileView = { fileId: string };
 
 export type GroupSimulationRequest = {
   contributionsInCents: readonly number[];
@@ -174,10 +154,7 @@ export type ImportPartView = {
   unchanged: number;
 };
 
-export type ImportResultView = {
-  rejectedRows: readonly RejectedLine[];
-  summary: ImportSummary;
-};
+export type ImportResultView = { rejectedRows: readonly RejectedLine[]; summary: ImportSummary };
 
 type LotListView = {
   filter: ListFilter;
@@ -187,56 +164,35 @@ type LotListView = {
   totalCount: number;
 };
 
-export type CitiesView = {
-  cities: readonly string[];
-};
+export type CitiesView = { cities: readonly string[] };
 
 export type ListingReadingRequest = ListingRequest;
 
 export type ListingReadingView = ListingReading;
 
-export type NeighborhoodsView = {
-  neighborhoods: readonly string[];
-};
+export type NeighborhoodsView = { neighborhoods: readonly string[] };
 
-export type ListSearchesView = {
-  searches: readonly ListSearchView[];
-};
+export type ListSearchesView = { searches: readonly ListSearchView[] };
 
 export type ListSearchRequest = ListSearch;
 
-export type ListSearchView = {
-  id: string;
-  name: string;
-  query: string;
-};
+export type ListSearchView = { id: string; name: string; query: string };
 
 export type LotPageView = LotView;
 
-export type PostalAddressView = {
-  address: PostalAddress | null;
-};
+export type PostalAddressView = { address: PostalAddress | null };
 
 export type MemberRequest = InferOutput<typeof memberForm>;
 
-export type DisplayNameRequest = {
-  displayName: string;
-};
+export type DisplayNameRequest = { displayName: string };
 
 export type NotificationsView = NotificationList;
 
-export type PersonView = {
-  person: Person;
-};
+export type PersonView = { person: Person };
 
-export type LotSelectionRequest = {
-  opportunityIds: readonly string[];
-};
+export type LotSelectionRequest = { opportunityIds: readonly string[] };
 
-export type MoveRequest = {
-  reason: string;
-  to: PipelineColumn;
-};
+export type MoveRequest = { reason: string; to: PipelineColumn };
 
 export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
@@ -260,16 +216,11 @@ export type NewLotRequest = {
   totalAreaInSquareDecimeters: number | null;
 };
 
-type RejectedLine = {
-  lineNumber: number;
-  problem: string;
-};
+type RejectedLine = { lineNumber: number; problem: string };
 
 export type ReviewRequest = ProfessionalReview;
 
-export type RoleRequest = {
-  role: GroupRole;
-};
+export type RoleRequest = { role: GroupRole };
 
 export type RuleRequest = GroupRule;
 
@@ -281,9 +232,7 @@ export type ScenarioRequest = ScenarioInputs;
 
 export type SearchRequest = SavedSearch;
 
-export type SettleView = {
-  moved: number;
-};
+export type SettleView = { moved: number };
 
 export type SelectionResultView = SelectionResult;
 
@@ -296,21 +245,12 @@ export type SettingsView = {
   metrics: PilotMetrics;
 };
 
-export type InvitationsView = {
-  invitations: readonly ReceivedInvitation[];
-};
+export type InvitationsView = { invitations: readonly ReceivedInvitation[] };
 
 export type JoinedGroupView = AcceptedInvitation;
 
-export type ShareModeRequest = {
-  shareMode: ShareMode;
-};
+export type ShareModeRequest = { shareMode: ShareMode };
 
-export type SimulationView = {
-  analysis: LotAnalysis;
-};
+export type SimulationView = { analysis: LotAnalysis };
 
-export type VoteRequest = {
-  choice: VoteChoice;
-  subject: DecisionSubject;
-};
+export type VoteRequest = { choice: VoteChoice; subject: DecisionSubject };

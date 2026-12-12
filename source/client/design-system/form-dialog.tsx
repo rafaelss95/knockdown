@@ -95,11 +95,7 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
   );
 }
 
-type DiscardDialogProps = {
-  isOpen: boolean;
-  onDiscard: () => void;
-  onKeep: () => void;
-};
+type DiscardDialogProps = { isOpen: boolean; onDiscard: () => void; onKeep: () => void };
 
 type FormDialogProps = {
   children: ReactNode;

@@ -204,7 +204,4 @@ export type CaixaList = {
   rejectedRows: readonly RejectedRow[];
 };
 
-export type RejectedRow = {
-  lineNumber: number;
-  problem: RowProblem;
-};
+export type RejectedRow = { lineNumber: number; problem: RowProblem };

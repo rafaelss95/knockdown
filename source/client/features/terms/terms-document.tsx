@@ -39,14 +39,6 @@ export function TermsDocument(props: TermsDocumentProps): ReactNode {
   );
 }
 
-type TermsDocumentProps = {
-  sections: readonly TermsSection[];
-  title: string;
-  updated: string;
-};
+type TermsDocumentProps = { sections: readonly TermsSection[]; title: string; updated: string };
 
-type TermsSection = {
-  isExample?: boolean | undefined;
-  text: string;
-  title: string;
-};
+type TermsSection = { isExample?: boolean | undefined; text: string; title: string };

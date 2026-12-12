@@ -190,6 +190,4 @@ function changeDialogs(
   );
 }
 
-type DialogRoutingProps = {
-  children: ReactNode;
-};
+type DialogRoutingProps = { children: ReactNode };

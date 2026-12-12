@@ -31,7 +31,4 @@ type SegmentedControlProps<T extends string> = {
   value: T;
 };
 
-type SegmentOption<T extends string> = {
-  label: string;
-  value: T;
-};
+type SegmentOption<T extends string> = { label: string; value: T };

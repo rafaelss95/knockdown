@@ -118,16 +118,10 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
   };
   const isExpected = expected != null && expected.routes === router?.openRoutes;
   const isShownOpen = isExpected ? expected.isOpen : isRouteOpen;
-  return {
-    isOpen: options.isOpen ?? (route == null ? isOwnOpen : isShownOpen),
-    setOpen,
-  };
+  return { isOpen: options.isOpen ?? (route == null ? isOwnOpen : isShownOpen), setOpen };
 }
 
-type DialogOpen = {
-  isOpen: boolean;
-  setOpen: (isOpen: boolean) => void;
-};
+type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
 
 type DialogOpenOptions = {
   isOpen: boolean | undefined;
@@ -135,9 +129,7 @@ type DialogOpenOptions = {
   route: string | null;
 };
 
-type DialogBodyProps = {
-  children: ReactNode;
-};
+type DialogBodyProps = { children: ReactNode };
 
 export type DialogRouter = {
   close: (route: string) => void;
@@ -147,12 +139,6 @@ export type DialogRouter = {
   register: (route: string) => () => void;
 };
 
-type DialogRouterProviderProps = {
-  children: ReactNode;
-  value: DialogRouter;
-};
+type DialogRouterProviderProps = { children: ReactNode; value: DialogRouter };
 
-type ExpectedRoute = {
-  isOpen: boolean;
-  routes: readonly string[];
-};
+type ExpectedRoute = { isOpen: boolean; routes: readonly string[] };

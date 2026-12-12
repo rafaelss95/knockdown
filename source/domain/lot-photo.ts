@@ -8,8 +8,4 @@ export function lotPhotos(lot: Lot, readAt: string): readonly LotPhoto[] {
   return [{ link, readAt, source: lot.source }];
 }
 
-export type LotPhoto = {
-  link: string;
-  readAt: string;
-  source: LotSource;
-};
+export type LotPhoto = { link: string; readAt: string; source: LotSource };

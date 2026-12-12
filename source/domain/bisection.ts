@@ -82,7 +82,4 @@ function interpolated(satisfied: Probe, unsatisfied: Probe): number {
   );
 }
 
-type Probe = {
-  candidate: number;
-  distance: number;
-};
+type Probe = { candidate: number; distance: number };

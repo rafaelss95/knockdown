@@ -140,10 +140,7 @@ function originFrom(value: unknown): string | null {
   return origin.length === 0 || origin.length > MAXIMUM_ORIGIN_LENGTH ? null : origin;
 }
 
-type FinishedList = {
-  rejectedRows: readonly RejectedRow[];
-  report: ListReport;
-};
+type FinishedList = { rejectedRows: readonly RejectedRow[]; report: ListReport };
 
 type PartCounts = {
   changed: number | null;

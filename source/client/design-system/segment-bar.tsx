@@ -48,18 +48,9 @@ export function SegmentBar(props: SegmentBarProps): ReactNode {
   );
 }
 
-export type BarSegment = {
-  name: string;
-  start: number;
-  tone: SegmentTone;
-  width: number;
-};
+export type BarSegment = { name: string; start: number; tone: SegmentTone; width: number };
 
-export type BarMark = {
-  isStrong: boolean;
-  position: number;
-  width: number;
-};
+export type BarMark = { isStrong: boolean; position: number; width: number };
 
 type SegmentBarProps = {
   height: number;

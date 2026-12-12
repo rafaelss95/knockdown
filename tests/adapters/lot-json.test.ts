@@ -17,10 +17,7 @@ test('reads the neighborhood of a lot saved before the rename', () => {
 });
 
 test('reads the neighborhood of a city price saved before the rename', () => {
-  const price = {
-    city: sampleCity,
-    pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-  };
+  const price = { city: sampleCity, pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS };
   const assumptions = assumptionsFromJson(
     JSON.stringify({
       cityPrices: [

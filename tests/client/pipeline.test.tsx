@@ -133,9 +133,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
     await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
   );
   const dialog = await loadedDialog(
-    await screen.findByRole('dialog', {
-      name: classificationTitle(1),
-    }),
+    await screen.findByRole('dialog', { name: classificationTitle(1) }),
   );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
@@ -223,9 +221,7 @@ test('moves a card without dragging and puts it back when the move fails', async
     await screen.findByRole('menuitem', { name: pipelineColumnLabel(PipelineColumn.DISCARDED) }),
   );
   const dialog = await loadedDialog(
-    await screen.findByRole('dialog', {
-      name: classificationTitle(1),
-    }),
+    await screen.findByRole('dialog', { name: classificationTitle(1) }),
   );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();

@@ -25,12 +25,6 @@ function movingPaths(layer: VectorLayer): ReactNode {
   );
 }
 
-export type VectorLayer = {
-  motions: readonly VectorMotion[];
-  paths: readonly string[];
-};
+export type VectorLayer = { motions: readonly VectorMotion[]; paths: readonly string[] };
 
-type VectorProps = {
-  layers: readonly VectorLayer[];
-  viewBox: string;
-};
+type VectorProps = { layers: readonly VectorLayer[]; viewBox: string };

@@ -345,12 +345,6 @@ function assumedEvidence(isDefault: boolean): Evidence {
   };
 }
 
-type AssumedValue = {
-  isDefault: boolean;
-  value: number;
-};
+type AssumedValue = { isDefault: boolean; value: number };
 
-type LineFacts = {
-  lot: Lot;
-  occupancy: Occupancy;
-};
+type LineFacts = { lot: Lot; occupancy: Occupancy };

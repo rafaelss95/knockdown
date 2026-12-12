@@ -152,11 +152,7 @@ function keepNothing(): null {
   return null;
 }
 
-type GalleryPhoto = {
-  alt: string;
-  caption: string;
-  source: string;
-};
+type GalleryPhoto = { alt: string; caption: string; source: string };
 
 type GalleryLabels = {
   counter: (position: number, count: number) => string;

@@ -39,10 +39,7 @@ function notifier(environment: Environment): Notifier {
   if (binding == null || sender.length === 0) {
     return silentNotifier();
   }
-  return emailNotifier(binding, {
-    applicationUrl: environment.APPLICATION_URL ?? '',
-    sender,
-  });
+  return emailNotifier(binding, { applicationUrl: environment.APPLICATION_URL ?? '', sender });
 }
 
 function authentication(environment: Environment): Authenticate {

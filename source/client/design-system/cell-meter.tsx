@@ -21,8 +21,4 @@ export function CellMeter(props: CellMeterProps): ReactNode {
   );
 }
 
-type CellMeterProps = {
-  cells: readonly string[];
-  filledCount: number;
-  label: string;
-};
+type CellMeterProps = { cells: readonly string[]; filledCount: number; label: string };

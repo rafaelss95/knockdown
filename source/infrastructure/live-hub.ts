@@ -34,8 +34,6 @@ export class LiveHub {
   }
 }
 
-type SocketField = {
-  webSocket: WebSocket;
-};
+type SocketField = { webSocket: WebSocket };
 
 type SocketResponseOptions = ResponseInit & SocketField;

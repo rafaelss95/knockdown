@@ -30,7 +30,4 @@ type LoadedProps<T> = {
   loaded: LoadedView<T>;
 };
 
-type LoadedScreenProps<T> = {
-  children: (view: T) => ReactNode;
-  loaded: LoadedView<T>;
-};
+type LoadedScreenProps<T> = { children: (view: T) => ReactNode; loaded: LoadedView<T> };

@@ -218,25 +218,15 @@ function changedLinks(previous: Opportunity, next: Opportunity): LinkKind[] {
   return changed;
 }
 
-export type DocumentLinks = {
-  noticeLink: string;
-  propertyRecordLink: string;
-};
+export type DocumentLinks = { noticeLink: string; propertyRecordLink: string };
 
-export type LinkUpdate = {
-  noticeLink: string;
-  propertyRecordLink: string;
-  sourceLink: string;
-};
+export type LinkUpdate = { noticeLink: string; propertyRecordLink: string; sourceLink: string };
 
 export function statusOf(opportunity: Opportunity): LotStatus {
   return opportunity.archive == null ? LotStatus.ACTIVE : LotStatus.ARCHIVED;
 }
 
-export type ArchiveNote = {
-  archivedAt: string;
-  archivedByName: string;
-};
+export type ArchiveNote = { archivedAt: string; archivedByName: string };
 
 export type OpportunityListItem = {
   analysis: LotAnalysis;

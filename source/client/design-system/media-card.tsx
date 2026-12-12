@@ -60,9 +60,7 @@ export function MediaCardFooter(props: MediaCardFooterProps): ReactNode {
   return <div className="media-card-footer">{props.children}</div>;
 }
 
-type CardGridProps = {
-  children: ReactNode;
-};
+type CardGridProps = { children: ReactNode };
 
 type MediaCardProps = {
   children: ReactNode;
@@ -73,12 +71,6 @@ type MediaCardProps = {
   selection?: StretchedCheckboxChoice | null | undefined;
 };
 
-type MediaCardPhoto = {
-  alt: string;
-  missingText: string;
-  source: string | null;
-};
+type MediaCardPhoto = { alt: string; missingText: string; source: string | null };
 
-type MediaCardFooterProps = {
-  children: ReactNode;
-};
+type MediaCardFooterProps = { children: ReactNode };

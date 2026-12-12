@@ -121,9 +121,7 @@ async function deliver(): Promise<InvitationDeliveryStatus> {
   return InvitationDeliveryStatus.DELIVERED;
 }
 
-type Ported = {
-  ports: ReturnType<typeof testPorts>;
-};
+type Ported = { ports: ReturnType<typeof testPorts> };
 
 test('keeps whether the invitation e-mail went out and lets an admin send it again', async () => {
   const { group, people, ports } = await setup();

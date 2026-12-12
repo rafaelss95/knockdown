@@ -8,12 +8,7 @@ test('asks the API for the CEP and the cities and gives up quietly when it fails
   serveLocalWorker({
     ...testPorts(),
     places: {
-      address: async () => ({
-        city: sampleCity,
-        neighborhood: '',
-        state: 'TO',
-        street: 'Rua A',
-      }),
+      address: async () => ({ city: sampleCity, neighborhood: '', state: 'TO', street: 'Rua A' }),
       cities: async () => [sampleCity],
     },
   });

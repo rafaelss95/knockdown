@@ -351,10 +351,7 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
   );
 }
 
-type PipelineLaneProps = {
-  lane: PipelineLane;
-  moves: PipelineMoves;
-};
+type PipelineLaneProps = { lane: PipelineLane; moves: PipelineMoves };
 
 type CardBodyProps = {
   column: PipelineColumn;
@@ -363,16 +360,11 @@ type CardBodyProps = {
   note: string | null;
 };
 
-type CardSummaryProps = {
-  item: OpportunityListItem;
-};
+type CardSummaryProps = { item: OpportunityListItem };
 
 type DiscardNote = PipelineView['discards'][number];
 
-type DiscardedLotsProps = {
-  moves: PipelineMoves;
-  notes: readonly DiscardNote[];
-};
+type DiscardedLotsProps = { moves: PipelineMoves; notes: readonly DiscardNote[] };
 
 type PipelineCardProps = {
   item: OpportunityListItem;
@@ -381,15 +373,9 @@ type PipelineCardProps = {
   note: string | null;
 };
 
-type ReasonDialogProps = {
-  items: readonly OpportunityListItem[];
-  moves: PipelineMoves;
-};
+type ReasonDialogProps = { items: readonly OpportunityListItem[]; moves: PipelineMoves };
 
-type PipelineLanesProps = {
-  items: readonly OpportunityListItem[];
-  moves: PipelineMoves;
-};
+type PipelineLanesProps = { items: readonly OpportunityListItem[]; moves: PipelineMoves };
 
 type PipelinePauseProps = {
   assumptions: PipelineView['group']['assumptions'];

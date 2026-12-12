@@ -337,13 +337,6 @@ export type ListRanges = {
   priceInCents: NumberRange;
 };
 
-export type ListPage<T> = {
-  items: readonly T[];
-  pageCount: number;
-  pageNumber: number;
-};
+export type ListPage<T> = { items: readonly T[]; pageCount: number; pageNumber: number };
 
-type NumberRange = {
-  maximum: number;
-  minimum: number;
-};
+type NumberRange = { maximum: number; minimum: number };

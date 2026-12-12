@@ -91,6 +91,4 @@ test('e-mails the summary only when the binding and the sender exist', async () 
   expect(sent).toEqual(['owner@example.test']);
 });
 
-type EmailRecipient = {
-  to: string;
-};
+type EmailRecipient = { to: string };

@@ -7,9 +7,7 @@ const RULES_DOCUMENT_URL =
 
 export function styleRule(name: string, check: StyleCheck): stylelint.Plugin {
   const ruleName = `${RULE_NAMESPACE}/${name}`;
-  const messages = stylelint.utils.ruleMessages(ruleName, {
-    rejected: (detail: string) => detail,
-  });
+  const messages = stylelint.utils.ruleMessages(ruleName, { rejected: (detail: string) => detail });
   const rule: stylelint.RuleBase = (primaryOption: unknown) => (root, result) => {
     const isValid = stylelint.utils.validateOptions(result, ruleName, {
       actual: primaryOption,
@@ -30,11 +28,7 @@ export function styleRule(name: string, check: StyleCheck): stylelint.Plugin {
   };
   return stylelint.createPlugin(
     ruleName,
-    Object.assign(rule, {
-      messages,
-      meta: { fixable: true, url: RULES_DOCUMENT_URL },
-      ruleName,
-    }),
+    Object.assign(rule, { messages, meta: { fixable: true, url: RULES_DOCUMENT_URL }, ruleName }),
   );
 }
 
@@ -57,10 +51,6 @@ export function styleRuleName(plugin: stylelint.Plugin): string {
 
 export type StyleCheck = (root: Root, report: StyleReport) => void;
 
-type StyleProblem = {
-  fix?: () => void;
-  message: string;
-  node: Node;
-};
+type StyleProblem = { fix?: () => void; message: string; node: Node };
 
 export type StyleReport = (problem: StyleProblem) => void;

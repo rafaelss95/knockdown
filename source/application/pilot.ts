@@ -85,7 +85,4 @@ function firstEvents(events: readonly TimedEvent[]): TimedEvent[] {
   return [...first.values()];
 }
 
-type TimedEvent = {
-  at: string;
-  opportunityId: string;
-};
+type TimedEvent = { at: string; opportunityId: string };

@@ -378,7 +378,4 @@ export type PathParameters<Path extends string> =
 
 type EmptyParameters = Readonly<Record<never, never>>;
 
-type Carried<Answer, Body> = {
-  answer: Answer;
-  body: Body;
-};
+type Carried<Answer, Body> = { answer: Answer; body: Body };

@@ -184,10 +184,7 @@ async function ownInvitation(
   return invitation;
 }
 
-export type AcceptedInvitation = {
-  groupId: string;
-  groupName: string;
-};
+export type AcceptedInvitation = { groupId: string; groupName: string };
 
 export type PendingInvitation = {
   createdAt: string;

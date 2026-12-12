@@ -164,10 +164,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
   );
 }
 
-type InvitationListProps = {
-  onJoined: () => void;
-  view: InvitationsView;
-};
+type InvitationListProps = { onJoined: () => void; view: InvitationsView };
 
 type InvitationRowProps = {
   invitation: ReceivedInvitation;
@@ -175,6 +172,4 @@ type InvitationRowProps = {
   onAnswer: (isAccepted: boolean) => void;
 };
 
-type ReceivedInvitationsProps = {
-  onJoined: () => void;
-};
+type ReceivedInvitationsProps = { onJoined: () => void };

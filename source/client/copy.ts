@@ -776,12 +776,7 @@ export const copy = {
     title: 'Termos e privacidade',
     updated: 'Atualizado em 12/03. Versão 1.0.',
   },
-  theme: {
-    dark: 'Escuro',
-    device: 'Dispositivo',
-    light: 'Claro',
-    title: 'Tema',
-  },
+  theme: { dark: 'Escuro', device: 'Dispositivo', light: 'Claro', title: 'Tema' },
   today: {
     auctionsPrefix: 'Praças nos próximos 7 dias:',
     belowTarget: 'Abaixo do alvo',
@@ -829,11 +824,7 @@ export const copy = {
     targetSaved: 'Alvo do grupo salvo.',
     title: 'Veredito',
   },
-  view: {
-    cards: 'Cards',
-    label: 'Alternar visualização',
-    table: 'Tabela',
-  },
+  view: { cards: 'Cards', label: 'Alternar visualização', table: 'Tabela' },
   vocabulary: {
     empty: 'Nenhum termo com esse nome.',
     search: 'Buscar termo',
@@ -2836,22 +2827,10 @@ export function verdictLabel(verdict: Verdict): string {
   }
 }
 
-export type AttachmentPatterns = {
-  canceled: RegExp;
-  mentioned: RegExp;
-};
+export type AttachmentPatterns = { canceled: RegExp; mentioned: RegExp };
 
-export type RecordFlagPattern = {
-  flag: RecordFlag;
-  pattern: RegExp;
-};
+export type RecordFlagPattern = { flag: RecordFlag; pattern: RegExp };
 
-export type TermsSection = {
-  text: string;
-  title: string;
-};
+export type TermsSection = { text: string; title: string };
 
-export type VocabularyTerm = {
-  definition: string;
-  term: string;
-};
+export type VocabularyTerm = { definition: string; term: string };

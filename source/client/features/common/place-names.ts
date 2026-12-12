@@ -55,7 +55,4 @@ function keepNothing(): null {
   return null;
 }
 
-type LoadedNames = {
-  key: string;
-  names: readonly string[];
-};
+type LoadedNames = { key: string; names: readonly string[] };

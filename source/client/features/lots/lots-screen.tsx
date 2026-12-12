@@ -341,17 +341,8 @@ function emptyResults(
   };
 }
 
-type AllChoice = {
-  isChecked: boolean;
-  label: string;
-  onChange: (isChecked: boolean) => void;
-};
-type EmptyResults = {
-  clearLabel: string;
-  clearPath: string;
-  text: string;
-  title: string;
-};
+type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
+type EmptyResults = { clearLabel: string; clearPath: string; text: string; title: string };
 
 type LotResultsProps = {
   filter: ListFilter;
@@ -372,10 +363,7 @@ type LotsContentProps = {
   view: GroupLotsView;
 };
 
-type SearchFieldProps = {
-  filter: ListFilter;
-  listPath: (query: URLSearchParams) => string;
-};
+type SearchFieldProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };
 
 type LotListProps = {
   items: GroupLotsView['list']['page']['items'];

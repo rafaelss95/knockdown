@@ -76,7 +76,4 @@ type DossierHeaderProps = {
   view: DossierView;
 };
 
-export type PrintedParts = {
-  isCostSheetPrinted: boolean;
-  isHistoryPrinted: boolean;
-};
+export type PrintedParts = { isCostSheetPrinted: boolean; isHistoryPrinted: boolean };

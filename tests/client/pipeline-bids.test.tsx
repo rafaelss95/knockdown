@@ -64,9 +64,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   expect(document.title).toBe('Meus lances · knockdown');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const edit = await openDialog(row ?? document.body, copy.action.edit, copy.bid.edit);
-  fireEvent.input(within(edit).getByLabelText('Lance (R$)'), {
-    target: { value: '110.000,00' },
-  });
+  fireEvent.input(within(edit).getByLabelText('Lance (R$)'), { target: { value: '110.000,00' } });
   await chooseOption(
     within(edit).getByLabelText(copy.bid.progressStatus),
     bidProgressStatusLabel(BidProgressStatus.WON),
@@ -104,9 +102,7 @@ test('lists no bid at first and then the bids of the group with my share', async
     within(
       screen.getByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN)).closest('tr') ??
         document.body,
-    ).getByRole('button', {
-      name: copy.action.remove,
-    }),
+    ).getByRole('button', { name: copy.action.remove }),
   );
   fireEvent.click(
     within(await screen.findByRole('alertdialog', { name: copy.bid.remove })).getByRole('button', {

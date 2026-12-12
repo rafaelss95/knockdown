@@ -34,9 +34,7 @@ export function LinkCard(props: LinkCardProps): ReactNode {
   );
 }
 
-type LinkCardListProps = {
-  children: ReactNode;
-};
+type LinkCardListProps = { children: ReactNode };
 
 type LinkCardProps = {
   actionText: string;

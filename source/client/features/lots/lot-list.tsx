@@ -376,24 +376,14 @@ function notesText(item: OpportunityListItem): string {
   return `${outcomeLabel(item.triage.outcome)} · ${pipelineColumnLabel(item.opportunity.pipelineColumn)}`;
 }
 
-type ArchivedMarkProps = {
-  archive: ArchiveNote;
-};
+type ArchivedMarkProps = { archive: ArchiveNote };
 type LotCardProps = LotItemProps & SelectionHolder;
 
-type LotIdentityProps = {
-  isSelecting: boolean;
-  item: OpportunityListItem;
-};
+type LotIdentityProps = { isSelecting: boolean; item: OpportunityListItem };
 
-type LotItemProps = {
-  item: OpportunityListItem;
-  onChanged: () => void;
-};
+type LotItemProps = { item: OpportunityListItem; onChanged: () => void };
 
-type LotItemViewProps = {
-  item: OpportunityListItem;
-};
+type LotItemViewProps = { item: OpportunityListItem };
 
 type LotListProps = {
   items: readonly OpportunityListItem[];
@@ -406,6 +396,4 @@ export type LotSelection = {
   onChange: (chosenIds: ReadonlySet<string>) => void;
 };
 
-type SelectionHolder = {
-  selection: LotSelection | null;
-};
+type SelectionHolder = { selection: LotSelection | null };

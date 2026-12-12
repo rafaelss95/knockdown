@@ -114,10 +114,7 @@ export function KanbanCard(props: KanbanCardProps): ReactNode {
   );
 }
 
-type KanbanProps = {
-  children: ReactNode;
-  isDragging: boolean;
-};
+type KanbanProps = { children: ReactNode; isDragging: boolean };
 
 type KanbanColumnProps = {
   children: ReactNode;
@@ -129,13 +126,9 @@ type KanbanColumnProps = {
   note: string;
 };
 
-type KanbanCardsProps = {
-  children: ReactNode;
-};
+type KanbanCardsProps = { children: ReactNode };
 
-type KanbanSlotProps = {
-  label: string;
-};
+type KanbanSlotProps = { label: string };
 
 type KanbanCardProps = {
   cardId: string;
@@ -145,7 +138,4 @@ type KanbanCardProps = {
   isHighlighted: boolean;
 };
 
-type KanbanOffset = {
-  x: number;
-  y: number;
-};
+type KanbanOffset = { x: number; y: number };

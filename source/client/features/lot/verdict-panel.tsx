@@ -148,6 +148,4 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   );
 }
 
-type VerdictPanelProps = {
-  analysis: LotAnalysis;
-};
+type VerdictPanelProps = { analysis: LotAnalysis };

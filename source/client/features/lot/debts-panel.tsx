@@ -247,21 +247,13 @@ function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
   return null;
 }
 
-type DebtItemProps = {
-  entry: DebtView;
-  onRemove: ((debtId: string) => Promise<boolean>) | null;
-};
+type DebtItemProps = { entry: DebtView; onRemove: ((debtId: string) => Promise<boolean>) | null };
 
-type DebtsPanelProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type DebtsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type DebtsSummaryProps = {
   onRemove: ((debtId: string) => Promise<boolean>) | null;
   view: LotPageView;
 };
 
-type OtherDebtFieldProps = {
-  kind: string;
-};
+type OtherDebtFieldProps = { kind: string };

@@ -312,13 +312,9 @@ function MemberName(props: MemberNameProps): ReactNode {
 
 type GroupMember = SettingsView['details']['members'][number];
 
-type MemberNameProps = {
-  name: string;
-};
+type MemberNameProps = { name: string };
 
-type RoleBadgeProps = {
-  role: GroupRole;
-};
+type RoleBadgeProps = { role: GroupRole };
 
 type SettingsPartProps = {
   groupId: string;
@@ -326,10 +322,7 @@ type SettingsPartProps = {
   view: SettingsView;
 };
 
-type MemberActionsProps = {
-  handlers: MemberHandlers;
-  member: GroupMember;
-};
+type MemberActionsProps = { handlers: MemberHandlers; member: GroupMember };
 
 type MemberHandlers = {
   isBusy: boolean;

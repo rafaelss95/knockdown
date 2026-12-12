@@ -140,10 +140,7 @@ export async function editBid(
     opportunityId: opportunity.id,
   });
   await settleOpportunity(ports, opportunity);
-  return {
-    bid: edited,
-    isAboveCeiling: isAboveCeiling(change.amountInCents, ceilingInCents),
-  };
+  return { bid: edited, isAboveCeiling: isAboveCeiling(change.amountInCents, ceilingInCents) };
 }
 
 async function bidCeiling(
@@ -226,10 +223,7 @@ export function bidView(bid: Bid): BidView {
   };
 }
 
-export type BidRecord = {
-  bid: Bid;
-  isAboveCeiling: boolean;
-};
+export type BidRecord = { bid: Bid; isAboveCeiling: boolean };
 
 export type BidChange = {
   amountInCents: number;

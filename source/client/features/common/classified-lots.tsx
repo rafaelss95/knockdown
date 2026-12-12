@@ -25,12 +25,6 @@ export function ClassifiedLots(props: ClassifiedLotsProps): ReactNode {
   );
 }
 
-type ClassifiedLot = {
-  id: string;
-  title: string;
-};
+type ClassifiedLot = { id: string; title: string };
 
-type ClassifiedLotsProps = {
-  column: PipelineColumn;
-  lots: readonly ClassifiedLot[];
-};
+type ClassifiedLotsProps = { column: PipelineColumn; lots: readonly ClassifiedLot[] };

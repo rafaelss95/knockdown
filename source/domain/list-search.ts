@@ -6,7 +6,4 @@ export function listSearchProblems(search: ListSearch): ListSearchProblem[] {
   return search.name.trim().length === 0 ? [ListSearchProblem.NAME] : [];
 }
 
-export type ListSearch = {
-  name: string;
-  query: string;
-};
+export type ListSearch = { name: string; query: string };

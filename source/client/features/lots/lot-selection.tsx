@@ -219,11 +219,7 @@ function isAskingReason(items: readonly OpportunityListItem[], to: PipelineColum
   );
 }
 
-type AllChoice = {
-  isChecked: boolean;
-  label: string;
-  onChange: (isChecked: boolean) => void;
-};
+type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
 
 type SelectionActionsProps = {
   allChoice: AllChoice | null;

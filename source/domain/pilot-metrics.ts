@@ -90,17 +90,8 @@ export type PilotMetrics = {
   weeklyTriageCounts: readonly WeekCount[];
 };
 
-type PilotBid = {
-  amountInCents: number;
-  ceilingInCents: number | null;
-};
+type PilotBid = { amountInCents: number; ceilingInCents: number | null };
 
-type TimedEvent = {
-  at: string;
-  opportunityId: string;
-};
+type TimedEvent = { at: string; opportunityId: string };
 
-type WeekCount = {
-  count: number;
-  weekStart: string;
-};
+type WeekCount = { count: number; weekStart: string };

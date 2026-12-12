@@ -91,12 +91,6 @@ export function saleTypeFromText(normalizedText: string): SaleType | null {
   return saleTypeWords.find((entry) => normalizedText.includes(entry.word))?.saleType ?? null;
 }
 
-type KindWord = {
-  kind: PropertyKind;
-  word: string;
-};
+type KindWord = { kind: PropertyKind; word: string };
 
-type SaleTypeWord = {
-  saleType: SaleType;
-  word: string;
-};
+type SaleTypeWord = { saleType: SaleType; word: string };

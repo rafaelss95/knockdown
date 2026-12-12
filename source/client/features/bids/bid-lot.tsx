@@ -62,6 +62,4 @@ export function BidLot(props: BidRowProps): ReactNode {
   );
 }
 
-type BidRowProps = {
-  item: GroupBid;
-};
+type BidRowProps = { item: GroupBid };

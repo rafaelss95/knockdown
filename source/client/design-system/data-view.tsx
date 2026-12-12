@@ -284,7 +284,4 @@ type RowSelection<T> = {
   rowLabel: (row: T) => string;
 };
 
-type SheetFrameProps = {
-  children: ReactNode;
-  look: DataViewLook;
-};
+type SheetFrameProps = { children: ReactNode; look: DataViewLook };

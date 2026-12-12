@@ -33,6 +33,4 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
   );
 }
 
-type LotPhotosProps = {
-  view: LotPageView;
-};
+type LotPhotosProps = { view: LotPageView };

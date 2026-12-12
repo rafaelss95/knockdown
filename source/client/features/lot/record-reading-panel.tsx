@@ -304,19 +304,10 @@ function readingFrom(form: FormData): RecordReadingRequest {
   };
 }
 
-type AlertListProps = {
-  alerts: readonly AlertEntry[];
-};
+type AlertListProps = { alerts: readonly AlertEntry[] };
 
-type ReadingFieldsProps = {
-  reading: RecordReadingRequest;
-};
+type ReadingFieldsProps = { reading: RecordReadingRequest };
 
-type RecordReadingPanelProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type RecordReadingPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
-type RiskSummaryProps = {
-  level: RiskLevel;
-};
+type RiskSummaryProps = { level: RiskLevel };

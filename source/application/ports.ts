@@ -30,16 +30,11 @@ export type Activity = {
 
 export type ActivityDetail = Readonly<Record<string, number | string>>;
 
-export type AuditStamp = {
-  at: string;
-  by: string | null;
-};
+export type AuditStamp = { at: string; by: string | null };
 
 type LoggedActivity = Activity & ActivityNumber;
 
-type ActivityNumber = {
-  activityNumber: number;
-};
+type ActivityNumber = { activityNumber: number };
 
 export type ActivityRepository = {
   add: (activity: Activity) => Promise<void>;
@@ -95,10 +90,7 @@ export type BidRepository = {
   ) => Promise<void>;
 };
 
-export type CheckedSaleTerms = {
-  checkedAt: string;
-  terms: SaleTerms;
-};
+export type CheckedSaleTerms = { checkedAt: string; terms: SaleTerms };
 
 export type ChecklistRepository = {
   answers: (opportunityId: string) => Promise<readonly ChecklistAnswer[]>;
@@ -169,11 +161,7 @@ export type DigestLot = {
   returnOnTotalCostInBasisPoints: number | null;
 };
 
-export type DigestMail = {
-  digest: Digest;
-  groupName: string;
-  recipients: readonly string[];
-};
+export type DigestMail = { digest: Digest; groupName: string; recipients: readonly string[] };
 
 export type GroupAssumptions = {
   appraisalShareInBasisPoints: number | null;
@@ -222,14 +210,9 @@ export type GroupRepository = {
   setRole: (groupId: string, personId: string, role: GroupRole, stamp: AuditStamp) => Promise<void>;
 };
 
-export type GroupRule = {
-  rule: DecisionRule;
-  subject: DecisionSubject;
-};
+export type GroupRule = { rule: DecisionRule; subject: DecisionSubject };
 
-type Identified = {
-  id: string;
-};
+type Identified = { id: string };
 
 export type IdentifierSource = () => string;
 
@@ -256,9 +239,7 @@ export type ImportFileRepository = {
   save: (file: ImportFile) => Promise<void>;
 };
 
-export type ImportRepository = {
-  save: (changes: ImportChanges) => Promise<void>;
-};
+export type ImportRepository = { save: (changes: ImportChanges) => Promise<void> };
 
 export type Invitation = {
   createdAt: string;
@@ -270,11 +251,7 @@ export type Invitation = {
   responseStatus: InvitationResponseStatus;
 };
 
-export type InvitationMail = {
-  groupName: string;
-  inviterName: string;
-  recipient: string;
-};
+export type InvitationMail = { groupName: string; inviterName: string; recipient: string };
 
 export type InvitationRepository = {
   add: (invitation: Invitation) => Promise<void>;
@@ -293,10 +270,7 @@ export type InvitationRepository = {
   pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
 };
 
-export type ListCheck = {
-  httpStatus: number;
-  isAvailable: boolean;
-};
+export type ListCheck = { httpStatus: number; isAvailable: boolean };
 
 export type ListingChange = {
   id: string;
@@ -306,13 +280,9 @@ export type ListingChange = {
   updatedBy: string | null;
 };
 
-export type ListProbe = {
-  check: (state: string) => Promise<ListCheck>;
-};
+export type ListProbe = { check: (state: string) => Promise<ListCheck> };
 
-export type ListingPages = {
-  text: (link: string) => Promise<string | null>;
-};
+export type ListingPages = { text: (link: string) => Promise<string | null> };
 
 export type ListSearchRepository = {
   forPerson: (groupId: string, personId: string) => Promise<readonly StoredListSearch[]>;
@@ -320,10 +290,7 @@ export type ListSearchRepository = {
   save: (search: StoredListSearch) => Promise<void>;
 };
 
-type LotArchive = {
-  archivedAt: string;
-  archivedBy: string;
-};
+type LotArchive = { archivedAt: string; archivedBy: string };
 
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
@@ -409,11 +376,7 @@ export type PeopleRepository = {
   save: (person: Person, stamp: AuditStamp) => Promise<void>;
 };
 
-export type Person = {
-  displayName: string;
-  email: string;
-  id: string;
-};
+export type Person = { displayName: string; email: string; id: string };
 
 export type PlaceLookup = {
   address: (postalCode: string) => Promise<PostalAddress | null>;
@@ -460,9 +423,7 @@ export type ReviewRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
 };
 
-type RoleHolder = {
-  role: GroupRole;
-};
+type RoleHolder = { role: GroupRole };
 
 export type SaleTermsRepository = {
   checked: (opportunityId: string) => Promise<CheckedSaleTerms | null>;
@@ -472,11 +433,7 @@ export type SaleTermsRepository = {
   save: (opportunityId: string, terms: SaleTerms, stamp: AuditStamp) => Promise<void>;
 };
 
-export type SaleTermsVersion = {
-  authorName: string;
-  createdAt: string;
-  terms: SaleTerms;
-};
+export type SaleTermsVersion = { authorName: string; createdAt: string; terms: SaleTerms };
 
 export type ScenarioRepository = {
   find: (opportunityId: string) => Promise<StoredScenario | null>;
@@ -500,12 +457,7 @@ export type StoredComparable = {
   id: string;
 };
 
-export type StoredDebt = {
-  createdAt: string;
-  createdBy: string;
-  debt: Debt;
-  id: string;
-};
+export type StoredDebt = { createdAt: string; createdBy: string; debt: Debt; id: string };
 
 type StoredFieldRecord = {
   createdAt: string;
@@ -549,10 +501,7 @@ export type StoredVote = {
   subject: DecisionSubject;
 };
 
-export type VersionRecord = {
-  opportunityId: string;
-  version: LotVersion;
-};
+export type VersionRecord = { opportunityId: string; version: LotVersion };
 
 export type VoteRepository = {
   add: (opportunityId: string, vote: StoredVote) => Promise<void>;

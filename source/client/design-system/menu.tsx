@@ -245,11 +245,7 @@ type AnchoredMenuProps = {
   onClose: () => void;
 };
 
-type MenuTriggerProps = {
-  icon?: IconComponent | undefined;
-  label: string;
-  look: MenuTriggerLook;
-};
+type MenuTriggerProps = { icon?: IconComponent | undefined; label: string; look: MenuTriggerLook };
 
 type MenuLinkProps = {
   children: ReactNode;
@@ -260,11 +256,7 @@ type MenuLinkProps = {
   trailingIcon?: IconComponent | undefined;
 };
 
-type MenuSecondaryAction = {
-  icon: IconComponent;
-  label: string;
-  onClick: () => void;
-};
+type MenuSecondaryAction = { icon: IconComponent; label: string; onClick: () => void };
 
 type MenuActionProps = {
   children: ReactNode;
@@ -273,6 +265,4 @@ type MenuActionProps = {
   onClick: () => void;
 };
 
-type MenuNoteProps = {
-  children: ReactNode;
-};
+type MenuNoteProps = { children: ReactNode };

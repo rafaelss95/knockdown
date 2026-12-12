@@ -50,8 +50,4 @@ function lintStyle(
   });
 }
 
-type StyleWarning = {
-  line: number;
-  rule: string;
-  text: string;
-};
+type StyleWarning = { line: number; rule: string; text: string };

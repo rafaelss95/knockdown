@@ -64,7 +64,4 @@ test('writes the lot filters back in their canonical form', async () => {
   });
 });
 
-type GroupWithLot = {
-  groupId: string;
-  opportunityId: string;
-};
+type GroupWithLot = { groupId: string; opportunityId: string };

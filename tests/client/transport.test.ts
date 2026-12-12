@@ -118,7 +118,4 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
   );
 });
 
-type SentCall = {
-  options: RequestInit;
-  path: string;
-};
+type SentCall = { options: RequestInit; path: string };

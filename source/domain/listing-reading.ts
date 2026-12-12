@@ -37,10 +37,7 @@ const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
 const kindWords: readonly KindWord[] = [
   { kind: PropertyKind.APARTMENT, pattern: /\bapartamento\b/iu },
   { kind: PropertyKind.HOUSE, pattern: /\bcasa\b/iu },
-  {
-    kind: PropertyKind.RURAL,
-    pattern: /\b(?:im[óo]vel\s+rural|ch[áa]cara|s[íi]tio|fazenda)\b/iu,
-  },
+  { kind: PropertyKind.RURAL, pattern: /\b(?:im[óo]vel\s+rural|ch[áa]cara|s[íi]tio|fazenda)\b/iu },
   { kind: PropertyKind.LAND, pattern: /\b(?:terreno|gleba|lote\s+n[º°o.]?\s*\d)/iu },
   { kind: PropertyKind.COMMERCIAL, pattern: /\b(?:sala\s+comercial|loja|galp[ãa]o|pr[ée]dio)\b/iu },
   {
@@ -223,23 +220,10 @@ function titleCase(text: string): string {
     .join(' ');
 }
 
-export type ListingSuggestion = {
-  field: ListingField;
-  quote: string;
-  value: number | string;
-};
+export type ListingSuggestion = { field: ListingField; quote: string; value: number | string };
 
-type AmountPattern = {
-  field: ListingField;
-  pattern: RegExp;
-};
+type AmountPattern = { field: ListingField; pattern: RegExp };
 
-type KindWord = {
-  kind: PropertyKind;
-  pattern: RegExp;
-};
+type KindWord = { kind: PropertyKind; pattern: RegExp };
 
-type SaleTypeWord = {
-  pattern: RegExp;
-  saleType: SaleType;
-};
+type SaleTypeWord = { pattern: RegExp; saleType: SaleType };

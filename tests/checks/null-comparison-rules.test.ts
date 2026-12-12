@@ -4,9 +4,7 @@ import { writeTree } from '#tests/temporary-files';
 
 describe('null comparison rules', () => {
   test('rejects strict comparisons to undefined', () => {
-    const root = writeTree({
-      'source/sample.ts': 'const ready = value === undefined;\n',
-    });
+    const root = writeTree({ 'source/sample.ts': 'const ready = value === undefined;\n' });
     expect(nullComparisonProblems(root).length).toBeGreaterThan(0);
   });
   test('allows nullish comparisons with loose equality', () => {

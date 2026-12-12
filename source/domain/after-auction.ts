@@ -84,10 +84,7 @@ export function businessDayAfter(date: string, businessDayCount: number): string
   return current;
 }
 
-export type AfterAuctionEntry = {
-  dueOn: string | null;
-  step: AfterAuctionStep;
-};
+export type AfterAuctionEntry = { dueOn: string | null; step: AfterAuctionStep };
 
 export type AfterAuctionFacts = {
   hasLease: boolean;

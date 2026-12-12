@@ -139,24 +139,15 @@ type HeadingProps = HeadingPlace & TextProps;
 
 type LabelTextProps = TextProps & TextTarget;
 
-type SubheadingProps = {
-  children: ReactNode;
-};
+type SubheadingProps = { children: ReactNode };
 
 type TimeProps = TimeMoment & TextProps;
 
-type TimeMoment = {
-  dateTime: string;
-};
+type TimeMoment = { dateTime: string };
 
-type HeadingPlace = {
-  id?: string | undefined;
-  level: HeadingLevel;
-};
+type HeadingPlace = { id?: string | undefined; level: HeadingLevel };
 
-type TextTarget = {
-  id?: string | undefined;
-};
+type TextTarget = { id?: string | undefined };
 
 type TextElementProps = {
   dateTime?: string | undefined;

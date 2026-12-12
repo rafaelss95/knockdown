@@ -158,10 +158,7 @@ export function styleConfig(): stylelint.Config {
           [styleRuleName(breakpointRule)]: true,
         },
       },
-      {
-        files: [TOKENS_SHEET],
-        rules: switchedOff(['color-no-hex', 'function-disallowed-list']),
-      },
+      { files: [TOKENS_SHEET], rules: switchedOff(['color-no-hex', 'function-disallowed-list']) },
     ],
     plugins,
     rules: {

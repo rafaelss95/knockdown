@@ -179,12 +179,6 @@ export type PipelineMoves = {
   toggleChooser: (opportunityId: string) => void;
 };
 
-type CardProblems = {
-  opportunityId: string;
-  problems: readonly string[];
-};
+type CardProblems = { opportunityId: string; problems: readonly string[] };
 
-type PendingMove = {
-  opportunityId: string;
-  to: PipelineColumn;
-};
+type PendingMove = { opportunityId: string; to: PipelineColumn };

@@ -38,11 +38,7 @@ export function PopoverLink(props: PopoverLinkProps): ReactNode {
   );
 }
 
-type CardLinkProps = {
-  children: ReactNode;
-  href: string;
-  isCurrent: boolean;
-};
+type CardLinkProps = { children: ReactNode; href: string; isCurrent: boolean };
 
 type PopoverLinkProps = {
   children: ReactNode;

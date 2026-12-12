@@ -57,6 +57,4 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
   ) : null;
 }
 
-type AfterAuctionPanelProps = {
-  view: LotPageView;
-};
+type AfterAuctionPanelProps = { view: LotPageView };

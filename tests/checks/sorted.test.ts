@@ -48,9 +48,7 @@ describe('sorted files', () => {
     expect(problems.some((problem) => problem.includes('data.json'))).toBe(false);
   });
   test('reports invalid json and missing repository files', () => {
-    const root = writeTree({
-      'broken.json': '{',
-    });
+    const root = writeTree({ 'broken.json': '{' });
     const problems = checkSorted(root);
     expect(
       problems.some(
@@ -61,10 +59,7 @@ describe('sorted files', () => {
     expect(problems.some((problem) => problem.endsWith('README.md is missing'))).toBe(true);
   });
   test('checks gitignore entries and readme lists', () => {
-    const unsortedGitignore = writeTree({
-      '.gitignore': '.env\n*.log\n',
-      'README.md': readme,
-    });
+    const unsortedGitignore = writeTree({ '.gitignore': '.env\n*.log\n', 'README.md': readme });
     expect(checkSorted(unsortedGitignore).some((problem) => problem.includes('not sorted'))).toBe(
       true,
     );

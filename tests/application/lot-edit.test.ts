@@ -104,10 +104,7 @@ test('edits every part of a lot registered by hand and records who changed what'
     },
     isAutomatic: false,
   });
-  const unchanged = await editLot(ports, owner, created.id, {
-    ...editOf(edited.lot),
-    kind: null,
-  });
+  const unchanged = await editLot(ports, owner, created.id, { ...editOf(edited.lot), kind: null });
   expect(unchanged.updatedAt).toBe(edited.updatedAt);
   await expect(ports.opportunities.versions(created.id)).resolves.toHaveLength(versions.length);
 });
@@ -165,8 +162,4 @@ test('hides the edit of a lot from people outside its group', async () => {
   );
 });
 
-type EditSetup = {
-  groupId: string;
-  owner: Person;
-  ports: Ports;
-};
+type EditSetup = { groupId: string; owner: Person; ports: Ports };

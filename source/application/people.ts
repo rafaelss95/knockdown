@@ -282,7 +282,4 @@ export type GroupDetails = {
   rules: readonly GroupRule[];
 };
 
-export type RoleChange = {
-  personId: string;
-  role: GroupRole;
-};
+export type RoleChange = { personId: string; role: GroupRole };

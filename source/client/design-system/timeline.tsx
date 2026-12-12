@@ -58,9 +58,7 @@ export function TimelineItem(props: TimelineItemProps): ReactNode {
   );
 }
 
-type TimelineProps = {
-  children: ReactNode;
-};
+type TimelineProps = { children: ReactNode };
 
 type TimelineItemProps = {
   actions?: ReactNode;

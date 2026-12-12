@@ -4,10 +4,7 @@ import { invitationSubject, invitationText } from '#source/adapters/email/invita
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
 
 export function silentNotifier(): Notifier {
-  return {
-    sendDigest: async () => 0,
-    sendInvitation: async () => InvitationDeliveryStatus.UNSENT,
-  };
+  return { sendDigest: async () => 0, sendInvitation: async () => InvitationDeliveryStatus.UNSENT };
 }
 
 export function emailNotifier(binding: EmailBinding, settings: EmailSettings): Notifier {
@@ -42,18 +39,8 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
   };
 }
 
-export type EmailBinding = {
-  send: (message: EmailMessage) => Promise<unknown>;
-};
+export type EmailBinding = { send: (message: EmailMessage) => Promise<unknown> };
 
-type EmailMessage = {
-  from: string;
-  subject: string;
-  text: string;
-  to: string;
-};
+type EmailMessage = { from: string; subject: string; text: string; to: string };
 
-type EmailSettings = {
-  applicationUrl: string;
-  sender: string;
-};
+type EmailSettings = { applicationUrl: string; sender: string };

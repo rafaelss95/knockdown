@@ -5,9 +5,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "build": {
-    "command": "npm run build"
-  },
+  "build": { "command": "npm run build" },
   "compatibility_date": "2026-11-01",
   "d1_databases": [
     {
@@ -17,32 +15,12 @@
       "migrations_dir": "migrations"
     }
   ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "class_name": "LiveHub",
-        "name": "LIVE"
-      }
-    ]
-  },
+  "durable_objects": { "bindings": [{ "class_name": "LiveHub", "name": "LIVE" }] },
   "main": "source/infrastructure/worker.ts",
-  "migrations": [
-    {
-      "new_sqlite_classes": ["LiveHub"],
-      "tag": "live-hub"
-    }
-  ],
+  "migrations": [{ "new_sqlite_classes": ["LiveHub"], "tag": "live-hub" }],
   "name": "knockdown",
-  "observability": {
-    "enabled": true
-  },
-  "placement": {
-    "region": "aws:us-east-1"
-  },
-  "triggers": {
-    "crons": ["0 9 * * *"]
-  },
-  "vars": {
-    "AUTHENTICATION_MODE": "access"
-  }
+  "observability": { "enabled": true },
+  "placement": { "region": "aws:us-east-1" },
+  "triggers": { "crons": ["0 9 * * *"] },
+  "vars": { "AUTHENTICATION_MODE": "access" }
 }

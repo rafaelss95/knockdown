@@ -255,12 +255,6 @@ type FactItemProps = {
 
 type FieldEvidence = FieldRequest['evidence'];
 
-type FieldInputProps = {
-  field: LotField;
-  value: LotFieldValue;
-};
+type FieldInputProps = { field: LotField; value: LotFieldValue };
 
-type LotFactsProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type LotFactsProps = { onView: (view: LotPageView) => void; view: LotPageView };

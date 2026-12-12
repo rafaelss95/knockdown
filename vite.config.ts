@@ -4,14 +4,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: '/',
-  build: {
-    emptyOutDir: true,
-    outDir: fileURLToPath(new URL('dist', import.meta.url)),
-  },
-  css: {
-    lightningcss: { drafts: { customMedia: true } },
-    transformer: 'lightningcss',
-  },
+  build: { emptyOutDir: true, outDir: fileURLToPath(new URL('dist', import.meta.url)) },
+  css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   plugins: [react()],
   resolve: {
     alias: [

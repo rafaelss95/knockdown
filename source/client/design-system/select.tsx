@@ -146,10 +146,7 @@ function textsOf(values: readonly unknown[]): readonly string[] {
   return values.filter((value) => typeof value === 'string');
 }
 
-export type SelectOption = {
-  label: string;
-  value: string;
-};
+export type SelectOption = { label: string; value: string };
 
 type MultipleSelectProps = {
   defaultValues?: readonly string[] | undefined;
@@ -164,10 +161,7 @@ type MultipleSelectProps = {
   values?: readonly string[] | undefined;
 };
 
-type SelectListProps = {
-  isMultiple?: boolean | undefined;
-  options: readonly SelectOption[];
-};
+type SelectListProps = { isMultiple?: boolean | undefined; options: readonly SelectOption[] };
 
 type SelectProps = {
   defaultValue?: string | undefined;

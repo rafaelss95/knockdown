@@ -38,6 +38,4 @@ export type TriggerRow = {
   value?: string | null | undefined;
 };
 
-type TriggerRowContentProps = {
-  row: TriggerRow;
-};
+type TriggerRowContentProps = { row: TriggerRow };

@@ -9,6 +9,4 @@ export function CenteredColumn(props: CenteredColumnProps): ReactNode {
   );
 }
 
-type CenteredColumnProps = {
-  children: ReactNode;
-};
+type CenteredColumnProps = { children: ReactNode };

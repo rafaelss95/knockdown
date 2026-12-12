@@ -32,10 +32,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${opportunity?.id ?? ''}`);
   fireEvent.click(await screen.findByRole('tab', { name: copy.lot.tabCheck }));
-  const heading = await screen.findByRole('heading', {
-    level: 2,
-    name: copy.comparable.title,
-  });
+  const heading = await screen.findByRole('heading', { level: 2, name: copy.comparable.title });
   const panel = heading.closest('section') ?? document.body;
   expect(panel).toHaveTextContent('Nenhum anúncio registrado');
   const dialog = await openDialog(panel, copy.comparable.add);

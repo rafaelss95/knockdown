@@ -102,7 +102,4 @@ type ChecklistItemViewProps = {
   opportunityId: string;
 };
 
-type ChecklistPanelProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type ChecklistPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };

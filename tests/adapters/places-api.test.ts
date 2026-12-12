@@ -14,12 +14,7 @@ const CITY_PRICE_IN_CENTS = 250_000;
 test('looks up a CEP and the cities of a state through the providers', async () => {
   const fetcher = vi.fn<typeof fetch>(async (input) =>
     String(input).includes('viacep')
-      ? Response.json({
-          bairro: 'Centro',
-          localidade: sampleCity,
-          logradouro: 'Rua A',
-          uf: 'to',
-        })
+      ? Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua A', uf: 'to' })
       : Response.json([{ nome: sampleCity }]),
   );
   const places = placeLookup(fetcher);

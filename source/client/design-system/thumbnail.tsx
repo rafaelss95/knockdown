@@ -22,7 +22,4 @@ export function Thumbnail(props: ThumbnailProps): ReactNode {
   );
 }
 
-type ThumbnailProps = {
-  alt: string;
-  source: string | null;
-};
+type ThumbnailProps = { alt: string; source: string | null };

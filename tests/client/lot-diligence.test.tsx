@@ -316,9 +316,7 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
     within(reading).getByRole('checkbox', { name: recordFlagLabel(RecordFlag.ADVERSE_POSSESSION) }),
   ).not.toBeChecked();
   expect(
-    within(reading).getByRole('checkbox', {
-      name: recordFlagLabel(RecordFlag.FOREIRO),
-    }),
+    within(reading).getByRole('checkbox', { name: recordFlagLabel(RecordFlag.FOREIRO) }),
   ).toBeChecked();
   await chooseOption(
     within(reading).getByLabelText(copy.checklist.debtorNotified),

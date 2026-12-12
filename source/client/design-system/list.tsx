@@ -82,16 +82,8 @@ type ListProps = {
   marker?: ListMarker | undefined;
 };
 
-type ListItemProps = {
-  children: ReactNode;
-};
+type ListItemProps = { children: ReactNode };
 
-type DefinitionListProps = {
-  children: ReactNode;
-  look?: DefinitionLook | undefined;
-};
+type DefinitionListProps = { children: ReactNode; look?: DefinitionLook | undefined };
 
-type DefinitionProps = {
-  children: ReactNode;
-  term: ReactNode;
-};
+type DefinitionProps = { children: ReactNode; term: ReactNode };

@@ -609,12 +609,7 @@ function ceilingOf(value: number, step: number): number {
   return Math.ceil(value / step) * step;
 }
 
-type PlaceFieldsProps = {
-  city: string;
-  groupId: string;
-  neighborhood: string;
-  state: string;
-};
+type PlaceFieldsProps = { city: string; groupId: string; neighborhood: string; state: string };
 
 type MySearchesProps = {
   filter: ListFilter;
@@ -639,7 +634,4 @@ type FilterFormProps = {
   ranges: ListRanges;
 };
 
-type LotSortProps = {
-  filter: ListFilter;
-  listPath: (query: URLSearchParams) => string;
-};
+type LotSortProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };

@@ -118,16 +118,9 @@ export type CardDrag = {
   target: () => PipelineColumn | null;
 };
 
-type DragOffset = {
-  x: number;
-  y: number;
-};
+type DragOffset = { x: number; y: number };
 
-type PointerStart = {
-  opportunityId: string;
-  x: number;
-  y: number;
-};
+type PointerStart = { opportunityId: string; x: number; y: number };
 
 type DragListeners = {
   follow: (event: PointerEvent) => void;
@@ -143,8 +136,4 @@ type DragState = {
   start: PointerStart | null;
 };
 
-type PointerLike = {
-  button: number;
-  clientX: number;
-  clientY: number;
-};
+type PointerLike = { button: number; clientX: number; clientY: number };

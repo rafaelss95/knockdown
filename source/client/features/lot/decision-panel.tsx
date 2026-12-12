@@ -214,15 +214,9 @@ type DecisionItemProps = {
   votes: ReactNode;
 };
 
-type DecisionPanelProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type DecisionPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
-type VoteChipProps = {
-  choice: VoteChoice | null;
-  name: string;
-};
+type VoteChipProps = { choice: VoteChoice | null; name: string };
 
 type VoteButtonsProps = {
   caption?: string | undefined;

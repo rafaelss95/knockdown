@@ -36,12 +36,7 @@ test('answers the problem of each field the body leaves empty or too long', () =
 
 test('describes each field of a form for the screens to draw', () => {
   expect(formFields(groupNameForm)).toEqual([
-    {
-      isRequired: true,
-      kind: FieldKind.TEXT,
-      maximumLength: maximumGroupNameLength,
-      name: 'name',
-    },
+    { isRequired: true, kind: FieldKind.TEXT, maximumLength: maximumGroupNameLength, name: 'name' },
   ]);
   expect(formFields(memberForm)).toEqual([
     { isRequired: true, kind: FieldKind.EMAIL, maximumLength: null, name: 'email' },

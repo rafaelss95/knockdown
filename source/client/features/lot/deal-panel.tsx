@@ -223,10 +223,7 @@ function groupProblemText(problem: GroupProblem, gapInBasisPoints: number): stri
   }
 }
 
-type DealPanelProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type DealPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type MemberItemProps = {
   index: number;

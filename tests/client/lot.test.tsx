@@ -141,9 +141,7 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.input(within(form).getByLabelText(copy.common.label), {
     target: { value: 'Reforma da cozinha' },
   });
-  fireEvent.input(within(form).getByLabelText('Valor / Taxa'), {
-    target: { value: '10.000,00' },
-  });
+  fireEvent.input(within(form).getByLabelText('Valor / Taxa'), { target: { value: '10.000,00' } });
   await chooseOption(
     within(form).getByLabelText(copy.review.evidence),
     copy.onboarding.classConfirmed,
@@ -207,11 +205,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-type ReferenceLot = {
-  groupId: string;
-  opportunityId: string;
-  requests: string[];
-};
+type ReferenceLot = { groupId: string; opportunityId: string; requests: string[] };
 
 function figureValue(container: HTMLElement, label: string): Element | null {
   const term = [...container.querySelectorAll('dt')].find((each) => each.textContent === label);

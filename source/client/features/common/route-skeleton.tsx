@@ -120,6 +120,4 @@ export type RouteShape = {
   shape: SkeletonShape;
 };
 
-type RouteListSkeletonProps = {
-  view: ListView;
-};
+type RouteListSkeletonProps = { view: ListView };

@@ -17,7 +17,4 @@ export function Collapsible(props: CollapsibleProps): ReactNode {
   );
 }
 
-type CollapsibleProps = {
-  children: ReactNode;
-  label: string;
-};
+type CollapsibleProps = { children: ReactNode; label: string };

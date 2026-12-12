@@ -352,10 +352,7 @@ test('imports a list in the same number of queries however many lots it has', as
   expect(many).toEqual(few);
 });
 
-type GroupRecords = {
-  activities: readonly RecordedActivity[];
-  lots: readonly ImportedLot[];
-};
+type GroupRecords = { activities: readonly RecordedActivity[]; lots: readonly ImportedLot[] };
 
 type ImportedLot = {
   changedFields: readonly (readonly LotField[])[];
@@ -370,13 +367,6 @@ type ImportQueryCounts = {
   unchangedQueryCount: number;
 };
 
-type RecordedActivity = {
-  detail: Activity['detail'];
-  kind: ActivityKind;
-};
+type RecordedActivity = { detail: Activity['detail']; kind: ActivityKind };
 
-type Setup = {
-  group: PurchaseGroup;
-  owner: Person;
-  ports: Ports;
-};
+type Setup = { group: PurchaseGroup; owner: Person; ports: Ports };

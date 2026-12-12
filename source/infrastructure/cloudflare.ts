@@ -19,17 +19,11 @@ export type HubState = {
   getWebSockets: () => readonly HubSocket[];
 };
 
-export type HubSocket = {
-  send: (message: string) => void;
-};
+export type HubSocket = { send: (message: string) => void };
 
-export type ExecutionContext = {
-  waitUntil: (promise: Promise<unknown>) => void;
-};
+export type ExecutionContext = { waitUntil: (promise: Promise<unknown>) => void };
 
-export type ScheduledController = {
-  scheduledTime: number;
-};
+export type ScheduledController = { scheduledTime: number };
 
 declare global {
   class WebSocketPair {

@@ -77,9 +77,7 @@ async function markOne(context: ApiContext, isRead: boolean): Promise<Response> 
 }
 
 async function invitations(context: ApiContext): Promise<Response> {
-  const view: InvitationsView = {
-    invitations: await myInvitations(context.ports, context.actor),
-  };
+  const view: InvitationsView = { invitations: await myInvitations(context.ports, context.actor) };
   return jsonResponse(view);
 }
 
@@ -94,8 +92,6 @@ async function accept(context: ApiContext): Promise<Response> {
 
 async function decline(context: ApiContext): Promise<Response> {
   await declineInvitation(context.ports, context.actor, parameter(context, 'invitationId'));
-  const view: InvitationsView = {
-    invitations: await myInvitations(context.ports, context.actor),
-  };
+  const view: InvitationsView = { invitations: await myInvitations(context.ports, context.actor) };
   return jsonResponse(view);
 }

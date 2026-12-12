@@ -6,11 +6,7 @@ const MAXIMUM_SHOWN_COUNT = 8;
 export function measuredShape(page: ParentNode, fallback: SkeletonShape): SkeletonShape {
   const [header] = shownElements(page, '.page-header');
   const list = isListVariant(fallback.variant) ? measuredList(page) : null;
-  return {
-    ...fallback,
-    ...list,
-    ...(header == null ? null : measuredHeader(header)),
-  };
+  return { ...fallback, ...list, ...(header == null ? null : measuredHeader(header)) };
 }
 
 function measuredHeader(header: Element): HeaderShape {
@@ -66,8 +62,4 @@ type HeaderShape = {
   hasSubtitle: boolean;
 };
 
-type ListShape = {
-  columnCount?: number;
-  rowCount: number;
-  variant: SkeletonVariant;
-};
+type ListShape = { columnCount?: number; rowCount: number; variant: SkeletonVariant };

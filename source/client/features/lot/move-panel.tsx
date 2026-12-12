@@ -52,7 +52,4 @@ export function MovePanel(props: MovePanelProps): ReactNode {
   );
 }
 
-type MovePanelProps = {
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
+type MovePanelProps = { onView: (view: LotPageView) => void; view: LotPageView };

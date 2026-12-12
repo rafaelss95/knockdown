@@ -128,13 +128,6 @@ function BidsContent(props: BidsContentProps): ReactNode {
   );
 }
 
-type BidListProps = {
-  bids: readonly GroupBid[];
-  onChanged: () => void;
-  view: ListView;
-};
+type BidListProps = { bids: readonly GroupBid[]; onChanged: () => void; view: ListView };
 
-type BidsContentProps = {
-  onChanged: () => void;
-  view: BidsView;
-};
+type BidsContentProps = { onChanged: () => void; view: BidsView };

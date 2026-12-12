@@ -172,9 +172,7 @@ export function Sheet(props: SheetProps): ReactNode {
 
 type DialogProps = DialogFrameProps & RequiredRoute;
 
-type DialogCancelProps = {
-  onClick: () => void;
-};
+type DialogCancelProps = { onClick: () => void };
 
 type DialogFormProps = {
   actions: ReactNode;
@@ -185,13 +183,9 @@ type DialogFormProps = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<unknown> | void;
 };
 
-type DialogActionsProps = {
-  children: ReactNode;
-};
+type DialogActionsProps = { children: ReactNode };
 
-type RequiredRoute = {
-  route: string;
-};
+type RequiredRoute = { route: string };
 
 type SheetFormProps = {
   actions: ReactNode;

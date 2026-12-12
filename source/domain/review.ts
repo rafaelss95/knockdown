@@ -131,9 +131,6 @@ export type ReviewFacts = {
   saleType: SaleType | null;
 };
 
-export type ReviewOption = {
-  profession: Profession;
-  subject: ReviewSubject;
-};
+export type ReviewOption = { profession: Profession; subject: ReviewSubject };
 
 export type ReviewSubject = ChecklistItem | DealAssumption;

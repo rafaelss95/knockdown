@@ -271,11 +271,7 @@ type AssumptionInputProps = {
   unit: AssumptionUnit;
 };
 
-type AssumptionField = {
-  label: string;
-  name: NumericAssumption;
-  unit: AssumptionUnit;
-};
+type AssumptionField = { label: string; name: NumericAssumption; unit: AssumptionUnit };
 
 type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
 

@@ -293,17 +293,9 @@ type ImportWork = {
   versions: VersionRecord[];
 };
 
-type KnownLot = {
-  confirmed: readonly LotField[];
-  latestLot: Lot;
-  opportunity: Opportunity;
-};
+type KnownLot = { confirmed: readonly LotField[]; latestLot: Lot; opportunity: Opportunity };
 
-type ListRun = {
-  fileId: string;
-  rejectedRowCount: number;
-  states: readonly string[];
-};
+type ListRun = { fileId: string; rejectedRowCount: number; states: readonly string[] };
 
 export type ListReport = {
   fileId: string;

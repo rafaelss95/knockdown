@@ -552,9 +552,7 @@ type AnalysisInputs = {
   usesDefaultTarget: boolean;
 };
 
-type GroupRecords = {
-  recordsOf: (opportunity: Opportunity) => OpportunityRecords;
-};
+type GroupRecords = { recordsOf: (opportunity: Opportunity) => OpportunityRecords };
 
 export type LotAnalysis = {
   annualizedReturnInBasisPoints: number | null;
@@ -621,7 +619,4 @@ type StageWait = {
   worthwhileStartsOn: string;
 };
 
-type PricedScenario = {
-  bidInCents: number;
-  scenario: Scenario;
-};
+type PricedScenario = { bidInCents: number; scenario: Scenario };

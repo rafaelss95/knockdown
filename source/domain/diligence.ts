@@ -113,11 +113,13 @@ export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
 }
 
 export function checklist(saleType: SaleType): ChecklistEntry[] {
-  return [sharedItems, specificItems(saleType)].flat().map((item) => ({
-    isCritical: criticalItems.has(item),
-    item,
-    needsLawyer: lawyerItems.has(item),
-  }));
+  return [sharedItems, specificItems(saleType)]
+    .flat()
+    .map((item) => ({
+      isCritical: criticalItems.has(item),
+      item,
+      needsLawyer: lawyerItems.has(item),
+    }));
 }
 
 export function applicableAnswers(
@@ -152,8 +154,4 @@ export type ChecklistAnswer = {
   source: string;
 };
 
-export type ChecklistEntry = {
-  isCritical: boolean;
-  item: ChecklistItem;
-  needsLawyer: boolean;
-};
+export type ChecklistEntry = { isCritical: boolean; item: ChecklistItem; needsLawyer: boolean };

@@ -157,8 +157,4 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
   ]);
 });
 
-type EmailCopy = {
-  subject: string;
-  text: string;
-  to: string;
-};
+type EmailCopy = { subject: string; text: string; to: string };

@@ -115,13 +115,6 @@ type StackProps = {
   width?: StackWidth | undefined;
 };
 
-type GridProps = {
-  children: ReactNode;
-  columnSize: ColumnSize;
-  gap?: Space | undefined;
-};
+type GridProps = { children: ReactNode; columnSize: ColumnSize; gap?: Space | undefined };
 
-type ColumnsProps = {
-  main: ReactNode;
-  side: ReactNode;
-};
+type ColumnsProps = { main: ReactNode; side: ReactNode };

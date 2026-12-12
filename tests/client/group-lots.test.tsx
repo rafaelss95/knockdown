@@ -578,9 +578,7 @@ class ReachedObserver {
 
 type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
 
-type ObserverEntry = {
-  isIntersecting: boolean;
-};
+type ObserverEntry = { isIntersecting: boolean };
 
 function lotRows(): readonly HTMLElement[] {
   const [, body] = screen.getAllByRole('rowgroup');

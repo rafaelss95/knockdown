@@ -182,29 +182,14 @@ type Counts = {
   totalWeight: number;
 };
 
-export type ApprovedAmount = {
-  amountInCents: number;
-  approvedAt: string;
-};
+export type ApprovedAmount = { amountInCents: number; approvedAt: string };
 
 type PricedVote = Vote & PriceAndTime;
 
-type PriceAndTime = {
-  amountInCents: number | null;
-  createdAt: string;
-};
+type PriceAndTime = { amountInCents: number | null; createdAt: string };
 
-export type Tally = {
-  outcome: DecisionOutcome;
-  pendingPersonIds: readonly string[];
-};
+export type Tally = { outcome: DecisionOutcome; pendingPersonIds: readonly string[] };
 
-export type Vote = {
-  choice: VoteChoice;
-  personId: string;
-};
+export type Vote = { choice: VoteChoice; personId: string };
 
-export type Voter = {
-  personId: string;
-  weight: number;
-};
+export type Voter = { personId: string; weight: number };

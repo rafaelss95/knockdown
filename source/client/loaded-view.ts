@@ -69,11 +69,7 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   };
 }
 
-type LoadedState<T> = {
-  error: unknown;
-  key: string | null;
-  view: T | null;
-};
+type LoadedState<T> = { error: unknown; key: string | null; view: T | null };
 
 export type LoadedView<T> = {
   error: unknown;

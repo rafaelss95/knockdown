@@ -200,9 +200,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   await chooseOption(within(bids).getByLabelText(copy.bid.progressStatus), 'Feito');
   fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
   fireEvent.click(
-    within(await within(bids).findByRole('group')).getByRole('button', {
-      name: copy.bid.confirm,
-    }),
+    within(await within(bids).findByRole('group')).getByRole('button', { name: copy.bid.confirm }),
   );
   await dialogClosed();
   await waitFor(() => {

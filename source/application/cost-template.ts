@@ -133,10 +133,7 @@ export function debtLineText(): DebtLineText {
   return { label: debtLineLabel, source: debtLineSource };
 }
 
-type DebtLineText = {
-  label: string;
-  source: string;
-};
+type DebtLineText = { label: string; source: string };
 
 type TemplateLine = {
   group: CostGroup;

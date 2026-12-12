@@ -41,7 +41,4 @@ export function openApplication(path: string): void {
   render(<Application />);
 }
 
-export type LocalWorker = {
-  ports: Ports;
-  requests: string[];
-};
+export type LocalWorker = { ports: Ports; requests: string[] };

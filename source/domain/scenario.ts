@@ -142,10 +142,7 @@ function total(amounts: readonly number[]): number {
   return amounts.reduce((accumulator, amount) => accumulator + amount, 0);
 }
 
-export type MissingInput = {
-  input: ScenarioInput;
-  label: string;
-};
+export type MissingInput = { input: ScenarioInput; label: string };
 
 export type Scenario = {
   costLines: readonly CostLine[];

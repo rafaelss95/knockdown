@@ -61,9 +61,7 @@ describe('source rules', () => {
     expect(checkSourceRules(root)).toEqual([]);
   });
   test('rejects undefined CSS custom properties', () => {
-    const root = writeTree({
-      'theme.css': '.card { color: var(--missing-token, pink); }\n',
-    });
+    const root = writeTree({ 'theme.css': '.card { color: var(--missing-token, pink); }\n' });
     expect(checkSourceRules(root).some((problem) => problem.includes('--missing-token'))).toBe(
       true,
     );
@@ -146,9 +144,7 @@ describe('source rules', () => {
     const root = writeTree({
       'screen.ts': `import { createSignal } from "solid-${shortName}";\nexport const signal = createSignal;\n`,
     });
-    const abbreviated = writeTree({
-      'screen.tsx': `export const ${shortName}Value = <p />;\n`,
-    });
+    const abbreviated = writeTree({ 'screen.tsx': `export const ${shortName}Value = <p />;\n` });
     expect(checkSourceRules(root).some((problem) => problem.includes('abbreviation'))).toBe(false);
     expect(checkSourceRules(abbreviated).some((problem) => problem.includes('abbreviation'))).toBe(
       true,
@@ -159,9 +155,7 @@ describe('source rules', () => {
     const policy = writeTree({
       'headers.ts': `export const policy = "default-src 'self'; ${shortName}-src 'self';";\n`,
     });
-    const abbreviated = writeTree({
-      'screen.ts': `export const ${shortName}Size = 1;\n`,
-    });
+    const abbreviated = writeTree({ 'screen.ts': `export const ${shortName}Size = 1;\n` });
     expect(checkSourceRules(policy).some((problem) => problem.includes('abbreviation'))).toBe(
       false,
     );
@@ -183,12 +177,8 @@ describe('source rules', () => {
       'sample.test.js': `${call}(${JSON.stringify(title)}, () => {});\n`,
     });
     const spelling = ['colo', 'ur'].join('');
-    const british = writeTree({
-      'theme.css': `/* ${spelling} */\n.card { color: var(--ink); }\n`,
-    });
-    const american = writeTree({
-      'theme.css': '/* color */\n.card { color: var(--ink); }\n',
-    });
+    const british = writeTree({ 'theme.css': `/* ${spelling} */\n.card { color: var(--ink); }\n` });
+    const american = writeTree({ 'theme.css': '/* color */\n.card { color: var(--ink); }\n' });
     expect(checkSourceRules(portuguese).some((problem) => problem.includes('Portuguese'))).toBe(
       true,
     );
@@ -281,9 +271,7 @@ describe('source rules', () => {
     expect(problems.filter((problem) => problem.includes('hash href')).length).toBe(1);
   });
   test('keeps the formatter off CSS', () => {
-    const formatter = writeTree({
-      '.oxfmtrc.json': '{ "ignorePatterns": ["dist"] }\n',
-    });
+    const formatter = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["dist"] }\n' });
     const plain = writeTree({ '.oxfmtrc.json': '{}\n' });
     const ignored = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["*.css"] }\n' });
     for (const root of [formatter, plain]) {
@@ -378,9 +366,7 @@ describe('source rules', () => {
   });
   test('allows base and variant classes but rejects state classes', () => {
     const classes = ['card', ['is', 'open'].join('-')].join(' ');
-    const root = writeTree({
-      'page.astro': `<div class="${classes}"></div>\n`,
-    });
+    const root = writeTree({ 'page.astro': `<div class="${classes}"></div>\n` });
     expect(checkSourceRules(root).some((problem) => problem.includes('uses a state class'))).toBe(
       true,
     );
@@ -394,9 +380,7 @@ describe('source rules', () => {
     ).toEqual([expect.stringContaining('<input id="email" />')]);
   });
   test('keeps one class and a state attribute', () => {
-    const root = writeTree({
-      'page.astro': '<div class="card" data-open=""></div>\n',
-    });
+    const root = writeTree({ 'page.astro': '<div class="card" data-open=""></div>\n' });
     expect(checkSourceRules(root).some((problem) => problem.includes('more than one class'))).toBe(
       false,
     );
@@ -422,9 +406,7 @@ describe('source rules', () => {
     expect(problems.some((problem) => problem.includes('getElementById'))).toBe(false);
   });
   test('requires a boolean name to use an approved prefix', () => {
-    const root = writeTree({
-      'sample.ts': 'let ready = false;\n',
-    });
+    const root = writeTree({ 'sample.ts': 'let ready = false;\n' });
     const samplePath = join(root, 'sample.ts');
     expect(checkSourceRules(root)).toContain(booleanPrefixViolationMessage(samplePath, 'ready'));
   });

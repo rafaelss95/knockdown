@@ -179,12 +179,6 @@ export type NotificationEntry = {
   lotAddress: string | null;
 };
 
-export type NotificationList = {
-  entries: readonly NotificationEntry[];
-  unreadCount: number;
-};
+export type NotificationList = { entries: readonly NotificationEntry[]; unreadCount: number };
 
-type Roster = {
-  adminGroupIds: ReadonlySet<string>;
-  names: ReadonlyMap<string, string>;
-};
+type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };

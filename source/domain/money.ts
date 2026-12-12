@@ -68,8 +68,4 @@ function compareRemainders(one: SplitPart, other: SplitPart): number {
   return one.remainder > other.remainder ? -1 : 1;
 }
 
-type SplitPart = {
-  floor: bigint;
-  index: number;
-  remainder: bigint;
-};
+type SplitPart = { floor: bigint; index: number; remainder: bigint };

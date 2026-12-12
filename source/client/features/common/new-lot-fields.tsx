@@ -558,11 +558,6 @@ type NewLotFieldsProps = {
   saved?: Lot | null | undefined;
 };
 
-type Place = {
-  address: string;
-  city: string;
-  neighborhood: string;
-  state: string;
-};
+type Place = { address: string; city: string; neighborhood: string; state: string };
 
 type PlacePart = keyof Place;

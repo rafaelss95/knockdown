@@ -51,7 +51,4 @@ export type ListSearches = {
   searches: readonly ListSearchView[];
 };
 
-type LoadedSearches = {
-  groupId: string;
-  searches: readonly ListSearchView[];
-};
+type LoadedSearches = { groupId: string; searches: readonly ListSearchView[] };

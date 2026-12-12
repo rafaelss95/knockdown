@@ -154,7 +154,4 @@ export type LotEdit = {
   totalAreaInSquareDecimeters: number | null;
 };
 
-export type LotLock = {
-  fields: readonly ListingField[];
-  isLinkLocked: boolean;
-};
+export type LotLock = { fields: readonly ListingField[]; isLinkLocked: boolean };

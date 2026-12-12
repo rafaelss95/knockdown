@@ -43,6 +43,4 @@ export function TodaySummary(props: TodaySummaryProps): ReactNode {
   );
 }
 
-type TodaySummaryProps = {
-  digest: GroupLotsView['digest'];
-};
+type TodaySummaryProps = { digest: GroupLotsView['digest'] };

@@ -150,46 +150,20 @@ type WizardCardProps = {
   title: string;
 };
 
-type WizardAsideProps = {
-  children: ReactNode;
-  eyebrow?: string | undefined;
-  title: string;
-};
+type WizardAsideProps = { children: ReactNode; eyebrow?: string | undefined; title: string };
 
-type WizardTextProps = {
-  children: ReactNode;
-};
+type WizardTextProps = { children: ReactNode };
 
-type WizardWhyProps = {
-  children: ReactNode;
-  title: string;
-};
+type WizardWhyProps = { children: ReactNode; title: string };
 
-type NoteGridProps = {
-  notes: readonly GridNote[];
-};
+type NoteGridProps = { notes: readonly GridNote[] };
 
-type GridNote = {
-  tag: string;
-  text: string;
-};
+type GridNote = { tag: string; text: string };
 
-type LegendListProps = {
-  entries: readonly LegendEntry[];
-};
+type LegendListProps = { entries: readonly LegendEntry[] };
 
-type LegendEntry = {
-  fill: FillLevel;
-  name: string;
-  note: string;
-};
+type LegendEntry = { fill: FillLevel; name: string; note: string };
 
-type NumberedStepsProps = {
-  firstNumber: number;
-  steps: readonly NumberedStep[];
-};
+type NumberedStepsProps = { firstNumber: number; steps: readonly NumberedStep[] };
 
-type NumberedStep = {
-  name: string;
-  note: string;
-};
+type NumberedStep = { name: string; note: string };

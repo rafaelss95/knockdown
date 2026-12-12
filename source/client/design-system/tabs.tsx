@@ -28,7 +28,4 @@ type TabsProps<T extends string> = {
   value: T;
 };
 
-type TabItem<T extends string> = {
-  label: string;
-  value: T;
-};
+type TabItem<T extends string> = { label: string; value: T };

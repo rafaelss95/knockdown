@@ -277,10 +277,7 @@ export type AlertContext = {
   saleType: SaleType | null;
 };
 
-export type AlertEntry = {
-  alert: RecordAlert;
-  weight: AlertWeight;
-};
+export type AlertEntry = { alert: RecordAlert; weight: AlertWeight };
 
 export type RecordReading = {
   appraisalDate: string | null;

@@ -47,7 +47,4 @@ export async function groupNeighborhoods(
   return neighborhoodNames(places, state, place.city);
 }
 
-type CityPlace = {
-  city: string;
-  state: string;
-};
+type CityPlace = { city: string; state: string };
