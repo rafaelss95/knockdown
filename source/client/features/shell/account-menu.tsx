@@ -64,13 +64,13 @@ export function AccountMenu(): ReactNode {
             >
               <NameDialog
                 displayName={person.displayName}
-                route={DISPLAY_NAME_ROUTE}
                 onClosed={close}
                 onRenamed={(renamed) => {
                   if (account.view != null) {
                     account.show({ ...account.view, person: renamed });
                   }
                 }}
+                route={DISPLAY_NAME_ROUTE}
               />
             </Suspense>
           }
