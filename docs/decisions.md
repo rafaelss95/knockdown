@@ -500,11 +500,11 @@ A vote on the subject "set the ceiling" stores the group ceiling of the lot at t
 
 Why: the old screens show "approved on 12/03, number frozen". A ceiling that moved with every change of a cost line would let a bid drift above what the partners agreed to, and a number typed by one member could differ from what the others saw.
 
-### D-87 The gallery shows only the photos Knockdown knows
+### D-87 The gallery shows only the photos that load
 
-The lot answer carries a list of photos, each with its link, its origin, and when it was read. Today the list holds the first photo of a CAIXA lot, the address the import already builds. The viewer is ready for more photos, and the list grows when the reader of the CAIXA page learns to collect every photo of a listing.
+The lot answer carries a list of photos, each with its link, its origin, and when it was read. The list holds the first photo of a CAIXA lot, the address the import already builds, which ends in `21.jpg`. The answer also carries the next addresses of the same series, from `22.jpg` to `40.jpg`. The browser tries them one at a time in a hidden image, adds each one that loads to the gallery, and stops at the first that fails. A lot from another source, or a photo address outside that pattern, gets no addresses to try.
 
-Why: the old screens show 18 photos of a lot, but the CAIXA list has no photos, and the listing page could not be checked from here. Showing only links Knockdown has keeps the gallery from inventing photos.
+Why: the old screens show 18 photos of a lot, but the CAIXA list has no photos, and the listing page could not be checked from here, because the CAIXA site refuses data centers. Only the browser of the member reaches the CAIXA photos, so it is the one that can tell which addresses exist. A photo appears only after it loads, so the gallery never shows an invented photo, and stopping at the first failure keeps a lot with one photo at one extra request. The limit of 20 photos bounds the requests when the numbering has no gap.
 
 ### D-88 The reach of the group assumptions
 
@@ -598,6 +598,6 @@ Why: the group needs to know who changed what and when, and a deletion by mistak
 2. Save the group target with "Alvo do grupo" on the lots page. Until then, the verdicts use the system defaults and the cards do not move on their own.
 3. To receive the daily summary by e-mail, follow [operations.md](operations.md#daily-summary-by-e-mail).
 4. After the first daily run, read the CAIXA list check in "What changed" and say whether the download worked, so the automatic import can be built or dropped. The CAIXA firewall refused the download from a data center during development, so a refusal is likely.
-5. Share the saved HTML of a CAIXA listing page with many photos, so the gallery can read them all (D-87).
+5. Open a CAIXA lot with many photos and say whether the gallery shows them all, so the address series of D-87 can be confirmed or changed.
 
 The purchase structure, the income tax rate, and the breakdown of the R$ 33,574.11 stay open as tasks and lines on each lot, where the group settles them with its lawyer and accountant.

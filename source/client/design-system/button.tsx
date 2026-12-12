@@ -240,6 +240,19 @@ export function ToggleButton(props: ToggleButtonProps): ReactNode {
   );
 }
 
+export function ZoomButton(props: ZoomButtonProps): ReactNode {
+  return (
+    <button
+      aria-label={props.label}
+      className="zoom-button"
+      onClick={() => props.onClick()}
+      type="button"
+    >
+      {props.children}
+    </button>
+  );
+}
+
 export function buttonLook(tone: ButtonTone | undefined, size: ButtonSize | undefined): ButtonLook {
   return { className: buttonClass(tone ?? ButtonTone.SECONDARY), size: sizeOf(size) };
 }
@@ -351,3 +364,5 @@ type ToggleButtonProps = {
   look: ToggleLook;
   onClick: () => void;
 };
+
+type ZoomButtonProps = { children: ReactNode; label: string; onClick: () => void };

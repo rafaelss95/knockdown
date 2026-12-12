@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import type { TextSize, TextTone } from '#source/client/design-system/typography';
+import type { TextSize, TextTone, TextWeight } from '#source/client/design-system/typography';
 import { Text } from '#source/client/design-system/typography';
 import '#source/client/design-system/menu.css';
 import '#source/client/design-system/text-link.css';
@@ -14,7 +14,7 @@ export function TextLink(props: TextLinkProps): ReactNode {
       rel={props.isExternal === true ? 'noreferrer' : undefined}
       target={props.isExternal === true ? '_blank' : undefined}
     >
-      <Text icon={props.icon} size={props.size} tone={props.tone}>
+      <Text icon={props.icon} size={props.size} tone={props.tone} weight={props.weight}>
         {props.children}
       </Text>
     </a>
@@ -55,4 +55,5 @@ type TextLinkProps = {
   onFollow?: (() => void) | undefined;
   size?: TextSize | undefined;
   tone?: TextTone | undefined;
+  weight?: TextWeight | undefined;
 };

@@ -310,6 +310,15 @@ export function WifiOffIcon(props: IconProps): ReactNode {
   );
 }
 
+export function ZoomInIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path="M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M11 8v6M8 11h6"
+      tone={props.tone}
+    />
+  );
+}
+
 function IconPath(props: IconPathProps): ReactNode {
   return (
     <svg aria-hidden="true" className="icon" data-tone={props.tone} viewBox="0 0 24 24">

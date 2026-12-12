@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import type { CreatedLot } from '#source/contract/api';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { copy } from '#source/client/copy';
+import { copy, openPhotosText } from '#source/client/copy';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -27,7 +27,7 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
   );
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}`);
-  const open = await screen.findByRole('button', { name: 'Ver a foto' });
+  const open = await screen.findByRole('button', { name: openPhotosText(1) });
   expect(screen.getByText('1 / 1')).toBeVisible();
   fireEvent.click(open);
   const viewer = await loadedDialog(await screen.findByRole('dialog', { name: copy.photo.title }));

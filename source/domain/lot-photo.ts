@@ -1,4 +1,12 @@
-import type { Lot, LotSource } from '#source/domain/lot';
+import type { Lot } from '#source/domain/lot';
+import { LotSource } from '#source/domain/lot';
+
+const FIRST_CAIXA_PHOTO_NUMBER = 21;
+const MAXIMUM_PHOTO_COUNT = 20;
+const caixaPhotoPattern = new RegExp(
+  String.raw`^(?<series>https://venda-imoveis\.caixa\.gov\.br/fotos/F\d+)${String(FIRST_CAIXA_PHOTO_NUMBER)}\.jpg$`,
+  'u',
+);
 
 export function lotPhotos(lot: Lot, readAt: string): readonly LotPhoto[] {
   const link = lot.photoLink?.trim() ?? '';
@@ -6,6 +14,18 @@ export function lotPhotos(lot: Lot, readAt: string): readonly LotPhoto[] {
     return [];
   }
   return [{ link, readAt, source: lot.source }];
+}
+
+export function photoCandidates(lot: Lot, readAt: string): readonly LotPhoto[] {
+  const series = caixaPhotoPattern.exec(lot.photoLink?.trim() ?? '')?.groups?.series;
+  if (lot.source !== LotSource.CAIXA || series == null) {
+    return [];
+  }
+  return Array.from({ length: MAXIMUM_PHOTO_COUNT - 1 }, (_, offset) => ({
+    link: `${series}${String(FIRST_CAIXA_PHOTO_NUMBER + offset + 1)}.jpg`,
+    readAt,
+    source: lot.source,
+  }));
 }
 
 export type LotPhoto = { link: string; readAt: string; source: LotSource };

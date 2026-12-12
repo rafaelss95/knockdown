@@ -612,6 +612,7 @@ export const copy = {
     next: 'Próxima foto',
     previous: 'Foto anterior',
     title: 'Fotos do lote',
+    zoom: 'Ampliar',
   },
   pipeline: {
     cardsMoved: 'Cards movidos',
@@ -1555,7 +1556,7 @@ export function photoCounterText(position: number, count: number): string {
 }
 
 export function openPhotosText(count: number): string {
-  return count === 1 ? 'Ver a foto' : `Ver as ${String(count)} fotos`;
+  return count === 1 ? 'Ampliar a foto' : `Ampliar as ${String(count)} fotos`;
 }
 
 export function photoCaptionText(source: LotSource, date: string): string {

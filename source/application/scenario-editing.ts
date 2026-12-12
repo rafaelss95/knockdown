@@ -36,7 +36,7 @@ import { comparableSummary, pricePerSquareMeter } from '#source/domain/comparabl
 import { canItemize } from '#source/domain/cost-line';
 import { evidenceProblem } from '#source/domain/evidence';
 import { lotLock } from '#source/domain/lot-edit';
-import { lotPhotos } from '#source/domain/lot-photo';
+import { lotPhotos, photoCandidates } from '#source/domain/lot-photo';
 import { isShareInBasisPoints } from '#source/domain/money';
 import { isActiveColumn } from '#source/domain/pipeline';
 import { RecordFlag } from '#source/domain/record-reading';
@@ -89,6 +89,7 @@ export async function showLot(
     lock: lotLock(opportunity.lot),
     opportunity,
     people,
+    photoCandidates: photoCandidates(opportunity.lot, opportunity.createdAt),
     photos: lotPhotos(opportunity.lot, opportunity.createdAt),
     saleTerms,
     saleTermsHistory: changedVersions(await ports.saleTerms.history(opportunity.id)),
@@ -289,6 +290,7 @@ export type LotView = {
   lock: LotLock;
   opportunity: Opportunity;
   people: readonly Person[];
+  photoCandidates: readonly LotPhoto[];
   photos: readonly LotPhoto[];
   saleTerms: SaleTerms;
   saleTermsHistory: readonly SaleTermsChange[];

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { GalleryPhoto } from '#source/client/design-system/photo-gallery';
 import type { LotPageView } from '#source/contract/api';
 import { copy, openPhotosText, photoCaptionText, photoCounterText } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
@@ -12,6 +13,7 @@ const galleryLabels = {
   original: copy.lot.openOriginal,
   previous: copy.photo.previous,
   title: copy.photo.title,
+  zoom: copy.photo.zoom,
 };
 
 export function LotPhotos(props: LotPhotosProps): ReactNode {
@@ -19,18 +21,22 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
   if (props.view.photos.length === 0) {
     return null;
   }
+  const galleryPhoto = (photo: LotPhoto): GalleryPhoto => ({
+    alt: `${copy.photo.caption} ${lotTitle(lot)}`,
+    caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),
+    source: photo.link,
+  });
   return (
     <PhotoGallery
+      candidates={props.view.photoCandidates.map(galleryPhoto)}
       labels={galleryLabels}
       originalHref={lot.link}
-      photos={props.view.photos.map((photo) => ({
-        alt: `${copy.photo.caption} ${lotTitle(lot)}`,
-        caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),
-        source: photo.link,
-      }))}
+      photos={props.view.photos.map(galleryPhoto)}
       route="photos"
     />
   );
 }
+
+type LotPhoto = LotPageView['photos'][number];
 
 type LotPhotosProps = { view: LotPageView };

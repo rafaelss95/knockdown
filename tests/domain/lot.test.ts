@@ -13,7 +13,7 @@ import {
   usesUrbanAreaPrices,
   withFieldValue,
 } from '#source/domain/lot';
-import { lotPhotos } from '#source/domain/lot-photo';
+import { lotPhotos, photoCandidates } from '#source/domain/lot-photo';
 import { coastCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
@@ -184,4 +184,19 @@ test('lists the photo of a lot with where it came from and when it was read', ()
   ]);
   expect(lotPhotos(sampleLot({ photoLink: null }), readAt)).toEqual([]);
   expect(lotPhotos(sampleLot({ photoLink: '  ' }), readAt)).toEqual([]);
+});
+
+test('lists the next photo addresses of a CAIXA photo to try, and none for another address', () => {
+  const readAt = '2026-02-28T09:00:00.000Z';
+  const series = 'https://venda-imoveis.caixa.gov.br/fotos/F8444411400276';
+  const candidates = photoCandidates(sampleLot({ photoLink: `${series}21.jpg` }), readAt);
+  const [next] = candidates;
+  expect(next).toEqual({ link: `${series}22.jpg`, readAt, source: LotSource.CAIXA });
+  expect(candidates.at(-1)?.link).toBe(`${series}40.jpg`);
+  expect(photoCandidates(sampleLot({ photoLink: 'https://example.test/f.jpg' }), readAt)).toEqual(
+    [],
+  );
+  expect(
+    photoCandidates(sampleLot({ photoLink: `${series}21.jpg`, source: LotSource.MANUAL }), readAt),
+  ).toEqual([]);
 });

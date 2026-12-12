@@ -11,6 +11,7 @@ const labels = {
   original: copy.lot.openOriginal,
   previous: copy.photo.previous,
   title: copy.photo.title,
+  zoom: copy.photo.zoom,
 };
 const photos = ['sala', 'cozinha', 'quarto'].map((room) => ({
   alt: `Foto ${room}`,
@@ -22,6 +23,7 @@ const PLAIN_ROUTE = 'plain';
 test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {
   render(
     <PhotoGallery
+      candidates={[]}
       labels={labels}
       originalHref="https://example.test/lote"
       photos={photos}
@@ -29,7 +31,9 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
     />,
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
-  const trigger = screen.getByRole('button', { name: 'Ver as 3 fotos' });
+  expect(screen.getByText('1 / 3').closest('[data-side]')).toHaveAttribute('data-side', 'end');
+  expect(screen.getByText(copy.photo.zoom)).toBeVisible();
+  const trigger = screen.getByRole('button', { name: openPhotosText(photos.length) });
   fireEvent.click(trigger);
   const viewer = await screen.findByRole('dialog', { name: copy.photo.title });
   expect(within(viewer).getByText('legenda sala')).toBeVisible();
@@ -63,20 +67,21 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
-  expect(screen.getByRole('button', { name: 'Ver as 2 fotos' })).toBeVisible();
+  expect(screen.getByRole('button', { name: openPhotosText(photos.length - 1) })).toBeVisible();
 });
 
 test('shows one photo without arrows and nothing when every photo fails', async () => {
   const [first] = photos;
   const view = render(
     <PhotoGallery
+      candidates={[]}
       labels={labels}
       originalHref=""
       photos={first == null ? [] : [first]}
       route={PLAIN_ROUTE}
     />,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Ver a foto' }));
+  fireEvent.click(screen.getByRole('button', { name: openPhotosText(1) }));
   const viewer = await screen.findByRole('dialog', { name: copy.photo.title });
   expect(within(viewer).queryByRole('button', { name: copy.photo.next })).toBeNull();
   expect(within(viewer).queryByRole('link')).toBeNull();
@@ -84,4 +89,24 @@ test('shows one photo without arrows and nothing when every photo fails', async 
   await waitFor(() => {
     expect(view.container).toBeEmptyDOMElement();
   });
+});
+
+test('adds the next photos while their addresses load and stops at the first that fails', () => {
+  const [first, ...candidates] = photos;
+  render(
+    <PhotoGallery
+      candidates={candidates}
+      labels={labels}
+      originalHref=""
+      photos={first == null ? [] : [first]}
+      route={PLAIN_ROUTE}
+    />,
+  );
+  expect(screen.getByText('1 / 1')).toBeVisible();
+  const probe = (): Element | null => document.querySelector('img[hidden]');
+  fireEvent.load(probe() ?? document.body);
+  expect(screen.getByText('1 / 2')).toBeVisible();
+  fireEvent.error(probe() ?? document.body);
+  expect(probe()).toBeNull();
+  expect(screen.getByText('1 / 2')).toBeVisible();
 });
