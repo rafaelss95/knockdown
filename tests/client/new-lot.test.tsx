@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { createOpportunity } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
@@ -21,7 +21,7 @@ import {
   moneyLabel,
   startingWith,
 } from '#tests/client/controls';
-import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 import { sampleLot, testPorts } from '#tests/support/ports';
@@ -63,19 +63,15 @@ function type(label: string, value: string): void {
 
 async function openManualEntry(path: string): Promise<void> {
   openApplication(path);
-  await screen.findByRole('heading', { name: copy.lot.add });
-  fireEvent.click(screen.getByRole('button', { name: copy.import.manualEntry }));
+  fireEvent.click(await screen.findByRole('button', { name: copy.import.manualEntry }));
 }
 
 test('adds a lot by hand and opens it', async () => {
   const { groupId, worker } = await workerGroup();
-  openApplication(`/groups/${groupId}/opportunities/new`);
-  await screen.findByRole('heading', { name: copy.lot.add });
+  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  await screen.findByLabelText(copy.lot.link);
   expect(screen.getByText(copy.lot.addHelp)).toBeVisible();
-  expect(within(appBar()).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
-    'href',
-    `/groups/${groupId}`,
-  );
+  expect(screen.getByRole('heading', { name: copy.lot.add })).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   expect(screen.queryByLabelText(screenCopy.address.street)).toBeNull();
   expect(screen.getByRole('button', { name: copy.action.save })).toBeEnabled();
@@ -113,8 +109,8 @@ test('adds a lot by hand and opens it', async () => {
 
 test('asks for the link when save is pressed before the lot has data', async () => {
   const { groupPath, worker } = await workerGroup();
-  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
-  await screen.findByRole('heading', { name: copy.lot.add });
+  openApplication(`${groupPath.replace('/api', '')}?dialog=new-lot`);
+  await screen.findByLabelText(copy.lot.link);
   expect(screen.queryByLabelText(screenCopy.address.street)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
@@ -130,7 +126,7 @@ test('asks for the link when save is pressed before the lot has data', async () 
 
 test('registers a parking space and a lot whose kind is not identified', async () => {
   const { groupId, worker } = await workerGroup();
-  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
   type(screenCopy.address.street, 'Rua da Garagem');
   type(screenCopy.address.number, '1');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
@@ -149,7 +145,7 @@ test('registers a parking space and a lot whose kind is not identified', async (
   ).resolves.toBeVisible();
   const [parking] = await worker.ports.opportunities.forGroup(groupId);
   expect(parking?.lot.kind).toBe(PropertyKind.PARKING_SPACE);
-  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
   type(screenCopy.address.street, 'Rua Sem Nome');
   type(screenCopy.address.number, '2');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
@@ -179,7 +175,7 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
     sampleLot({ city, neighborhood: KNOWN_NEIGHBORHOOD }),
     { noticeLink: '', propertyRecordLink: '' },
   );
-  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
   type(screenCopy.address.street, 'Rua Nova');
   type(screenCopy.address.number, '9');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
@@ -224,7 +220,7 @@ test('fills the address from the postal code and locks what it brought', async (
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
-  await openManualEntry(`/groups/${groupId}/opportunities/new`);
+  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
   expect(screen.getByLabelText(screenCopy.address.city)).toBeDisabled();
   type(screenCopy.address.neighborhood, 'Siqueira Campos');
   type(screenCopy.address.postalCode, '4900');
@@ -272,7 +268,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
     },
   });
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
+  await openManualEntry(`${groupPath.replace('/api', '')}?dialog=new-lot`);
   type(screenCopy.address.postalCode, '49000000');
   await waitFor(() => {
     expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeDisabled();
@@ -295,7 +291,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
 
 test('keeps only digits in number fields and shapes the postal code as it is typed', async () => {
   const { groupPath } = await workerGroup();
-  await openManualEntry(`${groupPath.replace('/api', '')}/opportunities/new`);
+  await openManualEntry(`${groupPath.replace('/api', '')}?dialog=new-lot`);
   type(screenCopy.property.floor, '1a2º');
   expect(screen.getByLabelText(screenCopy.property.floor)).toHaveValue('12');
   type(screenCopy.property.floor, '123');
@@ -317,8 +313,8 @@ test('reads the link, fills the form, and shows where each value came from', asy
   const worker = serveLocalWorker({ ...testPorts(), listingPages: pages });
   const groupPath = await newGroupPath(apiClient(worker.ports));
   const groupId = groupPath.replace('/api/groups/', '');
-  openApplication(`/groups/${groupId}/opportunities/new`);
-  await screen.findByRole('heading', { name: copy.lot.add });
+  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  await screen.findByLabelText(copy.lot.link);
   type(copy.lot.link, `https://example.test/${FAILING_LINK_MARK}`);
   await expect(screen.findByText(screenCopy.reading.failed)).resolves.toBeVisible();
   expect(screen.queryByLabelText(screenCopy.filter.bedrooms)).toBeNull();
@@ -377,8 +373,8 @@ test('fills every kind of value the reader finds and saves them with the lot', a
   const pages = { text: vi.fn<(link: string) => Promise<string | null>>(async () => FULL_LISTING) };
   const worker = serveLocalWorker({ ...testPorts(), listingPages: pages });
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
-  await screen.findByRole('heading', { name: copy.lot.add });
+  openApplication(`${groupPath.replace('/api', '')}?dialog=new-lot`);
+  await screen.findByLabelText(copy.lot.link);
   type(copy.lot.link, 'https://leiloes.example.test/lote/7');
   await expect(
     screen.findByText(filledFromReadingText(FULL_FIELD_COUNT, screenCopy.reading.linkSourceName)),
@@ -415,8 +411,8 @@ test('fills every kind of value the reader finds and saves them with the lot', a
 
 test('says the link could not be read when the request fails', async () => {
   const { groupPath } = await workerGroup();
-  openApplication(`${groupPath.replace('/api', '')}/opportunities/new`);
-  await screen.findByRole('heading', { name: copy.lot.add });
+  openApplication(`${groupPath.replace('/api', '')}?dialog=new-lot`);
+  await screen.findByLabelText(copy.lot.link);
   vi.stubGlobal('fetch', async () => {
     throw new TypeError('offline');
   });

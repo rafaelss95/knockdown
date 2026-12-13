@@ -8,7 +8,6 @@ const LOWERCASE_D_CODE_POINT = 100;
 const javascriptExtension = String.fromCodePoint(LOWERCASE_J_CODE_POINT, LOWERCASE_S_CODE_POINT);
 const markdownExtension = String.fromCodePoint(LOWERCASE_M_CODE_POINT, LOWERCASE_D_CODE_POINT);
 const textFileExtensions = [
-  'astro',
   'css',
   'html',
   'json',

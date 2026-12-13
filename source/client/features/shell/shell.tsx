@@ -146,7 +146,6 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
   const groupId = useShellGroupId();
   const isOnList = useMatch('/groups/:groupId') != null;
   const isOnLot = useMatch('/opportunities/*') != null;
-  const isOnNewLot = useMatch('/groups/:groupId/opportunities/new') != null;
   const isOnBoard = useMatch('/groups/:groupId/funnel') != null;
   const isOnBids = useMatch('/groups/:groupId/bids') != null;
   const isOnImport = useMatch('/groups/:groupId/import') != null;
@@ -156,11 +155,7 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
     groupId == null ? groupsPath() : path(groupId);
   const isOnGroups = isOnMembers || isOnGroupList;
   const links: readonly NavigationLink[] = [
-    {
-      href: pathFor(groupLotsPath),
-      isCurrent: isOnList || isOnLot || isOnNewLot,
-      label: copy.lot.title,
-    },
+    { href: pathFor(groupLotsPath), isCurrent: isOnList || isOnLot, label: copy.lot.title },
     { href: pathFor(funnelPath), isCurrent: isOnBoard, label: copy.funnel.title },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bid.title },
   ];

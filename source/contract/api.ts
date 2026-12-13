@@ -265,15 +265,13 @@ export type ListSearchView = InferOutput<typeof listSearchViewSchema>;
 
 export type ListSearchesView = InferOutput<typeof listSearchesViewSchema>;
 
-export type LotListView = InferOutput<typeof lotListViewSchema>;
-
 export type NeighborhoodsView = InferOutput<typeof neighborhoodsViewSchema>;
 
 export type PersonView = InferOutput<typeof personViewSchema>;
 
 export type PostalAddressView = InferOutput<typeof postalAddressViewSchema>;
 
-export type RejectedLine = InferOutput<typeof rejectedLineSchema>;
+type RejectedLine = InferOutput<typeof rejectedLineSchema>;
 
 export type SettingsView = InferOutput<typeof settingsViewSchema>;
 

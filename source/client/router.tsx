@@ -42,7 +42,6 @@ const routeShapes: readonly RouteShape[] = [
     path: '/groups/:groupId/import',
     shape: { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE },
   },
-  { path: '/groups/:groupId/opportunities/new', shape: formShape },
   { path: '/groups/:groupId/funnel', shape: funnelShape },
   { path: '/groups/:groupId/settings', shape: formShape },
   { path: '/onboarding', shape: { columnCount: 3, rowCount: 3, variant: SkeletonVariant.FORM } },
@@ -106,11 +105,6 @@ const GroupLotsScreen = lazy(async () =>
     default: module.GroupLotsScreen,
   })),
 );
-const NewLotScreen = lazy(async () =>
-  import('#source/client/features/lots/new-lot-screen').then((module) => ({
-    default: module.NewLotScreen,
-  })),
-);
 const MembersScreen = lazy(async () =>
   import('#source/client/features/members/members-screen').then((module) => ({
     default: module.MembersScreen,
@@ -158,7 +152,6 @@ export function ApplicationRoutes(): ReactNode {
           <Route element={<BidsScreen />} path="/groups/:groupId/bids" />
           <Route element={<MembersScreen />} path="/groups/:groupId/settings" />
           <Route element={<ImportScreen />} path="/groups/:groupId/import" />
-          <Route element={<NewLotScreen />} path="/groups/:groupId/opportunities/new" />
           <Route element={<LotScreen />} path="/opportunities/:opportunityId" />
           <Route element={<EditLotRedirect />} path="/opportunities/:opportunityId/edit" />
           <Route element={<DossierScreen />} path="/opportunities/:opportunityId/dossier" />

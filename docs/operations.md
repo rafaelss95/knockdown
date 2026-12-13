@@ -112,4 +112,4 @@ When an API call answers with Cloudflare error 1102, or the Worker's Logs report
 
 ## Lockfile
 
-`package-lock.json` pins the same package versions as the atelier repository. Run `npm install` after changing a dependency and commit the new lockfile.
+`package-lock.json` pins every package version. Run `npm install` after changing a dependency and commit the new lockfile.

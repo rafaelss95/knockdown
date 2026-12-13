@@ -6,7 +6,6 @@ import {
   fallback,
   maxLength,
   maxValue,
-  minLength,
   minValue,
   nullish,
   number,
@@ -26,25 +25,11 @@ import {
 } from '#source/domain/field-limits';
 
 export const BODY_PROBLEM = 'request-body';
-const MINIMUM_TEXT_LENGTH = 1;
 
 export function textField(kind: TextKind, problem: string = textLimits[kind].problem) {
   return pipe(
     nullish(string(BODY_PROBLEM), ''),
     trim(),
-    maxLength(textLimits[kind].maximumLength, problem),
-  );
-}
-
-export function requiredTextField(
-  kind: TextKind,
-  missing: string,
-  problem: string = textLimits[kind].problem,
-) {
-  return pipe(
-    nullish(string(BODY_PROBLEM), ''),
-    trim(),
-    minLength(MINIMUM_TEXT_LENGTH, missing),
     maxLength(textLimits[kind].maximumLength, problem),
   );
 }

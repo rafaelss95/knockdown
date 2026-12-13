@@ -8,18 +8,7 @@ export type { SaleTermsChange } from '#source/application/scenario-editing';
 export type { ListFilter, ListRanges } from '#source/application/list-filter';
 export type { ArchiveNote, OpportunityListItem } from '#source/application/opportunities';
 export type { DecisionView } from '#source/application/votes';
-export type {
-  Activity,
-  Bid,
-  CityPrice,
-  Digest,
-  DealMember,
-  LotVersion,
-  Person,
-  StoredCostLine,
-  StoredDebt,
-  StoredReview,
-} from '#source/application/ports';
+export type { Activity, CityPrice, DealMember, StoredCostLine } from '#source/application/ports';
 
 export {
   DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS,
