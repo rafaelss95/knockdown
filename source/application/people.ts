@@ -249,7 +249,7 @@ export async function saveDecisionRule(
   groupId: string,
   rule: GroupRule,
 ): Promise<void> {
-  await requireGroup(ports, actor.id, groupId);
+  await requireAdmin(ports, actor.id, groupId);
   const stamp = auditStamp(ports, actor);
   await ports.groups.saveRule(groupId, rule, stamp);
   await ports.activities.add(

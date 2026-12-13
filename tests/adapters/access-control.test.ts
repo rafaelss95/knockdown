@@ -17,6 +17,7 @@ const adminRequests = [
   { body: {}, path: 'assumptions' },
   { body: { role: 'admin' }, path: 'members/:personId/role' },
   { body: {}, path: 'members/:personId/remove' },
+  { body: { rule: 'everyone', subject: 'enter-auction' }, path: 'rules' },
 ] as const;
 
 test('answers not found to a person outside the group on every group and lot endpoint, and changes nothing', async () => {

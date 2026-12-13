@@ -9,6 +9,7 @@ import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { FigureList } from '#source/client/design-system/figure-list';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, FormSection } from '#source/client/design-system/form-section';
 import { ListChecksIcon } from '#source/client/design-system/icon';
@@ -175,15 +176,29 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
         />
       </FormSection>
       <FormSection title={screenCopy.decision.groupVote}>
-        {props.view.details.rules.map((item) => (
-          <SelectField
-            defaultValue={item.rule}
-            key={item.subject}
-            label={decisionSubjectLabel(item.subject)}
-            name={item.subject}
-            options={ruleOptions}
-          />
-        ))}
+        {props.view.isAdmin ? (
+          props.view.details.rules.map((item) => (
+            <SelectField
+              defaultValue={item.rule}
+              key={item.subject}
+              label={decisionSubjectLabel(item.subject)}
+              name={item.subject}
+              options={ruleOptions}
+            />
+          ))
+        ) : (
+          <>
+            <FigureList
+              figures={props.view.details.rules.map((item) => ({
+                label: decisionSubjectLabel(item.subject),
+                value: decisionRuleLabel(item.rule),
+              }))}
+            />
+            <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
+              {screenCopy.decision.adminOnlyRules}
+            </Paragraph>
+          </>
+        )}
       </FormSection>
       <ProblemList problems={action.problems()} />
     </DialogForm.Root>

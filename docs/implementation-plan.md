@@ -207,7 +207,7 @@ Three reviews of the whole system, one each for the data and the decisions, the 
 | Fix the React warnings and fail a client test that writes to the console                                                                      | Review       | Done                |
 | Run the CI checks and eight test shards in parallel, with the coverage checked on the merged report                                           | Review       | Done                |
 | Move the Cloudflare secrets into the `production` environment and limit it to `main`                                                          | Review       | Waits for the owner |
-| Decide who changes the decision rules: an admin, a group vote, or the group creator as the requirements say                                   | FR-19        | Waits for the owner |
+| Let only an admin change the decision rules, as the owner chose                                                                               | FR-19        | Done                |
 | Delete an account and its personal data from the product, as the terms promise only by e-mail today                                           | Review       | Not started         |
 | Replace the bottom bar on small screens with a menu button                                                                                    | D-62         | Waits for the owner |
 | Keep or remove the marketplace test screen of M10                                                                                             | FR-30        | Waits for the owner |

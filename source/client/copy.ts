@@ -174,7 +174,7 @@ export const copy = {
     weeklyTriage: 'Lotes triados por semana, pela segunda-feira que abre a semana',
   },
   group: {
-    adminRule: 'só o admin edita o grupo, convida e remove membros',
+    adminRule: 'só o admin edita o grupo, convida e remove membros e muda as regras de decisão',
     create: 'Criar grupo',
     createHelp: 'Depois de salvar, configure as premissas e convide os sócios.',
     createShort: 'Criar grupo',

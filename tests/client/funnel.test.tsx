@@ -5,6 +5,7 @@ import { copy, problemTexts } from '#source/client/copy';
 import { formatCalendarDate, formatShortDate } from '#source/client/format';
 import {
   decisionRuleLabel,
+  decisionSubjectLabel,
   funnelColumnLabel,
   funnelRuleLabel,
   moveCardLabel,
@@ -22,7 +23,7 @@ import {
   moveLotsTitle,
   movedText,
 } from '#source/client/texts/sentences';
-import { DecisionRule } from '#source/domain/decision';
+import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { emptySaleTerms } from '#source/domain/sale-terms';
@@ -53,6 +54,7 @@ const CARD_VERDICTS = anyOf(
 );
 const DISCARD_REASON = 'Ocupado por terceiros';
 const FIRST_EMAIL = 'first@example.test';
+const SECOND_EMAIL = 'second@example.test';
 const STAGE_DATE = '2026-12-11';
 const STAGE_DAY_COUNT = 2;
 const STAGE_TIME = '10:00';
@@ -229,6 +231,23 @@ test('moves a card without dragging and puts it back when the move fails', async
     ).toBeVisible();
   });
   await expect(shownToast()).resolves.toBeVisible();
+});
+
+test('shows a partner the group vote rules without the way to change them', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, SECOND_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/funnel`);
+  await screen.findByRole('button', { name: copy.funnel.rulesAndAutomation });
+  const rules = await openDialog(document.body, copy.funnel.rulesAndAutomation);
+  await expect(within(rules).findByText(screenCopy.decision.adminOnlyRules)).resolves.toBeVisible();
+  expect(
+    within(rules).queryByRole('combobox', {
+      name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
+    }),
+  ).toBeNull();
+  expect(
+    within(rules).getByText(decisionSubjectLabel(DecisionSubject.ENTER_AUCTION)),
+  ).toBeVisible();
 });
 
 test('shows the rules of each column and edits the saved search and the group vote', async () => {

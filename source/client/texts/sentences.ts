@@ -278,7 +278,7 @@ export function adminLinkText(adminNames: string): string {
     adminNames.length === 0
       ? 'à pessoa marcada como Admin no grupo'
       : `a ${adminNames} ou à pessoa marcada como Admin no grupo`;
-  return `Convidar, editar grupo, remover membros e mudar premissas são ações de admin. Seu acesso aqui é de sócio: peça ${who}.`;
+  return `Convidar, editar grupo, remover membros, mudar premissas e mudar regras de decisão são ações de admin. Seu acesso aqui é de sócio: peça ${who}.`;
 }
 
 export function removeMemberText(name: string): string {

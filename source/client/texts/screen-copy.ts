@@ -159,6 +159,7 @@ export const screenCopy = {
     yearHint: 'O exercício da dívida, como o ano do IPTU.',
   },
   decision: {
+    adminOnlyRules: 'Só o admin do grupo muda as regras de decisão.',
     answerAgainst: 'Não',
     answerFor: 'Sim',
     empty: 'Nenhuma decisão votada ainda.',
