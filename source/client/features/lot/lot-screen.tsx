@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import type { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import type { LotPageView } from '#source/contract/api';
 import { loadLot } from '#source/client/api/lots';
@@ -8,6 +8,8 @@ import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tabs } from '#source/client/design-system/tabs';
+import { useAcceptedParameters } from '#source/client/dialog-routing';
+import { enumValue } from '#source/client/enums';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { AfterAuctionPanel } from '#source/client/features/lot/after-auction-panel';
 import { BidsPanel } from '#source/client/features/lot/bids-panel';
@@ -36,6 +38,7 @@ import { VerdictPanel } from '#source/client/features/lot/verdict-panel';
 import { useLoadedView } from '#source/client/loaded-view';
 import { lotTitle } from '#source/client/lot-summary';
 import { usePageTitle } from '#source/client/page-title';
+import { LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
 
 enum LotTab {
   CHECK = 'check',
@@ -46,6 +49,7 @@ const lotTabs = [
   { label: copy.lot.tabDecide, value: LotTab.DECIDE },
   { label: copy.lot.tabCheck, value: LotTab.CHECK },
 ] as const;
+const lotTabParameters = [LOT_TAB_PARAMETER] as const;
 
 export function LotScreen(): ReactNode {
   const params = useParams();
@@ -62,7 +66,24 @@ export function LotScreen(): ReactNode {
 }
 
 function LotContent(props: LotContentProps): ReactNode {
-  const [tab, setTab] = useState<LotTab>(LotTab.DECIDE);
+  const location = useLocation();
+  const navigate = useNavigate();
+  useAcceptedParameters(lotTabParameters);
+  const tab =
+    enumValue(
+      Object.values(LotTab),
+      new URLSearchParams(location.search).get(LOT_TAB_PARAMETER) ?? '',
+    ) ?? LotTab.DECIDE;
+  const setTab = (next: LotTab): void => {
+    void navigate(
+      {
+        hash: location.hash,
+        pathname: location.pathname,
+        search: tabSearch(location.search, next),
+      },
+      { replace: true },
+    );
+  };
   const [isRecordingBid, setIsRecordingBid] = useState(false);
   const registerBid = (): void => {
     setTab(LotTab.DECIDE);
@@ -156,6 +177,20 @@ function LotContent(props: LotContentProps): ReactNode {
       {content()}
     </>
   );
+}
+
+function tabSearch(search: string, tab: LotTab): string {
+  const parameters = new URLSearchParams(search);
+  switch (tab) {
+    case LotTab.CHECK:
+      parameters.set(LOT_TAB_PARAMETER, tab);
+      break;
+    case LotTab.DECIDE:
+      parameters.delete(LOT_TAB_PARAMETER);
+      break;
+  }
+  const text = parameters.toString();
+  return text.length === 0 ? '' : `?${text}`;
 }
 
 type LotContentProps = {
