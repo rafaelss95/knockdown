@@ -71,7 +71,7 @@ Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow r
 6. Applies the migrations in `migrations` to the remote database and prints what it applied.
 7. Deploys the Worker.
 
-A failed migration stops the deploy before the Worker changes. A new migration only adds tables, columns, and indexes, and a check refuses one that renames or drops a column or a table: the old Worker keeps running between the migration and the deploy, and a rename would break it. Remove an old column in a later release, once no deployed Worker reads it.
+A failed migration stops the deploy before the Worker changes. A new migration only adds tables, columns, and indexes, and a check refuses one that renames or drops a column or a table: the old Worker keeps running between the migration and the deploy, and a rename would break it. Remove an old column in a later release, once no deployed Worker reads it. A push to `main` applies every migration in the folder, so each one has its fingerprint in `source/checks/applied-migrations.ts`, and the check refuses a migration without one or one whose text changed after it was recorded. The check prints the line to add for a new migration. A fix to an applied migration goes in a new one.
 
 ## Rollback
 

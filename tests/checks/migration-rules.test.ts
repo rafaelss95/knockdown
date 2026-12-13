@@ -1,7 +1,12 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { appliedMigrationFingerprints } from '#source/checks/applied-migrations';
 import { migrationProblems } from '#source/checks/migration-rules';
+import { repositoryRoot } from '#tests/repository-root';
 
-const NEW_MIGRATION = 'migrations/0032_lot_notes.sql';
+const APPLIED_MIGRATION = 'migrations/0030_funnel_column.sql';
+const NEW_MIGRATION = 'migrations/0099_lot_notes.sql';
 
 test('refuses a new migration that renames or drops a column or a table', () => {
   for (const statement of [
@@ -10,18 +15,36 @@ test('refuses a new migration that renames or drops a column or a table', () => 
     'ALTER TABLE lots DROP COLUMN note;',
     'DROP TABLE lots;',
   ]) {
-    expect(migrationProblems(NEW_MIGRATION, statement)).toHaveLength(1);
+    expect(migrationProblems(NEW_MIGRATION, statement)).toEqual([
+      expect.stringContaining('has no recorded fingerprint'),
+      expect.stringContaining('renames or drops'),
+    ]);
   }
 });
 
-test('lets additions, index changes, and the migrations already applied through', () => {
-  expect(migrationProblems(NEW_MIGRATION, 'ALTER TABLE lots ADD COLUMN notes TEXT;')).toEqual([]);
-  expect(migrationProblems(NEW_MIGRATION, 'DROP INDEX lots_by_group;')).toEqual([]);
-  expect(
-    migrationProblems(
-      'migrations/0030_funnel_column.sql',
-      'ALTER TABLE opportunities RENAME COLUMN pipeline_column TO funnel_column;',
-    ),
-  ).toEqual([]);
+test('asks to record a new migration and lets additions and index changes through', () => {
+  for (const statement of [
+    'ALTER TABLE lots ADD COLUMN notes TEXT;',
+    'DROP INDEX lots_by_group;',
+  ]) {
+    expect(migrationProblems(NEW_MIGRATION, statement)).toEqual([
+      expect.stringContaining('has no recorded fingerprint'),
+    ]);
+  }
   expect(migrationProblems('source/notes.ts', 'DROP TABLE lots;')).toEqual([]);
+});
+
+test('refuses a change to a migration production already applied', () => {
+  const text = readFileSync(join(repositoryRoot(), APPLIED_MIGRATION), 'utf8');
+  expect(migrationProblems(APPLIED_MIGRATION, text)).toEqual([]);
+  expect(migrationProblems(APPLIED_MIGRATION, `${text}\nDROP INDEX lots_by_group;`)).toEqual([
+    expect.stringContaining('changed after production applied it'),
+  ]);
+});
+
+test('records every migration in the folder and no migration that is gone', () => {
+  const fileNames = readdirSync(join(repositoryRoot(), 'migrations')).filter((fileName) =>
+    fileName.endsWith('.sql'),
+  );
+  expect(Object.keys(appliedMigrationFingerprints)).toEqual(fileNames.toSorted());
 });

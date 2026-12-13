@@ -211,7 +211,7 @@ Three reviews of the whole system, one each for the data and the decisions, the 
 | Delete an account and its personal data from the product, as the terms promise only by e-mail today                                           | Review       | Not started         |
 | Replace the bottom bar on small screens with a menu button                                                                                    | D-62         | Waits for the owner |
 | Keep or remove the marketplace test screen of M10                                                                                             | FR-30        | Waits for the owner |
-| Check that a migration already applied in production never changes                                                                            | Review       | Not started         |
+| Check that a migration already applied in production never changes                                                                            | Review       | Done                |
 | Parse each file once in `npm run check:source`                                                                                                | Review       | Not started         |
 
 ## Working rules
