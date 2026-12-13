@@ -3,6 +3,12 @@ import { stripJsonComments } from '#source/checks/oxlint-rules';
 const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;
 const restorePointPattern = /^--(?:bookmark|timestamp)=\S+$/u;
+const BACKUP_BUCKET = 'knockdown-backups';
+const WEEK_IN_MILLISECONDS = 604_800_000;
+const WEEKLY_BACKUP_COUNT = 8;
+const MONTH_DIGIT_COUNT = 2;
+const MISSING_DAILY_RUN_QUERY =
+  "SELECT COUNT(*) AS missing_count FROM purchase_groups WHERE is_deleted = 0 AND NOT EXISTS (SELECT 1 FROM activities WHERE activities.group_id = purchase_groups.id AND activities.kind = 'daily-run' AND activities.created_at >= date('now'))";
 
 export function deploySettings(
   environment: Readonly<Record<string, string | undefined>>,
@@ -38,6 +44,34 @@ export function databaseIdFrom(listOutput: string): string | null {
     }
   }
   return null;
+}
+
+export function backupBucket(): string {
+  return BACKUP_BUCKET;
+}
+
+export function backupKeys(moment: Date): readonly string[] {
+  const weekSlot = Math.floor(moment.getTime() / WEEK_IN_MILLISECONDS) % WEEKLY_BACKUP_COUNT;
+  const month = String(moment.getUTCMonth() + 1).padStart(MONTH_DIGIT_COUNT, '0');
+  return [`weekly/week-${String(weekSlot)}.sql.gz`, `monthly/month-${month}.sql.gz`];
+}
+
+export function missingDailyRunQuery(): string {
+  return MISSING_DAILY_RUN_QUERY;
+}
+
+export function missingDailyRunCountFrom(executeOutput: string): number {
+  const parsed: unknown = JSON.parse(executeOutput);
+  const statements: readonly unknown[] = Array.isArray(parsed) ? parsed : [];
+  const [statement] = statements;
+  const results = fieldOf(statement, 'results');
+  const rows: readonly unknown[] = Array.isArray(results) ? results : [];
+  const [row] = rows;
+  const count = fieldOf(row, 'missing_count');
+  if (typeof count !== 'number') {
+    throw new TypeError('The daily run query did not answer with a count.');
+  }
+  return count;
 }
 
 export function restorePointFrom(commandArguments: readonly string[]): string | null {
@@ -86,3 +120,10 @@ function textEntries(value: unknown): Readonly<Record<string, string>> {
 }
 
 export type DeploySettings = { accessAudience: string; accessTeamDomain: string };
+
+function fieldOf(value: unknown, name: string): unknown {
+  if (typeof value !== 'object' || value == null) {
+    return null;
+  }
+  return Object.fromEntries(Object.entries(value))[name];
+}

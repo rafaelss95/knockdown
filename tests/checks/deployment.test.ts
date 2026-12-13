@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
+  backupKeys,
   databaseIdFrom,
   databaseName,
   deployConfiguration,
@@ -97,4 +98,15 @@ test('runs the daily job at the time the interface names', () => {
   });
   const runTime = new Date(auctionInstant(SAMPLE_DATE, DAILY_RUN_CLOCK_TIME));
   expect(runTime.getUTCHours()).toBe(DAILY_RUN_HOUR_IN_UTC);
+});
+
+test('keeps eight weekly backups and one for each month', () => {
+  expect(backupKeys(new Date('2026-12-13T06:00:00Z'))).toEqual([
+    'weekly/week-3.sql.gz',
+    'monthly/month-12.sql.gz',
+  ]);
+  expect(backupKeys(new Date('2026-12-20T06:00:00Z'))).toEqual([
+    'weekly/week-4.sql.gz',
+    'monthly/month-12.sql.gz',
+  ]);
 });

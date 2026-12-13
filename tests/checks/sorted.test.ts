@@ -209,4 +209,10 @@ test('keeps the steps of the check script and of each workflow in order', () => 
     'ci.yml runs npm test, npm run lint out of order',
   ]);
   expect(workflowStepProblems('ci.yml', workflow.replace('npm test', 'npm run check'))).toEqual([]);
+  expect(
+    workflowStepProblems(
+      'ci.yml',
+      workflow.replace('      - run: npm ci', '      - uses: ./.github/actions/setup'),
+    ),
+  ).toEqual(['ci.yml runs npm test, npm run lint out of order']);
 });

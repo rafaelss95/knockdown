@@ -6,5 +6,6 @@
 .wrangler/
 coverage/
 dist/
+knockdown-backup.sql*
 node_modules/
 wrangler.deploy.json

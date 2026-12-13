@@ -22,7 +22,7 @@ There is nothing to turn on. Knockdown starts on the Free plan, and the import s
 
 1. Open the Cloudflare dashboard, then My Profile, then API Tokens, then Create Token.
 2. Start from the "Edit Cloudflare Workers" template.
-3. Add the permission Account, D1, Edit.
+3. Add the permissions Account, D1, Edit and Account, Workers R2 Storage, Edit. The second one lets the weekly backup write to R2.
 4. Limit the token to your account and create it.
 
 ### 3. Add the GitHub secrets
@@ -34,7 +34,7 @@ The Deploy job runs in the `production` environment of the repository, and only 
 | `CLOUDFLARE_API_TOKEN`  | The token from step 2                                          |
 | `CLOUDFLARE_ACCOUNT_ID` | The account identifier shown on the Workers and Pages overview |
 
-The next push to `main`, or a manual run of the Deploy workflow, creates the `knockdown` D1 database if it does not exist, applies the migrations, and deploys the Worker to `knockdown.<your-subdomain>.workers.dev`.
+The Backup and Daily run check workflows use the same environment and secrets. The next push to `main`, or a manual run of the Deploy workflow, creates the `knockdown` D1 database if it does not exist, applies the migrations, and deploys the Worker to `knockdown.<your-subdomain>.workers.dev`.
 
 ### 4. Protect the Worker with Cloudflare Access
 
@@ -87,9 +87,9 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 - Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The browser sends the list in parts of 100 lines, and the result lists every row Knockdown could not read, with the reason. If an import stops, the parts already sent stay saved, and sending the same file again finishes it without repeating lots.
 - Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.
-- Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "What changed": the cards it checked and moved, the worthwhile lots, the e-mails sent, and one entry per state that says whether the CAIXA list could be downloaded without an upload.
+- Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "What changed": the cards it checked and moved, the worthwhile lots, the e-mails sent, and one entry per state that says whether the CAIXA list could be downloaded without an upload. At 07:00 the Daily run check workflow counts the groups without a run that day. When one is missing, the workflow fails and opens an issue labeled `daily-run`, or comments on the one still open, so GitHub e-mails the repository owner. The Worker logs then show `daily-run-failed` with the group and the error. Close the issue once the run works again.
 - Assumptions: the Members page holds the group assumptions. Each lot uses them for every input nobody typed, and the verdict follows them.
-- Backups: D1 keeps a point-in-time history for 7 days on the Workers Free plan and 30 on Workers Paid. Restore as described in [Rollback](#rollback).
+- Backups: D1 keeps a point-in-time history for 7 days on the Workers Free plan and 30 on Workers Paid. Restore as described in [Rollback](#rollback). Every Sunday at 03:00 Brazil time the Backup workflow also exports the whole database to the private R2 bucket `knockdown-backups`, as `weekly/week-<n>.sql.gz` in eight slots that rotate and `monthly/month-<mm>.sql.gz` with the latest export of each month, so the bucket holds about two months of weeks and a year of months. A failed backup opens an issue labeled `backup`. To restore an export, download it from the bucket, unzip it, create a new D1 database, and run `npx wrangler d1 execute <name> --remote --file=<file>` on it before pointing the Worker at it. GitHub turns off scheduled workflows after 60 days without activity in the repository, so run either workflow by hand from the Actions tab once in a while if the repository goes quiet.
 - Logs: Workers observability is on. Open the Worker in the dashboard, then Logs.
 
 ## Daily summary by e-mail

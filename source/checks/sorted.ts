@@ -47,7 +47,9 @@ export function checkScriptProblems(text: string): readonly string[] {
 
 export function workflowStepProblems(filePath: string, text: string): readonly string[] {
   const problems: string[] = [];
-  for (const block of text.split(/^ {6}- run: npm ci$/mu).slice(1)) {
+  for (const block of text
+    .split(/^ {6}- (?:run: npm ci|uses: \.\/\.github\/actions\/setup)$/mu)
+    .slice(1)) {
     const steps: string[] = [];
     for (const line of block.split('\n').slice(1)) {
       const step = /^ {6}- run: (?<step>npm .+)$/u.exec(line)?.groups?.step;

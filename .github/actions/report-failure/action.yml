@@ -1,0 +1,29 @@
+name: Report a failed scheduled run
+description: Opens an issue for the failure, or comments on the one still open, so the repository owner gets an e-mail.
+inputs:
+  label:
+    description: Label that groups the issues of one scheduled workflow.
+    required: true
+  title:
+    description: Title of a new issue.
+    required: true
+runs:
+  using: composite
+  steps:
+    - env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+        LABEL: ${{ inputs.label }}
+        OWNER: ${{ github.repository_owner }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        TITLE: ${{ inputs.title }}
+      run: |
+        gh label create "$LABEL" --color B60205 --force
+        number=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+        body="@$OWNER the scheduled run failed: $RUN_URL"
+        if [ -z "$number" ]; then
+          gh issue create --label "$LABEL" --title "$TITLE" --body "$body"
+        else
+          gh issue comment "$number" --body "$body"
+        fi
+      shell: bash
