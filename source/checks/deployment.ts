@@ -58,11 +58,26 @@ export function deployConfiguration(
     },
   ];
   configuration.vars = {
+    ...textEntries(configuration.vars),
     ACCESS_AUDIENCE: settings.accessAudience,
     ACCESS_TEAM_DOMAIN: settings.accessTeamDomain,
     AUTHENTICATION_MODE: 'access',
   };
   return `${JSON.stringify(configuration, null, JSON_INDENT_IN_SPACES)}\n`;
+}
+
+function textEntries(value: unknown): Readonly<Record<string, string>> {
+  if (typeof value !== 'object' || value == null) {
+    return {};
+  }
+  const entries: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry !== 'string') {
+      continue;
+    }
+    entries[key] = entry;
+  }
+  return entries;
 }
 
 export type DeploySettings = { accessAudience: string; accessTeamDomain: string };

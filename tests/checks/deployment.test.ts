@@ -36,7 +36,7 @@ test('finds the knockdown database in the wrangler list', () => {
 test('writes the deploy configuration with the database and the Access variables', () => {
   const configuration: unknown = JSON.parse(
     deployConfiguration(
-      '{ "name": "knockdown", "vars": { "AUTHENTICATION_MODE": "development" } }',
+      '{ "name": "knockdown", "vars": { "APPLICATION_URL": "https://knockdown.example.test", "AUTHENTICATION_MODE": "development", "DIGEST_SENDER": "knockdown@example.test" } }',
       'database-uuid',
       { accessAudience: 'audience', accessTeamDomain: 'https://team.cloudflareaccess.com' },
     ),
@@ -54,7 +54,9 @@ test('writes the deploy configuration with the database and the Access variables
     vars: {
       ACCESS_AUDIENCE: 'audience',
       ACCESS_TEAM_DOMAIN: 'https://team.cloudflareaccess.com',
+      APPLICATION_URL: 'https://knockdown.example.test',
       AUTHENTICATION_MODE: 'access',
+      DIGEST_SENDER: 'knockdown@example.test',
     },
   });
   expect(() =>
