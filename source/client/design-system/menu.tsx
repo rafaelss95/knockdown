@@ -7,6 +7,7 @@ import {
   buttonClasses,
   ButtonSize,
   ButtonLook,
+  SelectorFace,
 } from '#source/client/design-system/button';
 import { CheckIcon, ChevronDownIcon, MoreIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/button.css';
@@ -32,7 +33,11 @@ export enum MenuTriggerLook {
 
 function MenuRoot(props: MenuProps): ReactNode {
   return (
-    <BaseMenu.Root modal={false} onOpenChange={(isOpen) => props.onOpenChange?.(isOpen)}>
+    <BaseMenu.Root
+      defaultOpen={props.isOpenAtStart}
+      modal={false}
+      onOpenChange={(isOpen) => props.onOpenChange?.(isOpen)}
+    >
       <MenuTrigger
         icon={props.icon}
         label={props.label}
@@ -237,8 +242,7 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
     case MenuTriggerLook.SELECTOR:
       return (
         <BaseMenu.Trigger className="menu-selector">
-          <span className="menu-selector-name">{props.label}</span>
-          <ChevronDownIcon />
+          <SelectorFace label={props.label} />
         </BaseMenu.Trigger>
       );
   }
@@ -271,6 +275,7 @@ type MenuProps = {
   align?: MenuAlignment | undefined;
   children: ReactNode;
   icon?: IconComponent | undefined;
+  isOpenAtStart?: boolean | undefined;
   label: string;
   look: MenuTriggerLook;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;

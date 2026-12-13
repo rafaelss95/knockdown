@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation, useMatch } from 'react-router';
 import type { NavigationLink } from '#source/client/design-system/app-shell';
-import { AccountProvider, useAccount, useAccountState } from '#source/client/account';
+import { AccountProvider, initialsOf, useAccount, useAccountState } from '#source/client/account';
 import { useOnline } from '#source/client/connection';
 import { copy } from '#source/client/copy';
 import { useCurrentGroupId } from '#source/client/current-group';
@@ -15,15 +15,19 @@ import {
   OfflineBanner,
   TabBar,
 } from '#source/client/design-system/app-shell';
-import { IconButton, IconButtonShape, IconLink } from '#source/client/design-system/button';
-import { ArrowRightIcon, BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
-import { Menu, MenuTriggerLook } from '#source/client/design-system/menu';
+import {
+  IconButton,
+  IconButtonShape,
+  IconLink,
+  PendingAvatarTrigger,
+  PendingSelectorTrigger,
+} from '#source/client/design-system/button';
+import { BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
 import { PageHeaderAccessory } from '#source/client/design-system/page-header';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { SessionExpiredPage } from '#source/client/features/common/failure-panel';
-import { AccountMenu } from '#source/client/features/shell/account-menu';
 import { NotificationBell } from '#source/client/features/shell/notifications';
 import {
   bidsPath,
@@ -38,7 +42,16 @@ import {
 import { useSessionExpired, useSignedOut } from '#source/client/session';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme';
 
-const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
+const AccountMenu = lazy(async () =>
+  import('#source/client/features/shell/account-menu').then((module) => ({
+    default: module.AccountMenu,
+  })),
+);
+const GroupMenu = lazy(async () =>
+  import('#source/client/features/shell/group-menu').then((module) => ({
+    default: module.GroupMenu,
+  })),
+);
 
 export function Shell(props: ShellProps): ReactNode {
   const account = useAccountState();
@@ -69,7 +82,7 @@ export function Shell(props: ShellProps): ReactNode {
         {isSessionExpired ? (
           <SessionExpiredPage />
         ) : (
-          <PageHeaderAccessory value={<AccountMenu />}>{props.children}</PageHeaderAccessory>
+          <PageHeaderAccessory value={<ShellAccount />}>{props.children}</PageHeaderAccessory>
         )}
       </AppShell>
     </AccountProvider>
@@ -90,7 +103,7 @@ function ShellBar(): ReactNode {
             <IconLink href={vocabularyPath()} icon={BookIcon} label={copy.vocabulary.title} />
           )}
           <NotificationBell />
-          <AccountMenu />
+          <ShellAccount />
         </>
       }
       start={
@@ -172,46 +185,47 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
 function GroupSelector(): ReactNode {
   const account = useAccount();
   const groupId = useShellGroupId();
-  const location = useLocation();
+  const [isOpenAtStart, setIsOpenAtStart] = useState(false);
   const groups = account.view?.groups ?? [];
   const current = groups.find((group) => group.id === groupId);
   if (groupId == null || current == null) {
     return null;
   }
   return (
-    <Menu.Root
-      label={current.name}
-      look={MenuTriggerLook.SELECTOR}
-      onOpenChange={(isOpen) => {
-        if (isOpen) {
-          account.reload();
-        }
-      }}
+    <Suspense
+      fallback={
+        <PendingSelectorTrigger
+          label={current.name}
+          onPress={() => {
+            setIsOpenAtStart(true);
+          }}
+        />
+      }
     >
-      {groups.map((group) => (
-        <Menu.Link
-          href={switchedGroupPath(location.pathname, group.id)}
-          isCurrent={group.id === groupId}
-          key={group.id}
-        >
-          {group.name}
-        </Menu.Link>
-      ))}
-      <Menu.Divider />
-      <Menu.Link href={groupsPath()} isQuiet trailingIcon={ArrowRightIcon}>
-        {copy.group.seeAll}
-      </Menu.Link>
-    </Menu.Root>
+      <GroupMenu currentId={groupId} isOpenAtStart={isOpenAtStart} />
+    </Suspense>
   );
 }
 
-function switchedGroupPath(pathname: string, groupId: string): string {
-  const match = groupPathPattern.exec(pathname);
-  if (match == null) {
-    return groupLotsPath(groupId);
-  }
-  const [, rest = ''] = match;
-  return `/groups/${groupId}${rest}`;
+function ShellAccount(): ReactNode {
+  const account = useAccount();
+  const [isOpenAtStart, setIsOpenAtStart] = useState(false);
+  const person = account.view?.person ?? null;
+  return (
+    <Suspense
+      fallback={
+        <PendingAvatarTrigger
+          avatarText={person == null ? '' : initialsOf(person.displayName)}
+          label={person?.displayName ?? copy.account.accessIdentity}
+          onPress={() => {
+            setIsOpenAtStart(true);
+          }}
+        />
+      }
+    >
+      <AccountMenu isOpenAtStart={isOpenAtStart} />
+    </Suspense>
+  );
 }
 
 function ThemeToggle(): ReactNode {

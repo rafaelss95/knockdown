@@ -34,11 +34,11 @@ const themeChoices = [
   { label: copy.theme.dark, value: Theme.DARK },
 ] as const;
 
-export function AccountMenu(): ReactNode {
+export function AccountMenu(props: AccountMenuProps): ReactNode {
   const account = useAccount();
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(props.isOpenAtStart);
   const isSmallScreen = useSmallScreen();
   const close = (): void => {
     setIsOpen(false);
@@ -113,3 +113,5 @@ export function AccountMenu(): ReactNode {
     </AvatarMenu>
   );
 }
+
+type AccountMenuProps = { isOpenAtStart: boolean };

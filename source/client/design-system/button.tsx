@@ -1,11 +1,19 @@
 import type { PointerEvent, ReactNode, RefObject } from 'react';
 import { useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { useIsFormBusy } from '#source/client/design-system/form-scope';
-import { ArrowRightIcon, ArrowUpRightIcon, GripIcon } from '#source/client/design-system/icon';
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  ChevronDownIcon,
+  GripIcon,
+} from '#source/client/design-system/icon';
+import '#source/client/design-system/avatar-menu.css';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/count-badge.css';
 import '#source/client/design-system/icon.css';
+import '#source/client/design-system/menu.css';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
@@ -231,6 +239,44 @@ function iconButtonClass(shape: IconButtonShape): string {
   }
 }
 
+export function SelectorFace(props: SelectorFaceProps): ReactNode {
+  return (
+    <>
+      <span className="menu-selector-name">{props.label}</span>
+      <ChevronDownIcon />
+    </>
+  );
+}
+
+export function PendingSelectorTrigger(props: PendingSelectorTriggerProps): ReactNode {
+  return (
+    <button
+      aria-expanded="false"
+      aria-haspopup="menu"
+      className="menu-selector"
+      onClick={props.onPress}
+      type="button"
+    >
+      <SelectorFace label={props.label} />
+    </button>
+  );
+}
+
+export function PendingAvatarTrigger(props: PendingAvatarTriggerProps): ReactNode {
+  return (
+    <button
+      aria-expanded="false"
+      aria-haspopup="dialog"
+      aria-label={props.label}
+      className="account-button"
+      onClick={props.onPress}
+      type="button"
+    >
+      <Avatar size={AvatarSize.MEDIUM} text={props.avatarText} />
+    </button>
+  );
+}
+
 export function IconLink(props: IconLinkProps): ReactNode {
   return (
     <Tooltip label={props.label}>
@@ -370,6 +416,12 @@ type ButtonProps = {
 };
 
 type IconLinkProps = { href: string; icon: IconComponent; label: string };
+
+type PendingAvatarTriggerProps = { avatarText: string; label: string; onPress: () => void };
+
+type PendingSelectorTriggerProps = { label: string; onPress: () => void };
+
+type SelectorFaceProps = { label: string };
 
 type IconButtonProps = {
   badge?: string | null | undefined;
