@@ -1,7 +1,7 @@
 @import "#source/client/styles/breakpoints.css";
 
-.wizard-aside,
-.wizard-card {
+.wizard-panel[data-look="aside"],
+.wizard-panel[data-look="card"] {
   box-sizing: border-box;
 }
 
@@ -48,7 +48,7 @@
   padding: 1.375rem 2rem 2.25rem;
 }
 
-.wizard-aside {
+.wizard-panel[data-look="aside"] {
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-card);
@@ -60,7 +60,7 @@
   width: 18.75rem;
 }
 
-.wizard-card {
+.wizard-panel[data-look="card"] {
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-panel);
@@ -92,7 +92,7 @@
   line-height: 1.55;
 }
 
-.note-grid {
+.wizard-list[data-look="notes"] {
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -145,7 +145,7 @@
   line-height: 1.3;
 }
 
-.legend-list {
+.wizard-list[data-look="legend"] {
   display: flex;
   flex-direction: column;
   list-style: none;
@@ -159,19 +159,19 @@
   padding: 0.25rem 0;
 }
 
-.legend-list .fill-mark {
+.wizard-list[data-look="legend"] .fill-mark {
   border: 0.075rem solid var(--color-control);
   grid-row: span 2;
   height: 0.6875rem;
   width: 0.6875rem;
 }
 
-.legend-list .fill-mark[data-level="full"] {
+.wizard-list[data-look="legend"] .fill-mark[data-level="full"] {
   background: var(--color-text);
   border-color: var(--color-text);
 }
 
-.legend-list .fill-mark[data-level="half"] {
+.wizard-list[data-look="legend"] .fill-mark[data-level="half"] {
   background: linear-gradient(90deg, var(--color-text-soft) 50%, transparent 50%);
 }
 
@@ -190,7 +190,7 @@
   line-height: 1.45;
 }
 
-.numbered-steps {
+.wizard-list[data-look="numbered"] {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
@@ -258,7 +258,7 @@
       padding: 0;
     }
 
-  .wizard-card {
+  .wizard-panel[data-look="card"] {
       border: 0;
       border-radius: 1rem;
       flex: none;
@@ -267,7 +267,7 @@
       padding: 1.125rem;
     }
 
-  .wizard-aside {
+  .wizard-panel[data-look="aside"] {
       border: 0;
       border-radius: var(--radius-panel);
       gap: 0.375rem;
@@ -292,7 +292,7 @@
       line-height: 1.4;
     }
 
-  .note-grid {
+  .wizard-list[data-look="notes"] {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -338,22 +338,22 @@
       padding: 0;
     }
 
-  .legend-list .fill-mark {
+  .wizard-list[data-look="legend"] .fill-mark {
       border: 0;
       border-radius: var(--radius-avatar);
       height: 0.375rem;
       width: 0.375rem;
     }
 
-  .legend-list .fill-mark[data-level="full"] {
+  .wizard-list[data-look="legend"] .fill-mark[data-level="full"] {
       background: var(--color-success);
     }
 
-  .legend-list .fill-mark[data-level="half"] {
+  .wizard-list[data-look="legend"] .fill-mark[data-level="half"] {
       background: var(--color-amber);
     }
 
-  .legend-list .fill-mark[data-level="empty"] {
+  .wizard-list[data-look="legend"] .fill-mark[data-level="empty"] {
       background: var(--color-danger);
     }
 
@@ -371,7 +371,7 @@
       display: none;
     }
 
-  .numbered-steps {
+  .wizard-list[data-look="numbered"] {
       gap: 0.375rem;
     }
 

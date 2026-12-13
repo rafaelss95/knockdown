@@ -4,14 +4,14 @@ import '#source/client/design-system/app-shell.css';
 import '#source/client/design-system/wizard-frame.css';
 
 export enum WizardListLook {
-  LEGEND = 'legend-list',
-  NOTES = 'note-grid',
-  NUMBERED = 'numbered-steps',
+  LEGEND = 'legend',
+  NOTES = 'notes',
+  NUMBERED = 'numbered',
 }
 
 export enum WizardPanelLook {
-  ASIDE = 'wizard-aside',
-  CARD = 'wizard-card',
+  ASIDE = 'aside',
+  CARD = 'card',
 }
 
 export enum WizardPart {
@@ -56,7 +56,7 @@ export function WizardColumns(props: WizardFrameProps): ReactNode {
 export function WizardPanel(props: WizardPanelProps): ReactNode {
   return createElement(
     panelElement(props.look),
-    { 'aria-label': props.label, className: props.look },
+    { 'aria-label': props.label, className: 'wizard-panel', 'data-look': props.look },
     props.children,
   );
 }
@@ -70,7 +70,11 @@ export function WizardSpan(props: WizardPartProps): ReactNode {
 }
 
 export function WizardList(props: WizardListProps): ReactNode {
-  return createElement(listElement(props.look), { className: props.look }, props.children);
+  return createElement(
+    listElement(props.look),
+    { className: 'wizard-list', 'data-look': props.look },
+    props.children,
+  );
 }
 
 export function WizardListItem(props: WizardListItemProps): ReactNode {
