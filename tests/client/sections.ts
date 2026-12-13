@@ -1,4 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { expect } from 'vitest';
+import { copy } from '#source/client/copy';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 const PANEL_HEADING_LEVEL = 2;
 
@@ -26,4 +29,12 @@ export function sectionNamed(name: string, level?: number): HTMLElement {
 
 export function panelSection(name: string): HTMLElement {
   return sectionNamed(name, PANEL_HEADING_LEVEL);
+}
+
+export async function savedChecklistNote(item: HTMLElement, note: string): Promise<void> {
+  fireEvent.input(within(item).getByLabelText(copy.common.note), { target: { value: note } });
+  fireEvent.click(within(item).getByRole('button', { name: copy.action.save }));
+  await waitFor(() => {
+    expect(panelSection(screenCopy.checklist.title)).toHaveTextContent(note);
+  });
 }

@@ -1,26 +1,65 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy, problemTexts } from '#source/client/copy';
-import { lotFieldLabel, recordFlagLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
+import { formatCalendarDate, formatShortDate } from '#source/client/format';
+import { stageLabel } from '#source/client/texts/group-labels';
+import {
+  checklistAnswerStatusLabel,
+  debtKindLabel,
+  debtLikelihoodLabel,
+  debtPayerLabel,
+  evidenceLabel,
+  lotFieldLabel,
+  recordFlagLabel,
+  riskLevelLabel,
+  saleObjectLabel,
+  saleTypeLabel,
+} from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { SaleType } from '#source/domain/diligence';
+import {
+  dayCountText,
+  likelihoodReasonText,
+  missingDataText,
+  missingLinksText,
+  momentText,
+  recordAlertText,
+} from '#source/client/texts/sentences';
+import { DebtKind, DebtLikelihood, DebtPayer, LikelihoodReason } from '#source/domain/debt';
+import { ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
-import { RecordFlag, RecordProblem } from '#source/domain/record-reading';
+import {
+  RecordAlert,
+  RecordFlag,
+  RecordProblem,
+  RiskLevel,
+  SaleObject,
+} from '#source/domain/record-reading';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
   dialogClosed,
   loadedDialog,
+  moneyLabel,
   openDialog,
   shownDialog,
+  startingWith,
   typeInto,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { panelSection } from '#tests/client/sections';
+import { panelSection, savedChecklistNote } from '#tests/client/sections';
 import { groupWithHouse } from '#tests/support/api-client';
 import { fakeCompany, fakeSource } from '#tests/support/fake';
 
+const CHECKLIST_NOTE = 'Ver com o advogado';
+const MISSING_DATA_COUNT = 7;
+const MISSING_LINK_COUNT = 3;
 const PENDING_ITEM_COUNT = 2;
+const STAGE_DATE = '2027-01-10';
+const STAGE_DAY_COUNT = 32;
+const STAGE_PRICE_LABEL = moneyLabel(screenCopy.auction.stagePrice);
+const STAGE_TIME = '10:00';
+const VALUE_LABEL = moneyLabel(copy.common.value);
 const READING_TITLE = screenCopy.reading.change;
 const AUCTIONEER = fakeCompany();
 const PRICE_SOURCE = fakeSource();
@@ -53,17 +92,17 @@ function factRow(label: string): HTMLElement {
 test('records a value of the lot with its evidence and keeps its history', async () => {
   await openNewLot();
   const price = await openFact(screenCopy.filter.price);
-  typeInto(within(price).getByLabelText('Valor (R$)'), 'abc');
-  expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('');
-  typeInto(within(price).getByLabelText('Valor (R$)'), '1,2,3');
-  expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('1,23');
-  typeInto(within(price).getByLabelText('Valor (R$)'), ',');
+  typeInto(within(price).getByLabelText(VALUE_LABEL), 'abc');
+  expect(within(price).getByLabelText(VALUE_LABEL)).toHaveValue('');
+  typeInto(within(price).getByLabelText(VALUE_LABEL), '1,2,3');
+  expect(within(price).getByLabelText(VALUE_LABEL)).toHaveValue('1,23');
+  typeInto(within(price).getByLabelText(VALUE_LABEL), ',');
   fireEvent.click(within(price).getByRole('button', { name: copy.action.save }));
   await expect(within(price).findByRole('alert')).resolves.toHaveTextContent(
-    'Esse tipo de valor não serve para este dado.',
+    problemTexts['value-kind'] ?? '',
   );
-  typeInto(within(price).getByLabelText('Valor (R$)'), '95000,00');
-  expect(within(price).getByLabelText('Valor (R$)')).toHaveValue('95.000,00');
+  typeInto(within(price).getByLabelText(VALUE_LABEL), '95000,00');
+  expect(within(price).getByLabelText(VALUE_LABEL)).toHaveValue('95.000,00');
   await chooseOption(
     within(price).getByLabelText(screenCopy.review.evidence),
     screenCopy.onboarding.classConfirmed,
@@ -74,16 +113,18 @@ test('records a value of the lot with its evidence and keeps its history', async
   await waitFor(() => {
     expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent('R$ 95.000,00');
   });
-  expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent(`Confirmado · ${PRICE_SOURCE}`);
+  expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent(
+    `${evidenceLabel(EvidenceClass.CONFIRMED)} · ${PRICE_SOURCE}`,
+  );
   const history = await openFact(screenCopy.filter.price);
   expect(history).toHaveTextContent(copy.common.fieldHistory);
-  expect(history).toHaveTextContent('R$ 90.000,00 · Informado');
+  expect(history).toHaveTextContent(`R$ 90.000,00 · ${evidenceLabel(EvidenceClass.REPORTED)}`);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('records whether the building of a lot has an elevator', async () => {
   await openNewLot();
-  const elevator = await openFact('Elevador');
+  const elevator = await openFact(lotFieldLabel(LotField.ELEVATOR));
   await chooseOption(
     within(elevator).getByLabelText(copy.common.value),
     screenCopy.decision.answerFor,
@@ -99,7 +140,7 @@ test('records whether the building of a lot has an elevator', async () => {
       screenCopy.decision.answerFor,
     );
   });
-  const elevatorAbsent = await openFact('Elevador');
+  const elevatorAbsent = await openFact(lotFieldLabel(LotField.ELEVATOR));
   await chooseOption(
     within(elevatorAbsent).getByLabelText(copy.common.value),
     screenCopy.decision.answerAgainst,
@@ -117,7 +158,10 @@ test('records whether the building of a lot has an elevator', async () => {
 test('records the sale type of a lot', async () => {
   await openNewLot();
   const saleType = await openFact(screenCopy.saleTerms.type);
-  await chooseOption(within(saleType).getByLabelText(copy.common.value), 'Venda direta');
+  await chooseOption(
+    within(saleType).getByLabelText(copy.common.value),
+    saleTypeLabel(SaleType.DIRECT_SALE),
+  );
   await chooseOption(
     within(saleType).getByLabelText(screenCopy.review.evidence),
     screenCopy.onboarding.classConfirmed,
@@ -176,11 +220,14 @@ test('saves the sale terms and lists their versions', async () => {
     screenCopy.saleTerms.change,
   );
   typeInto(within(terms).getByLabelText(screenCopy.auction.auctioneer), AUCTIONEER);
-  typeInto(within(terms).getByLabelText('Data da praça 1'), '2027-01-10');
-  typeInto(within(terms).getAllByLabelText(screenCopy.auction.stageTime).at(0) ?? terms, '10:00');
-  typeInto(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0) ?? terms, '1,2,3');
-  expect(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0)).toHaveValue('1,23');
-  typeInto(within(terms).getAllByLabelText('Lance mínimo (R$)').at(0) ?? terms, '80.000,00');
+  typeInto(within(terms).getByLabelText(`${screenCopy.auction.stageDate} 1`), STAGE_DATE);
+  typeInto(
+    within(terms).getAllByLabelText(screenCopy.auction.stageTime).at(0) ?? terms,
+    STAGE_TIME,
+  );
+  typeInto(within(terms).getAllByLabelText(STAGE_PRICE_LABEL).at(0) ?? terms, '1,2,3');
+  expect(within(terms).getAllByLabelText(STAGE_PRICE_LABEL).at(0)).toHaveValue('1,23');
+  typeInto(within(terms).getAllByLabelText(STAGE_PRICE_LABEL).at(0) ?? terms, '80.000,00');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(terms).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
@@ -190,19 +237,24 @@ test('saves the sale terms and lists their versions', async () => {
     );
   });
   expect(panelSection(screenCopy.saleTerms.title)).toHaveTextContent(AUCTIONEER);
-  expect(screen.getByText('1ª praça · 10/01 · faltam 32 dias')).toHaveAttribute(
-    'data-tone',
-    'warning',
-  );
+  expect(
+    screen.getByText(
+      `${stageLabel(1)} · ${formatShortDate(STAGE_DATE)} · ${dayCountText(STAGE_DAY_COUNT)}`,
+    ),
+  ).toHaveAttribute('data-tone', 'warning');
   expect(panelSection(screenCopy.saleTerms.title)).toHaveTextContent('R$ 80.000,00');
-  expect(panelSection(screenCopy.saleTerms.title)).toHaveTextContent('10 de jan. de 2027 às 10:00');
+  expect(panelSection(screenCopy.saleTerms.title)).toHaveTextContent(
+    momentText(formatCalendarDate(STAGE_DATE), STAGE_TIME),
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('saves the links of the documents and answers the checklist', async () => {
   await openNewLot();
   fireEvent.click(
-    within(panelSection(copy.common.documents)).getByRole('button', { name: /^Link do edital/u }),
+    within(panelSection(copy.common.documents)).getByRole('button', {
+      name: startingWith(screenCopy.reading.noticeLink),
+    }),
   );
   const documents = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.lot.editLinks }),
@@ -224,12 +276,11 @@ test('saves the links of the documents and answers the checklist', async () => {
   const trigger = within(first ?? checklist).getByRole('button');
   fireEvent.click(trigger);
   const item = await shownDialog();
-  await chooseOption(within(item).getByLabelText(copy.bid.progressStatus), 'Com problema');
-  typeInto(within(item).getByLabelText(copy.common.note), 'Ver com o advogado');
-  fireEvent.click(within(item).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(panelSection(screenCopy.checklist.title)).toHaveTextContent('Ver com o advogado');
-  });
+  await chooseOption(
+    within(item).getByLabelText(copy.bid.progressStatus),
+    checklistAnswerStatusLabel(ChecklistAnswerStatus.CONCERN),
+  );
+  await savedChecklistNote(item, CHECKLIST_NOTE);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -242,35 +293,41 @@ test('records a debt the buyer pays and removes it', async () => {
     await screen.findByRole('dialog', { name: screenCopy.debt.add }),
   );
   expect(within(dialog).queryByLabelText(screenCopy.debt.otherWhat)).toBeNull();
-  await chooseOption(within(dialog).getByLabelText(screenCopy.debt.kind), 'Outra');
+  await chooseOption(
+    within(dialog).getByLabelText(screenCopy.debt.kind),
+    debtKindLabel(DebtKind.OTHER),
+  );
   typeInto(within(dialog).getByLabelText(screenCopy.debt.otherWhat), 'Taxa de lixo');
   typeInto(within(dialog).getByLabelText(screenCopy.debt.year), 'dois mil');
   expect(within(dialog).getByLabelText(screenCopy.debt.year)).toHaveValue('');
   typeInto(within(dialog).getByLabelText(screenCopy.debt.year), '20250');
-  typeInto(within(dialog).getByLabelText('Valor principal (R$)'), '1.000,00');
+  typeInto(within(dialog).getByLabelText(moneyLabel(screenCopy.debt.principal)), '1.000,00');
   typeInto(within(dialog).getByLabelText(copy.common.referenceDate), '2026-12-01');
   typeInto(
     within(dialog).getByLabelText(screenCopy.debt.link),
     'https://prefeitura.example.test/iptu',
   );
-  await chooseOption(within(dialog).getByLabelText(/^Quem paga/u), 'O comprador');
+  await chooseOption(
+    within(dialog).getByLabelText(startingWith(screenCopy.debt.payer)),
+    debtPayerLabel(DebtPayer.BUYER),
+  );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
-    'Digite um ano válido para a dívida.',
+    problemTexts['debt-year'] ?? '',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   typeInto(within(dialog).getByLabelText(screenCopy.debt.year), '2025');
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(panelSection(screenCopy.debt.title)).toHaveTextContent(
-      'Dívidas que o comprador paga: R$ 1.000,00',
+      `${screenCopy.debt.buyerTitle}: R$ 1.000,00`,
     );
   });
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: screenCopy.debt.add })).toBeNull();
   });
   expect(panelSection(screenCopy.debt.title)).toHaveTextContent(
-    'Chance de ficar com o comprador: alta, o edital põe a dívida no comprador.',
+    `${screenCopy.debt.likelihood}: ${debtLikelihoodLabel(DebtLikelihood.HIGH)}, ${likelihoodReasonText(LikelihoodReason.NOTICE_NAMES_BUYER)}.`,
   );
   fireEvent.click(
     within(panelSection(screenCopy.debt.title)).getByRole('button', { name: copy.action.remove }),
@@ -300,8 +357,10 @@ test('records a professional review of the assumptions it covers', async () => {
 test('reads the record text, saves the reading, and lists its alerts', async () => {
   await openNewLot();
   const panel = panelSection(screenCopy.reading.recordTitle);
-  expect(panel).toHaveTextContent('Nenhum alerta com o que foi registrado');
-  expect(panel).toHaveTextContent('Risco geral: Baixo.');
+  expect(panel).toHaveTextContent(screenCopy.reading.recordClear);
+  expect(panel).toHaveTextContent(
+    `${screenCopy.reading.recordRisk}: ${riskLevelLabel(RiskLevel.LOW)}.`,
+  );
   const reading = await openDialog(panel, READING_TITLE);
   fireEvent.input(within(reading).getByLabelText(screenCopy.reading.recordText), {
     target: {
@@ -327,7 +386,10 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
     screenCopy.decision.answerFor,
   );
   expect(within(reading).getByLabelText(screenCopy.reading.attachmentCount)).toHaveValue('1');
-  await chooseOption(within(reading).getByLabelText(screenCopy.reading.saleObject), 'Parte ideal');
+  await chooseOption(
+    within(reading).getByLabelText(screenCopy.reading.saleObject),
+    saleObjectLabel(SaleObject.IDEAL_FRACTION),
+  );
   await chooseOption(
     within(reading).getByLabelText(screenCopy.checklist.mortgageCreditorNotified),
     screenCopy.decision.answerAgainst,
@@ -336,14 +398,18 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(reading).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(panelSection(screenCopy.reading.recordTitle)).toHaveTextContent('Parte ideal:');
+    expect(panelSection(screenCopy.reading.recordTitle)).toHaveTextContent(
+      recordAlertText(RecordAlert.IDEAL_FRACTION),
+    );
   });
   const saved = panelSection(screenCopy.reading.recordTitle);
-  expect(saved).toHaveTextContent('Hipoteca sem a intimação do credor confirmada');
-  expect(saved).toHaveTextContent('Usufruto: quem tem o direito');
+  expect(saved).toHaveTextContent(recordAlertText(RecordAlert.MORTGAGE_UNNOTIFIED));
+  expect(saved).toHaveTextContent(recordAlertText(RecordAlert.USUFRUCT));
   expect(saved.querySelector('[data-tone="danger"]')).not.toBeNull();
-  expect(saved).toHaveTextContent('Risco geral: Alto.');
-  expect(saved).toHaveTextContent('Imóvel foreiro: a transferência paga laudêmio');
+  expect(saved).toHaveTextContent(
+    `${screenCopy.reading.recordRisk}: ${riskLevelLabel(RiskLevel.HIGH)}.`,
+  );
+  expect(saved).toHaveTextContent(recordAlertText(RecordAlert.FOREIRO));
   const again = await openDialog(saved, READING_TITLE);
   expect(within(again).getByLabelText(screenCopy.checklist.debtorNotified)).toHaveTextContent(
     screenCopy.decision.answerFor,
@@ -360,7 +426,7 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   );
 });
 
-test('sums up the property and sends each pending item to Conferir', async () => {
+test('sums up the property and sends each pending item to the check tab', async () => {
   const scroll = vi.fn<() => void>();
   Element.prototype.scrollIntoView = scroll;
   await openNewLot();
@@ -375,9 +441,13 @@ test('sums up the property and sends each pending item to Conferir', async () =>
     within(summary).getByText(lotFieldLabel(LotField.ELEVATOR)).closest('dt')?.nextElementSibling,
   ).toHaveTextContent(copy.common.emptyCell);
   const pending = panelSection(screenCopy.task.pendingTitle);
-  expect(pending).toHaveTextContent('links faltando');
+  expect(pending).toHaveTextContent(missingLinksText(MISSING_LINK_COUNT));
   expect(screen.queryByRole('heading', { level: 2, name: copy.common.documents })).toBeNull();
-  fireEvent.click(within(pending).getByRole('button', { name: /links faltando/u }));
+  fireEvent.click(
+    within(pending).getByRole('button', {
+      name: startingWith(missingLinksText(MISSING_LINK_COUNT)),
+    }),
+  );
   await expect(
     screen.findByRole('heading', { level: 2, name: copy.common.documents }),
   ).resolves.toBeVisible();
@@ -388,7 +458,7 @@ test('sums up the property and sends each pending item to Conferir', async () =>
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabDecide }));
   fireEvent.click(
     within(panelSection(screenCopy.task.pendingTitle)).getByRole('button', {
-      name: /dados faltando/u,
+      name: startingWith(missingDataText(MISSING_DATA_COUNT)),
     }),
   );
   await expect(

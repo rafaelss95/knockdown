@@ -17,7 +17,7 @@ test('shows the failure and tries the call again when the person asks', async ()
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   vi.stubGlobal('fetch', working);
   fireEvent.click(screen.getByRole('button', { name: copy.action.tryAgain }));
-  await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   expect(worker.requests).toEqual(['GET /api/groups']);
 });
 
@@ -48,7 +48,7 @@ test('shows the navigation again once a call reaches the Worker with a session',
   cleanup();
   vi.stubGlobal('fetch', working);
   openApplication('/groups');
-  await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   expect(within(appBar()).getByRole('navigation')).toBeVisible();
 });
 

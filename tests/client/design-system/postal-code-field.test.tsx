@@ -5,7 +5,7 @@ import { fakeLabel } from '#tests/support/fake';
 
 const POSTAL_CODE_LABEL = fakeLabel();
 
-test('shapes the CEP as it is typed and stops at eight digits', () => {
+test('shapes the postal code as it is typed and stops at eight digits', () => {
   render(<PostalCodeField defaultValue="49000123" label={POSTAL_CODE_LABEL} name="postalCode" />);
   const postalCode = screen.getByLabelText(POSTAL_CODE_LABEL);
   expect(postalCode).toHaveAttribute('inputmode', 'numeric');

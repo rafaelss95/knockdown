@@ -1,20 +1,27 @@
 import { expect, test } from 'vitest';
 import { rangeText } from '#source/client/copy';
 import { filterChips } from '#source/client/filter-chips';
-import { lotSourceLabel } from '#source/client/texts/group-labels';
+import { formatArea, formatPercent, formatWholeMoney } from '#source/client/format';
+import { lotSourceLabel, verdictLabel } from '#source/client/texts/group-labels';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import {
+  auctionWithinText,
   bathroomCountText,
   bedroomCountText,
+  countAtLeastText,
+  floorText,
   floorWithElevatorText,
   lotCountText,
   parkingCountText,
+  stateNameOf,
 } from '#source/client/texts/sentences';
 import { emptyListFilter } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
+import { startingWith } from '#tests/client/controls';
 import { otherCity, otherNeighborhood, sampleCity } from '#tests/support/fake';
 
 const AUCTION_DAY_COUNT = 7;
@@ -49,22 +56,22 @@ test('turns every active filter into a chip that removes only itself', () => {
   };
   const chips = filterChips(filter);
   expect(chips.map((chip) => chip.label)).toEqual([
-    'Vale a pena',
-    'Prejuízo',
+    verdictLabel(Verdict.WORTHWHILE),
+    verdictLabel(Verdict.LOSS),
     expect.any(String),
-    'Apartamento',
+    propertyKindLabel(PropertyKind.APARTMENT),
     expect.any(String),
-    'Estado: Tocantins',
+    `${screenCopy.address.state}: ${stateNameOf('TO')}`,
     `${screenCopy.address.city}: ${sampleCity}`,
     `${screenCopy.address.city}: ${otherCity}`,
     `${screenCopy.address.neighborhood}: ${otherNeighborhood}`,
-    'Leilão em até 7 dias',
-    expect.stringMatching(/^Preço: até R\$\s300\.000$/u),
-    'Área: a partir de 50,00 m²',
-    'Desconto: a partir de 30,00%',
-    'Quartos: 2 ou mais',
-    'Banheiros: 2 ou mais',
-    'Vagas de garagem: 1 ou mais',
+    auctionWithinText(AUCTION_DAY_COUNT),
+    `${screenCopy.filter.price}: ${rangeText(null, formatWholeMoney(MAXIMUM_PRICE))}`,
+    `${screenCopy.filter.area}: ${rangeText(formatArea(MINIMUM_AREA), null)}`,
+    `${screenCopy.verdict.discount}: ${rangeText(formatPercent(MINIMUM_DISCOUNT), null)}`,
+    `${screenCopy.filter.bedrooms}: ${countAtLeastText(ROOM_COUNT)}`,
+    `${screenCopy.filter.bathrooms}: ${countAtLeastText(ROOM_COUNT)}`,
+    `${screenCopy.property.garage}: ${countAtLeastText(1)}`,
     screenCopy.property.groundFloor,
     screenCopy.filter.elevatorChip,
     screenCopy.filter.awaitingMyVoteChip,
@@ -76,17 +83,24 @@ test('turns every active filter into a chip that removes only itself', () => {
   expect(filterChips(emptyListFilter())).toEqual([]);
 });
 
-test('words counts, ranges, floors, and sources', () => {
-  expect(rangeText('A', 'B')).toBe('A a B');
-  expect(lotCountText(1)).toBe('1 lote');
-  expect(lotCountText(MANY)).toBe('2 lotes');
-  expect(bedroomCountText(1)).toBe('1 quarto');
-  expect(bathroomCountText(MANY)).toBe('2 banheiros');
-  expect(parkingCountText(1)).toBe('1 vaga');
-  expect(parkingCountText(MANY)).toBe('2 vagas');
-  expect(floorWithElevatorText(FLOOR_NUMBER, null)).toBe('3º andar');
-  expect(floorWithElevatorText(FLOOR_NUMBER, true)).toBe('3º andar · com elevador');
-  expect(floorWithElevatorText(0, false)).toBe('Térreo · sem elevador');
-  expect(lotSourceLabel(LotSource.CAIXA)).toBe('CAIXA');
-  expect(lotSourceLabel(LotSource.MANUAL)).toBe('Lote incluído à mão');
+test('words the singular apart from the plural', () => {
+  for (const countText of [bathroomCountText, bedroomCountText, lotCountText, parkingCountText]) {
+    expect(countText(1)).toMatch(/^1 /u);
+    expect(countText(MANY)).toMatch(/^2 /u);
+    expect(countText(MANY).slice(1)).not.toBe(countText(1).slice(1));
+  }
+});
+
+test('adds the elevator to the floor only when it is known', () => {
+  expect(floorWithElevatorText(FLOOR_NUMBER, null)).toBe(floorText(FLOOR_NUMBER));
+  expect(floorWithElevatorText(FLOOR_NUMBER, true)).toMatch(
+    startingWith(`${floorText(FLOOR_NUMBER)} · `),
+  );
+  expect(floorWithElevatorText(0, false)).toMatch(
+    startingWith(`${screenCopy.property.groundFloor} · `),
+  );
+  expect(floorWithElevatorText(FLOOR_NUMBER, true)).not.toBe(
+    floorWithElevatorText(FLOOR_NUMBER, false),
+  );
+  expect(lotSourceLabel(LotSource.CAIXA)).not.toBe(lotSourceLabel(LotSource.MANUAL));
 });

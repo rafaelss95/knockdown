@@ -2,9 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy';
+import { copy, problemTexts } from '#source/client/copy';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { stateNameOf } from '#source/client/texts/sentences';
+import { stateCodes } from '#source/domain/place';
 import { repositoryRoot } from '#tests/repository-root';
+
+const MINIMUM_PATTERN_TEXT_LENGTH = 4;
 
 function clientText(): string {
   const folder = join(repositoryRoot(), 'source', 'client');
@@ -60,8 +64,10 @@ test('uses every text of the copy somewhere in the app', () => {
   expect(idle).toEqual([]);
 });
 
-test('names the visible text of the tests through the copy', () => {
-  const texts = new Set<string>(copyTexts().map((entry) => entry.text));
+test('names the visible text of the tests through the copy', async () => {
+  const texts = new Set<string>(
+    [copyTexts().map((entry) => entry.text), await labelTexts()].flat(),
+  );
   const folder = join(repositoryRoot(), 'tests', 'client');
   const found: string[] = [];
   for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {
@@ -79,12 +85,85 @@ test('names the visible text of the tests through the copy', () => {
       if (ts.isStringLiteralLike(node) && texts.has(node.text) && !isRoleOrModule(node)) {
         found.push(`${name}: ${node.text}`);
       }
+      if (ts.isRegularExpressionLiteral(node) && namesKnownText(node.text, texts)) {
+        found.push(`${name}: ${node.text}`);
+      }
       ts.forEachChild(node, visit);
     };
     visit(source);
   }
   expect(found).toEqual([]);
 });
+
+async function labelTexts(): Promise<readonly string[]> {
+  const members = [stateCodes, await enumMembers()].flat();
+  const groupLabels: object = await import('#source/client/texts/group-labels');
+  const lotLabels: object = await import('#source/client/texts/lot-labels');
+  const labelModules = [groupLabels, lotLabels] as const;
+  const labels: string[] = stateCodes.map((code) => stateNameOf(code));
+  for (const label of labelModules.flatMap((labelModule): unknown[] =>
+    Object.values(labelModule),
+  )) {
+    if (!isLabelFunction(label)) {
+      continue;
+    }
+    labels.push(...labelsOf(label, members));
+  }
+  return [labels, Object.values(problemTexts)].flat();
+}
+
+async function enumMembers(): Promise<readonly string[]> {
+  const folder = join(repositoryRoot(), 'source', 'domain');
+  const members: string[] = [];
+  for (const name of readdirSync(folder)) {
+    const domainModule: unknown = await import(join(folder, name));
+    if (typeof domainModule !== 'object' || domainModule == null) {
+      continue;
+    }
+    for (const value of Object.values(domainModule)) {
+      if (isEnumObject(value)) {
+        members.push(...Object.values(value));
+      }
+    }
+  }
+  return members;
+}
+
+function isLabelFunction(value: unknown): value is (member: string) => unknown {
+  return typeof value === 'function';
+}
+
+function labelsOf(
+  label: (member: string) => unknown,
+  members: readonly string[],
+): readonly string[] {
+  const labels: string[] = [];
+  for (const member of members) {
+    const text = label(member);
+    if (typeof text !== 'string' || text.length === 0 || members.includes(text)) {
+      continue;
+    }
+    labels.push(text);
+  }
+  return labels;
+}
+
+function isEnumObject(value: unknown): value is Readonly<Record<string, string>> {
+  return (
+    typeof value === 'object' &&
+    value != null &&
+    !Array.isArray(value) &&
+    Object.values(value).length > 0 &&
+    Object.values(value).every((member) => typeof member === 'string')
+  );
+}
+
+function namesKnownText(pattern: string, texts: ReadonlySet<string>): boolean {
+  const words = pattern.normalize('NFC');
+  return [...texts].some(
+    (text) => text.length >= MINIMUM_PATTERN_TEXT_LENGTH && words.includes(text),
+  );
+}
 
 function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   const { parent } = node;

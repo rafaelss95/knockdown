@@ -2,14 +2,22 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { AssumptionsRequest } from '#source/contract/api';
 import { copy } from '#source/client/copy';
-import { verdictLabel } from '#source/client/texts/group-labels';
+import { formatCalendarDate } from '#source/client/format';
+import { stageLabel, verdictLabel } from '#source/client/texts/group-labels';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import {
+  assumedLotText,
+  defaultPlaceholder,
+  groupTargetChipText,
+  momentText,
+  stageWaitText,
+} from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
+import { dialogClosed, loadedDialog, openDialog, withAnyMoney } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
@@ -22,7 +30,11 @@ import {
 } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
+const PAUSED_NOTICE = `${copy.funnel.pausedText}. ${screenCopy.assumption.defaultsNotice}`;
 const PRICE_IN_CENTS = 9_000_000;
+const SALE_TERMS_SOURCE = 'Edital 12/2026';
+const SECOND_STAGE_DATE = '2027-01-25';
+const SECOND_STAGE_NUMBER = 2;
 const SECOND_STAGE_PRICE_IN_CENTS = 6_000_000;
 const STAGE_COUNT = 2;
 const CITY_ROW_COUNT = 2;
@@ -94,16 +106,16 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 2, name: screenCopy.verdict.title });
   const verdict = panelSection(screenCopy.verdict.title);
-  expect(verdict).toHaveTextContent('abaixo do alvo');
-  expect(verdict).toHaveTextContent('retorno 15,92% no lance de R$ 90.000,00');
-  expect(verdict).toHaveTextContent('alvo 20,00%');
+  expect(verdict).toHaveTextContent(verdictLabel(Verdict.BELOW_TARGET).toLocaleLowerCase('pt-BR'));
+  expect(verdict).toHaveTextContent(
+    `${screenCopy.verdict.return} 15,92% ${screenCopy.verdict.atBid} R$ 90.000,00`,
+  );
+  expect(verdict).toHaveTextContent(`${screenCopy.verdict.target} 20,00%`);
   expect(verdict).toHaveTextContent(screenCopy.verdict.maximumBid);
-  expect(verdict).toHaveTextContent('não uma recomendação');
+  expect(verdict).toHaveTextContent(screenCopy.verdict.note);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
-  await expect(
-    screen.findByText(/O IR incide sobre o ganho sem abater condomínio/u),
-  ).resolves.toBeVisible();
+  await expect(screen.findByText(screenCopy.assumption.incomeTaxNote)).resolves.toBeVisible();
 });
 
 test('lists the verdict of each upcoming auction stage', async () => {
@@ -117,19 +129,30 @@ test('lists the verdict of each upcoming auction stage', async () => {
     financingAcceptance: 'pending',
     occupancy: 'unknown',
     paymentRules: '',
-    source: 'Edital',
+    source: SALE_TERMS_SOURCE,
     stages: [
       { minimumPriceInCents: PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-10' },
-      { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-25' },
+      {
+        minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS,
+        startsAt: null,
+        startsOn: SECOND_STAGE_DATE,
+      },
     ],
   });
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 3, name: screenCopy.verdict.stages });
   const verdict = panelSection(screenCopy.verdict.title);
   expect(verdict).toHaveTextContent(verdictLabel(Verdict.WORTHWHILE));
-  expect(verdict).toHaveTextContent('no lance de R$ 60.000,00');
+  expect(verdict).toHaveTextContent(`${screenCopy.verdict.atBid} R$ 60.000,00`);
   expect(verdict).toHaveTextContent(
-    /Só vale a pena na 2ª praça, 25 de jan\. de 2027\. Na 1ª praça, o lance mínimo passa R\$\s[\d.,]+ do lance máximo para a meta\./u,
+    withAnyMoney((gap) =>
+      stageWaitText(
+        stageLabel(SECOND_STAGE_NUMBER),
+        momentText(formatCalendarDate(SECOND_STAGE_DATE), null),
+        stageLabel(1),
+        gap,
+      ),
+    ),
   );
   expect(within(verdict).getAllByRole('listitem')).toHaveLength(STAGE_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -158,7 +181,7 @@ test('sums up the lots worth buying at the top of the list', async () => {
     financingAcceptance: 'pending',
     occupancy: 'unknown',
     paymentRules: '',
-    source: 'Edital',
+    source: SALE_TERMS_SOURCE,
     stages: [
       { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
     ],
@@ -168,13 +191,13 @@ test('sums up the lots worth buying at the top of the list', async () => {
   const digest = panelSection(screenCopy.today.summary);
   expect(digest).toHaveTextContent(screenCopy.today.auctionsPrefix);
   expect(within(digest).getByText(screenCopy.today.worthwhileNow).closest('div')).toHaveTextContent(
-    'Valem a pena agora1',
+    `${screenCopy.today.worthwhileNow}1`,
   );
   expect(
     within(digest).getByText(screenCopy.today.worthwhileLater).closest('div'),
-  ).toHaveTextContent('Valem só na próxima praça0');
+  ).toHaveTextContent(`${screenCopy.today.worthwhileLater}0`);
   expect(within(digest).getByText(screenCopy.today.belowTarget).closest('div')).toHaveTextContent(
-    'Abaixo do alvo1',
+    `${screenCopy.today.belowTarget}1`,
   );
   expect(within(digest).getAllByRole('link', { name: otherStreetAddress })[0]).toHaveAttribute(
     'href',
@@ -187,7 +210,7 @@ test('tells how many active lots the group assumptions reach', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}/settings`);
   await screen.findByRole('heading', { level: 2, name: screenCopy.assumption.title });
-  expect(panelSection(screenCopy.assumption.title)).toHaveTextContent('Afeta 1 lote ativo.');
+  expect(panelSection(screenCopy.assumption.title)).toHaveTextContent(assumedLotText(1));
 });
 
 test('marks a lot that loses money in the list', async () => {
@@ -195,26 +218,24 @@ test('marks a lot that loses money in the list', async () => {
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   const row = title.closest('tr') ?? document.body;
-  expect(row).toHaveTextContent('prejuízo');
-  expect(row).toHaveTextContent('dá prejuízo já no lance mínimo');
+  expect(row).toHaveTextContent(verdictLabel(Verdict.LOSS).toLocaleLowerCase('pt-BR'));
+  expect(row).toHaveTextContent(screenCopy.verdict.lossReason);
 });
 
 test('saves the group assumptions on the members page and keeps the minus sign out', async () => {
   const { groupId } = await workerGroup();
   openApplication(`/groups/${groupId}/settings`);
   await screen.findByRole('heading', { level: 2, name: screenCopy.assumption.title });
-  expect(panelSection(screenCopy.assumption.title)).toHaveTextContent(
-    'Nenhum lote ativo usa estas premissas agora.',
-  );
+  expect(panelSection(screenCopy.assumption.title)).toHaveTextContent(assumedLotText(0));
   const panel = await openDialog(
     panelSection(screenCopy.assumption.title),
     screenCopy.assumption.edit,
   );
   const target = within(panel).getByLabelText(screenCopy.verdict.targetReturn);
-  expect(target).toHaveAttribute('placeholder', 'Padrão: 20,00');
+  expect(target).toHaveAttribute('placeholder', defaultPlaceholder('20,00'));
   expect(within(panel).getByLabelText(screenCopy.scenario.monthsToSale)).toHaveAttribute(
     'placeholder',
-    'Padrão: 12',
+    defaultPlaceholder('12'),
   );
   expect(within(panel).getByLabelText(screenCopy.assumption.renovation)).not.toHaveAttribute(
     'placeholder',
@@ -312,16 +333,18 @@ test('compares the appraisal of a lot with its neighborhood', async () => {
   await screen.findByRole('heading', { level: 2, name: screenCopy.verdict.title });
   const verdict = panelSection(screenCopy.verdict.title);
   expect(verdict).toHaveTextContent(screenCopy.neighborhood.appraisal);
-  expect(verdict).toHaveTextContent('mediana do bairro (3 lotes)');
+  expect(verdict).toHaveTextContent(
+    `${screenCopy.neighborhood.median} (3 ${screenCopy.neighborhood.lots})`,
+  );
   expect(verdict).toHaveTextContent('(+100,00%)');
-  expect(verdict).toHaveTextContent('bem acima da dos vizinhos');
+  expect(verdict).toHaveTextContent(screenCopy.neighborhood.aboveWarning);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('warns that the verdicts use the system defaults until the group sets its target', async () => {
   const { groupId } = await workerGroupWithLots([sampleLot()], 'list.csv');
   openApplication(`/groups/${groupId}`);
-  await expect(screen.findByText(/usam os valores padrão do sistema/u)).resolves.toBeVisible();
+  await expect(screen.findByText(PAUSED_NOTICE)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('button', { name: copy.group.target }));
   const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.target }));
@@ -332,9 +355,9 @@ test('warns that the verdicts use the system defaults until the group sets its t
   fireEvent.change(target, { target: { value: '20' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(screen.queryByText(/usam os valores padrão do sistema/u)).toBeNull();
+    expect(screen.queryByText(PAUSED_NOTICE)).toBeNull();
   });
-  const chip = await screen.findByRole('button', { name: 'Alvo do grupo: 20,00%' });
+  const chip = await screen.findByRole('button', { name: groupTargetChipText('20,00%') });
   fireEvent.click(chip);
   const edit = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.target }));
   expect(within(edit).getByLabelText(screenCopy.verdict.targetReturn)).toHaveValue('20,00');

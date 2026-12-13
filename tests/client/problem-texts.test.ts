@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { problemText, problemTexts } from '#source/client/copy';
+import { copy, problemText, problemTexts } from '#source/client/copy';
 import { ApiProblem } from '#source/contract/api-problem';
 import { answeredCodes } from '#source/contract/request-limits';
 import { requestParsers } from '#source/contract/request-parsers';
@@ -70,8 +70,8 @@ test('explains every problem code written in the source', () => {
 });
 
 test('names the part of the form when a problem has no text', () => {
-  expect(problemText('name')).toBe('Digite um nome.');
-  expect(problemText('mystery')).toBe('Confira esta parte do formulário: mystery');
+  expect(problemText('name')).toBe(problemTexts.name);
+  expect(problemText('mystery')).toBe(`${copy.common.checkThisPart} mystery`);
 });
 
 test('explains every problem a request schema can answer', () => {

@@ -1,20 +1,29 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy } from '#source/client/copy';
-import { shareModeLabel } from '#source/client/texts/group-labels';
-import { costKindLabel } from '#source/client/texts/lot-labels';
+import { copy, problemTexts } from '#source/client/copy';
+import { groupProblemLabel, shareModeLabel } from '#source/client/texts/group-labels';
+import { costKindLabel, propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { CostLineKind } from '#source/domain/cost-line';
-import { ShareMode } from '#source/domain/group';
+import { GroupProblem, ShareMode } from '#source/domain/group';
+import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, loadedDialog } from '#tests/client/controls';
+import { chooseOption, loadedDialog, moneyLabel } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { panelSection } from '#tests/client/sections';
+import { panelSection, savedChecklistNote } from '#tests/client/sections';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
 
+const CHECKLIST_NOTE = 'Tudo certo';
 const FIRST_EMAIL = 'first@example.test';
 const MEMBER_ROW_COUNT = 5;
+const NEW_MEMBER_NUMBER = 4;
+
+function contributionLabel(memberNumber: number): string {
+  return moneyLabel(
+    `${screenCopy.member.title} ${String(memberNumber)} · ${screenCopy.deal.maximumContribution}`,
+  );
+}
 
 async function openReference(path: string): Promise<string> {
   const { opportunity, ports } = await referenceDeal();
@@ -27,9 +36,9 @@ async function openReference(path: string): Promise<string> {
 test('prints the dossier of a lot with every number and its evidence', async () => {
   const groupId = await openReference('dossier');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    `Dossiê · Apartamento · ${sampleAddress}`,
+    `${screenCopy.dossier.title} · ${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`,
   );
-  expect(document.body).toHaveTextContent('Gerado por first');
+  expect(document.body).toHaveTextContent(`${screenCopy.dossier.generatedBy} first`);
   expect(document.body).toHaveTextContent('R$ 101.425,89');
   expect(panelSection(screenCopy.cost.sheet)).toHaveTextContent(
     costKindLabel(CostLineKind.AGGREGATE),
@@ -47,13 +56,7 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   const [first] = within(checklist).getAllByRole('listitem');
   fireEvent.click(within(first ?? checklist).getByRole('button'));
   const item = await loadedDialog(await screen.findByRole('dialog'));
-  fireEvent.input(within(item).getByLabelText(copy.common.note), {
-    target: { value: 'Tudo certo' },
-  });
-  fireEvent.click(within(item).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(panelSection(screenCopy.checklist.title)).toHaveTextContent('Tudo certo');
-  });
+  await savedChecklistNote(item, CHECKLIST_NOTE);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -81,23 +84,23 @@ test('exports the dossier with the sections the person chose', async () => {
 
 test('simulates another group without changing the deal', async () => {
   await openReference('group-simulation');
-  expect(screen.getByLabelText('Membro 1 · Aporte máximo (R$)')).toHaveValue('40.000,00');
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
+  expect(screen.getByLabelText(contributionLabel(1))).toHaveValue('40.000,00');
+  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
     target: { value: 'muito' },
   });
-  expect(screen.getByLabelText('Membro 4 · Aporte máximo (R$)')).toHaveValue('');
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
+  expect(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER))).toHaveValue('');
+  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
     target: { value: '1,2,3' },
   });
-  expect(screen.getByLabelText('Membro 4 · Aporte máximo (R$)')).toHaveValue('1,23');
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
+  expect(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER))).toHaveValue('1,23');
+  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
     target: { value: ',' },
   });
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-    'Digite pelo menos um aporte',
+    problemTexts.contributions ?? '',
   );
-  fireEvent.input(screen.getByLabelText('Membro 4 · Aporte máximo (R$)'), {
+  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
     target: { value: '35.000,00' },
   });
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
@@ -115,7 +118,7 @@ test('simulates another group without changing the deal', async () => {
       screen
         .getByRole('heading', { name: screenCopy.scenario.simulationResult })
         .closest('section'),
-    ).toHaveTextContent('As cotas digitadas');
+    ).toHaveTextContent(groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL));
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

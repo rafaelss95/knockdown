@@ -2,6 +2,47 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect } from 'vitest';
 import { copy } from '#source/client/copy';
 
+const MONEY_PATTERN = String.raw`R\$\s[\d.,]+`;
+const SHORT_DATE_PATTERN = String.raw`\d{2}/\d{2}`;
+const SLOT_MARK = '\u0000';
+
+export function moneyLabel(label: string): string {
+  return `${label} ${copy.common.moneySuffix}`;
+}
+
+export function startingWith(prefix: string): RegExp {
+  return new RegExp(`^${escapedPattern(prefix)}`, 'u');
+}
+
+export function containing(part: string): RegExp {
+  return new RegExp(escapedPattern(part), 'u');
+}
+
+export function anyOf(texts: readonly string[]): RegExp {
+  return new RegExp(texts.map((text) => escapedPattern(text)).join('|'), 'u');
+}
+
+export function asShown(text: string): string {
+  return text.replaceAll(/\s+/gu, ' ');
+}
+
+export function withAnyShortDate(build: (date: string) => string): RegExp {
+  return withAny(build, SHORT_DATE_PATTERN);
+}
+
+export function withAnyMoney(build: (amount: string) => string): RegExp {
+  return withAny(build, MONEY_PATTERN);
+}
+
+function withAny(build: (slot: string) => string, slotPattern: string): RegExp {
+  const [before = '', after = ''] = build(SLOT_MARK).split(SLOT_MARK);
+  return new RegExp(`${escapedPattern(before)}${slotPattern}${escapedPattern(after)}`, 'u');
+}
+
+function escapedPattern(text: string): string {
+  return text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
+}
+
 export async function chooseOption(trigger: HTMLElement, name: string): Promise<void> {
   fireEvent.click(trigger);
   press(await screen.findByRole('option', { name }));

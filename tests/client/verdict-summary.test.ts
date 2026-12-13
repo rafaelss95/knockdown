@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
+import { formatMoney } from '#source/client/format';
+import { screenCopy } from '#source/client/texts/screen-copy';
+import { pessimisticLossText } from '#source/client/texts/sentences';
 import { verdictReason } from '#source/client/verdict-summary';
+import { caseSettings } from '#source/domain/scenario-cases';
 import { Verdict } from '#source/domain/verdict';
 
 const LOSS_IN_CENTS = -207_411;
@@ -15,10 +19,10 @@ test('explains a risk to weigh by the pessimistic case or by the record', () => 
     targetReturnInBasisPoints: null,
     verdict: Verdict.AT_RISK,
   };
-  expect(verdictReason(judgment)).toMatch(
-    /^Perde R\$\s2\.074,11 no cenário pessimista \(venda 10% menor e 6 meses a mais\)\.$/u,
+  expect(verdictReason(judgment)).toBe(
+    pessimisticLossText(formatMoney(-LOSS_IN_CENTS), caseSettings),
   );
   expect(
     verdictReason({ ...judgment, isPessimisticLoss: false, pessimisticProfitInCents: null }),
-  ).toMatch(/matrícula|edital/u);
+  ).toBe(screenCopy.verdict.riskReason);
 });

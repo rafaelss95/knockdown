@@ -1,13 +1,19 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
-import { copy } from '#source/client/copy';
+import { copy, pageTitle, problemTexts } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import {
+  groupsSubtitleText,
+  joinedToastText,
+  pendingInvitationsText,
+  receivedInvitationText,
+} from '#source/client/texts/sentences';
 import { createdGroupSchema } from '#source/contract/api';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, keepEditing, openDialog } from '#tests/client/controls';
+import { dialogClosed, keepEditing, openDialog, withAnyShortDate } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import {
@@ -18,20 +24,22 @@ import {
   sampleGroupName,
 } from '#tests/support/fake';
 
+const CITY_GROUP_NAME = `${partnersGroupName} de ${sampleCity}`;
 const INVITEE_EMAIL = 'invitee@example.test';
 const INVITATION_COUNT = 2;
 const OWNER_EMAIL = 'owner@example.test';
 const FIRST_REQUEST_COUNT = 2;
+const OWNER_NAME = 'owner';
 
 async function openedGroupCreation(): Promise<HTMLElement> {
   openApplication('/groups');
-  await screen.findByText(/Crie um grupo/u);
+  await screen.findByText(copy.group.empty);
   return openDialog(document.body, copy.group.create);
 }
 test('lists no group at first and explains how to start', async () => {
   serveLocalWorker();
   openApplication('/groups');
-  await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.group.title);
   const dialog = await openDialog(document.body, copy.group.create);
   expect(within(dialog).getByLabelText(copy.group.name)).toBeRequired();
@@ -40,25 +48,21 @@ test('lists no group at first and explains how to start', async () => {
     copy.group.namePlaceholder,
   );
   expect(within(dialog).getByText(copy.group.createHelp)).toBeVisible();
-  expect(document.title).toBe('Meus grupos · knockdown');
+  expect(document.title).toBe(pageTitle(copy.group.title));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
 test('lists the groups of the person with a link to each one', async () => {
   const { ports } = serveLocalWorker();
   const owner = await signIn(ports, OWNER_EMAIL);
-  const group = await createGroup(ports, owner, `${partnersGroupName} de ${sampleCity}`);
+  const group = await createGroup(ports, owner, CITY_GROUP_NAME);
   openApplication('/groups');
   const link = await within(screen.getByRole('main')).findByRole('link', {
-    name: (name: string) => name.startsWith(`${partnersGroupName} de ${sampleCity}`),
+    name: (name: string) => name.startsWith(CITY_GROUP_NAME),
   });
   expect(link).toHaveAttribute('href', `/groups/${group.id}`);
-  expect(
-    screen.getByText(
-      'Você está em 1 grupo. O grupo atual aparece marcado, e é nele que a triagem e os lotes mostram os números.',
-    ),
-  ).toBeVisible();
-  expect(screen.queryByText(/Crie um grupo/u)).toBeNull();
+  expect(screen.getByText(groupsSubtitleText(1))).toBeVisible();
+  expect(screen.queryByText(copy.group.empty)).toBeNull();
 });
 
 test('creates a group and opens its page', async () => {
@@ -92,7 +96,7 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   fireEvent.input(field, { target: { value: '   ' } });
   fireEvent.submit(field.closest('form') ?? field);
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
-    'Digite um nome de 1 a 60 caracteres.',
+    problemTexts['group-name'] ?? '',
   );
   expect(within(dialog).getByRole('button', { name: copy.action.save })).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -101,7 +105,7 @@ test('shows the problem when the name is blank and keeps the form', async () => 
 test('opens the groups from the start page when the person has none', async () => {
   serveLocalWorker();
   openApplication('/');
-  await expect(screen.findByText(/Crie um grupo/u)).resolves.toBeVisible();
+  await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   expect(window.location.pathname).toBe('/groups');
 });
 
@@ -172,12 +176,12 @@ test('joins a group with an invitation and declines another', async () => {
   openApplication('/groups');
   const join = await openDialog(document.body, screenCopy.invitation.join);
   await expect(
-    within(join).findByText(
-      'Você tem 2 convites pendentes. Ao aceitar, terá acesso aos lotes e decisões do grupo.',
-    ),
+    within(join).findByText(pendingInvitationsText(INVITATION_COUNT)),
   ).resolves.toBeVisible();
   expect(
-    within(join).getAllByText(/^Convite de owner · 1 sócio · enviado em \d{2}\/\d{2}$/u),
+    within(join).getAllByText(
+      withAnyShortDate((date) => receivedInvitationText(OWNER_NAME, 1, date)),
+    ),
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const lagarto = within(join).getByText(coastCity).closest('li') ?? join;
@@ -187,7 +191,7 @@ test('joins a group with an invitation and declines another', async () => {
     expect(within(join).queryByText(coastCity)).toBeNull();
   });
   fireEvent.click(within(join).getByRole('button', { name: screenCopy.invitation.accept }));
-  await expect(screen.findByText(`Você entrou no ${sampleGroupName}.`)).resolves.toBeVisible();
+  await expect(screen.findByText(joinedToastText(sampleGroupName))).resolves.toBeVisible();
   await expect(
     screen.findByRole('heading', { level: 1, name: sampleGroupName }),
   ).resolves.toBeVisible();
@@ -209,7 +213,5 @@ test('says when the account has no invitation', async () => {
   serveLocalWorker();
   openApplication('/groups');
   const join = await openDialog(document.body, screenCopy.invitation.join);
-  await expect(
-    within(join).findByText(/^Nenhum convite encontrado nesta conta/u),
-  ).resolves.toBeVisible();
+  await expect(within(join).findByText(screenCopy.invitation.empty)).resolves.toBeVisible();
 });

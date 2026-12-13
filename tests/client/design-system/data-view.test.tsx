@@ -7,6 +7,7 @@ import { DataView } from '#source/client/design-system/data-view';
 import { noop } from '#source/client/design-system/noop';
 import { Tone } from '#source/client/design-system/tone';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { selectLotText } from '#source/client/texts/sentences';
 import { markupProblems } from '#tests/client/clean-markup';
 import { smallScreen } from '#tests/client/small-screen';
 import { coastCity, fakeLabel, sampleCity } from '#tests/support/fake';
@@ -61,7 +62,7 @@ function ChoosableTable(props: ChoosableTableProps): ReactNode {
           setChosenKeys(keys);
           props.onChange(keys);
         },
-        rowLabel: (row) => `Selecionar ${row}`,
+        rowLabel: (row) => selectLotText(row),
       }}
     />
   );
@@ -72,16 +73,16 @@ test('chooses rows one by one or all at once and marks the chosen rows', () => {
   render(<ChoosableTable onChange={onChange} rows={[sampleCity, coastCity]} />);
   const all = screen.getByRole('checkbox', { name: ALL_LABEL });
   expect(all).not.toBeChecked();
-  fireEvent.click(screen.getByRole('checkbox', { name: `Selecionar ${coastCity}` }));
+  fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(coastCity) }));
   expect(onChange).toHaveBeenLastCalledWith(new Set([coastCity]));
-  expect(screen.getByRole('checkbox', { name: `Selecionar ${coastCity}` })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: selectLotText(coastCity) })).toBeChecked();
   expect(
-    screen.getByRole('checkbox', { name: `Selecionar ${coastCity}` }).closest('tr'),
+    screen.getByRole('checkbox', { name: selectLotText(coastCity) }).closest('tr'),
   ).toHaveAttribute('data-selected', 'true');
   fireEvent.click(all);
   expect(onChange).toHaveBeenLastCalledWith(new Set([sampleCity, coastCity]));
   expect(screen.getByRole('checkbox', { name: ALL_LABEL })).toBeChecked();
-  fireEvent.click(screen.getByRole('checkbox', { name: `Selecionar ${sampleCity}` }));
+  fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(sampleCity) }));
   expect(onChange).toHaveBeenLastCalledWith(new Set([coastCity]));
   fireEvent.click(screen.getByRole('checkbox', { name: ALL_LABEL }));
   fireEvent.click(screen.getByRole('checkbox', { name: ALL_LABEL }));

@@ -1,33 +1,51 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { castVote } from '#source/application/votes';
-import { copy } from '#source/client/copy';
+import { copy, problemTexts } from '#source/client/copy';
+import { formatMoney } from '#source/client/format';
 import {
   bidProgressStatusLabel,
   decisionSubjectLabel,
+  groupProblemLabel,
   outcomeLabel,
   purchaseStructureLabel,
+  roleLabel,
   shareModeLabel,
 } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { moveLotsTitle } from '#source/client/texts/sentences';
+import {
+  approvedCeilingText,
+  ceilingProposalText,
+  ceilingVoteText,
+  editMemberText,
+  entryCountText,
+  moveLotsTitle,
+} from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
-import { PurchaseStructure, ShareMode } from '#source/domain/group';
+import { GroupProblem, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
+  asShown,
   chooseOption,
   dialogClosed,
   loadedDialog,
+  moneyLabel,
   openDialog,
   typeInto,
+  withAnyShortDate,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { groupWithHouse } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
 
+const ACTIVITY_ENTRY_COUNT = 21;
+const CEILING_IN_CENTS = 5_642_589;
+const DEPOSIT_LABEL = moneyLabel(copy.bid.deposit);
+const EXIT_RULE = 'Vende ao grupo';
 const FIRST_EMAIL = 'first@example.test';
+const OWNER_NAME = 'owner';
 const DEAL_MEMBER_COUNT = 3;
 const PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
 
@@ -71,9 +89,11 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
     screenCopy.verdict.pocketBidLimit,
   );
   const simulation = await openDialog(deal, screenCopy.scenario.simulateGroup);
-  expect(within(simulation).getByLabelText('Membro 1 · Aporte máximo (R$)')).toHaveValue(
-    '40.000,00',
-  );
+  expect(
+    within(simulation).getByLabelText(
+      moneyLabel(`${screenCopy.member.title} 1 · ${screenCopy.deal.maximumContribution}`),
+    ),
+  ).toHaveValue('40.000,00');
   fireEvent.click(
     within(simulation).getByRole('button', { name: screenCopy.scenario.runSimulation }),
   );
@@ -85,7 +105,7 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
   await dialogClosed();
   expect(panelSection(screenCopy.task.title)).toHaveTextContent(screenCopy.task.reason);
   expect(panelSection(copy.common.history)).toHaveTextContent('list.csv');
-  expect(panelSection(copy.lot.activity)).toHaveTextContent('Mostrar os');
+  expect(panelSection(copy.lot.activity)).toHaveTextContent(entryCountText(ACTIVITY_ENTRY_COUNT));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -95,22 +115,25 @@ test('joins the deal, sets the shares, and changes a member', async () => {
     within(panelSection(screenCopy.deal.title)).getByRole('button', { name: screenCopy.deal.join }),
   );
   const edit = await within(panelSection(screenCopy.deal.title)).findByRole('button', {
-    name: 'Alterar owner',
+    name: editMemberText(OWNER_NAME),
   });
-  const form = await openDialog(edit.closest('li') ?? document.body, 'Alterar owner');
-  typeInto(within(form).getByLabelText('Aporte máximo (R$)'), '40.000,00');
+  const form = await openDialog(edit.closest('li') ?? document.body, editMemberText(OWNER_NAME));
+  typeInto(
+    within(form).getByLabelText(moneyLabel(screenCopy.deal.maximumContribution)),
+    '40.000,00',
+  );
   await chooseOption(within(form).getByLabelText(screenCopy.member.role), copy.bid.bidder);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
     expect(within(panelSection(screenCopy.deal.title)).getByRole('listitem')).toHaveTextContent(
-      'owner · Titular do lance',
+      `${OWNER_NAME} · ${roleLabel(MemberRole.BIDDER)}`,
     );
   });
   await chooseOption(
     within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
-    'Proporcional ao aporte máximo',
+    shareModeLabel(ShareMode.PROPORTIONAL),
   );
   await waitFor(() => {
     expect(
@@ -119,11 +142,11 @@ test('joins the deal, sets the shares, and changes a member', async () => {
   });
   await chooseOption(
     within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
-    'Percentuais digitados',
+    shareModeLabel(ShareMode.TYPED),
   );
   await waitFor(() => {
     expect(panelSection(screenCopy.deal.title)).toHaveTextContent(
-      'As cotas digitadas precisam somar 100,00%. Faltam:',
+      groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL),
     );
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -134,13 +157,13 @@ test('records the purchase structure and a vote to enter the auction', async () 
   const terms = await openDialog(panelSection(screenCopy.deal.terms), screenCopy.deal.editTerms);
   await chooseOption(
     within(terms).getByLabelText(screenCopy.deal.purchaseStructure),
-    'Uma empresa dos membros',
+    purchaseStructureLabel(PurchaseStructure.COMPANY),
   );
-  typeInto(within(terms).getByLabelText(screenCopy.deal.exitRule), 'Vende ao grupo');
+  typeInto(within(terms).getByLabelText(screenCopy.deal.exitRule), EXIT_RULE);
   fireEvent.click(within(terms).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(panelSection(screenCopy.deal.terms)).toHaveTextContent('Vende ao grupo');
+    expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(EXIT_RULE);
   });
   expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(
     purchaseStructureLabel(PurchaseStructure.COMPANY),
@@ -166,26 +189,24 @@ test('records the purchase structure and a vote to enter the auction', async () 
 test('asks to confirm a placed bid, records it, and changes or removes it', async () => {
   await openReferenceLot();
   const bids = await openDialog(panelSection(copy.bid.lotTitle), copy.bid.record);
-  typeInto(within(bids).getByLabelText('Caução (R$)'), 'muito');
-  expect(within(bids).getByLabelText('Caução (R$)')).toHaveValue('');
-  typeInto(within(bids).getByLabelText('Caução (R$)'), '1,2,3');
-  expect(within(bids).getByLabelText('Caução (R$)')).toHaveValue('1,23');
-  typeInto(within(bids).getByLabelText('Caução (R$)'), ',');
+  typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), 'muito');
+  expect(within(bids).getByLabelText(DEPOSIT_LABEL)).toHaveValue('');
+  typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), '1,2,3');
+  expect(within(bids).getByLabelText(DEPOSIT_LABEL)).toHaveValue('1,23');
+  typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), ',');
   fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
   await expect(within(bids).findByRole('alert')).resolves.toHaveTextContent(
-    'A caução precisa ser um valor de zero ou mais.',
+    problemTexts['bid-deposit'] ?? '',
   );
-  typeInto(within(bids).getByLabelText('Caução (R$)'), '5.000,00');
-  await chooseOption(within(bids).getByLabelText(copy.bid.progressStatus), 'Feito');
-  fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
+  typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), '5.000,00');
+  await savedAsPlaced(bids);
   const confirmation = await within(bids).findByRole('group');
   expect(confirmation).toHaveTextContent('R$ 78.556,78');
-  expect(confirmation).toHaveTextContent('Caução R$ 5.000,00');
+  expect(confirmation).toHaveTextContent(`${copy.bid.deposit} R$ 5.000,00`);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(confirmation).getByRole('button', { name: copy.bid.cancel }));
-  await within(bids).findByLabelText('Caução (R$)');
-  await chooseOption(within(bids).getByLabelText(copy.bid.progressStatus), 'Feito');
-  fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
+  await within(bids).findByLabelText(DEPOSIT_LABEL);
+  await savedAsPlaced(bids);
   fireEvent.click(
     within(await within(bids).findByRole('group')).getByRole('button', { name: copy.bid.confirm }),
   );
@@ -210,7 +231,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   );
   const removal = await screen.findByRole('alertdialog', { name: copy.bid.remove });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  expect(removal).toHaveTextContent('Tem certeza que deseja remover este lance?');
+  expect(removal).toHaveTextContent(copy.bid.removeText);
   fireEvent.click(within(removal).getByRole('button', { name: copy.action.confirm }));
   await waitFor(() => {
     expect(within(panelSection(copy.bid.lotTitle)).queryByRole('listitem')).toBeNull();
@@ -222,12 +243,12 @@ test('records a planned bid and moves the card by hand', async () => {
   await openNewLot();
   fireEvent.click(within(appHeader()).getByRole('button', { name: copy.bid.record }));
   const bids = await loadedDialog(await screen.findByRole('dialog', { name: copy.bid.record }));
-  typeInto(within(bids).getByLabelText('Lance (R$)'), '85.000,00');
+  typeInto(within(bids).getByLabelText(moneyLabel(copy.bid.amount)), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
     expect(within(panelSection(copy.bid.lotTitle)).getByRole('listitem')).toHaveTextContent(
-      'R$ 85.000,00 · Planejado',
+      `R$ 85.000,00 · ${bidProgressStatusLabel(BidProgressStatus.PLANNED)}`,
     );
   });
   const move = await openDialog(
@@ -237,7 +258,7 @@ test('records a planned bid and moves the card by hand', async () => {
   );
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
-    'O card já está nessa coluna.',
+    problemTexts['same-column'] ?? '',
   );
   await chooseOption(within(move).getByLabelText(copy.funnel.stage), copy.funnel.laneAnalysis);
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
@@ -260,16 +281,24 @@ test('votes on the group ceiling and shows it frozen once everyone approves', as
   await screen.findByRole('heading', { level: 1 });
   const ceilingVote = await screen.findByRole(
     'group',
-    { name: /^Votar no teto de R\$\s56\.425,89$/u },
+    { name: ceilingVoteText(formatMoney(CEILING_IN_CENTS)) },
     { timeout: PAGE_TIMEOUT_IN_MILLISECONDS },
   );
   expect(panelSection(screenCopy.decision.voting)).toHaveTextContent(
-    'Teto de lance de R$ 56.425,89',
+    asShown(ceilingProposalText(formatMoney(CEILING_IN_CENTS))),
   );
   fireEvent.click(within(ceilingVote).getByRole('button', { name: screenCopy.decision.voteFor }));
   await expect(
     within(panelSection(screenCopy.decision.voting)).findByText(
-      /^Teto de R\$\s56\.425,89 aprovado em \d{2}\/\d{2} · número congelado$/u,
+      withAnyShortDate((date) => asShown(approvedCeilingText(formatMoney(CEILING_IN_CENTS), date))),
     ),
   ).resolves.toBeVisible();
 });
+
+async function savedAsPlaced(bids: HTMLElement): Promise<void> {
+  await chooseOption(
+    within(bids).getByLabelText(copy.bid.progressStatus),
+    bidProgressStatusLabel(BidProgressStatus.PLACED),
+  );
+  fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
+}

@@ -71,13 +71,13 @@ test('pairs terms with their values on a grid or as a divided list', () => {
 test('links inline text and separates blocks with a rule', () => {
   render(
     <>
-      <TextLink href="/grupos">{screenCopy.filter.title}</TextLink>
+      <TextLink href="/groups">{screenCopy.filter.title}</TextLink>
       <Divider />
     </>,
   );
   expect(screen.getByRole('link', { name: screenCopy.filter.title })).toHaveAttribute(
     'href',
-    '/grupos',
+    '/groups',
   );
   expect(screen.getByRole('separator')).toBeInTheDocument();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

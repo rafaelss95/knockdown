@@ -66,3 +66,5 @@ Knockdown is written in English, but its domain is Brazilian. This is the only d
 | Premissas do grupo               | Group assumptions         | The values the group uses for every input nobody typed on a lot               |
 | Veredito                         | Verdict                   | Whether a lot reaches the group target at its minimum price                   |
 | Resumo de hoje                   | Daily summary             | The lots worth buying and the auctions of the week, on the list and e-mail    |
+
+The interface says "dispositivo" for the phone or computer a person uses, never "aparelho", and a check holds the copy to that word.

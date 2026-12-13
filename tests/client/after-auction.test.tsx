@@ -5,10 +5,12 @@ import { importLots } from '#source/application/list-import';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { afterAuctionStepLabel, resaleDocumentLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { clashingAuctionText, clashingAuctionTitle } from '#source/client/texts/sentences';
 import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
 import { BidProgressStatus } from '#source/domain/bid';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
+import { containing } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { sampleLot } from '#tests/support/ports';
@@ -16,6 +18,7 @@ import { sampleLot } from '#tests/support/ports';
 const FIRST_EMAIL = 'first@example.test';
 const BID_IN_CENTS = 9_000_000;
 const OTHER_ADDRESS = 'Rua Vizinha, 20';
+const OTHER_LOT_COUNT = 2;
 const THIRD_ADDRESS = 'Rua Terceira, 30';
 
 test('lists the steps after winning and the documents for the resale', async () => {
@@ -63,12 +66,8 @@ test('links the lots auctioned at the same time', async () => {
   openApplication(`/opportunities/${opportunity.id}`);
   const link = await screen.findByRole('link', { name: OTHER_ADDRESS });
   expect(link).toHaveAttribute('href', `/opportunities/${other?.id ?? ''}`);
-  expect(screen.getByText('Outro leilão do mesmo horário')).toBeVisible();
-  expect(
-    screen.getByText(
-      /O grupo não consegue acompanhar dois lances ao mesmo tempo\. Escolha qual dos dois o grupo quer:/u,
-    ),
-  ).toBeVisible();
+  expect(screen.getByText(clashingAuctionTitle(1))).toBeVisible();
+  expect(screen.getByText(containing(clashingAuctionText(1)))).toBeVisible();
   expect(screen.queryByRole('region', { name: screenCopy.checklist.afterAuction })).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -93,6 +92,6 @@ test('names every lot auctioned at the same time when there are several', async 
   openApplication(`/opportunities/${opportunity.id}`);
   await screen.findByRole('link', { name: THIRD_ADDRESS });
   expect(screen.getByRole('link', { name: OTHER_ADDRESS })).toBeVisible();
-  expect(screen.getByText('Outros leilões do mesmo horário')).toBeVisible();
-  expect(screen.getByText(/Escolha qual destes o grupo quer:/u)).toBeVisible();
+  expect(screen.getByText(clashingAuctionTitle(OTHER_LOT_COUNT))).toBeVisible();
+  expect(screen.getByText(containing(clashingAuctionText(OTHER_LOT_COUNT)))).toBeVisible();
 });

@@ -5,8 +5,10 @@ import { dialogSearch } from '#source/client/dialog-routing';
 import { contentKey } from '#source/client/keys';
 import { groupsPath } from '#source/client/paths';
 import { Store } from '#source/client/store';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog } from '#tests/client/controls';
+import { loadedDialog, startingWith } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { groupWithHouse } from '#tests/support/api-client';
 
@@ -56,7 +58,9 @@ test('follows a link inside the app without reloading the page', async () => {
 
 test('keeps the navigation of the group while a lot of it loads', async () => {
   const groupId = await openLots();
-  fireEvent.click(await screen.findByRole('link', { name: /^Casa/u }));
+  fireEvent.click(
+    await screen.findByRole('link', { name: startingWith(propertyKindLabel(PropertyKind.HOUSE)) }),
+  );
   expect(window.location.pathname).toMatch(/^\/opportunities\//u);
   expect(within(appBar()).getByRole('link', { name: copy.funnel.title })).toHaveAttribute(
     'href',

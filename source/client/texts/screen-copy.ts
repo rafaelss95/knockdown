@@ -217,6 +217,7 @@ export const screenCopy = {
     joinNote:
       'O admin de um grupo convida pelo seu e-mail. Os convites para o e-mail desta conta aparecem aqui. Não existe código público para entrar.',
     joinShort: 'Entrar com convite',
+    pendingTitle: 'Convites pendentes',
     resend: 'Reenviar convite',
     send: 'Enviar convite',
     sent: 'Convite enviado. A pessoa aparece como pendente até aceitar.',
@@ -387,7 +388,7 @@ export const screenCopy = {
     add: 'Nova busca',
     edit: 'Editar busca salva',
     empty: 'Nenhuma busca salva ainda.',
-    hint: 'Fica salva só para você, em qualquer aparelho.',
+    hint: 'Fica salva só para você, em qualquer dispositivo.',
     label: 'Busca salva',
     name: 'Nome da busca',
     remove: 'Remover busca',

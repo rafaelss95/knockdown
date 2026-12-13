@@ -246,7 +246,7 @@ export function photoCaptionText(source: LotSource, date: string): string {
 }
 
 export function pendingInvitationsTitle(count: number): string {
-  return `Convites pendentes · ${String(count)}`;
+  return `${screenCopy.invitation.pendingTitle} · ${String(count)}`;
 }
 
 export function invitationSentText(date: string): string {
@@ -445,7 +445,7 @@ export function discardedByText(name: string, reason: string): string {
 }
 
 export function removeSearchText(name: string): string {
-  return `Tem certeza que deseja remover a busca ${name}? Ela sai de Minhas buscas em todos os aparelhos.`;
+  return `Tem certeza que deseja remover a busca ${name}? Ela sai de Minhas buscas em todos os dispositivos.`;
 }
 
 export function editMemberText(name: string): string {

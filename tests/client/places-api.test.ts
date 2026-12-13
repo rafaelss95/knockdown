@@ -4,7 +4,7 @@ import { serveLocalWorker } from '#tests/client/local-worker';
 import { sampleCity } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
 
-test('asks the API for the CEP and the cities and gives up quietly when it fails', async () => {
+test('asks the API for the postal code and the cities and gives up quietly when it fails', async () => {
   serveLocalWorker({
     ...testPorts(),
     places: {

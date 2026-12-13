@@ -10,7 +10,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog } from '#tests/client/controls';
+import { loadedDialog, moneyLabel } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
@@ -66,7 +66,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   fireEvent.input(screen.getByLabelText(screenCopy.address.neighborhood), {
     target: { value: sampleNeighborhood },
   });
-  fireEvent.input(screen.getByLabelText('Preço mínimo da 1ª praça (R$)'), {
+  fireEvent.input(screen.getByLabelText(moneyLabel(screenCopy.auction.firstStagePrice)), {
     target: { value: '82.000,00' },
   });
   fireEvent.input(screen.getByLabelText(screenCopy.property.floor), {
@@ -96,7 +96,7 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}/edit`);
   await expect(screen.findByLabelText(screenCopy.address.street)).resolves.toBeDisabled();
-  expect(screen.getByLabelText('Preço mínimo da 1ª praça (R$)')).toBeDisabled();
+  expect(screen.getByLabelText(moneyLabel(screenCopy.auction.firstStagePrice))).toBeDisabled();
   expect(screen.getByLabelText(copy.lot.link)).toBeDisabled();
   expect(screen.getByLabelText(copy.lot.link)).toHaveAccessibleDescription(copy.lot.lockedByImport);
   expect(screen.queryByText(copy.lot.linkHint)).toBeNull();

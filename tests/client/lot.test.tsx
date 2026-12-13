@@ -1,19 +1,34 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { copy } from '#source/client/copy';
+import { copy, pageTitle, problemTexts } from '#source/client/copy';
 import { funnelColumnLabel } from '#source/client/texts/group-labels';
+import { propertyKindLabel, scenarioCaseLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { FunnelColumn } from '#source/domain/funnel';
+import { PropertyKind } from '#source/domain/lot';
+import { ScenarioCase } from '#source/domain/scenario-cases';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, dialogClosed, loadedDialog, openDialog } from '#tests/client/controls';
+import {
+  chooseOption,
+  dialogClosed,
+  loadedDialog,
+  moneyLabel,
+  openDialog,
+  startingWith,
+} from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { sectionNamed } from '#tests/client/sections';
 import { apiClient, groupWithHouse } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
 
+const CASE_NAMES = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC].map(
+  (scenarioCase) => scenarioCaseLabel(scenarioCase),
+);
+const COST_LINE = 'Reforma da cozinha';
 const FIRST_EMAIL = 'first@example.test';
+const LOT_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
 const TICK_COUNT = 3;
 
 async function openReferenceLot(): Promise<ReferenceLot> {
@@ -35,8 +50,10 @@ function section(name: string): HTMLElement {
 
 test('shows the summary, the ruler, the results, and the break-even points of a lot', async () => {
   const lot = await openReferenceLot();
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Apartamento/u);
-  expect(document.title).toBe(`Apartamento · ${sampleAddress} · knockdown`);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    startingWith(propertyKindLabel(PropertyKind.APARTMENT)),
+  );
+  expect(document.title).toBe(pageTitle(LOT_TITLE));
   expect(screen.getByRole('link', { name: screenCopy.dossier.title })).toHaveAttribute(
     'href',
     `/opportunities/${lot.opportunityId}/dossier`,
@@ -59,7 +76,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   const sideCases = section(screenCopy.scenario.cases);
   expect(within(sideCases).queryByRole('table')).toBeNull();
   expect(within(sideCases).queryByRole('button', { name: copy.view.table })).toBeNull();
-  for (const name of ['Otimista', 'Provável', 'Pessimista']) {
+  for (const name of CASE_NAMES) {
     expect(within(sideCases).getByText(name)).toBeInTheDocument();
   }
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
@@ -77,7 +94,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
     throw new TypeError('The cases heading has no section after it');
   }
   expect(within(cases).queryByRole('table')).toBeNull();
-  for (const name of ['Otimista', 'Provável', 'Pessimista']) {
+  for (const name of CASE_NAMES) {
     expect(within(cases).getByText(name)).toBeInTheDocument();
   }
   expect(screen.getAllByText(screenCopy.verdict.annualizedReturn).length).toBeGreaterThan(0);
@@ -113,14 +130,14 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
 test('saves the scenario and shows what is missing to calculate', async () => {
   await openReferenceLot();
   const scenario = await openDialog(section(screenCopy.scenario.title), screenCopy.scenario.edit);
-  fireEvent.input(within(scenario).getByLabelText('Preço de venda (R$)'), {
+  fireEvent.input(within(scenario).getByLabelText(moneyLabel(copy.lot.salePrice)), {
     target: { value: '' },
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(scenario).getByRole('button', { name: copy.action.save }));
-  await expect(screen.findByText(/Não calculado, falta/u)).resolves.toHaveTextContent(
-    copy.lot.salePrice,
-  );
+  await expect(
+    screen.findByText(startingWith(screenCopy.scenario.missingInput)),
+  ).resolves.toHaveTextContent(copy.lot.salePrice);
   expect(screen.getAllByText(screenCopy.verdict.calculationPending).length).toBeGreaterThan(0);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -128,10 +145,10 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
   const form = await openDialog(section(screenCopy.cost.sheet), screenCopy.cost.addLine);
-  fireEvent.input(within(form).getByLabelText(copy.common.label), {
-    target: { value: 'Reforma da cozinha' },
+  fireEvent.input(within(form).getByLabelText(copy.common.label), { target: { value: COST_LINE } });
+  fireEvent.input(within(form).getByLabelText(`${copy.common.amount} / ${copy.common.rate}`), {
+    target: { value: '10.000,00' },
   });
-  fireEvent.input(within(form).getByLabelText('Valor / Taxa'), { target: { value: '10.000,00' } });
   await chooseOption(
     within(form).getByLabelText(screenCopy.review.evidence),
     screenCopy.onboarding.classConfirmed,
@@ -140,14 +157,12 @@ test('adds, edits, and removes a cost line', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  const added = await within(section(screenCopy.cost.sheet)).findByText('Reforma da cozinha');
+  const added = await within(section(screenCopy.cost.sheet)).findByText(COST_LINE);
   const item = added.closest('li') ?? document.body;
   expect(item).toHaveTextContent('R$ 10.000,00');
   expect(item).toHaveTextContent(screenCopy.onboarding.classConfirmed);
   fireEvent.click(within(item).getByRole('button'));
-  const edit = await loadedDialog(
-    await screen.findByRole('dialog', { name: 'Reforma da cozinha' }),
-  );
+  const edit = await loadedDialog(await screen.findByRole('dialog', { name: COST_LINE }));
   fireEvent.input(within(edit).getByLabelText(copy.common.label), { target: { value: 'Pintura' } });
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
@@ -165,7 +180,7 @@ test('adds, edits, and removes a cost line', async () => {
     within(blank).getByRole('button', { name: copy.action.save }).closest('form') ?? blank,
   );
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
-    'Digite um nome para a linha de custo.',
+    problemTexts.label ?? '',
   );
 });
 
@@ -183,7 +198,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   await client.post(`${lotPath}/move/undo`, {});
   openApplication(`/opportunities/${opportunityId}`);
   const resume = await screen.findByRole('button', { name: copy.funnel.resumeMoves });
-  expect(screen.getByText(/Não calculado, falta/u)).toBeVisible();
+  expect(screen.getByText(startingWith(screenCopy.scenario.missingInput))).toBeVisible();
   expect(screen.queryByRole('heading', { name: screenCopy.verdict.ruler })).toBeNull();
   fireEvent.click(resume);
   await waitFor(() => {

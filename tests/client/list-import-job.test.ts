@@ -16,6 +16,7 @@ const PART_ANSWER = {
 };
 const FINISHED_SUMMARY = { changed: 0, created: 4, delisted: 0, skipped: 0, unchanged: 0 };
 const sentPartSchema = object({ lines: array(string()) });
+const LATIN_LINE = 'Imóvel';
 const LONG_LIST_LINE_COUNT = 150;
 const FIRST_PART_LINE_COUNT = 100;
 const SMALLER_PART_LINE_COUNT = 50;
@@ -37,7 +38,7 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
     return Response.json(PART_ANSWER);
   });
   const pauses: number[] = [];
-  const lines = Array.from({ length: LONG_LIST_LINE_COUNT }, () => 'Imóvel');
+  const lines = Array.from({ length: LONG_LIST_LINE_COUNT }, () => LATIN_LINE);
   const latinBytes = Uint8Array.from(
     lines.join('\n'),
     (character) => character.codePointAt(0) ?? 0,

@@ -1,27 +1,43 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { ReferenceDeal } from '#tests/support/deal-setup';
-import { copy } from '#source/client/copy';
+import { copy, problemTexts } from '#source/client/copy';
+import { formatCalendarDate, formatShortDate } from '#source/client/format';
 import {
   decisionRuleLabel,
   funnelColumnLabel,
   funnelRuleLabel,
+  moveCardLabel,
+  stageLabel,
+  verdictLabel,
 } from '#source/client/texts/group-labels';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { discardedByText, moveLotsTitle } from '#source/client/texts/sentences';
+import {
+  dayCountText,
+  discardedByText,
+  discardedCountText,
+  lotNumberText,
+  momentText,
+  moveLotsTitle,
+  movedText,
+} from '#source/client/texts/sentences';
 import { DecisionRule } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { emptySaleTerms } from '#source/domain/sale-terms';
+import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
+  anyOf,
   chooseOption,
   dialogClosed,
   keepEditing,
   loadedDialog,
+  moneyLabel,
   openDialog,
   shownToast,
+  startingWith,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient } from '#tests/support/api-client';
@@ -29,23 +45,30 @@ import { referenceDeal } from '#tests/support/deal-setup';
 import { containing, otherCity, sampleCity } from '#tests/support/fake';
 import { sampleAddress } from '#tests/support/ports';
 
+const CARD_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
+const CARD_VERDICTS = anyOf(
+  [Verdict.BELOW_TARGET, Verdict.INCOMPLETE, Verdict.LOSS, Verdict.WORTHWHILE].map((verdict) =>
+    verdictLabel(verdict),
+  ),
+);
+const DISCARD_REASON = 'Ocupado por terceiros';
 const FIRST_EMAIL = 'first@example.test';
+const STAGE_DATE = '2026-12-11';
+const STAGE_DAY_COUNT = 2;
+const STAGE_TIME = '10:00';
 const FAR_IN_PIXELS = 120;
 const NEAR_IN_PIXELS = 2;
 
 test('drags a card forward to the column under the pointer', async () => {
   const { handle } = await openedFunnel();
-  expect(handle.closest('li')).toHaveTextContent(
-    /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
-  );
+  expect(handle.closest('li')).toHaveTextContent(CARD_VERDICTS);
   const top = handle.closest('li')?.querySelector('[data-direction="row"]');
-  expect(top?.firstElementChild).toHaveTextContent(/^Lote /u);
-  expect(top?.lastElementChild).toHaveTextContent(
-    /Vale a pena|Abaixo do alvo|Prejuízo|Faltam dados/u,
-  );
+  expect(top?.firstElementChild).toHaveTextContent(startingWith(lotNumberText('')));
+  expect(top?.lastElementChild).toHaveTextContent(CARD_VERDICTS);
   for (const card of document.querySelectorAll('[data-card]')) {
     expect(card.getAttribute('data-tone') === 'success').toBe(
-      card.querySelector('[data-direction="row"]')?.lastElementChild?.textContent === 'Vale a pena',
+      card.querySelector('[data-direction="row"]')?.lastElementChild?.textContent ===
+        verdictLabel(Verdict.WORTHWHILE),
     );
   }
   pointAt('in-analysis');
@@ -65,7 +88,7 @@ test('drags a card forward to the column under the pointer', async () => {
     ).toBeNull();
   });
   await expect(
-    screen.findByText(`Apartamento · ${sampleAddress} foi para Em análise.`),
+    screen.findByText(movedText(CARD_TITLE, FunnelColumn.IN_ANALYSIS)),
   ).resolves.toBeDefined();
   await waitFor(() => {
     expect(screen.queryByText(copy.import.dropHere)).toBeNull();
@@ -105,7 +128,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   });
 });
 
-test('asks why before a card is discarded and lists it under Descartados', async () => {
+test('asks why before a card is discarded and lists it with the discarded lots', async () => {
   const { handle, people } = await openedFunnel();
   expect(
     screen.queryByRole('heading', { name: funnelColumnLabel(FunnelColumn.DISCARDED) }),
@@ -118,15 +141,15 @@ test('asks why before a card is discarded and lists it under Descartados', async
   const dialog = await discardDialog(handle);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
-    within(dialog).findByText('Diga por que o card volta ou sai do funil.'),
+    within(dialog).findByText(problemTexts['reason-required'] ?? ''),
   ).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
-    target: { value: 'Ocupado por terceiros' },
+    target: { value: DISCARD_REASON },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  const discarded = await screen.findByRole('button', { name: 'Descartados (1)' });
+  const discarded = await screen.findByRole('button', { name: discardedCountText(1) });
   fireEvent.click(discarded);
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.funnel.discardedLots }),
@@ -140,7 +163,7 @@ test('asks why before a card is discarded and lists it under Descartados', async
       within(sheet)
         .getByRole('link', { name: containing(sampleAddress) })
         .closest('li'),
-    ).toHaveTextContent(discardedByText(people[0]?.displayName ?? '', 'Ocupado por terceiros'));
+    ).toHaveTextContent(discardedByText(people[0]?.displayName ?? '', DISCARD_REASON));
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
@@ -166,12 +189,12 @@ test('groups analysis and diligence in one lane and names the stage of each card
     ).toBeVisible();
   });
   expect(columnCount(copy.funnel.laneAnalysis)).toBe('1');
-  expect(screen.getByRole('button', { name: 'Descartados (0)' })).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Descartados (0)' }));
+  expect(screen.getByRole('button', { name: discardedCountText(0) })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: discardedCountText(0) }));
   await expect(
     screen.findByRole('heading', { name: copy.funnel.discardedEmpty }),
   ).resolves.toBeVisible();
-  expect(screen.getByText(/podem? trazer qualquer um de volta/u)).toBeVisible();
+  expect(screen.getByText(copy.funnel.discardedEmptyText)).toBeVisible();
 });
 
 test('moves a card without dragging and puts it back when the move fails', async () => {
@@ -227,17 +250,21 @@ test('shows the rules of each column and edits the saved search and the group vo
   fireEvent.click(
     within(rules).getByRole('button', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   );
-  const search = await openDialog(rules, /^Busca salva/u, screenCopy.search.edit);
+  const search = await openDialog(
+    rules,
+    startingWith(screenCopy.search.label),
+    screenCopy.search.edit,
+  );
   fireEvent.input(within(search).getByLabelText(screenCopy.address.states), {
     target: { value: 'to, pi' },
   });
-  fireEvent.input(within(search).getByLabelText(/^Cidades/u), {
+  fireEvent.input(within(search).getByLabelText(screenCopy.address.cities), {
     target: { value: `${sampleCity}, , ${otherCity}` },
   });
   fireEvent.click(
     within(search).getByRole('checkbox', { name: propertyKindLabel(PropertyKind.APARTMENT) }),
   );
-  fireEvent.input(within(search).getByLabelText('Preço máximo (R$)'), {
+  fireEvent.input(within(search).getByLabelText(moneyLabel(screenCopy.filter.maximumPrice)), {
     target: { value: '150.000,00' },
   });
   fireEvent.click(within(search).getByRole('button', { name: copy.action.save }));
@@ -245,9 +272,9 @@ test('shows the rules of each column and edits the saved search and the group vo
     expect(screen.queryByRole('dialog', { name: screenCopy.search.edit })).toBeNull();
   });
   await waitFor(() => {
-    expect(within(rules).getByRole('button', { name: /^Busca salva/u })).toHaveTextContent(
-      `TO, PI, ${sampleCity}, ${otherCity}`,
-    );
+    expect(
+      within(rules).getByRole('button', { name: startingWith(screenCopy.search.label) }),
+    ).toHaveTextContent(`TO, PI, ${sampleCity}, ${otherCity}`);
   });
   expect(screen.getByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeVisible();
   const [vote] = within(rules).getAllByRole('combobox');
@@ -305,18 +332,22 @@ test('shows on the card and in the list how long until the next auction', async 
   const { opportunity, ports } = await referenceDeal();
   await apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/sale-terms`, {
     ...emptySaleTerms(),
-    stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: '2026-12-11' }],
+    stages: [{ minimumPriceInCents: null, startsAt: STAGE_TIME, startsOn: STAGE_DATE }],
   });
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/funnel`);
-  const deadline = await screen.findByText('faltam 2 dias');
+  const deadline = await screen.findByText(dayCountText(STAGE_DAY_COUNT));
   expect(deadline).toHaveAttribute('data-tone', 'warning');
   expect(deadline.closest('p')).toHaveTextContent(
-    'Próximo leilão 1ª praça · 11 de dez. de 2026 às 10:00',
+    `${screenCopy.auction.next} ${stageLabel(1)} · ${momentText(formatCalendarDate(STAGE_DATE), STAGE_TIME)}`,
   );
   cleanup();
   openApplication(`/groups/${opportunity.groupId}`);
-  await expect(screen.findByText('1ª praça · 11/12 · faltam 2 dias')).resolves.toBeVisible();
+  await expect(
+    screen.findByText(
+      `${stageLabel(1)} · ${formatShortDate(STAGE_DATE)} · ${dayCountText(STAGE_DAY_COUNT)}`,
+    ),
+  ).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -332,9 +363,7 @@ async function openedFunnel(): Promise<OpenedFunnel> {
   const deal = await referenceDeal();
   serveLocalWorker(deal.ports, FIRST_EMAIL);
   openApplication(`/groups/${deal.opportunity.groupId}/funnel`);
-  const handle = await screen.findByRole('button', {
-    name: (name: string) => name.startsWith('Mover ') && name.includes(sampleAddress),
-  });
+  const handle = await screen.findByRole('button', { name: moveCardLabel(CARD_TITLE) });
   return {
     first: deal.first,
     handle,

@@ -12,6 +12,7 @@ import {
 } from '#source/checks/file-kinds';
 
 const COMMENT_MARK_LENGTH = 2;
+const deviceWordPattern = /\baparelhos?\b/iu;
 const britishSpellings = [
   'analyse',
   'apologise',
@@ -90,6 +91,13 @@ const portugueseWords = [
 ];
 
 const brandNames = ['Knockdown'];
+
+export function copyWordProblems(filePath: string, text: string): readonly string[] {
+  if (!isCopyFile(filePath) || !deviceWordPattern.test(text)) {
+    return [];
+  }
+  return [`${filePath} says aparelho; the interface says dispositivo`];
+}
 
 export function languageProblems(filePath: string, text: string): readonly string[] {
   if (isExempt(filePath) || !isText(filePath)) {

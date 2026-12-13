@@ -6,7 +6,11 @@ import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { markupProblems } from '#tests/client/clean-markup';
 import { fakeLabel } from '#tests/support/fake';
 
+const ACCENTED_SUGGESTION = 'Fênix';
+const EXAMPLE_LABEL = fakeLabel();
 const FIELD_LENGTH = 60;
+const LOCKED_LABEL = fakeLabel();
+const UNKNOWN_NEIGHBORHOOD = 'Bairro Novo';
 const LOCK_REASON = fakeLabel();
 const FIELD_HINT = fakeLabel();
 const EMPTY_HINT = fakeLabel();
@@ -18,7 +22,7 @@ const suggestions = [
   'América',
   'Aurora',
   'Centro',
-  'Fênix',
+  ACCENTED_SUGGESTION,
   'Girassol',
   'Jasmim',
   'Lírio',
@@ -68,18 +72,18 @@ test('lists the first suggestions, narrows them without case or accents, and fil
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.input(field, { target: { value: 'FENI' } });
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual(['Fênix']);
-  fireEvent.click(screen.getByRole('option', { name: 'Fênix' }));
-  expect(onChange).toHaveBeenLastCalledWith('Fênix');
-  expect(field).toHaveValue('Fênix');
+  expect(shownSuggestions()).toEqual([ACCENTED_SUGGESTION]);
+  fireEvent.click(screen.getByRole('option', { name: ACCENTED_SUGGESTION }));
+  expect(onChange).toHaveBeenLastCalledWith(ACCENTED_SUGGESTION);
+  expect(field).toHaveValue(ACCENTED_SUGGESTION);
   await waitFor(() => {
     expect(shownSuggestions()).toEqual([]);
   });
-  fireEvent.input(field, { target: { value: 'Bairro Novo' } });
+  fireEvent.input(field, { target: { value: UNKNOWN_NEIGHBORHOOD } });
   openSuggestions(field);
   expect(shownSuggestions()).toEqual([]);
   const form = container.querySelector('form') ?? document.createElement('form');
-  expect(new FormData(form).getAll('neighborhood')).toEqual(['Bairro Novo']);
+  expect(new FormData(form).getAll('neighborhood')).toEqual([UNKNOWN_NEIGHBORHOOD]);
 });
 
 test('chooses a suggestion with the arrow keys and Enter', () => {
@@ -101,7 +105,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
     <form>
       <SuggestionField
         disabledReason={LOCK_REASON}
-        label="Bairro do CEP"
+        label={LOCKED_LABEL}
         maximumLength={FIELD_LENGTH}
         name="locked"
         onChange={keep}
@@ -111,7 +115,7 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
       />
       <SuggestionField
         isExample
-        label="Exemplo"
+        label={EXAMPLE_LABEL}
         maximumLength={FIELD_LENGTH}
         name="example"
         onChange={keep}
@@ -130,8 +134,8 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
       />
     </form>,
   );
-  expect(screen.getByLabelText('Bairro do CEP')).toBeDisabled();
-  expect(screen.getByLabelText('Exemplo')).toBeDisabled();
+  expect(screen.getByLabelText(LOCKED_LABEL)).toBeDisabled();
+  expect(screen.getByLabelText(EXAMPLE_LABEL)).toBeDisabled();
   expect(shownSuggestions()).toEqual([]);
   const form = container.querySelector('form') ?? document.createElement('form');
   expect(new FormData(form).get('locked')).toBe('Centro');

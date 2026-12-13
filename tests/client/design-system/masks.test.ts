@@ -7,6 +7,9 @@ import {
   postalCodeText,
 } from '#source/client/design-system/masks';
 
+const FLOOR_TEXT = '4º andar';
+const PLAIN_TEXT = ' Rua ';
+
 test('groups an amount, keeps two decimals and starts a bare comma at zero', () => {
   expect(groupedDecimal('1234567,891')).toBe('1.234.567,89');
   expect(groupedDecimal('R$ 0012')).toBe('12');
@@ -23,9 +26,9 @@ test('stops a percentage at 100', () => {
   expect(percentText('1000')).toBe('100');
 });
 
-test('keeps digits, shapes the CEP and leaves plain text alone', () => {
-  expect(digitsOnly('4º andar')).toBe('4');
+test('keeps digits, shapes the postal code and leaves plain text alone', () => {
+  expect(digitsOnly(FLOOR_TEXT)).toBe('4');
   expect(postalCodeText('49000')).toBe('49000');
   expect(postalCodeText('490001234')).toBe('49000-123');
-  expect(keptText(' Rua ')).toBe(' Rua ');
+  expect(keptText(PLAIN_TEXT)).toBe(PLAIN_TEXT);
 });

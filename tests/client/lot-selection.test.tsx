@@ -3,14 +3,18 @@ import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
-import { copy, problemText } from '#source/client/copy';
+import { copy, problemText, problemTexts } from '#source/client/copy';
 import {
   lotActionsLabel,
   lotStatusLabel,
   funnelColumnLabel,
 } from '#source/client/texts/group-labels';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import {
+  archivedDoneText,
+  archivedLineText,
+  archivedLotText,
   archiveTitle,
   moveLotsTitle,
   movedLotsText,
@@ -19,9 +23,16 @@ import {
   selectLotText,
 } from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
+import { PropertyKind } from '#source/domain/lot';
 import { LotStatus } from '#source/domain/lot-status';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, loadedDialog, toggleOptions } from '#tests/client/controls';
+import {
+  anyOf,
+  chooseOption,
+  loadedDialog,
+  toggleOptions,
+  withAnyShortDate,
+} from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroup } from '#tests/client/worker-lots';
@@ -35,6 +46,10 @@ const BOTH_STATUS_COUNT = 2;
 const CHOSEN_COUNT = 2;
 const ROWS_LEFT_COUNT = 2;
 const LOT_COUNT = 3;
+const OWNER_NAME = 'owner';
+const SELECTION_PATTERN = anyOf(
+  Array.from({ length: LOT_COUNT + 1 }, (_, count) => selectedLotsText(count)),
+);
 const streets = fakeAddresses(LOT_COUNT);
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
@@ -59,7 +74,7 @@ async function selectingThreeLots(): Promise<GroupSetup> {
 }
 
 async function shownLotCheck(street: string): Promise<HTMLElement> {
-  return screen.findByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
+  return screen.findByRole('checkbox', { name: selectLotText(apartmentTitle(street)) });
 }
 
 async function moveChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
@@ -85,7 +100,7 @@ async function archivedDirectly(archived: DirectArchive): Promise<string> {
 }
 
 function lotCheck(street: string): HTMLElement {
-  return screen.getByRole('checkbox', { name: `Selecionar Apartamento · ${street}` });
+  return screen.getByRole('checkbox', { name: selectLotText(apartmentTitle(street)) });
 }
 
 async function columnOf(ports: Ports, groupId: string, street: string): Promise<string> {
@@ -96,7 +111,7 @@ async function columnOf(ports: Ports, groupId: string, street: string): Promise<
 }
 
 function selectionBar(): HTMLElement {
-  return screen.getByText(/selecionados?$/u).closest('[data-look="floating"]') ?? document.body;
+  return screen.getByText(SELECTION_PATTERN).closest('[data-look="floating"]') ?? document.body;
 }
 
 test('moves the chosen lots to a column and asks why before a move that goes back', async () => {
@@ -104,7 +119,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   const [first = '', second = '', third = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
   fireEvent.click(lotCheck(second));
-  expect(screen.getByText('2 lotes selecionados')).toBeVisible();
+  expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();
   expect(lotCheck(second).closest('tr')).toHaveAttribute('data-selected', 'true');
   expect(lotCheck(third).closest('tr')).not.toHaveAttribute('data-selected');
   expect(selectionBar().compareDocumentPosition(lotCheck(third))).toBe(
@@ -112,9 +127,11 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   await moveChosen(CHOSEN_PAIR_COUNT, FunnelColumn.DILIGENCE);
-  await expect(screen.findByText('2 lotes movidos para Diligência.')).resolves.toBeVisible();
+  await expect(
+    screen.findByText(movedLotsText(FunnelColumn.DILIGENCE, CHOSEN_COUNT)),
+  ).resolves.toBeVisible();
   await waitFor(() => {
-    expect(screen.queryByText(/selecionados?$/u)).toBeNull();
+    expect(screen.queryByText(SELECTION_PATTERN)).toBeNull();
   });
   await expect(columnOf(ports, groupId, second)).resolves.toBe(FunnelColumn.DILIGENCE);
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(FunnelColumn.DILIGENCE);
@@ -139,7 +156,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
     target: { value: fakeSource() },
   });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  await expect(screen.findByText('1 lote movido para Descoberto.')).resolves.toBeVisible();
+  await expect(screen.findByText(movedLotsText(FunnelColumn.DISCOVERED, 1))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DISCOVERED);
 });
 
@@ -147,7 +164,7 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   const { groupId, ports } = await selectingThreeLots();
   const [first = '', second = '', third = ''] = streets;
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  expect(screen.getByText('3 lotes selecionados')).toBeVisible();
+  expect(screen.getByText(selectedLotsText(LOT_COUNT))).toBeVisible();
   fireEvent.click(lotCheck(third));
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.clearSelection }));
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
@@ -158,12 +175,12 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     name: archiveTitle(ARCHIVED_COUNT),
   });
   fireEvent.click(within(confirmation).getByRole('button', { name: copy.action.confirm }));
-  await expect(screen.findByText('2 lotes arquivados.')).resolves.toBeVisible();
+  await expect(screen.findByText(archivedDoneText(ARCHIVED_COUNT))).resolves.toBeVisible();
   await waitFor(() => {
     expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT);
   });
   await startSelecting();
-  expect(screen.queryByRole('checkbox', { name: `Selecionar Apartamento · ${first}` })).toBeNull();
+  expect(screen.queryByRole('checkbox', { name: selectLotText(apartmentTitle(first)) })).toBeNull();
   expect(lotCheck(third)).toBeVisible();
   expect(statusChip().textContent).toBe(copy.common.status);
   await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ARCHIVED)]);
@@ -188,9 +205,9 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   expect(within(selectionBar()).queryByRole('button', { name: copy.action.restore })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
-    expect(screen.getAllByText(/^arquivado em \d{2}\/\d{2} por owner$/u)).toHaveLength(
-      ARCHIVED_COUNT,
-    );
+    expect(
+      screen.getAllByText(withAnyShortDate((date) => archivedLineText(date, OWNER_NAME))),
+    ).toHaveLength(ARCHIVED_COUNT);
   });
   await startSelecting();
   await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ACTIVE)]);
@@ -260,7 +277,7 @@ test('chooses lots on the cards of a small screen', async () => {
   await selectingThreeLots();
   const [first = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
-  expect(screen.getByText('1 lote selecionado')).toBeVisible();
+  expect(screen.getByText(selectedLotsText(1))).toBeVisible();
   expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
@@ -278,13 +295,13 @@ test('shows the problem when the lots cannot be archived', async () => {
   fireEvent.click(await shownLotCheck(first));
   await archivedDirectly({ archivedAt: '2026-12-11T07:00:00.000Z', groupId, ports, street: first });
   await moveChosen(1, FunnelColumn.DILIGENCE);
-  await expect(screen.findByText(/Este lote está arquivado/u)).resolves.toBeVisible();
+  await expect(screen.findByText(problemTexts.archived ?? '')).resolves.toBeVisible();
 });
 
 test('shows the checks only while selecting and leaves no link or menu behind them', async () => {
   const { groupId } = await groupWithThreeLots();
   const [first = '', second = ''] = streets;
-  const firstName = selectLotText(`Apartamento · ${first}`);
+  const firstName = selectLotText(apartmentTitle(first));
   openApplication(`/groups/${groupId}`);
   const select = await screen.findByRole('button', { name: copy.action.select });
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
@@ -312,6 +329,10 @@ test('shows the checks only while selecting and leaves no link or menu behind th
   );
 });
 
+function apartmentTitle(street: string): string {
+  return `${propertyKindLabel(PropertyKind.APARTMENT)} · ${street}`;
+}
+
 type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };
 
 type GroupSetup = { groupId: string; ports: Ports; requests: readonly string[] };
@@ -326,14 +347,10 @@ test('marks an archived lot on its page and restores it from there', async () =>
     street: first,
   });
   openApplication(`/opportunities/${lotId}`);
-  await expect(
-    screen.findByText(
-      'Este lote está arquivado desde 10/12. Ele saiu da lista e do funil, mas nada foi apagado.',
-    ),
-  ).resolves.toBeVisible();
+  await expect(screen.findByText(archivedLotText('10/12'))).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: copy.action.restore }));
   await waitFor(() => {
-    expect(screen.queryByText(/Este lote está arquivado/u)).toBeNull();
+    expect(screen.queryByText(withAnyShortDate(archivedLotText))).toBeNull();
   });
   await expect(ports.opportunities.find(lotId)).resolves.toMatchObject({ archive: null });
 });

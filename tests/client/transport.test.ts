@@ -106,7 +106,7 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
   await callApi(endpoints.keepImportFile, {
     body: bytes,
     parameters: { groupId: 'a b' },
-    query: new URLSearchParams({ name: 'lista.csv' }),
+    query: new URLSearchParams({ name: 'list.csv' }),
   });
   await callApi(endpoints.postalCode, {
     body: null,
@@ -114,7 +114,7 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
     query: new URLSearchParams(),
   });
   expect(sent.map((entry) => entry.path)).toEqual([
-    '/api/groups/a%20b/import-files?name=lista.csv',
+    '/api/groups/a%20b/import-files?name=list.csv',
     '/api/postal-codes/77000-000',
   ]);
   expect(sent[0]?.options.headers).toEqual({ 'Content-Type': 'application/gzip' });

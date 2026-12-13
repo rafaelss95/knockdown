@@ -1,9 +1,12 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
+import { vocabularyTerms } from '#source/client/texts/content';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+
+const [firstTerm] = vocabularyTerms;
 
 test('lists the terms in alphabetical order and finds one by its name', async () => {
   serveLocalWorker();
@@ -19,7 +22,7 @@ test('lists the terms in alphabetical order and finds one by its name', async ()
     target: { value: 'praca' },
   });
   expect(screen.getByText(screenCopy.auction.stage)).toBeVisible();
-  expect(screen.queryByText('Alvo')).toBeNull();
+  expect(screen.queryByText(firstTerm?.term ?? '')).toBeNull();
   fireEvent.input(screen.getByRole('searchbox', { name: copy.vocabulary.search }), {
     target: { value: 'xyz' },
   });

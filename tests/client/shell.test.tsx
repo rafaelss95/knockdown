@@ -5,7 +5,8 @@ import type { LocalWorker } from '#tests/client/local-worker';
 import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
 import { initialsOf } from '#source/client/account';
-import { copy, problemTexts } from '#source/client/copy';
+import { copy, pageTitle, problemTexts } from '#source/client/copy';
+import { termsSections } from '#source/client/texts/content';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog } from '#tests/client/controls';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
@@ -17,7 +18,9 @@ import {
 } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
+const CITY_GROUP_NAME = `${partnersGroupName} de ${sampleCity}`;
 const NEW_NAME = fakePersonName();
+const [, dataSection] = termsSections;
 
 async function openAccountMenu(): Promise<void> {
   open('/nowhere');
@@ -29,7 +32,7 @@ async function openAccountMenu(): Promise<void> {
 async function twoGroups(): Promise<TwoGroups> {
   const worker = serveLocalWorker();
   const owner = await signIn(worker.ports, 'owner@example.test');
-  const first = await createGroup(worker.ports, owner, `${partnersGroupName} de ${sampleCity}`);
+  const first = await createGroup(worker.ports, owner, CITY_GROUP_NAME);
   const second = await createGroup(worker.ports, owner, familyGroupName);
   return { first, owner, second, worker };
 }
@@ -45,7 +48,7 @@ test('shows the missing page inside the shell with the links to the groups', asy
   );
   expect(within(appBar()).getByRole('navigation')).toHaveTextContent(copy.group.title);
   expect(screen.getByRole('link', { name: copy.lot.goTo })).toHaveAttribute('href', '/groups');
-  expect(document.title).toBe('Esta página não existe · knockdown');
+  expect(document.title).toBe(pageTitle(copy.app.missingPageTitle));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -148,9 +151,9 @@ test('shows the terms and privacy page', async () => {
   await expect(
     screen.findByRole('heading', { level: 1, name: copy.terms.title }),
   ).resolves.toBeVisible();
-  expect(screen.getByRole('heading', { level: 2, name: 'Seus dados' })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: dataSection?.title ?? '' })).toBeVisible();
   expect(screen.getByText(copy.terms.contact)).toHaveAttribute('data-example', 'true');
-  expect(document.title).toBe('Termos e privacidade · knockdown');
+  expect(document.title).toBe(pageTitle(copy.terms.title));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
@@ -220,12 +223,8 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
 test('switches the group from the selector beside the brand and keeps the screen', async () => {
   const { first, second } = await twoGroups();
   open(`/groups/${first.id}/funnel`);
-  fireEvent.click(
-    await within(appBar()).findByRole('button', { name: `${partnersGroupName} de ${sampleCity}` }),
-  );
-  const current = await screen.findByRole('menuitem', {
-    name: `${partnersGroupName} de ${sampleCity}`,
-  });
+  fireEvent.click(await within(appBar()).findByRole('button', { name: CITY_GROUP_NAME }));
+  const current = await screen.findByRole('menuitem', { name: CITY_GROUP_NAME });
   expect(current).toHaveAttribute('aria-current', 'true');
   expect(current).toHaveAttribute('href', `/groups/${first.id}/funnel`);
   expect(screen.getByRole('menuitem', { name: familyGroupName })).toHaveAttribute(
@@ -251,9 +250,7 @@ test('switches to the lots of another group from a lot page', async () => {
   await importLots(worker.ports, owner, first.id, [sampleLot()], 'list.csv');
   const [opportunity] = await worker.ports.opportunities.forGroup(first.id);
   open(`/opportunities/${opportunity?.id ?? ''}`);
-  fireEvent.click(
-    await within(appBar()).findByRole('button', { name: `${partnersGroupName} de ${sampleCity}` }),
-  );
+  fireEvent.click(await within(appBar()).findByRole('button', { name: CITY_GROUP_NAME }));
   await expect(screen.findByRole('menuitem', { name: familyGroupName })).resolves.toHaveAttribute(
     'href',
     `/groups/${second.id}`,

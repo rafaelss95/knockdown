@@ -48,7 +48,7 @@ import {
 } from '#source/checks/import-rules';
 import { missingKeyframeNames } from '#source/checks/keyframe-rules';
 import { labelProblems } from '#source/checks/label-rules';
-import { languageProblems } from '#source/checks/language-rules';
+import { copyWordProblems, languageProblems } from '#source/checks/language-rules';
 import { lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
 import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
@@ -67,6 +67,7 @@ import {
 import { sqlAuditProblems } from '#source/checks/sql-audit-rules';
 import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
+import { testTextProblems } from '#source/checks/test-text-rules';
 import { typescriptProblems } from '#source/checks/typescript-rules';
 import { valueProblems } from '#source/checks/value-rules';
 import { workflowProblems } from '#source/checks/workflow-rules';
@@ -78,6 +79,7 @@ export function checkSourceRules(root: string): readonly string[] {
   let clientCss = '';
   problems.push(...architectureProblems(root));
   problems.push(...clientDomainProblems(root));
+  problems.push(...testTextProblems(root));
   problems.push(...lazyDialogProblems(root));
   problems.push(...importCycleProblems(root));
   problems.push(...nullComparisonProblems(root));
@@ -133,6 +135,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...valueProblems(filePath, text));
     problems.push(...classProblems(filePath, text));
     problems.push(...languageProblems(filePath, text));
+    problems.push(...copyWordProblems(filePath, text));
     problems.push(...workflowProblems(filePath, text));
     problems.push(...quantityNameProblems(filePath, text));
     problems.push(...oxlintConfigProblems(filePath, text));

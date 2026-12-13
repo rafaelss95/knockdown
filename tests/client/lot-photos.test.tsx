@@ -1,8 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { openPhotosText } from '#source/client/texts/sentences';
-import { loadedDialog } from '#tests/client/controls';
+import { openPhotosText, photoCaptionText } from '#source/client/texts/sentences';
+import { LotSource } from '#source/domain/lot';
+import { loadedDialog, withAnyShortDate } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { groupWithHouse } from '#tests/support/api-client';
@@ -23,7 +24,9 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
   const viewer = await loadedDialog(
     await screen.findByRole('dialog', { name: screenCopy.photo.title }),
   );
-  expect(within(viewer).getByText(/^foto da CAIXA · lida em \d{2}\/\d{2}$/u)).toBeVisible();
+  expect(
+    within(viewer).getByText(withAnyShortDate((date) => photoCaptionText(LotSource.CAIXA, date))),
+  ).toBeVisible();
   expect(within(viewer).getByRole('img')).toHaveAttribute('src', PHOTO_LINK);
 });
 

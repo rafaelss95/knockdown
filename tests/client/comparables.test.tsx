@@ -1,16 +1,21 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { copy } from '#source/client/copy';
+import { copy, problemTexts } from '#source/client/copy';
+import { formatMoney } from '#source/client/format';
 import { comparableReachLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { comparableSummaryText } from '#source/client/texts/sentences';
 import { ComparableReach } from '#source/domain/comparable';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, openDialog, typeInto } from '#tests/client/controls';
+import { asShown, chooseOption, openDialog, typeInto } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { sampleLot } from '#tests/support/ports';
 
 const LOT_AREA_IN_SQUARE_DECIMETERS = 5000;
+const SQUARE_METER_PRICE_IN_CENTS = 500_000;
+const SQUARE_METER_PRICE = formatMoney(SQUARE_METER_PRICE_IN_CENTS);
+const SUGGESTED_SALE_IN_CENTS = 22_500_000;
 
 test('records a listing, suggests a sale price, and uses it', async () => {
   const { groupId, worker } = await workerGroupWithLots(
@@ -25,7 +30,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
     name: screenCopy.comparable.title,
   });
   const panel = heading.closest('section') ?? document.body;
-  expect(panel).toHaveTextContent('Nenhum anúncio registrado');
+  expect(panel).toHaveTextContent(screenCopy.comparable.empty);
   const dialog = await openDialog(panel, screenCopy.comparable.add);
   typeInto(
     within(dialog).getByLabelText(screenCopy.comparable.link),
@@ -33,14 +38,21 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   );
   typeInto(within(dialog).getByLabelText(screenCopy.comparable.price), '300.000,00');
   typeInto(within(dialog).getByLabelText(screenCopy.comparable.area), '60');
-  await chooseOption(within(dialog).getByLabelText(screenCopy.comparable.reach), 'Mesma rua');
+  await chooseOption(
+    within(dialog).getByLabelText(screenCopy.comparable.reach),
+    comparableReachLabel(ComparableReach.STREET),
+  );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
-    expect(panel).toHaveTextContent(/1 anúncio · mediana de R\$\s5\.000,00 por m²/u);
+    expect(panel).toHaveTextContent(
+      asShown(comparableSummaryText(1, SQUARE_METER_PRICE, SQUARE_METER_PRICE, SQUARE_METER_PRICE)),
+    );
   });
   expect(panel).toHaveTextContent(comparableReachLabel(ComparableReach.STREET));
-  expect(panel).toHaveTextContent('Com menos de 3 anúncios a mediana é fraca.');
-  expect(panel).toHaveTextContent(/Venda sugerida: R\$\s225\.000,00/u);
+  expect(panel).toHaveTextContent(screenCopy.comparable.weak);
+  expect(panel).toHaveTextContent(
+    asShown(`${screenCopy.scenario.suggestedSale}: ${formatMoney(SUGGESTED_SALE_IN_CENTS)}`),
+  );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(panel).getByRole('button', { name: screenCopy.comparable.adoptPrice }));
   await waitFor(() => {
@@ -49,7 +61,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
     );
   });
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.remove }));
-  await expect(within(panel).findByText(/Nenhum anúncio registrado/u)).resolves.toBeVisible();
+  await expect(within(panel).findByText(screenCopy.comparable.empty)).resolves.toBeVisible();
   const again = await openDialog(panel, screenCopy.comparable.add);
   expect(within(again).getByLabelText(screenCopy.comparable.observedOn)).not.toHaveValue('');
   typeInto(within(again).getByLabelText(screenCopy.comparable.price), '0');
@@ -60,6 +72,6 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   typeInto(within(again).getByLabelText(screenCopy.comparable.area), '60');
   fireEvent.click(within(again).getByRole('button', { name: copy.action.save }));
   await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
-    'Digite o preço pedido no anúncio, maior que zero.',
+    problemTexts['comparable-price'] ?? '',
   );
 });
