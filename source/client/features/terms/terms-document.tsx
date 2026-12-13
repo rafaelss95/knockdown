@@ -17,7 +17,7 @@ export function TermsDocument(props: TermsDocumentProps): ReactNode {
         <Heading level={HeadingLevel.ONE} size={TextSize.DISPLAY} weight={TextWeight.BOLD}>
           {props.title}
         </Heading>
-        <Paragraph isExample size={TextSize.TINY} tone={Emphasis.SOFT}>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
           {props.updated}
         </Paragraph>
       </Stack>

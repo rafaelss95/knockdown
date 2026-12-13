@@ -1,4 +1,4 @@
-const LAST_APPLIED_MIGRATION_NUMBER = 30;
+const LAST_APPLIED_MIGRATION_NUMBER = 31;
 const migrationPathPattern = /(?:^|\/)migrations\/(\d{4})_[\w-]+\.sql$/u;
 const breakingChangePattern = /\b(?:DROP\s+(?:COLUMN|TABLE)|RENAME\s+(?:COLUMN|TO))\b/iu;
 

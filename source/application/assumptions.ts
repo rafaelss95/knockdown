@@ -33,9 +33,10 @@ const percentageAssumptions = [
 ] as const satisfies readonly (keyof GroupAssumptions)[];
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const statePattern = /^[A-Z]{2}$/u;
+export const DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS = 500;
 const systemDefaults: GroupAssumptions = {
   appraisalShareInBasisPoints: 9000,
-  auctioneerCommissionInBasisPoints: 500,
+  auctioneerCommissionInBasisPoints: DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS,
   brokerageInBasisPoints: 600,
   cityPrices: [],
   condominiumFeePerMonthInCents: 30_000,

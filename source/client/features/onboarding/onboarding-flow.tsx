@@ -18,7 +18,7 @@ import { finishOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
 import { onboardingStepLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { joinedGroupText, numberedText } from '#source/client/texts/sentences';
+import { joinedGroupText, numberedText, onboardingWhyText } from '#source/client/texts/sentences';
 
 const STEP_COUNT = 4;
 const FIRST_NEXT_STEP_NUMBER = 2;
@@ -123,15 +123,7 @@ function StepCard(props: StepCardProps): ReactNode {
         STEP_COUNT,
         isFirst ? screenCopy.onboarding.identity : (stepNames[props.stepNumber - 1] ?? ''),
       )}
-      text={
-        isFirst ? (
-          <>
-            <Text isExample>{screenCopy.onboarding.invitation}</Text> {screenCopy.onboarding.access}
-          </>
-        ) : (
-          (next?.[1] ?? '')
-        )
-      }
+      text={isFirst ? screenCopy.onboarding.access : (next?.[1] ?? '')}
       title={isFirst ? joinedGroupText(props.group.name) : (next?.[0] ?? '')}
     >
       {isFirst ? (
@@ -141,7 +133,7 @@ function StepCard(props: StepCardProps): ReactNode {
         </>
       ) : null}
       {props.stepNumber === STEP_COUNT ? (
-        <Callout title={screenCopy.onboarding.why} tone={Tone.WARNING}>
+        <Callout title={onboardingWhyText(STEP_COUNT)} tone={Tone.WARNING}>
           {screenCopy.onboarding.whyText}
         </Callout>
       ) : null}
@@ -168,7 +160,7 @@ function NextSteps(): ReactNode {
         firstNumber={FIRST_NEXT_STEP_NUMBER}
         steps={nextSteps.map(([name, note]) => ({ name, note }))}
       />
-      <Wizard.Why title={screenCopy.onboarding.why}>{screenCopy.onboarding.whyText}</Wizard.Why>
+      <Wizard.Why title={onboardingWhyText(STEP_COUNT)}>{screenCopy.onboarding.whyText}</Wizard.Why>
     </Wizard.Aside>
   );
 }

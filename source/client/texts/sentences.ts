@@ -4,6 +4,8 @@ import type { CaseSettings } from '#source/domain/scenario-cases';
 import type { Task } from '#source/domain/tasks';
 import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
+import { formatWholePercent } from '#source/client/format';
+import { countedText, countForm, groupedNumber } from '#source/client/texts/counted-text';
 import {
   decisionSubjectLabel,
   funnelColumnLabel,
@@ -13,14 +15,29 @@ import {
 } from '#source/client/texts/group-labels';
 import { checklistLabel, lotFieldLabel, professionLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { AfterAuctionStep } from '#source/domain/after-auction';
+import { DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS } from '#source/contract/shared';
+import {
+  AfterAuctionStep,
+  CHALLENGE_BUSINESS_DAY_COUNT,
+  EVICTION_INJUNCTION_DAY_COUNT,
+  LEASE_EXIT_DAY_COUNT,
+  LEASE_NOTICE_DAY_COUNT,
+  PAYMENT_HOUR_COUNT,
+} from '#source/domain/after-auction';
+import { DAILY_RUN_CLOCK_TIME } from '#source/domain/calendar';
 import { LikelihoodReason } from '#source/domain/debt';
 import { DecisionOutcome, DecisionSubject } from '#source/domain/decision';
 import { ChecklistItem } from '#source/domain/diligence';
 import { GroupProblem } from '#source/domain/group';
 import { LotField, LotSource } from '#source/domain/lot';
-import { RecordAlert, RecordFlag, RiskLevel } from '#source/domain/record-reading';
+import {
+  LOW_PRICE_IN_BASIS_POINTS,
+  RecordAlert,
+  RecordFlag,
+  RiskLevel,
+} from '#source/domain/record-reading';
 import { Profession } from '#source/domain/review';
+import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
 
 const CHOICE_SUMMARY_LENGTH = 26;
@@ -56,11 +73,11 @@ const stateNames: Readonly<Record<string, string>> = {
 };
 
 export function entryCountText(entryCount: number): string {
-  return `Mostrar os ${String(entryCount)} registros`;
+  return `Mostrar ${countForm(entryCount, 'o', 'os')} ${countedText(entryCount, 'registro', 'registros')}`;
 }
 
 export function hoursText(hourCount: number | null): string {
-  return hourCount == null ? '' : `${String(hourCount)} horas`;
+  return hourCount == null ? '' : countedText(hourCount, 'hora', 'horas');
 }
 
 export function selectLotText(title: string): string {
@@ -68,14 +85,10 @@ export function selectLotText(title: string): string {
 }
 
 export function selectedLotsText(count: number): string {
-  switch (count) {
-    case 0:
-      return 'Nenhum lote selecionado';
-    case 1:
-      return '1 lote selecionado';
-    default:
-      return `${String(count)} lotes selecionados`;
+  if (count === 0) {
+    return 'Nenhum lote selecionado';
   }
+  return countedText(count, 'lote selecionado', 'lotes selecionados');
 }
 
 export function clashingAuctionTitle(count: number): string {
@@ -93,9 +106,9 @@ export function inviteDescription(groupName: string): string {
 
 export function listDownloadPendingText(states: readonly string[]): string {
   if (states.length === 0) {
-    return 'Escolha os estados da busca salva, nas regras da triagem, para o Knockdown conferir todo dia às 06:00 de Brasília se a CAIXA libera a lista.';
+    return `Escolha os estados da busca salva, nas regras da triagem, para o Knockdown conferir todo dia às ${DAILY_RUN_CLOCK_TIME} de Brasília se a CAIXA libera a lista.`;
   }
-  return `Confere todo dia às 06:00 de Brasília se a CAIXA libera a lista de ${states.join(', ')}. Depois da primeira execução, o resultado aparece aqui.`;
+  return `Confere todo dia às ${DAILY_RUN_CLOCK_TIME} de Brasília se a CAIXA libera a lista de ${states.join(', ')}. Depois da primeira execução, o resultado aparece aqui.`;
 }
 
 export function emptySearchTitle(searchText: string): string {
@@ -106,7 +119,7 @@ export function assumedLotText(count: number): string {
   if (count === 0) {
     return 'Nenhum lote ativo usa estas premissas agora.';
   }
-  return count === 1 ? 'Afeta 1 lote ativo.' : `Afeta ${String(count)} lotes ativos.`;
+  return `Afeta ${countedText(count, 'lote ativo', 'lotes ativos')}.`;
 }
 
 export function archivedDoneText(changedCount: number, keptCount = 0): string {
@@ -137,14 +150,13 @@ function batchResultText(counts: BatchCounts, words: BatchWords): string {
     return keptCount === 1 ? words.allKept.one : `Os ${String(keptCount)} ${words.allKept.many}`;
   }
   if (keptCount === 0) {
-    return changedCount === 1
-      ? `1 lote ${words.changed.one}.`
-      : `${String(changedCount)} lotes ${words.changed.many}.`;
+    return `${countedText(changedCount, `lote ${words.changed.one}`, `lotes ${words.changed.many}`)}.`;
   }
-  const changed =
-    changedCount === 1
-      ? `1 foi ${words.changed.one}`
-      : `${String(changedCount)} foram ${words.changed.many}`;
+  const changed = countedText(
+    changedCount,
+    `foi ${words.changed.one}`,
+    `foram ${words.changed.many}`,
+  );
   const kept =
     keptCount === 1
       ? `O outro ${words.kept.one}.`
@@ -203,7 +215,7 @@ export function joinedToastText(groupName: string): string {
 }
 
 export function pendingInvitationsText(count: number): string {
-  const invitations = count === 1 ? '1 convite pendente' : `${String(count)} convites pendentes`;
+  const invitations = countedText(count, 'convite pendente', 'convites pendentes');
   return `Você tem ${invitations}. Ao aceitar, terá acesso aos lotes e decisões do grupo.`;
 }
 
@@ -212,7 +224,7 @@ export function receivedInvitationText(
   memberCount: number,
   date: string,
 ): string {
-  const partners = memberCount === 1 ? '1 sócio' : `${String(memberCount)} sócios`;
+  const partners = countedText(memberCount, 'sócio', 'sócios');
   return `Convite de ${inviterName} · ${partners} · enviado em ${date}`;
 }
 
@@ -301,6 +313,18 @@ export function movedText(title: string, column: FunnelColumn): string {
   return `${title} foi para ${funnelColumnLabel(column)}.`;
 }
 
+export function termsUpdatedText(date: string): string {
+  return `Atualizado em ${date}.`;
+}
+
+export function onboardingWhyText(stepNumber: number): string {
+  return `por que o passo ${groupedNumber(stepNumber)} importa`;
+}
+
+export function expectedFormatText(columnCount: number): string {
+  return `${countedText(columnCount, 'coluna', 'colunas')} · o cabeçalho é validado antes de gravar`;
+}
+
 export function joinedGroupText(groupName: string): string {
   return `Você entrou no grupo ${groupName}`;
 }
@@ -315,16 +339,16 @@ export function lotsSummaryText(
   belowTargetCount: number,
   auctionCount: number,
 ): string {
-  return `${String(lotCount)} lotes · ${String(worthwhileCount)} valem · ${String(belowTargetCount)} abaixo do alvo · ${String(auctionCount)} leilões nos próximos 7 dias`;
+  return `${countedText(lotCount, 'lote', 'lotes')} · ${countedText(worthwhileCount, 'vale', 'valem')} · ${groupedNumber(belowTargetCount)} abaixo do alvo · ${countedText(auctionCount, 'leilão', 'leilões')} nos próximos ${countedText(AUCTION_WINDOW_DAY_COUNT, 'dia', 'dias')}`;
 }
 
 export function groupsSubtitleText(count: number): string {
-  const groups = count === 1 ? '1 grupo' : `${String(count)} grupos`;
+  const groups = countedText(count, 'grupo', 'grupos');
   return `Você está em ${groups}. O grupo atual aparece marcado, e é nele que a triagem e os lotes mostram os números.`;
 }
 
 function memberCountText(count: number): string {
-  return count === 1 ? '1 membro' : `${String(count)} membros`;
+  return countedText(count, 'membro', 'membros');
 }
 
 export function groupTargetChipText(target: string): string {
@@ -414,11 +438,11 @@ export function stateNameOf(code: string): string {
 }
 
 export function missingDataText(count: number): string {
-  return count === 1 ? '1 dado faltando' : `${String(count)} dados faltando`;
+  return countedText(count, 'dado faltando', 'dados faltando');
 }
 
 export function missingLinksText(count: number): string {
-  return count === 1 ? '1 link faltando' : `${String(count)} links faltando`;
+  return countedText(count, 'link faltando', 'links faltando');
 }
 
 export function answerText(isTrue: boolean | null): string {
@@ -546,7 +570,7 @@ export function comparableSummaryText(
   lowest: string,
   highest: string,
 ): string {
-  const ads = count === 1 ? '1 anúncio' : `${String(count)} anúncios`;
+  const ads = countedText(count, 'anúncio', 'anúncios');
   return `${ads} · mediana de ${median} por m², de ${lowest} a ${highest}`;
 }
 
@@ -559,7 +583,7 @@ export function filterCountText(count: number): string {
 }
 
 export function auctionSoonText(dayCount: number): string {
-  return `Leilão em ${String(dayCount)} dias`;
+  return `Leilão em ${countedText(dayCount, 'dia', 'dias')}`;
 }
 
 export function sortText(orderLabel: string): string {
@@ -567,15 +591,15 @@ export function sortText(orderLabel: string): string {
 }
 
 export function auctionWithinText(dayCount: number): string {
-  return `Leilão em até ${String(dayCount)} dias`;
+  return `Leilão em até ${countedText(dayCount, 'dia', 'dias')}`;
 }
 
 export function funnelSummaryText(lotCount: number, columnCount: number): string {
-  return `${lotCountText(lotCount)} · ${String(columnCount)} etapas · cada etapa mostra a sua regra de entrada`;
+  return `${lotCountText(lotCount)} · ${countedText(columnCount, 'etapa', 'etapas')} · cada etapa mostra a sua regra de entrada`;
 }
 
 export function bidsSummaryText(bidCount: number, aboveCeilingCount: number): string {
-  const records = bidCount === 1 ? '1 registro' : `${String(bidCount)} registros`;
+  const records = countedText(bidCount, 'registro', 'registros');
   return `${records} · ${String(aboveCeilingCount)} acima do teto aprovado · o Knockdown nunca envia um lance`;
 }
 
@@ -584,19 +608,19 @@ export function registeredText(date: string): string {
 }
 
 export function lotCountText(count: number): string {
-  return count === 1 ? '1 lote' : `${String(count)} lotes`;
+  return countedText(count, 'lote', 'lotes');
 }
 
 export function bedroomCountText(count: number): string {
-  return count === 1 ? '1 quarto' : `${String(count)} quartos`;
+  return countedText(count, 'quarto', 'quartos');
 }
 
 export function bathroomCountText(count: number): string {
-  return count === 1 ? '1 banheiro' : `${String(count)} banheiros`;
+  return countedText(count, 'banheiro', 'banheiros');
 }
 
 export function parkingCountText(count: number): string {
-  return count === 1 ? '1 vaga' : `${String(count)} vagas`;
+  return countedText(count, 'vaga', 'vagas');
 }
 
 export function floorWithElevatorText(floorNumber: number, hasElevator: boolean | null): string {
@@ -642,7 +666,7 @@ export function recordAlertText(alert: RecordAlert): string {
     case RecordAlert.LEASE:
       return 'Locação na matrícula: um contrato com vigência e averbado pode valer contra você.';
     case RecordAlert.LOW_PRICE:
-      return 'Lance abaixo de 50% da avaliação: risco de preço vil no leilão judicial. Na Justiça do Trabalho a regra pode ser outra.';
+      return `Lance abaixo de ${formatWholePercent(LOW_PRICE_IN_BASIS_POINTS)} da avaliação: risco de preço vil no leilão judicial. Na Justiça do Trabalho a regra pode ser outra.`;
     case RecordAlert.MORTGAGE_UNNOTIFIED:
       return 'Hipoteca sem a intimação do credor confirmada: não a trate como cancelada sem ler o processo com advogado.';
     case RecordAlert.OTHER_DEBTS_TO_BUYER:
@@ -691,13 +715,13 @@ export function attachmentPatterns(): AttachmentPatterns {
 export function afterAuctionStepText(step: AfterAuctionStep): string {
   switch (step) {
     case AfterAuctionStep.END_LEASE:
-      return 'Para encerrar a locação, avise o inquilino em até 90 dias do registro. Ele tem 90 dias para sair, e o aluguel continua até lá.';
+      return `Para encerrar a locação, avise o inquilino em até ${countedText(LEASE_NOTICE_DAY_COUNT, 'dia', 'dias')} do registro. Ele tem ${countedText(LEASE_EXIT_DAY_COUNT, 'dia', 'dias')} para sair, e o aluguel continua até lá.`;
     case AfterAuctionStep.EVICT:
-      return 'No leilão judicial, peça a imissão na posse no mesmo processo. No extrajudicial, a ação de imissão na posse prevê liminar com 60 dias para sair.';
+      return `No leilão judicial, peça a imissão na posse no mesmo processo. No extrajudicial, a ação de imissão na posse prevê liminar com ${countedText(EVICTION_INJUNCTION_DAY_COUNT, 'dia', 'dias')} para sair.`;
     case AfterAuctionStep.PAY_BID:
-      return 'Em geral em 24 horas, pela guia do edital. Confira o valor e o favorecido antes de pagar.';
+      return `Em geral em ${countedText(PAYMENT_HOUR_COUNT, 'hora', 'horas')}, pela guia do edital. Confira o valor e o favorecido antes de pagar.`;
     case AfterAuctionStep.PAY_COMMISSION:
-      return 'Em geral 5% do lance. Pague só na conta que o edital ou o site do leiloeiro indica.';
+      return `Em geral ${formatWholePercent(DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS)} do lance. Pague só na conta que o edital ou o site do leiloeiro indica.`;
     case AfterAuctionStep.PAY_TRANSFER_TAX:
       return 'O cartório só registra com o ITBI pago. Em leilão a base costuma ser o valor da arrematação. Confirme com a prefeitura.';
     case AfterAuctionStep.REGISTER:
@@ -705,7 +729,7 @@ export function afterAuctionStepText(step: AfterAuctionStep): string {
     case AfterAuctionStep.REQUEST_TITLE:
       return 'No leilão judicial, peça ao juiz a carta de arrematação e o mandado de imissão na posse. Nas outras vendas, assine a escritura ou o contrato.';
     case AfterAuctionStep.WAIT_CHALLENGE:
-      return 'No leilão judicial, o executado tem 10 dias úteis para alegar vício, como preço vil ou falta de intimação.';
+      return `No leilão judicial, o executado tem ${countedText(CHALLENGE_BUSINESS_DAY_COUNT, 'dia útil', 'dias úteis')} para alegar vício, como preço vil ou falta de intimação.`;
   }
 }
 

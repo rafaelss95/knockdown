@@ -34,10 +34,7 @@ test('opens the onboarding from the start page on the first visit', async () => 
   expect(
     screen.getByText(onboardingStepLabel(1, STEP_COUNT, screenCopy.onboarding.identity)),
   ).toBeVisible();
-  expect(screen.getByText(screenCopy.onboarding.invitation)).toHaveAttribute(
-    'data-example',
-    'true',
-  );
+  expect(screen.getByText(screenCopy.onboarding.access)).toBeVisible();
   expect(screen.getByRole('link', { name: copy.account.signOut })).toHaveAttribute(
     'href',
     '/cdn-cgi/access/logout',

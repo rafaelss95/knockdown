@@ -17,6 +17,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { formatShortMoment } from '#source/client/format';
 import { caixaHeadings } from '#source/client/texts/content';
+import { expectedFormatText } from '#source/client/texts/sentences';
 
 export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
   return (
@@ -30,7 +31,7 @@ export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
         {copy.import.sendCsv}
       </Menu.Action>
       <Menu.Action
-        description={copy.import.expectedFormatNote}
+        description={expectedFormatText(caixaHeadings.length)}
         icon={ListChecksIcon}
         onClick={props.onFormat}
       >

@@ -2,9 +2,15 @@ import type { ReviewSubject } from '#source/domain/review';
 import type { MissingInput } from '#source/domain/scenario';
 import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
+import { countedText, groupedNumber } from '#source/client/texts/counted-text';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { LinkKind } from '#source/contract/shared';
-import { AfterAuctionStep, ResaleDocument } from '#source/domain/after-auction';
+import {
+  AfterAuctionStep,
+  CERTIFICATE_MAXIMUM_DAY_COUNT,
+  CERTIFICATE_MINIMUM_DAY_COUNT,
+  ResaleDocument,
+} from '#source/domain/after-auction';
 import { ComparableReach } from '#source/domain/comparable';
 import { CostGroup, CostLineKind, CostTiming } from '#source/domain/cost-line';
 import {
@@ -489,7 +495,7 @@ export function resaleDocumentLabel(document: ResaleDocument): string {
     case ResaleDocument.CONDOMINIUM_CERTIFICATE:
       return 'Declaração de quitação do condomínio';
     case ResaleDocument.COURT_CERTIFICATES:
-      return 'Certidões cíveis, trabalhistas, federais e criminais dos vendedores, que podem levar de 2 a 5 dias';
+      return `Certidões cíveis, trabalhistas, federais e criminais dos vendedores, que podem levar de ${groupedNumber(CERTIFICATE_MINIMUM_DAY_COUNT)} a ${countedText(CERTIFICATE_MAXIMUM_DAY_COUNT, 'dia', 'dias')}`;
     case ResaleDocument.MUNICIPAL_TAX_CERTIFICATE:
       return 'Certidão negativa de IPTU';
     case ResaleDocument.PERSONAL_DOCUMENTS:

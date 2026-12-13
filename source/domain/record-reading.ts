@@ -5,7 +5,7 @@ import { SaleType } from '#source/domain/diligence';
 import { ratioInBasisPoints } from '#source/domain/money';
 
 const STALE_APPRAISAL_DAY_COUNT = 365;
-const LOW_PRICE_IN_BASIS_POINTS = 5000;
+export const LOW_PRICE_IN_BASIS_POINTS = 5000;
 
 export enum SaleObject {
   BARE_OWNERSHIP = 'bare-ownership',

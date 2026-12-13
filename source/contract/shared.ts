@@ -21,5 +21,8 @@ export type {
   StoredReview,
 } from '#source/application/ports';
 
-export { defaultAssumptions } from '#source/application/assumptions';
+export {
+  DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS,
+  defaultAssumptions,
+} from '#source/application/assumptions';
 export { ActivityKind, DealChange, LinkKind, SettingsPart } from '#source/domain/activity';

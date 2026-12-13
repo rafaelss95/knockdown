@@ -24,7 +24,8 @@ import { formatShortMoment } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
-import { listDownloadPendingText } from '#source/client/texts/sentences';
+import { caixaHeadings } from '#source/client/texts/content';
+import { expectedFormatText, listDownloadPendingText } from '#source/client/texts/sentences';
 import { ActivityKind } from '#source/contract/shared';
 
 export function ImportScreen(): ReactNode {
@@ -128,7 +129,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
         title={copy.import.expectedFormat}
       >
         <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-          {copy.import.expectedFormatNote}
+          {expectedFormatText(caixaHeadings.length)}
         </Paragraph>
         <FormatList />
       </Dialog>

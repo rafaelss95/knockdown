@@ -1,4 +1,4 @@
-const WHOLE_IN_BASIS_POINTS = 10_000;
+export const WHOLE_IN_BASIS_POINTS = 10_000;
 const ROUNDING_FACTOR = 2n;
 const ZERO_CENTS = 0n;
 const ONE_CENT = 1n;

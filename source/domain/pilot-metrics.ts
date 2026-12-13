@@ -6,8 +6,11 @@ import { calendarDateOf, shiftedDate } from '#source/domain/calendar';
 import { EvidenceClass } from '#source/domain/evidence';
 import { ratioInBasisPoints } from '#source/domain/money';
 
-const TRIAGE_WINDOW_IN_MILLISECONDS = 172_800_000;
 const MILLISECONDS_PER_HOUR = 3_600_000;
+const HOUR_COUNT_PER_DAY = 24;
+export const TRIAGE_WINDOW_DAY_COUNT = 2;
+const TRIAGE_WINDOW_IN_MILLISECONDS =
+  TRIAGE_WINDOW_DAY_COUNT * HOUR_COUNT_PER_DAY * MILLISECONDS_PER_HOUR;
 const WEEK_DAY_COUNT = 7;
 const SHOWN_WEEK_COUNT = 4;
 const MONDAY_ALIGNMENT = 6;

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
   databaseIdFrom,
@@ -6,6 +8,15 @@ import {
   deploySettings,
   restorePointFrom,
 } from '#source/checks/deployment';
+import { stripJsonComments } from '#source/checks/oxlint-rules';
+import {
+  auctionInstant,
+  DAILY_RUN_CLOCK_TIME,
+  DAILY_RUN_HOUR_IN_UTC,
+} from '#source/domain/calendar';
+import { repositoryRoot } from '#tests/repository-root';
+
+const SAMPLE_DATE = '2026-12-13';
 
 test('skips the deploy until both Cloudflare secrets exist', () => {
   expect(deploySettings({})).toBeNull();
@@ -75,4 +86,15 @@ test('reads the restore point the restore script takes', () => {
   );
   expect(restorePointFrom(['--bookmark='])).toBeNull();
   expect(restorePointFrom([])).toBeNull();
+});
+
+test('runs the daily job at the time the interface names', () => {
+  const configuration: unknown = JSON.parse(
+    stripJsonComments(readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8')),
+  );
+  expect(configuration).toMatchObject({
+    triggers: { crons: [`0 ${String(DAILY_RUN_HOUR_IN_UTC)} * * *`] },
+  });
+  const runTime = new Date(auctionInstant(SAMPLE_DATE, DAILY_RUN_CLOCK_TIME));
+  expect(runTime.getUTCHours()).toBe(DAILY_RUN_HOUR_IN_UTC);
 });

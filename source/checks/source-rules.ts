@@ -16,6 +16,7 @@ import {
 } from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
+import { copyNumberProblems } from '#source/checks/copy-number-rules';
 import { cssVariableProblems } from '#source/checks/css-variable-rules';
 import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules';
 import {
@@ -137,6 +138,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...valueProblems(filePath, text));
     problems.push(...classProblems(filePath, text));
     problems.push(...languageProblems(filePath, text));
+    problems.push(...copyNumberProblems(filePath, text));
     problems.push(...copyWordProblems(filePath, text));
     problems.push(...workflowProblems(filePath, text));
     problems.push(...quantityNameProblems(filePath, text));

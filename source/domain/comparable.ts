@@ -4,8 +4,8 @@ import { isCalendarDate } from '#source/domain/calendar';
 import { percentageOfAmount, roundedQuotient, wholeInBasisPoints } from '#source/domain/money';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
-const NEGOTIATION_DISCOUNT_IN_BASIS_POINTS = 1000;
-const STRONG_SAMPLE_COUNT = 3;
+export const NEGOTIATION_DISCOUNT_IN_BASIS_POINTS = 1000;
+export const STRONG_SAMPLE_COUNT = 3;
 const HALVES = 2;
 const linkPattern = /^https?:\/\/\S+$/u;
 

@@ -9,7 +9,7 @@ import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/dom
 import { evaluateScenario } from '#source/domain/scenario';
 
 export const maximumGroupNameLength = textLimits[TextKind.NAME].maximumLength;
-const MINIMUM_MEMBER_COUNT = 2;
+export const MINIMUM_MEMBER_COUNT = 2;
 const ZERO_WEIGHT = 0n;
 
 export enum BindingLimit {

@@ -1,3 +1,4 @@
+import { countedText, groupedNumber } from '#source/client/texts/counted-text';
 import {
   MAXIMUM_LIST_LENGTH,
   NumberKind,
@@ -5,10 +6,14 @@ import {
   TextKind,
   textLimits,
 } from '#source/domain/field-limits';
+import { IMPORT_FILE_RETENTION_DAY_COUNT } from '#source/domain/import-file';
+import { GROUND_FLOOR_NUMBER, MAXIMUM_FLOOR_NUMBER } from '#source/domain/lot';
 import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
+import { TRIAGE_WINDOW_DAY_COUNT } from '#source/domain/pilot-metrics';
+import { POSTAL_CODE_LENGTH } from '#source/domain/place';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
-const groupedNumbers = new Intl.NumberFormat('pt-BR');
+const BASIS_POINTS_PER_PERCENT = 100;
 const MAXIMUM_SHOWN_UNREAD_COUNT = 9;
 export const copy = {
   account: {
@@ -16,8 +21,7 @@ export const copy = {
     email: 'E-mail',
     emailPlaceholder: 'nome@exemplo.com',
     name: 'Nome',
-    nameHint:
-      'Aparece para os sócios nos votos, nos lances e na lista de membros. Até 40 caracteres.',
+    nameHint: `Aparece para os sócios nos votos, nos lances e na lista de membros. Até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
     nameSaved: 'Nome atualizado.',
     restartOnboarding: 'Reiniciar onboarding',
     sessionExpiredHelp: 'Entre de novo para continuar de onde parou.',
@@ -80,7 +84,7 @@ export const copy = {
     howNever:
       'O Knockdown não envia, não paga e não dá lance: quem registra no site do leiloeiro é o titular do lance.',
     howOutbid:
-      '"Superado" é relatado por um sócio com hora e autor. Não há monitoramento do site do leiloeiro (A3).',
+      '"Superado" é relatado por um sócio com hora e autor. Não há monitoramento do site do leiloeiro.',
     howSnapshot:
       'Cada lance guarda o cenário e o teto aprovado do momento em que foi registrado, o histórico não muda depois.',
     howTitle: 'Como isto funciona',
@@ -157,10 +161,10 @@ export const copy = {
       'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
     pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
     pausedText:
-      'o Knockdown não move cards sozinho até o grupo salvar o alvo, a triagem por voto continua valendo',
+      'O Knockdown não move cards sozinho até o grupo salvar o alvo, e a triagem por voto continua valendo',
     pausedTitle: 'Automação pausada',
     pilotMetrics: 'Métricas do piloto',
-    quickTriage: 'Lotes triados em até dois dias depois da importação',
+    quickTriage: `Lotes triados em até ${countedText(TRIAGE_WINDOW_DAY_COUNT, 'dia', 'dias')} depois da importação`,
     reasonHint: 'Obrigatório quando o lote volta uma etapa ou é descartado.',
     resumeMoves: 'Retomar os movimentos automáticos',
     rulesAndAutomation: 'Regras e automação',
@@ -200,13 +204,12 @@ export const copy = {
     changesRejected: 'recusado',
     dropHere: 'Soltar aqui',
     expectedFormat: 'Ver o formato esperado',
-    expectedFormatNote: '12 colunas · o cabeçalho é validado antes de gravar',
     file: 'Arquivo da lista da CAIXA (.csv)',
     fileLine: 'Linha',
     foreignListHelp:
       'O Knockdown procura uma linha de cabeçalho com estas colunas, em qualquer ordem:',
     foreignListTitle: 'Este arquivo não é uma lista da CAIXA',
-    help: 'Baixe a lista de um estado no site da CAIXA e envie o arquivo aqui. O Knockdown nunca acessa o site da CAIXA sozinho.',
+    help: 'Baixe a lista de um estado no site da CAIXA e envie o arquivo aqui. Sozinho, o Knockdown só confere todo dia se a CAIXA libera o download dos estados da busca salva, sem importar a lista.',
     lastRun: 'Última execução',
     listAvailable: 'A lista pode ser baixada sem upload',
     listDownload: 'Download diário da lista da CAIXA',
@@ -220,7 +223,7 @@ export const copy = {
     manual: 'Importar manualmente',
     manualEntry: 'Registrar manualmente',
     manualNote:
-      'A importação automática continua sendo o padrão. O envio manual é exceção: corrige uma falha do dia ou traz um estado que não veio.',
+      'A importação é sempre pelo envio do arquivo: mesmo quando a CAIXA libera o download, o Knockdown não importa a lista sozinho.',
     progress: 'Enviando a lista em partes',
     rejectedRows: 'Linhas não lidas',
     rejectedRowsHelp:
@@ -229,7 +232,7 @@ export const copy = {
     runChanged: 'Alterados',
     runDelisted: 'Fora',
     runFile: 'Arquivo',
-    runFileNote: 'Os arquivos enviados ficam guardados por 90 dias.',
+    runFileNote: `Os arquivos enviados ficam guardados por ${countedText(IMPORT_FILE_RETENTION_DAY_COUNT, 'dia', 'dias')}.`,
     runHistory: 'Execuções',
     runNew: 'Novos',
     runNotes: 'Observações',
@@ -300,7 +303,6 @@ export const copy = {
     contact: 'privacidade@knockdown.com.br',
     contactTitle: 'Contato',
     title: 'Termos e privacidade',
-    updated: 'Atualizado em 12/03. Versão 1.0.',
   },
   theme: { dark: 'Escuro', device: 'Dispositivo', light: 'Claro', title: 'Tema' },
   view: { cards: 'Cards', label: 'Alternar visualização', table: 'Tabela' },
@@ -334,8 +336,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   checklist: 'Escolha um item do checklist e o status dele.',
   'checklist-item': 'Esse item do checklist não vale para a modalidade de venda deste lote.',
   city: 'Digite a cidade.',
-  'city-price':
-    'Cada cidade precisa de nome, UF com duas letras e um valor de zero ou mais por m².',
+  'city-price': `Cada cidade precisa de nome, UF com ${countedText(textLimits[TextKind.STATE].maximumLength, 'letra', 'letras')} e um valor de zero ou mais por m².`,
   'class-without-value': 'Digite o valor ou marque que ele está faltando.',
   'code-length': `Cada número de registro pode ter até ${groupedNumber(textLimits[TextKind.CODE].maximumLength)} caracteres.`,
   column: 'Escolha a coluna para onde o card vai.',
@@ -348,7 +349,7 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'confirmation-without-source': 'Um valor confirmado precisa da fonte.',
   'contract-balance': 'O saldo do contrato não pode ser negativo.',
   contributions: 'Digite pelo menos um aporte, cada um de zero ou mais.',
-  count: `Digite um número inteiro de 0 a ${groupedNumber(numberLimits[NumberKind.COUNT].maximum)}.`,
+  count: `Digite um número inteiro de ${groupedNumber(numberLimits[NumberKind.COUNT].minimum)} a ${groupedNumber(numberLimits[NumberKind.COUNT].maximum)}.`,
   'cross-origin': 'Pedidos de outro site não podem alterar dados.',
   date: 'Digite uma data válida.',
   debt: 'Escolha o tipo da dívida, o status e quem paga.',
@@ -357,15 +358,15 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'debt-source': 'Diga onde a dívida foi encontrada.',
   'debt-year': 'Digite um ano válido para a dívida.',
   'description-length': `Cada texto pode ter até ${groupedNumber(textLimits[TextKind.DESCRIPTION].maximumLength)} caracteres.`,
-  'display-name': `Digite um nome de 1 a ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
+  'display-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   duplicate: 'Este lote já está no grupo.',
   email: 'Digite um e-mail válido.',
   failed:
     'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',
   field: 'Escolha o dado a registrar e como ele é conhecido.',
   file: 'Escolha o arquivo da lista da CAIXA para importar.',
-  floor: 'Digite um andar de 0 a 99.',
-  'group-name': `Digite um nome de 1 a ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
+  floor: `Digite um andar de ${groupedNumber(GROUND_FLOOR_NUMBER)} a ${groupedNumber(MAXIMUM_FLOOR_NUMBER)}.`,
+  'group-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   'group-role': 'Escolha admin ou sócio.',
   'invitation-failed':
     'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
@@ -391,9 +392,9 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'name-length': `Cada nome pode ter até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   'outdated-page': 'Esta página está desatualizada em relação ao servidor. Recarregue a página.',
   'page-length': `O texto colado pode ter até ${groupedNumber(textLimits[TextKind.PAGE].maximumLength)} caracteres.`,
-  percentage: 'Digite um percentual de 0% a 100%.',
+  percentage: `Digite um percentual de ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].minimum / BASIS_POINTS_PER_PERCENT)}% a ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].maximum / BASIS_POINTS_PER_PERCENT)}%.`,
   person: 'Essa pessoa não é membro deste grupo.',
-  'postal-code': 'Digite um CEP com 8 números.',
+  'postal-code': `Digite um CEP com ${countedText(POSTAL_CODE_LENGTH, 'número', 'números')}.`,
   profession: 'Escolha a profissão de quem revisou.',
   'professional-name': 'Digite o nome do profissional.',
   'reason-required': 'Diga por que o card volta ou sai do funil.',
@@ -417,10 +418,10 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'stage-order': 'Coloque as praças em ordem de data.',
   'stage-price': 'O lance mínimo de uma praça não pode ser negativo.',
   'stage-time': 'Digite um horário válido para cada praça.',
-  state: 'Digite o estado com duas letras, como SE.',
+  state: `Digite o estado com ${countedText(textLimits[TextKind.STATE].maximumLength, 'letra', 'letras')}. Ex.: SE`,
   subjects: 'Escolha só assuntos que esta profissão cobre neste lote.',
   'target-profit': 'Digite o lucro desejado como um valor.',
-  time: 'Digite um horário válido, como 10:00.',
+  time: 'Digite um horário válido. Ex.: 10:00',
   undo: 'Este card não tem movimento automático para desfazer.',
   'unexpected-answer':
     'O servidor respondeu num formato que esta página não conhece. Recarregue a página.',
@@ -438,9 +439,7 @@ export function notificationsLabel(unreadCount: number): string {
   if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
     return `${copy.notification.title}, mais de ${String(MAXIMUM_SHOWN_UNREAD_COUNT)} novas`;
   }
-  return unreadCount === 1
-    ? `${copy.notification.title}, 1 nova`
-    : `${copy.notification.title}, ${String(unreadCount)} novas`;
+  return `${copy.notification.title}, ${countedText(unreadCount, 'nova', 'novas')}`;
 }
 
 export function unreadBadgeText(unreadCount: number): string | null {
@@ -468,8 +467,4 @@ export function rangeText(minimum: string | null, maximum: string | null): strin
     return `a partir de ${minimum}`;
   }
   return `${minimum} a ${maximum}`;
-}
-
-function groupedNumber(value: number): string {
-  return groupedNumbers.format(value);
 }

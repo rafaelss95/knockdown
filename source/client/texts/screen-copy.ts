@@ -1,3 +1,15 @@
+import { formatWholeMoney } from '#source/client/format';
+import { countedText, groupedNumber } from '#source/client/texts/counted-text';
+import { STRONG_SAMPLE_COUNT } from '#source/domain/comparable';
+import {
+  MONTHLY_SALES_EXEMPTION_IN_CENTS,
+  ONLY_HOME_EXEMPTION_IN_CENTS,
+  ONLY_HOME_EXEMPTION_YEAR_COUNT,
+  REINVESTMENT_DAY_COUNT,
+} from '#source/domain/income-tax';
+import { GROUND_FLOOR_NUMBER, MAXIMUM_FLOOR_NUMBER } from '#source/domain/lot';
+import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
+
 export const screenCopy = {
   address: {
     chooseStateFirst: 'Escolha o estado primeiro.',
@@ -32,8 +44,7 @@ export const screenCopy = {
     evictionFees: 'Custas e notificações da desocupação, se não estiver desocupado (R$)',
     help: 'O Knockdown usa estes valores em todo lote que ainda não tem o seu, como hipótese. O que alguém digitar no lote vale mais que a premissa. Um campo vazio usa o padrão do sistema mostrado nele: a comissão padrão é zero na venda direta da CAIXA e o condomínio padrão é zero fora de apartamentos. Os cards só andam sozinhos pelo veredito depois que o grupo salva a sua meta de retorno.',
     incomeTax: 'Imposto de renda sobre o ganho (%)',
-    incomeTaxNote:
-      'O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até R$ 440 mil sem outra venda em cinco anos, vendas de até R$ 35 mil no mês, ou o valor reinvestido em outro imóvel residencial em 180 dias. Confirme com um contador.',
+    incomeTaxNote: `O IR incide sobre o ganho sem abater condomínio, IPTU e desocupação. Pode haver isenção: único imóvel vendido por até ${formatWholeMoney(ONLY_HOME_EXEMPTION_IN_CENTS)} sem outra venda em ${countedText(ONLY_HOME_EXEMPTION_YEAR_COUNT, 'ano', 'anos')}, vendas de até ${formatWholeMoney(MONTHLY_SALES_EXEMPTION_IN_CENTS)} no mês, ou o valor reinvestido em outro imóvel residencial em ${countedText(REINVESTMENT_DAY_COUNT, 'dia', 'dias')}. Confirme com um contador.`,
     legalAdvisory: 'Assessoria jurídica (% do lance)',
     open: 'Ajustar as premissas',
     propertyTax: 'IPTU por mês (R$)',
@@ -83,7 +94,7 @@ export const screenCopy = {
     price: 'Preço pedido (R$)',
     reach: 'Onde fica',
     title: 'Comparáveis de mercado',
-    weak: 'Com menos de 3 anúncios a mediana é fraca. Registre mais antes de confiar nela.',
+    weak: `Com menos de ${countedText(STRONG_SAMPLE_COUNT, 'anúncio', 'anúncios')} a mediana é fraca. Registre mais antes de confiar nela.`,
   },
   cost: {
     addLine: 'Adicionar linha',
@@ -229,7 +240,7 @@ export const screenCopy = {
     listTitle: 'Membros',
     makeAdmin: 'Tornar admin',
     makePartner: 'Tornar sócio',
-    partnerRole: 'sócio',
+    partnerRole: 'Sócio',
     partners: 'Sócios',
     remove: 'Remover do grupo',
     role: 'Papel',
@@ -256,7 +267,6 @@ export const screenCopy = {
     classUnconfirmed: 'Não confirmado',
     classUnconfirmedNote: 'relato, premissa ou padrão',
     identity: 'Identidade',
-    invitation: 'Ana Ribeiro te convidou por e-mail em 12/03.',
     limitAdvice: 'Não dá parecer',
     limitAdviceText: 'advogado e contador são registrados por um sócio, com nome e escopo',
     limitBid: 'Não dá lance',
@@ -276,9 +286,7 @@ export const screenCopy = {
     stepGroup: 'Você no grupo',
     stepNumbers: 'Como ler os números',
     stepView: 'O que você vê',
-    why: 'por que o passo 4 importa',
-    whyText:
-      'Com as premissas vazias, os 293 lotes apareceram como "incompleto" e nenhum card se move.',
+    whyText: 'Com as premissas vazias, todo lote aparece como "incompleto" e nenhum card se move.',
   },
   photo: {
     caption: 'Foto da CAIXA de',
@@ -292,7 +300,7 @@ export const screenCopy = {
     areaHint: 'Apenas números, com vírgula ou ponto. Ex.: 12,34',
     countHint: 'Só número inteiro.',
     floor: 'Andar',
-    floorHint: 'Número inteiro de 0 a 99. 0 indica térreo.',
+    floorHint: `Número inteiro de ${groupedNumber(GROUND_FLOOR_NUMBER)} a ${groupedNumber(MAXIMUM_FLOOR_NUMBER)}. ${groupedNumber(GROUND_FLOOR_NUMBER)} indica térreo.`,
     garage: 'Vagas de garagem',
     groundFloor: 'Térreo',
     kind: 'Tipo de imóvel',
@@ -409,7 +417,7 @@ export const screenCopy = {
     title: 'Pendências abertas',
   },
   today: {
-    auctionsPrefix: 'Praças nos próximos 7 dias:',
+    auctionsPrefix: `Praças nos próximos ${countedText(AUCTION_WINDOW_DAY_COUNT, 'dia', 'dias')}:`,
     belowTarget: 'Abaixo do alvo',
     lotsWorthwhile: 'Lotes que valem a pena',
     summary: 'Resumo de hoje',

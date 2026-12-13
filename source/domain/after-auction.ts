@@ -4,8 +4,15 @@ import { auctionDateOf, shiftedDate } from '#source/domain/calendar';
 import { chargesCommission, SaleType } from '#source/domain/diligence';
 import { Occupancy } from '#source/domain/sale-terms';
 
-const PAYMENT_DAY_COUNT = 1;
-const CHALLENGE_BUSINESS_DAY_COUNT = 10;
+const HOUR_COUNT_PER_DAY = 24;
+export const CERTIFICATE_MAXIMUM_DAY_COUNT = 5;
+export const CERTIFICATE_MINIMUM_DAY_COUNT = 2;
+export const CHALLENGE_BUSINESS_DAY_COUNT = 10;
+export const EVICTION_INJUNCTION_DAY_COUNT = 60;
+export const LEASE_EXIT_DAY_COUNT = 90;
+export const LEASE_NOTICE_DAY_COUNT = 90;
+export const PAYMENT_HOUR_COUNT = 24;
+const PAYMENT_DAY_COUNT = PAYMENT_HOUR_COUNT / HOUR_COUNT_PER_DAY;
 const SATURDAY = 6;
 const SUNDAY = 0;
 

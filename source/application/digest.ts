@@ -2,9 +2,8 @@ import type { LotAnalysis } from '#source/application/analysis';
 import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports';
 import { shiftedDate } from '#source/domain/calendar';
 import { isActiveColumn } from '#source/domain/funnel';
+import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
-
-const AUCTION_WINDOW_DAY_COUNT = 7;
 
 export function buildDigest(entries: readonly DigestEntry[], today: string): Digest {
   const lastDay = shiftedDate(today, AUCTION_WINDOW_DAY_COUNT);

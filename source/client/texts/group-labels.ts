@@ -1,18 +1,23 @@
+import { formatPercent } from '#source/client/format';
+import { countedText } from '#source/client/texts/counted-text';
 import { RowProblem } from '#source/contract/list-import';
 import { LotOrder } from '#source/contract/list-query';
 import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared';
 import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { DecisionOutcome, DecisionRule, DecisionSubject } from '#source/domain/decision';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import {
   BindingLimit,
   GroupProblem,
   MemberRole,
+  MINIMUM_MEMBER_COUNT,
   PurchaseStructure,
   ShareMode,
 } from '#source/domain/group';
 import { LotSource } from '#source/domain/lot';
 import { LotStatus } from '#source/domain/lot-status';
+import { WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { TaskEffect, TaskKind } from '#source/domain/tasks';
 import { Verdict } from '#source/domain/verdict';
 
@@ -135,7 +140,7 @@ export function funnelRuleLabel(column: FunnelColumn): string {
     case FunnelColumn.IN_ANALYSIS:
       return 'Passou na triagem';
     case FunnelColumn.READY_TO_BID:
-      return 'Sem pendência crítica, com teto, e todos votaram pelo lance';
+      return 'Sem pendência crítica, com teto, e o lance aprovado pela regra de decisão do grupo';
     case FunnelColumn.WON:
       return 'Um lance foi registrado como arrematado';
   }
@@ -187,11 +192,11 @@ export function groupProblemLabel(problem: GroupProblem): string {
     case GroupProblem.BIDDER_COUNT:
       return 'Escolha exatamente um titular do lance';
     case GroupProblem.MEMBER_COUNT:
-      return 'Um negócio precisa de pelo menos dois membros';
+      return `Um negócio precisa de pelo menos ${countedText(MINIMUM_MEMBER_COUNT, 'membro', 'membros')}`;
     case GroupProblem.MISSING_CONTRIBUTION:
       return 'Todo membro precisa de um aporte máximo';
     case GroupProblem.TYPED_SHARES_TOTAL:
-      return 'As cotas digitadas precisam somar 100,00%';
+      return `As cotas digitadas precisam somar ${formatPercent(WHOLE_IN_BASIS_POINTS)}`;
   }
 }
 
@@ -286,7 +291,7 @@ export function onboardingStepLabel(stepNumber: number, stepCount: number, topic
 export function rowProblemLabel(problem: RowProblem): string {
   switch (problem) {
     case RowProblem.INVALID_STATE:
-      return 'O estado não tem duas letras';
+      return `O estado não tem ${countedText(textLimits[TextKind.STATE].maximumLength, 'letra', 'letras')}`;
     case RowProblem.MISSING_IDENTIFIER:
       return 'Falta o número do imóvel';
   }

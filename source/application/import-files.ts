@@ -2,8 +2,8 @@ import type { ImportFile, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup } from '#source/application/access';
 import { ValidationError } from '#source/application/validation-error';
+import { IMPORT_FILE_RETENTION_DAY_COUNT } from '#source/domain/import-file';
 
-const RETENTION_IN_DAYS = 90;
 const MILLISECONDS_PER_DAY = 86_400_000;
 const MAXIMUM_COMPRESSED_BYTE_COUNT = 1_400_000;
 const MAXIMUM_FILE_NAME_LENGTH = 255;
@@ -61,7 +61,9 @@ export async function keptImportFileIds(ports: Ports, groupId: string): Promise<
 }
 
 export function retentionStart(now: string): string {
-  return new Date(Date.parse(now) - RETENTION_IN_DAYS * MILLISECONDS_PER_DAY).toISOString();
+  return new Date(
+    Date.parse(now) - IMPORT_FILE_RETENTION_DAY_COUNT * MILLISECONDS_PER_DAY,
+  ).toISOString();
 }
 
 export type ImportUpload = { content: Uint8Array<ArrayBuffer>; fileName: string };

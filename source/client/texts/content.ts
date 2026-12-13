@@ -1,3 +1,7 @@
+import { formatWholePercent } from '#source/client/format';
+import { DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS } from '#source/contract/shared';
+import { NEGOTIATION_DISCOUNT_IN_BASIS_POINTS } from '#source/domain/comparable';
+
 export const termsSections: readonly TermsSection[] = [
   {
     text: 'Um caderno de análise para grupos que compram imóveis em leilão. Não é leiloeira, não dá lance, não guarda dinheiro e não substitui advogado ou contador.',
@@ -12,7 +16,7 @@ export const termsSections: readonly TermsSection[] = [
     title: 'O que não fazemos',
   },
   {
-    text: 'Ao excluir a conta, os dados pessoais saem em 30 dias. Registros de auditoria ficam anonimizados por 5 anos.',
+    text: 'Os dados ficam guardados enquanto a conta existir. O produto ainda não exclui a conta sozinho: para excluir a conta e os dados pessoais, escreva para o contato abaixo.',
     title: 'Retenção e exclusão',
   },
 ];
@@ -65,7 +69,7 @@ export const vocabularyTerms: readonly VocabularyTerm[] = [
     term: 'Classe dos números',
   },
   {
-    definition: 'Taxa paga pelo arrematante ao leiloeiro, geralmente 5% do lance.',
+    definition: `Taxa paga pelo arrematante ao leiloeiro, geralmente ${formatWholePercent(DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS)} do lance.`,
     term: 'Comissão do leiloeiro',
   },
   {
@@ -166,7 +170,7 @@ export const vocabularyTerms: readonly VocabularyTerm[] = [
     term: 'Preço mínimo',
   },
   {
-    definition: 'Mediana do m² vezes a área do lote, menos 10% de negociação.',
+    definition: `Mediana do m² vezes a área do lote, menos ${formatWholePercent(NEGOTIATION_DISCOUNT_IN_BASIS_POINTS)} de negociação.`,
     term: 'Preço sugerido',
   },
   {

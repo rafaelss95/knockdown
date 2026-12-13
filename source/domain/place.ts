@@ -1,6 +1,8 @@
 import type { InferOutput } from 'valibot';
 import { object, string } from 'valibot';
 
+const digitsPattern = /^\d+$/u;
+export const POSTAL_CODE_LENGTH = 8;
 export const stateCodes = [
   'AC',
   'AL',
@@ -36,7 +38,7 @@ export function isStateCode(text: string): boolean {
 }
 
 export function isPostalCode(text: string): boolean {
-  return /^\d{8}$/u.test(text);
+  return text.length === POSTAL_CODE_LENGTH && digitsPattern.test(text);
 }
 
 export const postalAddressSchema = object({

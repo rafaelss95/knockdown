@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, getDefaultNormalizer, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { AssumptionsRequest } from '#source/contract/api';
 import { copy } from '#source/client/copy';
@@ -115,7 +115,11 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
   expect(verdict).toHaveTextContent(screenCopy.verdict.note);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
-  await expect(screen.findByText(screenCopy.assumption.incomeTaxNote)).resolves.toBeVisible();
+  await expect(
+    screen.findByText(screenCopy.assumption.incomeTaxNote, {
+      normalizer: getDefaultNormalizer({ collapseWhitespace: false }),
+    }),
+  ).resolves.toBeVisible();
 });
 
 test('lists the verdict of each upcoming auction stage', async () => {

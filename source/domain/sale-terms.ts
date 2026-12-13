@@ -9,6 +9,7 @@ import {
   shiftedDate,
 } from '#source/domain/calendar';
 
+export const AUCTION_WINDOW_DAY_COUNT = 7;
 const FRESH_CHECK_DAY_COUNT = 7;
 const LAST_MINUTE_OF_DAY = '23:59';
 
