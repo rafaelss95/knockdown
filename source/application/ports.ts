@@ -182,7 +182,7 @@ export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type AuditStamp = { at: string; by: string | null };
 
-type LoggedActivity = Activity & ActivityNumber;
+export type LoggedActivity = Activity & ActivityNumber;
 
 type ActivityNumber = { activityNumber: number };
 
@@ -468,9 +468,12 @@ export type SaleTermsRepository = {
 export type SaleTermsVersion = { authorName: string; createdAt: string; terms: SaleTerms };
 
 export type ScenarioRepository = {
+  create: (opportunityId: string, scenario: StoredScenario, stamp: AuditStamp) => Promise<void>;
   find: (opportunityId: string) => Promise<StoredScenario | null>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, StoredScenario>>;
-  save: (opportunityId: string, scenario: StoredScenario, stamp: AuditStamp) => Promise<void>;
+  removeCostLine: (opportunityId: string, costLineId: string, stamp: AuditStamp) => Promise<void>;
+  saveCostLine: (opportunityId: string, line: StoredCostLine, stamp: AuditStamp) => Promise<void>;
+  saveInputs: (opportunityId: string, inputs: StoredInputs, stamp: AuditStamp) => Promise<void>;
 };
 
 export type MovedCard = {
@@ -572,5 +575,7 @@ type RoleHolder = InferOutput<typeof roleHolderSchema>;
 export type StoredDebt = InferOutput<typeof storedDebtSchema>;
 
 export type StoredReview = InferOutput<typeof storedReviewSchema>;
+
+export type StoredInputs = Omit<StoredScenario, 'costLines'>;
 
 export type StoredScenario = InferOutput<typeof storedScenarioSchema>;

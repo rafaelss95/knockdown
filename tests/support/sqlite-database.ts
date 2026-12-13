@@ -36,20 +36,38 @@ export function migratedColumns(): ReadonlyMap<string, readonly string[]> {
   );
 }
 
-export function sqliteDatabase(): Database {
+export function plannedDatabase(): PlannedDatabase {
+  const plans: QueryPlan[] = [];
+  const database = sqliteDatabase((sqlite, query, values) => {
+    plans.push({
+      query,
+      steps: sqlite
+        .prepare(`EXPLAIN QUERY PLAN ${query}`)
+        .all(...values)
+        .map((row) => String(row.detail)),
+    });
+  });
+  return { database, plans };
+}
+
+export function sqliteDatabase(observe?: QueryObserver): Database {
   const database = migratedDatabase();
   openDatabases.add(database);
   const queries = new WeakMap<PreparedStatement, StatementSource>();
   const statement = (query: string, values: readonly BoundValue[]): PreparedStatement => {
     const prepared: PreparedStatement = {
-      all: async () => ({
-        results: database
-          .prepare(query)
-          .all(...values)
-          .map((row) => toRow(row)),
-      }),
+      all: async () => {
+        observe?.(database, query, values);
+        return {
+          results: database
+            .prepare(query)
+            .all(...values)
+            .map((row) => toRow(row)),
+        };
+      },
       bind: (...next) => statement(query, next),
       first: async () => {
+        observe?.(database, query, values);
         const row = database.prepare(query).get(...values);
         return row == null ? null : toRow(row);
       },
@@ -127,5 +145,15 @@ function tableNames(database: InstanceType<typeof DatabaseSync>): readonly strin
 function toRow(row: object): Row {
   return Object.fromEntries(Object.entries(row));
 }
+
+type PlannedDatabase = { database: Database; plans: readonly QueryPlan[] };
+
+type QueryObserver = (
+  sqlite: InstanceType<typeof DatabaseSync>,
+  query: string,
+  values: readonly BoundValue[],
+) => void;
+
+type QueryPlan = { query: string; steps: readonly string[] };
 
 type StatementSource = { query: string; values: readonly BoundValue[] };

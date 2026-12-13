@@ -1,5 +1,10 @@
 import type { Database, PreparedStatement, Row } from '#source/adapters/database/database';
-import type { Activity, ActivityDetail, ActivityRepository } from '#source/application/ports';
+import type {
+  Activity,
+  ActivityDetail,
+  ActivityRepository,
+  LoggedActivity,
+} from '#source/application/ports';
 import {
   booleanColumn,
   enumMember,
@@ -34,21 +39,33 @@ export function activityRepository(database: Database): ActivityRepository {
       await activityStatement(database, activity).run();
     },
     byOthers: async (groupIds, kinds, personId, page) => {
-      const { results } = await database
-        .prepare(
-          'SELECT * FROM activities WHERE group_id IN (SELECT value FROM json_each(?)) AND kind IN (SELECT value FROM json_each(?)) AND (created_by IS NULL OR created_by != ?) AND id < ? ORDER BY -id LIMIT ?',
-        )
-        .bind(
-          JSON.stringify(groupIds),
-          JSON.stringify(kinds),
-          personId,
-          page.beforeNumber ?? Number.MAX_SAFE_INTEGER,
-          page.limit,
-        )
-        .all();
-      return results.map((row) =>
-        Object.assign(activityFrom(row), { activityNumber: integerColumn(row, 'id') }),
+      const pages = await Promise.all(
+        groupIds.map(async (groupId) =>
+          database
+            .prepare(
+              'SELECT * FROM activities WHERE group_id = ? AND -id > ? AND kind IN (SELECT value FROM json_each(?)) AND (created_by IS NULL OR created_by != ?) ORDER BY -id LIMIT ?',
+            )
+            .bind(
+              groupId,
+              -(page.beforeNumber ?? Number.MAX_SAFE_INTEGER),
+              JSON.stringify(kinds),
+              personId,
+              page.limit,
+            )
+            .all(),
+        ),
       );
+      const numbered: LoggedActivity[] = [];
+      for (const { results } of pages) {
+        for (const row of results) {
+          numbered.push(
+            Object.assign(activityFrom(row), { activityNumber: integerColumn(row, 'id') }),
+          );
+        }
+      }
+      return numbered
+        .toSorted((one, other) => other.activityNumber - one.activityNumber)
+        .slice(0, page.limit);
     },
     feed: async (groupId, kinds, limit) => {
       const { results } = await database
