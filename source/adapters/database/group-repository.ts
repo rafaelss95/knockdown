@@ -18,7 +18,7 @@ export function groupRepository(database: Database): GroupRepository {
     },
     all: async () => {
       const { results } = await database
-        .prepare('SELECT * FROM purchase_groups ORDER BY created_at')
+        .prepare('SELECT * FROM purchase_groups WHERE is_deleted = 0 ORDER BY created_at')
         .all();
       return results.map((row) => groupFrom(row));
     },
@@ -39,9 +39,18 @@ export function groupRepository(database: Database): GroupRepository {
         )
         .run();
     },
+    everyone: async (groupId) => {
+      const { results } = await database
+        .prepare(
+          'SELECT people.* FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? AND memberships.is_deleted = 0 ORDER BY memberships.join_order',
+        )
+        .bind(groupId)
+        .all();
+      return results.map((row) => personFrom(row));
+    },
     find: async (groupId) => {
       const row = await database
-        .prepare('SELECT * FROM purchase_groups WHERE id = ?')
+        .prepare('SELECT * FROM purchase_groups WHERE id = ? AND is_deleted = 0')
         .bind(groupId)
         .first();
       return row == null ? null : groupFrom(row);
@@ -49,7 +58,7 @@ export function groupRepository(database: Database): GroupRepository {
     forPerson: async (personId) => {
       const { results } = await database
         .prepare(
-          'SELECT purchase_groups.* FROM purchase_groups JOIN memberships ON memberships.group_id = purchase_groups.id WHERE memberships.person_id = ? AND memberships.is_deleted = 0 ORDER BY purchase_groups.created_at',
+          'SELECT purchase_groups.* FROM purchase_groups JOIN memberships ON memberships.group_id = purchase_groups.id WHERE memberships.person_id = ? AND memberships.is_deleted = 0 AND purchase_groups.is_deleted = 0 ORDER BY purchase_groups.created_at',
         )
         .bind(personId)
         .all();
@@ -58,7 +67,7 @@ export function groupRepository(database: Database): GroupRepository {
     members: async (groupId) => {
       const { results } = await database
         .prepare(
-          'SELECT people.*, memberships.role FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? AND memberships.is_deleted = 0 ORDER BY memberships.join_order',
+          'SELECT people.*, memberships.role FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id = ? AND memberships.is_deleted = 0 AND people.account_deleted_at IS NULL ORDER BY memberships.join_order',
         )
         .bind(groupId)
         .all();
@@ -71,6 +80,14 @@ export function groupRepository(database: Database): GroupRepository {
           role: enumMember(Object.values(GroupRole), textColumn(row, 'role')),
         };
       });
+    },
+    remove: async (groupId, stamp) => {
+      await database
+        .prepare(
+          'UPDATE purchase_groups SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE id = ?',
+        )
+        .bind(stamp.at, stamp.by, groupId)
+        .run();
     },
     removeMember: async (groupId, personId, stamp) => {
       await database

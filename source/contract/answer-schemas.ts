@@ -5,6 +5,7 @@ import { selectionResultSchema } from '#source/application/lot-archive';
 import { notificationListSchema } from '#source/application/notifications';
 import { lotViewSchema } from '#source/application/scenario-editing';
 import {
+  accountDeletionViewSchema,
   bidsViewSchema,
   citiesViewSchema,
   createdGroupSchema,
@@ -28,6 +29,7 @@ import {
 
 export const answerSchemas = {
   acceptedInvitationSchema,
+  accountDeletionViewSchema,
   bidsViewSchema,
   citiesViewSchema,
   createdGroupSchema,

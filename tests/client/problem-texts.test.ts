@@ -10,7 +10,7 @@ import { VoteProblem } from '#source/domain/decision';
 import { EvidenceProblem } from '#source/domain/evidence';
 import { LimitProblem } from '#source/domain/field-limits';
 import { ManualMoveProblem } from '#source/domain/funnel';
-import { GroupSettingsProblem } from '#source/domain/group';
+import { AccountProblem, GroupSettingsProblem } from '#source/domain/group';
 import { InvitationProblem } from '#source/domain/invitation';
 import { FieldProblem } from '#source/domain/lot-evidence';
 import { SelectionProblem } from '#source/domain/lot-selection';
@@ -45,6 +45,7 @@ function writtenCodes(): string[] {
 
 test('explains every problem the domain and the API can report', () => {
   const problems = [
+    AccountProblem,
     ApiProblem,
     BidProblem,
     ComparableProblem,

@@ -7,6 +7,8 @@ import {
   textColumn,
 } from '#source/adapters/database/rows';
 
+const FORGOTTEN_EMAIL_PREFIX = 'deleted:';
+
 export function peopleRepository(database: Database): PeopleRepository {
   return {
     find: async (personId) => {
@@ -22,6 +24,21 @@ export function peopleRepository(database: Database): PeopleRepository {
         .bind(email)
         .first();
       return row == null ? null : personFrom(row);
+    },
+    forget: async (personId, keptName, stamp) => {
+      await database
+        .prepare(
+          'UPDATE people SET display_name = ?, email = ?, account_deleted_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+        )
+        .bind(
+          keptName,
+          `${FORGOTTEN_EMAIL_PREFIX}${personId}`,
+          stamp.at,
+          stamp.at,
+          stamp.by,
+          personId,
+        )
+        .run();
     },
     markNotification: async (personId, activityNumber, isRead, stamp) => {
       await database

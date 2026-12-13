@@ -7,7 +7,7 @@ const readMethods = {
   comparables: ['forOpportunity'],
   deals: ['members', 'membersForGroup'],
   debts: ['forGroup', 'forOpportunity'],
-  groups: ['all', 'find', 'forPerson', 'members', 'rules'],
+  groups: ['all', 'everyone', 'find', 'forPerson', 'members', 'rules'],
   importFiles: ['find', 'idsFor'],
   imports: [],
   invitations: ['find', 'pendingForEmail', 'pendingForGroup'],

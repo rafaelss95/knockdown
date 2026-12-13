@@ -83,6 +83,7 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 ## Day-to-day care
 
 - Add a member: add the e-mail to the Access policy, then add the same e-mail in Knockdown under Members.
+- Deleted account: a person deletes their own account from the account menu. The name stays in the history with a deleted mark, the e-mail leaves the account, and the groups with nobody else are deleted. The last admin of a group with other members must first make someone else admin. Remove the e-mail from the Access policy too, or the person can sign in again and starts a new, empty account.
 - Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The browser sends the list in parts of 100 lines, and the result lists every row Knockdown could not read, with the reason. If an import stops, the parts already sent stay saved, and sending the same file again finishes it without repeating lots.
 - Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.

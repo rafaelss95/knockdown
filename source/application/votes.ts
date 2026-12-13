@@ -5,6 +5,7 @@ import type { ApprovedAmount, Tally } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { settleOpportunity } from '#source/application/funnel-automation';
+import { namesOf } from '#source/application/names';
 import { ruleFor } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { votersFor } from '#source/application/voters';
@@ -88,7 +89,7 @@ export async function groupDecisions(
   people: readonly Person[],
 ): Promise<readonly GroupDecision[]> {
   const dealMembers = await ports.deals.membersForGroup(groupId);
-  const names = new Map(people.map((person) => [person.id, person.displayName]));
+  const names = await namesOf(ports, groupId);
   const nameOf = (personId: string): string => names.get(personId) ?? '';
   const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
   const ceilingVotes = await ports.votes.historyForGroup(groupId, DecisionSubject.SET_CEILING);
@@ -171,7 +172,7 @@ export async function decisionViews(
     await ports.deals.members(opportunity.id),
     opportunity.shareMode,
   );
-  const names = new Map(people.map((person) => [person.id, person.displayName]));
+  const names = await namesOf(ports, opportunity.groupId);
   const nameOf = (personId: string): string => names.get(personId) ?? '';
   const rules = await ports.groups.rules(opportunity.groupId);
   const views: DecisionView[] = [];

@@ -299,6 +299,8 @@ export function rowProblemLabel(problem: RowProblem): string {
 
 export function settingsPartLabel(part: SettingsPart): string {
   switch (part) {
+    case SettingsPart.ACCOUNT_DELETION:
+      return 'Excluiu a conta e saiu do grupo';
     case SettingsPart.ASSUMPTIONS:
       return 'Alterou as premissas do grupo';
     case SettingsPart.INVITATION:

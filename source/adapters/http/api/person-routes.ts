@@ -1,6 +1,7 @@
 import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
 import type { Route } from '#source/adapters/http/router';
 import type {
+  AccountDeletionView,
   InvitationsView,
   JoinedGroupView,
   NotificationsView,
@@ -20,14 +21,16 @@ import {
   notifications,
   readNotifications,
 } from '#source/application/notifications';
-import { renamePerson } from '#source/application/people';
+import { accountDeletion, deleteAccount, renamePerson } from '#source/application/people';
 import { endpoints } from '#source/contract/endpoints';
 import { beforeNumberFrom } from '#source/contract/notification-query';
-import { parseDisplayNameRequest } from '#source/contract/requests';
+import { parseAccountDeletionRequest, parseDisplayNameRequest } from '#source/contract/requests';
 
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.acceptInvitation, accept),
+  route(endpoints.accountDeletion, deletion),
   route(endpoints.declineInvitation, decline),
+  route(endpoints.deleteAccount, remove),
   route(endpoints.myInvitations, invitations),
   route(endpoints.notifications, notificationList),
   route(endpoints.readNotification, readOne),
@@ -38,6 +41,21 @@ const routes: readonly Route<ApiHandler>[] = [
 
 export function personRoutes(): readonly Route<ApiHandler>[] {
   return routes;
+}
+
+async function deletion(context: ApiContext): Promise<Response> {
+  const view: AccountDeletionView = await accountDeletion(context.ports, context.actor);
+  return jsonResponse(view);
+}
+
+async function remove(context: ApiContext): Promise<Response> {
+  const request = parseAccountDeletionRequest(await jsonValue(context.request));
+  const view: AccountDeletionView = await deleteAccount(
+    context.ports,
+    context.actor,
+    request.keptName,
+  );
+  return jsonResponse(view);
 }
 
 async function rename(context: ApiContext): Promise<Response> {

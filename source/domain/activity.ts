@@ -43,6 +43,7 @@ export enum LinkKind {
 }
 
 export enum SettingsPart {
+  ACCOUNT_DELETION = 'account-deletion',
   ASSUMPTIONS = 'assumptions',
   INVITATION = 'invitation',
   MEMBER = 'member',

@@ -16,7 +16,7 @@ export const termsSections: readonly TermsSection[] = [
     title: 'O que não fazemos',
   },
   {
-    text: 'Os dados ficam guardados enquanto a conta existir. O produto ainda não exclui a conta sozinho: para excluir a conta e os dados pessoais, escreva para o contato abaixo.',
+    text: 'Os dados ficam guardados enquanto a conta existir. Na opção Excluir conta, você sai de todos os grupos: o seu nome continua no histórico com a marca (excluído), o e-mail sai da conta, e os grupos em que só você está são apagados.',
     title: 'Retenção e exclusão',
   },
 ];

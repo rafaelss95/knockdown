@@ -18,6 +18,7 @@ const MAXIMUM_SHOWN_UNREAD_COUNT = 9;
 export const copy = {
   account: {
     accessIdentity: 'identidade do Cloudflare Access',
+    deleteAccount: 'Excluir conta',
     email: 'E-mail',
     emailPlaceholder: 'nome@exemplo.com',
     name: 'Nome',
@@ -316,6 +317,8 @@ export const copy = {
 
 export const problemTexts: Readonly<Record<string, string>> = {
   'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
+  'account-last-admin':
+    'Antes de excluir a conta, torne outra pessoa admin nos grupos em que você é o único admin.',
   'admin-only': 'Só o admin do grupo pode fazer isso.',
   'already-invited': 'Essa pessoa já tem um convite pendente para este grupo.',
   'already-member': 'Essa pessoa já é membro do grupo.',

@@ -56,6 +56,10 @@ import { knownPlaceSchema } from '#source/domain/neighborhood';
 import { pilotMetricsSchema } from '#source/domain/pilot-metrics';
 import { postalAddressSchema } from '#source/domain/place';
 
+export const accountDeletionViewSchema = object({
+  blockingGroupNames: pipe(array(string()), readonly()),
+  soloGroupNames: pipe(array(string()), readonly()),
+});
 export const apiErrorSchema = object({ problems: pipe(array(string()), readonly()) });
 export const bidsViewSchema = object({ bids: pipe(array(groupBidSchema), readonly()) });
 export const settingsViewSchema = object({
@@ -134,6 +138,10 @@ export const importPartViewSchema = object({
 });
 export const settleViewSchema = object({ moved: number() });
 export const simulationViewSchema = object({ analysis: lotAnalysisSchema });
+
+export type AccountDeletionRequest = { keptName: string };
+
+export type AccountDeletionView = InferOutput<typeof accountDeletionViewSchema>;
 
 export type ApiError = InferOutput<typeof apiErrorSchema>;
 

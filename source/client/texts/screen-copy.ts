@@ -11,6 +11,12 @@ import { GROUND_FLOOR_NUMBER, MAXIMUM_FLOOR_NUMBER } from '#source/domain/lot';
 import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 
 export const screenCopy = {
+  accountDeletion: {
+    blockedTitle: 'Antes, torne outra pessoa admin',
+    confirm: 'Tem certeza que deseja excluir a sua conta? Não dá para desfazer.',
+    effect:
+      'Seu nome continua no histórico dos grupos com a marca (excluído), e o e-mail sai da conta. Você sai de todos os grupos e volta para a tela de entrada.',
+  },
   address: {
     chooseStateFirst: 'Escolha o estado primeiro.',
     cities: 'Cidades, separadas por vírgula',

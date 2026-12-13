@@ -208,7 +208,7 @@ Three reviews of the whole system, one each for the data and the decisions, the 
 | Run the CI checks and eight test shards in parallel, with the coverage checked on the merged report                                           | Review       | Done                |
 | Move the Cloudflare secrets into the `production` environment and limit it to `main`                                                          | Review       | Waits for the owner |
 | Let only an admin change the decision rules, as the owner chose                                                                               | FR-19        | Done                |
-| Delete an account and its personal data from the product, as the terms promise only by e-mail today                                           | Review       | Not started         |
+| Delete an account from the product, keeping the name in the history with a deleted mark                                                       | Review       | Done                |
 | Replace the bottom bar on small screens with a menu button                                                                                    | D-62         | Waits for the owner |
 | Keep or remove the marketplace test screen of M10                                                                                             | FR-30        | Waits for the owner |
 | Check that a migration already applied in production never changes                                                                            | Review       | Done                |

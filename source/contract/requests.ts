@@ -23,6 +23,7 @@ export {
   parseSaleTermsRequest,
 } from '#source/contract/lot-requests';
 export {
+  parseAccountDeletionRequest,
   parseDisplayNameRequest,
   parseListingReadingRequest,
   parseListSearchRequest,

@@ -180,6 +180,7 @@ erDiagram
     TEXT email
     TEXT display_name
     TEXT notifications_read_at "optional"
+    TEXT account_deleted_at "optional"
   }
   professional_reviews {
     TEXT id PK

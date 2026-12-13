@@ -24,7 +24,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
 import { TextKind, textLimits } from '#source/domain/field-limits';
-import { GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
+import { AccountProblem, GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
 import { isShareInBasisPoints } from '#source/domain/money';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
@@ -196,6 +196,60 @@ export async function removeMember(
   );
 }
 
+export async function accountDeletion(ports: Ports, actor: Person): Promise<AccountDeletion> {
+  const plan = await deletionPlan(ports, actor);
+  return {
+    blockingGroupNames: plan.blockingGroups.map((group) => group.name),
+    soloGroupNames: plan.soloGroups.map((group) => group.name),
+  };
+}
+
+export async function deleteAccount(
+  ports: Ports,
+  actor: Person,
+  keptName: string,
+): Promise<AccountDeletion> {
+  const plan = await deletionPlan(ports, actor);
+  if (plan.blockingGroups.length > 0) {
+    throw new ValidationError([AccountProblem.LAST_ADMIN]);
+  }
+  const stamp = auditStamp(ports, actor);
+  for (const group of plan.soloGroups) {
+    await ports.groups.remove(group.id, stamp);
+  }
+  for (const group of plan.sharedGroups) {
+    await ports.activities.add(
+      groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
+        part: SettingsPart.ACCOUNT_DELETION,
+        person: keptName,
+      }),
+    );
+  }
+  await ports.people.forget(actor.id, keptName, stamp);
+  return { blockingGroupNames: [], soloGroupNames: plan.soloGroups.map((group) => group.name) };
+}
+
+async function deletionPlan(ports: Ports, actor: Person): Promise<DeletionPlan> {
+  const plan: DeletionPlan = { blockingGroups: [], sharedGroups: [], soloGroups: [] };
+  for (const group of await ports.groups.forPerson(actor.id)) {
+    const members = await ports.groups.members(group.id);
+    const member = members.find((each) => each.id === actor.id) ?? null;
+    if (member == null) {
+      continue;
+    }
+    if (members.length === 1) {
+      plan.soloGroups.push(group);
+      continue;
+    }
+    if (isLastAdmin(members, member)) {
+      plan.blockingGroups.push(group);
+      continue;
+    }
+    plan.sharedGroups.push(group);
+  }
+  return plan;
+}
+
 function isLastAdmin(members: readonly GroupMember[], member: GroupMember): boolean {
   const adminCount = members.filter((each) => each.role === GroupRole.ADMIN).length;
   return member.role === GroupRole.ADMIN && adminCount === 1;
@@ -290,6 +344,17 @@ export const groupDetailsSchema = object({
   members: pipe(array(intersect([personSchema, roleHolderSchema])), readonly()),
   rules: pipe(array(groupRuleSchema), readonly()),
 });
+
+export type AccountDeletion = {
+  blockingGroupNames: readonly string[];
+  soloGroupNames: readonly string[];
+};
+
+type DeletionPlan = {
+  blockingGroups: PurchaseGroup[];
+  sharedGroups: PurchaseGroup[];
+  soloGroups: PurchaseGroup[];
+};
 
 export type RoleChange = { personId: string; role: GroupRole };
 

@@ -15,6 +15,7 @@ const softDeletedTables = [
   'import_files',
   'list_searches',
   'memberships',
+  'purchase_groups',
 ] as const;
 
 export function softDeletedTableNames(): readonly string[] {

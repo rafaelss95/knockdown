@@ -52,6 +52,7 @@ const routeShapes: readonly RouteShape[] = [
     path: '/opportunities/:opportunityId/group-simulation',
     shape: { columnCount: 2, rowCount: 4, variant: SkeletonVariant.FORM },
   },
+  { path: '/account/delete', shape: readingShape },
   { path: '/terms', shape: readingShape },
   { path: '/vocabulary', shape: readingShape },
 ];
@@ -120,6 +121,11 @@ const FunnelScreen = lazy(async () =>
     default: module.FunnelScreen,
   })),
 );
+const AccountDeletionScreen = lazy(async () =>
+  import('#source/client/features/account/account-deletion-screen').then((module) => ({
+    default: module.AccountDeletionScreen,
+  })),
+);
 const TermsScreen = lazy(async () =>
   import('#source/client/features/terms/terms-screen').then((module) => ({
     default: module.TermsScreen,
@@ -159,6 +165,7 @@ export function ApplicationRoutes(): ReactNode {
             element={<GroupSimulationScreen />}
             path="/opportunities/:opportunityId/group-simulation"
           />
+          <Route element={<AccountDeletionScreen />} path="/account/delete" />
           <Route element={<TermsScreen />} path="/terms" />
           <Route element={<VocabularyScreen />} path="/vocabulary" />
           <Route element={<MissingScreen />} path="*" />

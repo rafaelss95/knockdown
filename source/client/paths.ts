@@ -1,5 +1,9 @@
 const APPLICATION_BASE = '';
 
+export function accountDeletionPath(): string {
+  return `${APPLICATION_BASE}/account/delete`;
+}
+
 export function homePath(): string {
   return `${APPLICATION_BASE}/`;
 }

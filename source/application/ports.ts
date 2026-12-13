@@ -270,9 +270,11 @@ export type GroupRepository = {
   ) => Promise<void>;
   all: () => Promise<readonly PurchaseGroup[]>;
   create: (group: PurchaseGroup, stamp: AuditStamp) => Promise<void>;
+  everyone: (groupId: string) => Promise<readonly Person[]>;
   find: (groupId: string) => Promise<PurchaseGroup | null>;
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
   members: (groupId: string) => Promise<readonly GroupMember[]>;
+  remove: (groupId: string, stamp: AuditStamp) => Promise<void>;
   removeMember: (groupId: string, personId: string, stamp: AuditStamp) => Promise<void>;
   rename: (groupId: string, name: string, stamp: AuditStamp) => Promise<void>;
   rules: (groupId: string) => Promise<readonly GroupRule[]>;
@@ -407,6 +409,7 @@ export type OpportunityRepository = {
 export type PeopleRepository = {
   find: (personId: string) => Promise<Person | null>;
   findByEmail: (email: string) => Promise<Person | null>;
+  forget: (personId: string, keptName: string, stamp: AuditStamp) => Promise<void>;
   markNotification: (
     personId: string,
     activityNumber: number,

@@ -313,6 +313,18 @@ export function movedText(title: string, column: FunnelColumn): string {
   return `${title} foi para ${funnelColumnLabel(column)}.`;
 }
 
+export function blockingGroupsText(groupNames: readonly string[]): string {
+  return `Você é o único admin de ${groupNames.join(', ')}, e o grupo precisa de pelo menos um admin. Torne outra pessoa admin em Membros e volte aqui.`;
+}
+
+export function deletedPersonText(displayName: string): string {
+  return `${displayName} (excluído)`;
+}
+
+export function soloGroupsText(groupNames: readonly string[]): string {
+  return `Também serão apagados os grupos em que só você está: ${groupNames.join(', ')}.`;
+}
+
 export function termsUpdatedText(date: string): string {
   return `Atualizado em ${date}.`;
 }

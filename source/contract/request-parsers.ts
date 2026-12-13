@@ -1,4 +1,5 @@
 import {
+  parseAccountDeletionRequest,
   parseAssumptionsRequest,
   parseBidProgressStatusRequest,
   parseBidRequest,
@@ -34,6 +35,7 @@ import {
 } from '#source/contract/requests';
 
 export const requestParsers = {
+  parseAccountDeletionRequest,
   parseAssumptionsRequest,
   parseBidProgressStatusRequest,
   parseBidRequest,

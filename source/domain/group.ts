@@ -25,6 +25,10 @@ export enum GroupProblem {
   TYPED_SHARES_TOTAL = 'typed-shares-total',
 }
 
+export enum AccountProblem {
+  LAST_ADMIN = 'account-last-admin',
+}
+
 export enum GroupRole {
   ADMIN = 'admin',
   PARTNER = 'partner',

@@ -1,5 +1,6 @@
 import { object } from 'valibot';
 import type {
+  AccountDeletionRequest,
   DisplayNameRequest,
   ListingReadingRequest,
   ListSearchRequest,
@@ -25,6 +26,11 @@ import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { PropertyKind } from '#source/domain/lot';
 
 const FIRST_PAGE_NUMBER = 1;
+export const parseAccountDeletionRequest: RequestReader<AccountDeletionRequest> = requestReader(
+  object({ keptName: textField(TextKind.LINE) }),
+  (fields) => fields,
+);
+
 export const parseDisplayNameRequest: RequestReader<DisplayNameRequest> = requestReader(
   object({ displayName: textField(TextKind.NAME, 'display-name') }),
   (fields) => fields,

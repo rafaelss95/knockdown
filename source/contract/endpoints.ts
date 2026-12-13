@@ -1,6 +1,8 @@
 import type { GenericSchema } from 'valibot';
 import type { AnswerSchemas } from '#source/contract/answer-schemas';
 import type {
+  AccountDeletionRequest,
+  AccountDeletionView,
   AssumptionsRequest,
   BidRequest,
   BidProgressStatusRequest,
@@ -72,6 +74,9 @@ export const endpoints = {
   acceptInvitation: post<EmptyRequest, JoinedGroupView>(
     (schemas) => schemas.acceptedInvitationSchema,
   )('/api/invitations/:invitationId/accept', (parsers) => parsers.parseEmptyRequest),
+  accountDeletion: get<AccountDeletionView>((schemas) => schemas.accountDeletionViewSchema)(
+    '/api/me/deletion',
+  ),
   addCostLine: post<CostLineRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/cost-lines',
     (parsers) => parsers.parseCostLineRequest,
@@ -123,6 +128,9 @@ export const endpoints = {
   declineInvitation: post<EmptyRequest, InvitationsView>(
     (schemas) => schemas.invitationsViewSchema,
   )('/api/invitations/:invitationId/decline', (parsers) => parsers.parseEmptyRequest),
+  deleteAccount: post<AccountDeletionRequest, AccountDeletionView>(
+    (schemas) => schemas.accountDeletionViewSchema,
+  )('/api/me/delete', (parsers) => parsers.parseAccountDeletionRequest),
   dossier: get<DossierView>((schemas) => schemas.dossierViewSchema)(
     '/api/opportunities/:opportunityId/dossier',
   ),

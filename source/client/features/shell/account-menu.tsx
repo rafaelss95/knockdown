@@ -10,6 +10,7 @@ import {
   LogOutIcon,
   PenIcon,
   ResetIcon,
+  TrashIcon,
 } from '#source/client/design-system/icon';
 import { IdentityCard } from '#source/client/design-system/menu';
 import { PendingDialogTrigger } from '#source/client/design-system/pending-dialog-trigger';
@@ -17,7 +18,13 @@ import { SegmentedControl } from '#source/client/design-system/segmented-control
 import { PopoverLink } from '#source/client/design-system/text-link';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { restartOnboarding } from '#source/client/onboarding';
-import { onboardingPath, signOutPath, termsPath, vocabularyPath } from '#source/client/paths';
+import {
+  accountDeletionPath,
+  onboardingPath,
+  signOutPath,
+  termsPath,
+  vocabularyPath,
+} from '#source/client/paths';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme';
 
 const DISPLAY_NAME_ROUTE = 'display-name';
@@ -105,6 +112,9 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
       </PopoverLink>
       <PopoverLink href={termsPath()} icon={FileIcon} onFollow={close}>
         {copy.terms.title}
+      </PopoverLink>
+      <PopoverLink href={accountDeletionPath()} icon={TrashIcon} onFollow={close}>
+        {copy.account.deleteAccount}
       </PopoverLink>
       <Divider look={DividerLook.MENU} />
       <PopoverLink href={signOutPath()} icon={LogOutIcon}>
