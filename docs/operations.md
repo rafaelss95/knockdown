@@ -27,7 +27,7 @@ There is nothing to turn on. Knockdown starts on the Free plan, and the import s
 
 ### 3. Add the GitHub secrets
 
-In the GitHub repository, open Settings, then Secrets and variables, then Actions, and add two repository secrets:
+The Deploy job runs in the `production` environment of the repository, and only from `main`. In the GitHub repository, open Settings, then Environments, and create `production` (GitHub also creates it on the first deploy). Limit its deployment branches to `main`, then add two environment secrets there, so no workflow of another branch can read them:
 
 | Secret                  | Value                                                          |
 | ----------------------- | -------------------------------------------------------------- |
@@ -65,11 +65,18 @@ Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow r
 
 1. Skips with a notice when the Cloudflare secrets are missing.
 2. Finds the `knockdown` D1 database, or creates it in Eastern North America (D-48).
-3. Writes `wrangler.deploy.json` with the database identifier and the Access variables.
-4. Applies the migrations in `migrations` to the remote database.
-5. Builds the assets and deploys the Worker.
+3. Writes `wrangler.deploy.json` with the database identifier, the Access variables, and the other variables of `wrangler.json`.
+4. Builds the assets, so a broken build stops before the database changes.
+5. Prints the time just before the migrations, the restore point for Time Travel.
+6. Applies the migrations in `migrations` to the remote database and prints what it applied.
+7. Deploys the Worker.
 
-A failed migration stops the deploy before the Worker changes.
+A failed migration stops the deploy before the Worker changes. A new migration only adds tables, columns, and indexes, and a check refuses one that renames or drops a column or a table: the old Worker keeps running between the migration and the deploy, and a rename would break it. Remove an old column in a later release, once no deployed Worker reads it.
+
+## Rollback
+
+- Code: in the Cloudflare dashboard, open the Worker, then Deployments, and roll back to the previous version, or run `npx wrangler rollback`. Migrations that only add things leave the previous Worker working.
+- Data: the deploy log prints the time just before its migrations. With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, run `npm run database:restore -- --timestamp=<time>` with that time or any other moment in the window, or `-- --bookmark=<bookmark>` with a bookmark from the dashboard. The script finds the real database, as the deploy does, and asks before it overwrites it. The window is 7 days on the Workers Free plan and 30 on Workers Paid.
 
 The Worker runs near `aws:us-east-1`, next to the database, instead of near the visitor (D-48).
 
@@ -81,7 +88,7 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.
 - Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did in "What changed": the cards it checked and moved, the worthwhile lots, the e-mails sent, and one entry per state that says whether the CAIXA list could be downloaded without an upload.
 - Assumptions: the Members page holds the group assumptions. Each lot uses them for every input nobody typed, and the verdict follows them.
-- Backups: D1 keeps a point-in-time history. Restore with `npx wrangler d1 time-travel restore knockdown --timestamp=<time>`.
+- Backups: D1 keeps a point-in-time history for 7 days on the Workers Free plan and 30 on Workers Paid. Restore as described in [Rollback](#rollback).
 - Logs: Workers observability is on. Open the Worker in the dashboard, then Logs.
 
 ## Daily summary by e-mail

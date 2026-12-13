@@ -11,7 +11,11 @@
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
-    "paths": { "#source/*": ["./source/*"], "#tests/*": ["./tests/*"] },
+    "paths": {
+      "#scripts/*": ["./scripts/*"],
+      "#source/*": ["./source/*"],
+      "#tests/*": ["./tests/*"]
+    },
     "skipLibCheck": true,
     "strict": true,
     "target": "es2024",

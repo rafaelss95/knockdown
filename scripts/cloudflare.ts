@@ -1,0 +1,34 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import type { DeploySettings } from '#source/checks/deployment';
+import { databaseIdFrom, databaseName, deployConfiguration } from '#source/checks/deployment';
+
+const DEPLOY_CONFIGURATION_FILE = 'wrangler.deploy.json';
+const DATABASE_LOCATION = 'enam';
+
+export function wrangler(commandArguments: readonly string[]): string {
+  return execFileSync('npx', ['wrangler', ...commandArguments], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+}
+
+export function interactiveWrangler(commandArguments: readonly string[]): void {
+  execFileSync('npx', ['wrangler', ...commandArguments], { stdio: 'inherit' });
+}
+
+export function writtenDeployConfiguration(settings: DeploySettings, isCreating: boolean): string {
+  let databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
+  if (databaseId == null && isCreating) {
+    wrangler(['d1', 'create', databaseName(), '--location', DATABASE_LOCATION]);
+    databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
+  }
+  if (databaseId == null) {
+    throw new Error('The D1 database could not be found or created.');
+  }
+  writeFileSync(
+    DEPLOY_CONFIGURATION_FILE,
+    deployConfiguration(readFileSync('wrangler.json', 'utf8'), databaseId, settings),
+  );
+  return DEPLOY_CONFIGURATION_FILE;
+}

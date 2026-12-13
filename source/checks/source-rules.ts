@@ -52,6 +52,7 @@ import { copyWordProblems, languageProblems } from '#source/checks/language-rule
 import { lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
 import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
+import { migrationProblems } from '#source/checks/migration-rules';
 import { nativeControlProblems } from '#source/checks/native-control-rules';
 import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
@@ -130,6 +131,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...quoteProblems(filePath, text));
     problems.push(...endpointProblems(filePath, text));
     problems.push(...sqlAuditProblems(filePath, text));
+    problems.push(...migrationProblems(filePath, text));
     problems.push(...markupProblems(filePath, text));
     problems.push(...designSystemProblems(filePath, text));
     problems.push(...valueProblems(filePath, text));

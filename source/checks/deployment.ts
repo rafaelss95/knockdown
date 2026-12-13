@@ -2,6 +2,7 @@ import { stripJsonComments } from '#source/checks/oxlint-rules';
 
 const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;
+const restorePointPattern = /^--(?:bookmark|timestamp)=\S+$/u;
 
 export function deploySettings(
   environment: Readonly<Record<string, string | undefined>>,
@@ -37,6 +38,10 @@ export function databaseIdFrom(listOutput: string): string | null {
     }
   }
   return null;
+}
+
+export function restorePointFrom(commandArguments: readonly string[]): string | null {
+  return commandArguments.find((argument) => restorePointPattern.test(argument)) ?? null;
 }
 
 export function deployConfiguration(

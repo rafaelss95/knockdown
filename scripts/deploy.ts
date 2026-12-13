@@ -1,21 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import {
-  databaseIdFrom,
-  databaseName,
-  deployConfiguration,
-  deploySettings,
-} from '#source/checks/deployment';
-
-const deployConfigurationFile = 'wrangler.deploy.json';
-const databaseLocation = 'enam';
-
-function wrangler(commandArguments: readonly string[]): string {
-  return execFileSync('npx', ['wrangler', ...commandArguments], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
-}
+import { wrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
+import { databaseName, deploySettings } from '#source/checks/deployment';
 
 const settings = deploySettings(process.env);
 if (settings == null) {
@@ -23,26 +8,22 @@ if (settings == null) {
     'Skipping the deploy: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set.\n',
   );
 } else {
-  let databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
-  if (databaseId == null) {
-    wrangler(['d1', 'create', databaseName(), '--location', databaseLocation]);
-    databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
-  }
-  if (databaseId == null) {
-    throw new Error('The D1 database could not be found or created.');
-  }
-  writeFileSync(
-    deployConfigurationFile,
-    deployConfiguration(readFileSync('wrangler.json', 'utf8'), databaseId, settings),
+  const configurationFile = writtenDeployConfiguration(settings, true);
+  execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
+  const restoreTime = new Date().toISOString();
+  process.stdout.write(
+    `Restore point before the migrations: ${restoreTime}\nTo go back: npm run database:restore -- --timestamp=${restoreTime}\n`,
   );
-  wrangler([
-    'd1',
-    'migrations',
-    'apply',
-    databaseName(),
-    '--remote',
-    '--config',
-    deployConfigurationFile,
-  ]);
-  process.stdout.write(wrangler(['deploy', '--config', deployConfigurationFile]));
+  process.stdout.write(
+    wrangler([
+      'd1',
+      'migrations',
+      'apply',
+      databaseName(),
+      '--remote',
+      '--config',
+      configurationFile,
+    ]),
+  );
+  process.stdout.write(wrangler(['deploy', '--config', configurationFile]));
 }

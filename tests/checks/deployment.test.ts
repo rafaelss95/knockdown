@@ -4,6 +4,7 @@ import {
   databaseName,
   deployConfiguration,
   deploySettings,
+  restorePointFrom,
 } from '#source/checks/deployment';
 
 test('skips the deploy until both Cloudflare secrets exist', () => {
@@ -65,4 +66,13 @@ test('writes the deploy configuration with the database and the Access variables
   expect(() =>
     deployConfiguration('null', 'id', { accessAudience: '', accessTeamDomain: '' }),
   ).toThrow(TypeError);
+});
+
+test('reads the restore point the restore script takes', () => {
+  expect(restorePointFrom(['--bookmark=00000085-0000024c'])).toBe('--bookmark=00000085-0000024c');
+  expect(restorePointFrom(['--timestamp=2026-12-13T10:00:00Z'])).toBe(
+    '--timestamp=2026-12-13T10:00:00Z',
+  );
+  expect(restorePointFrom(['--bookmark='])).toBeNull();
+  expect(restorePointFrom([])).toBeNull();
 });

@@ -49,6 +49,7 @@
     "check:source": "tsx scripts/check-source-rules.ts",
     "check:styles": "tsx scripts/check-styles.ts",
     "database:migrate": "wrangler d1 migrations apply knockdown --local",
+    "database:restore": "tsx scripts/restore-database.ts",
     "deploy": "tsx scripts/deploy.ts",
     "dev": "wrangler dev",
     "diagram": "tsx scripts/domain-diagram.ts",
