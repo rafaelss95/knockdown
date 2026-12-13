@@ -12,7 +12,7 @@ import {
 } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { automaticActivity, settleOpportunity } from '#source/application/funnel-automation';
-import { namesOf } from '#source/application/names';
+import { namesFor } from '#source/application/names';
 import { ruleFor } from '#source/application/people';
 import { opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
@@ -159,9 +159,16 @@ export async function listOpportunities(
   const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
   const records = await groupRecords(ports, groupId);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
-  const names = await namesOf(ports, groupId);
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  const names = await namesFor(
+    ports,
+    groupId,
+    opportunities.flatMap((opportunity) =>
+      opportunity.archive == null ? [] : [opportunity.archive.archivedBy],
+    ),
+  );
   const items: OpportunityListItem[] = [];
-  for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+  for (const opportunity of opportunities) {
     if (!statuses.includes(statusOf(opportunity))) {
       continue;
     }

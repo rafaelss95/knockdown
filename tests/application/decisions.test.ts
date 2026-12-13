@@ -3,7 +3,7 @@ import { changeBidProgressStatus, recordBid, undoBid } from '#source/application
 import { setShareMode, updateDealMember } from '#source/application/deal';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { listOpportunities, updateDocuments } from '#source/application/opportunities';
-import { ruleFor, saveDecisionRule } from '#source/application/people';
+import { removeMember, ruleFor, saveDecisionRule } from '#source/application/people';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { castVote } from '#source/application/votes';
@@ -233,4 +233,13 @@ test('lists who voted and who has not voted yet while a decision is open', async
   ]);
   const [item] = await listOpportunities(ports, second, opportunity.groupId);
   expect(item?.waitingNames).toEqual([second.displayName, third.displayName]);
+});
+
+test('keeps the name of a member who voted and was removed later', async () => {
+  const { first, opportunity, ports, second } = await referenceDeal();
+  await castVote(ports, second, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+  await removeMember(ports, first, opportunity.groupId, second.id);
+  const lot = await showLot(ports, first, opportunity.id, null);
+  const triage = lot.decisions.find((decision) => decision.subject === DecisionSubject.TRIAGE);
+  expect(triage?.forNames).toEqual([second.displayName]);
 });

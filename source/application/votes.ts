@@ -5,7 +5,7 @@ import type { ApprovedAmount, Tally } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { settleOpportunity } from '#source/application/funnel-automation';
-import { namesOf } from '#source/application/names';
+import { namesFor } from '#source/application/names';
 import { ruleFor } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { votersFor } from '#source/application/voters';
@@ -25,6 +25,11 @@ import {
 } from '#source/domain/decision';
 
 const MAXIMUM_GROUP_DECISION_COUNT = 10;
+const viewedSubjects = [
+  DecisionSubject.TRIAGE,
+  DecisionSubject.ENTER_AUCTION,
+  DecisionSubject.SET_CEILING,
+] as const;
 
 export async function castVote(
   ports: Ports,
@@ -89,10 +94,16 @@ export async function groupDecisions(
   people: readonly Person[],
 ): Promise<readonly GroupDecision[]> {
   const dealMembers = await ports.deals.membersForGroup(groupId);
-  const names = await namesOf(ports, groupId);
-  const nameOf = (personId: string): string => names.get(personId) ?? '';
   const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
   const ceilingVotes = await ports.votes.historyForGroup(groupId, DecisionSubject.SET_CEILING);
+  const names = await namesFor(
+    ports,
+    groupId,
+    [auctionVotes, ceilingVotes].flatMap((votesByLot) =>
+      [...votesByLot.values()].flat().map((vote) => vote.personId),
+    ),
+  );
+  const nameOf = (personId: string): string => names.get(personId) ?? '';
   const decisions: GroupDecision[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
     if (opportunity.archive != null) {
@@ -172,16 +183,19 @@ export async function decisionViews(
     await ports.deals.members(opportunity.id),
     opportunity.shareMode,
   );
-  const names = await namesOf(ports, opportunity.groupId);
+  const subjectVotes: SubjectVotes[] = [];
+  for (const subject of viewedSubjects) {
+    subjectVotes.push({ subject, votes: await countedVotes(ports, opportunity.id, subject) });
+  }
+  const names = await namesFor(
+    ports,
+    opportunity.groupId,
+    subjectVotes.flatMap((entry) => entry.votes.map((vote) => vote.personId)),
+  );
   const nameOf = (personId: string): string => names.get(personId) ?? '';
   const rules = await ports.groups.rules(opportunity.groupId);
   const views: DecisionView[] = [];
-  for (const subject of [
-    DecisionSubject.TRIAGE,
-    DecisionSubject.ENTER_AUCTION,
-    DecisionSubject.SET_CEILING,
-  ]) {
-    const votes = await countedVotes(ports, opportunity.id, subject);
+  for (const { subject, votes } of subjectVotes) {
     const rule = proposalRule(
       votes,
       rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject),
@@ -233,3 +247,5 @@ export type VoteResult = { opportunity: Opportunity; tally: Tally };
 export type DecisionView = InferOutput<typeof decisionViewSchema>;
 
 type GroupDecisionPlace = InferOutput<typeof groupDecisionPlaceSchema>;
+
+type SubjectVotes = { subject: DecisionSubject; votes: readonly StoredVote[] };

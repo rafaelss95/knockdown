@@ -417,6 +417,7 @@ export type PeopleRepository = {
     stamp: AuditStamp,
   ) => Promise<void>;
   markNotificationsRead: (personId: string, stamp: AuditStamp) => Promise<void>;
+  named: (personIds: readonly string[]) => Promise<readonly Person[]>;
   notificationStates: (personId: string) => Promise<ReadonlyMap<number, boolean>>;
   notificationsReadAt: (personId: string) => Promise<string | null>;
   save: (person: Person, stamp: AuditStamp) => Promise<void>;

@@ -58,6 +58,13 @@ export function peopleRepository(database: Database): PeopleRepository {
         database.prepare('DELETE FROM notification_states WHERE person_id = ?').bind(personId),
       ]);
     },
+    named: async (personIds) => {
+      const { results } = await database
+        .prepare('SELECT * FROM people WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id')
+        .bind(JSON.stringify(personIds))
+        .all();
+      return results.map((row) => personFrom(row));
+    },
     notificationStates: async (personId) => {
       const { results } = await database
         .prepare('SELECT activity_id, is_read FROM notification_states WHERE person_id = ?')

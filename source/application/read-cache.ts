@@ -22,7 +22,7 @@ const readMethods = {
     'versions',
     'versionsForGroup',
   ],
-  people: ['find', 'findByEmail', 'notificationStates', 'notificationsReadAt'],
+  people: ['find', 'findByEmail', 'named', 'notificationStates', 'notificationsReadAt'],
   reviews: ['forGroup', 'forOpportunity'],
   saleTerms: ['checked', 'checkedForGroup', 'find', 'history'],
   scenarios: ['find', 'forGroup'],
