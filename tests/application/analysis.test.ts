@@ -17,7 +17,9 @@ import { referenceDeal } from '#tests/support/deal-setup';
 import { importedLot } from '#tests/support/lot-setup';
 import { aggregateLine, costLine, REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 
+const FIRST_LINE = 'Paint';
 const FIXED_COST_IN_CENTS = 100_000;
+const SECOND_LINE = 'Floor';
 const WHOLE_RATE_IN_BASIS_POINTS = 10_000;
 const PLAN_BID_IN_CENTS = 5_642_589;
 
@@ -112,6 +114,52 @@ test('edits and removes cost lines and refuses invalid input', async () => {
       targetProfitInCents: Number.NaN,
     }),
   ).rejects.toThrow(ValidationError);
+});
+
+test('keeps the cost lines two partners save at the same time', async () => {
+  const { first, opportunity, ports, second } = await referenceDeal();
+  const before = await ports.scenarios.find(opportunity.id);
+  const stored = before ?? {
+    costLines: [],
+    salePriceEvidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: '' },
+  };
+  await Promise.all([
+    saveCostLine(
+      ports,
+      first,
+      opportunity.id,
+      costLine({ amountInCents: FIXED_COST_IN_CENTS, label: FIRST_LINE }),
+      null,
+    ),
+    saveCostLine(
+      ports,
+      second,
+      opportunity.id,
+      costLine({ amountInCents: FIXED_COST_IN_CENTS, label: SECOND_LINE }),
+      null,
+    ),
+    saveScenarioInputs(ports, first, opportunity.id, {
+      monthsToSale: before?.monthsToSale ?? null,
+      plannedBidInCents: PLAN_BID_IN_CENTS,
+      salePriceEvidence: stored.salePriceEvidence,
+      salePriceInCents: before?.salePriceInCents ?? null,
+      targetProfitInCents: before?.targetProfitInCents ?? 0,
+    }),
+  ]);
+  const after = await ports.scenarios.find(opportunity.id);
+  expect(after?.costLines.map((line) => line.label)).toEqual([
+    ...stored.costLines.map((line) => line.label),
+    FIRST_LINE,
+    SECOND_LINE,
+  ]);
+  expect(after?.plannedBidInCents).toBe(PLAN_BID_IN_CENTS);
+});
+
+test('refuses to edit a cost line that is gone', async () => {
+  const { first, opportunity, ports } = await referenceDeal();
+  await expect(
+    saveCostLine(ports, first, opportunity.id, costLine({ label: FIRST_LINE }), 'missing'),
+  ).rejects.toThrow(AbsentResourceError);
 });
 
 test('refuses a cost rate above 100 percent', async () => {

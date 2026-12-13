@@ -10,6 +10,7 @@ import type {
 import type { CostLine } from '#source/domain/cost-line';
 import type { Evidence } from '#source/domain/evidence';
 import type { UpcomingStage } from '#source/domain/sale-terms';
+import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireOpportunity } from '#source/application/access';
 import {
   analyzeOpportunity,
@@ -161,13 +162,9 @@ export async function saveScenarioInputs(
   if (problems.length > 0) {
     throw new ValidationError(problems);
   }
-  const stored = await storedScenario(ports, opportunity, actor.id);
+  await storedScenario(ports, opportunity, actor.id);
   const now = ports.clock();
-  await ports.scenarios.save(
-    opportunity.id,
-    { ...stored, ...inputs, costLines: stored.costLines },
-    { at: now, by: actor.id },
-  );
+  await ports.scenarios.saveInputs(opportunity.id, inputs, { at: now, by: actor.id });
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.SCENARIO_CHANGED, now, {
       monthsToSale: inputs.monthsToSale,
@@ -194,13 +191,12 @@ export async function saveCostLine(
     throw new ValidationError(problems);
   }
   const stored = await storedScenario(ports, opportunity, actor.id);
+  if (costLineId != null && !stored.costLines.some((existing) => existing.id === costLineId)) {
+    throw new AbsentResourceError();
+  }
   const saved: StoredCostLine = { ...line, id: costLineId ?? ports.identifiers() };
-  const costLines =
-    costLineId == null
-      ? [...stored.costLines, saved]
-      : stored.costLines.map((existing) => (existing.id === costLineId ? saved : existing));
   const now = ports.clock();
-  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, { at: now, by: actor.id });
+  await ports.scenarios.saveCostLine(opportunity.id, saved, { at: now, by: actor.id });
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.COST_LINE_SAVED, now, costLineEntries(saved)),
   );
@@ -219,9 +215,8 @@ export async function removeCostLine(
   if (removed == null) {
     return opportunity;
   }
-  const costLines = stored.costLines.filter((line) => line.id !== costLineId);
   const now = ports.clock();
-  await ports.scenarios.save(opportunity.id, { ...stored, costLines }, { at: now, by: actor.id });
+  await ports.scenarios.removeCostLine(opportunity.id, costLineId, { at: now, by: actor.id });
   await ports.activities.add(
     memberActivity(
       actor,
