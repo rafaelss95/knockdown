@@ -22,7 +22,13 @@ import { runDailyJob, settleTriage } from '#source/application/funnel-automation
 import { undoAutomaticMove } from '#source/application/funnel-moves';
 import { importLots } from '#source/application/list-import';
 import { archiveLots } from '#source/application/lot-archive';
-import { openSearch, saveAssumptions, saveSearch } from '#source/application/people';
+import {
+  createGroup,
+  openSearch,
+  saveAssumptions,
+  saveSearch,
+  signIn,
+} from '#source/application/people';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { saveScenarioInputs, showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
@@ -43,6 +49,9 @@ import {
 import { ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
+const FAILURE_MESSAGE = 'database unavailable';
+const OTHER_GROUP_NAME = 'Outro grupo';
+const OTHER_OWNER_EMAIL = 'other@example.test';
 const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const LOSING_PRICE_IN_CENTS = 13_093_000;
 const COMMISSION_IN_BASIS_POINTS = 500;
@@ -311,7 +320,7 @@ test('the daily job discards a lot that loses money and a member can undo it', a
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
   );
-  await expect(runDailyJob(ports)).resolves.toBe(1);
+  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 1 });
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.DISCARDED,
   });
@@ -322,7 +331,7 @@ test('the daily job discards a lot that loses money and a member can undo it', a
     funnelColumn: FunnelColumn.DISCOVERED,
     isHeld: true,
   });
-  await expect(runDailyJob(ports)).resolves.toBe(0);
+  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 0 });
 });
 
 test('brings a lot the verdict discarded back and moves a worthwhile lot to analysis', async () => {
@@ -445,14 +454,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
   const { groupId, opportunityId, ports } = await lotWithStages([
     { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
   ]);
-  const mails: DigestMail[] = [];
-  const notifier: Notifier = {
-    ...ports.notifier,
-    sendDigest: async (mail) => {
-      mails.push(mail);
-      return mail.recipients.length;
-    },
-  };
+  const { mails, notifier } = recordingNotifier(ports);
   await runDailyJob({ ...ports, notifier });
   await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
     { detail: { emailed: 1, worthwhile: 1 }, kind: ActivityKind.DAILY_RUN },
@@ -467,6 +469,41 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
       groupName: sampleGroupName,
       recipients: ['owner@example.test'],
     },
+  ]);
+});
+
+test('the daily job sends the summary once a day, even when it runs again', async () => {
+  const { ports } = await lotWithStages([
+    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
+  ]);
+  const { mails, notifier } = recordingNotifier(ports);
+  await runDailyJob({ ...ports, notifier });
+  await runDailyJob({ ...ports, notifier });
+  expect(mails).toHaveLength(1);
+});
+
+test('the daily job goes on to the next group when one group fails', async () => {
+  const { groupId, ports } = await importedLot(emptyAssumptions());
+  const failing = await createGroup(
+    ports,
+    await signIn(ports, OTHER_OWNER_EMAIL),
+    OTHER_GROUP_NAME,
+  );
+  const result = await runDailyJob({
+    ...ports,
+    opportunities: {
+      ...ports.opportunities,
+      forGroup: async (id) => {
+        if (id === failing.id) {
+          throw new Error(FAILURE_MESSAGE);
+        }
+        return ports.opportunities.forGroup(id);
+      },
+    },
+  });
+  expect(result.failures).toEqual([{ groupId: failing.id, message: FAILURE_MESSAGE }]);
+  await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
+    { kind: ActivityKind.DAILY_RUN },
   ]);
 });
 
@@ -631,3 +668,17 @@ test('adds the legal advisor, the documents, and the eviction to every new lot',
     'Certidões e documentos': OWN_DOCUMENTS_IN_CENTS,
   });
 });
+
+function recordingNotifier(ports: Ports): RecordingNotifier {
+  const mails: DigestMail[] = [];
+  const notifier: Notifier = {
+    ...ports.notifier,
+    sendDigest: async (mail) => {
+      mails.push(mail);
+      return mail.recipients.length;
+    },
+  };
+  return { mails, notifier };
+}
+
+type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };

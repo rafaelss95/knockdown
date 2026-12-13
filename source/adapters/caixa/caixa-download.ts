@@ -4,6 +4,7 @@ import { hasCaixaHeader } from '#source/adapters/caixa/caixa-list';
 import { decodeListFile } from '#source/contract/list-import';
 
 const HEAD_BYTE_COUNT = 4096;
+const PROBE_TIMEOUT_IN_MILLISECONDS = 10_000;
 const UNANSWERED_STATUS = 0;
 
 export function caixaListProbe(fetcher: typeof fetch): ListProbe {
@@ -12,6 +13,7 @@ export function caixaListProbe(fetcher: typeof fetch): ListProbe {
       try {
         const response = await fetcher(caixaListUrl(state), {
           headers: { 'User-Agent': 'Knockdown' },
+          signal: AbortSignal.timeout(PROBE_TIMEOUT_IN_MILLISECONDS),
         });
         if (!response.ok || response.body == null) {
           return { httpStatus: response.status, isAvailable: false };

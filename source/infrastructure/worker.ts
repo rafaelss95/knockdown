@@ -40,6 +40,9 @@ const worker = {
     const built = dependencies(environment);
     context.waitUntil(
       runDailyJob(built.ports).then(async (result) => {
+        for (const failure of result.failures) {
+          console.error(JSON.stringify({ event: 'daily-run-failed', ...failure }));
+        }
         await announceToEveryone(environment.LIVE, built);
         return result;
       }),

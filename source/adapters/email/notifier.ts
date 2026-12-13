@@ -17,7 +17,10 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
         try {
           await binding.send({ from: settings.sender, subject, text, to: recipient });
           sentCount += 1;
-        } catch {
+        } catch (error) {
+          console.error(
+            JSON.stringify({ event: 'digest-email-failed', message: messageOf(error) }),
+          );
           continue;
         }
       }
@@ -32,11 +35,18 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
           to: mail.recipient,
         });
         return InvitationDeliveryStatus.DELIVERED;
-      } catch {
+      } catch (error) {
+        console.error(
+          JSON.stringify({ event: 'invitation-email-failed', message: messageOf(error) }),
+        );
         return InvitationDeliveryStatus.FAILED;
       }
     },
   };
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 export type EmailBinding = { send: (message: EmailMessage) => Promise<unknown> };

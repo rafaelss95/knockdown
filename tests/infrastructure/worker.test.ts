@@ -67,7 +67,7 @@ test('runs the daily job from the cron trigger', async () => {
       },
     },
   );
-  await expect(Promise.all(waited)).resolves.toEqual([0]);
+  await expect(Promise.all(waited)).resolves.toEqual([{ failures: [], movedCount: 0 }]);
 });
 
 test('e-mails the summary only when the binding and the sender exist', async () => {
