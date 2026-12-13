@@ -637,6 +637,12 @@ Each request is a Valibot schema built from these kinds, so its limits sit in th
 
 Why: a field without a limit lets one request store any amount of text and breaks the screens and exports that expect sane sizes. Limits by kind keep fields of the same kind alike everywhere, so the app, the API, and the owner deal with one rule per kind instead of one per field. The longest values stored in production when this was decided fit well within them: a description of 706 characters and an address of 80.
 
+### D-105 A request reads each record once and stays within the D1 query limit
+
+The API keeps the reads of a request and serves the same read again from memory until the request writes, and any write clears what it kept. The repository methods that only read are named in `source/application/read-cache.ts`, and every other method counts as a write. Moving up to 50 lots settles their cards in one pass over the group records instead of one lot at a time. Activity reads use indexes that keep the newest first, and a test fails when one of them scans or sorts the table.
+
+Why: a vote or a cost line read the same lot, the group, and the deal three times, once to change it, once to settle the card, and once to answer with the lot page, and passed the 50 D1 queries a Free plan request allows. A move of 50 lots needed close to 1,000. A test now sends the lot page, a vote, a cost line, and a move of 50 lots through the API and fails when any of them needs more than 50 queries, counting a `db.batch()` as one query, as D1 does.
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).

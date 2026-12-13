@@ -1,15 +1,35 @@
-import type { Database } from '#source/adapters/database/database';
+import type { Database, PreparedStatement } from '#source/adapters/database/database';
 
 export function countedDatabase(database: Database): CountedDatabase {
   const counter = { queryCount: 0 };
+  const originals = new WeakMap<PreparedStatement, PreparedStatement>();
+  const counted = (statement: PreparedStatement): PreparedStatement => {
+    const wrapped: PreparedStatement = {
+      all: async () => {
+        counter.queryCount += 1;
+        return statement.all();
+      },
+      bind: (...values) => counted(statement.bind(...values)),
+      first: async () => {
+        counter.queryCount += 1;
+        return statement.first();
+      },
+      run: async () => {
+        counter.queryCount += 1;
+        return statement.run();
+      },
+    };
+    originals.set(wrapped, statement);
+    return wrapped;
+  };
   return {
     counter,
     database: {
-      batch: async (statements) => database.batch(statements),
-      prepare: (query) => {
+      batch: async (statements) => {
         counter.queryCount += 1;
-        return database.prepare(query);
+        return database.batch(statements.map((each) => originals.get(each) ?? each));
       },
+      prepare: (query) => counted(database.prepare(query)),
     },
   };
 }

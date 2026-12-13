@@ -150,10 +150,23 @@ export async function settleTriage(ports: Ports, actor: Person, groupId: string)
   return run.movedCount;
 }
 
+export async function settleOpportunities(
+  ports: Ports,
+  groupId: string,
+  opportunityIds: readonly string[],
+): Promise<number> {
+  if (opportunityIds.length === 0) {
+    return 0;
+  }
+  const run = await settleGroup(ports, groupId, null, new Set(opportunityIds));
+  return run.movedCount;
+}
+
 async function settleGroup(
   ports: Ports,
   groupId: string,
   columns: ReadonlySet<FunnelColumn> | null,
+  opportunityIds: ReadonlySet<string> | null = null,
 ): Promise<GroupRun> {
   const opportunities = await ports.opportunities.forGroup(groupId);
   const records = await groupRecords(ports, groupId);
@@ -168,6 +181,9 @@ async function settleGroup(
   const run = { checkedCount: 0, criticalTaskCount: 0, entries, movedCount: 0 };
   for (const opportunity of opportunities) {
     if (columns != null && !columns.has(opportunity.funnelColumn)) {
+      continue;
+    }
+    if (opportunityIds != null && !opportunityIds.has(opportunity.id)) {
       continue;
     }
     if (!isSettlingColumn(opportunity.funnelColumn)) {

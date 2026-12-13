@@ -23,8 +23,8 @@ const LONG_LOT_COUNT = 3;
 const REJECTED_ROW_COUNT = 2;
 const PART_LOT_COUNT = 2;
 const SECOND_LIST_KNOWN_COUNT = 3;
-const PART_QUERY_COUNT = 7;
-const FINISH_QUERY_COUNT = 4;
+const PART_QUERY_COUNT = 5;
+const FINISH_QUERY_COUNT = 3;
 
 async function setup(database: Database = sqliteDatabase()): Promise<Setup> {
   const ports = testPorts(database);

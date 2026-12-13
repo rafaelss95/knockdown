@@ -11,6 +11,7 @@ import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/response
 import { matchRoute } from '#source/adapters/http/router';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { signIn } from '#source/application/people';
+import { readCachedPorts } from '#source/application/read-cache';
 import { ValidationError } from '#source/application/validation-error';
 import { ApiProblem } from '#source/contract/api-problem';
 import { HttpMethod } from '#source/contract/endpoints';
@@ -46,8 +47,15 @@ export async function handleApiRequest(
     return problemResponse(HttpResponseStatus.MISSING, [ApiProblem.MISSING]);
   }
   try {
-    const actor = await signIn(ports, email);
-    return await match.handler({ actor, parameters: match.parameters, ports, request, url });
+    const cachedPorts = readCachedPorts(ports);
+    const actor = await signIn(cachedPorts, email);
+    return await match.handler({
+      actor,
+      parameters: match.parameters,
+      ports: cachedPorts,
+      request,
+      url,
+    });
   } catch (error) {
     if (error instanceof AbsentResourceError) {
       return problemResponse(HttpResponseStatus.MISSING, [ApiProblem.MISSING]);

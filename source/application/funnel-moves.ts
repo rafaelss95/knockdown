@@ -4,7 +4,7 @@ import type { SelectionResult } from '#source/application/lot-archive';
 import type { Activity, MovedCard, Opportunity, Person, Ports } from '#source/application/ports';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { requireGroup, requireOpportunity } from '#source/application/access';
-import { settleOpportunity } from '#source/application/funnel-automation';
+import { settleOpportunities, settleOpportunity } from '#source/application/funnel-automation';
 import { selectedOpportunities } from '#source/application/lot-archive';
 import { activitySchema, opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
@@ -78,11 +78,11 @@ export async function moveLots(
     }
   }
   const moved = await recordManualMoves(ports, actor, moving, request.to, request.reason.trim());
-  for (const opportunity of moved) {
-    if (!opportunity.isHeld) {
-      await settleOpportunity(ports, opportunity);
-    }
-  }
+  await settleOpportunities(
+    ports,
+    groupId,
+    moved.map((opportunity) => opportunity.id),
+  );
   return { changedCount: moving.length, keptCount: selected.length - moving.length };
 }
 
