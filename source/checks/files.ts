@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 const skippedDirectoryNames = new Set([
   '.git',
+  '.vitest',
   '.wrangler',
   'artifacts',
   'coverage',

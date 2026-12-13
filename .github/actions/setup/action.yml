@@ -1,0 +1,16 @@
+name: Set up Node and the packages
+description: Installs Node from .node-version and restores node_modules for the same lockfile, or installs the packages when the lockfile changed.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version-file: .node-version
+    - id: packages
+      uses: actions/cache@v5
+      with:
+        key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version', 'package-lock.json') }}
+        path: node_modules
+    - if: steps.packages.outputs.cache-hit != 'true'
+      run: npm ci
+      shell: bash

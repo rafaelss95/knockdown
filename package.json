@@ -58,6 +58,8 @@
     "lint": "oxlint --type-aware",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest run --coverage",
+    "test:merge": "vitest run --merge-reports --coverage",
+    "test:shard": "vitest run --coverage --reporter=default --reporter=blob",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",

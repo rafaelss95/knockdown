@@ -15,19 +15,17 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  static:
     if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v6
-        with:
-          cache: npm
-          node-version-file: .node-version
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - run: npm run check:bundle
       - run: npm run check:dead-code
       - run: npm run check:diagram
@@ -39,20 +37,49 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+
+  test:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: npm run test:shard -- --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v7
+        with:
+          include-hidden-files: true
+          name: test-report-${{ matrix.shard }}
+          path: .vitest/blob
+          retention-days: 1
+
+  coverage:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: .vitest/blob
+          pattern: test-report-*
+      - run: npm run test:merge
 
   pull-request-title:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: read
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          cache: npm
-          node-version-file: .node-version
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - run: npm run check:commit-title
         env:
           COMMIT_TITLE: ${{ github.event.pull_request.title }}

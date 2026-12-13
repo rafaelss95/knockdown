@@ -9,6 +9,13 @@ const importAliases = [
 ];
 const COVERAGE_BRANCH_MINIMUM_IN_PERCENT = 89;
 const CLIENT_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
+const isShardRun = process.argv.some((argument) => argument.startsWith('--shard'));
+const coverageThresholds = {
+  branches: COVERAGE_BRANCH_MINIMUM_IN_PERCENT,
+  functions: COVERAGE_MINIMUM_IN_PERCENT,
+  lines: COVERAGE_MINIMUM_IN_PERCENT,
+  statements: COVERAGE_MINIMUM_IN_PERCENT,
+};
 
 export default defineConfig({
   test: {
@@ -17,12 +24,7 @@ export default defineConfig({
       include: ['source/**/*.{ts,tsx}'],
       provider: 'v8',
       reporter: ['text'],
-      thresholds: {
-        branches: COVERAGE_BRANCH_MINIMUM_IN_PERCENT,
-        functions: COVERAGE_MINIMUM_IN_PERCENT,
-        lines: COVERAGE_MINIMUM_IN_PERCENT,
-        statements: COVERAGE_MINIMUM_IN_PERCENT,
-      },
+      thresholds: isShardRun ? {} : coverageThresholds,
     },
     projects: [
       {
