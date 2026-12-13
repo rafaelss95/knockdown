@@ -7,6 +7,7 @@ import { analyzeOpportunity } from '#source/application/analysis';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { ruleFor } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
+import { votersFor } from '#source/application/voters';
 import { ActivityKind } from '#source/domain/activity';
 import {
   approvedAmount,
@@ -15,6 +16,7 @@ import {
   DecisionSubject,
   defaultRule,
   isCeilingSubject,
+  proposalRule,
   proposalVotes,
   tallyVotes,
   VoteChoice,
@@ -32,7 +34,11 @@ export async function castVote(
 ): Promise<VoteResult> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const amountInCents = await votedAmount(ports, opportunity, subject);
-  const rule = await ruleFor(ports, opportunity.groupId, subject);
+  const earlier = await countedVotes(ports, opportunity.id, subject);
+  const rule = proposalRule(
+    earlier.filter((vote) => vote.amountInCents === amountInCents),
+    await ruleFor(ports, opportunity.groupId, subject),
+  );
   const now = ports.clock();
   await ports.votes.add(opportunity.id, {
     amountInCents,
@@ -52,7 +58,11 @@ export async function castVote(
     opportunityId: opportunity.id,
   });
   const people = await ports.groups.members(opportunity.groupId);
-  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const voters = votersFor(
+    people,
+    await ports.deals.members(opportunity.id),
+    opportunity.shareMode,
+  );
   const tally = tallyVotes(rule, voters, await countedVotes(ports, opportunity.id, subject));
   return { opportunity: await settleOpportunity(ports, opportunity), tally };
 }
@@ -62,7 +72,11 @@ export async function approvedCeiling(
   opportunity: Opportunity,
   people: readonly Person[],
 ): Promise<ApprovedAmount | null> {
-  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const voters = votersFor(
+    people,
+    await ports.deals.members(opportunity.id),
+    opportunity.shareMode,
+  );
   const rule = await ruleFor(ports, opportunity.groupId, DecisionSubject.SET_CEILING);
   const votes = await ports.votes.history(opportunity.id, DecisionSubject.SET_CEILING);
   return approvedAmount(rule, voters, votes);
@@ -73,7 +87,7 @@ export async function groupDecisions(
   groupId: string,
   people: readonly Person[],
 ): Promise<readonly GroupDecision[]> {
-  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const dealMembers = await ports.deals.membersForGroup(groupId);
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const nameOf = (personId: string): string => names.get(personId) ?? '';
   const auctionVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION);
@@ -92,7 +106,13 @@ export async function groupDecisions(
       if (latest == null) {
         continue;
       }
-      const tally = tallyVotes(latest.rule, voters, votes);
+      const voters = votersFor(
+        people,
+        dealMembers.get(opportunity.id) ?? [],
+        opportunity.shareMode,
+      );
+      const rule = proposalRule(votes, latest.rule);
+      const tally = tallyVotes(rule, voters, votes);
       decisions.push({
         againstNames: votersOf(votes, VoteChoice.AGAINST).map((personId) => nameOf(personId)),
         amountInCents: latest.amountInCents,
@@ -104,7 +124,7 @@ export async function groupDecisions(
         lotIdentifier: opportunity.lot.sourceIdentifier,
         opportunityId: opportunity.id,
         outcome: tally.outcome,
-        rule: latest.rule,
+        rule,
         subject: latest.subject,
         waitingNames: tally.pendingPersonIds.map((personId) => nameOf(personId)),
       });
@@ -146,7 +166,11 @@ export async function decisionViews(
   opportunity: Opportunity,
   people: readonly Person[],
 ): Promise<DecisionView[]> {
-  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
+  const voters = votersFor(
+    people,
+    await ports.deals.members(opportunity.id),
+    opportunity.shareMode,
+  );
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const nameOf = (personId: string): string => names.get(personId) ?? '';
   const rules = await ports.groups.rules(opportunity.groupId);
@@ -157,7 +181,10 @@ export async function decisionViews(
     DecisionSubject.SET_CEILING,
   ]) {
     const votes = await countedVotes(ports, opportunity.id, subject);
-    const rule = rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
+    const rule = proposalRule(
+      votes,
+      rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject),
+    );
     const tally = tallyVotes(rule, voters, votes);
     views.push({
       againstNames: votersOf(votes, VoteChoice.AGAINST).map((personId) => nameOf(personId)),

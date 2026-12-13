@@ -144,9 +144,9 @@ export function proposalVotes<T extends PricedVote>(votes: readonly T[]): readon
 }
 
 export function approvedAmount(
-  rule: DecisionRule,
+  currentRule: DecisionRule,
   voters: readonly Voter[],
-  votes: readonly PricedVote[],
+  votes: readonly RuledVote[],
 ): ApprovedAmount | null {
   const amounts: number[] = [];
   for (const vote of votes.toReversed()) {
@@ -157,6 +157,7 @@ export function approvedAmount(
   }
   for (const amountInCents of amounts) {
     const counted = latestByPerson(votes.filter((vote) => vote.amountInCents === amountInCents));
+    const rule = proposalRule(counted, currentRule);
     if (!isApprovedOutcome(tallyVotes(rule, voters, counted).outcome)) {
       continue;
     }
@@ -167,6 +168,17 @@ export function approvedAmount(
     return { amountInCents, approvedAt };
   }
   return null;
+}
+
+export function proposalRule(votes: readonly RuledVote[], currentRule: DecisionRule): DecisionRule {
+  let earliest: RuledVote | null = null;
+  for (const vote of votes) {
+    if (earliest != null && earliest.createdAt <= vote.createdAt) {
+      continue;
+    }
+    earliest = vote;
+  }
+  return earliest?.rule ?? currentRule;
 }
 
 function latestByPerson<T extends PricedVote>(votes: readonly T[]): readonly T[] {
@@ -194,6 +206,10 @@ type Counts = {
 type PricedVote = Vote & PriceAndTime;
 
 type PriceAndTime = { amountInCents: number | null; createdAt: string };
+
+type RuledVote = PricedVote & RuleOfVote;
+
+type RuleOfVote = { rule: DecisionRule };
 
 export type Vote = { choice: VoteChoice; personId: string };
 

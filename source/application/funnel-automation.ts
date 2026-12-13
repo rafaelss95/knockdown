@@ -4,6 +4,7 @@ import type {
   Activity,
   ActivityDetail,
   Bid,
+  DealMember,
   Digest,
   Opportunity,
   Person,
@@ -12,7 +13,7 @@ import type {
   SettledCard,
   StoredVote,
 } from '#source/application/ports';
-import type { DecisionRule, Voter } from '#source/domain/decision';
+import type { DecisionRule } from '#source/domain/decision';
 import type { CardFacts } from '#source/domain/funnel';
 import { requireGroup } from '#source/application/access';
 import {
@@ -23,9 +24,15 @@ import {
 } from '#source/application/analysis';
 import { buildDigest, hasNews } from '#source/application/digest';
 import { ruleFor } from '#source/application/people';
+import { votersFor } from '#source/application/voters';
 import { ActivityKind } from '#source/domain/activity';
 import { calendarDateOf } from '#source/domain/calendar';
-import { DecisionOutcome, DecisionSubject, tallyVotes } from '#source/domain/decision';
+import {
+  DecisionOutcome,
+  DecisionSubject,
+  proposalRule,
+  tallyVotes,
+} from '#source/domain/decision';
 import {
   FunnelColumn,
   isActiveColumn,
@@ -59,6 +66,7 @@ export async function settleOpportunity(
   const facts = factsFrom(opportunity, analysis, await funnelContext(ports, opportunity.groupId), {
     auctionVotes: await ports.votes.latest(opportunity.id, DecisionSubject.ENTER_AUCTION),
     bids: await ports.bids.forOpportunity(opportunity.id),
+    dealMembers: await ports.deals.members(opportunity.id),
     discardReason,
     triageVotes: await ports.votes.latest(opportunity.id, DecisionSubject.TRIAGE),
   });
@@ -70,31 +78,46 @@ export async function settleOpportunity(
   return { ...opportunity, funnelColumn: card.funnelColumn, updatedAt: card.updatedAt };
 }
 
-export async function runDailyJob(ports: Ports): Promise<number> {
+export async function runDailyJob(ports: Ports): Promise<DailyRun> {
   let movedCount = 0;
+  const failures: DailyFailure[] = [];
   for (const group of await ports.groups.all()) {
-    const run = await settleGroup(ports, group.id, null);
-    const digest = buildDigest(run.entries, calendarDateOf(ports.clock()));
-    const emailedCount = hasNews(digest) ? await sendDigest(ports, group, digest) : 0;
-    await checkLists(ports, group);
-    await ports.activities.add({
-      createdAt: ports.clock(),
-      createdBy: null,
-      detail: {
-        checked: run.checkedCount,
-        criticalTasks: run.criticalTaskCount,
-        emailed: emailedCount,
-        moved: run.movedCount,
-        worthwhile: digest.worthwhile.length,
-      },
-      groupId: group.id,
-      isAutomatic: true,
-      kind: ActivityKind.DAILY_RUN,
-      opportunityId: null,
-    });
-    movedCount += run.movedCount;
+    try {
+      movedCount += await runGroupDay(ports, group);
+    } catch (error) {
+      failures.push({
+        groupId: group.id,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
-  return movedCount;
+  return { failures, movedCount };
+}
+
+async function runGroupDay(ports: Ports, group: PurchaseGroup): Promise<number> {
+  const today = calendarDateOf(ports.clock());
+  const [lastRun] = await ports.activities.feed(group.id, [ActivityKind.DAILY_RUN], 1);
+  const hasRunToday = lastRun != null && calendarDateOf(lastRun.createdAt) === today;
+  const run = await settleGroup(ports, group.id, null);
+  const digest = buildDigest(run.entries, today);
+  const emailedCount = hasNews(digest) && !hasRunToday ? await sendDigest(ports, group, digest) : 0;
+  await checkLists(ports, group);
+  await ports.activities.add({
+    createdAt: ports.clock(),
+    createdBy: null,
+    detail: {
+      checked: run.checkedCount,
+      criticalTasks: run.criticalTaskCount,
+      emailed: emailedCount,
+      moved: run.movedCount,
+      worthwhile: digest.worthwhile.length,
+    },
+    groupId: group.id,
+    isAutomatic: true,
+    kind: ActivityKind.DAILY_RUN,
+    opportunityId: null,
+  });
+  return run.movedCount;
 }
 
 async function checkLists(ports: Ports, group: PurchaseGroup): Promise<void> {
@@ -164,6 +187,7 @@ async function settleGroup(
     const facts = factsFrom(opportunity, analysis, context, {
       auctionVotes: auctionVotes.get(opportunity.id) ?? [],
       bids: bids.get(opportunity.id) ?? [],
+      dealMembers: records.recordsOf(opportunity).members,
       discardReason,
       triageVotes: triageVotes.get(opportunity.id) ?? [],
     });
@@ -184,8 +208,8 @@ async function funnelContext(ports: Ports, groupId: string): Promise<FunnelConte
   const people = await ports.groups.members(groupId);
   return {
     auctionRule: await ruleFor(ports, groupId, DecisionSubject.ENTER_AUCTION),
+    people,
     triageRule: await ruleFor(ports, groupId, DecisionSubject.TRIAGE),
-    voters: people.map((person) => ({ personId: person.id, weight: 1 })),
   };
 }
 
@@ -216,7 +240,12 @@ function factsFrom(
   context: FunnelContext,
   card: CardRecords,
 ): CardFacts {
-  const auction = tallyVotes(context.auctionRule, context.voters, card.auctionVotes);
+  const voters = votersFor(context.people, card.dealMembers, opportunity.shareMode);
+  const auction = tallyVotes(
+    proposalRule(card.auctionVotes, context.auctionRule),
+    voters,
+    card.auctionVotes,
+  );
   return {
     bidProgressStatus: card.bids.at(-1)?.progressStatus ?? null,
     criticalTaskCount: criticalTaskCount(analysis.tasks),
@@ -225,7 +254,11 @@ function factsFrom(
     hasCeiling: analysis.ceilingInCents != null,
     hasNoticeLink: opportunity.noticeLink.length > 0,
     hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
-    triageOutcome: tallyVotes(context.triageRule, context.voters, card.triageVotes).outcome,
+    triageOutcome: tallyVotes(
+      proposalRule(card.triageVotes, context.triageRule),
+      voters,
+      card.triageVotes,
+    ).outcome,
     verdict: analysis.usesDefaultTarget ? Verdict.INCOMPLETE : analysis.judgment.verdict,
   };
 }
@@ -267,15 +300,20 @@ export function automaticActivity(
   };
 }
 
+type DailyFailure = { groupId: string; message: string };
+
+type DailyRun = { failures: readonly DailyFailure[]; movedCount: number };
+
 type FunnelContext = {
   auctionRule: DecisionRule;
+  people: readonly Person[];
   triageRule: DecisionRule;
-  voters: readonly Voter[];
 };
 
 type CardRecords = {
   auctionVotes: readonly StoredVote[];
   bids: readonly Bid[];
+  dealMembers: readonly DealMember[];
   discardReason: MoveReason | null;
   triageVotes: readonly StoredVote[];
 };

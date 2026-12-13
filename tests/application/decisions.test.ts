@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { changeBidProgressStatus, recordBid, undoBid } from '#source/application/bids';
+import { setShareMode, updateDealMember } from '#source/application/deal';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { listOpportunities, updateDocuments } from '#source/application/opportunities';
 import { ruleFor, saveDecisionRule } from '#source/application/people';
@@ -17,6 +18,7 @@ import {
   VoteChoice,
 } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
+import { MemberRole, ShareMode } from '#source/domain/group';
 import { referenceDeal, voteToEnterAuction } from '#tests/support/deal-setup';
 
 const AUCTION_DATE = '2027-01-15';
@@ -24,6 +26,13 @@ const NOTICE_LINK = 'https://example.test/notice.pdf';
 const RECORD_LINK = 'https://example.test/record.pdf';
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
 const RECENT_ACTIVITY_COUNT = 50;
+const BIDDER_SHARE_IN_BASIS_POINTS = 7000;
+const MEMBER_SHARE_IN_BASIS_POINTS = 1500;
+const TYPED_SHARES_IN_BASIS_POINTS = [
+  BIDDER_SHARE_IN_BASIS_POINTS,
+  MEMBER_SHARE_IN_BASIS_POINTS,
+  MEMBER_SHARE_IN_BASIS_POINTS,
+] as const;
 const AUTOMATIC_MOVE_COUNT = 5;
 
 test('walks a lot from triage to won with automatic moves', async () => {
@@ -137,7 +146,7 @@ test('settles every card in the daily job and logs the run', async () => {
       subject: DecisionSubject.TRIAGE,
     });
   }
-  await expect(runDailyJob(ports)).resolves.toBe(1);
+  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 1 });
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
@@ -166,6 +175,27 @@ test('follows a group rule that needs everyone in triage', async () => {
   await expect(ruleFor(ports, opportunity.groupId, DecisionSubject.ENTER_AUCTION)).resolves.toBe(
     DecisionRule.EVERYONE,
   );
+});
+
+test('weighs a majority of shares by the shares of the deal, not by heads', async () => {
+  const { first, opportunity, people, ports } = await referenceDeal();
+  await setShareMode(ports, first, opportunity.id, ShareMode.TYPED);
+  for (const [index, person] of people.entries()) {
+    await updateDealMember(ports, person, opportunity.id, {
+      maximumContributionInCents: null,
+      personId: person.id,
+      role: index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
+      typedShareInBasisPoints: TYPED_SHARES_IN_BASIS_POINTS[index] ?? null,
+    });
+  }
+  const result = await castVote(
+    ports,
+    first,
+    opportunity.id,
+    DecisionSubject.ACCEPT_OFFER,
+    VoteChoice.FOR,
+  );
+  expect(result.tally.outcome).toBe(DecisionOutcome.APPROVED);
 });
 
 test('lists who voted and who has not voted yet while a decision is open', async () => {

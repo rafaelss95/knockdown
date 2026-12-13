@@ -15,8 +15,15 @@ import { automaticActivity, settleOpportunity } from '#source/application/funnel
 import { ruleFor } from '#source/application/people';
 import { opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
+import { votersFor } from '#source/application/voters';
 import { ActivityKind, LinkKind } from '#source/domain/activity';
-import { DecisionSubject, tallySchema, tallyVotes, VoteChoice } from '#source/domain/decision';
+import {
+  DecisionSubject,
+  proposalRule,
+  tallySchema,
+  tallyVotes,
+  VoteChoice,
+} from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { ShareMode } from '#source/domain/group';
 import {
@@ -148,7 +155,6 @@ export async function listOpportunities(
 ): Promise<OpportunityListItem[]> {
   await requireGroup(ports, actor.id, groupId);
   const people = await ports.groups.members(groupId);
-  const voters = people.map((person) => ({ personId: person.id, weight: 1 }));
   const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
   const records = await groupRecords(ports, groupId);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
@@ -159,7 +165,11 @@ export async function listOpportunities(
       continue;
     }
     const votes = triageVotes.get(opportunity.id) ?? [];
-    const triage = tallyVotes(triageRule, voters, votes);
+    const triage = tallyVotes(
+      proposalRule(votes, triageRule),
+      votersFor(people, records.recordsOf(opportunity).members, opportunity.shareMode),
+      votes,
+    );
     items.push({
       analysis: analyzeRecords(
         opportunity,
