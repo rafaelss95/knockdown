@@ -180,6 +180,40 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | Debts show their chance, the record a risk level, and the extrajudicial notices are checked   | FR-09, FR-34, D-75 | Done                                |
 | Comparable listings give a median price per square meter and suggest the sale price           | FR-36, D-76        | Done                                |
 
+## M11 System review
+
+Three reviews of the whole system, one each for the data and the decisions, the security, and the interface, found about 75 problems. They are grouped here by what they changed. The open rows wait for the owner or for a later task.
+
+| Task                                                                                                                                          | Requirement  | Status              |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------- |
+| Read the activity feed through newest-first indexes, with no table scan                                                                       | D-105        | Done                |
+| Save and remove one cost line at a time, so two people editing a sheet keep both lines                                                        | FR-29        | Done                |
+| Weigh the votes by the typed deal shares, and keep the approved ceiling when the rule changes                                                 | FR-19        | Done                |
+| Keep the Worker variables of the dashboard when the deploy writes its configuration                                                           | D-48         | Done                |
+| Run the daily job one group at a time, without a second digest on a rerun, and with a timeout on the CAIXA check                              | FR-31, FR-32 | Done                |
+| Read each record once per request and settle a batch move in one pass, with a query budget test per action                                    | D-105        | Done                |
+| Deploy only from `main`, through the `production` environment, with a timeout and read-only access                                            | Review       | Done                |
+| Print a restore point before the migrations and restore the database with `npm run database:restore`                                          | Review       | Done                |
+| Refuse a new migration that renames or drops a column or a table                                                                              | Review       | Done                |
+| Fetch the Access keys with a timeout, cache them, and answer 503 when they cannot be read                                                     | Review       | Done                |
+| Check that the person belongs to the group or the lot of every endpoint before the handler runs                                               | Review       | Done                |
+| Let only an admin change another member's deal share, remove another member, or change the share mode                                         | FR-19        | Done                |
+| Read a listing link only on a public address, following each redirect by hand and stopping at a size                                          | FR-36        | Done                |
+| Bound the size of every request body and of the import summary, refuse other origins on the live socket, and answer a malformed path with 404 | Review       | Done                |
+| Take every number in the texts from its constant or limit, with a check, and fix the plurals                                                  | Review       | Done                |
+| Fix the texts that promised an automatic import, an account deletion, or showed invented data                                                 | Review       | Done                |
+| Remove the unreachable new lot page, the unused contract exports, and the old configuration files                                             | Review       | Done                |
+| Keep the lot tab in the address, so a link to a dialog of the Check tab opens it                                                              | Review       | Done                |
+| Fix the React warnings and fail a client test that writes to the console                                                                      | Review       | Done                |
+| Run the CI checks and eight test shards in parallel, with the coverage checked on the merged report                                           | Review       | Done                |
+| Move the Cloudflare secrets into the `production` environment and limit it to `main`                                                          | Review       | Waits for the owner |
+| Decide who changes the decision rules: an admin, a group vote, or the group creator as the requirements say                                   | FR-19        | Waits for the owner |
+| Delete an account and its personal data from the product, as the terms promise only by e-mail today                                           | Review       | Not started         |
+| Replace the bottom bar on small screens with a menu button                                                                                    | D-62         | Waits for the owner |
+| Keep or remove the marketplace test screen of M10                                                                                             | FR-30        | Waits for the owner |
+| Check that a migration already applied in production never changes                                                                            | Review       | Not started         |
+| Parse each file once in `npm run check:source`                                                                                                | Review       | Not started         |
+
 ## Working rules
 
 - One task per commit, with a Conventional Commit subject.
