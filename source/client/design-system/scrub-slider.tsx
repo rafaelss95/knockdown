@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
+import { sliderMaximum } from '#source/client/design-system/slider-bounds';
 import '#source/client/design-system/scrub-slider.css';
 import '#source/client/design-system/slider.css';
 
@@ -8,7 +9,7 @@ export function ScrubSlider(props: ScrubSliderProps): ReactNode {
     <Slider.Root
       className="scrub-slider slider"
       largeStep={props.largeStep}
-      max={props.maximum}
+      max={sliderMaximum(props)}
       min={props.minimum}
       onValueChange={(value) => {
         if (typeof value === 'number') {

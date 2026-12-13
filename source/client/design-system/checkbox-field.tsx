@@ -1,21 +1,24 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { CheckIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/check-square.css';
 import '#source/client/design-system/checkbox-field.css';
 
 export function CheckboxField(props: CheckboxFieldProps): ReactNode {
   const id = useId();
+  const [isChosen, setIsChosen] = useState(props.isDefaultChecked ?? false);
   return (
     <div className="check-field">
       <Checkbox.Root
-        checked={props.isChecked}
+        checked={props.isChecked ?? isChosen}
         className="check-square checkbox"
-        defaultChecked={props.isDefaultChecked}
         id={id}
         name={props.name}
-        onCheckedChange={props.onChange}
+        onCheckedChange={(isChecked) => {
+          setIsChosen(isChecked);
+          props.onChange?.(isChecked);
+        }}
         value={props.value ?? 'true'}
       >
         <Checkbox.Indicator className="checkbox-mark">

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { useId, useState } from 'react';
 import { designText } from '#source/client/design-system/design-text';
+import { sliderMaximum } from '#source/client/design-system/slider-bounds';
 import '#source/client/design-system/field.css';
 import '#source/client/design-system/slider.css';
 
@@ -20,7 +21,7 @@ export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
       <Slider.Root
         aria-labelledby={labelId}
         className="slider"
-        max={props.maximum}
+        max={sliderMaximum(props)}
         min={props.minimum}
         onValueChange={(next) => {
           if (Array.isArray(next)) {

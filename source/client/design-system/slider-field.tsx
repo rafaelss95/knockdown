@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { useId, useState } from 'react';
+import { sliderMaximum } from '#source/client/design-system/slider-bounds';
 import '#source/client/design-system/field.css';
 import '#source/client/design-system/slider.css';
 
@@ -16,7 +17,7 @@ export function SliderField(props: SliderFieldProps): ReactNode {
       <Slider.Root
         aria-labelledby={labelId}
         className="slider"
-        max={props.maximum}
+        max={sliderMaximum(props)}
         min={props.minimum}
         onValueChange={(next) => {
           if (typeof next === 'number') {

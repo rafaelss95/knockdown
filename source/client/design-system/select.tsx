@@ -18,9 +18,9 @@ export enum SelectLook {
 
 export function Select(props: SelectProps): ReactNode {
   const markEdited = useFormEdit();
+  const [chosenValue, setChosenValue] = useState<string | null>(props.defaultValue ?? null);
   return (
     <BaseSelect.Root
-      defaultValue={props.defaultValue}
       disabled={props.isDisabled}
       items={props.options}
       modal={false}
@@ -28,10 +28,11 @@ export function Select(props: SelectProps): ReactNode {
       onValueChange={(value) => {
         markEdited();
         if (typeof value === 'string') {
+          setChosenValue(value);
           props.onChange?.(value);
         }
       }}
-      value={props.value}
+      value={props.value ?? chosenValue}
     >
       <SelectTrigger id={props.id} isActive={props.isActive} label={props.label} look={props.look}>
         <BaseSelect.Value className="select-value" placeholder={props.placeholder}>
@@ -46,9 +47,9 @@ export function Select(props: SelectProps): ReactNode {
 export function MultipleSelect(props: MultipleSelectProps): ReactNode {
   const markEdited = useFormEdit();
   const [draft, setDraft] = useState<readonly string[] | null>(null);
+  const [chosenValues, setChosenValues] = useState<readonly string[]>(props.defaultValues ?? []);
   return (
     <BaseSelect.Root
-      defaultValue={props.defaultValues}
       items={props.options}
       modal={false}
       multiple
@@ -66,12 +67,13 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
           return;
         }
         if (props.values == null) {
+          setChosenValues(textsOf(values));
           props.onChange?.(textsOf(values));
           return;
         }
         setDraft(textsOf(values));
       }}
-      value={draft ?? props.values}
+      value={draft ?? props.values ?? chosenValues}
     >
       <SelectTrigger
         badge={props.badge?.(draft ?? props.values ?? []) ?? null}
