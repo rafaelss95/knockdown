@@ -1,4 +1,5 @@
 import type { Dependencies } from '#source/adapters/http/application-handler';
+import { AccessKeysFetchError } from '#source/adapters/access/access-keys-fetch-error';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { everyMember, groupMatesOf, personIdOf } from '#source/application/live';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
@@ -17,7 +18,18 @@ export async function openLiveSocket(
   if (hubs == null || request.headers.get('Upgrade') !== 'websocket') {
     return new Response(null, { status: HttpResponseStatus.MISSING });
   }
-  const email = await dependencies.authenticate(request);
+  if (request.headers.get('Origin') !== new URL(request.url).origin) {
+    return new Response(null, { status: HttpResponseStatus.FORBIDDEN });
+  }
+  let email: string | null = null;
+  try {
+    email = await dependencies.authenticate(request);
+  } catch (error) {
+    if (error instanceof AccessKeysFetchError) {
+      return new Response(null, { status: HttpResponseStatus.OUT_OF_SERVICE });
+    }
+    throw error;
+  }
   const personId = email == null ? null : await personIdOf(dependencies.ports, email);
   if (personId == null) {
     return new Response(null, { status: HttpResponseStatus.UNAUTHORIZED });

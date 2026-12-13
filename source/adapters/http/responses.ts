@@ -5,6 +5,7 @@ export enum HttpResponseStatus {
   FORBIDDEN = 403,
   MISSING = 404,
   OK = 200,
+  OUT_OF_SERVICE = 503,
   SERVER_ERROR = 500,
   SWITCHING_PROTOCOLS = 101,
   UNAUTHORIZED = 401,

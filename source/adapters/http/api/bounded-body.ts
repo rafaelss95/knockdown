@@ -1,0 +1,41 @@
+import { ValidationError } from '#source/application/validation-error';
+
+const BODY_PROBLEM = 'request-body';
+
+export async function boundedBytes(
+  request: Request,
+  maximumByteCount: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (Number(request.headers.get('Content-Length') ?? 0) > maximumByteCount) {
+    throw new ValidationError([BODY_PROBLEM]);
+  }
+  const reader = request.body?.getReader();
+  if (reader == null) {
+    return new Uint8Array();
+  }
+  const chunks: Uint8Array[] = [];
+  let byteCount = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    byteCount += value.byteLength;
+    if (byteCount > maximumByteCount) {
+      await reader.cancel();
+      throw new ValidationError([BODY_PROBLEM]);
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(byteCount);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+export async function boundedText(request: Request, maximumByteCount: number): Promise<string> {
+  return new TextDecoder().decode(await boundedBytes(request, maximumByteCount));
+}

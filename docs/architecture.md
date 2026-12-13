@@ -180,8 +180,8 @@ Tasks are not stored. They are derived from the data on every read, so they can 
 
 ## Security
 
-- Access signs people in. The Worker verifies the token signature with RS256 and the team's JSON web key set, the audience tag, the issuer, and the expiry. The key set is cached for one hour.
-- A person only reaches the opportunities of the groups they belong to. Every repository query that returns group data takes the person as a parameter.
+- Access signs people in. The Worker verifies the token signature with RS256 and the team's JSON web key set, the audience tag, the issuer, and the expiry. Each Worker instance builds the check once and keeps the key set for one hour, reads it again at most once a minute when a token names a key it does not know, and answers 503 in JSON when the key set cannot be read.
+- A person only reaches the opportunities of the groups they belong to. Before any handler runs, the API checks the membership for each `:groupId` and `:opportunityId` of the path, every use case checks it again through `requireGroup` or `requireOpportunity`, and a test calls every group and lot endpoint as a person outside the group and expects a 404 with no data changed.
 - A request that changes data must carry an `Origin` equal to the Worker's origin.
 - Pages send `Content-Security-Policy: default-src 'self'` with images also allowed from `venda-imoveis.caixa.gov.br` for the lot photos, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, and `X-Frame-Options: DENY`.
 - Every value placed in HTML is escaped. SQL uses bound parameters only.

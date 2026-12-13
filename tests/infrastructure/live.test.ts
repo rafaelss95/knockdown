@@ -17,6 +17,7 @@ import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const LIVE_URL = 'http://localhost/api/notifications/live';
 const OWNER_EMAIL = 'owner@example.test';
+const SOCKET_HEADERS = { Origin: 'http://localhost', Upgrade: 'websocket' };
 const SWITCHING_STATUS = 200;
 
 function recordingHubs(): RecordingHubs {
@@ -70,7 +71,7 @@ test('opens the live socket of the signed-in person only', async () => {
   const built = dependencies(environment);
   const plain = await openLiveSocket(new Request(LIVE_URL), hubs, built);
   expect(plain.status).toBe(HttpResponseStatus.MISSING);
-  const upgrade = { headers: { Upgrade: 'websocket' } };
+  const upgrade = { headers: SOCKET_HEADERS };
   const stranger = dependencies({ ...environment, DEVELOPMENT_EMAIL: 'stranger@example.test' });
   const refused = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, stranger);
   expect(refused.status).toBe(HttpResponseStatus.UNAUTHORIZED);
@@ -99,7 +100,7 @@ test('announces after a change that worked and not after a reading', async () =>
   );
   expect(waited).toHaveLength(1);
   const socket = await worker.fetch(
-    new Request(LIVE_URL, { headers: { Upgrade: 'websocket' } }),
+    new Request(LIVE_URL, { headers: SOCKET_HEADERS }),
     environment,
     context,
   );
@@ -124,6 +125,37 @@ test('sends a change to every socket of the hub', async () => {
   const answer = await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
   expect(answer.status).toBe(HttpResponseStatus.EMPTY);
   expect(sent).toEqual(['first changed', 'second changed']);
+});
+
+test('goes on to the next socket when one cannot take the change', async () => {
+  const sent: string[] = [];
+  const sockets: HubSocket[] = [
+    {
+      send: () => {
+        throw new TypeError('closed');
+      },
+    },
+    {
+      send: (message) => {
+        sent.push(message);
+      },
+    },
+  ];
+  const hub = new LiveHub({ acceptWebSocket: noop, getWebSockets: () => sockets });
+  await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
+  expect(sent).toEqual(['changed']);
+});
+
+test('refuses a live socket opened from another site', async () => {
+  const { hubs, reached } = recordingHubs();
+  const { environment } = await seededEnvironment(hubs);
+  const answer = await openLiveSocket(
+    new Request(LIVE_URL, { headers: { ...SOCKET_HEADERS, Origin: 'https://other.example.test' } }),
+    hubs,
+    dependencies(environment),
+  );
+  expect(answer.status).toBe(HttpResponseStatus.FORBIDDEN);
+  expect(reached).toEqual([]);
 });
 
 type RecordingHubs = { hubs: HubNamespace; reached: string[] };

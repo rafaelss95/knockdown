@@ -1,4 +1,5 @@
 const KEY_CACHE_DURATION_IN_MILLISECONDS = 3_600_000;
+const KEY_REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 const SECOND_IN_MILLISECONDS = 1000;
 const TOKEN_PART_COUNT = 3;
 const SIGNATURE_ALGORITHM = 'RS256';
@@ -12,12 +13,22 @@ export function accessVerifier(
 ): AccessVerifier {
   let cachedKeys: readonly JsonWebKeyWithIdentifier[] = [];
   let cachedAt = Number.NEGATIVE_INFINITY;
-  const keys = async (): Promise<readonly JsonWebKeyWithIdentifier[]> => {
-    if (now() - cachedAt > KEY_CACHE_DURATION_IN_MILLISECONDS || cachedKeys.length === 0) {
-      cachedKeys = await fetchKeys(`${settings.teamDomain}/cdn-cgi/access/certs`);
-      cachedAt = now();
-    }
+  const refreshed = async (): Promise<readonly JsonWebKeyWithIdentifier[]> => {
+    cachedKeys = await fetchKeys(`${settings.teamDomain}/cdn-cgi/access/certs`);
+    cachedAt = now();
     return cachedKeys;
+  };
+  const keyNamed = async (keyIdentifier: unknown): Promise<JsonWebKeyWithIdentifier | null> => {
+    const isStale =
+      now() - cachedAt > KEY_CACHE_DURATION_IN_MILLISECONDS || cachedKeys.length === 0;
+    const known = (isStale ? await refreshed() : cachedKeys).find(
+      (key) => key.kid === keyIdentifier,
+    );
+    if (known != null || now() - cachedAt <= KEY_REFRESH_INTERVAL_IN_MILLISECONDS) {
+      return known ?? null;
+    }
+    const fresh = await refreshed();
+    return fresh.find((key) => key.kid === keyIdentifier) ?? null;
   };
   return async (token) => {
     const parts = token.split('.');
@@ -35,8 +46,7 @@ export function accessVerifier(
     if (header == null || payload == null || header.alg !== SIGNATURE_ALGORITHM) {
       return null;
     }
-    const knownKeys = await keys();
-    const jwk = knownKeys.find((key) => key.kid === header.kid) ?? null;
+    const jwk = await keyNamed(header.kid);
     if (jwk == null) {
       return null;
     }

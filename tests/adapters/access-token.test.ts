@@ -1,9 +1,13 @@
 import { expect, test } from 'vitest';
+import type { JsonWebKeyWithIdentifier } from '#source/adapters/access/access-token';
 import { accessVerifier, decodeBase64Url } from '#source/adapters/access/access-token';
 import { signingKeys, signToken } from '#tests/support/access-tokens';
 
 const NOW_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;
+const FETCH_COUNT_AFTER_ROTATION = 2;
+const REFRESH_WAIT_IN_MILLISECONDS = 61_000;
+const ROTATED_KEY = 'rotated-key';
 const HOUR_IN_SECONDS = 3600;
 const CACHE_EXPIRY_IN_HOURS = 2;
 const LATER_IN_MILLISECONDS =
@@ -43,6 +47,30 @@ test('accepts a token signed by the team key for the application audience', asyn
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
   ]);
+});
+
+test('reads the keys again once when a token names a key it does not know yet', async () => {
+  const keys = await signingKeys();
+  const rotated = { ...keys.publicKey, kid: ROTATED_KEY };
+  let served: JsonWebKeyWithIdentifier[] = [keys.publicKey];
+  let fetchCount = 0;
+  let now = NOW_IN_MILLISECONDS;
+  const verify = accessVerifier(
+    settings,
+    async () => {
+      fetchCount += 1;
+      return served;
+    },
+    () => now,
+  );
+  await expect(verify(await signToken(keys, header, claims))).resolves.toBe('owner@example.test');
+  served = [rotated];
+  const renamed = await signToken(keys, { ...header, kid: ROTATED_KEY }, claims);
+  await expect(verify(renamed)).resolves.toBeNull();
+  expect(fetchCount).toBe(1);
+  now += REFRESH_WAIT_IN_MILLISECONDS;
+  await expect(verify(renamed)).resolves.toBe('owner@example.test');
+  expect(fetchCount).toBe(FETCH_COUNT_AFTER_ROTATION);
 });
 
 test('refuses tokens that are expired, foreign, unsigned, or malformed', async () => {

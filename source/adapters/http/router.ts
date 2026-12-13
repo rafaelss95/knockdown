@@ -33,7 +33,11 @@ function matchPattern(
   for (const [index, segment] of pattern.entries()) {
     const part = parts[index] ?? '';
     if (segment.startsWith(':')) {
-      parameters[segment.slice(1)] = decodeURIComponent(part);
+      const decoded = decodedSegment(part);
+      if (decoded == null) {
+        return null;
+      }
+      parameters[segment.slice(1)] = decoded;
       continue;
     }
     if (segment !== part) {
@@ -50,3 +54,11 @@ function segments(pathname: string): string[] {
 export type Route<T> = { handler: T; method: HttpMethod; pattern: string };
 
 export type RouteMatch<T> = { handler: T; parameters: Readonly<Record<string, string>> };
+
+function decodedSegment(part: string): string | null {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return null;
+  }
+}

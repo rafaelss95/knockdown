@@ -1,10 +1,15 @@
 import { expect, test } from 'vitest';
+import { AccessKeysFetchError } from '#source/adapters/access/access-keys-fetch-error';
+import { handleRequest } from '#source/adapters/http/application-handler';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
+import { ApiProblem } from '#source/contract/api-problem';
 import { dependencies, keyFetcher } from '#source/infrastructure/composition';
 import worker from '#source/infrastructure/worker';
 import { sampleGroupName } from '#tests/support/fake';
+import { testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
+const KEYS_URL = 'https://team.cloudflareaccess.com/cdn-cgi/access/certs';
 const LOCAL_URL = 'http://localhost/api/groups';
 
 test('signs the development person in only on localhost', async () => {
@@ -50,10 +55,39 @@ test('reads only identified keys from the team key set', async () => {
   await expect(
     fetchKeys('https://team.cloudflareaccess.com/cdn-cgi/access/certs'),
   ).resolves.toEqual([{ kid: 'one', kty: 'RSA' }]);
-  const empty = keyFetcher(async () => Response.json({ keys: 'none' }));
-  await expect(empty('https://team.cloudflareaccess.com/cdn-cgi/access/certs')).resolves.toEqual(
-    [],
-  );
+});
+
+test('reports the Access keys as unavailable when they cannot be read', async () => {
+  const failures = [
+    keyFetcher(async () => Response.json({ keys: 'none' })),
+    keyFetcher(async () => new Response('busy', { status: HttpResponseStatus.OUT_OF_SERVICE })),
+    keyFetcher(async () => {
+      throw new TypeError('network down');
+    }),
+  ];
+  for (const fetchKeys of failures) {
+    await expect(fetchKeys(KEYS_URL)).rejects.toThrow(AccessKeysFetchError);
+  }
+});
+
+test('builds the Access check once for every request of a Worker', () => {
+  const environment = {
+    ACCESS_AUDIENCE: 'audience',
+    ACCESS_TEAM_DOMAIN: 'https://team.cloudflareaccess.com',
+    DATABASE: sqliteDatabase(),
+  };
+  expect(dependencies(environment).authenticate).toBe(dependencies(environment).authenticate);
+});
+
+test('answers in JSON when the Access keys cannot be read', async () => {
+  const response = await handleRequest(new Request(LOCAL_URL), {
+    authenticate: async () => {
+      throw new AccessKeysFetchError('busy');
+    },
+    ports: testPorts(),
+  });
+  expect(response.status).toBe(HttpResponseStatus.OUT_OF_SERVICE);
+  await expect(response.json()).resolves.toEqual({ problems: [ApiProblem.FAILED] });
 });
 
 test('runs the daily job from the cron trigger', async () => {

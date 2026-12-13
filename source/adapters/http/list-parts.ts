@@ -16,6 +16,8 @@ const MAXIMUM_PART_LINE_COUNT = 200;
 const MAXIMUM_LINE_LENGTH = 5000;
 const MAXIMUM_PART_BODY_LENGTH = 1_200_000;
 const MAXIMUM_ORIGIN_LENGTH = 255;
+const MAXIMUM_LISTED_COUNT = 50_000;
+const STATE_COUNT = 27;
 const PART_PROBLEM = 'list-part';
 const REPORT_PROBLEM = 'list-report';
 
@@ -83,6 +85,9 @@ function checkedList(list: SubmittedList): FinishedList {
   const { changed, created, skipped, unchanged } = list.counts;
   if (
     list.origin == null ||
+    list.listedIdentifiers.length > MAXIMUM_LISTED_COUNT ||
+    list.rejectedRows.length > MAXIMUM_LISTED_COUNT ||
+    list.states.length > STATE_COUNT ||
     !/^[\w-]{0,64}$/u.test(list.fileId) ||
     !list.listedIdentifiers.every((identifier) => /^\d{1,40}$/u.test(identifier)) ||
     !list.states.every((state) => /^[A-Z]{2}$/u.test(state)) ||

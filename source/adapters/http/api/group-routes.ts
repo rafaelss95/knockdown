@@ -18,6 +18,7 @@ import type {
 } from '#source/contract/api';
 import { readCaixaRows } from '#source/adapters/caixa/caixa-list';
 import { parameter } from '#source/adapters/http/api/api-context';
+import { boundedText } from '#source/adapters/http/api/bounded-body';
 import { jsonValue } from '#source/adapters/http/api/json-body';
 import { finishedListFromJson, listPartFrom, partResult } from '#source/adapters/http/list-parts';
 import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/responses';
@@ -90,6 +91,7 @@ import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { knownPlaces } from '#source/domain/neighborhood';
 
 const ACTIVITY_FEED_LENGTH = 20;
+const MAXIMUM_PART_BYTE_COUNT = 2_000_000;
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.groups, groups),
   route(endpoints.createGroup, newGroup),
@@ -313,7 +315,7 @@ async function newLot(context: ApiContext): Promise<Response> {
 }
 
 async function importPart(context: ApiContext): Promise<Response> {
-  const part = listPartFrom(await context.request.text());
+  const part = listPartFrom(await boundedText(context.request, MAXIMUM_PART_BYTE_COUNT));
   const list = readCaixaRows(part.head, part.lines, part.firstLineNumber);
   const summary = await importListPart(
     context.ports,

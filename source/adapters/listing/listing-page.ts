@@ -3,7 +3,14 @@ import type { ListingPages } from '#source/application/ports';
 const READ_TIMEOUT_IN_MILLISECONDS = 8000;
 const HEX_PREFIX_LENGTH = 2;
 const HEX_BASE = 16;
+const MAXIMUM_PAGE_BYTE_COUNT = 1_600_000;
 const MAXIMUM_PAGE_LENGTH = 400_000;
+const FIRST_REDIRECT_STATUS = 300;
+const LAST_REDIRECT_STATUS = 399;
+const MAXIMUM_REDIRECT_COUNT = 5;
+const numericHostPattern = /^[\d.]+$|^0x/u;
+const pageTypes = ['application/xhtml+xml', 'text/html', 'text/plain'] as const;
+const privateSuffixes = ['internal', 'local', 'localhost'] as const;
 const blockTags =
   /<\/?(?:br|p|div|li|tr|td|th|h[1-6]|section|article|header|footer|dt|dd)\b[^>]*>/giu;
 const hiddenBlocks = /<(script|style|noscript|svg|template)\b[^>]*>[\s\S]*?<\/\1>/giu;
@@ -21,21 +28,85 @@ export function listingPageSource(fetcher: typeof fetch): ListingPages {
   return {
     text: async (link) => {
       try {
-        const response = await fetcher(link, {
-          headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Knockdown' },
-          redirect: 'follow',
-          signal: AbortSignal.timeout(READ_TIMEOUT_IN_MILLISECONDS),
-        });
-        if (!response.ok) {
+        const response = await publicResponse(fetcher, link);
+        if (response == null || !response.ok || !isPageType(response)) {
           return null;
         }
-        const html = await response.text();
+        const html = await boundedText(response);
         return pageText(html.slice(0, MAXIMUM_PAGE_LENGTH));
       } catch {
         return null;
       }
     },
   };
+}
+
+export function isPublicAddress(address: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase();
+  const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
+  return (
+    isWeb &&
+    url.port.length === 0 &&
+    url.username.length === 0 &&
+    host.includes('.') &&
+    !host.startsWith('[') &&
+    !numericHostPattern.test(host) &&
+    !privateSuffixes.some((suffix) => host === suffix || host.endsWith(`.${suffix}`))
+  );
+}
+
+async function publicResponse(fetcher: typeof fetch, link: string): Promise<Response | null> {
+  let address = link;
+  for (let hop = 0; hop <= MAXIMUM_REDIRECT_COUNT; hop += 1) {
+    if (!isPublicAddress(address)) {
+      return null;
+    }
+    const response = await fetcher(address, {
+      headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Knockdown' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(READ_TIMEOUT_IN_MILLISECONDS),
+    });
+    const location = response.headers.get('Location');
+    const isRedirect =
+      response.status >= FIRST_REDIRECT_STATUS && response.status <= LAST_REDIRECT_STATUS;
+    if (!isRedirect || location == null) {
+      return response;
+    }
+    await response.body?.cancel();
+    address = new URL(location, address).toString();
+  }
+  return null;
+}
+
+function isPageType(response: Response): boolean {
+  const contentType = (response.headers.get('Content-Type') ?? '').toLowerCase();
+  return pageTypes.some((pageType) => contentType.startsWith(pageType));
+}
+
+async function boundedText(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (reader == null) {
+    return '';
+  }
+  const decoder = new TextDecoder();
+  let text = '';
+  let byteCount = 0;
+  while (byteCount < MAXIMUM_PAGE_BYTE_COUNT) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return text + decoder.decode();
+    }
+    byteCount += value.byteLength;
+    text += decoder.decode(value, { stream: true });
+  }
+  await reader.cancel();
+  return text;
 }
 
 export function unreachableListingPages(): ListingPages {

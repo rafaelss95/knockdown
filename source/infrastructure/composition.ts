@@ -3,6 +3,7 @@ import type { Authenticate } from '#source/adapters/access/authentication';
 import type { Dependencies } from '#source/adapters/http/application-handler';
 import type { Notifier } from '#source/application/ports';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import { AccessKeysFetchError } from '#source/adapters/access/access-keys-fetch-error';
 import { accessVerifier } from '#source/adapters/access/access-token';
 import {
   accessAuthentication,
@@ -17,6 +18,8 @@ import { listingPageSource } from '#source/adapters/listing/listing-page';
 import { placeLookup } from '#source/adapters/places/place-lookup';
 
 const DEVELOPMENT_MODE = 'development';
+const KEY_FETCH_TIMEOUT_IN_MILLISECONDS = 5000;
+const authentications = new Map<string, Authenticate>();
 
 export function dependencies(environment: Environment): Dependencies {
   return {
@@ -43,6 +46,22 @@ function notifier(environment: Environment): Notifier {
 }
 
 function authentication(environment: Environment): Authenticate {
+  const key = [
+    environment.AUTHENTICATION_MODE,
+    environment.DEVELOPMENT_EMAIL,
+    environment.ACCESS_AUDIENCE,
+    environment.ACCESS_TEAM_DOMAIN,
+  ].join(' ');
+  const known = authentications.get(key);
+  if (known != null) {
+    return known;
+  }
+  const built = builtAuthentication(environment);
+  authentications.set(key, built);
+  return built;
+}
+
+function builtAuthentication(environment: Environment): Authenticate {
   if (
     environment.AUTHENTICATION_MODE === DEVELOPMENT_MODE &&
     environment.DEVELOPMENT_EMAIL != null
@@ -60,13 +79,24 @@ function authentication(environment: Environment): Authenticate {
 
 export function keyFetcher(fetcher: typeof fetch): KeyFetcher {
   return async (url) => {
-    const response = await fetcher(url);
-    const body = parseObject(await response.text());
-    const keys = body.keys;
-    if (!Array.isArray(keys)) {
-      return [];
+    try {
+      const response = await fetcher(url, {
+        signal: AbortSignal.timeout(KEY_FETCH_TIMEOUT_IN_MILLISECONDS),
+      });
+      if (!response.ok) {
+        throw new AccessKeysFetchError(`The Access keys answered ${String(response.status)}`);
+      }
+      const keys = parseObject(await response.text()).keys;
+      if (!Array.isArray(keys)) {
+        throw new AccessKeysFetchError('The Access keys came without a key list');
+      }
+      return keys.filter((key: unknown) => isIdentifiedKey(key));
+    } catch (error) {
+      if (error instanceof AccessKeysFetchError) {
+        throw error;
+      }
+      throw new AccessKeysFetchError(error instanceof Error ? error.message : String(error));
     }
-    return keys.filter((key: unknown) => isIdentifiedKey(key));
   };
 }
 

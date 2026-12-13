@@ -38,24 +38,27 @@ export function dealRepository(database: Database): DealRepository {
         .bind(stamp.at, stamp.by, opportunityId, personId)
         .run();
     },
-    save: async (opportunityId, member, stamp) => {
-      await database
-        .prepare(
-          'INSERT INTO deal_members (opportunity_id, person_id, role, maximum_contribution_cents, typed_share_basis_points, join_order, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, person_id) DO UPDATE SET role = excluded.role, maximum_contribution_cents = excluded.maximum_contribution_cents, typed_share_basis_points = excluded.typed_share_basis_points, join_order = CASE WHEN deal_members.is_deleted = 1 THEN excluded.join_order ELSE deal_members.join_order END, is_deleted = 0, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
-        )
-        .bind(
-          opportunityId,
-          member.personId,
-          member.role,
-          member.maximumContributionInCents,
-          member.typedShareInBasisPoints,
-          member.joinOrder,
-          stamp.at,
-          stamp.by,
-          stamp.at,
-          stamp.by,
-        )
-        .run();
+    save: async (opportunityId, members, stamp) => {
+      await database.batch(
+        members.map((member) =>
+          database
+            .prepare(
+              'INSERT INTO deal_members (opportunity_id, person_id, role, maximum_contribution_cents, typed_share_basis_points, join_order, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, person_id) DO UPDATE SET role = excluded.role, maximum_contribution_cents = excluded.maximum_contribution_cents, typed_share_basis_points = excluded.typed_share_basis_points, join_order = CASE WHEN deal_members.is_deleted = 1 THEN excluded.join_order ELSE deal_members.join_order END, is_deleted = 0, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
+            )
+            .bind(
+              opportunityId,
+              member.personId,
+              member.role,
+              member.maximumContributionInCents,
+              member.typedShareInBasisPoints,
+              member.joinOrder,
+              stamp.at,
+              stamp.by,
+              stamp.at,
+              stamp.by,
+            ),
+        ),
+      );
     },
   };
 }

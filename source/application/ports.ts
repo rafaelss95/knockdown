@@ -241,7 +241,7 @@ export type DealRepository = {
   members: (opportunityId: string) => Promise<readonly DealMember[]>;
   membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly DealMember[]>>;
   remove: (opportunityId: string, personId: string, stamp: AuditStamp) => Promise<void>;
-  save: (opportunityId: string, member: DealMember, stamp: AuditStamp) => Promise<void>;
+  save: (opportunityId: string, members: readonly DealMember[], stamp: AuditStamp) => Promise<void>;
 };
 
 export type ComparableRepository = {

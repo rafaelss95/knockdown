@@ -10,6 +10,7 @@ import { placeRoutes } from '#source/adapters/http/api/place-routes';
 import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/responses';
 import { matchRoute } from '#source/adapters/http/router';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
+import { requireGroup, requireOpportunity } from '#source/application/access';
 import { signIn } from '#source/application/people';
 import { readCachedPorts } from '#source/application/read-cache';
 import { ValidationError } from '#source/application/validation-error';
@@ -49,6 +50,7 @@ export async function handleApiRequest(
   try {
     const cachedPorts = readCachedPorts(ports);
     const actor = await signIn(cachedPorts, email);
+    await requireScope(cachedPorts, actor.id, match.parameters);
     return await match.handler({
       actor,
       parameters: match.parameters,
@@ -66,6 +68,24 @@ export async function handleApiRequest(
     console.error(error);
     return problemResponse(HttpResponseStatus.SERVER_ERROR, [ApiProblem.FAILED]);
   }
+}
+
+async function requireScope(
+  ports: Ports,
+  personId: string,
+  parameters: Readonly<Record<string, string>>,
+): Promise<void> {
+  const { groupId, opportunityId } = parameters;
+  if (groupId != null) {
+    await requireGroup(ports, personId, groupId);
+  }
+  if (opportunityId != null) {
+    await requireOpportunity(ports, personId, opportunityId);
+  }
+}
+
+export function outOfServiceResponse(): Response {
+  return problemResponse(HttpResponseStatus.OUT_OF_SERVICE, [ApiProblem.FAILED]);
 }
 
 function problemResponse(

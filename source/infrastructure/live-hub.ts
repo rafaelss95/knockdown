@@ -15,7 +15,11 @@ export class LiveHub {
       return this.#accept();
     }
     for (const socket of this.#state.getWebSockets()) {
-      socket.send(CHANGED_MESSAGE);
+      try {
+        socket.send(CHANGED_MESSAGE);
+      } catch {
+        continue;
+      }
     }
     return new Response(null, { status: HttpResponseStatus.EMPTY });
   }

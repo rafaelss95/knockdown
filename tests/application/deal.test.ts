@@ -15,7 +15,12 @@ import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
-import { MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
+import {
+  GroupSettingsProblem,
+  MemberRole,
+  PurchaseStructure,
+  ShareMode,
+} from '#source/domain/group';
 import { LotField } from '#source/domain/lot';
 import { DealAssumption, Profession, ReviewProblem } from '#source/domain/review';
 import { TaskEffect, TaskKind } from '#source/domain/tasks';
@@ -26,6 +31,7 @@ import {
   THIRD_CONTRIBUTION_IN_CENTS,
 } from '#tests/support/reference-example';
 
+const PARTNER_CONTRIBUTION_IN_CENTS = 2_500_000;
 const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
 const POCKET_CEILING_IN_CENTS = 9_000_000;
 const PROPORTIONAL_POCKET_CEILING_IN_CENTS = 12_000_000;
@@ -49,6 +55,37 @@ test('keeps one bidder and lets the group switch the share mode', async () => {
   ]);
   const updated = await setShareMode(ports, first, opportunity.id, ShareMode.PROPORTIONAL);
   expect(updated.shareMode).toBe(ShareMode.PROPORTIONAL);
+});
+
+test('lets a partner change only their own contribution and share, never a role or another person', async () => {
+  const { first, opportunity, ports, second, third } = await referenceDeal();
+  const own = {
+    maximumContributionInCents: PARTNER_CONTRIBUTION_IN_CENTS,
+    personId: second.id,
+    role: MemberRole.MEMBER,
+    typedShareInBasisPoints: null,
+  };
+  await updateDealMember(ports, second, opportunity.id, own);
+  const refused = [
+    updateDealMember(ports, second, opportunity.id, { ...own, personId: third.id }),
+    updateDealMember(ports, second, opportunity.id, { ...own, role: MemberRole.BIDDER }),
+    setShareMode(ports, second, opportunity.id, ShareMode.EQUAL),
+    leaveDeal(ports, second, opportunity.id, third.id),
+  ];
+  for (const attempt of refused) {
+    await expect(attempt).rejects.toThrow(new ValidationError([GroupSettingsProblem.ADMIN_ONLY]));
+  }
+  const members = await ports.deals.members(opportunity.id);
+  expect(members.map((member) => [member.personId, member.role])).toEqual([
+    [first.id, MemberRole.BIDDER],
+    [second.id, MemberRole.MEMBER],
+    [third.id, MemberRole.MEMBER],
+  ]);
+  expect(members.find((member) => member.personId === second.id)?.maximumContributionInCents).toBe(
+    PARTNER_CONTRIBUTION_IN_CENTS,
+  );
+  await leaveDeal(ports, second, opportunity.id, second.id);
+  await expect(ports.deals.members(opportunity.id)).resolves.toHaveLength(members.length - 1);
 });
 
 test('plans with proportional shares once every contribution is known', async () => {

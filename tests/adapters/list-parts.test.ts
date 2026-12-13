@@ -7,6 +7,8 @@ import { HEAD_LINE_COUNT, ListProblem, RowProblem } from '#source/contract/list-
 import { bodyOf } from '#source/contract/request-body';
 import { sampleLot } from '#tests/support/ports';
 
+const MAXIMUM_LISTED_COUNT = 50_000;
+const STATE_COUNT = 27;
 const LATER_LINE_NUMBER = 41;
 const REJECTED_LINE_NUMBER = 8;
 const TOO_MANY_LINE_COUNT = 201;
@@ -108,6 +110,17 @@ test('answers a part with its counts, identifiers, states, and rejected rows', (
     listedIdentifiers: [],
     problem: ListProblem.MISSING_HEADER,
   });
+});
+
+test('refuses an end of import with more states or lines than a list can have', async () => {
+  const tooManyStates = await finishBody({
+    states: Array.from({ length: STATE_COUNT + 1 }, () => 'TO'),
+  });
+  expect(() => finishedListFromJson(tooManyStates)).toThrow(ValidationError);
+  const tooManyLines = await finishBody({
+    listedIdentifiers: Array.from({ length: MAXIMUM_LISTED_COUNT + 1 }, () => '1'),
+  });
+  expect(() => finishedListFromJson(tooManyLines)).toThrow(ValidationError);
 });
 
 test('reads the summary the app sends at the end of an import', async () => {
