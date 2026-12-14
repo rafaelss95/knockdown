@@ -1,5 +1,6 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { PeopleRepository, Person } from '#source/application/ports';
+import { activityStatement } from '#source/adapters/database/activity-repository';
 import {
   booleanColumn,
   nullableTextColumn,
@@ -25,20 +26,33 @@ export function peopleRepository(database: Database): PeopleRepository {
         .first();
       return row == null ? null : personFrom(row);
     },
-    forget: async (personId, keptName, stamp) => {
-      await database
-        .prepare(
-          'UPDATE people SET display_name = ?, email = ?, account_deleted_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
-        )
-        .bind(
-          keptName,
-          `${FORGOTTEN_EMAIL_PREFIX}${personId}`,
-          stamp.at,
-          stamp.at,
-          stamp.by,
-          personId,
-        )
-        .run();
+    forget: async (removal, stamp) => {
+      await database.batch(
+        [
+          removal.removedGroupIds.map((groupId) =>
+            database
+              .prepare(
+                'UPDATE purchase_groups SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE id = ?',
+              )
+              .bind(stamp.at, stamp.by, groupId),
+          ),
+          removal.activities.map((activity) => activityStatement(database, activity)),
+          [
+            database
+              .prepare(
+                'UPDATE people SET display_name = ?, email = ?, account_deleted_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+              )
+              .bind(
+                removal.keptName,
+                `${FORGOTTEN_EMAIL_PREFIX}${removal.personId}`,
+                stamp.at,
+                stamp.at,
+                stamp.by,
+                removal.personId,
+              ),
+          ],
+        ].flat(),
+      );
     },
     markNotification: async (personId, activityNumber, isRead, stamp) => {
       await database

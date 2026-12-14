@@ -178,6 +178,13 @@ export const digestSchema = object({
   worthwhile: pipe(array(digestLotSchema), readonly()),
 });
 
+type AccountRemoval = {
+  activities: readonly Activity[];
+  keptName: string;
+  personId: string;
+  removedGroupIds: readonly string[];
+};
+
 export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type AuditStamp = { at: string; by: string | null };
@@ -271,10 +278,10 @@ export type GroupRepository = {
   all: () => Promise<readonly PurchaseGroup[]>;
   create: (group: PurchaseGroup, stamp: AuditStamp) => Promise<void>;
   everyone: (groupId: string) => Promise<readonly Person[]>;
+  fellowMembers: (personId: string) => Promise<ReadonlyMap<string, readonly GroupMember[]>>;
   find: (groupId: string) => Promise<PurchaseGroup | null>;
   forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
   members: (groupId: string) => Promise<readonly GroupMember[]>;
-  remove: (groupId: string, stamp: AuditStamp) => Promise<void>;
   removeMember: (groupId: string, personId: string, stamp: AuditStamp) => Promise<void>;
   rename: (groupId: string, name: string, stamp: AuditStamp) => Promise<void>;
   rules: (groupId: string) => Promise<readonly GroupRule[]>;
@@ -409,7 +416,7 @@ export type OpportunityRepository = {
 export type PeopleRepository = {
   find: (personId: string) => Promise<Person | null>;
   findByEmail: (email: string) => Promise<Person | null>;
-  forget: (personId: string, keptName: string, stamp: AuditStamp) => Promise<void>;
+  forget: (removal: AccountRemoval, stamp: AuditStamp) => Promise<void>;
   markNotification: (
     personId: string,
     activityNumber: number,

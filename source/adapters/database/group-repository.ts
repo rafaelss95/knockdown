@@ -1,5 +1,5 @@
 import type { Database, Row } from '#source/adapters/database/database';
-import type { GroupRepository, PurchaseGroup } from '#source/application/ports';
+import type { GroupMember, GroupRepository, PurchaseGroup } from '#source/application/ports';
 import { assumptionsFromJson, savedSearchFromJson } from '#source/adapters/database/lot-json';
 import { personFrom } from '#source/adapters/database/people-repository';
 import { enumMember, textColumn } from '#source/adapters/database/rows';
@@ -48,6 +48,22 @@ export function groupRepository(database: Database): GroupRepository {
         .all();
       return results.map((row) => personFrom(row));
     },
+    fellowMembers: async (personId) => {
+      const { results } = await database
+        .prepare(
+          'SELECT people.*, memberships.role, memberships.group_id FROM people JOIN memberships ON memberships.person_id = people.id WHERE memberships.group_id IN (SELECT group_id FROM memberships WHERE person_id = ? AND is_deleted = 0) AND memberships.is_deleted = 0 AND people.account_deleted_at IS NULL ORDER BY memberships.join_order',
+        )
+        .bind(personId)
+        .all();
+      const membersByGroup = new Map<string, GroupMember[]>();
+      for (const row of results) {
+        const groupId = textColumn(row, 'group_id');
+        const members = membersByGroup.get(groupId) ?? [];
+        members.push(memberFrom(row));
+        membersByGroup.set(groupId, members);
+      }
+      return membersByGroup;
+    },
     find: async (groupId) => {
       const row = await database
         .prepare('SELECT * FROM purchase_groups WHERE id = ? AND is_deleted = 0')
@@ -71,23 +87,7 @@ export function groupRepository(database: Database): GroupRepository {
         )
         .bind(groupId)
         .all();
-      return results.map((row) => {
-        const person = personFrom(row);
-        return {
-          displayName: person.displayName,
-          email: person.email,
-          id: person.id,
-          role: enumMember(Object.values(GroupRole), textColumn(row, 'role')),
-        };
-      });
-    },
-    remove: async (groupId, stamp) => {
-      await database
-        .prepare(
-          'UPDATE purchase_groups SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE id = ?',
-        )
-        .bind(stamp.at, stamp.by, groupId)
-        .run();
+      return results.map((row) => memberFrom(row));
     },
     removeMember: async (groupId, personId, stamp) => {
       await database
@@ -154,5 +154,15 @@ function groupFrom(row: Row): PurchaseGroup {
     id: textColumn(row, 'id'),
     name: textColumn(row, 'name'),
     savedSearch: savedSearchFromJson(textColumn(row, 'saved_search')),
+  };
+}
+
+function memberFrom(row: Row): GroupMember {
+  const person = personFrom(row);
+  return {
+    displayName: person.displayName,
+    email: person.email,
+    id: person.id,
+    role: enumMember(Object.values(GroupRole), textColumn(row, 'role')),
   };
 }

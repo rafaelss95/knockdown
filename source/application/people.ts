@@ -214,25 +214,28 @@ export async function deleteAccount(
     throw new ValidationError([AccountProblem.LAST_ADMIN]);
   }
   const stamp = auditStamp(ports, actor);
-  for (const group of plan.soloGroups) {
-    await ports.groups.remove(group.id, stamp);
-  }
-  for (const group of plan.sharedGroups) {
-    await ports.activities.add(
-      groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-        part: SettingsPart.ACCOUNT_DELETION,
-        person: keptName,
-      }),
-    );
-  }
-  await ports.people.forget(actor.id, keptName, stamp);
+  await ports.people.forget(
+    {
+      activities: plan.sharedGroups.map((group) =>
+        groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
+          part: SettingsPart.ACCOUNT_DELETION,
+          person: keptName,
+        }),
+      ),
+      keptName,
+      personId: actor.id,
+      removedGroupIds: plan.soloGroups.map((group) => group.id),
+    },
+    stamp,
+  );
   return { blockingGroupNames: [], soloGroupNames: plan.soloGroups.map((group) => group.name) };
 }
 
 async function deletionPlan(ports: Ports, actor: Person): Promise<DeletionPlan> {
   const plan: DeletionPlan = { blockingGroups: [], sharedGroups: [], soloGroups: [] };
+  const membersByGroup = await ports.groups.fellowMembers(actor.id);
   for (const group of await ports.groups.forPerson(actor.id)) {
-    const members = await ports.groups.members(group.id);
+    const members = membersByGroup.get(group.id) ?? [];
     const member = members.find((each) => each.id === actor.id) ?? null;
     if (member == null) {
       continue;
