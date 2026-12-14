@@ -17,10 +17,14 @@ export function interactiveWrangler(commandArguments: readonly string[]): void {
   execFileSync('npx', ['wrangler', ...commandArguments], { stdio: 'inherit' });
 }
 
+export function createDatabase(name: string): void {
+  wrangler(['d1', 'create', name, '--location', DATABASE_LOCATION]);
+}
+
 export function writtenDeployConfiguration(settings: DeploySettings, isCreating: boolean): string {
   let databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
   if (databaseId == null && isCreating) {
-    wrangler(['d1', 'create', databaseName(), '--location', DATABASE_LOCATION]);
+    createDatabase(databaseName());
     databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
   }
   if (databaseId == null) {

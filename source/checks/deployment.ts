@@ -28,7 +28,7 @@ export function databaseName(): string {
   return DATABASE_NAME;
 }
 
-export function databaseIdFrom(listOutput: string): string | null {
+export function databaseIdFrom(listOutput: string, name: string = DATABASE_NAME): string | null {
   const parsed: unknown = JSON.parse(listOutput);
   if (!Array.isArray(parsed)) {
     return null;
@@ -39,7 +39,7 @@ export function databaseIdFrom(listOutput: string): string | null {
       continue;
     }
     const record: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(entry));
-    if (record.name === DATABASE_NAME && typeof record.uuid === 'string') {
+    if (record.name === name && typeof record.uuid === 'string') {
       return record.uuid;
     }
   }
@@ -61,17 +61,27 @@ export function missingDailyRunQuery(): string {
 }
 
 export function missingDailyRunCountFrom(executeOutput: string): number {
-  const parsed: unknown = JSON.parse(executeOutput);
-  const statements: readonly unknown[] = Array.isArray(parsed) ? parsed : [];
-  const [statement] = statements;
-  const results = fieldOf(statement, 'results');
-  const rows: readonly unknown[] = Array.isArray(results) ? results : [];
-  const [row] = rows;
+  const [row] = resultRows(executeOutput);
   const count = fieldOf(row, 'missing_count');
   if (typeof count !== 'number') {
     throw new TypeError('The daily run query did not answer with a count.');
   }
   return count;
+}
+
+export function resultRows(executeOutput: string): readonly unknown[] {
+  const parsed: unknown = JSON.parse(executeOutput);
+  const statements: readonly unknown[] = Array.isArray(parsed) ? parsed : [];
+  const [statement] = statements;
+  const results = fieldOf(statement, 'results');
+  return Array.isArray(results) ? results : [];
+}
+
+export function fieldOf(value: unknown, name: string): unknown {
+  if (typeof value !== 'object' || value == null) {
+    return null;
+  }
+  return Object.fromEntries(Object.entries(value))[name];
 }
 
 export function restorePointFrom(commandArguments: readonly string[]): string | null {
@@ -120,10 +130,3 @@ function textEntries(value: unknown): Readonly<Record<string, string>> {
 }
 
 export type DeploySettings = { accessAudience: string; accessTeamDomain: string };
-
-function fieldOf(value: unknown, name: string): unknown {
-  if (typeof value !== 'object' || value == null) {
-    return null;
-  }
-  return Object.fromEntries(Object.entries(value))[name];
-}

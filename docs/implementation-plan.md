@@ -213,6 +213,7 @@ Three reviews of the whole system, one each for the data and the decisions, the 
 | Keep or remove the marketplace test screen of M10                                                                                             | FR-30        | Waits for the owner |
 | Check that a migration already applied in production never changes                                                                            | Review       | Done                |
 | Back up the database to R2 every week and alert the owner by issue when the daily run or the backup fails                                     | Review       | Done                |
+| Restore each weekly backup into a temporary database and compare the row counts with production                                               | Review       | Done                |
 | Parse each file once in `npm run check:source`                                                                                                | Review       | Not started         |
 
 ## Working rules
