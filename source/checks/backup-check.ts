@@ -32,21 +32,22 @@ export function tableNamesFrom(executeOutput: string): readonly string[] {
 }
 
 export function rowCountQuery(tableNames: readonly string[]): string {
-  return tableNames
-    .map(
-      (name) =>
-        `SELECT '${name.replaceAll("'", "''")}' AS table_name, COUNT(*) AS row_count FROM "${name.replaceAll('"', '""')}"`,
-    )
-    .join(' UNION ALL ');
+  const counts = tableNames.map((name) => {
+    const quoted = `"${name.replaceAll('"', '""')}"`;
+    return `(SELECT COUNT(*) FROM ${quoted}) AS ${quoted}`;
+  });
+  return `SELECT ${counts.join(', ')}`;
 }
 
 export function rowCountsFrom(executeOutput: string): ReadonlyMap<string, number> {
+  const [row] = resultRows(executeOutput);
+  if (typeof row !== 'object' || row == null) {
+    throw new TypeError('The row count did not answer with a row.');
+  }
   const counts = new Map<string, number>();
-  for (const row of resultRows(executeOutput)) {
-    const name = fieldOf(row, 'table_name');
-    const count = fieldOf(row, 'row_count');
-    if (typeof name !== 'string' || typeof count !== 'number') {
-      throw new TypeError('The row count did not answer with a table and a number.');
+  for (const [name, count] of Object.entries(row)) {
+    if (typeof count !== 'number') {
+      throw new TypeError(`The row count of ${name} is not a number.`);
     }
     counts.set(name, count);
   }
