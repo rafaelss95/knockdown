@@ -18,6 +18,7 @@ import { TextLink } from '#source/client/design-system/text-link';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatArea, formatCalendarDate, formatMoney } from '#source/client/format';
 import { formText, optionalCents } from '#source/client/forms';
@@ -27,11 +28,10 @@ import { comparableSummaryText, suggestedSaleNote } from '#source/client/texts/s
 import { ComparableReach } from '#source/domain/comparable';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
-const reachOptions = [
-  ComparableReach.BUILDING,
-  ComparableReach.STREET,
-  ComparableReach.NEIGHBORHOOD,
-].map((reach) => ({ label: comparableReachLabel(reach), value: reach }));
+const reachOptions = optionsOf(
+  [ComparableReach.BUILDING, ComparableReach.STREET, ComparableReach.NEIGHBORHOOD],
+  comparableReachLabel,
+);
 
 export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);

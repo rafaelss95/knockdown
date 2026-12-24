@@ -21,6 +21,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format';
@@ -37,18 +38,9 @@ import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/c
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
-const groupOptions = Object.values(CostGroup).map((group) => ({
-  label: costGroupLabel(group),
-  value: group,
-}));
-const kindOptions = Object.values(CostLineKind).map((kind) => ({
-  label: costKindLabel(kind),
-  value: kind,
-}));
-const timingOptions = Object.values(CostTiming).map((timing) => ({
-  label: timingLabel(timing),
-  value: timing,
-}));
+const groupOptions = optionsOf(Object.values(CostGroup), costGroupLabel);
+const kindOptions = optionsOf(Object.values(CostLineKind), costKindLabel);
+const timingOptions = optionsOf(Object.values(CostTiming), timingLabel);
 
 export function CostSheet(props: CostSheetProps): ReactNode {
   const amountAt = (index: number): number | null =>

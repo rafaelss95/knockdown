@@ -17,6 +17,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
+import { saleTypeOptions } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
@@ -45,13 +46,7 @@ const elevatorOptions = [
   { label: screenCopy.decision.answerFor, value: '1' },
   { label: screenCopy.decision.answerAgainst, value: '0' },
 ] as const;
-const saleTypeOptions = [
-  { label: '-', value: '' },
-  ...Object.values(SaleType).map((saleType) => ({
-    label: saleTypeLabel(saleType),
-    value: saleType,
-  })),
-];
+const saleTypeFieldOptions = [{ label: '-', value: '' }, ...saleTypeOptions];
 
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
@@ -171,7 +166,7 @@ function FieldInput(props: FieldInputProps): ReactNode {
           defaultValue={typeof props.value === 'string' ? props.value : ''}
           label={copy.common.value}
           name="value"
-          options={saleTypeOptions}
+          options={saleTypeFieldOptions}
         />
       );
   }

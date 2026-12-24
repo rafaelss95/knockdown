@@ -25,6 +25,7 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { shareModeOptions } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import {
   basisPointsToField,
@@ -35,15 +36,11 @@ import {
   parseCents,
 } from '#source/client/format';
 import { FormError, formText, formTexts, submittedForm } from '#source/client/forms';
-import { bindingLabel, groupProblemLabel, shareModeLabel } from '#source/client/texts/group-labels';
+import { bindingLabel, groupProblemLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { ShareMode } from '#source/domain/group';
 
 const EXTRA_ROW_COUNT = 2;
-const shareModeOptions = Object.values(ShareMode).map((mode) => ({
-  label: shareModeLabel(mode),
-  value: mode,
-}));
 
 export function SimulationTool(props: SimulationToolProps): ReactNode {
   const { lot, opportunityId } = props;

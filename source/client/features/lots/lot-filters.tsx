@@ -38,7 +38,12 @@ import { useNotify } from '#source/client/design-system/toast';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
-import { kindOptions, saleTypeOptions } from '#source/client/features/common/select-options';
+import {
+  columnOptions,
+  kindOptions,
+  optionsOf,
+  saleTypeOptions,
+} from '#source/client/features/common/select-options';
 import {
   cityChoices,
   keptNeighborhoods,
@@ -49,12 +54,7 @@ import { filterChips } from '#source/client/filter-chips';
 import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format';
 import { formQuery, formText, submittedForm } from '#source/client/forms';
 import { useListSearches } from '#source/client/saved-searches';
-import {
-  lotOrderLabel,
-  lotStatusLabel,
-  funnelColumnLabel,
-  verdictLabel,
-} from '#source/client/texts/group-labels';
+import { lotOrderLabel, lotStatusLabel, verdictLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   atLeastText,
@@ -91,18 +91,8 @@ const verdicts = [
   Verdict.INCOMPLETE,
   Verdict.LOSS,
 ] as const;
-const verdictOptions = verdicts.map((verdict) => ({
-  label: verdictLabel(verdict),
-  value: verdict,
-}));
-const columnOptions = funnelColumns.map((column) => ({
-  label: funnelColumnLabel(column),
-  value: column,
-}));
-const standingOptions = lotStatuses.map((status: LotStatus) => ({
-  label: lotStatusLabel(status),
-  value: status,
-}));
+const verdictOptions = optionsOf(verdicts, verdictLabel);
+const standingOptions = optionsOf(lotStatuses, lotStatusLabel);
 const COUNT_CHOICE_COUNT = 4;
 const FLOOR_DIGIT_COUNT = 2;
 const countOptions: readonly SelectOption[] = [
@@ -560,7 +550,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
 
 function LotSort(props: LotSortProps): ReactNode {
   const navigate = useNavigate();
-  const options = lotOrderList().map((order) => ({ label: lotOrderLabel(order), value: order }));
+  const options = optionsOf(lotOrderList(), lotOrderLabel);
   return (
     <Select
       label={screenCopy.filter.sort}

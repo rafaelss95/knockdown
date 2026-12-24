@@ -3,15 +3,13 @@ import { copy } from '#source/client/copy';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { evidenceLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
-const evidenceOptions = Object.values(EvidenceClass).map((evidenceClass) => ({
-  label: evidenceLabel(evidenceClass),
-  value: evidenceClass,
-}));
+const evidenceOptions = optionsOf(Object.values(EvidenceClass), evidenceLabel);
 
 export function EvidenceFields(props: EvidenceFieldsProps): ReactNode {
   return (
