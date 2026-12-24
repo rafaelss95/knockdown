@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { evenShares, weightedSize } from '#tests/support/size-sequencer';
 
-const FILE_SIZE_IN_BYTES = 100;
+const FILE_LENGTH_IN_BYTES = 100;
 const SHARE_COUNT = 2;
 const files = [
   { path: 'a.test.ts', size: 10 },
@@ -23,6 +23,6 @@ test('makes the same shares from another order of the files', () => {
 });
 
 test('counts a screen test as heavier than another test of the same size', () => {
-  expect(weightedSize('worker', FILE_SIZE_IN_BYTES)).toBe(FILE_SIZE_IN_BYTES);
-  expect(weightedSize('client', FILE_SIZE_IN_BYTES)).toBeGreaterThan(FILE_SIZE_IN_BYTES);
+  expect(weightedSize('worker', FILE_LENGTH_IN_BYTES)).toBe(FILE_LENGTH_IN_BYTES);
+  expect(weightedSize('client', FILE_LENGTH_IN_BYTES)).toBeGreaterThan(FILE_LENGTH_IN_BYTES);
 });
