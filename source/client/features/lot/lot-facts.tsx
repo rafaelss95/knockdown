@@ -19,7 +19,7 @@ import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
 import { saleTypeOptions } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
+import { EvidenceFields, evidenceFrom } from '#source/client/features/lot/evidence-fields';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import {
   centsToField,
@@ -179,12 +179,8 @@ function elevatorText(value: LotFieldValue): string {
 }
 
 function fieldRequestFrom(field: LotField, form: FormData): FieldRequest {
-  const evidenceClass = enumValue(Object.values(EvidenceClass), formText(form, 'evidence'));
-  if (evidenceClass == null) {
-    throw new FormError(['field']);
-  }
   return {
-    evidence: { evidenceClass, source: formText(form, 'source') },
+    evidence: evidenceFrom(form),
     field,
     value: fieldValueFrom(field, formText(form, 'value')),
   };

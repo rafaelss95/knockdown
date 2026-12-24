@@ -11,13 +11,11 @@ import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
-import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
+import { EvidenceFields, evidenceFrom } from '#source/client/features/lot/evidence-fields';
 import { centsToField, countToField, moneyOrDash } from '#source/client/format';
-import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
+import { optionalCents, optionalWholeNumber } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { EvidenceClass } from '#source/domain/evidence';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
@@ -86,12 +84,7 @@ function scenarioFrom(form: FormData): ScenarioRequest {
   return {
     monthsToSale: optionalWholeNumber(form, 'monthsToSale'),
     plannedBidInCents: optionalCents(form, 'plannedBid'),
-    salePriceEvidence: {
-      evidenceClass:
-        enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
-        EvidenceClass.MISSING,
-      source: formText(form, 'source'),
-    },
+    salePriceEvidence: evidenceFrom(form),
     salePriceInCents: optionalCents(form, 'salePrice'),
     targetProfitInCents: optionalCents(form, 'targetProfit') ?? 0,
   };

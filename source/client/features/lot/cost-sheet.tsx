@@ -23,7 +23,7 @@ import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
 import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
+import { EvidenceFields, evidenceFrom } from '#source/client/features/lot/evidence-fields';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
@@ -215,12 +215,7 @@ function costLineFrom(form: FormData): CostLineRequest {
     : optionalCents(form, 'parameter');
   return {
     amountInCents: rateKinds.includes(kind) ? null : parameter,
-    evidence: {
-      evidenceClass:
-        enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
-        EvidenceClass.HYPOTHESIS,
-      source: formText(form, 'source'),
-    },
+    evidence: evidenceFrom(form),
     group: enumValue(Object.values(CostGroup), formText(form, 'group')) ?? CostGroup.ACQUISITION,
     isItemized: formText(form, 'itemized') === 'yes',
     kind,
