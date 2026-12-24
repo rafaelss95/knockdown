@@ -133,7 +133,6 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                     className="sheet-cell"
                     data-align={alignmentOf(column)}
                     data-emphasis={column.emphasis}
-                    data-label={column.label}
                     data-width={column.width}
                     key={column.label}
                   >

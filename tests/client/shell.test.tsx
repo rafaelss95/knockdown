@@ -145,6 +145,17 @@ test('renames the account from the account menu', async () => {
   expect(saved?.displayName).toBe(NEW_NAME);
 });
 
+test('opens one dialog to rename the account on a screen with a page header', async () => {
+  serveLocalWorker();
+  open('/groups');
+  await screen.findByRole('heading', { level: 1, name: copy.group.title });
+  const avatar = await within(appBar()).findByText('OW');
+  fireEvent.click(avatar.closest('button') ?? avatar);
+  fireEvent.click(await screen.findByRole('button', { name: copy.action.edit }));
+  await loadedDialog(await screen.findByRole('dialog', { name: copy.account.yourName }));
+  expect(screen.getAllByRole('dialog', { name: copy.account.yourName })).toHaveLength(1);
+});
+
 test('shows the terms and privacy page', async () => {
   serveLocalWorker();
   open('/terms');

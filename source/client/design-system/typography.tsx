@@ -26,7 +26,6 @@ export enum LiveMode {
 }
 
 export enum HeadingLevel {
-  FOUR = 4,
   ONE = 1,
   THREE = 3,
   TWO = 2,
@@ -36,8 +35,8 @@ export function Paragraph(props: TextProps): ReactNode {
   return <TextElement element="p" look={props} />;
 }
 
-export function Text(props: LabelTextProps): ReactNode {
-  return <TextElement element="span" id={props.id} look={props} />;
+export function Text(props: TextProps): ReactNode {
+  return <TextElement element="span" look={props} />;
 }
 
 export function Subheading(props: SubheadingProps): ReactNode {
@@ -100,8 +99,6 @@ function wrapOf(look: TextProps): string | undefined {
 
 function headingElement(level: HeadingLevel): string {
   switch (level) {
-    case HeadingLevel.FOUR:
-      return 'h4';
     case HeadingLevel.ONE:
       return 'h1';
     case HeadingLevel.THREE:
@@ -128,8 +125,6 @@ type TextProps = {
 
 type HeadingProps = HeadingPlace & TextProps;
 
-type LabelTextProps = TextProps & TextTarget;
-
 type SubheadingProps = { children: ReactNode };
 
 type TimeProps = TimeMoment & TextProps;
@@ -137,8 +132,6 @@ type TimeProps = TimeMoment & TextProps;
 type TimeMoment = { dateTime: string };
 
 type HeadingPlace = { id?: string | undefined; level: HeadingLevel };
-
-type TextTarget = { id?: string | undefined };
 
 type TextElementProps = {
   dateTime?: string | undefined;

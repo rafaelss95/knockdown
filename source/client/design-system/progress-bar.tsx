@@ -7,8 +7,8 @@ import { Text, TextSize } from '#source/client/design-system/typography';
 export function ProgressBar(props: ProgressBarProps): ReactNode {
   const id = useId();
   return (
-    <div className="field-group">
-      <label className="field-legend" htmlFor={id}>
+    <div>
+      <label htmlFor={id}>
         <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
           {props.label}
         </Text>

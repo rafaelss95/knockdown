@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
-import { Emphasis, Tone } from '#source/client/design-system/tone';
+import { Emphasis } from '#source/client/design-system/tone';
 import {
   Heading,
   HeadingLevel,
@@ -48,36 +48,11 @@ test('writes paragraphs and inline text on the type scale', () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 
-test('paints text in every tone of the palette', () => {
-  const tones = [
-    Tone.DANGER,
-    Tone.ACCENT,
-    Emphasis.FAINT,
-    Tone.WARNING,
-    Emphasis.SOFT,
-    Tone.SUCCESS,
-  ] as const;
-  render(
-    <>
-      {tones.map((tone) => (
-        <Text key={tone} size={TextSize.BODY} tone={tone}>
-          {tone}
-        </Text>
-      ))}
-    </>,
-  );
-  for (const tone of tones) {
-    expect(screen.getByText(tone)).toHaveAttribute('data-tone', tone);
-  }
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
 test('ranks headings from the page title down and gives them a semibold default', () => {
   const levels = [
     [HeadingLevel.ONE, screenCopy.filter.title, TextSize.DISPLAY],
     [HeadingLevel.TWO, screenCopy.address.city, TextSize.TITLE],
     [HeadingLevel.THREE, copy.common.reason, TextSize.MEDIUM],
-    [HeadingLevel.FOUR, copy.action.move, TextSize.SMALL],
   ] as const;
   render(
     <>

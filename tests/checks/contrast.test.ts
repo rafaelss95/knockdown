@@ -28,7 +28,6 @@ const textTokens = [
   '--color-emphasis',
   '--color-highlight',
   '--color-muted',
-  '--color-secondary',
   '--color-success',
   '--color-text',
   '--color-text-faint',
@@ -124,7 +123,7 @@ function contrast(foreground: string, background: string): number {
   return ((lighter ?? 0) + LUMINANCE_FLARE) / ((darker ?? 0) + LUMINANCE_FLARE);
 }
 
-test('keeps every text color, the focus ring, the chosen vote, and field borders readable in both themes', () => {
+test('keeps every text color, the focus ring, and field borders readable in both themes', () => {
   const failures: string[] = [];
   for (const [theme, tokens] of themeBlocks()) {
     const check = (foreground: string, background: string, minimum: number): void => {
@@ -145,7 +144,6 @@ test('keeps every text color, the focus ring, the chosen vote, and field borders
       for (const token of textTokens) {
         check(token, ground, TEXT_CONTRAST);
       }
-      check('--color-chosen', ground, GRAPHIC_CONTRAST);
       check('--color-control-border', ground, GRAPHIC_CONTRAST);
       check('--color-focus', ground, GRAPHIC_CONTRAST);
     }

@@ -21,7 +21,7 @@ test('locks a select and shows its reason in place of the hint', () => {
         options={[{ label: STATE_NAME, value: 'TO' }]}
         value="TO"
       />
-      <SelectField isExample label={CITY_LABEL} options={[]} />
+      <SelectField label={CITY_LABEL} options={[]} />
     </form>,
   );
   expect(screen.getByLabelText(STATE_LABEL)).toHaveTextContent(STATE_NAME);

@@ -8,7 +8,7 @@ export function useCityNames(state: string): readonly string[] {
   const [loaded, setLoaded] = useState<LoadedNames>(emptyNames);
   useEffect(() => {
     if (state.length === 0) {
-      return keepNothing;
+      return;
     }
     let isCurrent = true;
     void loadCities(state).then((names) => {
@@ -33,7 +33,7 @@ export function useNeighborhoodNames(
   const key = `${state}/${cityName}`;
   useEffect(() => {
     if (state.length === 0 || cityName.length === 0) {
-      return keepNothing;
+      return;
     }
     let isCurrent = true;
     const timer = setTimeout(() => {
@@ -49,10 +49,6 @@ export function useNeighborhoodNames(
     };
   }, [cityName, groupId, key, state]);
   return loaded.key === key ? loaded.names : [];
-}
-
-function keepNothing(): null {
-  return null;
 }
 
 type LoadedNames = { key: string; names: readonly string[] };

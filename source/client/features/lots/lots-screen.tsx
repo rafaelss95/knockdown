@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
 import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
@@ -108,7 +109,7 @@ function allChoiceFor(
   items: readonly OpportunityListItem[],
   chosenItems: readonly OpportunityListItem[],
   choose: (opportunityIds: ReadonlySet<string>) => void,
-): AllChoice | null {
+): CheckChoice | null {
   switch (view) {
     case ListView.CARDS:
       return {
@@ -356,7 +357,6 @@ function emptyResults(
   };
 }
 
-type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
 type EmptyResults = { clearLabel: string; clearPath: string; text: string; title: string };
 
 type LotResultsProps = {

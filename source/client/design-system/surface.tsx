@@ -34,10 +34,9 @@ export function Surface(props: SurfaceProps): ReactNode {
   return createElement(
     props.element ?? SurfaceElement.SECTION,
     {
-      'aria-label': props.label,
       'aria-labelledby': props.labelledBy,
       className: 'surface',
-      'data-look': props.look ?? SurfaceLook.PANEL,
+      'data-look': props.look,
       'data-tone': props.tone ?? undefined,
     },
     props.children,
@@ -49,8 +48,7 @@ type SurfaceMediaProps = { children: ReactNode };
 type SurfaceProps = {
   children: ReactNode;
   element?: SurfaceElement | undefined;
-  label?: string | undefined;
   labelledBy?: string | undefined;
-  look?: SurfaceLook | undefined;
+  look: SurfaceLook;
   tone?: Tone | null | undefined;
 };

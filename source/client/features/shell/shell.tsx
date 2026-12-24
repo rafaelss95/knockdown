@@ -23,7 +23,6 @@ import {
   PendingSelectorTrigger,
 } from '#source/client/design-system/button';
 import { BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
-import { PageHeaderAccessory } from '#source/client/design-system/page-header';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
@@ -79,11 +78,7 @@ export function Shell(props: ShellProps): ReactNode {
           ) : null
         }
       >
-        {isSessionExpired ? (
-          <SessionExpiredPage />
-        ) : (
-          <PageHeaderAccessory value={<ShellAccount />}>{props.children}</PageHeaderAccessory>
-        )}
+        {isSessionExpired ? <SessionExpiredPage /> : props.children}
       </AppShell>
     </AccountProvider>
   );

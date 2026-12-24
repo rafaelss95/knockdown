@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import type { StretchedCheckboxChoice } from '#source/client/design-system/stretched-checkbox';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import { ImageOffIcon } from '#source/client/design-system/icon';
 import {
   StretchedCheckbox,
@@ -73,7 +73,7 @@ type MediaCardProps = {
   href: string;
   label: string;
   photo: MediaCardPhoto;
-  selection?: StretchedCheckboxChoice | null | undefined;
+  selection?: CheckChoice | null | undefined;
 };
 
 type MediaCardPhoto = { alt: string; missingText: string; source: string | null };

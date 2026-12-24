@@ -41,7 +41,7 @@ export function useFailureRetry(): FailureRetry {
   const [hasFailed, setHasFailed] = useState(false);
   useEffect(() => {
     if (!hasFailed) {
-      return stopNothing;
+      return;
     }
     const timer = window.setTimeout(() => {
       setHasFailed(false);
@@ -69,7 +69,7 @@ export function useSentinel(
   });
   useEffect(() => {
     if (element == null || !isWatching || typeof IntersectionObserver !== 'function') {
-      return stopNothing;
+      return;
     }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
@@ -83,10 +83,6 @@ export function useSentinel(
     };
   }, [element, isWatching]);
   return setElement;
-}
-
-function stopNothing(): null {
-  return null;
 }
 
 type FailureRetry = { fail: () => void; hasFailed: boolean };

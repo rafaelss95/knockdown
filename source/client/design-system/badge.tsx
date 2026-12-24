@@ -11,7 +11,6 @@ export function Badge(props: BadgeProps): ReactNode {
   return (
     <span
       className="badge"
-      data-example={props.isExample === true ? 'true' : undefined}
       data-look={props.look}
       data-tone={props.tone}
       data-weight={props.isStrong === true ? 'strong' : undefined}
@@ -25,7 +24,6 @@ export function Badge(props: BadgeProps): ReactNode {
 type BadgeProps = {
   children: ReactNode;
   icon?: IconComponent;
-  isExample?: boolean;
   isStrong?: boolean;
   look?: BadgeLook;
   tone?: Tone;

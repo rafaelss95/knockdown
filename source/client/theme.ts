@@ -1,3 +1,4 @@
+import { saveLocally } from '#source/client/design-system/save-locally';
 import { Store, useStore } from '#source/client/store';
 
 export enum Theme {
@@ -32,12 +33,7 @@ export function showTheme(theme: Theme): void {
 }
 
 export function saveTheme(theme: Theme): boolean {
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    return true;
-  } catch {
-    return false;
-  }
+  return saveLocally(THEME_STORAGE_KEY, theme);
 }
 
 export function chooseTheme(theme: Theme): void {

@@ -10,7 +10,6 @@
 
 .text {
   font-size: inherit;
-  margin: 0;
 }
 
 .text[data-size="tiny"] {
@@ -114,7 +113,6 @@
 }
 
 .text[data-icon="true"] > .icon {
-  flex: none;
   height: 0.75rem;
   width: 0.75rem;
 }

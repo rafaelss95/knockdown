@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import type { LotActions } from '#source/client/features/lots/lot-actions';
 import type { OpportunityListItem } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
@@ -114,10 +115,8 @@ function RestoreAction(props: LotActionProps): ReactNode {
   );
 }
 
-type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
-
 type SelectionActionsProps = {
-  allChoice: AllChoice | null;
+  allChoice: CheckChoice | null;
   chosenItems: readonly OpportunityListItem[];
   groupId: string;
   isShown: boolean;

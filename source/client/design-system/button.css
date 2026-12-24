@@ -76,12 +76,6 @@
   padding: 0 0.75rem;
 }
 
-.button[data-size="full"] {
-  font-size: var(--font-size-large);
-  height: 3rem;
-  width: 100%;
-}
-
 .button-danger {
   background: var(--color-danger);
   color: var(--color-on-danger);
@@ -104,8 +98,6 @@
 
 .button-quiet[data-size="small"] {
   border-color: var(--color-line);
-  font-size: var(--font-size-small);
-  font-weight: 600;
 }
 
 .button[aria-pressed="true"] {
@@ -120,7 +112,6 @@
   color: var(--color-text-soft);
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--font-text);
   font-size: var(--font-size-large);
   font-weight: 600;
   gap: 0.3125rem;
@@ -142,25 +133,9 @@
   font-size: var(--font-size-body);
 }
 
-.text-link .icon {
-  flex: none;
-  height: 0.875rem;
-  width: 0.875rem;
-}
-
-.card-handle .icon {
-  height: 0.875rem;
-  width: 0.875rem;
-}
-
 .text-link[data-size="small"] .icon {
   height: 0.75rem;
   width: 0.75rem;
-}
-
-.text-link[data-tone="accent"] {
-  color: var(--color-emphasis);
-  font-weight: 600;
 }
 
 .icon-pill {
@@ -182,18 +157,6 @@
 
 .icon-pill:active {
   transform: scale(0.96);
-}
-
-.icon-pill[aria-pressed="true"] {
-  background: var(--color-selected);
-  border-color: var(--color-selected);
-  color: var(--color-on-selected);
-}
-
-.icon-pill[data-tone="danger"][aria-pressed="true"] {
-  background: var(--color-danger-background);
-  border-color: var(--color-danger);
-  color: var(--color-danger);
 }
 
 .toggle[data-look="view"] {
@@ -227,7 +190,6 @@
   border-radius: var(--radius-control);
   color: var(--color-text-soft);
   cursor: pointer;
-  font-family: var(--font-text);
   font-size: var(--font-size-body);
   font-weight: 600;
   padding: 0.3125rem 0.625rem;
@@ -248,7 +210,6 @@
 .filter-button[data-state="active"] {
   background: var(--color-surface);
   color: var(--color-text);
-  font-weight: 600;
 }
 
 .filter-button[data-state="active"]:hover {
@@ -342,7 +303,6 @@
   cursor: pointer;
   display: flex;
   flex: 1;
-  font: inherit;
   gap: 0.5rem;
   min-width: 0;
   padding: 0.25rem;

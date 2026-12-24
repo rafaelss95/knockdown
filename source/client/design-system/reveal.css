@@ -1,16 +1,13 @@
 .reveal {
   margin-top: calc(-1 * var(--space-section));
   pointer-events: none;
+  position: sticky;
+  top: calc(0.75rem - var(--space-section));
+  z-index: 5;
 }
 
 .reveal:not(:has(.reveal-panel)) {
   display: none;
-}
-
-.reveal[data-sticky="true"] {
-  position: sticky;
-  top: calc(0.75rem - var(--space-section));
-  z-index: 5;
 }
 
 .reveal-panel {
