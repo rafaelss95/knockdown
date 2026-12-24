@@ -6,11 +6,6 @@ const recommendedCategories = ['correctness', 'pedantic', 'perf', 'style', 'susp
 const requiredPlugins = ['import', 'jest', 'oxc', 'typescript', 'unicorn', 'vitest'];
 const OXLINT_IGNORED_MAGIC_NUMBERS = [-1, 0, 1] as const;
 
-export function oxlintIgnoredMagicNumberListMessage(): string {
-  const labels = OXLINT_IGNORED_MAGIC_NUMBERS.map((value) => String(value));
-  return `no-magic-numbers ignore list must be ${formatList(labels)}`;
-}
-
 type JsonRecord = Record<string, unknown>;
 
 export function oxlintConfigProblems(filePath: string, text: string): readonly string[] {
@@ -160,7 +155,9 @@ function magicNumberProblems(rules: unknown): readonly string[] {
   }
   const ignore = options.ignore;
   if (!Array.isArray(ignore) || !sameNumbers(ignore, [...OXLINT_IGNORED_MAGIC_NUMBERS])) {
-    problems.push(oxlintIgnoredMagicNumberListMessage());
+    problems.push(
+      `no-magic-numbers ignore list must be ${formatList(OXLINT_IGNORED_MAGIC_NUMBERS.map(String))}`,
+    );
   }
   for (const key of Object.keys(options)) {
     if (extraIgnore(key, options[key])) {

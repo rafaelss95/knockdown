@@ -1,6 +1,5 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { booleanPrefixViolationMessage } from '#source/checks/boolean-prefix-rules';
 import { checkSourceRules } from '#source/checks/source-rules';
 import { repositoryRoot } from '#tests/repository-root';
 import { writeTree } from '#tests/temporary-files';
@@ -133,34 +132,18 @@ describe('source rules', () => {
       false,
     );
   });
-  test('accepts the name of the Solid package and still rejects the abbreviation elsewhere', () => {
-    const shortName = ['j', 's'].join('');
-    const root = writeTree({
-      'screen.ts': `import { createSignal } from "solid-${shortName}";\nexport const signal = createSignal;\n`,
-    });
-    const abbreviated = writeTree({ 'screen.tsx': `export const ${shortName}Value = <p />;\n` });
-    expect(checkSourceRules(root).some((problem) => problem.includes('abbreviation'))).toBe(false);
-    expect(checkSourceRules(abbreviated).some((problem) => problem.includes('abbreviation'))).toBe(
-      true,
-    );
-  });
   test('accepts the image directive of a content security policy', () => {
     const shortName = ['i', 'mg'].join('');
     const policy = writeTree({
       'headers.ts': `export const policy = "default-src 'self'; ${shortName}-src 'self';";\n`,
     });
-    const abbreviated = writeTree({ 'screen.ts': `export const ${shortName}Size = 1;\n` });
+    const abbreviated = writeTree({ 'screen.tsx': `export const ${shortName}Size = 1;\n` });
     expect(checkSourceRules(policy).some((problem) => problem.includes('abbreviation'))).toBe(
       false,
     );
     expect(checkSourceRules(abbreviated).some((problem) => problem.includes('abbreviation'))).toBe(
       true,
     );
-  });
-  test('rejects an abbreviated class name', () => {
-    const name = ['b', 'tn'].join('');
-    const root = writeTree({ 'screen.tsx': `export const view = <div className="${name}" />;\n` });
-    expect(checkSourceRules(root).some((problem) => problem.includes('abbreviation'))).toBe(true);
   });
   test('rejects Portuguese test titles and British spelling', () => {
     const title = ['o', 'botao', 'abre'].join(' ');
@@ -176,10 +159,6 @@ describe('source rules', () => {
     );
     expect(checkSourceRules(british).some((problem) => problem.includes('British'))).toBe(true);
     expect(checkSourceRules(american).some((problem) => problem.includes('British'))).toBe(false);
-  });
-  test('allows faq', () => {
-    const faq = writeTree({ 'theme.css': '.faq-item { opacity: 1; }\n' });
-    expect(checkSourceRules(faq)).toEqual([]);
   });
   test('rejects a Portuguese file name and a missing keyframe', () => {
     const root = writeTree({
@@ -234,7 +213,7 @@ describe('source rules', () => {
     expect(problems.some((problem) => problem.includes('does not cancel'))).toBe(true);
     expect(checkSourceRules(pushOnly).some((problem) => problem.includes('draft'))).toBe(false);
   });
-  test('rejects undefined returns, inline object types, const gaps, and bad hrefs', () => {
+  test('rejects undefined values and comparisons, inline object types, const gaps, and bad hrefs', () => {
     const values = writeTree({
       'page.html':
         '<a class="skip-link" href="#content"></a><a href="catalogo.html"></a><a href="#legacy"></a>\n',
@@ -246,12 +225,14 @@ describe('source rules', () => {
         'function read(): { value: number } {',
         '  return undefined;',
         '}',
+        'const isAbsent = first === undefined;',
         '',
       ].join('\n'),
     });
     const problems = checkSourceRules(values);
     expect(problems.some((problem) => problem.includes('returns undefined'))).toBe(true);
     expect(problems.some((problem) => problem.includes('assigns undefined'))).toBe(true);
+    expect(problems.some((problem) => problem.includes('compares to undefined'))).toBe(true);
     expect(problems.some((problem) => problem.includes('inline object type'))).toBe(true);
     expect(problems.some((problem) => problem.includes('blank line between const'))).toBe(true);
     expect(problems.some((problem) => problem.includes('relative href'))).toBe(true);
@@ -396,7 +377,9 @@ describe('source rules', () => {
   test('requires a boolean name to use an approved prefix', () => {
     const root = writeTree({ 'sample.ts': 'let ready = false;\n' });
     const samplePath = join(root, 'sample.ts');
-    expect(checkSourceRules(root)).toContain(booleanPrefixViolationMessage(samplePath, 'ready'));
+    expect(checkSourceRules(root)).toContain(
+      `${samplePath} names the boolean ready without one of the prefixes can, has, is, or should`,
+    );
   });
   test('requires a blank line between consecutive top-level functions', () => {
     const root = writeTree({

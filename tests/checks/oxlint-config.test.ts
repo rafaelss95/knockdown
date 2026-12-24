@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import {
-  oxlintConfigProblems,
-  oxlintIgnoredMagicNumberListMessage,
-} from '#source/checks/oxlint-rules';
+import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { repositoryRoot } from '#tests/repository-root';
 
 const magic =
@@ -85,7 +82,7 @@ test('a justified off rule is accepted', () => {
 
 test('an extra ignored magic number fails', () => {
   const text = config(magic.replace('"ignore": [-1, 0, 1]', '"ignore": [-1, 0, 1, 2]'));
-  expect(joined(text)).toContain(oxlintIgnoredMagicNumberListMessage());
+  expect(joined(text)).toContain('no-magic-numbers ignore list must be -1, 0, or 1');
 });
 
 test('magic number options stay strict', () => {

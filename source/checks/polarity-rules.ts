@@ -1,10 +1,10 @@
 import ts from 'typescript';
 import {
+  everyNodeProblems,
   isCopyFile,
   isCssFile,
   isHtmlFile,
   isScriptFile,
-  parsedScript,
 } from '#source/checks/file-kinds';
 
 const negativeWords = ['cannot', 'hasno', 'isnot', 'isun', 'no', 'non', 'nor', 'not'];
@@ -30,26 +30,6 @@ const negativePrefixes = [
   ],
 ] as const;
 
-const allowedNames = [
-  'disabled',
-  'method_not_allowed',
-  'node',
-  'nodes',
-  'none',
-  'normal',
-  'not-found-actions',
-  'not-found-page',
-  'not-found-title',
-  'not_found',
-  'note',
-  'notes',
-  'notification',
-  'notifications',
-  'service_unavailable',
-  'undefined',
-  'unknown',
-];
-
 export function polarityProblems(filePath: string, text: string): readonly string[] {
   if (isScriptFile(filePath)) {
     return scriptProblems(filePath, text);
@@ -60,61 +40,23 @@ export function polarityProblems(filePath: string, text: string): readonly strin
   return [];
 }
 
-function isCopyTextKey(node: ts.Identifier): boolean {
-  const parent = node.parent;
-  if (!ts.isPropertyAccessExpression(parent) || parent.name !== node) {
-    return false;
-  }
-  const receiver = parent.expression;
-  if (
-    !ts.isPropertyAccessExpression(receiver) ||
-    !ts.isIdentifier(receiver.name) ||
-    receiver.name.text !== 'text' ||
-    !ts.isIdentifier(receiver.expression) ||
-    receiver.expression.text !== 'copy'
-  ) {
-    return false;
-  }
-  return true;
-}
-
 function isMatcher(node: ts.Identifier): boolean {
   return (
     node.text === 'not' && ts.isPropertyAccessExpression(node.parent) && node.parent.name === node
   );
 }
 
-export function polarityScriptProblemsFromSource(
-  source: ts.SourceFile,
-  filePath: string,
-): readonly string[] {
-  if (isCopyFile(filePath)) {
-    return [];
-  }
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
-    if (ts.isIdentifier(node) && !isMatcher(node) && !isCopyTextKey(node)) {
-      problems.push(...nameProblem(filePath, node.text));
-    }
-    if (
-      ts.isStringLiteral(node) &&
-      ts.isPropertyAssignment(node.parent) &&
-      node.parent.name === node
-    ) {
-      problems.push(...nameProblem(filePath, node.text));
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return unique(problems);
-}
-
 function scriptProblems(filePath: string, text: string): readonly string[] {
   if (isCopyFile(filePath)) {
     return [];
   }
-  const source = parsedScript(filePath, text);
-  return polarityScriptProblemsFromSource(source, filePath);
+  const problems = everyNodeProblems(filePath, text, (node) => {
+    const isName = ts.isIdentifier(node) && !isMatcher(node);
+    const isQuotedKey =
+      ts.isStringLiteral(node) && ts.isPropertyAssignment(node.parent) && node.parent.name === node;
+    return isName || isQuotedKey ? nameProblem(filePath, node.text) : [];
+  });
+  return unique(problems);
 }
 
 function classProblems(filePath: string, text: string): readonly string[] {
@@ -137,14 +79,7 @@ function classProblems(filePath: string, text: string): readonly string[] {
 }
 
 function nameProblem(filePath: string, name: string): readonly string[] {
-  const plain = name.replaceAll('aria-', '');
-  if (allowedNames.includes(plain.toLowerCase()) || allowedNames.includes(name.toLowerCase())) {
-    return [];
-  }
   for (const segment of segments(name)) {
-    if (allowedNames.includes(segment)) {
-      continue;
-    }
     if (negativeWords.includes(segment) || negativePrefix(segment)) {
       return [`${filePath} uses the negative name ${name}`];
     }

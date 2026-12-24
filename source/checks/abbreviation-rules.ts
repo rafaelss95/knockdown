@@ -29,21 +29,8 @@ const forbiddenWords = [
   'wpp',
 ];
 
-const allowedAbbreviations = new Set([
-  'alt',
-  'css',
-  'faq',
-  'href',
-  'html',
-  'id',
-  'json',
-  'og',
-  'src',
-  'url',
-]);
-
 const htmlTags = new Set(['img', 'nav']);
-const packageNamePattern = /\b(?:faker-js|solid-js)\b/gu;
+const packageNamePattern = /\bfaker-js\b/gu;
 const sqlitePragmaPattern = /\bpragma_(?:index|table)_info\b/gu;
 
 export function abbreviationProblems(filePath: string, text: string): readonly string[] {
@@ -70,24 +57,16 @@ function forbiddenWordsIn(text: string): readonly string[] {
   const withoutAddresses = text
     .replace(packageNamePattern, ' ')
     .replace(sqlitePragmaPattern, ' ')
-    .replace(/copy\.text\.[A-Za-z0-9]+/gu, ' ')
     .replace(/https?:\/\/\S+/gu, ' ')
-    .replace(/\bwa\\?\.me\b/gu, ' ')
     .replace(/\.(?:cjs|css|html|js|json|jsx|md|mjs|svg|ts|tsx)\b/gu, ' ')
-    .replace(/\bimg-src\b/gu, ' ')
-    .replace(/<img\b/gu, '< ')
-    .replace(/<\/img\b/gu, '< ')
-    .replace(/<nav\b/gu, '< ')
-    .replace(/<\/nav\b/gu, '< ')
-    .replace(/(["'`])img\1/gu, ' ')
-    .replace(/(["'`])nav\1/gu, ' ');
+    .replace(/\bimg-src\b/gu, ' ');
   const words: string[] = [];
   for (const token of withoutAddresses.match(/[A-Za-z][A-Za-z0-9_-]*/gu) ?? []) {
-    if (htmlTags.has(token) && !token.includes('-') && !token.includes('_')) {
+    if (htmlTags.has(token)) {
       continue;
     }
     for (const word of tokenWords(token)) {
-      if (!forbiddenWords.includes(word) || allowedAbbreviations.has(word)) {
+      if (!forbiddenWords.includes(word)) {
         continue;
       }
       if (word === 'init' && !isInitAbbreviation(token)) {

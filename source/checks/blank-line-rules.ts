@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { everyNodeProblems, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 
 type LineSpan = { end: number; start: number };
 
@@ -17,22 +17,15 @@ export function stripBlankLinesInsideFunctions(filePath: string, text: string): 
   return stripSource(text, scriptKindForPath(filePath));
 }
 
-export function blankLineBetweenMemberProblemsFromSource(
-  filePath: string,
-  source: ts.SourceFile,
-): readonly string[] {
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
+export function blankLineBetweenMemberProblems(filePath: string, text: string): readonly string[] {
+  return everyNodeProblems(filePath, text, (node, source) => {
     if (ts.isSourceFile(node) || ts.isModuleBlock(node)) {
-      problems.push(...siblingMemberGapProblems(filePath, source, node.statements));
+      return siblingMemberGapProblems(filePath, source, node.statements);
     }
-    if (ts.isObjectLiteralExpression(node)) {
-      problems.push(...objectMemberGapProblems(filePath, source, node));
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return problems;
+    return ts.isObjectLiteralExpression(node)
+      ? objectMemberGapProblems(filePath, source, node)
+      : [];
+  });
 }
 
 function siblingMemberGapProblems(

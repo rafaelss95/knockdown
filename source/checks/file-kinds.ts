@@ -120,10 +120,6 @@ export function isTypeScriptSourceFile(filePath: string): boolean {
   return typescriptExtensionSet.has(extname(filePath));
 }
 
-export function isConventionScriptFile(filePath: string): boolean {
-  return isScriptFile(filePath);
-}
-
 export function isOxlintConfigFile(filePath: string): boolean {
   return filePath.endsWith('.oxlintrc.json');
 }
@@ -157,19 +153,15 @@ export function parsedScript(filePath: string, text: string): ts.SourceFile {
   );
 }
 
-export function scriptSource(filePath: string, text: string): ts.SourceFile | null {
-  return isScriptFile(filePath) ? parsedScript(filePath, text) : null;
-}
-
 export function everyNodeProblems(
   filePath: string,
   text: string,
   inspect: (node: ts.Node, source: ts.SourceFile) => readonly string[],
 ): readonly string[] {
-  const source = scriptSource(filePath, text);
-  if (source == null) {
+  if (!isScriptFile(filePath)) {
     return [];
   }
+  const source = parsedScript(filePath, text);
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
     problems.push(...inspect(node, source));

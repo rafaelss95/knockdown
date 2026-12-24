@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { abbreviationProblems } from '#source/checks/abbreviation-rules';
 import { architectureProblems } from '#source/checks/architecture-rules';
 import {
+  blankLineBetweenMemberProblems,
   blankLineInsideFunctionProblems,
   formatterBlankLineProblems,
 } from '#source/checks/blank-line-rules';
+import { booleanPrefixProblems } from '#source/checks/boolean-prefix-rules';
 import { deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
@@ -16,7 +18,7 @@ import {
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
 import { copyNumberProblems } from '#source/checks/copy-number-rules';
-import { cssVariableProblems } from '#source/checks/css-variable-rules';
+import { cssVariableProblems, customPropertyNameProblems } from '#source/checks/css-variable-rules';
 import { folderDepthProblems } from '#source/checks/depth-rules';
 import {
   designSystemProblems,
@@ -27,7 +29,6 @@ import {
 import { endpointProblems } from '#source/checks/endpoint-rules';
 import { fileExtensionProblems } from '#source/checks/file-extension-rules';
 import {
-  isConventionScriptFile,
   isCssFile,
   isModuleImportFile,
   isOxfmtConfigFile,
@@ -50,16 +51,11 @@ import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
 import { migrationProblems } from '#source/checks/migration-rules';
 import { nativeControlProblems } from '#source/checks/native-control-rules';
-import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
 import { referenceProblems } from '#source/checks/reference-rules';
-import {
-  scriptConventionProblems,
-  siteStylesheetConventionProblems,
-} from '#source/checks/script-conventions-pass';
 import { sqlAuditProblems } from '#source/checks/sql-audit-rules';
 import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
@@ -77,12 +73,11 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...clientDomainProblems(root));
   problems.push(...testTextProblems(root));
   problems.push(...lazyDialogProblems(root));
-  problems.push(...nullComparisonProblems(root));
   problems.push(...fileExtensionProblems(root));
   problems.push(...filenameProblems(root));
   problems.push(...colorTokenProblems(root));
   problems.push(...cssVariableProblems(root));
-  problems.push(...siteStylesheetConventionProblems(root));
+  problems.push(...customPropertyNameProblems(root));
   problems.push(...identifierProblems(root));
   problems.push(...statusNamingProblems(root));
   problems.push(...hoverTransformProblems(clientStyleEntryPath(), clientStyleText(root)));
@@ -110,11 +105,9 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...deviceWordProblems(filePath, text));
     problems.push(...lazyRouteProblems(filePath, text));
     problems.push(...blankLineInsideFunctionProblems(filePath, text));
-    if (isConventionScriptFile(filePath)) {
-      problems.push(...scriptConventionProblems(filePath, text));
-    } else {
-      problems.push(...polarityProblems(filePath, text));
-    }
+    problems.push(...blankLineBetweenMemberProblems(filePath, text));
+    problems.push(...booleanPrefixProblems(filePath, text));
+    problems.push(...polarityProblems(filePath, text));
     problems.push(...controlFlowProblems(filePath, text));
     problems.push(...hrefProblems(filePath, text));
     problems.push(...labelProblems(filePath, text));
