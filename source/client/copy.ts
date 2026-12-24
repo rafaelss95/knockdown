@@ -180,7 +180,6 @@ export const copy = {
     createHelp: 'Depois de salvar, configure as premissas e convide os sócios.',
     createShort: 'Criar grupo',
     created: 'Grupo criado com sucesso.',
-    currentTag: 'Atual',
     edit: 'Editar grupo',
     editNote: 'Convites, sócios e premissas são gerenciados nas respectivas seções.',
     empty: 'Crie um grupo para acompanhar lotes com seus sócios.',
