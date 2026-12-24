@@ -3,23 +3,22 @@ import { useEffect, useState } from 'react';
 const RETRY_DELAY_IN_MILLISECONDS = 2000;
 
 export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
-  const [base, setBase] = useState(source.firstItems);
-  const [items, setItems] = useState<readonly T[]>(source.firstItems);
-  const [pageNumber, setPageNumber] = useState(source.firstPageNumber);
+  const [loaded, setLoaded] = useState(() => firstPage(source));
   const [isLoading, setIsLoading] = useState(false);
   const failure = useFailureRetry();
-  if (base !== source.firstItems) {
-    setBase(source.firstItems);
-    setItems(source.firstItems);
-    setPageNumber(source.firstPageNumber);
+  if (loaded.firstItems !== source.firstItems) {
+    setLoaded(firstPage(source));
   }
-  const hasMore = pageNumber < source.pageCount;
   const loadMore = async (): Promise<void> => {
+    const pageNumber = loaded.pageNumber + 1;
     setIsLoading(true);
     try {
-      const next = await source.load(pageNumber + 1);
-      setItems((shown) => [...shown, ...next]);
-      setPageNumber(pageNumber + 1);
+      const next = await source.load(pageNumber);
+      setLoaded((current) =>
+        current.firstItems === source.firstItems
+          ? { ...current, items: [...current.items, ...next], pageNumber }
+          : current,
+      );
     } catch {
       failure.fail();
     } finally {
@@ -28,10 +27,18 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
   };
   return {
     handleReached: loadMore,
-    hasMore,
+    hasMore: loaded.pageNumber < source.pageCount,
     isLoading,
     isWatching: !failure.hasFailed && !isLoading,
-    items,
+    items: loaded.items,
+  };
+}
+
+function firstPage<T>(source: InfiniteSource<T>): LoadedPages<T> {
+  return {
+    firstItems: source.firstItems,
+    items: source.firstItems,
+    pageNumber: source.firstPageNumber,
   };
 }
 
@@ -76,3 +83,5 @@ export type InfiniteSource<T> = {
   load: (pageNumber: number) => Promise<readonly T[]>;
   pageCount: number;
 };
+
+type LoadedPages<T> = { firstItems: readonly T[]; items: readonly T[]; pageNumber: number };
