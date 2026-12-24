@@ -10,7 +10,7 @@ import {
   parsedScript,
 } from '#source/checks/file-kinds';
 import { listFiles, relativePathOf } from '#source/checks/files';
-import { stripJsonComments } from '#source/checks/oxlint-rules';
+import { jsonWithComments } from '#source/checks/oxlint-rules';
 
 const LIST_MARKER = '- ';
 const MIN_SORTABLE_LITERAL_COUNT = 2;
@@ -90,9 +90,10 @@ function pathTextProblems(
 
 function jsonFileProblems(filePath: string): readonly string[] {
   const text = readFileSync(filePath, 'utf8');
-  const source = isOxlintConfigFile(filePath) ? stripJsonComments(text) : text;
   try {
-    const value: unknown = JSON.parse(source);
+    const value: unknown = isOxlintConfigFile(filePath)
+      ? jsonWithComments(filePath, text)
+      : JSON.parse(text);
     return jsonKeyProblems(filePath, value, '$');
   } catch {
     return [`${filePath} is not valid JSON`];

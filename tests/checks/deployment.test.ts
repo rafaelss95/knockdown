@@ -4,12 +4,11 @@ import { expect, test } from 'vitest';
 import {
   backupKeys,
   databaseIdFrom,
-  databaseName,
+  DATABASE_NAME,
   deployConfiguration,
   deploySettings,
   restorePointFrom,
 } from '#source/checks/deployment';
-import { stripJsonComments } from '#source/checks/oxlint-rules';
 import {
   auctionInstant,
   DAILY_RUN_CLOCK_TIME,
@@ -32,7 +31,7 @@ test('skips the deploy until both Cloudflare secrets exist', () => {
 });
 
 test('finds the knockdown database in the wrangler list', () => {
-  expect(databaseName()).toBe('knockdown');
+  expect(DATABASE_NAME).toBe('knockdown');
   expect(
     databaseIdFrom(
       JSON.stringify([
@@ -91,7 +90,7 @@ test('reads the restore point the restore script takes', () => {
 
 test('runs the daily job at the time the interface names', () => {
   const configuration: unknown = JSON.parse(
-    stripJsonComments(readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8')),
+    readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8'),
   );
   expect(configuration).toMatchObject({
     triggers: { crons: [`0 ${String(DAILY_RUN_HOUR_IN_UTC)} * * *`] },

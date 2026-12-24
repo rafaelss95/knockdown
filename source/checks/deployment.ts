@@ -1,13 +1,11 @@
-import { stripJsonComments } from '#source/checks/oxlint-rules';
-
-const DATABASE_NAME = 'knockdown';
+export const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;
 const restorePointPattern = /^--(?:bookmark|timestamp)=\S+$/u;
-const BACKUP_BUCKET = 'knockdown-backups';
+export const BACKUP_BUCKET = 'knockdown-backups';
 const WEEK_IN_MILLISECONDS = 604_800_000;
 const WEEKLY_BACKUP_COUNT = 8;
 const MONTH_DIGIT_COUNT = 2;
-const MISSING_DAILY_RUN_QUERY =
+export const MISSING_DAILY_RUN_QUERY =
   "SELECT COUNT(*) AS missing_count FROM purchase_groups WHERE is_deleted = 0 AND NOT EXISTS (SELECT 1 FROM activities WHERE activities.group_id = purchase_groups.id AND activities.kind = 'daily-run' AND activities.created_at >= date('now'))";
 
 export function deploySettings(
@@ -24,40 +22,23 @@ export function deploySettings(
   };
 }
 
-export function databaseName(): string {
-  return DATABASE_NAME;
-}
-
 export function databaseIdFrom(listOutput: string, name: string = DATABASE_NAME): string | null {
   const parsed: unknown = JSON.parse(listOutput);
   if (!Array.isArray(parsed)) {
     return null;
   }
   const entries: readonly unknown[] = parsed;
-  for (const entry of entries) {
-    if (typeof entry !== 'object' || entry == null) {
-      continue;
-    }
-    const record: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(entry));
-    if (record.name === name && typeof record.uuid === 'string') {
-      return record.uuid;
-    }
-  }
-  return null;
-}
-
-export function backupBucket(): string {
-  return BACKUP_BUCKET;
+  const uuid = fieldOf(
+    entries.find((entry) => fieldOf(entry, 'name') === name),
+    'uuid',
+  );
+  return typeof uuid === 'string' ? uuid : null;
 }
 
 export function backupKeys(moment: Date): readonly string[] {
   const weekSlot = Math.floor(moment.getTime() / WEEK_IN_MILLISECONDS) % WEEKLY_BACKUP_COUNT;
   const month = String(moment.getUTCMonth() + 1).padStart(MONTH_DIGIT_COUNT, '0');
   return [`weekly/week-${String(weekSlot)}.sql.gz`, `monthly/month-${month}.sql.gz`];
-}
-
-export function missingDailyRunQuery(): string {
-  return MISSING_DAILY_RUN_QUERY;
 }
 
 export function missingDailyRunCountFrom(executeOutput: string): number {
@@ -93,7 +74,7 @@ export function deployConfiguration(
   databaseId: string,
   settings: DeploySettings,
 ): string {
-  const base: unknown = JSON.parse(stripJsonComments(baseText));
+  const base: unknown = JSON.parse(baseText);
   if (typeof base !== 'object' || base == null) {
     throw new TypeError('wrangler.json is not an object');
   }

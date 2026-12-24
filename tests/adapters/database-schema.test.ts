@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { softDeletedTableNames } from '#source/checks/sql-audit-rules';
+import { softDeletedTables } from '#source/checks/sql-audit-rules';
 import { migratedColumns } from '#tests/support/sqlite-database';
 
 const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'];
@@ -20,5 +20,5 @@ test('marks deleted rows instead of removing them in the tables people delete fr
   const marked = [...migratedColumns()]
     .filter(([, names]) => names.includes(DELETED_COLUMN))
     .map(([table]) => table);
-  expect(marked).toEqual(softDeletedTableNames());
+  expect(marked).toEqual(softDeletedTables);
 });

@@ -1,9 +1,9 @@
 import { wrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
 import {
-  databaseName,
+  DATABASE_NAME,
   deploySettings,
   missingDailyRunCountFrom,
-  missingDailyRunQuery,
+  MISSING_DAILY_RUN_QUERY,
 } from '#source/checks/deployment';
 
 const settings = deploySettings(process.env);
@@ -16,11 +16,11 @@ if (settings == null) {
     wrangler([
       'd1',
       'execute',
-      databaseName(),
+      DATABASE_NAME,
       '--remote',
       '--json',
       '--command',
-      missingDailyRunQuery(),
+      MISSING_DAILY_RUN_QUERY,
       '--config',
       configurationFile,
     ]),

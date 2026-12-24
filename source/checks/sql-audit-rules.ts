@@ -6,7 +6,7 @@ const DATABASE_FOLDER = `${sep}source${sep}adapters${sep}database${sep}`;
 export const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
 const updateColumns = ['updated_at', 'updated_by'] as const;
 const removableTables = ['notification_states'] as const;
-const softDeletedTables = [
+export const softDeletedTables = [
   'bids',
   'comparables',
   'cost_lines',
@@ -17,10 +17,6 @@ const softDeletedTables = [
   'memberships',
   'purchase_groups',
 ] as const;
-
-export function softDeletedTableNames(): readonly string[] {
-  return softDeletedTables;
-}
 
 export function sqlAuditProblems(filePath: string, text: string): readonly string[] {
   if (!isTypeScriptSourceFile(filePath) || !filePath.includes(DATABASE_FOLDER)) {

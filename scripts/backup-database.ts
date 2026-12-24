@@ -2,21 +2,21 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createDatabase, wrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
 import {
-  maximumCheckedRowCount,
+  MAXIMUM_CHECKED_ROW_COUNT,
   restoreCheckConfiguration,
-  restoreCheckDatabaseName,
+  RESTORE_CHECK_DATABASE_NAME,
   restoreProblems,
   rowCountQuery,
   rowCountsFrom,
   tableNamesFrom,
-  tableNamesQuery,
+  TABLE_NAMES_QUERY,
   totalRowCount,
 } from '#source/checks/backup-check';
 import {
-  backupBucket,
+  BACKUP_BUCKET,
   backupKeys,
   databaseIdFrom,
-  databaseName,
+  DATABASE_NAME,
   deploySettings,
 } from '#source/checks/deployment';
 
@@ -31,13 +31,13 @@ if (settings == null) {
   process.exitCode = 1;
 } else {
   const configurationFile = writtenDeployConfiguration(settings, false);
-  const tableNames = tableNamesFrom(executed(databaseName(), configurationFile, tableNamesQuery()));
+  const tableNames = tableNamesFrom(executed(DATABASE_NAME, configurationFile, TABLE_NAMES_QUERY));
   const countQuery = rowCountQuery(tableNames);
-  const before = rowCountsFrom(executed(databaseName(), configurationFile, countQuery));
+  const before = rowCountsFrom(executed(DATABASE_NAME, configurationFile, countQuery));
   wrangler([
     'd1',
     'export',
-    databaseName(),
+    DATABASE_NAME,
     '--remote',
     '--skip-confirmation',
     '--output',
@@ -45,7 +45,7 @@ if (settings == null) {
     '--config',
     configurationFile,
   ]);
-  const after = rowCountsFrom(executed(databaseName(), configurationFile, countQuery));
+  const after = rowCountsFrom(executed(DATABASE_NAME, configurationFile, countQuery));
   execFileSync('gzip', ['--force', EXPORT_FILE]);
   const keys = backupKeys(new Date());
   for (const key of keys) {
@@ -53,7 +53,7 @@ if (settings == null) {
       'r2',
       'object',
       'put',
-      `${backupBucket()}/${key}`,
+      `${BACKUP_BUCKET}/${key}`,
       '--file',
       COMPRESSED_FILE,
       '--content-type',
@@ -63,15 +63,15 @@ if (settings == null) {
       configurationFile,
     ]);
   }
-  process.stdout.write(`Saved the backup as ${keys.join(' and ')} in ${backupBucket()}.\n`);
+  process.stdout.write(`Saved the backup as ${keys.join(' and ')} in ${BACKUP_BUCKET}.\n`);
   const rowCount = totalRowCount(after);
   const [checkedKey = ''] = keys;
-  if (rowCount > maximumCheckedRowCount()) {
+  if (rowCount > MAXIMUM_CHECKED_ROW_COUNT) {
     process.stdout.write(
       `Skipped the restore check: ${String(rowCount)} rows would pass half of the daily rows written of the Free plan.\n`,
     );
   } else {
-    const problems = restoredProblems(`${backupBucket()}/${checkedKey}`, countQuery, {
+    const problems = restoredProblems(`${BACKUP_BUCKET}/${checkedKey}`, countQuery, {
       after,
       before,
     });
@@ -107,7 +107,7 @@ function restoredProblems(
 ): readonly string[] {
   wrangler(['r2', 'object', 'get', objectPath, '--file', DOWNLOADED_FILE, '--remote']);
   execFileSync('gzip', ['--decompress', '--force', DOWNLOADED_FILE]);
-  const name = restoreCheckDatabaseName();
+  const name = RESTORE_CHECK_DATABASE_NAME;
   removeDatabase(name);
   createDatabase(name);
   const databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']), name);

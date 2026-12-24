@@ -1,7 +1,7 @@
+import ts from 'typescript';
 import { isOxlintConfigFile } from '#source/checks/file-kinds';
 import { formatList } from '#source/checks/format-list';
 
-const commentMarkerLength = 2;
 const recommendedCategories = ['correctness', 'pedantic', 'perf', 'style', 'suspicious'];
 const requiredMagicNumberOptions: ReadonlyMap<string, string> = new Map([
   ['ignoreArrayIndexes', 'array indexes'],
@@ -21,8 +21,8 @@ export function oxlintConfigProblems(filePath: string, text: string): readonly s
   if (!isOxlintConfigFile(filePath)) {
     return [];
   }
-  const config = parsedConfig(text);
-  if (config == null) {
+  const config = jsonWithComments(filePath, text);
+  if (!isRecord(config)) {
     return [`${filePath} oxlint config is not valid JSON`];
   }
   const problems = [
@@ -34,69 +34,9 @@ export function oxlintConfigProblems(filePath: string, text: string): readonly s
   return problems.map((problem) => `${filePath} ${problem}`);
 }
 
-export function stripJsonComments(text: string): string {
-  let result = '';
-  let isInString = false;
-  let hasEscaped = false;
-  let index = 0;
-  while (index < text.length) {
-    const current = text[index] ?? '';
-    const next = text[index + 1] ?? '';
-    if (isInString) {
-      result += current;
-      if (hasEscaped) {
-        hasEscaped = false;
-        index += 1;
-        continue;
-      }
-      switch (current) {
-        case '\\':
-          hasEscaped = true;
-          break;
-        case '"':
-          isInString = false;
-          break;
-      }
-      index += 1;
-      continue;
-    }
-    if (current === '"') {
-      isInString = true;
-      result += current;
-      index += 1;
-      continue;
-    }
-    if (current === '/' && next === '/') {
-      index += commentMarkerLength;
-      while (index < text.length && text[index] !== '\n') {
-        index += 1;
-      }
-      continue;
-    }
-    if (current === '/' && next === '*') {
-      index += commentMarkerLength;
-      while (index < text.length && !(text[index] === '*' && text[index + 1] === '/')) {
-        index += 1;
-      }
-      index += commentMarkerLength;
-      continue;
-    }
-    result += current;
-    index += 1;
-  }
-  return result;
-}
-
-function parsedConfig(text: string): JsonRecord | null {
-  try {
-    const value: unknown = JSON.parse(stripJsonComments(text));
-    if (!isRecord(value)) {
-      return null;
-    }
-    return value;
-  } catch {
-    return null;
-  }
+export function jsonWithComments(filePath: string, text: string): unknown {
+  const parsed = ts.parseConfigFileTextToJson(filePath, text);
+  return parsed.error == null ? parsed.config : null;
 }
 
 function categoryProblems(categories: unknown): readonly string[] {
