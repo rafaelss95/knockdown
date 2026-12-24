@@ -4,7 +4,7 @@ import type { RequestedBid } from '#source/client/features/common/bid-form';
 import type { LotPageView } from '#source/contract/api';
 import type { BidView, LotAnalysis } from '#source/contract/shared';
 import type { BidTerms } from '#source/domain/bid';
-import { changeBidProgressStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
+import { changeBidProgressStatus, placeBid, simulateBid, undoBid } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge } from '#source/client/design-system/badge';
@@ -62,8 +62,8 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
     const isDone = await action.attempt(async () => {
       const bid = bidFrom(form);
       if (needsConfirmation(bid.progressStatus)) {
-        const view = await loadLotAtBid(opportunityId, bid.amountInCents);
-        setPending({ ...bid, analysis: view.analysis });
+        const { analysis } = await simulateBid(opportunityId, bid.amountInCents);
+        setPending({ ...bid, analysis });
         return;
       }
       props.onView(await placeBid(opportunityId, { ...bid, isConfirmed: false }));

@@ -81,7 +81,7 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   );
   expect(simulated.analysis.bidInCents).toBe(SIMULATED_BID_IN_CENTS);
   await expect(problemsOf(client.get(`${lotPath}/simulation?bid=lots`))).resolves.toEqual(['bid']);
-  await expect(problemsOf(client.get(`${lotPath}?bid=-1`))).resolves.toEqual(['bid']);
+  await expect(problemsOf(client.get(`${lotPath}/simulation?bid=-1`))).resolves.toEqual(['bid']);
   const dossier = await jsonOf(dossierViewSchema, client.get(`${lotPath}/dossier`));
   expect(dossier.generatedBy).toBe('owner');
   expect(dossier.lot.opportunity.id).toBe(view.opportunity.id);
