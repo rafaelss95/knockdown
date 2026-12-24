@@ -9,7 +9,6 @@ import type {
 } from '#source/contract/api';
 import type { GroupPlan } from '#source/domain/group';
 import { simulateGroup } from '#source/client/api/lots';
-import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { DataView } from '#source/client/design-system/data-view';
@@ -26,6 +25,7 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { useViewAction } from '#source/client/features/common/view-action';
 import {
   basisPointsToField,
   centsToField,
@@ -48,7 +48,7 @@ const shareModeOptions = Object.values(ShareMode).map((mode) => ({
 export function SimulationTool(props: SimulationToolProps): ReactNode {
   const { lot, opportunityId } = props;
   const [simulated, setSimulated] = useState<GroupSimulationView | null>(null);
-  const [problems, setProblems] = useState<readonly string[]>([]);
+  const action = useViewAction<GroupSimulationView>(setSimulated);
   const rows: readonly SimulationRow[] = [
     ...lot.analysis.members.map((member) => ({
       contribution: centsToField(member.maximumContributionInCents),
@@ -63,12 +63,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
   ];
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    try {
-      setSimulated(await simulateGroup(opportunityId, simulationFrom(form)));
-      setProblems([]);
-    } catch (error) {
-      setProblems(problemsOf(error));
-    }
+    await action.run(async () => simulateGroup(opportunityId, simulationFrom(form)));
   };
   return (
     <Stack gap={Space.XLARGE}>
@@ -97,7 +92,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
             />
           </FieldRow>
         ))}
-        <ProblemList problems={problems} />
+        <ProblemList problems={action.problems()} />
       </PageForm>
       {simulated == null ? null : <SimulationResult simulated={simulated} />}
     </Stack>

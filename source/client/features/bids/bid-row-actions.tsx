@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { BidRequest } from '#source/contract/api';
 import type { GroupBid } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
 import { editBid, undoBid } from '#source/client/api/lots';
-import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
@@ -16,6 +14,7 @@ import { MoneyField } from '#source/client/design-system/money-field';
 import { SelectField } from '#source/client/design-system/select-field';
 import { bidFrom } from '#source/client/features/common/bid-form';
 import { paymentOptions } from '#source/client/features/common/payment-options';
+import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField, formatShortMoment } from '#source/client/format';
 import { bidProgressStatusLabel, stageLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
@@ -32,38 +31,23 @@ const stageOptions = [
 
 export function BidRowActions(props: BidRowActionsProps): ReactNode {
   const account = useAccount();
-  const [problems, setProblems] = useState<readonly string[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
+  const action = useViewAction<unknown>(props.onChanged);
   const { bid, opportunity } = props.item;
   if (account.view?.person.id !== bid.createdBy) {
     return null;
   }
-  const run = async (work: () => Promise<unknown>): Promise<boolean> => {
-    setIsSaving(true);
-    try {
-      await work();
-      setProblems([]);
-      props.onChanged();
-      return true;
-    } catch (error) {
-      setProblems(problemsOf(error));
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
-  };
   const progressStatuses = [bid.progressStatus, ...bid.nextProgressStatuses];
   return (
     <RowActions>
       <FormDialog
         doneText={copy.bid.updated}
-        isSaving={isSaving}
+        isSaving={action.isSaving()}
         isTriggerIconOnly
         note={lastModifiedText(formatShortMoment(bid.updatedAt))}
         onSubmit={async (form) =>
-          run(async () => editBid(opportunity.id, bid.id, editRequest(form)))
+          action.run(async () => editBid(opportunity.id, bid.id, editRequest(form)))
         }
-        problems={problems}
+        problems={action.problems()}
         route={dialogRoute('edit-bid', bid.id)}
         title={copy.bid.edit}
         triggerIcon={PenIcon}
@@ -107,8 +91,8 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         </FieldRow>
       </FormDialog>
       <AlertDialog
-        isBusy={isSaving}
-        onConfirm={async () => run(async () => undoBid(opportunity.id, bid.id))}
+        isBusy={action.isSaving()}
+        onConfirm={async () => action.run(async () => undoBid(opportunity.id, bid.id))}
         text={copy.bid.removeText}
         title={copy.bid.remove}
         trigger={{ icon: TrashIcon, label: copy.action.remove }}
