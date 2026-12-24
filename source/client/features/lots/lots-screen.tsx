@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list';
 import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
@@ -159,8 +159,9 @@ function LotResults(props: LotResultsProps): ReactNode {
       {list.hasMore ? (
         <ListSentinel
           isLoading={list.isLoading}
+          isWatching={list.isWatching}
           loadingText={copy.lot.loadingMore}
-          sentinel={list.sentinel}
+          onReached={list.handleReached}
         />
       ) : null}
     </>
@@ -208,6 +209,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
     },
     pageCount: props.view.list.page.pageCount,
   });
+  const { groupId, onRefresh } = props;
+  const target = useMemo(() => ({ groupId, onDone: onRefresh }), [groupId, onRefresh]);
   const chosenItems = list.items.filter((item) => chosenIds.has(item.opportunity.id));
   const shownChoice: ReadonlySet<string> = new Set(chosenItems.map((item) => item.opportunity.id));
   const hasLots = props.view.list.totalCount > 0 || props.view.archivedCount > 0;
@@ -306,7 +309,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
             list={list}
             listPath={listPath}
             selection={isSelecting ? { chosenIds: shownChoice, onChange: setChosenIds } : null}
-            target={{ groupId: props.groupId, onDone: props.onRefresh }}
+            target={target}
             view={shownView}
           />
         </>

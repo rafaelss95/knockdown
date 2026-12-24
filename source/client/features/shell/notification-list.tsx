@@ -15,7 +15,7 @@ import {
   IconButtonShape,
 } from '#source/client/design-system/button';
 import { CheckIcon, CircleDotIcon } from '#source/client/design-system/icon';
-import { useFailureRetry, useSentinel } from '#source/client/design-system/infinite-list';
+import { useFailureRetry } from '#source/client/design-system/infinite-list';
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextLink } from '#source/client/design-system/text-link';
@@ -54,9 +54,6 @@ export function NotificationList(props: NotificationListProps): ReactNode {
       setIsLoading(false);
     }
   };
-  const sentinel = useSentinel(hasMore && !failure.hasFailed && !isLoading, () => {
-    void loadOlder();
-  });
   const mark = async (activityNumber: number, isRead: boolean): Promise<void> => {
     props.onView(
       await (isRead ? readNotification(activityNumber) : unreadNotification(activityNumber)),
@@ -95,8 +92,9 @@ export function NotificationList(props: NotificationListProps): ReactNode {
       {hasMore ? (
         <ListSentinel
           isLoading={isLoading}
+          isWatching={!failure.hasFailed && !isLoading}
           loadingText={copy.notification.loadingMore}
-          sentinel={sentinel}
+          onReached={loadOlder}
         />
       ) : null}
     </>

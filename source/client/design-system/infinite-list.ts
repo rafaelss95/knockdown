@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const RETRY_DELAY_IN_MILLISECONDS = 2000;
 
@@ -8,21 +8,16 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
   const [pageNumber, setPageNumber] = useState(source.firstPageNumber);
   const [isLoading, setIsLoading] = useState(false);
   const failure = useFailureRetry();
-  const latest = useRef(source);
-  useEffect(() => {
-    latest.current = source;
-  });
   if (base !== source.firstItems) {
     setBase(source.firstItems);
     setItems(source.firstItems);
     setPageNumber(source.firstPageNumber);
   }
   const hasMore = pageNumber < source.pageCount;
-  const loadMore = useCallback(async (): Promise<void> => {
-    const current = latest.current;
+  const loadMore = async (): Promise<void> => {
     setIsLoading(true);
     try {
-      const next = await current.load(pageNumber + 1);
+      const next = await source.load(pageNumber + 1);
       setItems((shown) => [...shown, ...next]);
       setPageNumber(pageNumber + 1);
     } catch {
@@ -30,11 +25,14 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
     } finally {
       setIsLoading(false);
     }
-  }, [failure, pageNumber]);
-  const sentinel = useSentinel(hasMore && !failure.hasFailed && !isLoading, () => {
-    void loadMore();
-  });
-  return { hasMore, isLoading, items, sentinel };
+  };
+  return {
+    handleReached: loadMore,
+    hasMore,
+    isLoading,
+    isWatching: !failure.hasFailed && !isLoading,
+    items,
+  };
 }
 
 export function useFailureRetry(): FailureRetry {
@@ -58,33 +56,6 @@ export function useFailureRetry(): FailureRetry {
   };
 }
 
-export function useSentinel(
-  isWatching: boolean,
-  onReached: () => void,
-): (element: HTMLElement | null) => void {
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  const latest = useRef(onReached);
-  useEffect(() => {
-    latest.current = onReached;
-  });
-  useEffect(() => {
-    if (element == null || !isWatching || typeof IntersectionObserver !== 'function') {
-      return stopNothing;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.unobserve(element);
-        latest.current();
-      }
-    });
-    observer.observe(element);
-    return () => {
-      observer.unobserve(element);
-    };
-  }, [element, isWatching]);
-  return setElement;
-}
-
 function stopNothing(): null {
   return null;
 }
@@ -92,10 +63,11 @@ function stopNothing(): null {
 type FailureRetry = { fail: () => void; hasFailed: boolean };
 
 export type InfiniteList<T> = {
+  handleReached: () => Promise<void>;
   hasMore: boolean;
   isLoading: boolean;
+  isWatching: boolean;
   items: readonly T[];
-  sentinel: (element: HTMLElement | null) => void;
 };
 
 export type InfiniteSource<T> = {
