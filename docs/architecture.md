@@ -125,6 +125,8 @@ Every use case that changes data a member typed also adds an activity through `m
 
 The address is the source of truth of the app (D-102). The route, the filters, the order, and an open dialog live in the address, and a screen reads them from it. A change of filter or a click that opens a dialog changes the address, and the screen follows. A component keeps state of its own only for what is not worth a link, such as the choices of a list before it closes or the text being typed. So a person can copy the address and send it, and whoever opens it sees the same screen with the same dialog open.
 
+The lots screen and the funnel draw as little as they can (D-109). A card or a table row takes plain values and callbacks that stay the same, so it is drawn again only when its own lot or its own choice changes. The first lots of a result show before the rest, and the rest follows without blocking the screen. The list that waits lives in a component that mounts with the loaded result, so a lot of the old filter never stays on the screen.
+
 A call that answers 401, or an Access redirect, reloads the page so Access can sign the person in again, without showing the end of the session first. Only when the page already reloaded in the last 30 seconds does the screen show the sign-in panel. Any other failure shows a panel with a button that tries again.
 
 ## Requests

@@ -570,7 +570,7 @@ Why: one place decides, so the phone, the laptop, and the daily job always agree
 
 ### D-96 Every dialog has an address
 
-Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`. A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before. When the session expires, every dialog closes and the routes leave the address.
+Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`. A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before. When the session expires, every dialog closes and the routes leave the address. Only one dialog on the page may hold a route at a time, because a closed dialog removes its route from the address. A list therefore has one set of action dialogs for all its rows, and the dialog receives the lots it acts on.
 
 Why: the owner wants every dialog reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
 
@@ -662,6 +662,12 @@ Why: the Worker asked for one table at a time, so a lot page made over twenty tr
 Vite groups what several screens share into a few chunks, named in `vite.config.ts`, and keeps the libraries of the first script apart from the code of the app, so a release leaves them in the browser. The build adds one rule per built file to `_headers`, and the browser keeps each of those files for a year without asking. The fonts live in `source/client/fonts`, so the build puts their content in their names too, and a changed font reaches the person at once. The rules never cover the whole assets folder, because a missing file answers the page, and the browser would keep that page under the name of the script. Cloudflare reads a hundred rules, so the largest files get theirs first.
 
 Why: a visit asked for more than seventy files, one group after the other, and the list of a screen started only after all its scripts had run. On a phone the page stayed blank until the first script ran, and a second visit asked again for every file.
+
+### D-109 A long list draws only what changed
+
+The drag, the open menu, and the move in progress of the funnel live in stores outside the state of the screen, and a card or a lane reads only the value it draws. The board and the discarded sheet each mount one move menu, placed at the handle that was pressed, and a menu opened inside a dialog or a sheet sits right above it. A lane shows its first cards and more as its end comes near, and a card the person just moved always shows. When the board loads again, a lot with the same content keeps its earlier object, so its card is not drawn again. The place a person gave a card wins over the loaded one only while the move waits for its answer.
+
+Why: with a few hundred lots, each step of a drag, each menu, and each change of a filter drew every card again. On a phone the drag lagged behind the finger, and the screen did not answer while a page of lots was added.
 
 ## Inputs needed from the owner
 
