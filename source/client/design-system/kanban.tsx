@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { useCallback, useState } from 'react';
 import {
@@ -114,6 +114,16 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
   return scroller;
 }
 
+export function cardHandle(cardId: string): RefObject<HTMLElement | null> {
+  return {
+    get current() {
+      return document.querySelector<HTMLElement>(
+        `[data-card="${cardId}"]:not([data-leaving]) .card-handle`,
+      );
+    },
+  };
+}
+
 export function KanbanSlot(props: KanbanSlotProps): ReactNode {
   return (
     <motion.li
@@ -145,6 +155,7 @@ export function KanbanCard(props: KanbanCardProps): ReactNode {
       className="card"
       data-card={props.cardId}
       data-dragging={isDragged ? 'true' : undefined}
+      data-leaving={isPresent ? undefined : 'true'}
       data-tone={props.isHighlighted ? 'success' : undefined}
       exit={{ opacity: 0, scale: 0.96 }}
       initial={props.isArriving ? { opacity: 0, scale: 0.96 } : false}

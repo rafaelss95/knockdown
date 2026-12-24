@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FunnelBoard, LaneCard } from '#source/client/features/funnel/funnel-moves';
 import { copy } from '#source/client/copy';
+import { cardHandle } from '#source/client/design-system/kanban';
 import { Menu } from '#source/client/design-system/menu';
 import { cardOf } from '#source/client/features/funnel/funnel-moves';
 import { useStoreValue } from '#source/client/store';
@@ -10,20 +11,25 @@ import { funnelColumns } from '#source/domain/funnel';
 
 export function CardMenu(props: CardMenuProps): ReactNode {
   const { board } = props;
-  const chooser = useStoreValue(board.view, (view) => view.chooser);
-  const card = chooser == null ? null : cardOf(props.cards, chooser.opportunityId);
-  const [shown, setShown] = useState<ShownMenu | null>(null);
-  const anchor = chooser?.anchor ?? null;
-  if (card != null && (shown?.card !== card || shown.anchor !== anchor)) {
-    setShown({ anchor, card });
+  const card = cardOf(
+    props.cards,
+    useStoreValue(board.view, (view) => view.chooserId),
+  );
+  const [shown, setShown] = useState(card);
+  if (card != null && shown !== card) {
+    setShown(card);
   }
-  if (shown == null) {
+  const anchor = useMemo(
+    () => (shown == null ? null : cardHandle(shown.item.opportunity.id)),
+    [shown],
+  );
+  if (shown == null || anchor == null) {
     return null;
   }
-  const opportunityId = shown.card.item.opportunity.id;
+  const opportunityId = shown.item.opportunity.id;
   return (
     <Menu.Anchored
-      anchor={shown.anchor}
+      anchor={anchor}
       isOpen={card != null}
       key={opportunityId}
       label={copy.action.moveTo}
@@ -32,12 +38,12 @@ export function CardMenu(props: CardMenuProps): ReactNode {
       }}
     >
       {funnelColumns
-        .filter((column) => column !== shown.card.column)
+        .filter((column) => column !== shown.column)
         .map((column) => (
           <Menu.Action
             key={column}
             onClick={() => {
-              board.request(shown.card, column);
+              board.request(shown, column);
             }}
           >
             {funnelColumnLabel(column)}
@@ -48,5 +54,3 @@ export function CardMenu(props: CardMenuProps): ReactNode {
 }
 
 type CardMenuProps = { board: FunnelBoard; cards: readonly LaneCard[] };
-
-type ShownMenu = { anchor: HTMLElement | null; card: LaneCard };

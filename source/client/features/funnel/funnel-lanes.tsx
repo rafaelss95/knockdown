@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import type { CardDrag, DragView } from '#source/client/features/funnel/card-drag';
 import type {
   BoardView,
@@ -143,6 +143,7 @@ function FunnelLaneSection(props: FunnelLaneProps): ReactNode {
         board={props.board}
         cards={cards}
         drag={props.drag}
+        laneId={lane.target}
         look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
         notes={emptyNotes}
         slot={isTarget ? <KanbanSlot key="slot" label={copy.import.dropHere} /> : null}
@@ -153,7 +154,7 @@ function FunnelLaneSection(props: FunnelLaneProps): ReactNode {
 
 function LaneCards(props: LaneCardsProps): ReactNode {
   const { board, notes } = props;
-  const page = useLanePage(board, props.cards);
+  const page = useLanePage(board, props.laneId, props.cards);
   return (
     <>
       <KanbanCards>
@@ -236,6 +237,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
               board={board}
               cards={cards}
               drag={drag}
+              laneId={FunnelColumn.DISCARDED}
               look={CardLook.SHEET}
               notes={notes}
               slot={null}
@@ -250,17 +252,13 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
 
 function FunnelCard(props: FunnelCardProps): ReactNode {
   const { board, drag, item } = props;
-  const handle = useRef<HTMLButtonElement | null>(null);
   const opportunityId = item.opportunity.id;
   const title = lotTitle(item.opportunity.lot);
   const dragOffset = useStoreValue(drag.view, (view) =>
     view.draggedId === opportunityId ? view.offset : null,
   );
   const isBusy = useStoreValue(board.view, (view) => view.busyId === opportunityId);
-  const isChoosing = useStoreValue(
-    board.view,
-    (view) => view.chooser?.opportunityId === opportunityId,
-  );
+  const isChoosing = useStoreValue(board.view, (view) => view.chooserId === opportunityId);
   return (
     <KanbanCard
       cardId={opportunityId}
@@ -279,12 +277,11 @@ function FunnelCard(props: FunnelCardProps): ReactNode {
           if (drag.consumeDrag()) {
             return;
           }
-          board.choose(opportunityId, handle.current);
+          board.choose(opportunityId);
         }}
         onPointerDown={(event) => {
           drag.press(opportunityId, event);
         }}
-        ref={handle}
         tooltip={copy.action.move}
       />
     </KanbanCard>
@@ -446,6 +443,7 @@ type LaneCardsProps = {
   board: FunnelBoard;
   cards: readonly LaneCard[];
   drag: CardDrag;
+  laneId: FunnelColumn;
   look: CardLook;
   notes: CardNotes;
   slot: ReactNode;

@@ -6,6 +6,7 @@ import { noop } from '#source/client/design-system/noop';
 import { lotPath } from '#source/client/paths';
 import { movedText } from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
+import { shownToast } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
@@ -14,6 +15,7 @@ import { sampleLot } from '#tests/support/ports';
 
 const CARD_COUNT = 5;
 const MOVE_COUNT = 3;
+const REFUSED_STATUS = 400;
 const STEP_IN_PIXELS = 40;
 
 vi.mock(import('#source/client/paths'), async (importOriginal) => {
@@ -96,27 +98,84 @@ test('keeps a card in its new lane while its move waits and the board loads agai
   const { cards, worker } = await openedBoard();
   const [answered, waiting, theirs] = cards;
   await moveForOthers(worker, theirs, FunnelColumn.READY_TO_BID);
-  const workerFetch = window.fetch;
-  const held = Promise.withResolvers<null>();
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (input.includes(cardId(waiting))) {
-      await held.promise;
-    }
-    return workerFetch(input, options);
-  });
-  fireEvent.click(handleOf(waiting));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
+  const release = await heldMoveToAnalysis(waiting);
   await moveToAnalysis(answered);
   await waitFor(() => {
     expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(theirs));
   });
   expect(laneOf(waiting)).toBe(FunnelColumn.IN_ANALYSIS);
-  held.resolve(null);
+  release();
   await expect(
     screen.findByText(movedText(cardTitle(waiting), FunnelColumn.IN_ANALYSIS)),
   ).resolves.toBeDefined();
   expect(laneOf(waiting)).toBe(FunnelColumn.IN_ANALYSIS);
 });
+
+test('puts a refused move back where the last loaded board has the card', async () => {
+  const { cards, worker } = await openedBoard();
+  const [answered, refused] = cards;
+  const release = await heldMoveToAnalysis(refused);
+  await moveForOthers(worker, refused, FunnelColumn.READY_TO_BID);
+  await moveToAnalysis(answered);
+  expect(laneOf(refused)).toBe(FunnelColumn.IN_ANALYSIS);
+  release();
+  await waitFor(() => {
+    expect(laneOf(refused)).toBe(FunnelColumn.READY_TO_BID);
+  });
+});
+
+test('puts a refused move back in the lane of the move before it', async () => {
+  const { cards } = await openedBoard();
+  const [moved] = cards;
+  await moveToAnalysis(moved);
+  const workerFetch = window.fetch;
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) =>
+    options?.method === 'POST'
+      ? Response.json({ problems: [] }, { status: REFUSED_STATUS })
+      : workerFetch(input, options),
+  );
+  const card = document.querySelector(`[data-card="${cardId(moved)}"]`) ?? undefined;
+  fireEvent.click(handleOf(card));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneReady }));
+  await expect(shownToast()).resolves.toBeVisible();
+  expect(laneOf(moved)).toBe(FunnelColumn.IN_ANALYSIS);
+});
+
+test('stops offering a lane once the dragged card leaves the board', async () => {
+  const { cards, groupId, worker } = await openedBoard();
+  const [dragged, moved] = cards;
+  const release = await heldMoveToAnalysis(moved);
+  pointAt(FunnelColumn.READY_TO_BID);
+  fireEvent.pointerDown(handleOf(dragged), { button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(window, { clientX: STEP_IN_PIXELS, clientY: 0 });
+  await expect(screen.findByText(copy.import.dropHere)).resolves.toBeVisible();
+  await apiClient(worker.ports).post(`/api/groups/${groupId}/archive`, {
+    opportunityIds: [cardId(dragged)],
+  });
+  release();
+  await waitFor(() => {
+    expect(document.querySelector(`[data-card="${cardId(dragged)}"]`)).toBeNull();
+  });
+  await waitFor(() => {
+    expect(screen.queryByText(copy.import.dropHere)).toBeNull();
+  });
+});
+
+async function heldMoveToAnalysis(card: Element | undefined): Promise<() => void> {
+  const workerFetch = window.fetch;
+  const held = Promise.withResolvers<null>();
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (input.includes(cardId(card))) {
+      await held.promise;
+    }
+    return workerFetch(input, options);
+  });
+  fireEvent.click(handleOf(card));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
+  return () => {
+    held.resolve(null);
+  };
+}
 
 async function moveForOthers(
   worker: LocalWorker,
@@ -145,7 +204,7 @@ async function openedBoard(): Promise<OpenedBoard> {
     expect(shown).toHaveLength(CARD_COUNT);
     return shown;
   });
-  return { cards, worker };
+  return { cards, groupId, worker };
 }
 
 function pointAt(column: FunnelColumn): void {
@@ -180,4 +239,4 @@ function handleOf(card: Element | undefined): Element {
   return card?.querySelector('button') ?? document.body;
 }
 
-type OpenedBoard = { cards: readonly Element[]; worker: LocalWorker };
+type OpenedBoard = { cards: readonly Element[]; groupId: string; worker: LocalWorker };

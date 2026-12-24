@@ -81,7 +81,7 @@ export function useCardDrag(
       drag.current.hasJustDragged = false;
       return wasDragged;
     };
-    return { consumeDrag, press, unlisten: created.unlisten, view };
+    return { cancel: created.stop, consumeDrag, press, unlisten: created.unlisten, view };
   }, []);
   useEffect(
     () => () => {
@@ -104,6 +104,7 @@ function columnAt(x: number, y: number, opportunityId: string): FunnelColumn | n
 }
 
 export type CardDrag = {
+  cancel: () => void;
   consumeDrag: () => boolean;
   press: (opportunityId: string, event: PointerLike) => void;
   view: Store<DragView>;

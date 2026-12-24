@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { useContext, useDeferredValue } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
@@ -70,7 +70,7 @@ function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
     <BaseMenu.Root
       modal={false}
       onOpenChange={(isOpen, details) => {
-        if (isOpen || props.anchor?.contains(eventTarget(details.event)) === true) {
+        if (isOpen || props.anchor.current?.contains(eventTarget(details.event)) === true) {
           return;
         }
         props.onClose();
@@ -294,7 +294,7 @@ type MenuProps = {
 };
 
 type AnchoredMenuProps = {
-  anchor: HTMLElement | null;
+  anchor: RefObject<HTMLElement | null>;
   children: ReactNode;
   isOpen: boolean;
   label: string;

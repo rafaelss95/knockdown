@@ -1,25 +1,37 @@
-import { startTransition, useCallback, useState } from 'react';
+import { startTransition, useCallback, useEffect, useState } from 'react';
+import { NavigationType, useNavigationType } from 'react-router';
 import type { FunnelBoard, LaneCard } from '#source/client/features/funnel/funnel-moves';
+import type { FunnelColumn } from '#source/domain/funnel';
 import { useStoreValue } from '#source/client/store';
 
 const FIRST_CARD_COUNT = 12;
 const NEXT_CARD_COUNT = 24;
+const PAGE_STORAGE_PREFIX = 'lane:';
 
-export function useLanePage(board: FunnelBoard, cards: readonly LaneCard[]): ShownPage {
+export function useLanePage(
+  board: FunnelBoard,
+  laneId: FunnelColumn,
+  cards: readonly LaneCard[],
+): ShownPage {
+  const storageKey = `${PAGE_STORAGE_PREFIX}${board.groupId}:${laneId}`;
+  const isReturning = useNavigationType() === NavigationType.Pop;
   const [page, setPage] = useState<LanePage>(() => ({
     arrivedIds: new Set(),
     cards,
-    shownCount: FIRST_CARD_COUNT,
+    shownCount: isReturning ? storedCount(storageKey) : FIRST_CARD_COUNT,
   }));
   const shownCount = useStoreValue(board.view, (view) =>
     Math.max(
       page.shownCount,
-      countUntil(cards, (id) => id === view.movedId),
+      countUntil(cards, (id) => id === view.movedId || id === view.chooserId),
     ),
   );
   if (page.cards !== cards || page.shownCount !== shownCount) {
     setPage(pageAfter(page, cards, shownCount));
   }
+  useEffect(() => {
+    saveCount(storageKey, page.shownCount);
+  }, [page.shownCount, storageKey]);
   const handleEndReached = useCallback((): void => {
     startTransition(() => {
       setPage((current) => ({
@@ -35,6 +47,24 @@ export function useLanePage(board: FunnelBoard, cards: readonly LaneCard[]): Sho
     hasMore: cards.length > page.shownCount,
     shown: cards.slice(0, page.shownCount),
   };
+}
+
+function storedCount(key: string): number {
+  try {
+    const count = Number(window.sessionStorage.getItem(key));
+    return Number.isInteger(count) ? Math.max(count, FIRST_CARD_COUNT) : FIRST_CARD_COUNT;
+  } catch {
+    return FIRST_CARD_COUNT;
+  }
+}
+
+function saveCount(key: string, count: number): boolean {
+  try {
+    window.sessionStorage.setItem(key, String(count));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function pageAfter(page: LanePage, cards: readonly LaneCard[], shownCount: number): LanePage {

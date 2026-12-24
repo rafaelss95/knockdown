@@ -33,7 +33,7 @@ export function FunnelScreen(): ReactNode {
 
 function FunnelContent(props: FunnelContentProps): ReactNode {
   const { view } = props;
-  const moves = useFunnelMoves(view.items, props.onChanged);
+  const moves = useFunnelMoves(props.groupId, view.items, props.onChanged);
   const isPaused = view.group.assumptions.targetReturnInBasisPoints == null;
   return (
     <>

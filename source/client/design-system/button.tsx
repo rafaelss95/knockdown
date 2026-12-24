@@ -1,4 +1,4 @@
-import type { PointerEvent, ReactNode, RefObject } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
@@ -172,7 +172,6 @@ export function HandleButton(props: HandleButtonProps): ReactNode {
           props.onClick();
         }}
         onPointerDown={props.onPointerDown}
-        ref={props.ref}
         type="button"
       >
         <GripIcon />
@@ -389,7 +388,6 @@ type HandleButtonProps = {
   label: string;
   onClick: () => void;
   onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
-  ref: RefObject<HTMLButtonElement | null>;
   tooltip: string;
 };
 
