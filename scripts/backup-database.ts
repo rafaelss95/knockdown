@@ -1,6 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createDatabase, wrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
+import {
+  createDatabase,
+  executed,
+  wrangler,
+  writtenDeployConfiguration,
+} from '#scripts/cloudflare';
 import {
   maximumCheckedRowCount,
   restoreCheckConfiguration,
@@ -84,20 +89,6 @@ if (settings == null) {
       process.exitCode = 1;
     }
   }
-}
-
-function executed(database: string, configuration: string, query: string): string {
-  return wrangler([
-    'd1',
-    'execute',
-    database,
-    '--remote',
-    '--json',
-    '--command',
-    query,
-    '--config',
-    configuration,
-  ]);
 }
 
 function restoredProblems(
