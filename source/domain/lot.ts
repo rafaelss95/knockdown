@@ -4,6 +4,7 @@ import { SaleType } from '#source/domain/diligence';
 
 export const GROUND_FLOOR_NUMBER = 0;
 export const MAXIMUM_FLOOR_NUMBER = 99;
+export const FLOOR_DIGIT_COUNT = 2;
 
 export enum LotField {
   APPRAISAL_VALUE = 'appraisal-value',

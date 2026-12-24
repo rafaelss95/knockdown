@@ -37,10 +37,9 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { floorText } from '#source/client/texts/sentences';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
-import { LotField } from '#source/domain/lot';
+import { FLOOR_DIGIT_COUNT, LotField } from '#source/domain/lot';
 import { FieldProblem } from '#source/domain/lot-evidence';
 
-const FLOOR_DIGIT_COUNT = 2;
 const elevatorOptions = [
   { label: '-', value: '' },
   { label: screenCopy.decision.answerFor, value: '1' },

@@ -14,7 +14,7 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
-import { centsToField, moneyOrDash } from '#source/client/format';
+import { centsToField, countToField, moneyOrDash } from '#source/client/format';
 import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
@@ -62,7 +62,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         />
         <FieldRow>
           <NumberField
-            defaultValue={scenario.monthsToSale == null ? '' : String(scenario.monthsToSale)}
+            defaultValue={countToField(scenario.monthsToSale)}
             label={screenCopy.scenario.monthsToSale}
             name="monthsToSale"
           />
