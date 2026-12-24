@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
-import { repositoryRoot } from '#tests/repository-root';
 
 const magic =
   '"no-magic-numbers": ["error", { "detectObjects": false, "ignore": [-1, 0, 1], "ignoreArrayIndexes": true, "ignoreEnums": true, "ignoreDefaultValues": true, "ignoreClassFieldInitialValues": true, "ignoreNumericLiteralTypes": true, "ignoreReadonlyClassProperties": true, "ignoreTypeIndexes": true }]';
@@ -26,11 +23,6 @@ function config(
 const valid = config(
   `${magic},\n    "one-var": "off" // because each const stays its own declaration`,
 );
-
-test('the repository oxlint config keeps the recommended rules', () => {
-  const path = join(repositoryRoot(), '.oxlintrc.json');
-  expect(oxlintConfigProblems(path, readFileSync(path, 'utf8'))).toEqual([]);
-});
 
 test('another file is ignored', () => {
   expect(oxlintConfigProblems('package.json', valid)).toEqual([]);

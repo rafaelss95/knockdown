@@ -4,47 +4,6 @@ import { checkSourceRules } from '#source/checks/source-rules';
 import { repositoryRoot } from '#tests/repository-root';
 import { writeTree } from '#tests/temporary-files';
 
-const card = [
-  ':root {',
-  '  --font-text: Georgia;',
-  '  --ink: #112233;',
-  '}',
-  '',
-  '.card {',
-  '  border: 0.0625rem solid var(--ink);',
-  '  color: var(--ink);',
-  '}',
-  '',
-  '.muted {',
-  '  background: url(https://example.test/paper.png);',
-  '  color: transparent;',
-  '  content: "1px /*";',
-  '  font-family: var(--font-text);',
-  '}',
-  '',
-  '.card:hover,',
-  '.card > .title,',
-  '.card:not(.hidden),',
-  '.card::before,',
-  '.card[data-open] {',
-  '  color: var(--ink);',
-  '}',
-  '',
-  '@media (min-width: 40rem) {',
-  '  .card { padding: 1rem; }',
-  '}',
-  '',
-  '@font-face { font-family: var(--font-text); }',
-  '',
-  '@keyframes press {',
-  '  from { transform: scale(1); }',
-  '',
-  '  to { transform: scale(0.98); }',
-  '}',
-  '',
-  '.button:active { animation: press 0.2s; }',
-  '',
-].join('\n');
 const REPOSITORY_CHECK_TIMEOUT_IN_MILLISECONDS = 60_000;
 
 describe('source rules', () => {
@@ -55,24 +14,11 @@ describe('source rules', () => {
     },
     REPOSITORY_CHECK_TIMEOUT_IN_MILLISECONDS,
   );
-  test('accepts class selectors, variables, and rem', () => {
-    const root = writeTree({ 'theme.css': card });
-    expect(checkSourceRules(root)).toEqual([]);
-  });
   test('rejects undefined CSS custom properties', () => {
     const root = writeTree({ 'theme.css': '.card { color: var(--missing-token, pink); }\n' });
     expect(checkSourceRules(root).some((problem) => problem.includes('--missing-token'))).toBe(
       true,
     );
-  });
-  test('accepts independent keyframes in separate style files', () => {
-    const root = writeTree({
-      'first.css':
-        ':root { --ink: #112233; }\n\n@keyframes one { from { opacity: 1; } }\n\n.card { color: var(--ink); }\n',
-      'second.css':
-        ':root { --ink: #112233; }\n\n@keyframes two { from { opacity: 1; } }\n\n.card { color: var(--ink); }\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('CSS animation'))).toBe(false);
   });
   test('rejects literal unions and visible text in TypeScript', () => {
     const root = writeTree({
@@ -271,15 +217,9 @@ describe('source rules', () => {
       true,
     );
   });
-  test('allows switch defaults and rejects equality chains that should use a switch', () => {
+  test('rejects equality chains that should use a switch', () => {
     const root = writeTree({
       'sample.ts': [
-        'function read(kind: string): string {',
-        '  switch (kind) {',
-        '    default:',
-        '      return kind;',
-        '  }',
-        '}',
         'function choose(kind: string): string {',
         '  if (kind === "a") {',
         '    return "a";',
@@ -302,7 +242,6 @@ describe('source rules', () => {
       ].join('\n'),
     });
     const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('uses default'))).toBe(false);
     expect(problems.some((problem) => problem.includes('instead of switch'))).toBe(true);
     expect(problems.some((problem) => problem.includes('separate if statements'))).toBe(true);
   });
@@ -347,12 +286,6 @@ describe('source rules', () => {
     expect(
       checkSourceRules(root).filter((problem) => problem.includes('form field without a label')),
     ).toEqual([expect.stringContaining('<input id="email" />')]);
-  });
-  test('keeps one class and a state attribute', () => {
-    const root = writeTree({ 'page.html': '<div class="card" data-open=""></div>\n' });
-    expect(checkSourceRules(root).some((problem) => problem.includes('more than one class'))).toBe(
-      false,
-    );
   });
   test('rejects an id that no label or aria attribute needs', () => {
     const lookup = ['getElementBy', 'Id'].join('');

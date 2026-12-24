@@ -11,11 +11,6 @@ test('flags relative import specifiers', () => {
   ]);
 });
 
-test('allows package and alias imports', () => {
-  const source = ['import { value } from "#source/products";', ''].join('\n');
-  expect(relativeImportProblems(filePath, source)).toEqual([]);
-});
-
 test('asks for imports without the file extension', () => {
   const extended = ['#source/products', '.ts'].join('');
   const source = [

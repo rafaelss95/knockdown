@@ -13,15 +13,9 @@ export async function fixedStyle(code: string): Promise<string> {
 async function styleWarnings(
   code: string,
   sheet: string = SAMPLE_SHEET,
-): Promise<readonly StyleWarning[]> {
+): Promise<readonly stylelint.Warning[]> {
   const outcome = await lintStyle(code, sheet, false);
-  return outcome.results.flatMap((result) =>
-    result.warnings.map((warning) => ({
-      line: warning.line,
-      rule: warning.rule,
-      text: warning.text,
-    })),
-  );
+  return outcome.results.flatMap((result) => result.warnings);
 }
 
 export async function ruleMessages(code: string, rule: string): Promise<readonly string[]> {
@@ -49,5 +43,3 @@ function lintStyle(
     fix: shouldFix,
   });
 }
-
-type StyleWarning = { line: number; rule: string; text: string };
