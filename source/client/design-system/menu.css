@@ -16,6 +16,10 @@
   z-index: 25;
 }
 
+.menu-positioner[data-layer="dialog"] {
+  z-index: 52;
+}
+
 .menu-panel[data-starting-style],
 .menu-panel[data-ending-style] {
   opacity: 0;

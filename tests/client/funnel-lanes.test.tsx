@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
-import { discardedCountText } from '#source/client/texts/sentences';
+import { discardedCountText, moveLotsTitle } from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
 import { loadedDialog } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
@@ -61,6 +61,32 @@ test('shows the first discarded cards and the others as the sheet scrolls', asyn
   expect(within(sheet).getAllByRole('listitem')).toHaveLength(FIRST_CARD_COUNT);
   scrollToEnd();
   expect(within(sheet).getAllByRole('listitem')).toHaveLength(CARD_COUNT);
+});
+
+test('opens the move menu of a discarded card above the sheet', async () => {
+  const groupId = await groupWithCards({ count: 1, to: FunnelColumn.DISCARDED });
+  openApplication(`/groups/${groupId}/funnel`);
+  const discarded = await screen.findByRole('button', { name: discardedCountText(1) });
+  const [onBoard] = cardsOf(FunnelColumn.DISCOVERED);
+  fireEvent.click(onBoard?.querySelector('button') ?? document.body);
+  const boardMenu = await screen.findByRole('menu', { name: copy.action.moveTo });
+  expect(boardMenu.closest('.menu-positioner')).not.toHaveAttribute('data-layer');
+  fireEvent.click(onBoard?.querySelector('button') ?? document.body);
+  await waitFor(() => {
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+  fireEvent.click(discarded);
+  const sheet = await loadedDialog(
+    await screen.findByRole('dialog', { name: copy.funnel.discardedLots }),
+  );
+  const card = within(sheet).getByRole('listitem');
+  fireEvent.click(within(card).getByRole('button'));
+  const choice = await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis });
+  expect(choice.closest('.menu-positioner')).toHaveAttribute('data-layer', 'dialog');
+  fireEvent.click(choice);
+  await expect(screen.findByRole('dialog', { name: moveLotsTitle(1) })).resolves.toHaveTextContent(
+    copy.funnel.laneAnalysis,
+  );
 });
 
 test('shows a moved card in its new lane even after the shown ones', async () => {
