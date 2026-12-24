@@ -212,7 +212,9 @@ test('opens the admin action of a link and tells a partner the link is for admin
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   const settingsPath = `${groupPath.replace('/api', '')}/settings`;
   openApplication(`${settingsPath}${dialogSearch(AdminAction.ASSUMPTIONS)}`);
-  await expect(screen.findByText(screenCopy.member.adminLinkTitle)).resolves.toBeVisible();
+  await waitFor(() => {
+    expect(screen.getByText(screenCopy.member.adminLinkTitle)).toBeVisible();
+  });
   expect(screen.getByText(adminLinkText(OWNER_NAME))).toBeVisible();
   expect(screen.queryByRole('button', { name: screenCopy.assumption.edit })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
