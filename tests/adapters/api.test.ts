@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { emptyListFilter } from '#source/application/list-filter';
-import { importLots } from '#source/application/list-import';
 import { selectionResultSchema } from '#source/application/lot-archive';
 import {
   apiErrorSchema,
@@ -18,6 +17,7 @@ import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 import { apiClient, joinGroup, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleCity, sampleGroupName, sampleNeighborhood } from '#tests/support/fake';
+import { importLots } from '#tests/support/lot-setup';
 import { anyText } from '#tests/support/matchers';
 import { sampleLot, testPorts } from '#tests/support/ports';
 

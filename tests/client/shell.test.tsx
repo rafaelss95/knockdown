@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { Person, PurchaseGroup } from '#source/application/ports';
 import type { LocalWorker } from '#tests/client/local-worker';
-import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
 import { initialsOf } from '#source/client/account';
 import { copy, pageTitle, problemTexts } from '#source/client/copy';
@@ -16,6 +15,7 @@ import {
   partnersGroupName,
   sampleCity,
 } from '#tests/support/fake';
+import { importLots } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const CITY_GROUP_NAME = `${partnersGroupName} de ${sampleCity}`;

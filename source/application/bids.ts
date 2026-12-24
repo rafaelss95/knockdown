@@ -43,7 +43,7 @@ export async function recordBid(
   amountInCents: number,
   progressStatus: BidProgressStatus,
   terms: BidTerms = openBidTerms(),
-): Promise<BidRecord> {
+): Promise<Bid> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
     throw new ValidationError(['amount']);
@@ -83,7 +83,7 @@ export async function recordBid(
     opportunityId: opportunity.id,
   });
   await settleOpportunity(ports, opportunity);
-  return { bid, isAboveCeiling: isAboveCeiling(amountInCents, ceilingInCents) };
+  return bid;
 }
 
 export async function changeBidProgressStatus(
@@ -107,7 +107,7 @@ export async function editBid(
   opportunityId: string,
   bidId: string,
   change: BidChange,
-): Promise<BidRecord> {
+): Promise<Bid> {
   const { bid, opportunity } = await ownBid(ports, actor, opportunityId, bidId);
   if (!Number.isSafeInteger(change.amountInCents) || change.amountInCents <= 0) {
     throw new ValidationError(['amount']);
@@ -147,7 +147,7 @@ export async function editBid(
     opportunityId: opportunity.id,
   });
   await settleOpportunity(ports, opportunity);
-  return { bid: edited, isAboveCeiling: isAboveCeiling(change.amountInCents, ceilingInCents) };
+  return edited;
 }
 
 async function bidCeiling(
@@ -261,8 +261,6 @@ export const groupBidSchema = object({
   myShareInCents: nullable(number()),
   opportunity: opportunitySchema,
 });
-
-export type BidRecord = { bid: Bid; isAboveCeiling: boolean };
 
 export type BidChange = {
   amountInCents: number;

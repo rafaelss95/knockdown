@@ -6,12 +6,10 @@ import { moveCard } from '#source/application/funnel-moves';
 import {
   emptyListFilter,
   filterOpportunities,
-  isFiltering,
   pageOf,
   sortedLots,
   withKnownSpellings,
 } from '#source/application/list-filter';
-import { importLots } from '#source/application/list-import';
 import { listOpportunities } from '#source/application/opportunities';
 import { castVote } from '#source/application/votes';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
@@ -21,7 +19,7 @@ import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
 import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
-import { partnerGroup } from '#tests/support/lot-setup';
+import { importLots, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const LONG_LIST_COUNT = 120;
@@ -63,7 +61,6 @@ function identifiers(items: readonly OpportunityListItem[]): string[] {
 
 test('keeps every lot when no filter is set', async () => {
   const items = await listedLots();
-  expect(isFiltering(emptyListFilter())).toBe(false);
   expect(identifiers(filterOpportunities(items, emptyListFilter()))).toEqual([
     'apartment',
     'house',
@@ -84,8 +81,6 @@ test('filters the list by column, kind, cities, and the lots waiting for my vote
   expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toEqual([]);
   expect(filtered({ isAwaitingMyVote: true })).toEqual(['house', 'land']);
   expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toEqual([]);
-  expect(isFiltering({ ...emptyListFilter(), cities: [nearbyCity] })).toBe(true);
-  expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
 
 test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms, and auction', async () => {
@@ -145,9 +140,6 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
   expect(filtered({ minimumBathroomCount: 2 })).toEqual(['apartment']);
   expect(filtered({ auctionDayCount: LATER_DAY_COUNT })).toEqual(['house']);
   expect(filtered({ auctionDayCount: 1 })).toEqual([]);
-  expect(isFiltering({ ...emptyListFilter(), minimumBedroomCount: 2 })).toBe(true);
-  expect(isFiltering({ ...emptyListFilter(), isUnknownKept: true })).toBe(false);
-  expect(isFiltering({ ...emptyListFilter(), searchText: 'jasm' })).toBe(true);
 });
 
 test('keeps only lots on the chosen floor or with an elevator when asked', async () => {

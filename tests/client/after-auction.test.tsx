@@ -1,7 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { changeBidProgressStatus, recordBid } from '#source/application/bids';
-import { importLots } from '#source/application/list-import';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { afterAuctionStepLabel, resaleDocumentLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
@@ -13,6 +12,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { containing } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { importLots } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const FIRST_EMAIL = 'first@example.test';
@@ -30,13 +30,7 @@ test('lists the steps after winning and the documents for the resale', async () 
     BID_IN_CENTS,
     BidProgressStatus.PLACED,
   );
-  await changeBidProgressStatus(
-    ports,
-    first,
-    opportunity.id,
-    recorded.bid.id,
-    BidProgressStatus.WON,
-  );
+  await changeBidProgressStatus(ports, first, opportunity.id, recorded.id, BidProgressStatus.WON);
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
   const panel = await screen.findByRole('region', { name: screenCopy.checklist.afterAuction });

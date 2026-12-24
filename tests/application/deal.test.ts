@@ -1,16 +1,8 @@
 import { expect, test } from 'vitest';
-import {
-  addDealMember,
-  joinDeal,
-  leaveDeal,
-  setDealTerms,
-  setShareMode,
-  updateDealMember,
-} from '#source/application/deal';
+import { joinDeal, setDealTerms, setShareMode, updateDealMember } from '#source/application/deal';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
 import { simulateGroup } from '#source/application/group-simulation';
 import { recordLotField } from '#source/application/lot-fields';
-import { signIn } from '#source/application/people';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
@@ -70,7 +62,6 @@ test('lets a partner change only their own contribution and share, never a role 
     updateDealMember(ports, second, opportunity.id, { ...own, personId: third.id }),
     updateDealMember(ports, second, opportunity.id, { ...own, role: MemberRole.BIDDER }),
     setShareMode(ports, second, opportunity.id, ShareMode.EQUAL),
-    leaveDeal(ports, second, opportunity.id, third.id),
   ];
   for (const attempt of refused) {
     await expect(attempt).rejects.toThrow(new ValidationError([GroupSettingsProblem.ADMIN_ONLY]));
@@ -84,8 +75,6 @@ test('lets a partner change only their own contribution and share, never a role 
   expect(members.find((member) => member.personId === second.id)?.maximumContributionInCents).toBe(
     PARTNER_CONTRIBUTION_IN_CENTS,
   );
-  await leaveDeal(ports, second, opportunity.id, second.id);
-  await expect(ports.deals.members(opportunity.id)).resolves.toHaveLength(members.length - 1);
 });
 
 test('plans with proportional shares once every contribution is known', async () => {
@@ -95,20 +84,8 @@ test('plans with proportional shares once every contribution is known', async ()
   expect(view.analysis.groupPlan?.groupBidCeilingInCents).toBe(PROPORTIONAL_CEILING_IN_CENTS);
 });
 
-test('adds only group members to a deal and removes them on request', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, , third] = people;
-  if (first == null || third == null) {
-    return;
-  }
-  const stranger = await signIn(ports, 'stranger@example.test');
-  await expect(addDealMember(ports, first, opportunity.id, stranger.id)).rejects.toThrow(
-    ValidationError,
-  );
-  await leaveDeal(ports, first, opportunity.id, third.id);
-  await expect(ports.deals.members(opportunity.id)).resolves.toHaveLength(people.length - 1);
-  await addDealMember(ports, first, opportunity.id, third.id);
-  await expect(ports.deals.members(opportunity.id)).resolves.toHaveLength(people.length);
+test('refuses a negative contribution and a share above the whole', async () => {
+  const { first, opportunity, ports, third } = await referenceDeal();
   await expect(
     updateDealMember(ports, first, opportunity.id, {
       maximumContributionInCents: -1,

@@ -3,7 +3,6 @@ import type { Person, Ports } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { importLots } from '#source/application/list-import';
 import { createOpportunity, editLot } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
@@ -13,7 +12,7 @@ import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { LotEditProblem, lockedLotFields } from '#source/domain/lot-edit';
 import { thirdNeighborhood } from '#tests/support/fake';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const NEW_PRICE_IN_CENTS = 8_200_000;

@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { emptyAssumptions } from '#source/application/assumptions';
 import { contractLineText } from '#source/application/cost-template';
-import { importLots } from '#source/application/list-import';
 import { saveAssumptions } from '#source/application/people';
 import { saveRecordReading } from '#source/application/record-reading';
 import { showLot } from '#source/application/scenario-editing';
@@ -14,7 +13,7 @@ import {
   SaleObject,
 } from '#source/domain/record-reading';
 import { Verdict } from '#source/domain/verdict';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const CHEAP_PRICE_IN_CENTS = 3_000_000;

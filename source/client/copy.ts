@@ -396,7 +396,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'outdated-page': 'Esta página está desatualizada em relação ao servidor. Recarregue a página.',
   'page-length': `O texto colado pode ter até ${groupedNumber(textLimits[TextKind.PAGE].maximumLength)} caracteres.`,
   percentage: `Digite um percentual de ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].minimum / BASIS_POINTS_PER_PERCENT)}% a ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].maximum / BASIS_POINTS_PER_PERCENT)}%.`,
-  person: 'Essa pessoa não é membro deste grupo.',
   'postal-code': `Digite um CEP com ${countedText(POSTAL_CODE_LENGTH, 'número', 'números')}.`,
   profession: 'Escolha a profissão de quem revisou.',
   'professional-name': 'Digite o nome do profissional.',

@@ -65,38 +65,6 @@ export function emptyListFilter(): ListFilter {
   };
 }
 
-export function isFiltering(filter: ListFilter): boolean {
-  const lists = [
-    filter.cities,
-    filter.columns,
-    filter.kinds,
-    filter.neighborhoods,
-    filter.saleTypes,
-    filter.verdicts,
-  ];
-  const texts = [filter.searchText, filter.state];
-  const numbers = [
-    filter.auctionDayCount,
-    filter.floorNumber,
-    filter.minimumParkingSpaceCount,
-    filter.maximumAreaInSquareDecimeters,
-    filter.maximumPriceInCents,
-    filter.minimumAreaInSquareDecimeters,
-    filter.minimumBathroomCount,
-    filter.minimumBedroomCount,
-    filter.minimumDiscountInBasisPoints,
-    filter.minimumPriceInCents,
-  ];
-  return (
-    lists.some((list) => list.length > 0) ||
-    texts.some((text) => text.trim().length > 0) ||
-    numbers.some((value) => value != null) ||
-    filter.hasElevator ||
-    filter.isAwaitingMyVote ||
-    !isActiveOnly(filter.statuses)
-  );
-}
-
 export function isActiveOnly(statuses: readonly LotStatus[]): boolean {
   return statuses.length === 1 && statuses.includes(LotStatus.ACTIVE);
 }

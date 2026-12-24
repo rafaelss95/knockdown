@@ -36,12 +36,9 @@ const TYPED_SHARES_IN_BASIS_POINTS = [
 const AUTOMATIC_MOVE_COUNT = 5;
 
 test('walks a lot from triage to won with automatic moves', async () => {
-  const { first, opportunity, people, ports, second, third } = await referenceDeal();
+  const { first, opportunity, people, ports, second } = await referenceDeal();
   const open = await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
-  expect(open.tally).toEqual({
-    outcome: DecisionOutcome.OPEN,
-    pendingPersonIds: [second.id, third.id],
-  });
+  expect(open.funnelColumn).toBe(FunnelColumn.DISCOVERED);
   const approved = await castVote(
     ports,
     second,
@@ -49,7 +46,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.FOR,
   );
-  expect(approved.opportunity.funnelColumn).toBe(FunnelColumn.IN_ANALYSIS);
+  expect(approved.funnelColumn).toBe(FunnelColumn.IN_ANALYSIS);
   const documented = await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,
@@ -67,20 +64,14 @@ test('walks a lot from triage to won with automatic moves', async () => {
     POCKET_LIMIT_IN_CENTS + 1,
     BidProgressStatus.PLACED,
   );
-  expect(recorded.isAboveCeiling).toBe(true);
+  expect(recorded.ceilingInCents).toBe(POCKET_LIMIT_IN_CENTS);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.BID_PLACED,
   });
   await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
     afterAuction: null,
   });
-  await changeBidProgressStatus(
-    ports,
-    first,
-    opportunity.id,
-    recorded.bid.id,
-    BidProgressStatus.WON,
-  );
+  await changeBidProgressStatus(ports, first, opportunity.id, recorded.id, BidProgressStatus.WON);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.WON,
   });
@@ -102,7 +93,7 @@ test('rejects a lot when most people discard it', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.AGAINST,
   );
-  expect(result.opportunity.funnelColumn).toBe(FunnelColumn.DISCARDED);
+  expect(result.funnelColumn).toBe(FunnelColumn.DISCARDED);
 });
 
 test('records, refuses, and undoes bids', async () => {
@@ -114,10 +105,7 @@ test('records, refuses, and undoes bids', async () => {
     POCKET_LIMIT_IN_CENTS,
     BidProgressStatus.PLANNED,
   );
-  expect(planned).toMatchObject({
-    bid: { ceilingInCents: POCKET_LIMIT_IN_CENTS },
-    isAboveCeiling: false,
-  });
+  expect(planned.ceilingInCents).toBe(POCKET_LIMIT_IN_CENTS);
   await expect(
     recordBid(ports, first, opportunity.id, 0, BidProgressStatus.PLANNED),
   ).rejects.toThrow(ValidationError);
@@ -125,12 +113,10 @@ test('records, refuses, and undoes bids', async () => {
     ValidationError,
   );
   await expect(
-    changeBidProgressStatus(ports, first, opportunity.id, planned.bid.id, BidProgressStatus.WON),
+    changeBidProgressStatus(ports, first, opportunity.id, planned.id, BidProgressStatus.WON),
   ).rejects.toThrow(ValidationError);
-  await expect(undoBid(ports, second, opportunity.id, planned.bid.id)).rejects.toThrow(
-    ValidationError,
-  );
-  await undoBid(ports, first, opportunity.id, planned.bid.id);
+  await expect(undoBid(ports, second, opportunity.id, planned.id)).rejects.toThrow(ValidationError);
+  await undoBid(ports, first, opportunity.id, planned.id);
   await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toEqual([]);
 });
 
@@ -146,7 +132,7 @@ test('settles every card in the daily job and logs the run', async () => {
       subject: DecisionSubject.TRIAGE,
     });
   }
-  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 1 });
+  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [] });
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
@@ -171,7 +157,7 @@ test('follows a group rule that needs everyone in triage', async () => {
     DecisionSubject.TRIAGE,
     VoteChoice.FOR,
   );
-  expect(result.tally.outcome).toBe(DecisionOutcome.OPEN);
+  expect(result.funnelColumn).toBe(FunnelColumn.DISCOVERED);
   await expect(ruleFor(ports, opportunity.groupId, DecisionSubject.ENTER_AUCTION)).resolves.toBe(
     DecisionRule.EVERYONE,
   );
@@ -188,14 +174,18 @@ test('weighs a majority of shares by the shares of the deal, not by heads', asyn
       typedShareInBasisPoints: TYPED_SHARES_IN_BASIS_POINTS[index] ?? null,
     });
   }
+  await saveDecisionRule(ports, first, opportunity.groupId, {
+    rule: DecisionRule.MAJORITY_OF_SHARES,
+    subject: DecisionSubject.TRIAGE,
+  });
   const result = await castVote(
     ports,
     first,
     opportunity.id,
-    DecisionSubject.ACCEPT_OFFER,
+    DecisionSubject.TRIAGE,
     VoteChoice.FOR,
   );
-  expect(result.tally.outcome).toBe(DecisionOutcome.APPROVED);
+  expect(result.funnelColumn).toBe(FunnelColumn.IN_ANALYSIS);
 });
 
 test('lists who voted and who has not voted yet while a decision is open', async () => {

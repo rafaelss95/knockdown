@@ -1,10 +1,10 @@
 import type { Person } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import type { LocalWorker } from '#tests/client/local-worker';
-import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { importLots } from '#tests/support/lot-setup';
 
 export async function workerGroup(): Promise<WorkerGroupPath> {
   const worker = serveLocalWorker();

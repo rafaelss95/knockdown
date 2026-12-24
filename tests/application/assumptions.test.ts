@@ -20,7 +20,6 @@ import {
 } from '#source/application/cost-template';
 import { runDailyJob, settleTriage } from '#source/application/funnel-automation';
 import { undoAutomaticMove } from '#source/application/funnel-moves';
-import { importLots } from '#source/application/list-import';
 import { archiveLots } from '#source/application/lot-archive';
 import {
   createGroup,
@@ -46,7 +45,7 @@ import {
   sampleGroupName,
   sampleNeighborhood,
 } from '#tests/support/fake';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const FAILURE_MESSAGE = 'database unavailable';
@@ -320,7 +319,7 @@ test('the daily job discards a lot that loses money and a member can undo it', a
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
   );
-  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 1 });
+  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [] });
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.DISCARDED,
   });
@@ -331,7 +330,10 @@ test('the daily job discards a lot that loses money and a member can undo it', a
     funnelColumn: FunnelColumn.DISCOVERED,
     isHeld: true,
   });
-  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 0 });
+  await runDailyJob(ports);
+  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
+    funnelColumn: FunnelColumn.DISCOVERED,
+  });
 });
 
 test('brings a lot the verdict discarded back and moves a worthwhile lot to analysis', async () => {

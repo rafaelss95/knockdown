@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { copy, pageTitle, problemTexts } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
@@ -57,6 +56,7 @@ import {
   sampleNeighborhood,
   sampleStreetAddress,
 } from '#tests/support/fake';
+import { importLots } from '#tests/support/lot-setup';
 import { sampleAddress, sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';

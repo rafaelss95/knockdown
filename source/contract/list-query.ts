@@ -9,12 +9,7 @@ import { isFloorNumber, normalizedPlaceName, PropertyKind } from '#source/domain
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { Verdict } from '#source/domain/verdict';
 
-export {
-  emptyListFilter,
-  floorKindList,
-  isFiltering,
-  lotOrderList,
-} from '#source/application/list-filter';
+export { emptyListFilter, floorKindList, lotOrderList } from '#source/application/list-filter';
 export { LotOrder } from '#source/domain/list-order';
 export { LotStatus } from '#source/domain/lot-status';
 

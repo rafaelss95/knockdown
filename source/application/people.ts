@@ -119,29 +119,6 @@ export async function renameGroup(
   );
 }
 
-export async function addGroupMember(
-  ports: Ports,
-  actor: Person,
-  groupId: string,
-  email: string,
-): Promise<Person> {
-  await requireAdmin(ports, actor.id, groupId);
-  const person = await signIn(ports, email);
-  const members = await ports.groups.members(groupId);
-  if (members.some((member) => member.id === person.id)) {
-    return person;
-  }
-  const stamp = auditStamp(ports, actor);
-  await ports.groups.addMember(groupId, person.id, GroupRole.PARTNER, stamp);
-  await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.MEMBER,
-      person: person.displayName,
-    }),
-  );
-  return person;
-}
-
 export async function changeMemberRole(
   ports: Ports,
   actor: Person,

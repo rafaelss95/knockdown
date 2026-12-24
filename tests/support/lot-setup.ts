@@ -1,6 +1,27 @@
+import type { ImportSummary } from '#source/application/list-import';
 import type { Opportunity, Person, Ports, PurchaseGroup } from '#source/application/ports';
-import { importLots } from '#source/application/list-import';
+import type { Lot } from '#source/domain/lot';
+import { finishListImport, importListPart } from '#source/application/list-import';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+
+export async function importLots(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  lots: readonly Lot[],
+  origin: string,
+  rejectedRowCount = 0,
+): Promise<ImportSummary> {
+  const summary = await importListPart(ports, actor, groupId, lots, origin);
+  return finishListImport(ports, actor, groupId, {
+    fileId: '',
+    listedIdentifiers: lots.map((lot) => lot.sourceIdentifier),
+    origin,
+    rejectedRowCount,
+    states: lots.map((lot) => lot.state),
+    summary,
+  });
+}
 
 export async function importedSampleLot(
   ports: Ports,

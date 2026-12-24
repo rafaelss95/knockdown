@@ -10,22 +10,26 @@ import { isShareInBasisPoints } from '#source/domain/money';
 
 export async function joinDeal(ports: Ports, actor: Person, opportunityId: string): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  await addToDeal(ports, actor, opportunity, actor);
-}
-
-export async function addDealMember(
-  ports: Ports,
-  actor: Person,
-  opportunityId: string,
-  personId: string,
-): Promise<void> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const people = await ports.groups.members(opportunity.groupId);
-  const person = people.find((item) => item.id === personId) ?? null;
-  if (person == null) {
-    throw new ValidationError(['person']);
+  const members = await ports.deals.members(opportunity.id);
+  if (members.some((member) => member.personId === actor.id)) {
+    return;
   }
-  await addToDeal(ports, actor, opportunity, person);
+  const stamp = auditStamp(ports, actor);
+  const joining: DealMember = {
+    displayName: actor.displayName,
+    joinOrder: members.length + 1,
+    maximumContributionInCents: null,
+    personId: actor.id,
+    role: members.length === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
+    typedShareInBasisPoints: null,
+  };
+  await ports.deals.save(opportunity.id, [joining], stamp);
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, stamp.at, {
+      change: DealChange.JOINED,
+      person: actor.displayName,
+    }),
+  );
 }
 
 export async function updateDealMember(
@@ -75,31 +79,6 @@ export async function updateDealMember(
   return settleOpportunity(ports, opportunity);
 }
 
-export async function leaveDeal(
-  ports: Ports,
-  actor: Person,
-  opportunityId: string,
-  personId: string,
-): Promise<void> {
-  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  if (personId !== actor.id) {
-    await requireAdmin(ports, actor.id, opportunity.groupId);
-  }
-  const members = await ports.deals.members(opportunity.id);
-  const leaving = members.find((member) => member.personId === personId) ?? null;
-  if (leaving == null) {
-    return;
-  }
-  const stamp = auditStamp(ports, actor);
-  await ports.deals.remove(opportunity.id, personId, stamp);
-  await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, stamp.at, {
-      change: DealChange.LEFT,
-      person: leaving.displayName,
-    }),
-  );
-}
-
 export async function setShareMode(
   ports: Ports,
   actor: Person,
@@ -141,34 +120,6 @@ export async function setDealTerms(
     }),
   );
   return updated;
-}
-
-async function addToDeal(
-  ports: Ports,
-  actor: Person,
-  opportunity: Opportunity,
-  person: Person,
-): Promise<void> {
-  const members = await ports.deals.members(opportunity.id);
-  if (members.some((member) => member.personId === person.id)) {
-    return;
-  }
-  const stamp = auditStamp(ports, actor);
-  const joining: DealMember = {
-    displayName: person.displayName,
-    joinOrder: members.length + 1,
-    maximumContributionInCents: null,
-    personId: person.id,
-    role: members.length === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
-    typedShareInBasisPoints: null,
-  };
-  await ports.deals.save(opportunity.id, [joining], stamp);
-  await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.DEAL_CHANGED, stamp.at, {
-      change: DealChange.JOINED,
-      person: person.displayName,
-    }),
-  );
 }
 
 function isAmountOrNull(amount: number | null): boolean {

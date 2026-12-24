@@ -51,24 +51,10 @@ test('keeps an approved ceiling approved when the group changes the rule later',
 
 test('freezes the group ceiling the members approved and judges bids against it', async () => {
   const { first, opportunity, people, ports, second, third } = await referenceDeal();
-  const open = await castVote(
-    ports,
-    first,
-    opportunity.id,
-    DecisionSubject.SET_CEILING,
-    VoteChoice.FOR,
-  );
-  expect(open.tally.outcome).toBe(DecisionOutcome.OPEN);
+  await castVote(ports, first, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   await castVote(ports, second, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   await expect(approvedCeiling(ports, opportunity, people)).resolves.toBeNull();
-  const approved = await castVote(
-    ports,
-    third,
-    opportunity.id,
-    DecisionSubject.SET_CEILING,
-    VoteChoice.FOR,
-  );
-  expect(approved.tally.outcome).toBe(DecisionOutcome.APPROVED);
+  await castVote(ports, third, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   const frozen = await approvedCeiling(ports, opportunity, people);
   expect(frozen?.amountInCents).toBe(GROUP_CEILING_IN_CENTS);
   const view = await showLot(ports, first, opportunity.id, null);
@@ -101,10 +87,7 @@ test('freezes the group ceiling the members approved and judges bids against it'
     ABOVE_CEILING_IN_CENTS,
     BidProgressStatus.PLANNED,
   );
-  expect(bid).toMatchObject({
-    bid: { ceilingInCents: GROUP_CEILING_IN_CENTS },
-    isAboveCeiling: true,
-  });
+  expect(bid.ceilingInCents).toBe(GROUP_CEILING_IN_CENTS);
 });
 
 test('refuses a ceiling vote on a lot without a ceiling', async () => {

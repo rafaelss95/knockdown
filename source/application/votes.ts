@@ -1,7 +1,7 @@
 import type { InferOutput } from 'valibot';
 import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports';
-import type { ApprovedAmount, Tally } from '#source/domain/decision';
+import type { ApprovedAmount } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { settleOpportunity } from '#source/application/funnel-automation';
@@ -37,7 +37,7 @@ export async function castVote(
   opportunityId: string,
   subject: DecisionSubject,
   choice: VoteChoice,
-): Promise<VoteResult> {
+): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const amountInCents = await votedAmount(ports, opportunity, subject);
   const earlier = await countedVotes(ports, opportunity.id, subject);
@@ -63,14 +63,7 @@ export async function castVote(
     kind: ActivityKind.VOTE_CAST,
     opportunityId: opportunity.id,
   });
-  const people = await ports.groups.members(opportunity.groupId);
-  const voters = votersFor(
-    people,
-    await ports.deals.members(opportunity.id),
-    opportunity.shareMode,
-  );
-  const tally = tallyVotes(rule, voters, await countedVotes(ports, opportunity.id, subject));
-  return { opportunity: await settleOpportunity(ports, opportunity), tally };
+  return settleOpportunity(ports, opportunity);
 }
 
 export async function approvedCeiling(
@@ -241,8 +234,6 @@ export const groupDecisionPlaceSchema = object({
 });
 
 export type GroupDecision = DecisionView & GroupDecisionPlace;
-
-export type VoteResult = { opportunity: Opportunity; tally: Tally };
 
 export type DecisionView = InferOutput<typeof decisionViewSchema>;
 

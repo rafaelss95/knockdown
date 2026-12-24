@@ -4,13 +4,13 @@ import type { ImportSummary } from '#source/application/list-import';
 import type { Activity, Person, Ports, PurchaseGroup } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { finishListImport, importListPart, importLots } from '#source/application/list-import';
+import { finishListImport, importListPart } from '#source/application/list-import';
 import { openSearch, saveSearch, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
 import { LotField, LotSource } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { coastCity, sampleCity } from '#tests/support/fake';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
