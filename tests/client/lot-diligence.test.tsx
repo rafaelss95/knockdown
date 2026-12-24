@@ -46,9 +46,9 @@ import {
   startingWith,
   typeInto,
 } from '#tests/client/controls';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { openApplication } from '#tests/client/local-worker';
 import { panelSection, savedChecklistNote } from '#tests/client/sections';
-import { groupWithHouse } from '#tests/support/api-client';
+import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { fakeCompany, fakeSource } from '#tests/support/fake';
 
 const CHECKLIST_NOTE = 'Ver com o advogado';
@@ -65,7 +65,7 @@ const AUCTIONEER = fakeCompany();
 const PRICE_SOURCE = fakeSource();
 
 async function openNewLot(): Promise<string> {
-  const { opportunityId } = await groupWithHouse(serveLocalWorker().ports);
+  const { opportunityId } = await workerGroupWithHouse();
   await import('#source/client/features/lot/lot-screen');
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 1 });

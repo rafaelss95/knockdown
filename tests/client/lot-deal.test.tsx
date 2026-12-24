@@ -37,7 +37,7 @@ import {
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
-import { groupWithHouse } from '#tests/support/api-client';
+import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { referenceDeal } from '#tests/support/deal-setup';
 
 const ACTIVITY_ENTRY_COUNT = 21;
@@ -58,7 +58,7 @@ async function openReferenceLot(): Promise<string> {
 }
 
 async function openNewLot(): Promise<string> {
-  const { opportunityId } = await groupWithHouse(serveLocalWorker().ports);
+  const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 1 });
   return opportunityId;

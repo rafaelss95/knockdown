@@ -1,6 +1,6 @@
 import { fireEvent, getDefaultNormalizer, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { AssumptionsRequest } from '#source/contract/api';
+import type { WorkerGroupWithHouse } from '#tests/client/worker-lots';
 import { copy } from '#source/client/copy';
 import { formatCalendarDate } from '#source/client/format';
 import { stageLabel, verdictLabel } from '#source/client/texts/group-labels';
@@ -15,13 +15,15 @@ import {
 } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { PropertyKind } from '#source/domain/lot';
+import { emptySaleTerms } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
 import { dialogClosed, loadedDialog, openDialog, withAnyMoney } from '#tests/client/controls';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { openApplication } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { apiClient, jsonOf } from '#tests/support/api-client';
+import { groupAssumptions, WHOLE_APPRAISAL_IN_BASIS_POINTS } from '#tests/support/assumption-setup';
 import {
   otherStreetAddress,
   sampleCity,
@@ -32,7 +34,6 @@ import { sampleLot } from '#tests/support/ports';
 
 const PAUSED_NOTICE = `${copy.funnel.pausedText}. ${screenCopy.assumption.defaultsNotice}`;
 const PRICE_IN_CENTS = 9_000_000;
-const SALE_TERMS_SOURCE = 'Edital 12/2026';
 const SECOND_STAGE_DATE = '2027-01-25';
 const SECOND_STAGE_NUMBER = 2;
 const SECOND_STAGE_PRICE_IN_CENTS = 6_000_000;
@@ -40,55 +41,18 @@ const STAGE_COUNT = 2;
 const CITY_ROW_COUNT = 2;
 const APPRAISAL_IN_CENTS = 15_000_000;
 const HIGH_APPRAISAL_IN_CENTS = 30_000_000;
-const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const HALF_APPRAISAL_IN_BASIS_POINTS = 5000;
-const COMMISSION_IN_BASIS_POINTS = 500;
-const TRANSFER_TAX_IN_BASIS_POINTS = 300;
-const DEED_IN_CENTS = 250_000;
-const RENOVATION_IN_CENTS = 1_000_000;
-const CONDOMINIUM_FEE_IN_CENTS = 40_000;
-const PROPERTY_TAX_IN_CENTS = 10_000;
-const MONTHS_TO_SALE = 12;
-const BROKERAGE_IN_BASIS_POINTS = 600;
-const INCOME_TAX_IN_BASIS_POINTS = 1500;
-const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 
-function assumptions(appraisalShareInBasisPoints: number): AssumptionsRequest {
-  return {
-    appraisalShareInBasisPoints,
-    auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
-    brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
-    cityPrices: [],
-    condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
-    deedAndRegistrationInCents: DEED_IN_CENTS,
-    documentsInCents: 0,
-    evictionFeesInCents: 0,
-    evictionInCents: 0,
-    incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
-    legalAdvisoryInBasisPoints: 0,
-    monthsToSale: MONTHS_TO_SALE,
-    municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
-    propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
-    renovationInCents: RENOVATION_IN_CENTS,
-    renovationPerSquareMeterInCents: null,
-    targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
-  };
-}
-
-async function judgedLot(appraisalShareInBasisPoints: number): Promise<JudgedLot> {
-  return judgedLotFor(serveLocalWorker(), appraisalShareInBasisPoints);
-}
-
-async function judgedLotFor(
-  worker: ReturnType<typeof serveLocalWorker>,
-  appraisalShareInBasisPoints: number,
-): Promise<JudgedLot> {
+async function judgedLot(appraisalShareInBasisPoints: number): Promise<WorkerGroupWithHouse> {
+  const { groupId, worker } = await workerGroup();
   const client = apiClient(worker.ports);
-  const groupPath = await newGroupPath(client);
-  await client.post(`${groupPath}/assumptions`, assumptions(appraisalShareInBasisPoints));
+  await client.post(
+    `/api/groups/${groupId}/assumptions`,
+    groupAssumptions({ appraisalShareInBasisPoints }),
+  );
   const created = await jsonOf(
     createdLotSchema,
-    client.post(`${groupPath}/opportunities`, {
+    client.post(`/api/groups/${groupId}/opportunities`, {
       address: sampleStreetAddress,
       appraisalValueInCents: APPRAISAL_IN_CENTS,
       city: sampleCity,
@@ -98,7 +62,7 @@ async function judgedLotFor(
       state: 'to',
     }),
   );
-  return { groupId: groupPath.replace('/api/groups/', ''), opportunityId: created.opportunity.id };
+  return { groupId, opportunityId: created.opportunity.id, worker };
 }
 
 test('shows the verdict of a lot with the group assumptions and the bid for the target', async () => {
@@ -123,17 +87,9 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
 });
 
 test('lists the verdict of each upcoming auction stage', async () => {
-  const worker = serveLocalWorker();
-  const { opportunityId } = await judgedLotFor(worker, WHOLE_APPRAISAL_IN_BASIS_POINTS);
+  const { opportunityId, worker } = await judgedLot(WHOLE_APPRAISAL_IN_BASIS_POINTS);
   await apiClient(worker.ports).post(`/api/opportunities/${opportunityId}/sale-terms`, {
-    auctioneer: '',
-    commissionRule: '',
-    declaredDebts: '',
-    fgtsAcceptance: 'pending',
-    financingAcceptance: 'pending',
-    occupancy: 'unknown',
-    paymentRules: '',
-    source: SALE_TERMS_SOURCE,
+    ...emptySaleTerms(),
     stages: [
       { minimumPriceInCents: PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-10' },
       {
@@ -163,8 +119,7 @@ test('lists the verdict of each upcoming auction stage', async () => {
 });
 
 test('sums up the lots worth buying at the top of the list', async () => {
-  const worker = serveLocalWorker();
-  const { groupId } = await judgedLotFor(worker, WHOLE_APPRAISAL_IN_BASIS_POINTS);
+  const { groupId, worker } = await judgedLot(WHOLE_APPRAISAL_IN_BASIS_POINTS);
   const created = await jsonOf(
     createdLotSchema,
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
@@ -178,14 +133,7 @@ test('sums up the lots worth buying at the top of the list', async () => {
     }),
   );
   await apiClient(worker.ports).post(`/api/opportunities/${created.opportunity.id}/sale-terms`, {
-    auctioneer: '',
-    commissionRule: '',
-    declaredDebts: '',
-    fgtsAcceptance: 'pending',
-    financingAcceptance: 'pending',
-    occupancy: 'unknown',
-    paymentRules: '',
-    source: SALE_TERMS_SOURCE,
+    ...emptySaleTerms(),
     stages: [
       { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
     ],
@@ -276,8 +224,6 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(panelSection(screenCopy.assumption.title)).toHaveTextContent('20,00');
 });
 
-type JudgedLot = { groupId: string; opportunityId: string };
-
 test('saves a sale price per square meter for a city', async () => {
   const { groupId } = await workerGroup();
   openApplication(`/groups/${groupId}/settings`);
@@ -323,14 +269,11 @@ test('saves a sale price per square meter for a city', async () => {
 });
 
 test('compares the appraisal of a lot with its neighborhood', async () => {
-  const { groupId, worker } = await workerGroupWithLots(
-    [
-      sampleLot({ appraisalValueInCents: APPRAISAL_IN_CENTS, sourceIdentifier: 'one' }),
-      sampleLot({ appraisalValueInCents: APPRAISAL_IN_CENTS, sourceIdentifier: 'two' }),
-      sampleLot({ appraisalValueInCents: HIGH_APPRAISAL_IN_CENTS, sourceIdentifier: 'three' }),
-    ],
-    'list.csv',
-  );
+  const { groupId, worker } = await workerGroupWithLots([
+    sampleLot({ appraisalValueInCents: APPRAISAL_IN_CENTS, sourceIdentifier: 'one' }),
+    sampleLot({ appraisalValueInCents: APPRAISAL_IN_CENTS, sourceIdentifier: 'two' }),
+    sampleLot({ appraisalValueInCents: HIGH_APPRAISAL_IN_CENTS, sourceIdentifier: 'three' }),
+  ]);
   const lots = await worker.ports.opportunities.forGroup(groupId);
   const expensive = lots.find((item) => item.lot.sourceIdentifier === 'three');
   openApplication(`/opportunities/${expensive?.id ?? ''}`);
@@ -346,7 +289,7 @@ test('compares the appraisal of a lot with its neighborhood', async () => {
 });
 
 test('warns that the verdicts use the system defaults until the group sets its target', async () => {
-  const { groupId } = await workerGroupWithLots([sampleLot()], 'list.csv');
+  const { groupId } = await workerGroupWithLots([sampleLot()]);
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(PAUSED_NOTICE)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

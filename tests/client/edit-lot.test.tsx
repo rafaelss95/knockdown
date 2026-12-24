@@ -11,9 +11,9 @@ import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, moneyLabel } from '#tests/client/controls';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { workerGroupWithLots } from '#tests/client/worker-lots';
-import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
+import { openApplication } from '#tests/client/local-worker';
+import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
+import { apiClient, jsonOf } from '#tests/support/api-client';
 import { sampleCity, sampleNeighborhood, sampleStreetAddress } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
@@ -21,14 +21,8 @@ const PRICE_IN_CENTS = 9_000_000;
 const EDITED_PRICE_IN_CENTS = 8_200_000;
 const FLOOR_NUMBER = 3;
 
-async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  return groupPath.replace('/api/groups/', '');
-}
-
 test('edits a lot registered by hand from its page and saves who changed it', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
+  const { groupId, worker } = await workerGroup();
   const created = await jsonOf(
     createdLotSchema,
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
@@ -89,10 +83,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
 });
 
 test('locks what came from the CAIXA list and saves what a member fills in', async () => {
-  const { groupId, worker } = await workerGroupWithLots(
-    [sampleLot({ bathroomCount: null })],
-    'list.csv',
-  );
+  const { groupId, worker } = await workerGroupWithLots([sampleLot({ bathroomCount: null })]);
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}/edit`);
   await expect(screen.findByLabelText(screenCopy.address.street)).resolves.toBeDisabled();
@@ -116,10 +107,7 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
 });
 
 test('closes the edit dialog back to the lot page without saving', async () => {
-  const { groupId, worker } = await workerGroupWithLots(
-    [sampleLot({ bathroomCount: null })],
-    'list.csv',
-  );
+  const { groupId, worker } = await workerGroupWithLots([sampleLot({ bathroomCount: null })]);
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   const opportunityId = imported?.id ?? '';
   openApplication(editLotPath(opportunityId));

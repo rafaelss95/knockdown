@@ -21,8 +21,8 @@ const FOREIGN_LIST = 'nome;idade\nAna;30\n';
 const SAVED_STATES = ['TO', 'PI'];
 
 async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
-  const { groupPath, worker } = await workerGroup();
-  openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
+  const { groupId, worker } = await workerGroup();
+  openApplication(`/groups/${groupId}/import`);
   fireEvent.click(await screen.findByRole('button', { name: copy.import.manual }));
   fireEvent.click(await screen.findByRole('menuitem', { name: startingWith(copy.import.sendCsv) }));
   await screen.findByLabelText(copy.import.file);
@@ -141,8 +141,8 @@ test('says when the daily check of the CAIXA list runs for the saved states', as
 });
 
 test('shows the expected format and the last run of the group', async () => {
-  const { groupPath } = await workerGroup();
-  openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
+  const { groupId } = await workerGroup();
+  openApplication(`/groups/${groupId}/import`);
   await expect(screen.findByText(copy.import.lastRun)).resolves.toBeVisible();
   expect(screen.getByText(listDownloadPendingText([]))).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: copy.import.manual }));

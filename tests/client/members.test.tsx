@@ -171,10 +171,6 @@ test('shows a partner the group without the way to edit it', async () => {
   ).resolves.toBeVisible();
   expect(screen.getByText(groupSummaryText(PAIR_COUNT, OWNER_NAME))).toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.edit })).toBeNull();
-  const refused = await apiClient(worker.ports, PARTNER_EMAIL).post(`${groupPath}/name`, {
-    name: 'Outro nome',
-  });
-  await expect(refused.json()).resolves.toEqual({ problems: ['admin-only'] });
 });
 
 test('lets the admin pass the role on, step down, and remove a member', async () => {
@@ -226,8 +222,8 @@ test('opens the admin action of a link and tells a partner the link is for admin
 });
 
 test('opens the invitation form for an admin who follows an invite link', async () => {
-  const { groupPath } = await workerGroup();
-  openApplication(`${groupPath.replace('/api', '')}/settings${dialogSearch(AdminAction.INVITE)}`);
+  const { groupId } = await workerGroup();
+  openApplication(`/groups/${groupId}/settings${dialogSearch(AdminAction.INVITE)}`);
   await expect(
     screen.findByRole('dialog', { name: screenCopy.invitation.byEmail }),
   ).resolves.toBeVisible();

@@ -1,8 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
-import { importLots } from '#source/application/list-import';
-import { signIn } from '#source/application/people';
 import { copy, problemText, problemTexts } from '#source/client/copy';
 import {
   lotActionsLabel,
@@ -35,11 +33,10 @@ import {
 } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
-import { workerGroup } from '#tests/client/worker-lots';
+import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { fakeAddresses, fakeSource } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
-const OWNER_EMAIL = 'owner@example.test';
 const CHOSEN_PAIR_COUNT = 2;
 const ARCHIVED_COUNT = 2;
 const BOTH_STATUS_COUNT = 2;
@@ -53,13 +50,11 @@ const SELECTION_PATTERN = anyOf(
 const streets = fakeAddresses(LOT_COUNT);
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
-  const { groupId, worker } = await workerGroup();
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
   const lots = streets.map((address, index) =>
     sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
   );
-  await importLots(worker.ports, owner, groupId, lots, 'list.csv');
-  return { groupId, ports: worker.ports, requests: worker.requests };
+  const { groupId, worker } = await workerGroupWithLots(lots);
+  return { groupId, ports: worker.ports };
 }
 
 async function startSelecting(): Promise<void> {
@@ -335,7 +330,7 @@ function apartmentTitle(street: string): string {
 
 type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };
 
-type GroupSetup = { groupId: string; ports: Ports; requests: readonly string[] };
+type GroupSetup = { groupId: string; ports: Ports };
 
 test('marks an archived lot on its page and restores it from there', async () => {
   const { groupId, ports } = await groupWithThreeLots();

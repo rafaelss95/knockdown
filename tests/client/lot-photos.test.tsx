@@ -4,18 +4,14 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText, photoCaptionText } from '#source/client/texts/sentences';
 import { LotSource } from '#source/domain/lot';
 import { loadedDialog, withAnyShortDate } from '#tests/client/controls';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { workerGroupWithLots } from '#tests/client/worker-lots';
-import { groupWithHouse } from '#tests/support/api-client';
+import { openApplication } from '#tests/client/local-worker';
+import { workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { sampleLot } from '#tests/support/ports';
 
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
 
 test('shows the CAIXA photo of a lot with its origin and opens it larger', async () => {
-  const { groupId, worker } = await workerGroupWithLots(
-    [sampleLot({ photoLink: PHOTO_LINK })],
-    'list.csv',
-  );
+  const { groupId, worker } = await workerGroupWithLots([sampleLot({ photoLink: PHOTO_LINK })]);
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${imported?.id ?? ''}`);
   const open = await screen.findByRole('button', { name: openPhotosText(1) });
@@ -31,7 +27,7 @@ test('shows the CAIXA photo of a lot with its origin and opens it larger', async
 });
 
 test('leaves the photos out of a lot without a photo', async () => {
-  const { opportunityId } = await groupWithHouse(serveLocalWorker().ports);
+  const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 1 });
   expect(screen.queryByRole('button', { name: openPhotosText(1) })).toBeNull();

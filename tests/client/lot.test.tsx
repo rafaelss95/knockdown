@@ -19,7 +19,8 @@ import {
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { sectionNamed } from '#tests/client/sections';
-import { apiClient, groupWithHouse } from '#tests/support/api-client';
+import { workerGroupWithHouse } from '#tests/client/worker-lots';
+import { apiClient } from '#tests/support/api-client';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
 
@@ -37,15 +38,6 @@ async function openReferenceLot(): Promise<ReferenceLot> {
   openApplication(`/opportunities/${opportunity.id}`);
   await screen.findByRole('heading', { level: 1 });
   return { groupId: opportunity.groupId, opportunityId: opportunity.id, requests: worker.requests };
-}
-
-async function newLotId(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
-  const { opportunityId } = await groupWithHouse(worker.ports);
-  return opportunityId;
-}
-
-function section(name: string): HTMLElement {
-  return sectionNamed(name);
 }
 
 test('shows the summary, the ruler, the results, and the break-even points of a lot', async () => {
@@ -68,12 +60,12 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
       `/groups/${lot.groupId}`,
     );
   });
-  const ruler = section(screenCopy.verdict.ruler);
+  const ruler = sectionNamed(screenCopy.verdict.ruler);
   expect(ruler.querySelectorAll('rect.segment-bar-mark:not([data-weight="strong"])')).toHaveLength(
     TICK_COUNT,
   );
   expect(within(ruler).getByRole('slider', { name: copy.bid.amount })).toHaveValue('78556.78');
-  const sideCases = section(screenCopy.scenario.cases);
+  const sideCases = sectionNamed(screenCopy.scenario.cases);
   expect(within(sideCases).queryByRole('table')).toBeNull();
   expect(within(sideCases).queryByRole('button', { name: copy.view.table })).toBeNull();
   for (const name of CASE_NAMES) {
@@ -103,7 +95,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
 
 test('tests another bid on the ruler and uses it in the scenario', async () => {
   const lot = await openReferenceLot();
-  const ruler = section(screenCopy.verdict.ruler);
+  const ruler = sectionNamed(screenCopy.verdict.ruler);
   const hammer = within(ruler).getByRole('slider', { name: copy.bid.amount });
   fireEvent.change(hammer, { target: { value: '100000' } });
   await waitFor(() => {
@@ -124,12 +116,15 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
   });
   fireEvent.click(within(ruler).getByRole('button', { name: copy.bid.applyToScenario }));
   await expect(screen.findByText(copy.bid.usedInScenario)).resolves.toBeVisible();
-  expect(section(screenCopy.scenario.title)).toHaveTextContent('R$ 98.900,00');
+  expect(sectionNamed(screenCopy.scenario.title)).toHaveTextContent('R$ 98.900,00');
 });
 
 test('saves the scenario and shows what is missing to calculate', async () => {
   await openReferenceLot();
-  const scenario = await openDialog(section(screenCopy.scenario.title), screenCopy.scenario.edit);
+  const scenario = await openDialog(
+    sectionNamed(screenCopy.scenario.title),
+    screenCopy.scenario.edit,
+  );
   fireEvent.input(within(scenario).getByLabelText(moneyLabel(copy.lot.salePrice)), {
     target: { value: '' },
   });
@@ -144,7 +139,7 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
-  const form = await openDialog(section(screenCopy.cost.sheet), screenCopy.cost.addLine);
+  const form = await openDialog(sectionNamed(screenCopy.cost.sheet), screenCopy.cost.addLine);
   fireEvent.input(within(form).getByLabelText(copy.common.label), { target: { value: COST_LINE } });
   fireEvent.input(within(form).getByLabelText(`${copy.common.amount} / ${copy.common.rate}`), {
     target: { value: '10.000,00' },
@@ -157,7 +152,7 @@ test('adds, edits, and removes a cost line', async () => {
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  const added = await within(section(screenCopy.cost.sheet)).findByText(COST_LINE);
+  const added = await within(sectionNamed(screenCopy.cost.sheet)).findByText(COST_LINE);
   const item = added.closest('li') ?? document.body;
   expect(item).toHaveTextContent('R$ 10.000,00');
   expect(item).toHaveTextContent(screenCopy.onboarding.classConfirmed);
@@ -166,16 +161,16 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.input(within(edit).getByLabelText(copy.common.label), { target: { value: 'Pintura' } });
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  const painted = await within(section(screenCopy.cost.sheet)).findByText('Pintura');
+  const painted = await within(sectionNamed(screenCopy.cost.sheet)).findByText('Pintura');
   fireEvent.click(within(painted.closest('li') ?? document.body).getByRole('button'));
   const removal = await loadedDialog(await screen.findByRole('dialog', { name: 'Pintura' }));
   fireEvent.click(within(removal).getByRole('button', { name: copy.action.remove }));
   fireEvent.keyDown(removal, { key: 'Escape' });
   await dialogClosed();
   await waitFor(() => {
-    expect(within(section(screenCopy.cost.sheet)).queryByText('Pintura')).toBeNull();
+    expect(within(sectionNamed(screenCopy.cost.sheet)).queryByText('Pintura')).toBeNull();
   });
-  const blank = await openDialog(section(screenCopy.cost.sheet), screenCopy.cost.addLine);
+  const blank = await openDialog(sectionNamed(screenCopy.cost.sheet), screenCopy.cost.addLine);
   fireEvent.submit(
     within(blank).getByRole('button', { name: copy.action.save }).closest('form') ?? blank,
   );
@@ -185,8 +180,7 @@ test('adds, edits, and removes a cost line', async () => {
 });
 
 test('resumes the automatic moves of a held lot and waits for a scenario', async () => {
-  const worker = serveLocalWorker();
-  const opportunityId = await newLotId(worker);
+  const { opportunityId, worker } = await workerGroupWithHouse();
   const client = apiClient(worker.ports);
   const lotPath = `/api/opportunities/${opportunityId}`;
   await client.post(`${lotPath}/votes`, { choice: 'for', subject: 'triage' });

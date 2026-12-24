@@ -40,6 +40,14 @@ import { PropertyKind } from '#source/domain/lot';
 import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 import {
+  COMMISSION_IN_BASIS_POINTS,
+  groupAssumptions,
+  MONTHS_TO_SALE,
+  RENOVATION_IN_CENTS,
+  TARGET_RETURN_IN_BASIS_POINTS,
+  WHOLE_APPRAISAL_IN_BASIS_POINTS,
+} from '#tests/support/assumption-setup';
+import {
   otherNeighborhood,
   sampleCity,
   sampleGroupName,
@@ -50,18 +58,7 @@ import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 const FAILURE_MESSAGE = 'database unavailable';
 const OTHER_GROUP_NAME = 'Outro grupo';
 const OTHER_OWNER_EMAIL = 'other@example.test';
-const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const LOSING_PRICE_IN_CENTS = 13_093_000;
-const COMMISSION_IN_BASIS_POINTS = 500;
-const TRANSFER_TAX_IN_BASIS_POINTS = 300;
-const DEED_IN_CENTS = 250_000;
-const RENOVATION_IN_CENTS = 1_000_000;
-const CONDOMINIUM_FEE_IN_CENTS = 40_000;
-const PROPERTY_TAX_IN_CENTS = 10_000;
-const MONTHS_TO_SALE = 12;
-const BROKERAGE_IN_BASIS_POINTS = 600;
-const INCOME_TAX_IN_BASIS_POINTS = 1500;
-const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 const LOW_TARGET_IN_BASIS_POINTS = 1000;
 const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
 const LOSING_SHARE_IN_BASIS_POINTS = 5000;
@@ -78,30 +75,6 @@ const DOCUMENTS_IN_CENTS = 50_000;
 const EVICTION_IN_CENTS = 300_000;
 const EVICTION_FEES_IN_CENTS = 100_000;
 const OWN_DOCUMENTS_IN_CENTS = 80_000;
-
-function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
-  return {
-    appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
-    auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
-    brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
-    cityPrices: [],
-    condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
-    deedAndRegistrationInCents: DEED_IN_CENTS,
-    documentsInCents: 0,
-    evictionFeesInCents: 0,
-    evictionInCents: 0,
-    incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
-    legalAdvisoryInBasisPoints: 0,
-    monthsToSale: MONTHS_TO_SALE,
-    municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
-    propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
-    renovationInCents: RENOVATION_IN_CENTS,
-    renovationPerSquareMeterInCents: null,
-    targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
-    ...overrides,
-  };
-}
-
 const cityWidePrice = {
   city: sampleCity,
   neighborhood: '',
