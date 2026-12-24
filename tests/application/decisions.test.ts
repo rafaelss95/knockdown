@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { changeBidProgressStatus, recordBid, undoBid } from '#source/application/bids';
 import { setShareMode, updateDealMember } from '#source/application/deal';
 import { runDailyJob } from '#source/application/funnel-automation';
@@ -6,7 +6,7 @@ import { listOpportunities, updateDocuments } from '#source/application/opportun
 import { removeMember, ruleFor, saveDecisionRule } from '#source/application/people';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
-import { castVote } from '#source/application/votes';
+import { castVote, decisionViews } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
 import { AfterAuctionStep } from '#source/domain/after-auction';
 import { BidProgressStatus } from '#source/domain/bid';
@@ -223,6 +223,23 @@ test('lists who voted and who has not voted yet while a decision is open', async
   ]);
   const [item] = await listOpportunities(ports, second, opportunity.groupId);
   expect(item?.waitingNames).toEqual([second.displayName, third.displayName]);
+});
+
+test('reads the rules of the group once for all the decisions of a lot', async () => {
+  const { first, opportunity, people, ports } = await referenceDeal();
+  await saveDecisionRule(ports, first, opportunity.groupId, {
+    rule: DecisionRule.MAJORITY_OF_SHARES,
+    subject: DecisionSubject.ENTER_AUCTION,
+  });
+  const rules = vi.fn<typeof ports.groups.rules>(ports.groups.rules);
+  const countedPorts = { ...ports, groups: { ...ports.groups, rules } };
+  const views = await decisionViews(countedPorts, opportunity, people);
+  expect(views.map((view) => [view.subject, view.rule])).toEqual([
+    [DecisionSubject.TRIAGE, defaultRule(DecisionSubject.TRIAGE)],
+    [DecisionSubject.ENTER_AUCTION, DecisionRule.MAJORITY_OF_SHARES],
+    [DecisionSubject.SET_CEILING, defaultRule(DecisionSubject.SET_CEILING)],
+  ]);
+  expect(rules).toHaveBeenCalledOnce();
 });
 
 test('keeps the name of a member who voted and was removed later', async () => {

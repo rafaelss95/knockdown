@@ -257,7 +257,10 @@ export async function ruleFor(
   groupId: string,
   subject: DecisionSubject,
 ): Promise<DecisionRule> {
-  const rules = await ports.groups.rules(groupId);
+  return ruleAmong(await ports.groups.rules(groupId), subject);
+}
+
+export function ruleAmong(rules: readonly GroupRule[], subject: DecisionSubject): DecisionRule {
   return rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
 }
 

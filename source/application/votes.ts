@@ -7,7 +7,7 @@ import { analyzeOpportunity } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { namesFor } from '#source/application/names';
-import { ruleFor } from '#source/application/people';
+import { ruleAmong, ruleFor } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { votersFor } from '#source/application/voters';
 import { ActivityKind } from '#source/domain/activity';
@@ -174,12 +174,10 @@ export async function decisionViews(
     opportunity.groupId,
     subjectVotes.flatMap((entry) => entry.votes.map((vote) => vote.personId)),
   );
-  const views: DecisionView[] = [];
-  for (const { subject, votes } of subjectVotes) {
-    const currentRule = await ruleFor(ports, opportunity.groupId, subject);
-    views.push(decisionView(subject, votes, currentRule, voters, names));
-  }
-  return views;
+  const rules = await ports.groups.rules(opportunity.groupId);
+  return subjectVotes.map(({ subject, votes }) =>
+    decisionView(subject, votes, ruleAmong(rules, subject), voters, names),
+  );
 }
 
 function decisionView(
