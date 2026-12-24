@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { noop } from '#source/client/design-system/noop';
 
-const CurrentGroupContext = createContext<CurrentGroup>({ groupId: null, show: noop });
+const CurrentGroupContext = createContext<string | null>(null);
+const ShowGroupContext = createContext<ShowGroup>(noop);
 export const CurrentGroupProvider = CurrentGroupContext.Provider;
+export const ShowGroupProvider = ShowGroupContext.Provider;
 
 export function useCurrentGroupState(): CurrentGroup {
   const [groupId, setGroupId] = useState<string | null>(null);
@@ -10,7 +12,7 @@ export function useCurrentGroupState(): CurrentGroup {
 }
 
 export function useCurrentGroup(groupId: string | null): void {
-  const { show } = useContext(CurrentGroupContext);
+  const show = useContext(ShowGroupContext);
   useEffect(() => {
     show(groupId);
     return () => {
@@ -20,7 +22,9 @@ export function useCurrentGroup(groupId: string | null): void {
 }
 
 export function useCurrentGroupId(): string | null {
-  return useContext(CurrentGroupContext).groupId;
+  return useContext(CurrentGroupContext);
 }
 
-export type CurrentGroup = { groupId: string | null; show: (groupId: string | null) => void };
+type CurrentGroup = { groupId: string | null; show: ShowGroup };
+
+type ShowGroup = (groupId: string | null) => void;

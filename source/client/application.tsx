@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BrowserRouter } from 'react-router';
-import { CurrentGroupProvider, useCurrentGroupState } from '#source/client/current-group';
+import {
+  CurrentGroupProvider,
+  ShowGroupProvider,
+  useCurrentGroupState,
+} from '#source/client/current-group';
 import { provideDesignText } from '#source/client/design-system/design-text';
 import { ToastProvider } from '#source/client/design-system/toast';
 import { DialogRouting } from '#source/client/dialog-routing';
@@ -25,15 +29,30 @@ export function Application(): ReactNode {
 }
 
 function ApplicationFrame(): ReactNode {
-  const currentGroup = useCurrentGroupState();
-  useLinkNavigation();
   return (
     <DialogRouting>
-      <CurrentGroupProvider value={currentGroup}>
+      <LinkNavigation />
+      <CurrentGroupScope>
         <Shell>
           <ApplicationRoutes />
         </Shell>
-      </CurrentGroupProvider>
+      </CurrentGroupScope>
     </DialogRouting>
   );
 }
+
+function LinkNavigation(): ReactNode {
+  useLinkNavigation();
+  return null;
+}
+
+function CurrentGroupScope(props: CurrentGroupScopeProps): ReactNode {
+  const { groupId, show } = useCurrentGroupState();
+  return (
+    <ShowGroupProvider value={show}>
+      <CurrentGroupProvider value={groupId}>{props.children}</CurrentGroupProvider>
+    </ShowGroupProvider>
+  );
+}
+
+type CurrentGroupScopeProps = { children: ReactNode };
