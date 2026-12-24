@@ -18,10 +18,10 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatMoney, formatPercent } from '#source/client/format';
 import {
   rulerGeometry,
-  rulerHeight,
-  rulerWidth,
+  RULER_HEIGHT_IN_PIXELS,
+  RULER_WIDTH_IN_PIXELS,
+  TICK_WIDTH_IN_PIXELS,
   tickPositions,
-  tickWidth,
 } from '#source/client/ruler-geometry';
 import { screenCopy } from '#source/client/texts/screen-copy';
 
@@ -142,18 +142,18 @@ function RulerDrawing(props: RulerPartProps): ReactNode {
   const geometry = rulerGeometry(props.analysis);
   return (
     <SegmentBar
-      height={rulerHeight()}
+      height={RULER_HEIGHT_IN_PIXELS}
       marks={[
         ...(geometry == null ? [] : [hammerMark(geometry)]),
         ...tickPositions(props.analysis).map((position) => ({
           isStrong: false,
           position,
-          width: tickWidth(),
+          width: TICK_WIDTH_IN_PIXELS,
         })),
       ]}
       segments={geometry == null ? [] : rulerSegments(geometry)}
       size={SegmentBarSize.LARGE}
-      width={rulerWidth()}
+      width={RULER_WIDTH_IN_PIXELS}
     />
   );
 }
