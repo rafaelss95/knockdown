@@ -88,7 +88,7 @@ test('builds the number formats only when it writes a summary, not when the Work
   const email = await import('#source/adapters/email/digest-email');
   expect(format).not.toHaveBeenCalled();
   email.digestText(digest(), APPLICATION_URL);
-  expect(format).toHaveBeenCalled();
+  expect(format).toHaveBeenCalledWith('pt-BR', { currency: 'BRL', style: 'currency' });
   format.mockRestore();
 });
 
