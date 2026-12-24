@@ -1,9 +1,10 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { vocabularyTerms } from '#source/client/texts/content';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
+import { typeInto } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 
 const [firstTerm] = vocabularyTerms;
@@ -18,13 +19,9 @@ test('lists the terms in alphabetical order and finds one by its name', async ()
   );
   expect(screen.getByText(screenCopy.auction.stage)).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByRole('searchbox', { name: copy.vocabulary.search }), {
-    target: { value: 'praca' },
-  });
+  typeInto(screen.getByRole('searchbox', { name: copy.vocabulary.search }), 'praca');
   expect(screen.getByText(screenCopy.auction.stage)).toBeVisible();
   expect(screen.queryByText(firstTerm?.term ?? '')).toBeNull();
-  fireEvent.input(screen.getByRole('searchbox', { name: copy.vocabulary.search }), {
-    target: { value: 'xyz' },
-  });
+  typeInto(screen.getByRole('searchbox', { name: copy.vocabulary.search }), 'xyz');
   await expect(screen.findByText(copy.vocabulary.empty)).resolves.toBeVisible();
 });

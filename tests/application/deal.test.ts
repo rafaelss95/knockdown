@@ -5,7 +5,7 @@ import { simulateGroup } from '#source/application/group-simulation';
 import { recordLotField } from '#source/application/lot-fields';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
-import { ChecklistItem, ChecklistAnswerStatus, SaleType } from '#source/domain/diligence';
+import { ChecklistAnswerStatus, ChecklistItem, SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import {
   GroupSettingsProblem,

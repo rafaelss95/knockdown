@@ -9,7 +9,7 @@ import {
   withActiveDefault,
 } from '#source/contract/list-query';
 import { SaleType } from '#source/domain/diligence';
-import { MAXIMUM_LIST_LENGTH, textLimits, TextKind } from '#source/domain/field-limits';
+import { MAXIMUM_LIST_LENGTH, TextKind, textLimits } from '#source/domain/field-limits';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';

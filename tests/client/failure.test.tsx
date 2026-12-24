@@ -2,8 +2,13 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
-import { openDialog } from '#tests/client/controls';
+import { openDialog, typeInto } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+
+function endSession(): void {
+  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
+  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+}
 
 test('shows the failure and tries the call again when the person asks', async () => {
   const worker = serveLocalWorker();
@@ -25,10 +30,7 @@ test.each(['/', '/groups'])(
   'asks the person to sign in at %s when the session ended',
   async (path) => {
     serveLocalWorker();
-    window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
-    vi.stubGlobal('fetch', async () =>
-      Response.json({ problems: ['signed-out'] }, { status: 401 }),
-    );
+    endSession();
     openApplication(path);
     await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.account.signInTitle);
     expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
@@ -40,8 +42,7 @@ test.each(['/', '/groups'])(
 test('shows the navigation again once a call reaches the Worker with a session', async () => {
   serveLocalWorker();
   const working = fetch;
-  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
-  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  endSession();
   openApplication('/groups');
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.account.signInTitle);
   expect(screen.queryByRole('navigation')).toBeNull();
@@ -57,8 +58,7 @@ test('tells the person the session expired after a call had worked', async () =>
   openApplication('/groups');
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
   cleanup();
-  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
-  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  endSession();
   openApplication('/groups');
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent(copy.account.sessionExpiredTitle);
@@ -68,16 +68,9 @@ test('tells the person the session expired after a call had worked', async () =>
 test('closes every open dialog when the session ends while the person works', async () => {
   serveLocalWorker();
   openApplication('/groups');
-  const dialog = await openDialog(
-    await screen.findByRole('main'),
-    copy.group.create,
-    copy.group.create,
-  );
-  fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
-    target: { value: 'Grupo da praia' },
-  });
-  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
-  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  const dialog = await openDialog(await screen.findByRole('main'), copy.group.create);
+  typeInto(within(dialog).getByLabelText(copy.group.name), 'Grupo da praia');
+  endSession();
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(copy.account.sessionExpiredTitle)).resolves.toBeVisible();
   expect(screen.queryByRole('dialog')).toBeNull();

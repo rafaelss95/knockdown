@@ -19,8 +19,8 @@ import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { sampleCity, sampleFirstName, sampleGroupName } from '#tests/support/fake';
-import { partnerGroup, trioGroup } from '#tests/support/lot-setup';
-import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { ownerGroup, partnerGroup, trioGroup } from '#tests/support/lot-setup';
+import { testPorts } from '#tests/support/ports';
 
 const TOO_LONG_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength + 1;
 const TOO_LONG_GROUP_NAME_LENGTH = 61;
@@ -58,8 +58,7 @@ test('creates a group with its creator and refuses a blank name', async () => {
 });
 
 test('keeps groups private to their members', async () => {
-  const ports = testPorts();
-  const { group } = await groupWithPeople(ports, ['owner@example.test']);
+  const { group, ports } = await ownerGroup();
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(saveSearch(ports, stranger, group.id, openSearch())).rejects.toThrow(
     AbsentResourceError,
@@ -70,13 +69,9 @@ test('keeps groups private to their members', async () => {
 });
 
 test('saves the group search', async () => {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
-  const [owner] = people;
+  const { group, owner, ports } = await ownerGroup();
   const search = { ...openSearch(), cities: [sampleCity], states: ['TO'] };
-  if (owner != null) {
-    await saveSearch(ports, owner, group.id, search);
-  }
+  await saveSearch(ports, owner, group.id, search);
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({ savedSearch: search });
   await expect(ports.groups.find('missing')).resolves.toBeNull();
 });

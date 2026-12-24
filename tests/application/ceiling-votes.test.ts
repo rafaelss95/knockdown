@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { recordBid } from '#source/application/bids';
 import { updateDealMember } from '#source/application/deal';
+import { archiveLots } from '#source/application/lot-archive';
 import { createOpportunity } from '#source/application/opportunities';
 import { saveDecisionRule } from '#source/application/people';
 import { showLot } from '#source/application/scenario-editing';
@@ -132,11 +133,6 @@ test('lists the latest decisions of the group across its lots', async () => {
       waitingNames: ['second', 'third'],
     },
   ]);
-  await ports.opportunities.changeArchive({
-    activities: [],
-    archive: { archivedAt: ports.clock(), archivedBy: first.id },
-    opportunityIds: [opportunity.id],
-    stamp: { at: ports.clock(), by: first.id },
-  });
+  await archiveLots(ports, first, opportunity.groupId, [opportunity.id]);
   await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
 });

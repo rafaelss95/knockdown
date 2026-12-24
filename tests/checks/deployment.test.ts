@@ -3,17 +3,13 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
   backupKeys,
-  databaseIdFrom,
   DATABASE_NAME,
+  databaseIdFrom,
   deployConfiguration,
   deploySettings,
   restorePointFrom,
 } from '#source/checks/deployment';
-import {
-  auctionInstant,
-  DAILY_RUN_CLOCK_TIME,
-  DAILY_RUN_HOUR_IN_UTC,
-} from '#source/domain/calendar';
+import { auctionInstant, DAILY_RUN_CLOCK_TIME } from '#source/domain/calendar';
 import { repositoryRoot } from '#tests/repository-root';
 
 const SAMPLE_DATE = '2026-12-13';
@@ -92,11 +88,10 @@ test('runs the daily job at the time the interface names', () => {
   const configuration: unknown = JSON.parse(
     readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8'),
   );
-  expect(configuration).toMatchObject({
-    triggers: { crons: [`0 ${String(DAILY_RUN_HOUR_IN_UTC)} * * *`] },
-  });
   const runTime = new Date(auctionInstant(SAMPLE_DATE, DAILY_RUN_CLOCK_TIME));
-  expect(runTime.getUTCHours()).toBe(DAILY_RUN_HOUR_IN_UTC);
+  expect(configuration).toMatchObject({
+    triggers: { crons: [`0 ${String(runTime.getUTCHours())} * * *`] },
+  });
 });
 
 test('keeps eight weekly backups and one for each month', () => {

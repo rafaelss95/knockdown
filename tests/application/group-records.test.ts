@@ -15,20 +15,18 @@ import { listOpportunities } from '#source/application/opportunities';
 import { showLot } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
 import { BidProgressStatus } from '#source/domain/bid';
-import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
-import { Profession } from '#source/domain/review';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
+import { sampleDebt } from '#tests/support/sample-debt';
+import { lawyerReview } from '#tests/support/sample-review';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
-const DEBT_IN_CENTS = 150_000;
-const DEBT_YEAR = 2025;
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const PLANNED_BID_IN_CENTS = 5_000_000;
 const FEW_LOT_COUNT = 2;
@@ -41,26 +39,8 @@ async function addRecords(ports: Ports, actor: Person, opportunity: Opportunity)
     note: 'Debt found on the portal',
     source: 'City hall portal',
   });
-  await recordDebt(ports, actor, opportunity.id, {
-    description: 'Unpaid tax',
-    fineInCents: 0,
-    interestInCents: 0,
-    kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
-    payer: DebtPayer.BUYER,
-    paymentStatus: DebtPaymentStatus.ACTIVE_DEBT,
-    principalInCents: DEBT_IN_CENTS,
-    referenceDate: '2026-12-08',
-    source: 'City hall portal',
-    year: DEBT_YEAR,
-  });
-  await recordReview(ports, actor, opportunity.id, {
-    profession: Profession.LAWYER,
-    professionalName: 'Ana Souza',
-    registrationNumber: 'OAB/TO 1234',
-    reviewedOn: '2026-12-08',
-    scope: 'Read the notice and the property record.',
-    subjects: [ChecklistItem.LIENS],
-  });
+  await recordDebt(ports, actor, opportunity.id, sampleDebt());
+  await recordReview(ports, actor, opportunity.id, lawyerReview());
   await recordLotField(
     ports,
     actor,
@@ -106,7 +86,7 @@ test('analyzes every lot of a group read at once exactly as it analyzes one lot'
   const opened = opportunities.find((each) => each.lot.sourceIdentifier === 'opened');
   const unopened = opportunities.find((each) => each.lot.sourceIdentifier === 'unopened');
   if (opened == null || unopened == null) {
-    return;
+    throw new RangeError('the import creates both lots');
   }
   await showLot(ports, second, opened.id, null);
   const records = await groupRecords(ports, opportunity.groupId);

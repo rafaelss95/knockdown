@@ -13,8 +13,7 @@ import {
   SaleObject,
 } from '#source/domain/record-reading';
 import { Verdict } from '#source/domain/verdict';
-import { importLots, ownerGroup } from '#tests/support/lot-setup';
-import { sampleLot } from '#tests/support/ports';
+import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 
 const CHEAP_PRICE_IN_CENTS = 3_000_000;
 const BALANCE_IN_CENTS = 2_500_000;
@@ -26,15 +25,9 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
     ...emptyAssumptions(),
     targetReturnInBasisPoints: TARGET_IN_BASIS_POINTS,
   });
-  await importLots(
-    ports,
-    owner,
-    group.id,
-    [sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS })],
-    'list.csv',
-  );
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  const id = opportunity?.id ?? '';
+  const { id } = await importedSampleLot(ports, owner, group.id, {
+    priceInCents: CHEAP_PRICE_IN_CENTS,
+  });
   const before = await showLot(ports, owner, id, null);
   expect(before.analysis.judgment.verdict).toBe(Verdict.WORTHWHILE);
   expect(before.analysis.recordAlerts.map((entry) => entry.weight)).not.toContain(

@@ -13,7 +13,7 @@ const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 7_000_000;
 
 test('keeps a confirmed correction through later lists and shows every version', async () => {
-  const { group, opportunity, owner, ports } = await importedLot(undefined, 'first.csv');
+  const { group, opportunity, owner, ports } = await importedLot();
   const id = opportunity?.id ?? '';
   const corrected = await recordLotField(
     ports,
@@ -60,7 +60,7 @@ test('keeps a confirmed correction through later lists and shows every version',
 });
 
 test('never lets a later list overwrite a confirmed value and asks the group to settle it', async () => {
-  const { group, opportunity, owner, ports } = await importedLot(undefined, 'first.csv');
+  const { group, opportunity, owner, ports } = await importedLot();
   const id = opportunity?.id ?? '';
   const confirmedPrice = sampleLot().priceInCents;
   await recordLotField(ports, owner, id, LotField.PRICE, confirmedPrice, {

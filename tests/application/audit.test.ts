@@ -7,15 +7,13 @@ import { activityFeed } from '#source/application/funnel-moves';
 import { acceptInvitation, inviteMember } from '#source/application/invitations';
 import { saveDecisionRule, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
-import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
+import { ChecklistAnswerStatus, ChecklistItem } from '#source/domain/diligence';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
-import { Profession } from '#source/domain/review';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleDebt } from '#tests/support/sample-debt';
+import { lawyerReview } from '#tests/support/sample-review';
 
-const DEBT_IN_CENTS = 120_000;
-const DEBT_YEAR = 2025;
 const FEED_LENGTH = 100;
 
 test('records who changed each part of a lot and keeps what a member removed', async () => {
@@ -26,27 +24,10 @@ test('records who changed each part of a lot and keeps what a member removed', a
     note: 'Occupied by the former owner',
     source: 'Auction notice',
   });
-  await recordReview(ports, first, opportunity.id, {
-    profession: Profession.LAWYER,
-    professionalName: 'Ana Souza',
-    registrationNumber: 'OAB/TO 1234',
-    reviewedOn: '2026-12-08',
-    scope: 'Read the notice.',
-    subjects: [ChecklistItem.LIENS],
-  });
-  const debt = await recordDebt(ports, first, opportunity.id, {
-    description: 'Unpaid tax',
-    fineInCents: 0,
-    interestInCents: 0,
-    kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
-    payer: DebtPayer.BUYER,
-    paymentStatus: DebtPaymentStatus.OPEN,
-    principalInCents: DEBT_IN_CENTS,
-    referenceDate: '2026-12-08',
-    source: 'City hall portal',
-    year: DEBT_YEAR,
-  });
-  await removeDebt(ports, first, opportunity.id, debt.id);
+  await recordReview(ports, first, opportunity.id, lawyerReview());
+  const debt = sampleDebt();
+  const stored = await recordDebt(ports, first, opportunity.id, debt);
+  await removeDebt(ports, first, opportunity.id, stored.id);
   await setShareMode(ports, first, opportunity.id, ShareMode.PROPORTIONAL);
   await setDealTerms(ports, first, opportunity.id, {
     exitRule: 'Agreed with the lawyer',
@@ -68,7 +49,7 @@ test('records who changed each part of a lot and keeps what a member removed', a
   ).toEqual([]);
   expect(activities.find((activity) => activity.kind === ActivityKind.DEBT_REMOVED)).toMatchObject({
     createdBy: first.id,
-    detail: { source: 'City hall portal', totalInCents: DEBT_IN_CENTS, year: DEBT_YEAR },
+    detail: { source: debt.source, totalInCents: debt.principalInCents, year: debt.year },
     isAutomatic: false,
   });
   expect(

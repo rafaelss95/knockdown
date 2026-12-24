@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { ReferenceDeal } from '#tests/support/deal-setup';
+import type { Person } from '#source/application/ports';
 import { copy, problemTexts } from '#source/client/copy';
 import { formatCalendarDate, formatShortDate } from '#source/client/format';
 import {
@@ -32,6 +32,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import {
   anyOf,
   chooseOption,
+  containing,
   dialogClosed,
   keepEditing,
   loadedDialog,
@@ -39,11 +40,12 @@ import {
   openDialog,
   shownToast,
   startingWith,
+  typeInto,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient } from '#tests/support/api-client';
-import { referenceDeal } from '#tests/support/deal-setup';
-import { containing, otherCity, sampleCity } from '#tests/support/fake';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
+import { otherCity, sampleCity } from '#tests/support/fake';
 import { sampleAddress } from '#tests/support/ports';
 
 const CARD_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
@@ -53,7 +55,6 @@ const CARD_VERDICTS = anyOf(
   ),
 );
 const DISCARD_REASON = 'Ocupado por terceiros';
-const FIRST_EMAIL = 'first@example.test';
 const SECOND_EMAIL = 'second@example.test';
 const STAGE_DATE = '2026-12-11';
 const STAGE_DAY_COUNT = 2;
@@ -146,9 +147,7 @@ test('asks why before a card is discarded and lists it with the discarded lots',
     within(dialog).findByText(problemTexts['reason-required'] ?? ''),
   ).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
-    target: { value: DISCARD_REASON },
-  });
+  typeInto(within(dialog).getByLabelText(copy.common.reason), DISCARD_REASON);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const discarded = await screen.findByRole('button', { name: discardedCountText(1) });
@@ -274,18 +273,15 @@ test('shows the rules of each column and edits the saved search and the group vo
     startingWith(screenCopy.search.label),
     screenCopy.search.edit,
   );
-  fireEvent.input(within(search).getByLabelText(screenCopy.address.states), {
-    target: { value: 'to, pi' },
-  });
-  fireEvent.input(within(search).getByLabelText(screenCopy.address.cities), {
-    target: { value: `${sampleCity}, , ${otherCity}` },
-  });
+  typeInto(within(search).getByLabelText(screenCopy.address.states), 'to, pi');
+  typeInto(
+    within(search).getByLabelText(screenCopy.address.cities),
+    `${sampleCity}, , ${otherCity}`,
+  );
   fireEvent.click(
     within(search).getByRole('checkbox', { name: propertyKindLabel(PropertyKind.APARTMENT) }),
   );
-  fireEvent.input(within(search).getByLabelText(moneyLabel(screenCopy.filter.maximumPrice)), {
-    target: { value: '150.000,00' },
-  });
+  typeInto(within(search).getByLabelText(moneyLabel(screenCopy.filter.maximumPrice)), '150.000,00');
   fireEvent.click(within(search).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: screenCopy.search.edit })).toBeNull();
@@ -379,21 +375,11 @@ async function discardDialog(handle: HTMLElement): Promise<HTMLElement> {
 }
 
 async function openedFunnel(): Promise<OpenedFunnel> {
-  const deal = await referenceDeal();
-  serveLocalWorker(deal.ports, FIRST_EMAIL);
-  openApplication(`/groups/${deal.opportunity.groupId}/funnel`);
+  const { opportunity, people, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  openApplication(`/groups/${opportunity.groupId}/funnel`);
   const handle = await screen.findByRole('button', { name: moveCardLabel(CARD_TITLE) });
-  return {
-    first: deal.first,
-    handle,
-    opportunity: deal.opportunity,
-    people: deal.people,
-    ports: deal.ports,
-    second: deal.second,
-    third: deal.third,
-  };
+  return { handle, people };
 }
 
-type CardHandle = { handle: HTMLElement };
-
-type OpenedFunnel = CardHandle & ReferenceDeal;
+type OpenedFunnel = { handle: HTMLElement; people: readonly Person[] };

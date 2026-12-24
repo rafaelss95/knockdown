@@ -8,14 +8,19 @@ import { CostLineKind } from '#source/domain/cost-line';
 import { GroupProblem, ShareMode } from '#source/domain/group';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, loadedDialog, moneyLabel } from '#tests/client/controls';
+import {
+  chooseOption,
+  loadedDialog,
+  moneyLabel,
+  openDialog,
+  typeInto,
+} from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection, savedChecklistNote } from '#tests/client/sections';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
 
 const CHECKLIST_NOTE = 'Tudo certo';
-const FIRST_EMAIL = 'first@example.test';
 const MEMBER_ROW_COUNT = 5;
 const NEW_MEMBER_NUMBER = 4;
 
@@ -63,10 +68,7 @@ test('prints the dossier of a lot with every number and its evidence', async () 
 test('exports the dossier with the sections the person chose', async () => {
   await openReference('dossier');
   const print = vi.spyOn(window, 'print').mockReturnValue();
-  fireEvent.click(screen.getByRole('button', { name: screenCopy.dossier.export }));
-  const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: screenCopy.dossier.export }),
-  );
+  const dialog = await openDialog(document.body, screenCopy.dossier.export);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(
     within(dialog).getByRole('checkbox', { name: screenCopy.dossier.includeHistory }),
@@ -85,24 +87,16 @@ test('exports the dossier with the sections the person chose', async () => {
 test('simulates another group without changing the deal', async () => {
   await openReference('group-simulation');
   expect(screen.getByLabelText(contributionLabel(1))).toHaveValue('40.000,00');
-  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
-    target: { value: 'muito' },
-  });
+  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), 'muito');
   expect(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER))).toHaveValue('');
-  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
-    target: { value: '1,2,3' },
-  });
+  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), '1,2,3');
   expect(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER))).toHaveValue('1,23');
-  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
-    target: { value: ',' },
-  });
+  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), ',');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     problemTexts.contributions ?? '',
   );
-  fireEvent.input(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), {
-    target: { value: '35.000,00' },
-  });
+  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), '35.000,00');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   const result = await screen.findByRole('heading', { name: screenCopy.scenario.simulationResult });
   const panel = result.closest('section') ?? document.body;

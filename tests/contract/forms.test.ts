@@ -18,17 +18,17 @@ test('reads every field of a form from the body, trimmed', () => {
 });
 
 test('answers the problem of each field the body leaves empty or too long', () => {
-  expect(problemsOf(() => parseNewGroupRequest({ name: '   ' }))).toEqual([
-    GroupSettingsProblem.NAME,
-  ]);
-  expect(
-    problemsOf(() => parseNewGroupRequest({ name: 'x'.repeat(maximumGroupNameLength + 1) })),
-  ).toEqual([GroupSettingsProblem.NAME]);
+  const nameError = new ValidationError([GroupSettingsProblem.NAME]);
+  const emailError = new ValidationError([EMAIL_PROBLEM]);
+  expect(() => parseNewGroupRequest({ name: '   ' })).toThrow(nameError);
+  expect(() => parseNewGroupRequest({ name: 'x'.repeat(maximumGroupNameLength + 1) })).toThrow(
+    nameError,
+  );
   expect(parseNewGroupRequest({ name: 'x'.repeat(maximumGroupNameLength) }).name).toHaveLength(
     maximumGroupNameLength,
   );
-  expect(problemsOf(() => parseMemberRequest({}))).toEqual([EMAIL_PROBLEM]);
-  expect(problemsOf(() => parseMemberRequest({ email: 'sem arroba' }))).toEqual([EMAIL_PROBLEM]);
+  expect(() => parseMemberRequest({})).toThrow(emailError);
+  expect(() => parseMemberRequest({ email: 'sem arroba' })).toThrow(emailError);
 });
 
 test('describes each field of a form for the screens to draw', () => {
@@ -44,15 +44,3 @@ test('describes each field of a form for the screens to draw', () => {
     },
   ]);
 });
-
-function problemsOf(parse: () => unknown): readonly string[] {
-  try {
-    parse();
-  } catch (error) {
-    if (error instanceof ValidationError) {
-      return error.problems;
-    }
-    throw error;
-  }
-  return [];
-}

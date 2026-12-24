@@ -32,7 +32,7 @@ test(
     const { group, people } = await groupWithPeople(ports, [OWNER_EMAIL]);
     const [owner] = people;
     if (owner == null) {
-      return;
+      throw new RangeError('missing owner');
     }
     const lots = Array.from({ length: LOT_COUNT }, (_, index) =>
       sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
