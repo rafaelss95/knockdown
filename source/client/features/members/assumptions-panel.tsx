@@ -18,7 +18,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
-import { basisPointsToField, centsToField, parseCents } from '#source/client/format';
+import { basisPointsToField, centsToField, countToField, parseCents } from '#source/client/format';
 import {
   formTexts,
   optionalBasisPoints,
@@ -244,7 +244,7 @@ function assumptionText(value: number | null, unit: AssumptionUnit): string {
     case AssumptionUnit.MONEY:
       return centsToField(value);
     case AssumptionUnit.MONTHS:
-      return value == null ? '' : String(value);
+      return countToField(value);
     case AssumptionUnit.PERCENT:
       return basisPointsToField(value);
   }

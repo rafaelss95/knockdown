@@ -22,6 +22,7 @@ import { TimeField } from '#source/client/design-system/time-field';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import {
   centsToField,
@@ -44,14 +45,8 @@ import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Acceptance, Occupancy, SaleTermsProblem } from '#source/domain/sale-terms';
 
 const stageNames = ['first', 'second', 'third'] as const;
-const acceptanceOptions = Object.values(Acceptance).map((acceptance) => ({
-  label: acceptanceLabel(acceptance),
-  value: acceptance,
-}));
-const occupancyOptions = Object.values(Occupancy).map((occupancy) => ({
-  label: occupancyLabel(occupancy),
-  value: occupancy,
-}));
+const acceptanceOptions = optionsOf(Object.values(Acceptance), acceptanceLabel);
+const occupancyOptions = optionsOf(Object.values(Occupancy), occupancyLabel);
 
 export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);

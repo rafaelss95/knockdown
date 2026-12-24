@@ -5,7 +5,7 @@ import { dialogSearch } from '#source/client/dialog-routing';
 import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
 import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
-import { editLotPath, lotPath } from '#source/client/paths';
+import { lotPath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
@@ -122,7 +122,7 @@ test('closes the edit dialog back to the lot page without saving', async () => {
   );
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
   const opportunityId = imported?.id ?? '';
-  openApplication(editLotPath(opportunityId));
+  openApplication(`/opportunities/${opportunityId}/edit`);
   const dialog = await loadedDialog(await loadedDialog(await screen.findByRole('dialog')));
   expect(window.location.search).toBe(dialogSearch(EDIT_LOT_ROUTE));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));

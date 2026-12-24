@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { LotPageView, ScenarioRequest } from '#source/contract/api';
-import type { LotAnalysis } from '#source/contract/shared';
 import { saveScenario } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
@@ -11,17 +10,16 @@ import { PenIcon } from '#source/client/design-system/icon';
 import { MoneyField } from '#source/client/design-system/money-field';
 import { NumberField } from '#source/client/design-system/number-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
-import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
-import { centsToField, moneyOrDash } from '#source/client/format';
-import { formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
+import { EvidenceFields, evidenceFrom } from '#source/client/features/lot/evidence-fields';
+import { centsToField, countToField, moneyOrDash } from '#source/client/format';
+import { optionalCents, optionalWholeNumber } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { EvidenceClass } from '#source/domain/evidence';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
-  const { scenario } = props;
+  const { analysis, opportunity } = props.view;
+  const { scenario } = analysis;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.title}>
       <FigureList
@@ -42,7 +40,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         doneText={screenCopy.scenario.saved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
-          action.run(async () => saveScenario(props.opportunityId, scenarioFrom(form)))
+          action.run(async () => saveScenario(opportunity.id, scenarioFrom(form)))
         }
         problems={action.problems()}
         route="scenario"
@@ -62,7 +60,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         />
         <FieldRow>
           <NumberField
-            defaultValue={scenario.monthsToSale == null ? '' : String(scenario.monthsToSale)}
+            defaultValue={countToField(scenario.monthsToSale)}
             label={screenCopy.scenario.monthsToSale}
             name="monthsToSale"
           />
@@ -86,19 +84,10 @@ function scenarioFrom(form: FormData): ScenarioRequest {
   return {
     monthsToSale: optionalWholeNumber(form, 'monthsToSale'),
     plannedBidInCents: optionalCents(form, 'plannedBid'),
-    salePriceEvidence: {
-      evidenceClass:
-        enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
-        EvidenceClass.MISSING,
-      source: formText(form, 'source'),
-    },
+    salePriceEvidence: evidenceFrom(form),
     salePriceInCents: optionalCents(form, 'salePrice'),
     targetProfitInCents: optionalCents(form, 'targetProfit') ?? 0,
   };
 }
 
-type ScenarioFormProps = {
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-  scenario: LotAnalysis['scenario'];
-};
+type ScenarioFormProps = { onView: (view: LotPageView) => void; view: LotPageView };

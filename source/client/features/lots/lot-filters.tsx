@@ -38,7 +38,12 @@ import { useNotify } from '#source/client/design-system/toast';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
-import { kindOptions, saleTypeOptions } from '#source/client/features/common/select-options';
+import {
+  columnOptions,
+  kindOptions,
+  optionsOf,
+  saleTypeOptions,
+} from '#source/client/features/common/select-options';
 import {
   cityChoices,
   keptNeighborhoods,
@@ -46,15 +51,15 @@ import {
   stateChoices,
 } from '#source/client/features/lots/place-choices';
 import { filterChips } from '#source/client/filter-chips';
-import { formatWholeArea, formatWholeMoney, formatWholePercent } from '#source/client/format';
+import {
+  countToField,
+  formatWholeArea,
+  formatWholeMoney,
+  formatWholePercent,
+} from '#source/client/format';
 import { formQuery, formText, submittedForm } from '#source/client/forms';
 import { useListSearches } from '#source/client/saved-searches';
-import {
-  lotOrderLabel,
-  lotStatusLabel,
-  funnelColumnLabel,
-  verdictLabel,
-} from '#source/client/texts/group-labels';
+import { lotOrderLabel, lotStatusLabel, verdictLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   atLeastText,
@@ -73,6 +78,7 @@ import {
 } from '#source/contract/list-query';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { funnelColumns } from '#source/domain/funnel';
+import { FLOOR_DIGIT_COUNT } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { Verdict } from '#source/domain/verdict';
 
@@ -90,20 +96,9 @@ const verdicts = [
   Verdict.INCOMPLETE,
   Verdict.LOSS,
 ] as const;
-const verdictOptions = verdicts.map((verdict) => ({
-  label: verdictLabel(verdict),
-  value: verdict,
-}));
-const columnOptions = funnelColumns.map((column) => ({
-  label: funnelColumnLabel(column),
-  value: column,
-}));
-const standingOptions = lotStatuses.map((status: LotStatus) => ({
-  label: lotStatusLabel(status),
-  value: status,
-}));
+const verdictOptions = optionsOf(verdicts, verdictLabel);
+const standingOptions = optionsOf(lotStatuses, lotStatusLabel);
 const COUNT_CHOICE_COUNT = 4;
-const FLOOR_DIGIT_COUNT = 2;
 const countOptions: readonly SelectOption[] = [
   { label: screenCopy.filter.anyCount, value: ANY_VALUE },
   ...Array.from({ length: COUNT_CHOICE_COUNT }, (_, index) => ({
@@ -434,7 +429,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
         summary={(values) => choiceSummary(labelsOf(standingOptions, values))}
       />
       <NumberField
-        defaultValue={countText(props.filter.auctionDayCount)}
+        defaultValue={countToField(props.filter.auctionDayCount)}
         label={screenCopy.filter.auctionDays}
         name={ListQueryName.AUCTION_DAYS}
       />
@@ -453,19 +448,19 @@ function FilterForm(props: FilterFormProps): ReactNode {
         summary={(values) => choiceSummary(labelsOf(kindOptions, values))}
       />
       <SelectField
-        defaultValue={countText(props.filter.minimumBedroomCount)}
+        defaultValue={countToField(props.filter.minimumBedroomCount)}
         label={screenCopy.filter.bedroomsMinimum}
         name={ListQueryName.BEDROOMS}
         options={countOptions}
       />
       <SelectField
-        defaultValue={countText(props.filter.minimumBathroomCount)}
+        defaultValue={countToField(props.filter.minimumBathroomCount)}
         label={screenCopy.filter.bathroomsMinimum}
         name={ListQueryName.BATHROOMS}
         options={countOptions}
       />
       <SelectField
-        defaultValue={countText(props.filter.minimumParkingSpaceCount)}
+        defaultValue={countToField(props.filter.minimumParkingSpaceCount)}
         label={screenCopy.property.garage}
         name={ListQueryName.PARKING}
         options={countOptions}
@@ -473,7 +468,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
       {kinds.length === 0 || floorKindList().some((kind) => kinds.includes(kind)) ? (
         <>
           <NumberField
-            defaultValue={countText(props.filter.floorNumber)}
+            defaultValue={countToField(props.filter.floorNumber)}
             hint={screenCopy.property.floorHint}
             label={screenCopy.property.floor}
             maximumLength={FLOOR_DIGIT_COUNT}
@@ -560,7 +555,7 @@ function FilterForm(props: FilterFormProps): ReactNode {
 
 function LotSort(props: LotSortProps): ReactNode {
   const navigate = useNavigate();
-  const options = lotOrderList().map((order) => ({ label: lotOrderLabel(order), value: order }));
+  const options = optionsOf(lotOrderList(), lotOrderLabel);
   return (
     <Select
       label={screenCopy.filter.sort}
@@ -590,10 +585,6 @@ function chosenAll<T extends string>(
 
 function countBadge(values: readonly string[]): string | null {
   return values.length === 0 ? null : String(values.length);
-}
-
-function countText(count: number | null): string {
-  return count == null ? '' : String(count);
 }
 
 function floorOf(value: number, step: number): number {

@@ -60,7 +60,7 @@ export function LotScreen(): ReactNode {
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (
     <LoadedScreen loaded={loaded}>
-      {(view) => <LotContent onView={handleView} opportunityId={opportunityId} view={view} />}
+      {(view) => <LotContent onView={handleView} view={view} />}
     </LoadedScreen>
   );
 }
@@ -111,11 +111,7 @@ function LotContent(props: LotContentProps): ReactNode {
                 <ReviewsPanel onView={props.onView} view={props.view} />
                 <ComparablesPanel onView={props.onView} view={props.view} />
                 <ResultsPanel analysis={props.view.analysis} />
-                <CostSheet
-                  analysis={props.view.analysis}
-                  onView={props.onView}
-                  opportunityId={props.opportunityId}
-                />
+                <CostSheet onView={props.onView} view={props.view} />
                 <DealTermsPanel onView={props.onView} view={props.view} />
                 <MovePanel onView={props.onView} view={props.view} />
               </>
@@ -135,11 +131,7 @@ function LotContent(props: LotContentProps): ReactNode {
             main={
               <>
                 <VerdictPanel analysis={props.view.analysis} />
-                <DealRuler
-                  analysis={props.view.analysis}
-                  onView={props.onView}
-                  opportunityId={props.opportunityId}
-                />
+                <DealRuler onView={props.onView} view={props.view} />
                 <CeilingPanel view={props.view} />
                 <DecisionPanel onView={props.onView} view={props.view} />
                 <DealPanel onView={props.onView} view={props.view} />
@@ -157,11 +149,7 @@ function LotContent(props: LotContentProps): ReactNode {
                 <PropertySummary view={props.view} />
                 <PendingPanel onCheck={check} view={props.view} />
                 <ScenarioCasesPanel analysis={props.view.analysis} />
-                <ScenarioForm
-                  onView={props.onView}
-                  opportunityId={props.opportunityId}
-                  scenario={props.view.analysis.scenario}
-                />
+                <ScenarioForm onView={props.onView} view={props.view} />
                 <AfterAuctionPanel view={props.view} />
               </>
             }
@@ -193,8 +181,4 @@ function tabSearch(search: string, tab: LotTab): string {
   return text.length === 0 ? '' : `?${text}`;
 }
 
-type LotContentProps = {
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-  view: LotPageView;
-};
+type LotContentProps = { onView: (view: LotPageView) => void; view: LotPageView };

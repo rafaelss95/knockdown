@@ -27,6 +27,7 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate, formatMoney, parseWholeNumber } from '#source/client/format';
 import { centsOrZero, FormError, formText, optionalCents } from '#source/client/forms';
@@ -49,18 +50,12 @@ import {
 } from '#source/domain/debt';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
-const debtKindOptions = Object.values(DebtKind).map((kind) => ({
-  label: debtKindLabel(kind),
-  value: kind,
-}));
-const debtPaymentStatusOptions = Object.values(DebtPaymentStatus).map((paymentStatus) => ({
-  label: debtPaymentStatusLabel(paymentStatus),
-  value: paymentStatus,
-}));
-const debtPayerOptions = Object.values(DebtPayer).map((payer) => ({
-  label: debtPayerLabel(payer),
-  value: payer,
-}));
+const debtKindOptions = optionsOf(Object.values(DebtKind), debtKindLabel);
+const debtPaymentStatusOptions = optionsOf(
+  Object.values(DebtPaymentStatus),
+  debtPaymentStatusLabel,
+);
+const debtPayerOptions = optionsOf(Object.values(DebtPayer), debtPayerLabel);
 
 export function DebtsPanel(props: DebtsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);

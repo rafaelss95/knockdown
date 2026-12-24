@@ -17,6 +17,7 @@ import { TextField } from '#source/client/design-system/text-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Subheading, Text, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatCalendarDate } from '#source/client/format';
 import { FormError, formText, formTexts } from '#source/client/forms';
@@ -26,10 +27,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Profession, ReviewProblem } from '#source/domain/review';
 
-const professionOptions = Object.values(Profession).map((profession) => ({
-  label: professionLabel(profession),
-  value: profession,
-}));
+const professionOptions = optionsOf(Object.values(Profession), professionLabel);
 
 export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
