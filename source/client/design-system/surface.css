@@ -17,10 +17,6 @@
   overflow: hidden;
 }
 
-.surface[hidden] {
-  display: none;
-}
-
 .surface[data-look="card"] {
   background: var(--color-surface);
   border-radius: var(--radius-panel);

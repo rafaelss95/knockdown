@@ -20,7 +20,7 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
     setShownCount(props.count);
   }
   return (
-    <Reveal isShown={props.isShown} isSticky>
+    <Reveal isShown={props.isShown}>
       <Surface element={SurfaceElement.DIV} look={SurfaceLook.FLOATING}>
         <Stack
           align={Alignment.CENTER}

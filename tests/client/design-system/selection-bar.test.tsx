@@ -29,11 +29,10 @@ test('says how many items are chosen and shows the actions for them', () => {
 });
 
 test('slides in when something is chosen and out when the choice is cleared', async () => {
-  const { container, rerender } = render(bar(false));
+  const { rerender } = render(bar(false));
   expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).not.toBeInTheDocument();
   rerender(bar(true));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();
-  expect(container.firstElementChild).toHaveAttribute('data-sticky', 'true');
   rerender(bar(false));
   await waitFor(() => {
     expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).not.toBeInTheDocument();

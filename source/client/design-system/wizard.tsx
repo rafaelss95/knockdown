@@ -151,13 +151,8 @@ export const Wizard = {
   Card: WizardCard,
   Columns: WizardColumns,
   Footnote: WizardFootnote,
-  List: WizardList,
-  ListItem: WizardListItem,
-  Panel: WizardPanel,
   Root: WizardRoot,
-  Slot: WizardSlot,
   Source: WizardSource,
-  Span: WizardSpan,
   Why: WizardWhy,
 } as const;
 

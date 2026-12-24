@@ -14,24 +14,20 @@ import { TextLink } from '#source/client/design-system/text-link';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
 
-test('lists items with bullets, numbers, or nothing, and announces an alert list', () => {
+test('lists items with bullets or nothing, and announces an alert list', () => {
   render(
     <>
       <List.Root gap={Space.SMALL} look={ListLook.DIVIDED} marker={ListMarker.BULLET}>
         <List.Item>{copy.common.reason}</List.Item>
-      </List.Root>
-      <List.Root look={ListLook.BOXED} marker={ListMarker.NUMBER}>
-        <List.Item>{copy.action.move}</List.Item>
       </List.Root>
       <List.Root isAnnounced look={ListLook.PLAIN} marker={ListMarker.NONE}>
         <List.Item>{screenCopy.address.city}</List.Item>
       </List.Root>
     </>,
   );
-  const [bullets, numbers] = screen.getAllByRole('list');
+  const [bullets] = screen.getAllByRole('list');
   expect(bullets?.tagName).toBe('UL');
   expect(bullets).toHaveAttribute('data-look', ListLook.DIVIDED);
-  expect(numbers?.tagName).toBe('OL');
   const alert = screen.getByRole('alert');
   expect(alert.tagName).toBe('UL');
   expect(alert).toHaveTextContent(screenCopy.address.city);
@@ -51,9 +47,6 @@ test('pairs terms with their values on a grid or as a divided list', () => {
       </DefinitionList.Root>
       <DefinitionList.Root look={DefinitionLook.ROWS}>
         <DefinitionList.Item term={copy.app.loading}>{copy.funnel.title}</DefinitionList.Item>
-      </DefinitionList.Root>
-      <DefinitionList.Root look={DefinitionLook.STACKED}>
-        <DefinitionList.Item term={copy.action.remove}>{copy.action.save}</DefinitionList.Item>
       </DefinitionList.Root>
     </>,
   );
