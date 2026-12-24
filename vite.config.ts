@@ -4,6 +4,8 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+const API_ADDRESS = 'http://localhost:8787';
+const API_REQUEST_PATTERN = String.raw`^/api/(?![\w-]+\.ts)`;
 const ASSETS_FOLDER = 'assets/';
 const CACHED_FOR_A_YEAR = 'public, max-age=31536000, immutable';
 const HEADER_RULE_LIMIT = 100;
@@ -70,6 +72,7 @@ export default defineConfig({
     ],
   },
   root: fileURLToPath(new URL('source/client', import.meta.url)),
+  server: { proxy: { [API_REQUEST_PATTERN]: { target: API_ADDRESS, ws: true } } },
 });
 
 function assetCache(): Plugin {

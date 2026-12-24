@@ -12,6 +12,8 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 
 `npm run dev` builds the React app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
 
+To see a change of the interface at once, keep `npm run dev` running, run `npx vite` in another terminal, and open the address it prints. Vite updates the open page on each save and sends the API calls to Wrangler. It does not send the headers of `source/client/public/_headers`, so check a change to the Content Security Policy on `http://localhost:8787`.
+
 ## One-time Cloudflare setup
 
 ### 1. Start on the Workers Free plan
