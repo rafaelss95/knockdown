@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
@@ -68,7 +68,7 @@ const KIND_DISCOUNT_BEDROOM_FILTER_COUNT = 3;
 const PLACE_FILTER_COUNT = 5;
 const SAVED_SEARCH_NAME = 'Casas';
 const NEXT_PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
-const RETRY_TIMEOUT_IN_MILLISECONDS = 6000;
+const RETRY_DELAY_IN_MILLISECONDS = 2000;
 const RETRY_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
 const RULER_PART_COUNT = 4;
 const CHEAP_PRICE_IN_CENTS = 5_000_000;
@@ -76,6 +76,10 @@ const DEAR_PRICE_IN_CENTS = 20_000_000;
 const RANGE_TOP_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 3000;
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
   const groupPath = await newGroupPath(apiClient(worker.ports));
@@ -108,6 +112,7 @@ async function longListGroup(): Promise<string> {
   const { groupId } = await workerGroupWithLots(lots, 'long.csv');
   return groupId;
 }
+
 test('starts an empty group with the way to add a lot and an empty feed', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
@@ -227,6 +232,7 @@ test('pages through a long list as it scrolls', async () => {
 test(
   'keeps loading and tries the next page of lots again by itself after it fails',
   async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const groupId = await longListGroup();
     const workerFetch = globalThis.fetch;
     let isFailing = true;
@@ -249,11 +255,12 @@ test(
     expect(screen.getByText(copy.lot.loadingMore)).toBeVisible();
     expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
     isFailing = false;
+    await vi.advanceTimersByTimeAsync(RETRY_DELAY_IN_MILLISECONDS);
     await waitFor(
       () => {
         expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
       },
-      { timeout: RETRY_TIMEOUT_IN_MILLISECONDS },
+      { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
     );
   },
   RETRY_TEST_TIMEOUT_IN_MILLISECONDS,
