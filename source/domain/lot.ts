@@ -93,6 +93,10 @@ export function isFloorNumber(value: number): boolean {
   );
 }
 
+export function areaOf(lot: Lot): number | null {
+  return lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+}
+
 export function normalizedPlaceName(text: string): string {
   return text
     .normalize('NFD')

@@ -16,8 +16,13 @@ import { ValidationError } from '#source/application/validation-error';
 import { isRateKind } from '#source/domain/cost-line';
 import { chargesCommission } from '#source/domain/diligence';
 import { EvidenceClass, isMissing } from '#source/domain/evidence';
-import { isApartment, normalizedPlaceName, usesUrbanAreaPrices } from '#source/domain/lot';
-import { isShareInBasisPoints, percentageOfAmount, roundedQuotient } from '#source/domain/money';
+import { areaOf, isApartment, normalizedPlaceName, usesUrbanAreaPrices } from '#source/domain/lot';
+import {
+  isShareInBasisPoints,
+  isWholeOrNull,
+  percentageOfAmount,
+  roundedQuotient,
+} from '#source/domain/money';
 import { Occupancy } from '#source/domain/sale-terms';
 
 const AMOUNT_PROBLEM = 'amount';
@@ -90,7 +95,7 @@ export function emptyAssumptions(): GroupAssumptions {
 
 export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumptions {
   const { cityPrices, ...numbers } = assumptions;
-  const isValid = Object.values(numbers).every((value) => value == null || isAmount(value));
+  const isValid = Object.values(numbers).every((value) => isWholeOrNull(value));
   if (!isValid) {
     throw new ValidationError([AMOUNT_PROBLEM]);
   }
@@ -107,16 +112,12 @@ export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumpti
     (price) =>
       price.city.length > 0 &&
       statePattern.test(price.state) &&
-      isAmount(price.pricePerSquareMeterInCents),
+      isWholeOrNull(price.pricePerSquareMeterInCents),
   );
   if (!isEveryPriceValid) {
     throw new ValidationError([CITY_PRICE_PROBLEM]);
   }
   return { ...assumptions, cityPrices: cleaned };
-}
-
-function isAmount(value: number): boolean {
-  return Number.isSafeInteger(value) && value >= 0;
 }
 
 function isShareOrNull(value: number | null): boolean {
@@ -224,7 +225,7 @@ function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | nu
 }
 
 function areaAmount(perSquareMeterInCents: number, lot: Lot): number | null {
-  const squareDecimeters = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+  const squareDecimeters = areaOf(lot);
   if (squareDecimeters == null) {
     return null;
   }

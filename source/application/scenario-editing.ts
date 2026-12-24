@@ -45,9 +45,10 @@ import { canItemize } from '#source/domain/cost-line';
 import { approvedAmountSchema } from '#source/domain/decision';
 import { evidenceProblem } from '#source/domain/evidence';
 import { isActiveColumn } from '#source/domain/funnel';
+import { areaOf } from '#source/domain/lot';
 import { lotLock, lotLockSchema } from '#source/domain/lot-edit';
 import { lotPhotos, lotPhotoSchema, photoCandidates } from '#source/domain/lot-photo';
-import { isShareInBasisPoints } from '#source/domain/money';
+import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 import { RecordFlag } from '#source/domain/record-reading';
 import {
   emptySaleTerms,
@@ -87,7 +88,7 @@ export async function showLot(
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     comparableSummary: comparableSummary(
       comparables.map((entry) => entry.comparable),
-      opportunity.lot.privateAreaInSquareDecimeters ?? opportunity.lot.totalAreaInSquareDecimeters,
+      areaOf(opportunity.lot),
     ),
     comparables: comparables.map((entry) => ({
       comparable: entry.comparable,
@@ -270,10 +271,6 @@ function costLineProblems(line: CostLine): string[] {
     problems.push('itemized-kind');
   }
   return problems;
-}
-
-function isWholeOrNull(amount: number | null): boolean {
-  return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
 const clashingLotSchema = object({ address: string(), opportunityId: string() });

@@ -2,7 +2,7 @@ import type { InferOutput } from 'valibot';
 import { nullable, number, object } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { CostLineKind } from '#source/domain/cost-line';
-import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money';
+import { percentageOfAmount, WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario, withSalePrice } from '#source/domain/scenario';
 
 const SALE_PRICE_STEP_IN_BASIS_POINTS = 1000;
@@ -18,7 +18,7 @@ export function salePriceSensitivity(scenario: Scenario, bidInCents: number): Se
   }
   const rows: SensitivityRow[] = [];
   for (let step = -SALE_PRICE_STEPS_BELOW_BASE; step <= SALE_PRICE_STEPS_ABOVE_BASE; step += 1) {
-    const shareInBasisPoints = wholeInBasisPoints() + step * SALE_PRICE_STEP_IN_BASIS_POINTS;
+    const shareInBasisPoints = WHOLE_IN_BASIS_POINTS + step * SALE_PRICE_STEP_IN_BASIS_POINTS;
     const salePriceInCents = percentageOfAmount(basePriceInCents, shareInBasisPoints);
     const result = evaluateScenario(withSalePrice(scenario, salePriceInCents), bidInCents).result;
     if (result == null) {
@@ -40,7 +40,7 @@ export function monthsSensitivity(scenario: Scenario, bidInCents: number): Sensi
     if (result == null) {
       return [];
     }
-    rows.push(rowFrom(result, monthsToSale, wholeInBasisPoints()));
+    rows.push(rowFrom(result, monthsToSale, WHOLE_IN_BASIS_POINTS));
   }
   return rows;
 }

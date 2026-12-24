@@ -14,6 +14,7 @@ import {
   ComparableProblem,
 } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
+import { areaOf } from '#source/domain/lot';
 
 export async function addComparable(
   ports: Ports,
@@ -82,10 +83,9 @@ export async function useComparablePrice(
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const comparables = await ports.comparables.forOpportunity(opportunity.id);
-  const { lot } = opportunity;
   const summary = comparableSummary(
     comparables.map((entry) => entry.comparable),
-    lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters,
+    areaOf(opportunity.lot),
   );
   const salePriceInCents = summary?.suggestedSalePriceInCents ?? null;
   if (summary == null || salePriceInCents == null) {

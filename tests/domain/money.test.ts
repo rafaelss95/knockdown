@@ -5,7 +5,6 @@ import {
   ratioInBasisPoints,
   roundedQuotient,
   splitByWeights,
-  wholeInBasisPoints,
 } from '#source/domain/money';
 import {
   REFERENCE_AGGREGATE_COST_IN_CENTS,
@@ -38,8 +37,7 @@ test('rounds a percentage of an amount half away from zero', () => {
     commission: percentageOfAmount(REFERENCE_BID_IN_CENTS, COMMISSION_IN_BASIS_POINTS),
     half: percentageOfAmount(1, HALF_IN_BASIS_POINTS),
     negativeHalf: percentageOfAmount(-1, HALF_IN_BASIS_POINTS),
-    whole: wholeInBasisPoints(),
-  }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1, whole: 10_000 });
+  }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1 });
 });
 
 test('rounds ratios to basis points and refuses an empty denominator', () => {

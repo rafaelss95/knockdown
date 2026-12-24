@@ -6,7 +6,7 @@ import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, DealChange } from '#source/domain/activity';
 import { isBidder, MemberRole } from '#source/domain/group';
-import { isShareInBasisPoints } from '#source/domain/money';
+import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
 export async function joinDeal(ports: Ports, actor: Person, opportunityId: string): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
@@ -41,7 +41,7 @@ export async function updateDealMember(
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const members = await ports.deals.members(opportunity.id);
   const member = members.find((item) => item.personId === update.personId) ?? null;
-  if (member == null || !isAmountOrNull(update.maximumContributionInCents)) {
+  if (member == null || !isWholeOrNull(update.maximumContributionInCents)) {
     throw new ValidationError(['member']);
   }
   const share = update.typedShareInBasisPoints;
@@ -120,10 +120,6 @@ export async function setDealTerms(
     }),
   );
   return updated;
-}
-
-function isAmountOrNull(amount: number | null): boolean {
-  return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
 }
 
 export type DealTerms = { exitRule: string; purchaseStructure: PurchaseStructure | null };

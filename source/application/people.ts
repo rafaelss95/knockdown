@@ -25,7 +25,7 @@ import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { AccountProblem, GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
-import { isShareInBasisPoints } from '#source/domain/money';
+import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength;
@@ -306,8 +306,7 @@ export async function saveSearch(
   if (discount != null && !isShareInBasisPoints(discount)) {
     throw new ValidationError(['percentage']);
   }
-  const price = search.maximumPriceInCents;
-  if (price != null && !(Number.isSafeInteger(price) && price >= 0)) {
+  if (!isWholeOrNull(search.maximumPriceInCents)) {
     throw new ValidationError(['amount']);
   }
   const stamp = auditStamp(ports, actor);

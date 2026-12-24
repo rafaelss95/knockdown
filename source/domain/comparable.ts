@@ -1,12 +1,16 @@
 import type { InferOutput } from 'valibot';
 import { boolean, enum_, nullable, number, object, string } from 'valibot';
 import { isCalendarDate } from '#source/domain/calendar';
-import { percentageOfAmount, roundedQuotient, wholeInBasisPoints } from '#source/domain/money';
+import {
+  medianInCents,
+  percentageOfAmount,
+  roundedQuotient,
+  WHOLE_IN_BASIS_POINTS,
+} from '#source/domain/money';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 export const NEGOTIATION_DISCOUNT_IN_BASIS_POINTS = 1000;
 export const STRONG_SAMPLE_COUNT = 3;
-const HALVES = 2;
 const linkPattern = /^https?:\/\/\S+$/u;
 
 export enum ComparableReach {
@@ -57,7 +61,7 @@ export function comparableSummary(
   if (lowest == null || highest == null) {
     return null;
   }
-  const median = medianOf(sorted);
+  const median = medianInCents(sorted);
   return {
     count: sorted.length,
     highestPerSquareMeterInCents: highest,
@@ -80,18 +84,8 @@ function suggestedPrice(
   );
   return percentageOfAmount(
     askingInCents,
-    wholeInBasisPoints() - NEGOTIATION_DISCOUNT_IN_BASIS_POINTS,
+    WHOLE_IN_BASIS_POINTS - NEGOTIATION_DISCOUNT_IN_BASIS_POINTS,
   );
-}
-
-function medianOf(sorted: readonly number[]): number {
-  const middle = Math.floor(sorted.length / HALVES);
-  const upper = sorted[middle] ?? 0;
-  if (sorted.length % HALVES === 1) {
-    return upper;
-  }
-  const lower = sorted[middle - 1] ?? upper;
-  return Math.round((lower + upper) / HALVES);
 }
 
 function isPositiveAmount(value: number): boolean {

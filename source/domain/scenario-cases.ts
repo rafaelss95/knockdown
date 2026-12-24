@@ -1,7 +1,7 @@
 import type { InferOutput } from 'valibot';
 import { enum_, nullable, number, object } from 'valibot';
 import type { Scenario } from '#source/domain/scenario';
-import { percentageOfAmount, wholeInBasisPoints } from '#source/domain/money';
+import { percentageOfAmount, WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
 
 const MONTHS_PER_YEAR = 12;
@@ -32,13 +32,13 @@ export function caseScenario(scenario: Scenario, scenarioCase: ScenarioCase): Sc
     case ScenarioCase.OPTIMISTIC:
       return shiftedScenario(
         scenario,
-        wholeInBasisPoints() + OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS,
+        WHOLE_IN_BASIS_POINTS + OPTIMISTIC_SALE_RISE_IN_BASIS_POINTS,
         -OPTIMISTIC_FEWER_MONTHS,
       );
     case ScenarioCase.PESSIMISTIC:
       return shiftedScenario(
         scenario,
-        wholeInBasisPoints() - PESSIMISTIC_SALE_DROP_IN_BASIS_POINTS,
+        WHOLE_IN_BASIS_POINTS - PESSIMISTIC_SALE_DROP_IN_BASIS_POINTS,
         PESSIMISTIC_EXTRA_MONTHS,
       );
   }
@@ -79,11 +79,11 @@ export function annualizedReturn(
   if (returnInBasisPoints == null || monthsToSale == null || monthsToSale <= 0) {
     return null;
   }
-  const growth = 1 + returnInBasisPoints / wholeInBasisPoints();
+  const growth = 1 + returnInBasisPoints / WHOLE_IN_BASIS_POINTS;
   if (growth <= 0) {
     return null;
   }
-  return Math.round((growth ** (MONTHS_PER_YEAR / monthsToSale) - 1) * wholeInBasisPoints());
+  return Math.round((growth ** (MONTHS_PER_YEAR / monthsToSale) - 1) * WHOLE_IN_BASIS_POINTS);
 }
 
 function shiftedScenario(

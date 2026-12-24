@@ -8,7 +8,7 @@ import { DecisionOutcome } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
-import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
+import { areaOf, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 import { LotStatus } from '#source/domain/lot-status';
 import { Verdict, verdictRank } from '#source/domain/verdict';
 
@@ -144,10 +144,6 @@ function rangeOf(values: readonly number[]): NumberRange {
     maximum = maximum == null ? value : Math.max(maximum, value);
   }
   return { maximum: maximum ?? 0, minimum: minimum ?? 0 };
-}
-
-function areaOf(lot: Lot): number | null {
-  return lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
 }
 
 function matchesRanges(item: OpportunityListItem, filter: ListFilter): boolean {
