@@ -22,7 +22,7 @@ export function ratioInBasisPoints(numerator: number, denominator: number): numb
   return roundedProductQuotient(numerator, WHOLE_IN_BASIS_POINTS, denominator);
 }
 
-export function roundedProductQuotient(one: number, other: number, denominator: number): number {
+function roundedProductQuotient(one: number, other: number, denominator: number): number {
   const product = one * other;
   if (!Number.isSafeInteger(product) || !Number.isSafeInteger(denominator)) {
     return roundedQuotient(BigInt(one) * BigInt(other), BigInt(denominator));

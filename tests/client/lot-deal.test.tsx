@@ -232,7 +232,11 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   const removal = await screen.findByRole('alertdialog', { name: copy.bid.remove });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   expect(removal).toHaveTextContent(copy.bid.removeText);
-  fireEvent.click(within(removal).getByRole('button', { name: copy.action.confirm }));
+  const confirmRemoval = within(removal).getByRole('button', { name: copy.action.confirm });
+  await waitFor(() => {
+    expect(confirmRemoval).toBeEnabled();
+  });
+  fireEvent.click(confirmRemoval);
   await waitFor(() => {
     expect(within(panelSection(copy.bid.lotTitle)).queryByRole('listitem')).toBeNull();
   });

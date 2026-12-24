@@ -6,6 +6,7 @@ import { copy, notificationsLabel, unreadBadgeText } from '#source/client/copy';
 import { IconButton, IconButtonShape } from '#source/client/design-system/button';
 import { useDialogOpen } from '#source/client/design-system/dialog-route';
 import { BellIcon } from '#source/client/design-system/icon';
+import { spacedCalls } from '#source/client/features/shell/spaced-calls';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 
 const NotificationSheet = lazy(async () => {
@@ -18,6 +19,7 @@ const NotificationSheet = lazy(async () => {
 const NOTIFICATIONS_ROUTE = 'notifications';
 const RECONNECT_DELAY_IN_MILLISECONDS = 30_000;
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
+const REFRESH_SPACING_IN_MILLISECONDS = 3000;
 
 export function NotificationBell(): ReactNode {
   const [view, setView] = useState<NotificationsView | null>(null);
@@ -45,13 +47,14 @@ export function NotificationBell(): ReactNode {
         void refresh();
       }
     }, REFRESH_INTERVAL_IN_MILLISECONDS);
+    const announcements = spacedCalls(() => {
+      void refresh();
+    }, REFRESH_SPACING_IN_MILLISECONDS);
     let socket: WebSocket | null = null;
     let reconnection = 0;
     const connect = (): void => {
       socket = new WebSocket(liveAddress());
-      socket.addEventListener('message', () => {
-        void refresh();
-      });
+      socket.addEventListener('message', announcements.call);
       socket.addEventListener('close', () => {
         if (isMounted) {
           reconnection = window.setTimeout(connect, RECONNECT_DELAY_IN_MILLISECONDS);
@@ -61,6 +64,7 @@ export function NotificationBell(): ReactNode {
     connect();
     return () => {
       isMounted = false;
+      announcements.stop();
       window.clearInterval(timer);
       window.clearTimeout(reconnection);
       socket?.close();

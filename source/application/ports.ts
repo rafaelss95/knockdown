@@ -22,6 +22,7 @@ import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source
 import type { ListSearch } from '#source/domain/list-search';
 import type { Lot, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
+import type { PricedLot } from '#source/domain/neighborhood';
 import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
 import type { SaleTerms } from '#source/domain/sale-terms';
@@ -378,8 +379,10 @@ export type OpportunityRepository = {
     groupId: string,
     sourceIdentifiers: readonly string[],
   ) => Promise<readonly Opportunity[]>;
+  identified: (opportunityIds: readonly string[]) => Promise<readonly Opportunity[]>;
   latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
   moveCards: (cards: readonly MovedCard[], stamp: AuditStamp) => Promise<void>;
+  pricedLots: (groupId: string) => Promise<readonly PricedLot[]>;
   saveRecordReading: (
     opportunityId: string,
     reading: RecordReading,
@@ -388,7 +391,7 @@ export type OpportunityRepository = {
   settleCards: (cards: readonly SettledCard[]) => Promise<void>;
   update: (opportunity: Opportunity, stamp: AuditStamp) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
-  versionsForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
+  versionsOfRecordedLots: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
 };
 
 export type PeopleRepository = {

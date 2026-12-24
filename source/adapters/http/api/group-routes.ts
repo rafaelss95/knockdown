@@ -24,8 +24,7 @@ import { jsonValue } from '#source/adapters/http/api/json-body';
 import { finishedListFromJson, listPartFrom, partResult } from '#source/adapters/http/list-parts';
 import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/responses';
 import { route } from '#source/adapters/http/router';
-import { isGroupAdmin } from '#source/application/access';
-import { assumedLotCount } from '#source/application/analysis';
+import { isGroupAdmin, requireGroup } from '#source/application/access';
 import { groupBids } from '#source/application/bids';
 import { buildDigest, todaySummary } from '#source/application/digest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
@@ -56,6 +55,7 @@ import {
 import { funnelLot, listedLot } from '#source/application/listed-lots';
 import { readListing } from '#source/application/listing-readings';
 import { archiveLots, restoreLots } from '#source/application/lot-archive';
+import { assumedLotCount } from '#source/application/lot-records';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import {
   changeMemberRole,
@@ -129,9 +129,12 @@ export function groupRoutes(): readonly Route<ApiHandler>[] {
 }
 
 async function groups(context: ApiContext): Promise<Response> {
-  const invitations = await myInvitations(context.ports, context.actor);
+  const [invitations, joinedGroups] = await Promise.all([
+    myInvitations(context.ports, context.actor),
+    groupsOf(context.ports, context.actor),
+  ]);
   const view: GroupsView = {
-    groups: await groupsOf(context.ports, context.actor),
+    groups: joinedGroups,
     pendingInvitationCount: invitations.length,
     person: context.actor,
   };
@@ -148,25 +151,25 @@ async function newGroup(context: ApiContext): Promise<Response> {
 
 async function groupLots(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
-  const { group } = await showGroup(context.ports, context.actor, groupId);
   const filter = listFilterFrom(context.url.searchParams);
-  const items = await listOpportunities(
-    context.ports,
-    context.actor,
-    groupId,
-    lotStatuses.filter(
-      (status: LotStatus) => status === LotStatus.ACTIVE || isListed(status, filter.statuses),
-    ),
+  const shownLotStatuses = lotStatuses.filter(
+    (status: LotStatus) => status === LotStatus.ACTIVE || isListed(status, filter.statuses),
   );
+  const [archivedCount, group, isAdmin, items] = await Promise.all([
+    archivedLotCount(context.ports, context.actor, groupId),
+    requireGroup(context.ports, context.actor.id, groupId),
+    isGroupAdmin(context.ports, context.actor.id, groupId),
+    listOpportunities(context.ports, context.actor, groupId, shownLotStatuses),
+  ]);
   const activeItems = items.filter((item) => item.archive == null);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);
   const page = pageOf(matches, pageNumberFrom(context.url.searchParams));
   const places = knownPlaces(items.map((item) => item.opportunity.lot));
   const view: GroupLotsView = {
-    archivedCount: await archivedLotCount(context.ports, context.actor, groupId),
+    archivedCount,
     digest: todaySummary(buildDigest(activeItems, calendarDateOf(context.ports.clock()))),
     group,
-    isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
+    isAdmin,
     list: {
       filter: withKnownSpellings(filter, places),
       matchCount: matches.length,
@@ -181,12 +184,16 @@ async function groupLots(context: ApiContext): Promise<Response> {
 
 async function funnel(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
-  const { group } = await showGroup(context.ports, context.actor, groupId);
-  const items = await listOpportunities(context.ports, context.actor, groupId);
+  const [discards, group, isAdmin, items] = await Promise.all([
+    discardNotes(context.ports, context.actor, groupId),
+    requireGroup(context.ports, context.actor.id, groupId),
+    isGroupAdmin(context.ports, context.actor.id, groupId),
+    listOpportunities(context.ports, context.actor, groupId),
+  ]);
   const view: FunnelView = {
-    discards: await discardNotes(context.ports, context.actor, groupId),
+    discards,
     group,
-    isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
+    isAdmin,
     items: items.map((item) => funnelLot(item)),
   };
   return jsonResponse(view);
@@ -354,15 +361,15 @@ async function finishImport(context: ApiContext): Promise<Response> {
 
 async function settingsView(context: ApiContext): Promise<SettingsView> {
   const groupId = parameter(context, 'groupId');
-  const details = await showGroup(context.ports, context.actor, groupId);
-  return {
-    assumedLotCount: await assumedLotCount(context.ports, groupId),
-    decisions: await groupDecisions(context.ports, groupId, details.members),
-    details,
-    invitations: await groupInvitations(context.ports, groupId),
-    isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
-    metrics: await groupPilotMetrics(context.ports, context.actor, groupId),
-  };
+  const [lotCount, decisions, details, invitations, isAdmin, metrics] = await Promise.all([
+    assumedLotCount(context.ports, groupId),
+    groupDecisions(context.ports, groupId),
+    showGroup(context.ports, context.actor, groupId),
+    groupInvitations(context.ports, groupId),
+    isGroupAdmin(context.ports, context.actor.id, groupId),
+    groupPilotMetrics(context.ports, context.actor, groupId),
+  ]);
+  return { assumedLotCount: lotCount, decisions, details, invitations, isAdmin, metrics };
 }
 
 async function listingReading(context: ApiContext): Promise<Response> {

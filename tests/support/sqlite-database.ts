@@ -2,6 +2,7 @@ import type {
   BoundValue,
   Database,
   PreparedStatement,
+  QueryResult,
   Row,
 } from '#source/adapters/database/database';
 import { repositoryRoot } from '#tests/repository-root';
@@ -78,15 +79,23 @@ export function sqliteDatabase(observe?: QueryObserver): Database {
   };
   return {
     batch: async (statements) => {
+      const answers: QueryResult[] = [];
       database.exec('BEGIN');
       try {
         for (const item of statements) {
           const source = queries.get(item);
           if (source != null) {
-            database.prepare(source.query).run(...source.values);
+            observe?.(database, source.query, source.values);
+            answers.push({
+              results: database
+                .prepare(source.query)
+                .all(...source.values)
+                .map((row) => toRow(row)),
+            });
           }
         }
         database.exec('COMMIT');
+        return answers;
       } catch (error) {
         database.exec('ROLLBACK');
         throw error;

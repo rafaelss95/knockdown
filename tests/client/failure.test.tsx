@@ -53,10 +53,11 @@ test('shows the navigation again once a call reaches the Worker with a session',
 });
 
 test('tells the person the session expired after a call had worked', async () => {
-  serveLocalWorker();
+  const worker = serveLocalWorker();
   const working = fetch;
   openApplication('/groups');
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
+  await worker.answered();
   cleanup();
   window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
   vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
@@ -71,6 +72,7 @@ test('closes every open dialog when the session ends while the person works', as
   serveLocalWorker();
   const working = fetch;
   openApplication('/groups');
+  await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   const dialog = await openDialog(
     await screen.findByRole('main'),
     copy.group.create,

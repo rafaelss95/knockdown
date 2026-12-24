@@ -6,11 +6,11 @@ import type { Tally, VoteChoice } from '#source/domain/decision';
 import type { Lot } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
 import { requireGroup, requireOpportunity } from '#source/application/access';
-import { groupJudgingRecords } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { automaticActivity, settleOpportunity } from '#source/application/funnel-automation';
 import { AnalysisDepth, judgeRecords } from '#source/application/lot-judgment';
-import { namesFor } from '#source/application/names';
+import { listedRecordsOfGroup } from '#source/application/lot-records';
+import { namesAmong } from '#source/application/names';
 import { ruleFor } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { votersFor } from '#source/application/voters';
@@ -147,14 +147,17 @@ export async function listOpportunities(
   statuses: readonly LotStatus[] = activeStandings,
 ): Promise<OpportunityListItem[]> {
   await requireGroup(ports, actor.id, groupId);
-  const people = await ports.groups.members(groupId);
-  const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
-  const records = await groupJudgingRecords(ports, groupId);
-  const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
-  const opportunities = await ports.opportunities.forGroup(groupId);
-  const names = await namesFor(
+  const [everyone, opportunities, people, records, triageRule, triageVotes] = await Promise.all([
+    ports.groups.everyone(groupId),
+    ports.opportunities.forGroup(groupId),
+    ports.groups.members(groupId),
+    listedRecordsOfGroup(ports, groupId),
+    ruleFor(ports, groupId, DecisionSubject.TRIAGE),
+    ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE),
+  ]);
+  const names = await namesAmong(
     ports,
-    groupId,
+    everyone,
     opportunities.flatMap((opportunity) =>
       opportunity.archive == null ? [] : [opportunity.archive.archivedBy],
     ),

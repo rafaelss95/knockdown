@@ -7,6 +7,7 @@ import { handleRequest } from '#source/adapters/http/application-handler';
 import {
   announceChange,
   announceToEveryone,
+  isAnnounced,
   isLiveRequest,
   openLiveSocket,
 } from '#source/adapters/http/live-socket';
@@ -15,7 +16,6 @@ import { dependencies } from '#source/infrastructure/composition';
 
 export { LiveHub } from '#source/infrastructure/live-hub';
 
-const CHANGING_METHOD = 'POST';
 const worker = {
   fetch: async (
     request: Request,
@@ -27,7 +27,7 @@ const worker = {
       return openLiveSocket(request, environment.LIVE, built);
     }
     const response = await handleRequest(request, built);
-    if (request.method === CHANGING_METHOD && response.ok) {
+    if (response.ok && isAnnounced(request)) {
       context.waitUntil(announceChange(request, environment.LIVE, built));
     }
     return response;

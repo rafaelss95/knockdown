@@ -105,9 +105,9 @@ Sending to verified addresses costs nothing on any plan. A member whose address 
 
 ## Plan limits
 
-Knockdown starts on the Workers Free plan, which allows 10 milliseconds of CPU time and 50 D1 queries per request. The import fits because the browser sends a state list in parts of 100 lines (D-49). The lot list, My bids, and the daily job analyze every lot of the group on each run, so a group that follows a few hundred lots can pass the CPU limit.
+Knockdown starts on the Workers Free plan, which allows 10 milliseconds of CPU time and 50 D1 queries per request. The import fits because the browser sends a state list in parts of 100 lines (D-49). The lot list, the funnel, and the daily job judge every lot of the group on each run, so a group that follows many hundreds of lots can pass the CPU limit.
 
-The number of D1 queries never depends on the number of lots (D-46, D-47), a request reads each record once (D-105), and a `db.batch()` counts as one query. Measured in the tests with 50 lots: a part of an import needs 5 queries, the end of an import 3, the lot page 24, a vote 31, a cost line 31, and a move of 50 lots 21.
+The number of D1 queries never depends on the number of lots (D-46, D-47), a request reads each record once (D-105) and asks for its records together (D-107), and a `db.batch()` counts as one query. Measured in the tests with 50 lots: a part of an import needs 5 queries, the end of an import 3, the lot page 3, a vote 9, a cost line 8, and a move of 50 lots 5.
 
 When an API call answers with Cloudflare error 1102, or the Worker's Logs report that it exceeded the CPU limit, turn on Workers Paid (US$ 5 per month) in the dashboard under Workers and Pages, then Plans. The paid plan allows 30 seconds of CPU time and 1,000 D1 queries per request. Nothing else changes.
 

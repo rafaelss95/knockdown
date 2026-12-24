@@ -72,9 +72,11 @@ test('lets a partner change only their own contribution and share, never a role 
     setShareMode(ports, second, opportunity.id, ShareMode.EQUAL),
     leaveDeal(ports, second, opportunity.id, third.id),
   ];
-  for (const attempt of refused) {
-    await expect(attempt).rejects.toThrow(new ValidationError([GroupSettingsProblem.ADMIN_ONLY]));
-  }
+  await Promise.all(
+    refused.map(async (attempt) =>
+      expect(attempt).rejects.toThrow(new ValidationError([GroupSettingsProblem.ADMIN_ONLY])),
+    ),
+  );
   const members = await ports.deals.members(opportunity.id);
   expect(members.map((member) => [member.personId, member.role])).toEqual([
     [first.id, MemberRole.BIDDER],

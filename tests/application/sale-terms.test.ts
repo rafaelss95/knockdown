@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { databasePorts } from '#source/adapters/database/ports';
-import { analyzeRecords, groupRecords } from '#source/application/analysis';
 import { importLots } from '#source/application/list-import';
-import { AnalysisDepth } from '#source/application/lot-judgment';
+import { lotRecordsOfGroup } from '#source/application/lot-records';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
+import { settlingAnalysis } from '#source/application/settling-analysis';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
@@ -121,8 +121,8 @@ test('asks for a fresh check of the sale terms in the week of the auction', asyn
   if (stored == null) {
     throw new RangeError('missing lot');
   }
-  const records = await groupRecords(ports, group.id);
-  const settled = analyzeRecords(stored, records.recordsOf(stored), null, AnalysisDepth.SUMMARY);
+  const records = await lotRecordsOfGroup(ports, group.id);
+  const settled = settlingAnalysis(stored, records.recordsOf(stored));
   expect(settled.tasks.map((task) => task.kind)).toContain(TaskKind.RECHECK_SALE_TERMS);
   await saveSaleTerms(ports, owner, id, terms);
   await expect(recheckKinds()).resolves.toEqual([]);

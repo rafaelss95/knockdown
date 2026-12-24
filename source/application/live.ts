@@ -5,35 +5,19 @@ export async function groupMatesOf(ports: Ports, email: string): Promise<readonl
   if (person == null) {
     return [];
   }
-  const groups = await ports.groups.forPerson(person.id);
-  const mates = await membersOf(
-    ports,
-    groups.map((group) => group.id),
-  );
+  const membersByGroup = await ports.groups.fellowMembers(person.id);
+  const mates = new Set([...membersByGroup.values()].flat().map((member) => member.id));
   mates.delete(person.id);
   return [...mates];
 }
 
 export async function everyMember(ports: Ports): Promise<readonly string[]> {
   const groups = await ports.groups.all();
-  const members = await membersOf(
-    ports,
-    groups.map((group) => group.id),
-  );
-  return [...members];
+  const members = await Promise.all(groups.map(async (group) => ports.groups.members(group.id)));
+  return [...new Set(members.flat().map((member) => member.id))];
 }
 
 export async function personIdOf(ports: Ports, email: string): Promise<string | null> {
   const person = await ports.people.findByEmail(email);
   return person?.id ?? null;
-}
-
-async function membersOf(ports: Ports, groupIds: readonly string[]): Promise<Set<string>> {
-  const members = new Set<string>();
-  for (const groupId of groupIds) {
-    for (const member of await ports.groups.members(groupId)) {
-      members.add(member.id);
-    }
-  }
-  return members;
 }

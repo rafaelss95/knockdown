@@ -17,15 +17,18 @@ export function serveLocalWorker(
     authenticate: email == null ? refuseEveryone() : developmentAuthentication(email),
     ports,
   };
+  const answers: Promise<Response>[] = [];
   const requests: string[] = [];
   vi.stubGlobal('fetch', async (input: string, options: RequestInit = {}) => {
     const url = new URL(input, ORIGIN);
     const headers = new Headers(options.headers);
     headers.set('Origin', ORIGIN);
     requests.push(`${options.method ?? 'GET'} ${url.pathname}${url.search}`);
-    return handleRequest(new Request(url, { ...options, headers }), dependencies);
+    const answer = handleRequest(new Request(url, { ...options, headers }), dependencies);
+    answers.push(answer);
+    return answer;
   });
-  return { ports, requests };
+  return { answered: async () => Promise.all(answers), ports, requests };
 }
 
 export function appBar(): HTMLElement {
@@ -41,4 +44,8 @@ export function openApplication(path: string): void {
   render(<Application />);
 }
 
-export type LocalWorker = { ports: Ports; requests: string[] };
+export type LocalWorker = {
+  answered: () => Promise<readonly Response[]>;
+  ports: Ports;
+  requests: string[];
+};

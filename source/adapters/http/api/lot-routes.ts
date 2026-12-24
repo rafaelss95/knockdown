@@ -35,6 +35,7 @@ import {
   saveCostLine,
   saveScenarioInputs,
   showLot,
+  simulateBid,
 } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { castVote } from '#source/application/votes';
@@ -106,8 +107,14 @@ async function lot(context: ApiContext): Promise<Response> {
 }
 
 async function simulation(context: ApiContext): Promise<Response> {
-  const view = await lotView(context, requestedBid(context));
-  const simulated: SimulationView = { analysis: view.analysis };
+  const simulated: SimulationView = {
+    analysis: await simulateBid(
+      context.ports,
+      context.actor,
+      opportunityIdOf(context),
+      requestedBid(context),
+    ),
+  };
   return jsonResponse(simulated);
 }
 
