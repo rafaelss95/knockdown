@@ -23,7 +23,7 @@ import type {
   VoteRequest,
   NewLotRequest,
 } from '#source/contract/api';
-import { callApi, linkOf } from '#source/client/api/transport';
+import { callApi, linkOf, startRead } from '#source/client/api/transport';
 import { endpoints } from '#source/contract/endpoints';
 
 export async function castVote(opportunityId: string, request: VoteRequest): Promise<LotPageView> {
@@ -36,6 +36,10 @@ export async function undoMove(opportunityId: string): Promise<LotPageView> {
 
 export async function editLot(opportunityId: string, request: NewLotRequest): Promise<LotPageView> {
   return callApi(endpoints.editLot, { body: request, parameters: { opportunityId } });
+}
+
+export function startLot(opportunityId: string): void {
+  startRead(endpoints.lot, { body: null, parameters: { opportunityId } });
 }
 
 export async function loadLot(opportunityId: string): Promise<LotPageView> {

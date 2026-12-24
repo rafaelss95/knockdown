@@ -614,13 +614,13 @@ Why: a member can share a link to a list with filters or to an open dialog, and 
 
 `npm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
 
-- The first script: 155 kB.
+- The first script, with the scripts the page preloads: 130 kB.
 - The first stylesheet: 10 kB.
 - Each chunk loaded on demand: 45 kB.
 - Each font file: 35 kB.
-- The first load, the first script and the stylesheets plus every font: 230 kB.
+- The first load, the first script and the stylesheets plus every font: 205 kB.
 
-Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, and the toasts, which load with the first one. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. The group menu and the account menu of the app bar load right after the first script, behind a look-alike trigger from the button primitive. A press on that trigger before the menu arrives opens the menu as soon as it loads. Lowering a budget needs no decision. Raising one needs the owner.
+Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. The chunk budget leaves more room, because a new shared control lands in a chunk several screens share. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, the toasts, which load with the first one, and the tooltip, which loads when a pointer rests on a control or the keyboard reaches it for the first time. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. The group menu and the account menu of the app bar load right after the first script, behind a look-alike trigger from the button primitive. A press on that trigger before the menu arrives opens the menu as soon as it loads. Lowering a budget needs no decision. Raising one needs the owner.
 
 Why: the first script had grown to 218.8 kB against a 220 kB budget, and nothing watched the stylesheet total, the fonts, or the sum. A budget per part names the part that grew.
 
@@ -654,6 +654,14 @@ Why: every row used to carry the whole analysis of its lot. With the lots of the
 A use case reads everything it needs in one `Promise.all`, and waits only when a read depends on the answer of another. The repositories go through `gatheredDatabase`, which collects the reads asked for in the same step and sends them to D1 as one `batch`. When a batch fails, each of its reads goes alone, so a read that fails refuses only itself. The verdict of a lot reads only what it compares: the prices and areas of the neighborhood come out of the stored lots inside the query, not as whole lots.
 
 Why: the Worker asked for one table at a time, so a lot page made over twenty trips to the database, one after the other, and the notifications made one per lot. Every trip costs the distance to D1. A test counts the trips of each screen and of each change and fails when one passes its limit, or when the number grows with the lots.
+
+### D-108 A visit downloads little and waits for nothing twice
+
+`index.html` paints the app bar and preloads the main font, so the page shows something before the first script arrives. `screen-start.ts` then asks for the script and the data of the screen in the address before React renders. The screen takes that answer once, through `startRead` in `api/transport.ts`, and a change or a few seconds without a taker discards it.
+
+Vite groups what several screens share into a few chunks, named in `vite.config.ts`, and keeps the libraries of the first script apart from the code of the app, so a release leaves them in the browser. The build adds one rule per built file to `_headers`, and the browser keeps each of those files for a year without asking. The rules never cover the whole assets folder, because a missing file answers the page, and the browser would keep that page under the name of the script. Cloudflare reads a hundred rules, so the largest files get theirs first.
+
+Why: a visit asked for more than seventy files, one group after the other, and the list of a screen started only after all its scripts had run. On a phone the page stayed blank until the first script ran, and a second visit asked again for every file.
 
 ## Inputs needed from the owner
 

@@ -8,8 +8,11 @@ import { carriedProblems } from '#source/contract/carried-problems';
 import { HttpMethod, pathOf } from '#source/contract/endpoints';
 
 const UNAUTHORIZED_STATUS = 401;
+const FIRST_FAILURE_STATUS = 400;
 const SIGN_IN_RELOAD_KEY = 'signInReloadAt';
 const SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS = 30_000;
+const STARTED_READ_LIFETIME_IN_MILLISECONDS = 10_000;
+const startedReads = new Map<string, Promise<Response>>();
 
 export class ApiCallError extends Error {
   readonly problems: readonly string[];
@@ -21,21 +24,56 @@ export class ApiCallError extends Error {
   }
 }
 
+export function startRead<Path extends string>(
+  endpoint: Endpoint<null, unknown, Path>,
+  call: ApiCall<null, Path>,
+): void {
+  const target = targetOf(endpoint, call);
+  const sent = send(target, { method: 'GET' });
+  const forget = (): void => {
+    if (startedReads.get(target) === sent) {
+      startedReads.delete(target);
+    }
+  };
+  startedReads.set(target, sent);
+  sent.then((response) => {
+    if (response.status >= FIRST_FAILURE_STATUS) {
+      forget();
+    }
+  }, forget);
+  window.setTimeout(forget, STARTED_READ_LIFETIME_IN_MILLISECONDS);
+  import('#source/contract/answer-schemas').catch(noop);
+}
+
+function targetOf<Body, Answer, Path extends string>(
+  endpoint: Endpoint<Body, Answer, Path>,
+  call: ApiCall<Body, Path>,
+): string {
+  const path = pathOf(endpoint, call.parameters);
+  const search = call.query?.toString() ?? '';
+  return search.length === 0 ? path : `${path}?${search}`;
+}
+
+async function sendRead(target: string): Promise<Response> {
+  const started = startedReads.get(target);
+  startedReads.delete(target);
+  return started ?? send(target, { method: 'GET' });
+}
+
 export async function callApi<Body, Answer, Path extends string>(
   endpoint: Endpoint<Body, Answer, Path>,
   call: ApiCall<Body, Path>,
 ): Promise<Answer> {
-  const path = pathOf(endpoint, call.parameters);
-  const search = call.query?.toString() ?? '';
-  const target = search.length === 0 ? path : `${path}?${search}`;
+  const target = targetOf(endpoint, call);
   const { answer } = endpoint;
   if (answer == null) {
     throw new ApiCallError([ApiProblem.FAILED]);
   }
   switch (endpoint.method) {
     case HttpMethod.GET:
-      return readResponse(await send(target, { method: 'GET' }), answer);
+      return readResponse(await sendRead(target), answer);
     case HttpMethod.POST:
+      startedReads.clear();
       return readResponse(await postCall(endpoint, target, call.body), answer);
   }
 }

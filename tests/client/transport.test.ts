@@ -1,15 +1,23 @@
-import { expect, test, vi } from 'vitest';
-import { ApiCallError, callApi, linkOf, problemsOf } from '#source/client/api/transport';
+import { afterEach, expect, test, vi } from 'vitest';
+import { ApiCallError, callApi, linkOf, problemsOf, startRead } from '#source/client/api/transport';
 import { FormError } from '#source/client/forms';
 import { ApiProblem } from '#source/contract/api-problem';
 import { endpoints } from '#source/contract/endpoints';
 import { GroupSettingsProblem } from '#source/domain/group';
 
+const GZIP_FIRST_BYTE = 31;
+const CITIES_CALL = { body: null, parameters: { state: 'TO' } };
+const CITIES_PATH = '/api/states/TO/cities';
+const SERVER_FAILURE_STATUS = 503;
+const STARTED_READ_LIFETIME_IN_MILLISECONDS = 10_000;
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 async function loadGroups(): Promise<unknown> {
   return callApi(endpoints.groups, { body: null, parameters: {} });
 }
-
-const GZIP_FIRST_BYTE = 31;
 
 function answer(response: Response): void {
   vi.stubGlobal('fetch', async () => response);
@@ -123,8 +131,6 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
   );
 });
 
-type SentCall = { options: RequestInit; path: string };
-
 test('refuses an answer whose shape the contract does not know', async () => {
   answer(Response.json({ changedCount: 'one' }));
   const refused = callApi(endpoints.archiveLots, {
@@ -133,3 +139,67 @@ test('refuses an answer whose shape the contract does not know', async () => {
   });
   await expect(refused).rejects.toEqual(new ApiCallError([ApiProblem.OUTDATED_PAGE]));
 });
+
+test('gives a read that started early to the first call for it and to no other', async () => {
+  const sent = sentPaths();
+  startRead(endpoints.cities, CITIES_CALL);
+  expect(sent).toEqual([CITIES_PATH]);
+  await loadCities();
+  expect(sent).toEqual([CITIES_PATH]);
+  await loadCities();
+  expect(sent).toEqual([CITIES_PATH, CITIES_PATH]);
+});
+
+test('forgets a read that started early once the person changes something', async () => {
+  const sent = sentPaths();
+  startRead(endpoints.cities, CITIES_CALL);
+  await callApi(endpoints.archiveLots, {
+    body: { opportunityIds: ['lot-1'] },
+    parameters: { groupId: 'group-1' },
+  });
+  await loadCities();
+  expect(sent).toEqual([CITIES_PATH, '/api/groups/group-1/archive', CITIES_PATH]);
+});
+
+test('forgets a read that started early when no screen takes it in time', async () => {
+  vi.useFakeTimers();
+  const sent = sentPaths();
+  startRead(endpoints.cities, CITIES_CALL);
+  vi.advanceTimersByTime(STARTED_READ_LIFETIME_IN_MILLISECONDS);
+  await loadCities();
+  expect(sent).toEqual([CITIES_PATH, CITIES_PATH]);
+});
+
+test.each([
+  ['fails', Response.error()],
+  ['is refused', Response.json({ problems: [] }, { status: SERVER_FAILURE_STATUS })],
+])('asks again when the read that started early %s', async (_outcome, firstAnswer) => {
+  vi.stubGlobal('fetch', async () => {
+    if (firstAnswer.type === 'error') {
+      throw new TypeError('offline');
+    }
+    return firstAnswer;
+  });
+  startRead(endpoints.cities, CITIES_CALL);
+  await new Promise((resolve) => {
+    window.setTimeout(resolve, 0);
+  });
+  const sent = sentPaths();
+  await expect(loadCities()).resolves.toEqual({ cities: [] });
+  expect(sent).toEqual([CITIES_PATH]);
+});
+
+async function loadCities(): Promise<unknown> {
+  return callApi(endpoints.cities, CITIES_CALL);
+}
+
+function sentPaths(): readonly string[] {
+  const sent: string[] = [];
+  vi.stubGlobal('fetch', async (path: string) => {
+    sent.push(path);
+    return Response.json({ changedCount: 1, cities: [], keptCount: 0 });
+  });
+  return sent;
+}
+
+type SentCall = { options: RequestInit; path: string };
