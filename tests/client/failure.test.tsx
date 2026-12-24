@@ -54,7 +54,6 @@ test('shows the navigation again once a call reaches the Worker with a session',
 
 test('tells the person the session expired after a call had worked', async () => {
   serveLocalWorker();
-  const working = fetch;
   openApplication('/groups');
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
   cleanup();
@@ -64,12 +63,10 @@ test('tells the person the session expired after a call had worked', async () =>
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent(copy.account.sessionExpiredTitle);
   expect(within(alert).getByRole('button', { name: copy.account.signInWithGoogle })).toBeVisible();
-  vi.stubGlobal('fetch', working);
 });
 
 test('closes every open dialog when the session ends while the person works', async () => {
   serveLocalWorker();
-  const working = fetch;
   openApplication('/groups');
   const dialog = await openDialog(
     await screen.findByRole('main'),
@@ -85,5 +82,4 @@ test('closes every open dialog when the session ends while the person works', as
   await expect(screen.findByText(copy.account.sessionExpiredTitle)).resolves.toBeVisible();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByRole('navigation')).toBeNull();
-  vi.stubGlobal('fetch', working);
 });

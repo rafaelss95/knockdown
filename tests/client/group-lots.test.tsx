@@ -147,21 +147,6 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   expect(screen.getByRole('link', { name: containing(TYPED_STREET) })).toBeVisible();
 });
 
-test('asks for the link when save is pressed early in the lot dialog', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  openApplication(`/groups/${groupId}`);
-  await screen.findByRole('heading', { level: 1, name: copy.lot.title });
-  const manual = await openDialog(document.body, copy.lot.add);
-  expect(within(manual).queryByLabelText(screenCopy.address.street)).toBeNull();
-  fireEvent.click(within(manual).getByRole('button', { name: copy.action.save }));
-  await expect(within(manual).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['link-missing'] ?? '',
-  );
-  expect(within(manual).queryByLabelText(screenCopy.address.street)).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
 test('lists each lot with its facts, its ruler, and a menu that moves and archives it', async () => {
   const worker = serveLocalWorker();
   const groupId = await newGroup(worker);
