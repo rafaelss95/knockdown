@@ -1,19 +1,18 @@
-import { extname, sep } from 'node:path';
+import { sep } from 'node:path';
+import { CLIENT_FOLDER, isTypeScriptSourceFile } from '#source/checks/file-kinds';
 
 const SOURCE_FOLDER = `${sep}source${sep}`;
 const CHECKS_FOLDER = `${sep}source${sep}checks${sep}`;
-const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const HTTP_FOLDER = `${sep}source${sep}adapters${sep}http${sep}`;
 const ENDPOINTS_FILE = `${sep}source${sep}contract${sep}endpoints.ts`;
-const TRANSPORT_FILE = `${sep}source${sep}client${sep}api${sep}transport.ts`;
-const sourceExtensions = new Set(['.ts', '.tsx']);
+const TRANSPORT_FILE = `${CLIENT_FOLDER}api${sep}transport.ts`;
 const apiPathPattern = /['"`]\/api\/[a-z]/u;
 const fetchPattern = /\bfetch\(/u;
 const routePatternPattern = /\bpattern:\s*['"`]/u;
 
 export function endpointProblems(filePath: string, text: string): readonly string[] {
   if (
-    !sourceExtensions.has(extname(filePath)) ||
+    !isTypeScriptSourceFile(filePath) ||
     !filePath.includes(SOURCE_FOLDER) ||
     filePath.includes(CHECKS_FOLDER)
   ) {

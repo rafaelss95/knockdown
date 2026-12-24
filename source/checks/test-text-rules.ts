@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
-import { listFiles } from '#source/checks/files';
+import { listFiles, relativePathOf } from '#source/checks/files';
 
 const CLIENT_TESTS_FOLDER = 'tests/client/';
 const COPY_FILE = 'source/client/copy.ts';
@@ -55,7 +55,7 @@ export function testTextProblems(root: string): readonly string[] {
   const copyTexts: string[] = [];
   const testFiles: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+    const relativePath = relativePathOf(root, filePath);
     if (relativePath === COPY_FILE || relativePath.startsWith(TEXTS_FOLDER)) {
       copyTexts.push(readFileSync(filePath, 'utf8'));
     }

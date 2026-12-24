@@ -9,7 +9,7 @@ import {
   isTypeScriptSourceFile,
   parsedScript,
 } from '#source/checks/file-kinds';
-import { listFiles } from '#source/checks/files';
+import { listFiles, relativePathOf } from '#source/checks/files';
 import { stripJsonComments } from '#source/checks/oxlint-rules';
 
 const LIST_MARKER_LENGTH = 2;
@@ -196,7 +196,7 @@ function jsxAttributeProblems(
 }
 
 function isSortedLiteralScope(filePath: string, root: string): boolean {
-  const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+  const relativePath = relativePathOf(root, filePath);
   const top = relativePath.split('/')[0] ?? '';
   return sortedLiteralRoots.has(top);
 }

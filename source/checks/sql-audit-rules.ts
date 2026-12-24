@@ -3,7 +3,7 @@ import ts from 'typescript';
 import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
 
 const DATABASE_FOLDER = `${sep}source${sep}adapters${sep}database${sep}`;
-const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
+export const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
 const updateColumns = ['updated_at', 'updated_by'] as const;
 const removableTables = ['notification_states'] as const;
 const softDeletedTables = [

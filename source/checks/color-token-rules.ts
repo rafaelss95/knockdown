@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
 import { clientStyleText } from '#source/checks/client-styles';
 import { isTypeScriptSourceFile } from '#source/checks/file-kinds';
-import { listFiles } from '#source/checks/files';
+import { listFiles, relativePathOf } from '#source/checks/files';
 
 const RULE_PATTERN = /([^{}]+)\{([^{}]*)\}/gu;
 const TOOLTIP_TOKEN_PATTERN = /var\(--color-(?:on-)?tooltip\)/u;
@@ -61,7 +60,7 @@ function paletteProblems(style: string): readonly string[] {
 function sourceHexColorProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = relative(root, filePath).replaceAll('\\', '/');
+    const relativePath = relativePathOf(root, filePath);
     if (!isHexCheckedSource(relativePath)) {
       continue;
     }

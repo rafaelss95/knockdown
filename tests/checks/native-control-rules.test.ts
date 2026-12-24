@@ -8,7 +8,7 @@ const screens = join('/repo', 'source', 'client', 'features', 'lots');
 test('keeps native fields and buttons inside the component files', () => {
   expect(nativeControlProblems(join(parts, 'text-input.tsx'), '<input />')).toEqual([]);
   expect(nativeControlProblems(join(parts, 'search-box.tsx'), '<input /><button />')).toEqual([]);
-  expect(nativeControlProblems(join(parts, 'select.tsx'), '<select></select>')).toEqual([]);
+  expect(nativeControlProblems(join(parts, 'select-field.tsx'), '<select></select>')).toEqual([]);
   expect(nativeControlProblems(join(parts, 'button.tsx'), '<button type="button" />')).toEqual([]);
   expect(nativeControlProblems(join(screens, 'lots.tsx'), '<Button>Salvar</Button>')).toEqual([]);
   expect(nativeControlProblems(join('/repo', 'tests', 'page.tsx'), '<input />')).toEqual([]);

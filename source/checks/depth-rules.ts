@@ -1,4 +1,4 @@
-import { listFiles } from '#source/checks/files';
+import { listFiles, relativePathOf } from '#source/checks/files';
 
 const FOLDER_DEPTH_ADJUSTMENT = 2;
 const maximumDepth = 3;
@@ -7,7 +7,7 @@ const folderRoots = ['.github', 'docs', 'migrations', 'public', 'scripts', 'sour
 export function folderDepthProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+    const relativePath = relativePathOf(root, filePath);
     const parts = relativePath.split('/');
     const rootName = parts[0] ?? '';
     if (!folderRoots.includes(rootName)) {

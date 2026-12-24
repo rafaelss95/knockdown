@@ -1,6 +1,7 @@
-import { basename, extname } from 'node:path';
+import { basename, extname, sep } from 'node:path';
 import ts from 'typescript';
 
+export const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const CJS_EXTENSION = '.cjs';
 const CSS_EXTENSION = '.css';
 const HTML_EXTENSION = '.html';
