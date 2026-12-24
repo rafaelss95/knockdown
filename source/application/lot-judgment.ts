@@ -20,7 +20,14 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { hasBlockingAlert, recordAlerts, SaleObject } from '#source/domain/record-reading';
 import { Occupancy, upcomingStages } from '#source/domain/sale-terms';
 import { evaluateScenario } from '#source/domain/scenario';
-import { judgeLot, judgmentSchema, quickJudgment, Verdict, withRisk } from '#source/domain/verdict';
+import {
+  judgeLot,
+  judgmentSchema,
+  quickJudgment,
+  Verdict,
+  withMaximumBid,
+  withRisk,
+} from '#source/domain/verdict';
 
 export enum AnalysisDepth {
   FULL = 'full',
@@ -90,7 +97,6 @@ export function toScenario(
   return {
     costLines,
     monthsToSale: stored.monthsToSale,
-    plannedBidInCents: stored.plannedBidInCents,
     salePriceInCents: isPriceKnown ? stored.salePriceInCents : null,
     targetProfitInCents: stored.targetProfitInCents,
   };
@@ -145,9 +151,7 @@ function judgmentAt(
       return judgeLot(scenario, bidInCents, target);
     case AnalysisDepth.SUMMARY: {
       const quick = quickJudgment(scenario, bidInCents, target);
-      return quick.pessimisticProfitInCents == null
-        ? quick
-        : judgeLot(scenario, bidInCents, target);
+      return quick.pessimisticProfitInCents == null ? quick : withMaximumBid(scenario, quick);
     }
   }
 }

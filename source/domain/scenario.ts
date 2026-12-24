@@ -74,36 +74,42 @@ function calculate(
   salePriceInCents: number,
   bidInCents: number,
 ): ScenarioResult {
+  const { costLines } = scenario;
   const context = { bidInCents, monthsToSale: scenario.monthsToSale ?? 0, salePriceInCents };
-  const lineAmounts = scenario.costLines.map((line) => lineAmountBeforeTax(line, context));
-  const itemizedInCents = scenario.costLines.reduce(
-    (accumulator, line, index) =>
-      line.isItemized ? accumulator + (lineAmounts[index] ?? 0) : accumulator,
-    0,
-  );
-  const amountsBeforeTax = withoutItemized(scenario.costLines, lineAmounts, itemizedInCents);
-  const costBeforeTaxInCents = total(amountsBeforeTax);
-  const profitBeforeTaxInCents = salePriceInCents - bidInCents - costBeforeTaxInCents;
-  let carryingInCents = 0;
-  for (const [index, line] of scenario.costLines.entries()) {
-    if (!isCarryingCost(line.group)) {
-      continue;
-    }
-    carryingInCents += amountsBeforeTax[index] ?? 0;
+  const lineAmountsInCents: number[] = [];
+  let itemizedInCents = 0;
+  for (const line of costLines) {
+    const amount = lineAmountBeforeTax(line, context);
+    itemizedInCents += line.isItemized ? amount : 0;
+    lineAmountsInCents.push(amount);
   }
+  let leftToCoverInCents = itemizedInCents;
+  let costBeforeTaxInCents = 0;
+  let carryingInCents = 0;
+  for (const [index, line] of costLines.entries()) {
+    let amount = lineAmountsInCents[index] ?? 0;
+    if (isAggregateKind(line.kind)) {
+      const coveredInCents = Math.min(amount, leftToCoverInCents);
+      leftToCoverInCents -= coveredInCents;
+      amount -= coveredInCents;
+      lineAmountsInCents[index] = amount;
+    }
+    costBeforeTaxInCents += amount;
+    carryingInCents += isCarryingCost(line.group) ? amount : 0;
+  }
+  const profitBeforeTaxInCents = salePriceInCents - bidInCents - costBeforeTaxInCents;
   const taxableGainInCents = profitBeforeTaxInCents + carryingInCents;
-  const lineAmountsInCents = scenario.costLines.map(
-    (line, index) => (amountsBeforeTax[index] ?? 0) + incomeTaxAmount(line, taxableGainInCents),
-  );
-  const incomeTaxInCents = total(lineAmountsInCents) - costBeforeTaxInCents;
+  let incomeTaxInCents = 0;
+  let cashBeforeSaleInCents = bidInCents;
+  for (const [index, line] of costLines.entries()) {
+    const taxInCents = incomeTaxAmount(line, taxableGainInCents);
+    const amount = (lineAmountsInCents[index] ?? 0) + taxInCents;
+    lineAmountsInCents[index] = amount;
+    incomeTaxInCents += taxInCents;
+    cashBeforeSaleInCents += isPaidBeforeSale(line.timing) ? amount : 0;
+  }
   const totalCostInCents = bidInCents + costBeforeTaxInCents + incomeTaxInCents;
   const profitInCents = salePriceInCents - totalCostInCents;
-  let cashBeforeSaleInCents = bidInCents;
-  for (const [index, line] of scenario.costLines.entries()) {
-    if (isPaidBeforeSale(line.timing)) {
-      cashBeforeSaleInCents += lineAmountsInCents[index] ?? 0;
-    }
-  }
   return {
     bidInCents,
     cashBeforeSaleInCents,
@@ -118,30 +124,6 @@ function calculate(
     salePriceInCents,
     totalCostInCents,
   };
-}
-
-function withoutItemized(
-  lines: readonly CostLine[],
-  amounts: readonly number[],
-  itemizedInCents: number,
-): number[] {
-  let leftToCoverInCents = itemizedInCents;
-  const adjusted: number[] = [];
-  for (const [index, amount] of amounts.entries()) {
-    const line = lines[index];
-    if (line == null || !isAggregateKind(line.kind)) {
-      adjusted.push(amount);
-      continue;
-    }
-    const coveredInCents = Math.min(amount, leftToCoverInCents);
-    leftToCoverInCents -= coveredInCents;
-    adjusted.push(amount - coveredInCents);
-  }
-  return adjusted;
-}
-
-function total(amounts: readonly number[]): number {
-  return amounts.reduce((accumulator, amount) => accumulator + amount, 0);
 }
 
 export const missingInputSchema = object({ input: enum_(ScenarioInput), label: string() });
@@ -167,7 +149,6 @@ export const scenarioEvaluationSchema = object({
 export type Scenario = {
   costLines: readonly CostLine[];
   monthsToSale: number | null;
-  plannedBidInCents: number | null;
   salePriceInCents: number | null;
   targetProfitInCents: number;
 };

@@ -201,6 +201,9 @@ function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedV
 }
 
 function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | null {
+  if (cityPrices.length === 0) {
+    return null;
+  }
   const city = normalizedPlaceName(lot.city ?? '');
   if (city.length === 0) {
     return null;

@@ -63,10 +63,14 @@ export function nullableEnumColumn<T extends string>(
 
 export function parseObject(text: string): Row {
   const parsed: unknown = JSON.parse(text);
-  if (typeof parsed !== 'object' || parsed == null || Array.isArray(parsed)) {
+  if (!isRow(parsed)) {
     throw new TypeError('the stored value is not an object');
   }
-  return Object.fromEntries(Object.entries(parsed));
+  return parsed;
+}
+
+function isRow(value: unknown): value is Row {
+  return typeof value === 'object' && value != null && !Array.isArray(value);
 }
 
 export function textArray(row: Row, column: string): string[] {
