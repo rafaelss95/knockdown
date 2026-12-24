@@ -10,11 +10,7 @@ import {
   restorePointFrom,
 } from '#source/checks/deployment';
 import { stripJsonComments } from '#source/checks/oxlint-rules';
-import {
-  auctionInstant,
-  DAILY_RUN_CLOCK_TIME,
-  DAILY_RUN_HOUR_IN_UTC,
-} from '#source/domain/calendar';
+import { auctionInstant, DAILY_RUN_CLOCK_TIME } from '#source/domain/calendar';
 import { repositoryRoot } from '#tests/repository-root';
 
 const SAMPLE_DATE = '2026-12-13';
@@ -93,11 +89,10 @@ test('runs the daily job at the time the interface names', () => {
   const configuration: unknown = JSON.parse(
     stripJsonComments(readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8')),
   );
-  expect(configuration).toMatchObject({
-    triggers: { crons: [`0 ${String(DAILY_RUN_HOUR_IN_UTC)} * * *`] },
-  });
   const runTime = new Date(auctionInstant(SAMPLE_DATE, DAILY_RUN_CLOCK_TIME));
-  expect(runTime.getUTCHours()).toBe(DAILY_RUN_HOUR_IN_UTC);
+  expect(configuration).toMatchObject({
+    triggers: { crons: [`0 ${String(runTime.getUTCHours())} * * *`] },
+  });
 });
 
 test('keeps eight weekly backups and one for each month', () => {

@@ -140,13 +140,6 @@ test('says when the daily check of the CAIXA list runs for the saved states', as
   await expect(screen.findByText(listDownloadPendingText(SAVED_STATES))).resolves.toBeVisible();
 });
 
-test('runs the daily job at 06:00 in Brasilia, the time the imports screen names', () => {
-  const settings: unknown = JSON.parse(
-    readFileSync(nodePath.join(repositoryRoot(), 'wrangler.json'), 'utf8'),
-  );
-  expect(settings).toMatchObject({ triggers: { crons: ['0 9 * * *'] } });
-});
-
 test('shows the expected format and the last run of the group', async () => {
   const { groupPath } = await workerGroup();
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);

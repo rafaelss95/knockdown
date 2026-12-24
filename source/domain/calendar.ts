@@ -5,7 +5,6 @@ const AUCTION_TIME_ZONE = '-03:00';
 const AUCTION_OFFSET_IN_MILLISECONDS = -10_800_000;
 const DAY_IN_MILLISECONDS = 86_400_000;
 export const DAILY_RUN_CLOCK_TIME = '06:00';
-export const DAILY_RUN_HOUR_IN_UTC = 9;
 
 export function isCalendarDate(text: string): boolean {
   if (!calendarDatePattern.test(text)) {
