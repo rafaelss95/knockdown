@@ -1,11 +1,11 @@
-import { isMarkupFile } from '#source/checks/file-kinds';
+import { isHtmlFile } from '#source/checks/file-kinds';
 
 const fieldPattern = /<(?:input|select|textarea)\b[^>]*>/giu;
 const labelPattern = /<label\b([^>]*)>[\s\S]*?<\/label\s*>/giu;
 const labelFreeInputTypes = new Set(['button', 'hidden', 'image', 'reset', 'submit']);
 
 export function labelProblems(filePath: string, text: string): readonly string[] {
-  if (!isMarkupFile(filePath)) {
+  if (!isHtmlFile(filePath)) {
     return [];
   }
   const labeledIds = new Set<string>();

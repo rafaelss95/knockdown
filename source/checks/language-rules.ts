@@ -1,7 +1,6 @@
 import {
   WORKFLOW_YML_EXTENSION,
   hasExtension,
-  isAstroFile,
   isCopyFile,
   isCssFile,
   isHtmlFile,
@@ -90,8 +89,6 @@ const portugueseWords = [
   'vistoria',
 ];
 
-const brandNames = ['Knockdown'];
-
 export function copyWordProblems(filePath: string, text: string): readonly string[] {
   if (!isCopyFile(filePath) || !deviceWordPattern.test(text)) {
     return [];
@@ -106,7 +103,7 @@ export function languageProblems(filePath: string, text: string): readonly strin
   const problems: string[] = [];
   const scanned = isMarkdownFile(filePath) ? markdownProse(text) : codeRegions(text);
   if (hasAccent(scanned)) {
-    problems.push(`${filePath} uses Portuguese outside the glossary and the CAIXA format`);
+    problems.push(`${filePath} uses Portuguese outside the glossary`);
   } else {
     const word = portugueseWord(scanned);
     if (word.length > 0) {
@@ -122,22 +119,11 @@ export function languageProblems(filePath: string, text: string): readonly strin
 
 function isExempt(filePath: string): boolean {
   const normalized = filePath.replaceAll('\\', '/');
-  return (
-    normalized.endsWith('/docs/glossary.md') ||
-    normalized.endsWith('/language-rules.ts') ||
-    normalized.endsWith('/package-lock.json') ||
-    normalized.endsWith('/source/adapters/caixa/caixa-format.ts') ||
-    normalized.endsWith('/source/adapters/email/digest-email.ts') ||
-    normalized.endsWith('/source/application/cost-template.ts') ||
-    isCopyFile(normalized) ||
-    normalized.includes('/tests/client/') ||
-    normalized.includes('/tests/fixtures/')
-  );
+  return normalized.endsWith('/docs/glossary.md') || normalized.includes('/tests/client/');
 }
 
 function isText(filePath: string): boolean {
   return (
-    isAstroFile(filePath) ||
     isCssFile(filePath) ||
     isHtmlFile(filePath) ||
     isJavaScriptFile(filePath) ||
@@ -148,16 +134,8 @@ function isText(filePath: string): boolean {
   );
 }
 
-function withoutBrand(text: string): string {
-  let result = text;
-  for (const name of brandNames) {
-    result = result.replaceAll(name, ' ');
-  }
-  return result;
-}
-
 function markdownProse(text: string): string {
-  return withoutBrand(text)
+  return text
     .replace(/```[\s\S]*?```/gu, ' ')
     .replace(/`[^`]*`/gu, ' ')
     .replace(/https?:\/\/\S+/gu, ' ')

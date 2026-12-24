@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { lazyDialogProblems, missingLazyDialogFiles } from '#source/checks/lazy-dialog-rules';
+import { eagerDialogMigration, lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
+import { repositoryRoot } from '#tests/repository-root';
 import { writeTree } from '#tests/temporary-files';
 
 const LAZY_FILE = 'source/client/features/lot/lazy-panel.tsx';
@@ -40,11 +43,10 @@ test('needs a lazy component as the only body of a routed dialog', () => {
   expect(lazyDialogProblems(root, [EAGER_FILE, LAZY_FILE])).toEqual([
     `${LAZY_FILE} has no eager routed dialog; take it off the lazy dialog migration list`,
   ]);
-  expect(missingLazyDialogFiles(root, [EAGER_FILE, 'source/client/features/gone.tsx'])).toEqual([
-    'source/client/features/gone.tsx does not exist; take it off the lazy dialog migration list',
-  ]);
 });
 
 test('lists only files that exist in the repository', () => {
-  expect(missingLazyDialogFiles(process.cwd())).toEqual([]);
+  expect(eagerDialogMigration.filter((path) => !existsSync(join(repositoryRoot(), path)))).toEqual(
+    [],
+  );
 });

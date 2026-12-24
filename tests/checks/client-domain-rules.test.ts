@@ -39,7 +39,3 @@ test('tells the kind of each export of a domain module', () => {
     ['mix', ExportKind.LOGIC],
   ]);
 });
-
-test('accepts this repository', () => {
-  expect(clientDomainProblems(process.cwd())).toEqual([]);
-});

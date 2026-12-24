@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { missingDailyRunCountFrom, missingDailyRunQuery } from '#source/checks/deployment';
+import { missingDailyRunCountFrom, MISSING_DAILY_RUN_QUERY } from '#source/checks/deployment';
 import { ActivityKind } from '#source/domain/activity';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
@@ -12,7 +12,7 @@ test('counts the groups without a daily run today on the real schema', async () 
   const ports = testPorts(database);
   const { group } = await groupWithPeople(ports, [OWNER_EMAIL]);
   const missingCount = async (): Promise<unknown> => {
-    const row = await database.prepare(missingDailyRunQuery()).first();
+    const row = await database.prepare(MISSING_DAILY_RUN_QUERY).first();
     return row?.missing_count;
   };
   await expect(missingCount()).resolves.toBe(1);

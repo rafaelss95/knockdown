@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { isClientStylesheet } from '#source/checks/design-system-rules';
 import { isCssFile, isTsxFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
@@ -8,10 +9,6 @@ const GLOBAL_FOLDER = join('source', 'client', 'styles');
 const COMPONENT_FOLDER = join('source', 'client', 'design-system');
 const importPattern = /^@import "#source\/(?<path>[^"]+)";$/u;
 const scriptImportPattern = /^import '#source\/(?<path>[^']+\.css)';$/gmu;
-
-export function clientStyleEntryPath(): string {
-  return ENTRY_PATH;
-}
 
 export function clientStyleText(root: string): string {
   const entry = join(root, ENTRY_PATH);
@@ -30,10 +27,7 @@ export function clientStyleText(root: string): string {
     .join('\n');
 }
 
-export function styleEntryProblems(
-  root: string,
-  stylesheets: readonly string[],
-): readonly string[] {
+export function styleEntryProblems(root: string): readonly string[] {
   const entry = join(root, ENTRY_PATH);
   if (!existsSync(entry)) {
     return [];
@@ -61,7 +55,7 @@ export function styleEntryProblems(
     }
   }
   const componentImports = scriptStyleImports(root);
-  for (const stylesheet of stylesheets) {
+  for (const stylesheet of listFiles(root).filter((filePath) => isClientStylesheet(filePath))) {
     const path = relative(root, stylesheet);
     if (path === ENTRY_PATH || seen.has(path) || componentImports.has(path)) {
       continue;

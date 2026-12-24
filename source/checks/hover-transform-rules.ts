@@ -1,15 +1,10 @@
-import { isCssFile } from '#source/checks/file-kinds';
-
 const rulePattern = /([^{}]+)\{([^{}]*)\}/gu;
 const HOVER = ':hover';
 
-export function hoverTransformProblems(filePath: string, text: string): readonly string[] {
-  if (!isCssFile(filePath)) {
-    return [];
-  }
+export function hoverTransformProblems(style: string): readonly string[] {
   const pointerless = new Set<string>();
   const moved = new Set<string>();
-  for (const [, prelude = '', body = ''] of text
+  for (const [, prelude = '', body = ''] of style
     .replaceAll(/\/\*[\s\S]*?\*\//gu, ' ')
     .matchAll(rulePattern)) {
     const selectors = prelude.split(',').map((part) => part.trim());
@@ -36,7 +31,7 @@ export function hoverTransformProblems(filePath: string, text: string): readonly
       continue;
     }
     problems.push(
-      `${filePath} moves ${target} on hover without pointer-events: none, so it can cover the link of its row or card`,
+      `The style sheets move ${target} on hover without pointer-events: none, so it can cover the link of its row or card`,
     );
   }
   return problems;

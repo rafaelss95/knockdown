@@ -32,14 +32,7 @@ test('keeps the index to global sheets and has each component import its own', (
     'source/client/styles/print.css': '@media print {\n}\n',
     'source/client/styles/tokens.css': ':root {\n}\n',
   });
-  const sheets = [
-    BUTTON_SHEET,
-    join('source', 'client', 'design-system', 'menu.css'),
-    ENTRY,
-    join('source', 'client', 'styles', 'print.css'),
-    join('source', 'client', 'styles', 'tokens.css'),
-  ].map((path) => join(root, path));
-  expect(styleEntryProblems(root, sheets)).toEqual([
+  expect(styleEntryProblems(root)).toEqual([
     `${ENTRY} holds .stray {; it only imports the global style sheets`,
     `${ENTRY} imports ${join('source', 'client', 'styles', 'tokens.css')} twice`,
     `${ENTRY} imports ${join('source', 'client', 'styles', 'gone.css')}, which does not exist`,
@@ -47,5 +40,5 @@ test('keeps the index to global sheets and has each component import its own', (
     `${join('source', 'client', 'design-system', 'menu.css')} is never imported by a component, so the app never loads it`,
     `${join('source', 'client', 'styles', 'print.css')} is never imported by ${ENTRY}, so the app never loads it`,
   ]);
-  expect(styleEntryProblems(writeTree({}), [])).toEqual([]);
+  expect(styleEntryProblems(writeTree({}))).toEqual([]);
 });

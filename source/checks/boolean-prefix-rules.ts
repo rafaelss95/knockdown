@@ -1,36 +1,17 @@
 import ts from 'typescript';
-import { scriptSource } from '#source/checks/file-kinds';
+import { everyNodeProblems } from '#source/checks/file-kinds';
 import { formatList } from '#source/checks/format-list';
 
-export const BOOLEAN_PREFIXES = ['can', 'has', 'is', 'should'] as const;
-
-export function booleanPrefixViolationMessage(filePath: string, name: string): string {
-  return `${filePath} names the boolean ${name} without one of the prefixes ${formatList(BOOLEAN_PREFIXES)}`;
-}
+const BOOLEAN_PREFIXES = ['can', 'has', 'is', 'should'] as const;
 
 export function booleanPrefixProblems(filePath: string, text: string): readonly string[] {
-  const source = scriptSource(filePath, text);
-  if (source == null) {
-    return [];
-  }
-  return booleanPrefixProblemsFromSource(source, filePath);
-}
-
-export function booleanPrefixProblemsFromSource(
-  source: ts.SourceFile,
-  filePath: string,
-): readonly string[] {
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
-    for (const name of booleanNames(node)) {
-      if (!hasAllowedPrefix(name)) {
-        problems.push(booleanPrefixViolationMessage(filePath, name));
-      }
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return [...new Set(problems)];
+  const names = everyNodeProblems(filePath, text, (node) =>
+    booleanNames(node).filter((name) => !hasAllowedPrefix(name)),
+  );
+  return [...new Set(names)].map(
+    (name) =>
+      `${filePath} names the boolean ${name} without one of the prefixes ${formatList(BOOLEAN_PREFIXES)}`,
+  );
 }
 
 function booleanNames(node: ts.Node): readonly string[] {

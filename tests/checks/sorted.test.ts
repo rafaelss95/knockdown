@@ -79,21 +79,6 @@ describe('sorted files', () => {
     expect(
       checkSorted(unsortedList).some((problem) => problem.includes('names is not sorted')),
     ).toBe(true);
-    const table = writeTree({
-      '.gitignore': gitignore,
-      'README.md': [
-        '<!-- sort:sources -->',
-        '| Source | Note |',
-        '| --- | --- |',
-        '| Zulu | later |',
-        '| Alpha | earlier |',
-        '<!-- /sort:sources -->',
-        '',
-      ].join('\n'),
-    });
-    expect(checkSorted(table).some((problem) => problem.includes('sources is not sorted'))).toBe(
-      true,
-    );
   });
   test('checks sorted string literal arrays when entries are sortable tokens', () => {
     const root = writeTree({

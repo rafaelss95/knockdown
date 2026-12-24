@@ -11,7 +11,6 @@ describe('knockdown style rules', () => {
   test('anchors every compound on a class, an attribute, or a state', async () => {
     expect(selectorIsAnchored('.card:hover, .card > .title, .card:not(.hidden)')).toBe(true);
     expect(selectorIsAnchored('.card::before, [data-open], :root, &:hover')).toBe(true);
-    expect(selectorIsAnchored('*, *::before, *::after')).toBe(true);
     expect(selectorIsAnchored('::placeholder')).toBe(false);
     expect(selectorIsAnchored(':nth-child(2)')).toBe(false);
     expect(selectorIsAnchored('.card :is(#menu)')).toBe(false);

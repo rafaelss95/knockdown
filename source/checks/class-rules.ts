@@ -1,4 +1,4 @@
-import { isCssFile, isMarkupFile, isScriptFile } from '#source/checks/file-kinds';
+import { isCssFile, isHtmlFile, isScriptFile } from '#source/checks/file-kinds';
 
 const stateCall = /classList\.(?:add|remove|toggle|contains)\(\s*["'`](?:is|has)-[a-z0-9-]+/u;
 const stateSelector = /\.(?:is|has)-[a-z0-9-]+/u;
@@ -6,7 +6,7 @@ const stateToken = /^(?:is|has)-[a-z0-9-]+$/u;
 
 export function classProblems(filePath: string, text: string): readonly string[] {
   const problems: string[] = [];
-  if (isMarkupFile(filePath) || isScriptFile(filePath)) {
+  if (isHtmlFile(filePath) || isScriptFile(filePath)) {
     for (const match of text.matchAll(/\bclass(?:Name)?="([^"]*)"/gu)) {
       const tokens = (match[1] ?? '')
         .trim()
