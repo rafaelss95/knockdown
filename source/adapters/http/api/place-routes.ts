@@ -7,14 +7,10 @@ import { route } from '#source/adapters/http/router';
 import { postalAddress, stateCities } from '#source/application/places';
 import { endpoints } from '#source/contract/endpoints';
 
-const routes: readonly Route<ApiHandler>[] = [
+export const placeRoutes: readonly Route<ApiHandler>[] = [
   route(endpoints.postalCode, address),
   route(endpoints.cities, cities),
 ];
-
-export function placeRoutes(): readonly Route<ApiHandler>[] {
-  return routes;
-}
 
 async function address(context: ApiContext): Promise<Response> {
   const view: PostalAddressView = {

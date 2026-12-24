@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import type { Person, Ports, PurchaseGroup } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { moveCard } from '#source/application/funnel-moves';
-import { importLots } from '#source/application/list-import';
 import {
   createOpportunity,
   listOpportunities,
@@ -11,7 +10,7 @@ import {
 import { ValidationError } from '#source/application/validation-error';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotSource } from '#source/domain/lot';
-import { importedSampleLot, partnerGroup } from '#tests/support/lot-setup';
+import { importedSampleLot, importLots, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const NOTICE_LINK = 'https://example.test/notice.pdf';

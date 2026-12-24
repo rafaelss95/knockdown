@@ -124,12 +124,7 @@ export const analyzedTaskSchema = object({
   suggestedPersonId: string(),
 });
 
-export type Task = {
-  isCritical: boolean;
-  kind: TaskKind;
-  subject: string;
-  suggestedPersonId: string;
-};
+export type Task = Omit<AnalyzedTask, 'effects'>;
 
 export type TaskFacts = {
   bidderId: string | null;

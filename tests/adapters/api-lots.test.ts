@@ -9,7 +9,6 @@ import { simulatedGroupSchema } from '#source/application/group-simulation';
 import { lotViewSchema } from '#source/application/scenario-editing';
 import {
   apiErrorSchema,
-  createdLotSchema,
   dossierViewSchema,
   importPartViewSchema,
   importResultViewSchema,
@@ -17,10 +16,17 @@ import {
 } from '#source/contract/api';
 import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { repositoryRoot } from '#tests/repository-root';
-import { apiClient, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
+import {
+  apiClient,
+  HOUSE_PRICE_IN_CENTS,
+  jsonBody,
+  jsonOf,
+  newGroupPath,
+  newHouse,
+} from '#tests/support/api-client';
+import { sampleCity } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
 
-const PRICE_IN_CENTS = 9_000_000;
 const OUT_OF_RANGE_FLOOR_NUMBER = 100;
 const SIMULATED_BID_IN_CENTS = 5_000_000;
 const PLANNED_BID_IN_CENTS = 7_855_678;
@@ -43,18 +49,7 @@ const REJECTED_LINE_NUMBER = 8;
 const FRACTION_OF_A_CENT = 1.5;
 
 async function newLotPath(client: ApiClient, groupPath: string): Promise<string> {
-  const created = await jsonOf(
-    createdLotSchema,
-    client.post(`${groupPath}/opportunities`, {
-      address: 'Rua A, 1',
-      city: 'Cidade Exemplo',
-      kind: 'house',
-      priceInCents: PRICE_IN_CENTS,
-      saleType: 'judicial',
-      state: 'to',
-    }),
-  );
-  return `/api/opportunities/${created.opportunity.id}`;
+  return `/api/opportunities/${await newHouse(client, groupPath)}`;
 }
 
 async function problemsOf(pending: Promise<Response>): Promise<readonly string[]> {
@@ -71,8 +66,8 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   const lotPath = await newLotPath(client, groupPath);
   const view = await jsonOf(lotViewSchema, client.get(lotPath));
   expect(view.opportunity.lot).toMatchObject({
-    city: 'Cidade Exemplo',
-    priceInCents: PRICE_IN_CENTS,
+    city: sampleCity,
+    priceInCents: HOUSE_PRICE_IN_CENTS,
     state: 'TO',
   });
   const simulated = await jsonOf(
@@ -372,7 +367,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
       typedSharesInBasisPoints: [null, null],
     }),
   );
-  expect(simulated.opportunity.id).toBe(termed.opportunity.id);
+  expect(simulated.problems).toEqual([]);
   const simulationProblems = await Promise.all([
     problemsOf(client.post(`${lotPath}/group-simulation`, { shareMode: 'random' })),
     problemsOf(

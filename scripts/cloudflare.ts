@@ -17,6 +17,20 @@ export function interactiveWrangler(commandArguments: readonly string[]): void {
   execFileSync('npx', ['wrangler', ...commandArguments], { stdio: 'inherit' });
 }
 
+export function executed(database: string, configuration: string, query: string): string {
+  return wrangler([
+    'd1',
+    'execute',
+    database,
+    '--remote',
+    '--json',
+    '--command',
+    query,
+    '--config',
+    configuration,
+  ]);
+}
+
 export function createDatabase(name: string): void {
   wrangler(['d1', 'create', name, '--location', DATABASE_LOCATION]);
 }

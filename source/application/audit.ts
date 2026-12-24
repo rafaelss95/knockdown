@@ -59,4 +59,4 @@ function presentEntries(entries: DetailEntries): ActivityDetail {
   return detail;
 }
 
-type DetailEntries = Readonly<Record<string, number | string | null>>;
+export type DetailEntries = Readonly<Record<string, number | string | null>>;

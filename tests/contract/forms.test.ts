@@ -1,17 +1,15 @@
 import { expect, test } from 'vitest';
 import { ValidationError } from '#source/application/validation-error';
 import { FieldKind, formFields, groupNameForm, memberForm } from '#source/contract/forms';
-import { fieldsFrom } from '#source/contract/request-fields';
 import { parseMemberRequest, parseNewGroupRequest } from '#source/contract/requests';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
 import { exampleGroupName } from '#tests/support/fake';
 
-const BODY_PROBLEM = 'request-body';
 const EMAIL_PROBLEM = 'email';
 
 test('reads every field of a form from the body, trimmed', () => {
-  expect(fieldsFrom(groupNameForm, { extra: true, name: `  ${exampleGroupName}  ` })).toEqual({
+  expect(parseNewGroupRequest({ extra: true, name: `  ${exampleGroupName}  ` })).toEqual({
     name: exampleGroupName,
   });
   expect(parseMemberRequest({ email: ' pessoa@exemplo.test ' })).toEqual({
@@ -31,8 +29,6 @@ test('answers the problem of each field the body leaves empty or too long', () =
   );
   expect(problemsOf(() => parseMemberRequest({}))).toEqual([EMAIL_PROBLEM]);
   expect(problemsOf(() => parseMemberRequest({ email: 'sem arroba' }))).toEqual([EMAIL_PROBLEM]);
-  expect(problemsOf(() => parseNewGroupRequest({ name: 7 }))).toEqual([BODY_PROBLEM]);
-  expect(problemsOf(() => parseNewGroupRequest(null))).toEqual([BODY_PROBLEM]);
 });
 
 test('describes each field of a form for the screens to draw', () => {

@@ -1,30 +1,25 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+import { reportProblems } from '#source/checks/report';
 
-const LOWERCASE_J_CODE_POINT = 106;
-const LOWERCASE_S_CODE_POINT = 115;
-const LOWERCASE_M_CODE_POINT = 109;
-const LOWERCASE_D_CODE_POINT = 100;
-const javascriptExtension = String.fromCodePoint(LOWERCASE_J_CODE_POINT, LOWERCASE_S_CODE_POINT);
-const markdownExtension = String.fromCodePoint(LOWERCASE_M_CODE_POINT, LOWERCASE_D_CODE_POINT);
-const textFileExtensions = [
-  'css',
-  'html',
-  'json',
-  'mjs',
-  'ts',
-  'tsx',
-  'yml',
-  'svg',
-  'py',
-  javascriptExtension,
-  markdownExtension,
-] as const;
-const textExtensions = new RegExp(`\\.(${textFileExtensions.join('|')})$`, 'u');
+const textExtensions = new Set([
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.md',
+  '.mjs',
+  '.py',
+  '.svg',
+  '.ts',
+  '.tsx',
+  '.yml',
+]);
 const files = execSync('git ls-files -z', { encoding: 'buffer' })
   .toString('utf8')
   .split('\0')
-  .filter((file) => file.length > 0 && textExtensions.test(file));
+  .filter((file) => file.length > 0 && textExtensions.has(extname(file)));
 
 const problems: string[] = [];
 for (const file of files) {
@@ -44,9 +39,4 @@ for (const file of files) {
   }
 }
 
-if (problems.length > 0) {
-  for (const problem of problems) {
-    console.error(problem);
-  }
-  process.exitCode = 1;
-}
+process.exitCode = reportProblems(problems);

@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import { databasePorts } from '#source/adapters/database/ports';
-import { importLots } from '#source/application/list-import';
 import { listOpportunities } from '#source/application/opportunities';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
@@ -9,7 +8,7 @@ import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
 import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
-import { importedLot, ownerGroup } from '#tests/support/lot-setup';
+import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 

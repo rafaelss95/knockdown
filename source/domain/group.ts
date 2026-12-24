@@ -5,7 +5,7 @@ import { largestSatisfying } from '#source/domain/bisection';
 import { returnCeiling } from '#source/domain/ceiling';
 import { isPaidBeforeSale } from '#source/domain/cost-line';
 import { TextKind, textLimits } from '#source/domain/field-limits';
-import { flooredQuotient, splitByWeights, wholeInBasisPoints } from '#source/domain/money';
+import { flooredQuotient, splitByWeights, WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
 
 export const maximumGroupNameLength = textLimits[TextKind.NAME].maximumLength;
@@ -94,7 +94,7 @@ export function typedShareGap(members: readonly Member[]): number {
     (accumulator, member) => accumulator + (member.typedShareInBasisPoints ?? 0),
     0,
   );
-  return wholeInBasisPoints() - typedTotal;
+  return WHOLE_IN_BASIS_POINTS - typedTotal;
 }
 
 export function shareWeights(members: readonly Member[], mode: ShareMode): number[] | null {
@@ -109,7 +109,7 @@ export function shareWeights(members: readonly Member[], mode: ShareMode): numbe
 }
 
 function sharesInBasisPoints(weights: readonly number[]): number[] {
-  return splitByWeights(wholeInBasisPoints(), weights);
+  return splitByWeights(WHOLE_IN_BASIS_POINTS, weights);
 }
 
 export function pocketCeiling(
@@ -189,7 +189,6 @@ export function groupPlan(
     members: memberPlans(scenario, result, members, weights),
     pocketBidLimitInCents: pocketLimit,
     pocketCeilingInCents: pocketCeiling(members, weights),
-    returnCeilingInCents: returnLimit,
     sharesInBasisPoints: sharesInBasisPoints(weights),
   };
 }
@@ -293,7 +292,6 @@ export const groupPlanSchema = object({
   members: pipe(array(memberPlanSchema), readonly()),
   pocketBidLimitInCents: nullable(number()),
   pocketCeilingInCents: nullable(number()),
-  returnCeilingInCents: nullable(number()),
   sharesInBasisPoints: pipe(array(number()), readonly()),
 });
 

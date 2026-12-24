@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
-import { importLots } from '#source/application/list-import';
 import { signIn } from '#source/application/people';
 import { copy, problemText, problemTexts } from '#source/client/copy';
 import {
@@ -37,6 +36,7 @@ import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroup } from '#tests/client/worker-lots';
 import { fakeAddresses, fakeSource } from '#tests/support/fake';
+import { importLots } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const OWNER_EMAIL = 'owner@example.test';

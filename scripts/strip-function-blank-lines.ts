@@ -1,14 +1,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { stripBlankLinesInsideFunctions } from '#source/checks/blank-line-rules';
-import { isAstroFile, isScriptFile } from '#source/checks/file-kinds';
+import { isScriptFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
+import { reportProblems } from '#source/checks/report';
 
 const root = process.cwd();
 const check = process.argv.includes('--check');
 const problems: string[] = [];
 
 for (const filePath of listFiles(root)) {
-  if (!isChecked(filePath)) {
+  if (!isScriptFile(filePath)) {
     continue;
   }
   const source = readFileSync(filePath, 'utf8');
@@ -24,13 +25,4 @@ for (const filePath of listFiles(root)) {
   writeFileSync(filePath, stripped);
 }
 
-if (problems.length > 0) {
-  for (const problem of problems) {
-    console.error(problem);
-  }
-  process.exitCode = 1;
-}
-
-function isChecked(filePath: string): boolean {
-  return isAstroFile(filePath) || isScriptFile(filePath);
-}
+process.exitCode = reportProblems(problems);

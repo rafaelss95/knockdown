@@ -1,4 +1,4 @@
-import type { BidTerms } from '#source/domain/bid';
+import type { BidRequest } from '#source/contract/api';
 import { enumValue } from '#source/client/enums';
 import { parseCents, parseWholeNumber } from '#source/client/format';
 import { FormError, formText } from '#source/client/forms';
@@ -34,8 +34,4 @@ export function bidFrom(form: FormData): RequestedBid {
   };
 }
 
-export type RequestedBid = {
-  amountInCents: number;
-  progressStatus: BidProgressStatus;
-  terms: BidTerms;
-};
+export type RequestedBid = Omit<BidRequest, 'isConfirmed'>;

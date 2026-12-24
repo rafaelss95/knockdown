@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { emptyListFilter } from '#source/application/list-filter';
-import { importLots } from '#source/application/list-import';
 import { selectionResultSchema } from '#source/application/lot-archive';
 import {
   apiErrorSchema,
@@ -18,6 +17,7 @@ import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 import { apiClient, joinGroup, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleCity, sampleGroupName, sampleNeighborhood } from '#tests/support/fake';
+import { importLots } from '#tests/support/lot-setup';
 import { anyText } from '#tests/support/matchers';
 import { sampleLot, testPorts } from '#tests/support/ports';
 
@@ -95,7 +95,6 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     kinds: [PropertyKind.HOUSE],
     statuses: [],
   });
-  expect(view.list.matchCount).toBe(1);
   expect(view.list.totalCount).toBe(LOT_COUNT);
   expect(view.list.page).toMatchObject({ pageCount: 1, pageNumber: 1 });
   expect(view.list.page.items.map((item) => item.opportunity.lot.kind)).toEqual([
@@ -115,10 +114,10 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     ),
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
   const active = await jsonOf(groupLotsViewSchema, client.get(`${groupPath}?status=active`));
-  expect(active.list.matchCount).toBe(LOT_COUNT - 1);
+  expect(active.list.page.items).toHaveLength(LOT_COUNT - 1);
   expect(active.archivedCount).toBe(1);
   const every = await jsonOf(groupLotsViewSchema, client.get(groupPath));
-  expect(every.list.matchCount).toBe(LOT_COUNT);
+  expect(every.list.page.items).toHaveLength(LOT_COUNT);
   const archived = await jsonOf(groupLotsViewSchema, client.get(`${groupPath}?status=archived`));
   expect(archived.list.totalCount).toBe(LOT_COUNT - 1);
   expect(archived.list.page.items.map((item) => [item.opportunity.id, item.archive])).toEqual([
@@ -133,7 +132,7 @@ test('reads the lots of a group with the filters, the page, and the feed', async
     ),
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
   const restored = await jsonOf(groupLotsViewSchema, client.get(groupPath));
-  expect(restored.list.matchCount).toBe(LOT_COUNT);
+  expect(restored.list.page.items).toHaveLength(LOT_COUNT);
 });
 
 test('saves the group assumptions and refuses a negative one', async () => {

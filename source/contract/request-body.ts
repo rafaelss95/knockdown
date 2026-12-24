@@ -1,6 +1,5 @@
 import { ValidationError } from '#source/application/validation-error';
-
-const BODY_PROBLEM = 'request-body';
+import { BODY_PROBLEM } from '#source/contract/request-fields';
 
 export function bodyText(body: JsonBody, name: string): string {
   const value = body.get(name) ?? '';

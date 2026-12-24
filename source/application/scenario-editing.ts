@@ -1,14 +1,15 @@
 import type { InferOutput } from 'valibot';
 import { array, enum_, intersect, nullable, number, object, pipe, readonly, string } from 'valibot';
+import type { DetailEntries } from '#source/application/audit';
 import type {
   Opportunity,
   Person,
   Ports,
   SaleTermsVersion,
   StoredCostLine,
+  StoredInputs,
 } from '#source/application/ports';
 import type { CostLine } from '#source/domain/cost-line';
-import type { Evidence } from '#source/domain/evidence';
 import type { UpcomingStage } from '#source/domain/sale-terms';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireOpportunity } from '#source/application/access';
@@ -44,10 +45,10 @@ import { canItemize } from '#source/domain/cost-line';
 import { approvedAmountSchema } from '#source/domain/decision';
 import { evidenceProblem } from '#source/domain/evidence';
 import { isActiveColumn } from '#source/domain/funnel';
+import { areaOf } from '#source/domain/lot';
 import { lotLock, lotLockSchema } from '#source/domain/lot-edit';
-import { fieldViewSchema } from '#source/domain/lot-evidence';
 import { lotPhotos, lotPhotoSchema, photoCandidates } from '#source/domain/lot-photo';
-import { isShareInBasisPoints } from '#source/domain/money';
+import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 import { RecordFlag } from '#source/domain/record-reading';
 import {
   emptySaleTerms,
@@ -71,7 +72,6 @@ export async function showLot(
   const comparables = await ports.comparables.forOpportunity(opportunity.id);
   const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {
-    acquisitionYear,
     activities: await ports.activities.forOpportunity(opportunity.id),
     afterAuction:
       won == null
@@ -88,18 +88,15 @@ export async function showLot(
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     comparableSummary: comparableSummary(
       comparables.map((entry) => entry.comparable),
-      opportunity.lot.privateAreaInSquareDecimeters ?? opportunity.lot.totalAreaInSquareDecimeters,
+      areaOf(opportunity.lot),
     ),
     comparables: comparables.map((entry) => ({
       comparable: entry.comparable,
-      createdAt: entry.createdAt,
-      createdBy: entry.createdBy,
       id: entry.id,
       pricePerSquareMeterInCents: pricePerSquareMeter(entry.comparable),
     })),
     debtGroups: debtGroups(analysis.debts, acquisitionYear, opportunity.lot.saleType),
     decisions: await decisionViews(ports, opportunity, people),
-    fields: analysis.fields,
     lock: lotLock(opportunity.lot),
     opportunity,
     people,
@@ -155,7 +152,7 @@ export async function saveScenarioInputs(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  inputs: ScenarioInputs,
+  inputs: StoredInputs,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const problems = inputProblems(inputs);
@@ -229,7 +226,7 @@ export async function removeCostLine(
   return settleOpportunity(ports, opportunity);
 }
 
-function costLineEntries(line: CostLine): CostLineEntries {
+function costLineEntries(line: CostLine): DetailEntries {
   return {
     amountInCents: line.amountInCents,
     evidence: line.evidence.evidenceClass,
@@ -239,7 +236,7 @@ function costLineEntries(line: CostLine): CostLineEntries {
   };
 }
 
-function inputProblems(inputs: ScenarioInputs): string[] {
+function inputProblems(inputs: StoredInputs): string[] {
   const problems: string[] = [];
   if (evidenceProblem(inputs.salePriceEvidence) != null) {
     problems.push('sale-price-source');
@@ -276,15 +273,9 @@ function costLineProblems(line: CostLine): string[] {
   return problems;
 }
 
-function isWholeOrNull(amount: number | null): boolean {
-  return amount == null || (Number.isSafeInteger(amount) && amount >= 0);
-}
-
 const clashingLotSchema = object({ address: string(), opportunityId: string() });
 const pricedComparableSchema = object({
   comparable: comparableSchema,
-  createdAt: string(),
-  createdBy: string(),
   id: string(),
   pricePerSquareMeterInCents: number(),
 });
@@ -295,7 +286,6 @@ const saleTermsChangeSchema = object({
   terms: saleTermsSchema,
 });
 export const lotViewSchema = object({
-  acquisitionYear: nullable(number()),
   activities: pipe(array(activitySchema), readonly()),
   afterAuction: nullable(pipe(array(afterAuctionEntrySchema), readonly())),
   analysis: lotAnalysisSchema,
@@ -306,7 +296,6 @@ export const lotViewSchema = object({
   comparables: pipe(array(pricedComparableSchema), readonly()),
   debtGroups: pipe(array(debtGroupViewSchema), readonly()),
   decisions: pipe(array(decisionViewSchema), readonly()),
-  fields: pipe(array(fieldViewSchema), readonly()),
   lock: lotLockSchema,
   opportunity: opportunitySchema,
   people: pipe(array(personSchema), readonly()),
@@ -317,16 +306,6 @@ export const lotViewSchema = object({
   today: string(),
   versions: pipe(array(lotVersionSchema), readonly()),
 });
-
-export type ScenarioInputs = {
-  monthsToSale: number | null;
-  plannedBidInCents: number | null;
-  salePriceEvidence: Evidence;
-  salePriceInCents: number | null;
-  targetProfitInCents: number;
-};
-
-type CostLineEntries = Readonly<Record<string, number | string | null>>;
 
 type ClashingLot = InferOutput<typeof clashingLotSchema>;
 

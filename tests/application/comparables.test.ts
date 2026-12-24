@@ -5,13 +5,12 @@ import {
   removeComparable,
   useComparablePrice,
 } from '#source/application/comparables';
-import { importLots } from '#source/application/list-import';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;

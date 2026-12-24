@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { costTemplate } from '#source/application/cost-template';
-import { leaveDeal, setDealTerms, setShareMode } from '#source/application/deal';
+import { setDealTerms, setShareMode } from '#source/application/deal';
 import { recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
 import { activityFeed } from '#source/application/funnel-moves';
-import { addGroupMember, saveDecisionRule } from '#source/application/people';
+import { acceptInvitation, inviteMember } from '#source/application/invitations';
+import { saveDecisionRule, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
 import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
@@ -18,11 +19,7 @@ const DEBT_YEAR = 2025;
 const FEED_LENGTH = 100;
 
 test('records who changed each part of a lot and keeps what a member removed', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, , third] = people;
-  if (first == null || third == null) {
-    return;
-  }
+  const { first, opportunity, ports } = await referenceDeal();
   await answerChecklistItem(ports, first, opportunity.id, {
     answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.OCCUPANCY,
@@ -55,7 +52,6 @@ test('records who changed each part of a lot and keeps what a member removed', a
     exitRule: 'Agreed with the lawyer',
     purchaseStructure: PurchaseStructure.COMPANY,
   });
-  await leaveDeal(ports, first, opportunity.id, third.id);
   const activities = await ports.activities.forOpportunity(opportunity.id);
   const kinds = new Set(activities.map((activity) => activity.kind));
   expect(
@@ -88,12 +84,14 @@ test('records each change of the group settings in the feed', async () => {
     rule: DecisionRule.EVERYONE,
     subject: DecisionSubject.TRIAGE,
   });
-  await addGroupMember(ports, first, opportunity.groupId, 'fourth@example.test');
-  await addGroupMember(ports, first, opportunity.groupId, 'fourth@example.test');
+  const fourth = await signIn(ports, 'fourth@example.test');
+  const invitation = await inviteMember(ports, first, opportunity.groupId, fourth.email);
+  await acceptInvitation(ports, fourth, invitation.id);
   const feed = await activityFeed(ports, first, opportunity.groupId, FEED_LENGTH);
   const settings = feed.filter((entry) => entry.activity.kind === ActivityKind.SETTINGS_CHANGED);
   expect(settings.map((entry) => entry.activity.detail)).toEqual([
-    { part: 'member', person: 'fourth' },
+    { part: 'member', person: fourth.displayName },
+    { part: 'invitation', person: fourth.email },
     { part: 'rule', rule: DecisionRule.EVERYONE, subject: DecisionSubject.TRIAGE },
   ]);
 });

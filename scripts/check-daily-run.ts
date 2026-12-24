@@ -1,4 +1,4 @@
-import { wrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
+import { executed, writtenDeployConfiguration } from '#scripts/cloudflare';
 import {
   databaseName,
   deploySettings,
@@ -13,17 +13,7 @@ if (settings == null) {
 } else {
   const configurationFile = writtenDeployConfiguration(settings, false);
   const missingCount = missingDailyRunCountFrom(
-    wrangler([
-      'd1',
-      'execute',
-      databaseName(),
-      '--remote',
-      '--json',
-      '--command',
-      missingDailyRunQuery(),
-      '--config',
-      configurationFile,
-    ]),
+    executed(databaseName(), configurationFile, missingDailyRunQuery()),
   );
   if (missingCount === 0) {
     process.stdout.write('Every group has a daily run today.\n');

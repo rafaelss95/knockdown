@@ -3,12 +3,9 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CaixaList } from '#source/adapters/caixa/caixa-list';
 import type { Lot } from '#source/domain/lot';
-import {
-  caixaHeadings,
-  kindFromDescription,
-  saleTypeFromText,
-} from '#source/adapters/caixa/caixa-format';
-import { brazilianAmount, readCaixaList, readCaixaRows } from '#source/adapters/caixa/caixa-list';
+import { kindFromDescription, saleTypeFromText } from '#source/adapters/caixa/caixa-format';
+import { brazilianAmount, readCaixaRows } from '#source/adapters/caixa/caixa-list';
+import { caixaHeadings } from '#source/client/texts/content';
 import { decodeListFile, ListProblem, RowProblem } from '#source/contract/list-import';
 import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -27,6 +24,11 @@ function fixture(): string {
   return decodeListFile(
     readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv')),
   );
+}
+
+function readCaixaList(text: string): CaixaList {
+  const lines = text.split(/\r?\n/u);
+  return readCaixaRows(lines, lines, 1);
 }
 
 test('reads every lot of the state list and rejects lines without an identifier', () => {
@@ -94,14 +96,6 @@ test('numbers the rows of a later part from its first line', () => {
 
 test('rejects a part whose head has no CAIXA header', () => {
   expect(readCaixaRows(['name;value'], ['first;1'], LATER_LINE_NUMBER)).toEqual({
-    lots: [],
-    problem: ListProblem.MISSING_HEADER,
-    rejectedRows: [],
-  });
-});
-
-test('rejects a file without the CAIXA header', () => {
-  expect(readCaixaList('name;value\nfirst;1\n')).toEqual({
     lots: [],
     problem: ListProblem.MISSING_HEADER,
     rejectedRows: [],

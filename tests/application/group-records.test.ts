@@ -10,7 +10,6 @@ import { groupBids, recordBid } from '#source/application/bids';
 import { recordDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { importLots } from '#source/application/list-import';
 import { recordLotField } from '#source/application/lot-fields';
 import { listOpportunities } from '#source/application/opportunities';
 import { showLot } from '#source/application/scenario-editing';
@@ -24,7 +23,7 @@ import { LotField } from '#source/domain/lot';
 import { Profession } from '#source/domain/review';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { referenceDeal } from '#tests/support/deal-setup';
-import { importedLot, ownerGroup } from '#tests/support/lot-setup';
+import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 

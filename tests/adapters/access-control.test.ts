@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Database } from '#source/adapters/database/database';
 import type { ApiClient } from '#tests/support/api-client';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
-import { allEndpoints, HttpMethod } from '#source/contract/endpoints';
+import { endpoints, HttpMethod } from '#source/contract/endpoints';
 import { GroupSettingsProblem } from '#source/domain/group';
 import { apiClient, groupWithHouse, joinGroup } from '#tests/support/api-client';
 import { testPorts } from '#tests/support/ports';
@@ -29,7 +29,7 @@ test('answers not found to a person outside the group on every group and lot end
   const before = await snapshotOf(database);
   const answered: string[] = [];
   const hidden: string[] = [];
-  for (const endpoint of allEndpoints()) {
+  for (const endpoint of Object.values(endpoints)) {
     const isScoped = endpoint.path.includes(':groupId') || endpoint.path.includes(':opportunityId');
     if (!isScoped) {
       continue;

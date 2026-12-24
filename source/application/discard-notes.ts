@@ -42,7 +42,6 @@ export async function discardNotes(
     const reason = String(move.detail.reason ?? '');
     notes.push({
       automaticReason: move.isAutomatic ? memberNamed(Object.values(MoveReason), reason) : null,
-      movedAt: move.createdAt,
       movedByName: move.createdBy == null ? null : (names.get(move.createdBy) ?? null),
       opportunityId: opportunity.id,
       reasonText: move.isAutomatic ? null : reason,
@@ -53,7 +52,6 @@ export async function discardNotes(
 
 export const discardNoteSchema = object({
   automaticReason: nullable(enum_(MoveReason)),
-  movedAt: string(),
   movedByName: nullable(string()),
   opportunityId: string(),
   reasonText: nullable(string()),

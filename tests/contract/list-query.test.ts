@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import {
   emptyListFilter,
-  isFiltering,
   listFilterFrom,
   listQuery,
   LotOrder,
@@ -74,9 +73,7 @@ test('lists every status unless the query names some, and the app asks for activ
   ]);
   const archived = listFilterFrom(new URLSearchParams('status=archived&status=archived'));
   expect(archived.statuses).toEqual([LotStatus.ARCHIVED]);
-  expect(isFiltering(archived)).toBe(true);
   expect(listQuery(archived, 1).toString()).toBe('status=archived');
-  expect(isFiltering(emptyListFilter())).toBe(false);
   expect(listQuery(emptyListFilter(), 1).toString()).toBe('');
 });
 
