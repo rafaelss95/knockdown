@@ -60,7 +60,7 @@ function FunnelContent(props: FunnelContentProps): ReactNode {
           onChanged={props.onChanged}
         />
       ) : null}
-      <FunnelLanes items={view.items} moves={moves} />
+      <FunnelLanes moves={moves} />
     </>
   );
 }

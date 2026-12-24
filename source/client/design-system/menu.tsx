@@ -1,5 +1,6 @@
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { useDeferredValue } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import {
@@ -60,16 +61,17 @@ function MenuRoot(props: MenuProps): ReactNode {
 }
 
 function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
+  const isMounted = useDeferredValue(true, false);
   return (
     <BaseMenu.Root
       modal={false}
       onOpenChange={(isOpen, details) => {
-        if (isOpen || props.anchor.current?.contains(eventTarget(details.event)) === true) {
+        if (isOpen || props.anchor?.contains(eventTarget(details.event)) === true) {
           return;
         }
         props.onClose();
       }}
-      open={props.isOpen}
+      open={isMounted && props.isOpen}
     >
       <BaseMenu.Portal>
         <BaseMenu.Positioner
@@ -283,7 +285,7 @@ type MenuProps = {
 };
 
 type AnchoredMenuProps = {
-  anchor: RefObject<HTMLElement | null>;
+  anchor: HTMLElement | null;
   children: ReactNode;
   isOpen: boolean;
   label: string;

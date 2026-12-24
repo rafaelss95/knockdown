@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 export class Store<T> {
   private value: T;
@@ -31,8 +31,13 @@ export class Store<T> {
 }
 
 export function useStore<T>(store: Store<T>): T {
-  return useSyncExternalStore(
-    (listener) => store.subscribe(listener),
-    () => store.current(),
-  );
+  return useStoreValue(store, (value) => value);
+}
+
+export function useStoreValue<T, Selected>(
+  store: Store<T>,
+  select: (value: T) => Selected,
+): Selected {
+  const subscribe = useCallback((listener: () => void) => store.subscribe(listener), [store]);
+  return useSyncExternalStore(subscribe, () => select(store.current()));
 }

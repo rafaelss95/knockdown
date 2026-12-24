@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
-import type { FunnelLane, FunnelMoves } from '#source/client/features/funnel/funnel-moves';
+import { memo, useMemo, useRef, useState } from 'react';
+import type { CardDrag, DragView } from '#source/client/features/funnel/card-drag';
+import type {
+  BoardView,
+  FunnelBoard,
+  FunnelLane,
+  FunnelMoves,
+  LaneCard,
+} from '#source/client/features/funnel/funnel-moves';
 import type { FormSubmit } from '#source/client/forms';
 import type { FunnelView } from '#source/contract/api';
 import type { FunnelLot } from '#source/contract/shared';
@@ -26,7 +33,6 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { LiveRegion } from '#source/client/design-system/live-region';
-import { Menu } from '#source/client/design-system/menu';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { TextField } from '#source/client/design-system/text-field';
@@ -36,12 +42,14 @@ import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-sys
 import { MovedLots } from '#source/client/features/common/moved-lots';
 import { TargetForm } from '#source/client/features/common/target-form';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
-import { funnelLanes } from '#source/client/features/funnel/funnel-moves';
+import { CardMenu } from '#source/client/features/funnel/card-menu';
+import { cardOf, cardsIn, funnelLanes } from '#source/client/features/funnel/funnel-moves';
 import { StageDeadline } from '#source/client/features/funnel/stage-deadline';
 import { moneyOrDash } from '#source/client/format';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
+import { useStoreValue } from '#source/client/store';
 import {
   moveCardLabel,
   moveReasonLabel,
@@ -56,8 +64,12 @@ import {
   moveLotsTitle,
 } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
-import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
+import { FunnelColumn } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
+
+const emptyProblems: readonly string[] = [];
+const SteadyCard = memo(FunnelCard);
+const SteadyLane = memo(FunnelLaneSection, isSameLane);
 
 enum CardLook {
   COLUMN = 'column',
@@ -66,15 +78,25 @@ enum CardLook {
 }
 
 export function FunnelLanes(props: FunnelLanesProps): ReactNode {
+  const { announcement, board, drag, lanes } = props.moves;
+  const isDragging = useStoreValue(drag.view, (view) => view.draggedId != null);
   return (
     <>
-      <LiveRegion>{props.moves.announcement()}</LiveRegion>
-      <Kanban isDragging={props.moves.drag.draggedId() != null}>
+      <LiveRegion>{announcement}</LiveRegion>
+      <Kanban isDragging={isDragging}>
         {funnelLanes.map((lane) => (
-          <FunnelLaneSection key={lane.target} lane={lane} moves={props.moves} />
+          <SteadyLane
+            board={board}
+            cards={cardsIn(lanes, lane.target)}
+            drag={drag}
+            key={lane.target}
+            lane={lane}
+          />
         ))}
       </Kanban>
-      <ReasonDialog items={props.items} moves={props.moves} />
+      <CardMenu board={board} cards={funnelLanes.flatMap((lane) => cardsIn(lanes, lane.target))} />
+      <MoveProblems board={board} />
+      <ReasonDialog board={board} />
     </>
   );
 }
@@ -103,25 +125,26 @@ export function FunnelPause(props: FunnelPauseProps): ReactNode {
 }
 
 function FunnelLaneSection(props: FunnelLaneProps): ReactNode {
-  const { lane } = props;
-  const items = lane.columns.flatMap((column) => props.moves.itemsIn(column));
-  const isTarget = props.moves.isDropTarget(lane.target, lane.columns);
+  const { cards, lane } = props;
+  const isTarget = useStoreValue(props.drag.view, (view) => isDropTarget(view, lane, cards));
   return (
     <KanbanColumn
       columnId={lane.target}
-      count={items.length}
+      count={cards.length}
       isDropTarget={isTarget}
       isHighlighted={lane.target === FunnelColumn.READY_TO_BID}
       label={lane.label}
       note={lane.note}
     >
       <KanbanCards>
-        {items.map((item) => (
-          <FunnelCard
-            item={item}
-            key={item.opportunity.id}
+        {cards.map((card) => (
+          <SteadyCard
+            board={props.board}
+            column={card.column}
+            drag={props.drag}
+            item={card.item}
+            key={card.item.opportunity.id}
             look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
-            moves={props.moves}
             note={null}
           />
         ))}
@@ -131,9 +154,33 @@ function FunnelLaneSection(props: FunnelLaneProps): ReactNode {
   );
 }
 
+function isDropTarget(view: DragView, lane: FunnelLane, cards: readonly LaneCard[]): boolean {
+  return (
+    view.draggedId != null && view.target === lane.target && cardOf(cards, view.draggedId) == null
+  );
+}
+
+function isSameLane(before: FunnelLaneProps, after: FunnelLaneProps): boolean {
+  return (
+    before.board === after.board &&
+    before.drag === after.drag &&
+    before.lane === after.lane &&
+    before.cards.length === after.cards.length &&
+    before.cards.every((card, index) => {
+      const other = after.cards[index];
+      return card.column === other?.column && card.item === other.item;
+    })
+  );
+}
+
 export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
+  const { board, drag, lanes } = props.moves;
   const [isOpen, setIsOpen] = useState(false);
-  const items = props.moves.itemsIn(FunnelColumn.DISCARDED);
+  const cards = cardsIn(lanes, FunnelColumn.DISCARDED);
+  const notes = useMemo(
+    () => new Map(props.notes.map((note) => [note.opportunityId, discardText(note)])),
+    [props.notes],
+  );
   return (
     <>
       <Button
@@ -145,7 +192,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
         }}
         size={ButtonSize.SMALL}
       >
-        {discardedCountText(items.length)}
+        {discardedCountText(cards.length)}
       </Button>
       <Sheet
         isOpen={isOpen}
@@ -153,26 +200,29 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
         route="discarded"
         title={copy.funnel.discardedLots}
       >
-        {items.length === 0 ? (
+        {cards.length === 0 ? (
           <EmptyState
             icon={StopIcon}
             text={copy.funnel.discardedEmptyText}
             title={copy.funnel.discardedEmpty}
           />
         ) : (
-          <KanbanCards>
-            {items.map((item) => (
-              <FunnelCard
-                item={item}
-                key={item.opportunity.id}
-                look={CardLook.SHEET}
-                moves={props.moves}
-                note={discardText(
-                  props.notes.find((note) => note.opportunityId === item.opportunity.id) ?? null,
-                )}
-              />
-            ))}
-          </KanbanCards>
+          <>
+            <KanbanCards>
+              {cards.map((card) => (
+                <SteadyCard
+                  board={board}
+                  column={card.column}
+                  drag={drag}
+                  item={card.item}
+                  key={card.item.opportunity.id}
+                  look={CardLook.SHEET}
+                  note={notes.get(card.item.opportunity.id) ?? null}
+                />
+              ))}
+            </KanbanCards>
+            <CardMenu board={board} cards={cards} />
+          </>
         )}
       </Sheet>
     </>
@@ -180,69 +230,57 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
 }
 
 function FunnelCard(props: FunnelCardProps): ReactNode {
+  const { board, drag, item } = props;
   const handle = useRef<HTMLButtonElement | null>(null);
-  const opportunityId = props.item.opportunity.id;
-  const { lot } = props.item.opportunity;
-  const title = lotTitle(lot);
-  const { verdict } = props.item.analysis.judgment;
-  const current = props.moves.columnOf(props.item);
-  const choose = (): void => {
-    if (props.moves.drag.consumeDrag()) {
-      return;
-    }
-    props.moves.toggleChooser(opportunityId);
-  };
-  const isDragged = props.moves.drag.draggedId() === opportunityId;
+  const opportunityId = item.opportunity.id;
+  const title = lotTitle(item.opportunity.lot);
+  const dragOffset = useStoreValue(drag.view, (view) =>
+    view.draggedId === opportunityId ? view.offset : null,
+  );
+  const isBusy = useStoreValue(board.view, (view) => view.busyId === opportunityId);
+  const isChoosing = useStoreValue(
+    board.view,
+    (view) => view.chooser?.opportunityId === opportunityId,
+  );
   return (
     <KanbanCard
       cardId={opportunityId}
-      dragOffset={isDragged ? props.moves.drag.offset() : null}
-      isBusy={props.moves.busyId() === opportunityId}
-      isHighlighted={verdict === Verdict.WORTHWHILE}
+      dragOffset={dragOffset}
+      isBusy={isBusy}
+      isHighlighted={item.analysis.judgment.verdict === Verdict.WORTHWHILE}
     >
       <StretchedLink href={lotPath(opportunityId)} label={title} />
-      <CardBody column={current} item={props.item} look={props.look} note={props.note} />
-      <StageDeadline stage={props.item.analysis.upcomingStage} />
+      <CardBody column={props.column} item={item} look={props.look} note={props.note} />
+      <StageDeadline stage={item.analysis.upcomingStage} />
       <HandleButton
-        isExpanded={props.moves.chooserId() === opportunityId}
+        isExpanded={isChoosing}
         label={moveCardLabel(title)}
-        onClick={choose}
+        onClick={() => {
+          if (drag.consumeDrag()) {
+            return;
+          }
+          board.choose(opportunityId, handle.current);
+        }}
         onPointerDown={(event) => {
-          props.moves.drag.press(opportunityId, event);
+          drag.press(opportunityId, event);
         }}
         ref={handle}
         tooltip={copy.action.move}
       />
-      <Menu.Anchored
-        anchor={handle}
-        isOpen={props.moves.chooserId() === opportunityId}
-        label={copy.action.moveTo}
-        onClose={() => {
-          props.moves.closeChooser();
-        }}
-      >
-        {funnelColumns
-          .filter((column) => column !== current)
-          .map((column) => (
-            <Menu.Action
-              key={column}
-              onClick={() => {
-                props.moves.request(props.item, column);
-              }}
-            >
-              {funnelColumnLabel(column)}
-            </Menu.Action>
-          ))}
-      </Menu.Anchored>
-      <ProblemList problems={props.moves.problemsOf(opportunityId)} />
     </KanbanCard>
   );
 }
 
-function discardText(note: DiscardNote | null): string | null {
-  if (note == null) {
-    return null;
-  }
+function MoveProblems(props: MoveProblemsProps): ReactNode {
+  const failed = useStoreValue(props.board.view, (view) => view.problems);
+  return <ProblemList key={failed?.opportunityId} problems={failed?.problems ?? emptyProblems} />;
+}
+
+function problemsIn(view: BoardView, opportunityId: string | null): readonly string[] {
+  return view.problems?.opportunityId === opportunityId ? view.problems.problems : emptyProblems;
+}
+
+function discardText(note: DiscardNote): string | null {
   if (note.automaticReason != null) {
     return `${copy.funnel.discardedAutomatically}: ${moveReasonLabel(note.automaticReason)}`;
   }
@@ -315,21 +353,24 @@ function CardSummary(props: CardSummaryProps): ReactNode {
 }
 
 function ReasonDialog(props: ReasonDialogProps): ReactNode {
-  const pending = props.moves.pending();
-  const item = props.items.find((each) => each.opportunity.id === pending?.opportunityId) ?? null;
+  const { board } = props;
+  const pending = useStoreValue(board.view, (view) => view.pending);
+  const isBusy = useStoreValue(board.view, (view) => view.busyId != null);
+  const pendingId = pending?.card.item.opportunity.id ?? null;
+  const problems = useStoreValue(board.view, (view) => problemsIn(view, pendingId));
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    if (pending == null || item == null) {
+    if (pending == null) {
       return;
     }
-    await props.moves.move(item, pending.to, formText(form, 'reason'));
+    await board.move(pending.card, pending.to, formText(form, 'reason'));
   };
   return (
     <Dialog
       isOpen={pending != null}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
-          props.moves.closeReason();
+          board.closeReason();
         }
       }}
       route="move-reason"
@@ -340,20 +381,25 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
           <>
             <DialogForm.Cancel
               onClick={() => {
-                props.moves.closeReason();
+                board.closeReason();
               }}
             />
-            <Button isBusy={props.moves.busyId() != null} isSubmit>
+            <Button isBusy={isBusy} isSubmit>
               {copy.action.save}
             </Button>
           </>
         }
         onSubmit={submit}
       >
-        {pending == null || item == null ? null : (
+        {pending == null ? null : (
           <MovedLots
             column={pending.to}
-            lots={[{ id: item.opportunity.id, title: lotTitle(item.opportunity.lot) }]}
+            lots={[
+              {
+                id: pending.card.item.opportunity.id,
+                title: lotTitle(pending.card.item.opportunity.lot),
+              },
+            ]}
           />
         )}
         <TextField
@@ -361,15 +407,18 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
           maximumLength={textLimits[TextKind.LINE].maximumLength}
           name="reason"
         />
-        <ProblemList
-          problems={pending == null ? [] : props.moves.problemsOf(pending.opportunityId)}
-        />
+        <ProblemList problems={problems} />
       </DialogForm.Root>
     </Dialog>
   );
 }
 
-type FunnelLaneProps = { lane: FunnelLane; moves: FunnelMoves };
+type FunnelLaneProps = {
+  board: FunnelBoard;
+  cards: readonly LaneCard[];
+  drag: CardDrag;
+  lane: FunnelLane;
+};
 
 type CardBodyProps = { column: FunnelColumn; item: FunnelLot; look: CardLook; note: string | null };
 
@@ -379,11 +428,20 @@ type DiscardNote = FunnelView['discards'][number];
 
 type DiscardedLotsProps = { moves: FunnelMoves; notes: readonly DiscardNote[] };
 
-type FunnelCardProps = { item: FunnelLot; look: CardLook; moves: FunnelMoves; note: string | null };
+type FunnelCardProps = {
+  board: FunnelBoard;
+  column: FunnelColumn;
+  drag: CardDrag;
+  item: FunnelLot;
+  look: CardLook;
+  note: string | null;
+};
 
-type ReasonDialogProps = { items: readonly FunnelLot[]; moves: FunnelMoves };
+type MoveProblemsProps = { board: FunnelBoard };
 
-type FunnelLanesProps = { items: readonly FunnelLot[]; moves: FunnelMoves };
+type ReasonDialogProps = { board: FunnelBoard };
+
+type FunnelLanesProps = { moves: FunnelMoves };
 
 type FunnelPauseProps = {
   assumptions: FunnelView['group']['assumptions'];

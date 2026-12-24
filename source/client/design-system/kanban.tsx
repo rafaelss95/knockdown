@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useIsPresent } from 'motion/react';
+import { useState } from 'react';
 import {
   Alignment,
   Direction,
@@ -95,10 +96,15 @@ export function KanbanSlot(props: KanbanSlotProps): ReactNode {
 }
 
 export function KanbanCard(props: KanbanCardProps): ReactNode {
-  const isDragged = props.dragOffset != null;
+  const isPresent = useIsPresent();
+  const [heldOffset, setHeldOffset] = useState(props.dragOffset);
+  if (isPresent && heldOffset !== props.dragOffset) {
+    setHeldOffset(props.dragOffset);
+  }
+  const isDragged = heldOffset != null;
   return (
     <motion.li
-      animate={isDragged ? { ...liftedCard, ...props.dragOffset } : restingCard}
+      animate={isDragged ? { ...liftedCard, ...heldOffset } : restingCard}
       aria-busy={props.isBusy ? 'true' : 'false'}
       className="card"
       data-card={props.cardId}
