@@ -1,5 +1,6 @@
 import { sep } from 'node:path';
 import ts from 'typescript';
+import { parsedScript } from '#source/checks/file-kinds';
 
 const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const DESIGN_SYSTEM_FOLDER = `${CLIENT_FOLDER}design-system${sep}`;
@@ -238,7 +239,7 @@ function featureOf(filePath: string): string {
 }
 
 function sourceOf(filePath: string, text: string): ts.SourceFile {
-  return ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  return parsedScript(filePath, text);
 }
 
 function importSpecifiers(source: ts.SourceFile): readonly string[] {

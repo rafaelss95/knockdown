@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import ts from 'typescript';
-import { hasExtension } from '#source/checks/file-kinds';
+import { hasExtension, parsedScript } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
 const FEATURES_FOLDER = `source${sep}client${sep}features${sep}`;
@@ -76,13 +76,7 @@ export function missingLazyDialogFiles(
 }
 
 function eagerDialogs(filePath: string, text: string): readonly string[] {
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
+  const source = parsedScript(filePath, text);
   const lazyNames = lazyComponents(source);
   const eager: string[] = [];
   const visit = (node: ts.Node): void => {

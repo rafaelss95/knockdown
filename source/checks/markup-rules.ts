@@ -1,5 +1,6 @@
 import { extname, sep } from 'node:path';
 import ts from 'typescript';
+import { parsedScript } from '#source/checks/file-kinds';
 
 const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const DATA_VIEW_FILE = `${sep}source${sep}client${sep}design-system${sep}data-view.tsx`;
@@ -11,13 +12,7 @@ export function markupProblems(filePath: string, text: string): readonly string[
   if (extname(filePath) !== COMPONENT_EXTENSION || !filePath.includes(CLIENT_FOLDER)) {
     return [];
   }
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
+  const source = parsedScript(filePath, text);
   const problems = new Set<string>();
   const visit = (node: ts.Node): void => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { memberNamed } from '#source/checks/enum-member';
-import { isTypeScriptSourceFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 import { formatList } from '#source/checks/format-list';
 
@@ -75,19 +75,13 @@ export function architectureProblems(root: string): readonly string[] {
       );
       continue;
     }
-    problems.push(...importProblems(relativePath, layer, readFileSync(filePath, 'utf8')));
+    problems.push(...importProblems(filePath, relativePath, layer));
   }
   return problems;
 }
 
-function importProblems(relativePath: string, layer: Layer, text: string): readonly string[] {
-  const source = ts.createSourceFile(
-    relativePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    scriptKindForPath(relativePath),
-  );
+function importProblems(filePath: string, relativePath: string, layer: Layer): readonly string[] {
+  const source = parsedScript(filePath, readFileSync(filePath, 'utf8'));
   const problems: string[] = [];
   for (const specifier of moduleSpecifiers(source)) {
     const problem = specifierProblem(relativePath, layer, specifier);

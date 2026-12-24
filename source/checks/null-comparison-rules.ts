@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { isScriptFile, parsedScript } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
 const scopedRoots = ['scripts', 'source'];
@@ -33,8 +33,7 @@ function undefinedEqualityProblems(filePath: string, text: string): readonly str
   if (!isScriptFile(filePath)) {
     return [];
   }
-  const kind = scriptKindForPath(filePath);
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, kind);
+  const source = parsedScript(filePath, text);
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isBinaryExpression(node) && isStrictUndefinedComparison(node)) {

@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isScriptFile, isTypeScriptSourceFile } from '#source/checks/file-kinds';
+import { isScriptFile, isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
 
 export function valueProblems(filePath: string, text: string): readonly string[] {
   if (!isScriptFile(filePath)) {
@@ -14,7 +14,7 @@ export function valueProblems(filePath: string, text: string): readonly string[]
 
 function undefinedValueProblems(filePath: string, text: string): readonly string[] {
   const problems: string[] = [];
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+  const source = parsedScript(filePath, text);
   const visit = (node: ts.Node): void => {
     if (ts.isReturnStatement(node) && node.expression != null && isUndefined(node.expression)) {
       problems.push(`${filePath} returns undefined where null is required`);
@@ -44,7 +44,7 @@ function undefinedValueProblems(filePath: string, text: string): readonly string
 
 function inlineTypeProblems(filePath: string, text: string): readonly string[] {
   const problems: string[] = [];
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+  const source = parsedScript(filePath, text);
   const visit = (node: ts.Node): void => {
     if (ts.isTypeLiteralNode(node) && !ts.isTypeAliasDeclaration(node.parent)) {
       problems.push(`${filePath} uses an inline object type where a named type is required`);

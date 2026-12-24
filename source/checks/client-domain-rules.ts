@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
+import { parsedScript } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
 export enum ExportKind {
@@ -19,7 +20,7 @@ export function clientDomainProblems(root: string): readonly string[] {
       continue;
     }
     for (const { moduleName, name } of domainValueImports(
-      relativePath,
+      filePath,
       readFileSync(filePath, 'utf8'),
     )) {
       const kinds = exportedKinds.get(moduleName) ?? domainExports(root, moduleName);
@@ -34,7 +35,7 @@ export function clientDomainProblems(root: string): readonly string[] {
 }
 
 function domainValueImports(filePath: string, text: string): readonly DomainImport[] {
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true);
+  const source = parsedScript(filePath, text);
   const imports: DomainImport[] = [];
   for (const statement of source.statements) {
     if (
