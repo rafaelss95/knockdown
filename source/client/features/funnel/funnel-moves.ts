@@ -5,6 +5,7 @@ import { moveCard } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
 import { useCardDrag } from '#source/client/features/funnel/card-drag';
+import { contentKey } from '#source/client/keys';
 import { lotTitle } from '#source/client/lot-summary';
 import { Store } from '#source/client/store';
 import { funnelRuleLabel } from '#source/client/texts/group-labels';
@@ -56,42 +57,38 @@ function laneOf(column: FunnelColumn): FunnelLane {
 }
 
 export function useFunnelMoves(items: readonly FunnelLot[], onMoved: () => void): FunnelMoves {
-  const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, FunnelColumn>>(new Map());
+  const [loaded, setLoaded] = useState<LoadedLots>({ lots: items, source: items });
+  const [placements, setPlacements] = useState<Placements>(new Map());
   const [announcement, setAnnouncement] = useState('');
   const view = useMemo(() => new Store(restingBoard), []);
-  const lanes = useMemo(() => cardsByLane(items, placedColumns), [items, placedColumns]);
+  if (loaded.source !== items) {
+    setLoaded({ lots: keptLots(loaded.lots, items), source: items });
+    setPlacements(waitingPlacements);
+  }
+  const lanes = useMemo(() => cardsByLane(loaded.lots, placements), [loaded.lots, placements]);
   const board = useMemo((): FunnelBoard => {
     const change = (changed: Partial<BoardView>): void => {
       view.change({ ...view.current(), ...changed });
     };
-    const place = (opportunityId: string, column: FunnelColumn | null): void => {
-      setPlacedColumns((columns) => {
-        const next = new Map(columns);
-        if (column == null) {
-          next.delete(opportunityId);
-          return next;
-        }
-        next.set(opportunityId, column);
-        return next;
-      });
+    const place = (opportunityId: string, placement: Placement): void => {
+      setPlacements((current) => new Map(current).set(opportunityId, placement));
     };
     const move = async (card: LaneCard, to: FunnelColumn, reason: string): Promise<void> => {
-      const { id: opportunityId, funnelColumn, lot } = card.item.opportunity;
+      const { id: opportunityId, lot } = card.item.opportunity;
       const isAsked = view.current().pending?.card.item.opportunity.id === opportunityId;
-      const previous = card.column === funnelColumn ? null : card.column;
       change({ busyId: opportunityId, chooser: null, movedId: opportunityId, problems: null });
       if (!isAsked) {
-        place(opportunityId, to);
+        place(opportunityId, { column: to, isWaiting: true });
       }
       try {
         const moved = await moveCard(opportunityId, { reason, to });
         const column = moved.opportunity.funnelColumn;
         change({ pending: null });
-        place(opportunityId, column);
+        place(opportunityId, { column, isWaiting: false });
         setAnnouncement(movedText(lotTitle(lot), column));
         onMoved();
       } catch (error) {
-        place(opportunityId, previous);
+        place(opportunityId, { column: card.column, isWaiting: false });
         change({ problems: { opportunityId, problems: problemsOf(error) } });
       } finally {
         change({ busyId: null });
@@ -136,12 +133,18 @@ export function useFunnelMoves(items: readonly FunnelLot[], onMoved: () => void)
   return { announcement, board, drag, lanes };
 }
 
-function cardsByLane(
-  items: readonly FunnelLot[],
-  placedColumns: ReadonlyMap<string, FunnelColumn>,
-): FunnelMoves['lanes'] {
-  const cards = items.map((item) => ({
-    column: placedColumns.get(item.opportunity.id) ?? item.opportunity.funnelColumn,
+function keptLots(earlier: readonly FunnelLot[], lots: readonly FunnelLot[]): readonly FunnelLot[] {
+  const earlierByKey = new Map(earlier.map((lot) => [contentKey(lot), lot]));
+  return lots.map((lot) => earlierByKey.get(contentKey(lot)) ?? lot);
+}
+
+function waitingPlacements(placements: Placements): Placements {
+  return new Map([...placements].filter(([, placement]) => placement.isWaiting));
+}
+
+function cardsByLane(lots: readonly FunnelLot[], placements: Placements): FunnelMoves['lanes'] {
+  const cards = lots.map((item) => ({
+    column: placements.get(item.opportunity.id)?.column ?? item.opportunity.funnelColumn,
     item,
   }));
   return new Map(
@@ -192,6 +195,12 @@ export type BoardView = {
   pending: PendingMove | null;
   problems: CardProblems | null;
 };
+
+type LoadedLots = { lots: readonly FunnelLot[]; source: readonly FunnelLot[] };
+
+type Placement = { column: FunnelColumn; isWaiting: boolean };
+
+type Placements = ReadonlyMap<string, Placement>;
 
 type CardProblems = { opportunityId: string; problems: readonly string[] };
 
