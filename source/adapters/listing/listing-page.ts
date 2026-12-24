@@ -41,7 +41,7 @@ export function listingPageSource(fetcher: typeof fetch): ListingPages {
   };
 }
 
-export function isPublicAddress(address: string): boolean {
+function isPublicAddress(address: string): boolean {
   let url: URL;
   try {
     url = new URL(address);

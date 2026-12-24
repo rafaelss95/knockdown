@@ -27,20 +27,6 @@ export function caixaListUrl(state: string): string {
   return `${listUrlPrefix}${state}.csv`;
 }
 
-export const caixaHeadings = [
-  'N° do imóvel',
-  'UF',
-  'Cidade',
-  'Bairro',
-  'Endereço',
-  'Preço',
-  'Valor de avaliação',
-  'Desconto',
-  'Descrição',
-  'Modalidade de venda',
-  'Link de acesso',
-] as const;
-
 const kindWords: readonly KindWord[] = [
   { kind: PropertyKind.APARTMENT, word: 'apartamento' },
   { kind: PropertyKind.HOUSE, word: 'casa' },

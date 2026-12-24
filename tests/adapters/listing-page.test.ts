@@ -1,6 +1,5 @@
 import { expect, test, vi } from 'vitest';
 import {
-  isPublicAddress,
   listingPageSource,
   pageText,
   unreachableListingPages,
@@ -79,13 +78,6 @@ test('stops reading a page past its maximum size', async () => {
   );
   const text = await listingPageSource(huge).text('https://example.test/item');
   expect(text?.length).toBeLessThanOrEqual(MAXIMUM_PAGE_LENGTH);
-});
-
-test('treats only public web addresses on the default port as public', () => {
-  expect(isPublicAddress('https://example.test/item')).toBe(true);
-  for (const address of PRIVATE_ADDRESSES) {
-    expect({ address, isPublic: isPublicAddress(address) }).toEqual({ address, isPublic: false });
-  }
 });
 
 function htmlResponse(body: string): Response {
