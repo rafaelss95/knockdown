@@ -27,7 +27,6 @@ export function UploadForm(props: UploadFormProps): ReactNode {
   const [progress, setProgress] = useState<ImportProgress>({ lineCount: 1, sentLineCount: 0 });
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const submit = async (event: FormSubmit): Promise<void> => {
-    event.preventDefault();
     const form = event.currentTarget;
     const input = form instanceof HTMLFormElement ? form.querySelector('input') : null;
     const file = input?.files?.[0] ?? null;
