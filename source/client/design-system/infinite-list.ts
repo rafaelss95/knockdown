@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 
 const RETRY_DELAY_IN_MILLISECONDS = 2000;
 
@@ -14,14 +14,16 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
     setIsLoading(true);
     try {
       const next = await source.load(pageNumber);
-      setLoaded((current) =>
-        current.firstItems === source.firstItems
-          ? { ...current, items: [...current.items, ...next], pageNumber }
-          : current,
-      );
+      startTransition(() => {
+        setLoaded((current) =>
+          current.firstItems === source.firstItems
+            ? { ...current, items: [...current.items, ...next], pageNumber }
+            : current,
+        );
+        setIsLoading(false);
+      });
     } catch {
       failure.fail();
-    } finally {
       setIsLoading(false);
     }
   };
