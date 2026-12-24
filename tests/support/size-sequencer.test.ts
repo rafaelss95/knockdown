@@ -1,0 +1,22 @@
+import { expect, test } from 'vitest';
+import { evenShares } from '#tests/support/size-sequencer';
+
+const SHARE_COUNT = 2;
+const files = [
+  { path: 'a.test.ts', size: 10 },
+  { path: 'b.test.ts', size: 60 },
+  { path: 'c.test.ts', size: 30 },
+  { path: 'd.test.ts', size: 20 },
+];
+
+test('gives each file to one share and keeps the sizes even', () => {
+  const shares = evenShares(files, SHARE_COUNT);
+  expect(shares.map((share) => share.map(({ path }) => path))).toEqual([
+    ['b.test.ts'],
+    ['c.test.ts', 'd.test.ts', 'a.test.ts'],
+  ]);
+});
+
+test('makes the same shares from another order of the files', () => {
+  expect(evenShares(files.toReversed(), SHARE_COUNT)).toEqual(evenShares(files, SHARE_COUNT));
+});

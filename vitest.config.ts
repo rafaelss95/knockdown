@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { SizeSequencer } from '#tests/support/size-sequencer';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
 const importAliases = [
@@ -53,5 +54,6 @@ export default defineConfig({
         },
       },
     ],
+    sequence: { sequencer: SizeSequencer },
   },
 });
