@@ -86,7 +86,7 @@ function ActiveLotActions(props: LotActionProps): ReactNode {
         onClick={props.actions.handleMove}
         size={ButtonSize.SMALL}
       >
-        {copy.funnel.move}
+        {copy.action.move}
       </Button>
       <Button
         disabledReason={props.disabledReason}

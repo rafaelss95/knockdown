@@ -181,7 +181,7 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
     `${propertyKindLabel(PropertyKind.HOUSE)} · ${sampleStreetAddress}`,
   );
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.move }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.move }));
   const moveDialog = await loadedDialog(
     await screen.findByRole('dialog', { name: moveLotsTitle(1) }),
   );
@@ -314,7 +314,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   slide(screenCopy.filter.minimumDiscount, DISCOUNT_IN_BASIS_POINTS);
   expect(screen.getByText('30%')).toBeInTheDocument();
   await chooseOption(
-    screen.getByLabelText(screenCopy.filter.bedroomsMinimum),
+    screen.getByLabelText(screenCopy.filter.bedrooms),
     atLeastText(MINIMUM_BEDROOM_COUNT),
   );
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));

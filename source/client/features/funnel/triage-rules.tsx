@@ -281,7 +281,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       <FieldRow>
         <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          label={screenCopy.filter.maximumPriceShort}
+          label={screenCopy.filter.maximumPrice}
           name="maximumPrice"
         />
         <PercentField

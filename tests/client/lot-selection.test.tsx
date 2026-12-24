@@ -78,7 +78,7 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
 }
 
 async function moveChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.funnel.move }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.move }));
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', { name: moveLotsTitle(chosenCount) }),
   );
@@ -194,9 +194,9 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(lotCheck(first));
   expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
-  expect(within(selectionBar()).queryByRole('button', { name: copy.funnel.move })).toBeNull();
+  expect(within(selectionBar()).queryByRole('button', { name: copy.action.move })).toBeNull();
   fireEvent.click(lotCheck(third));
-  for (const name of [copy.action.archive, copy.funnel.move]) {
+  for (const name of [copy.action.archive, copy.action.move]) {
     expect(within(selectionBar()).getByRole('button', { name })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -222,7 +222,7 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     'true',
   );
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  for (const name of [copy.action.archive, copy.funnel.move]) {
+  for (const name of [copy.action.archive, copy.action.move]) {
     expect(within(selectionBar()).queryByRole('button', { name })).toBeNull();
   }
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
@@ -242,7 +242,7 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
   ).toBeNull();
-  for (const name of [copy.action.archive, copy.funnel.move]) {
+  for (const name of [copy.action.archive, copy.action.move]) {
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
