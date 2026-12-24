@@ -14,6 +14,7 @@ import {
   defaultEnumField,
   defaultNumberField,
   enumField,
+  fieldsReader,
   listField,
   numberField,
   optionalEnumField,
@@ -33,7 +34,7 @@ const MEMBER_PROBLEM = 'member';
 const MONTHS_TO_SALE_PROBLEM = 'months-to-sale';
 const SHARE_MODE_PROBLEM = 'share-mode';
 const TARGET_PROFIT_PROBLEM = 'target-profit';
-export const parseAssumptionsRequest: RequestReader<AssumptionsRequest> = requestReader(
+export const parseAssumptionsRequest: RequestReader<AssumptionsRequest> = fieldsReader(
   object({
     appraisalShareInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
     auctioneerCommissionInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
@@ -67,7 +68,6 @@ export const parseAssumptionsRequest: RequestReader<AssumptionsRequest> = reques
     renovationPerSquareMeterInCents: optionalNumberField(NumberKind.AMOUNT),
     targetReturnInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
   }),
-  (fields) => fields,
 );
 
 export const parseCostLineRequest: RequestReader<CostLineRequest> = requestReader(
@@ -88,24 +88,22 @@ export const parseCostLineRequest: RequestReader<CostLineRequest> = requestReade
   }),
 );
 
-export const parseDealMemberRequest: RequestReader<DealMemberRequest> = requestReader(
+export const parseDealMemberRequest: RequestReader<DealMemberRequest> = fieldsReader(
   object({
     maximumContributionInCents: optionalNumberField(NumberKind.AMOUNT, MEMBER_PROBLEM),
     role: defaultEnumField(MemberRole, MemberRole.MEMBER),
     typedShareInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
   }),
-  (fields) => fields,
 );
 
-export const parseDealTermsRequest: RequestReader<DealTermsRequest> = requestReader(
+export const parseDealTermsRequest: RequestReader<DealTermsRequest> = fieldsReader(
   object({
     exitRule: textField(TextKind.DESCRIPTION),
     purchaseStructure: optionalEnumField(PurchaseStructure),
   }),
-  (fields) => fields,
 );
 
-export const parseGroupSimulationRequest: RequestReader<GroupSimulationRequest> = requestReader(
+export const parseGroupSimulationRequest: RequestReader<GroupSimulationRequest> = fieldsReader(
   object({
     contributionsInCents: listField(
       numberField(NumberKind.AMOUNT, CONTRIBUTIONS_PROBLEM, CONTRIBUTIONS_PROBLEM),
@@ -113,10 +111,9 @@ export const parseGroupSimulationRequest: RequestReader<GroupSimulationRequest> 
     shareMode: enumField(ShareMode, SHARE_MODE_PROBLEM),
     typedSharesInBasisPoints: listField(optionalNumberField(NumberKind.PERCENTAGE)),
   }),
-  (fields) => fields,
 );
 
-export const parseScenarioRequest: RequestReader<ScenarioRequest> = requestReader(
+export const parseScenarioRequest: RequestReader<ScenarioRequest> = fieldsReader(
   object({
     monthsToSale: optionalNumberField(NumberKind.COUNT, MONTHS_TO_SALE_PROBLEM),
     plannedBidInCents: optionalNumberField(NumberKind.AMOUNT),
@@ -124,7 +121,6 @@ export const parseScenarioRequest: RequestReader<ScenarioRequest> = requestReade
     salePriceInCents: optionalNumberField(NumberKind.AMOUNT),
     targetProfitInCents: defaultNumberField(NumberKind.SIGNED_AMOUNT, 0, TARGET_PROFIT_PROBLEM),
   }),
-  (fields) => fields,
 );
 
 function evidencePart(fallbackClass: EvidenceClass) {

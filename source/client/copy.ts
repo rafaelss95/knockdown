@@ -367,7 +367,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   failed:
     'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',
   field: 'Escolha o dado a registrar e como ele é conhecido.',
-  file: 'Escolha o arquivo da lista da CAIXA para importar.',
   floor: `Digite um andar de ${groupedNumber(GROUND_FLOOR_NUMBER)} a ${groupedNumber(MAXIMUM_FLOOR_NUMBER)}.`,
   'group-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   'group-role': 'Escolha admin ou sócio.',
@@ -425,8 +424,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'target-profit': 'Digite o lucro desejado como um valor.',
   time: 'Digite um horário válido. Ex.: 10:00',
   undo: 'Este card não tem movimento automático para desfazer.',
-  'unexpected-answer':
-    'O servidor respondeu num formato que esta página não conhece. Recarregue a página.',
   'value-kind': 'Esse tipo de valor não serve para este dado.',
   'value-out-of-range': 'Esse valor está fora do intervalo que este dado aceita.',
   'value-without-class': 'Escolha como o valor é conhecido.',

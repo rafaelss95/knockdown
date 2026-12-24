@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest';
 import { apiRoutes } from '#source/adapters/http/api/api-handler';
-import { allEndpoints, endpoints, pathOf } from '#source/contract/endpoints';
+import { endpoints, pathOf } from '#source/contract/endpoints';
 
 test('serves every endpoint of the contract and nothing outside it', () => {
-  const served = apiRoutes().map((route) => `${route.method} ${route.pattern}`);
-  const promised = allEndpoints().map((endpoint) => `${endpoint.method} ${endpoint.path}`);
+  const served = apiRoutes.map((route) => `${route.method} ${route.pattern}`);
+  const promised = Object.values(endpoints).map(
+    (endpoint) => `${endpoint.method} ${endpoint.path}`,
+  );
   expect(served.toSorted()).toEqual(promised.toSorted());
   expect(new Set(promised).size).toBe(promised.length);
 });

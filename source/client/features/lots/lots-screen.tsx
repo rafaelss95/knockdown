@@ -54,7 +54,6 @@ import {
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const listQueryNames = Object.values(ListQueryName);
-const FIRST_PAGE_NUMBER = 1;
 
 export function GroupLotsScreen(): ReactNode {
   const params = useParams();
@@ -330,9 +329,7 @@ function SearchField(props: SearchFieldProps): ReactNode {
       maximumLength={textLimits[TextKind.LINE].maximumLength}
       name="search"
       onSearch={(searchText) => {
-        void navigate(
-          props.listPath(listQuery({ ...props.filter, searchText }, FIRST_PAGE_NUMBER)),
-        );
+        void navigate(props.listPath(listQuery({ ...props.filter, searchText })));
       }}
       submitLabel={screenCopy.filter.submit}
     />
@@ -353,7 +350,7 @@ function emptyResults(
   }
   return {
     clearLabel: screenCopy.filter.clearSearch,
-    clearPath: listPath(listQuery({ ...filter, searchText: '' }, FIRST_PAGE_NUMBER)),
+    clearPath: listPath(listQuery({ ...filter, searchText: '' })),
     text: screenCopy.filter.emptySearchHelp,
     title: emptySearchTitle(filter.searchText),
   };

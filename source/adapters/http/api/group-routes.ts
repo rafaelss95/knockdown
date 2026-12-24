@@ -92,7 +92,7 @@ import { knownPlaces } from '#source/domain/neighborhood';
 
 const ACTIVITY_FEED_LENGTH = 20;
 const MAXIMUM_PART_BYTE_COUNT = 2_000_000;
-const routes: readonly Route<ApiHandler>[] = [
+export const groupRoutes: readonly Route<ApiHandler>[] = [
   route(endpoints.groups, groups),
   route(endpoints.createGroup, newGroup),
   route(endpoints.groupLots, groupLots),
@@ -121,10 +121,6 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.sendListPart, importPart),
   route(endpoints.finishImport, finishImport),
 ];
-
-export function groupRoutes(): readonly Route<ApiHandler>[] {
-  return routes;
-}
 
 async function groups(context: ApiContext): Promise<Response> {
   const invitations = await myInvitations(context.ports, context.actor);
@@ -284,28 +280,14 @@ async function newLot(context: ApiContext): Promise<Response> {
       context.actor,
       parameter(context, 'groupId'),
       {
-        address: request.address,
-        appraisalValueInCents: request.appraisalValueInCents,
-        bathroomCount: request.bathroomCount,
-        bedroomCount: request.bedroomCount,
+        ...request,
         city: request.city.length === 0 ? null : request.city,
-        description: request.description,
         discountInBasisPoints: null,
-        floorNumber: request.floorNumber,
         hasElevator: null,
         kind: request.kind ?? PropertyKind.UNIDENTIFIED,
-        link: request.link,
-        neighborhood: request.neighborhood,
-        parkingSpaceCount: request.parkingSpaceCount,
         photoLink: null,
-        priceInCents: request.priceInCents,
-        privateAreaInSquareDecimeters: request.privateAreaInSquareDecimeters,
-        recordNumber: request.recordNumber,
-        saleType: request.saleType,
         source: LotSource.MANUAL,
         sourceIdentifier: context.ports.identifiers(),
-        state: request.state,
-        totalAreaInSquareDecimeters: request.totalAreaInSquareDecimeters,
       },
       { noticeLink: '', propertyRecordLink: '' },
     ),

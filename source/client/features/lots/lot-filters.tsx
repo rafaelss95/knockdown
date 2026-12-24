@@ -76,7 +76,6 @@ import { funnelColumns } from '#source/domain/funnel';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { Verdict } from '#source/domain/verdict';
 
-const FIRST_PAGE_NUMBER = 1;
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
@@ -117,7 +116,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const go = (filter: ListFilter): void => {
-    void navigate(props.listPath(listQuery(filter, FIRST_PAGE_NUMBER)));
+    void navigate(props.listPath(listQuery(filter)));
   };
   const filterCount = filterChips(props.filter).length;
   return (
@@ -236,7 +235,7 @@ function MySearches(props: MySearchesProps): ReactNode {
       return;
     }
     setIsBusy(true);
-    const query = listQuery(props.filter, FIRST_PAGE_NUMBER).toString();
+    const query = listQuery(props.filter).toString();
     const isSaved = await listSearches.save({ name, query });
     setIsBusy(false);
     if (isSaved) {
@@ -391,10 +390,11 @@ function FilterForm(props: FilterFormProps): ReactNode {
     props.onDone();
     void navigate(
       props.listPath(
-        listQuery(
-          { ...filter, order: props.filter.order, statuses: chosenStatuses(filter.statuses) },
-          FIRST_PAGE_NUMBER,
-        ),
+        listQuery({
+          ...filter,
+          order: props.filter.order,
+          statuses: chosenStatuses(filter.statuses),
+        }),
       ),
     );
   };
@@ -567,7 +567,7 @@ function LotSort(props: LotSortProps): ReactNode {
       look={SelectLook.INLINE}
       onChange={(value) => {
         const order = enumValue(lotOrderList(), value) ?? props.filter.order;
-        void navigate(props.listPath(listQuery({ ...props.filter, order }, FIRST_PAGE_NUMBER)));
+        void navigate(props.listPath(listQuery({ ...props.filter, order })));
       }}
       options={options}
       summary={(values) => sortText(labelsOf(options, values)[0] ?? '')}

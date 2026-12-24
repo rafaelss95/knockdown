@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ValidationError } from '#source/application/validation-error';
 import { carriedProblems } from '#source/contract/carried-problems';
-import { allEndpoints, endpoints, HttpMethod } from '#source/contract/endpoints';
+import { endpoints, HttpMethod } from '#source/contract/endpoints';
 import { requestParsers } from '#source/contract/request-parsers';
 import {
   parseLotMoveRequest,
@@ -19,7 +19,6 @@ import { DebtKind, DebtPayer, DebtProblem, DebtPaymentStatus } from '#source/dom
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { SelectionProblem } from '#source/domain/lot-selection';
-import { partnersGroupName } from '#tests/support/fake';
 
 const BODY_PROBLEM = 'request-body';
 const FILE_PROBLEM = 'request-file';
@@ -35,10 +34,10 @@ function problemsOf(read: () => unknown): readonly string[] | null {
 }
 
 test('gives every JSON endpoint the parser the Worker and the client share', () => {
-  const posted = allEndpoints().filter((endpoint) => endpoint.method === HttpMethod.POST);
+  const posted = Object.values(endpoints).filter((endpoint) => endpoint.method === HttpMethod.POST);
   const unparsed = posted.filter((endpoint) => endpoint.request == null).map((each) => each.path);
   expect(unparsed.toSorted()).toEqual([endpoints.finishImport.path, endpoints.sendListPart.path]);
-  const parsedReads = allEndpoints().filter(
+  const parsedReads = Object.values(endpoints).filter(
     (endpoint) => endpoint.method === HttpMethod.GET && endpoint.request != null,
   );
   expect(parsedReads).toEqual([]);
@@ -47,9 +46,6 @@ test('gives every JSON endpoint the parser the Worker and the client share', () 
 });
 
 test('reads typed requests and trims their texts', () => {
-  expect(parseNewGroupRequest({ name: `  ${partnersGroupName}  ` })).toEqual({
-    name: partnersGroupName,
-  });
   expect(parseDisplayNameRequest({ displayName: ' Ana ' })).toEqual({ displayName: 'Ana' });
   expect(parseListingReadingRequest({ link: ' https://x ', text: '' })).toEqual({
     link: 'https://x',

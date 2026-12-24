@@ -50,7 +50,7 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const MAXIMUM_PERCENT = 100;
 
-export function listQuery(filter: ListFilter, pageNumber: number): URLSearchParams {
+export function listQuery(filter: ListFilter, pageNumber = FIRST_PAGE_NUMBER): URLSearchParams {
   const query = new URLSearchParams();
   appendAll(query, ListQueryName.VERDICT, filter.verdicts);
   appendAll(query, ListQueryName.COLUMN, filter.columns);

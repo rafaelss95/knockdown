@@ -1,6 +1,5 @@
 import { ValidationError } from '#source/application/validation-error';
-
-const BODY_PROBLEM = 'request-body';
+import { BODY_PROBLEM } from '#source/contract/request-fields';
 
 export async function boundedBytes(
   request: Request,
