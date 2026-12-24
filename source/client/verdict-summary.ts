@@ -5,14 +5,13 @@ import { stageLabel } from '#source/client/texts/group-labels';
 import { missingInputLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { momentText, pessimisticLossText, stageWaitText } from '#source/client/texts/sentences';
-import { caseSettings } from '#source/domain/scenario-cases';
 import { Verdict } from '#source/domain/verdict';
 
 export function verdictReason(judgment: Judgment, isTargetShown = true): string {
   switch (judgment.verdict) {
     case Verdict.AT_RISK:
       return judgment.isPessimisticLoss
-        ? pessimisticLossText(formatMoney(-(judgment.pessimisticProfitInCents ?? 0)), caseSettings)
+        ? pessimisticLossText(formatMoney(-(judgment.pessimisticProfitInCents ?? 0)))
         : screenCopy.verdict.riskReason;
     case Verdict.BELOW_TARGET:
     case Verdict.WORTHWHILE: {

@@ -253,7 +253,7 @@ test('records a planned bid and moves the card by hand', async () => {
   });
   const move = await openDialog(
     panelSection(copy.funnel.stage),
-    copy.funnel.move,
+    copy.action.move,
     moveLotsTitle(1),
   );
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { SettingsView } from '#source/contract/api';
 import { initialsOf } from '#source/client/account';
@@ -94,16 +93,13 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
 
 export function EditGroupForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
-  const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => renameGroup(props.groupId, formRequest(form, groupNameForm)));
   return (
     <FormDialog
       description={copy.group.editNote}
       doneText={copy.group.renamed}
-      isOpen={isOpen}
       isSaving={action.isSaving()}
-      onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={action.problems()}
       route={AdminAction.EDIT}
@@ -124,16 +120,13 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
 
 export function InviteForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
-  const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () => inviteMember(props.groupId, formRequest(form, memberForm)));
   return (
     <FormDialog
       description={inviteDescription(props.view.details.group.name)}
       doneText={screenCopy.invitation.sent}
-      isOpen={isOpen}
       isSaving={action.isSaving()}
-      onOpenChange={setIsOpen}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
       route={AdminAction.INVITE}

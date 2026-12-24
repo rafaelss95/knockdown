@@ -35,18 +35,15 @@ export function formQuery(form: FormData): URLSearchParams {
 }
 
 export function optionalCents(form: FormData, name: string): number | null {
-  const text = formText(form, name);
-  return text.length === 0 ? null : parseCents(text);
+  return parseCents(formText(form, name));
 }
 
 export function optionalBasisPoints(form: FormData, name: string): number | null {
-  const text = formText(form, name);
-  return text.length === 0 ? null : parseBasisPoints(text);
+  return parseBasisPoints(formText(form, name));
 }
 
 export function optionalWholeNumber(form: FormData, name: string): number | null {
-  const text = formText(form, name);
-  return text.length === 0 ? null : parseWholeNumber(text);
+  return parseWholeNumber(formText(form, name));
 }
 
 export function formTexts(form: FormData, name: string): readonly string[] {

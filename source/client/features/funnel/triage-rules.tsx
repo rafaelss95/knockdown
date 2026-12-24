@@ -129,7 +129,6 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
   const notify = useNotify();
   const submit = async (event: FormSubmit): Promise<void> => {
-    event.preventDefault();
     const form = submittedForm(event);
     const changed = props.view.details.rules.flatMap((item) => {
       const rule = enumValue(Object.values(DecisionRule), formText(form, item.subject));
@@ -283,7 +282,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       <FieldRow>
         <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          label={screenCopy.filter.maximumPriceShort}
+          label={screenCopy.filter.maximumPrice}
           name="maximumPrice"
         />
         <PercentField

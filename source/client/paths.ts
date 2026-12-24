@@ -1,23 +1,21 @@
-const APPLICATION_BASE = '';
-
 export function accountDeletionPath(): string {
-  return `${APPLICATION_BASE}/account/delete`;
+  return '/account/delete';
 }
 
 export function homePath(): string {
-  return `${APPLICATION_BASE}/`;
+  return '/';
 }
 
 export function onboardingPath(): string {
-  return `${APPLICATION_BASE}/onboarding`;
+  return '/onboarding';
 }
 
 export function signOutPath(): string {
-  return `${APPLICATION_BASE}/cdn-cgi/access/logout`;
+  return '/cdn-cgi/access/logout';
 }
 
 export function groupsPath(): string {
-  return `${APPLICATION_BASE}/groups`;
+  return '/groups';
 }
 
 export function groupLotsPath(
@@ -25,38 +23,38 @@ export function groupLotsPath(
   query: URLSearchParams = new URLSearchParams(),
 ): string {
   const search = query.toString();
-  const path = `${APPLICATION_BASE}/groups/${groupId}`;
+  const path = `/groups/${groupId}`;
   return search.length === 0 ? path : `${path}?${search}`;
 }
 
 export function lotPath(opportunityId: string): string {
-  return `${APPLICATION_BASE}/opportunities/${opportunityId}`;
+  return `/opportunities/${opportunityId}`;
 }
 
 export function funnelPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/funnel`;
+  return `/groups/${groupId}/funnel`;
 }
 
 export function bidsPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/bids`;
+  return `/groups/${groupId}/bids`;
 }
 
 export function importPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/import`;
+  return `/groups/${groupId}/import`;
 }
 
 export function membersPath(groupId: string): string {
-  return `${APPLICATION_BASE}/groups/${groupId}/settings`;
+  return `/groups/${groupId}/settings`;
 }
 
 export function dossierPath(opportunityId: string): string {
-  return `${APPLICATION_BASE}/opportunities/${opportunityId}/dossier`;
+  return `/opportunities/${opportunityId}/dossier`;
 }
 
 export function termsPath(): string {
-  return `${APPLICATION_BASE}/terms`;
+  return '/terms';
 }
 
 export function vocabularyPath(): string {
-  return `${APPLICATION_BASE}/vocabulary`;
+  return '/vocabulary';
 }

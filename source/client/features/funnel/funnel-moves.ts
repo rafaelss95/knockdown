@@ -36,15 +36,9 @@ export const funnelLanes: readonly FunnelLane[] = [
     target: FunnelColumn.BID_PLACED,
   },
 ];
-const discardedLane: FunnelLane = {
-  columns: [FunnelColumn.DISCARDED],
-  label: copy.funnel.discardedLots,
-  note: funnelRuleLabel(FunnelColumn.DISCARDED),
-  target: FunnelColumn.DISCARDED,
-};
 
-function laneOf(column: FunnelColumn): FunnelLane {
-  return funnelLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
+function laneTargetOf(column: FunnelColumn): FunnelColumn {
+  return funnelLanes.find((lane) => lane.columns.includes(column))?.target ?? column;
 }
 
 export function useFunnelMoves(
@@ -55,7 +49,6 @@ export function useFunnelMoves(
   const [pending, setPending] = useState<PendingMove | null>(null);
   const [chooserId, setChooserId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [arrivedId, setArrivedId] = useState<string | null>(null);
   const [problems, setProblems] = useState<CardProblems | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const columnOf = (item: OpportunityListItem): FunnelColumn =>
@@ -84,19 +77,16 @@ export function useFunnelMoves(
     setBusyId(opportunityId);
     if (!isAsked) {
       place(opportunityId, to);
-      setArrivedId(opportunityId);
     }
     try {
       const view = await moveCard(opportunityId, { reason, to });
       const column = view.opportunity.funnelColumn;
       setPending(null);
-      setArrivedId(opportunityId);
       place(opportunityId, column);
       setAnnouncement(movedText(lotTitle(item.opportunity.lot), column));
       onMoved();
     } catch (error) {
       place(opportunityId, previous);
-      setArrivedId(null);
       setProblems({ opportunityId, problems: problemsOf(error) });
     } finally {
       setBusyId(null);
@@ -114,14 +104,13 @@ export function useFunnelMoves(
   };
   const drag = useCardDrag((opportunityId, column) => {
     const item = items.find((each) => each.opportunity.id === opportunityId);
-    if (item == null || laneOf(columnOf(item)).target === column) {
+    if (item == null || laneTargetOf(columnOf(item)) === column) {
       return;
     }
     request(item, column);
   });
   return {
     announcement: () => announcement,
-    arrivedId: () => arrivedId,
     busyId: () => busyId,
     chooserId: () => chooserId,
     closeChooser: () => {
@@ -163,7 +152,6 @@ export type FunnelLane = {
 
 export type FunnelMoves = {
   announcement: () => string;
-  arrivedId: () => string | null;
   busyId: () => string | null;
   chooserId: () => string | null;
   closeChooser: () => void;

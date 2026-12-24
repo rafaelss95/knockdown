@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { useListSearches } from '#source/client/saved-searches';
 import { serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
@@ -38,5 +38,4 @@ test('reports a search it could not save or remove', async () => {
   await expect(hook.result.current.save({ name: 'Casas', query: '' })).resolves.toBe(false);
   await expect(hook.result.current.remove('missing')).resolves.toBe(false);
   expect(hook.result.current.searches).toEqual([]);
-  vi.restoreAllMocks();
 });

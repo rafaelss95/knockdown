@@ -24,7 +24,7 @@ export function TextLink(props: TextLinkProps): ReactNode {
 
 export function CardLink(props: CardLinkProps): ReactNode {
   return (
-    <a className="card-link" data-current={props.isCurrent ? 'true' : undefined} href={props.href}>
+    <a className="card-link" href={props.href}>
       {props.children}
     </a>
   );
@@ -39,7 +39,7 @@ export function PopoverLink(props: PopoverLinkProps): ReactNode {
   );
 }
 
-type CardLinkProps = { children: ReactNode; href: string; isCurrent: boolean };
+type CardLinkProps = { children: ReactNode; href: string };
 
 type PopoverLinkProps = {
   children: ReactNode;

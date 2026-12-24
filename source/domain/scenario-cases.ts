@@ -113,7 +113,7 @@ export const caseRowSchema = object({
   scenarioCase: enum_(ScenarioCase),
 });
 
-export type CaseSettings = {
+type CaseSettings = {
   optimisticFewerMonths: number;
   optimisticSaleRiseInBasisPoints: number;
   pessimisticExtraMonths: number;

@@ -56,7 +56,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             {screenCopy.dossier.title}
           </ButtonLink>
           <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
-            {copy.bid.register}
+            {copy.bid.record}
           </Button>
         </>
       }

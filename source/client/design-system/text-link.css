@@ -30,10 +30,6 @@
   transform: scale(0.995);
 }
 
-.card-link[data-current="true"] {
-  border-color: var(--color-button);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .card-link {
     transition: none;

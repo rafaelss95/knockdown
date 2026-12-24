@@ -95,7 +95,6 @@ export const copy = {
     planned: 'Lance planejado',
     progressStatus: 'Status',
     record: 'Registrar lance',
-    register: 'Registrar lance',
     remove: 'Remover lance',
     removeText:
       'Tem certeza que deseja remover este lance? A remoção fica registrada no histórico do lote, com autor e data.',
@@ -157,7 +156,6 @@ export const copy = {
     laneTriage: 'A triar',
     lotMoved: 'Lote movido.',
     medianDecision: 'Tempo mediano da importação à decisão da triagem',
-    move: 'Mover',
     paused:
       'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
     pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
@@ -178,9 +176,7 @@ export const copy = {
     adminRule: 'só o admin edita o grupo, convida e remove membros e muda as regras de decisão',
     create: 'Criar grupo',
     createHelp: 'Depois de salvar, configure as premissas e convide os sócios.',
-    createShort: 'Criar grupo',
     created: 'Grupo criado com sucesso.',
-    currentTag: 'Atual',
     edit: 'Editar grupo',
     editNote: 'Convites, sócios e premissas são gerenciados nas respectivas seções.',
     empty: 'Crie um grupo para acompanhar lotes com seus sócios.',

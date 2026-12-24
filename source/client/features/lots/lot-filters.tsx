@@ -449,13 +449,13 @@ function FilterForm(props: FilterFormProps): ReactNode {
       />
       <SelectField
         defaultValue={countToField(props.filter.minimumBedroomCount)}
-        label={screenCopy.filter.bedroomsMinimum}
+        label={screenCopy.filter.bedrooms}
         name={ListQueryName.BEDROOMS}
         options={countOptions}
       />
       <SelectField
         defaultValue={countToField(props.filter.minimumBathroomCount)}
-        label={screenCopy.filter.bathroomsMinimum}
+        label={screenCopy.filter.bathrooms}
         name={ListQueryName.BATHROOMS}
         options={countOptions}
       />
