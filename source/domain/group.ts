@@ -161,7 +161,7 @@ export function pocketBidLimit(
   weights: readonly number[],
 ): number | null {
   const ceiling = pocketCeiling(members, weights);
-  if (ceiling == null || evaluateScenario(scenario, 0).result == null) {
+  if (ceiling == null) {
     return null;
   }
   return largestSatisfying(0, ceiling, (bidInCents) =>
