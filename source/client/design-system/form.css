@@ -1,15 +1,5 @@
 @import "#source/client/styles/breakpoints.css";
 
-.form[data-look="page-panel"] {
-  background: var(--color-surface);
-  border-radius: var(--radius-panel);
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  min-width: 0;
-  padding: var(--space-panel);
-}
-
 .form [aria-invalid="true"] {
   border-color: var(--color-danger);
 }
@@ -36,15 +26,11 @@
   gap: 0.375rem;
 }
 
-.form:is([data-look="page"], [data-look="page-panel"]) {
+.form[data-look="page"] {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
   max-width: 42.5rem;
-}
-
-.form:is([data-look="page"], [data-look="page-panel"]) > .field {
-  max-width: none;
 }
 
 .form[data-look="inline"] {
@@ -75,11 +61,6 @@
   flex-direction: column;
   gap: 0.375rem;
   padding: 0.25rem 0.5rem;
-}
-
-.group[data-look="choices"] .menu-label {
-  color: var(--color-text-soft);
-  font-size: var(--font-size-caption);
 }
 
 .form[data-look="dialog"] > .dialog-footer {

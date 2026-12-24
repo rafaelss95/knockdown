@@ -23,7 +23,6 @@
   --color-on-brand: light-dark(#14171a, #171b1d);
   --color-on-button: #ffffff;
   --color-on-danger: light-dark(#ffffff, #171b1d);
-  --color-on-selected: var(--color-on-button);
   --color-on-tooltip: #c8ccc5;
   --color-overlay: light-dark(#f3f4f199, #0e111399);
   --color-scrim: light-dark(#14171a59, #0e111399);

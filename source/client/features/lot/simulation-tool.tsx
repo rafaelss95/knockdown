@@ -74,7 +74,6 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
     <Stack gap={Space.XLARGE}>
       <PageForm
         actions={<Button isSubmit>{screenCopy.scenario.runSimulation}</Button>}
-        isPlain
         onSubmit={submit}
       >
         <SelectField

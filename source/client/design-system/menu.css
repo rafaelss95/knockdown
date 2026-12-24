@@ -37,13 +37,6 @@
   padding: 0.375rem;
 }
 
-.menu-label {
-  color: var(--color-control);
-  font-size: var(--font-size-caption);
-  letter-spacing: 0.0625rem;
-  text-transform: uppercase;
-}
-
 .menu-selector {
   align-items: center;
   background: transparent;

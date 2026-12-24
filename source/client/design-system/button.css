@@ -159,18 +159,6 @@
   transform: scale(0.96);
 }
 
-.icon-pill[aria-pressed="true"] {
-  background: var(--color-selected);
-  border-color: var(--color-selected);
-  color: var(--color-on-selected);
-}
-
-.icon-pill[data-tone="danger"][aria-pressed="true"] {
-  background: var(--color-danger-background);
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-
 .toggle[data-look="view"] {
   align-items: center;
   background: transparent;
