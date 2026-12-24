@@ -17,8 +17,7 @@ import { PageHeader } from '#source/client/design-system/page-header';
 import { SearchBox } from '#source/client/design-system/search-box';
 import {
   ListView,
-  saveListView,
-  storedListView,
+  useListView,
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
@@ -177,11 +176,7 @@ function LotList(props: LotListProps): ReactNode {
 }
 
 function LotsContent(props: LotsContentProps): ReactNode {
-  const [listView, setListView] = useState(storedListView(ListScreen.LOTS));
-  const chooseView = (chosen: ListView): void => {
-    setListView(chosen);
-    saveListView(ListScreen.LOTS, chosen);
-  };
+  const { chooseView, listView } = useListView(ListScreen.LOTS);
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
   const location = useLocation();
   const addressFilter = listFilterFrom(
@@ -218,11 +213,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
           <>
             {isSmallScreen ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             {props.view.list.totalCount === 0 ? null : (
-              <NewLotForm
-                groupId={props.groupId}
-                triggerLook={ButtonLook.SECONDARY}
-                triggerSize={ButtonSize.SMALL}
-              />
+              <NewLotForm groupId={props.groupId} triggerSize={ButtonSize.SMALL} />
             )}
             {props.view.isAdmin ? (
               <TargetForm
@@ -313,7 +304,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
       ) : (
         <EmptyState icon={FileUpIcon} text={copy.lot.empty} title={props.view.group.name}>
           <ButtonLink href={importPath(props.groupId)}>{copy.import.title}</ButtonLink>
-          <NewLotForm groupId={props.groupId} triggerLook={ButtonLook.SECONDARY} />
+          <NewLotForm groupId={props.groupId} />
         </EmptyState>
       )}
     </>

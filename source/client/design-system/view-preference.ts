@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { noop } from '#source/client/design-system/noop';
 
 const VIEW_STORAGE_PREFIX = 'view:';
@@ -27,6 +27,15 @@ export function saveListView(screen: string, view: ListView): boolean {
   }
 }
 
+export function useListView(screen: string): ChosenListView {
+  const [listView, setListView] = useState(() => storedListView(screen));
+  const chooseView = (chosen: ListView): void => {
+    setListView(chosen);
+    saveListView(screen, chosen);
+  };
+  return { chooseView, listView };
+}
+
 export function useSmallScreen(): boolean {
   return useSyncExternalStore(listenToSmallScreen, isSmallScreen);
 }
@@ -48,3 +57,5 @@ function listenToSmallScreen(listener: () => void): () => void {
     query.removeEventListener('change', listener);
   };
 }
+
+type ChosenListView = { chooseView: (view: ListView) => void; listView: ListView };

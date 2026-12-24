@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { Tone } from '#source/client/design-system/tone';
 import { designText } from '#source/client/design-system/design-text';
 import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
@@ -15,8 +14,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize } from '#source/client/design-system/typography';
 import {
   ListView,
-  saveListView,
-  storedListView,
+  useListView,
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
@@ -40,14 +38,10 @@ export enum DataViewLook {
 
 export function DataView<T>(props: DataViewProps<T>): ReactNode {
   const isSmallScreen = useSmallScreen();
-  const [view, setView] = useState(() => storedListView(props.name));
+  const { chooseView, listView } = useListView(props.name);
   const isTableOnly = props.isTableOnly === true;
   const isCardsOnly = !isTableOnly && (isSmallScreen || props.isCardsOnly === true);
-  const shown = shownView(isTableOnly, isCardsOnly, view);
-  const choose = (chosen: ListView): void => {
-    setView(chosen);
-    saveListView(props.name, chosen);
-  };
+  const shown = shownView(isTableOnly, isCardsOnly, listView);
   const [first, ...rest] = props.columns;
   if (first == null) {
     return null;
@@ -61,7 +55,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
     <div className="data-view">
       {isCardsOnly || isTableOnly ? null : (
         <div className="data-view-head">
-          <ViewToggle onChoose={choose} view={view} />
+          <ViewToggle onChoose={chooseView} view={listView} />
         </div>
       )}
       {isTable(shown) ? (

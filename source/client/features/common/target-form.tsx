@@ -10,7 +10,6 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { optionalBasisPoints } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { defaultAssumptions } from '#source/contract/shared';
 
 const TargetFields = lazy(async () =>
   import('#source/client/features/common/target-fields').then((module) => ({
@@ -32,7 +31,6 @@ export function TargetForm(props: TargetFormProps): ReactNode {
     }
     return isSaved;
   };
-  const suggested = defaultAssumptions().targetReturnInBasisPoints;
   return (
     <FormDialog
       description={copy.funnel.pausedRule}
@@ -47,10 +45,7 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       triggerLook={props.triggerLook}
       triggerSize={ButtonSize.SMALL}
     >
-      <TargetFields
-        suggested={suggested}
-        targetReturnInBasisPoints={props.assumptions.targetReturnInBasisPoints}
-      />
+      <TargetFields targetReturnInBasisPoints={props.assumptions.targetReturnInBasisPoints} />
     </FormDialog>
   );
 }
