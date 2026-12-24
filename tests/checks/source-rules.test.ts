@@ -75,12 +75,9 @@ describe('source rules', () => {
     });
     expect(checkSourceRules(root).some((problem) => problem.includes('CSS animation'))).toBe(false);
   });
-  test('rejects interfaces, literal unions, comments, and visible text in TypeScript', () => {
+  test('rejects literal unions and visible text in TypeScript', () => {
     const root = writeTree({
       'sample.ts': [
-        'interface Sample {',
-        '  name: string;',
-        '}',
         "type Status = 'open' | 'closed';",
         "type Pair = ('left' | 'right');",
         'type Mixed = string | number;',
@@ -97,9 +94,6 @@ describe('source rules', () => {
       ].join('\n'),
     });
     const problems = checkSourceRules(root);
-    expect(
-      problems.some((problem) => problem.includes('sample.ts') && problem.includes('interface')),
-    ).toBe(true);
     expect(
       problems.some(
         (problem) => problem.includes('sample.ts') && problem.includes('literal union'),

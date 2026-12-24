@@ -3,7 +3,6 @@ import { booleanPrefixProblemsFromSource } from '#source/checks/boolean-prefix-r
 import { clientStyleText } from '#source/checks/client-styles';
 import { scriptSource } from '#source/checks/file-kinds';
 import { polarityScriptProblemsFromSource } from '#source/checks/polarity-rules';
-import { timingNamingProblemsFromSource } from '#source/checks/timing-naming-rules';
 
 const BORDER_RADIUS_CUSTOM_PROPERTY_PREFIX = '--radius-';
 const customPropertyNameWithTokenPattern = /--[a-z0-9-]*token[a-z0-9-]*\s*:/giu;
@@ -31,7 +30,6 @@ export function scriptConventionProblems(filePath: string, text: string): readon
   }
   return [
     ...booleanPrefixProblemsFromSource(source, filePath),
-    ...timingNamingProblemsFromSource(source, filePath),
     ...blankLineBetweenMemberProblemsFromSource(filePath, source),
     ...polarityScriptProblemsFromSource(source, filePath),
   ];

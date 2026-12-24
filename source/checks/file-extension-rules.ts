@@ -23,7 +23,7 @@ export function fileExtensionProblems(root: string): readonly string[] {
 }
 
 function isScopedExtensionFile(relativePath: string, filePath: string): boolean {
-  if (filePath.endsWith('file-kinds.ts') || filePath.endsWith('file-extension-rules.ts')) {
+  if (filePath.endsWith('file-kinds.ts')) {
     return false;
   }
   return scopedPrefixes.some((prefix) => relativePath.startsWith(prefix));

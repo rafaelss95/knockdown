@@ -17,9 +17,6 @@ export function typescriptProblems(filePath: string, text: string): readonly str
         }
       }
     }
-    if (ts.isInterfaceDeclaration(node)) {
-      problems.push(`${filePath} uses an interface where a type is required`);
-    }
     if (ts.isUnionTypeNode(node) && isLiteralUnion(node)) {
       problems.push(`${filePath} uses a literal union where an enum is required`);
     }

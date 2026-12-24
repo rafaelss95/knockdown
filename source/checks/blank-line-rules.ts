@@ -3,40 +3,6 @@ import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
 
 type LineSpan = { end: number; start: number };
 
-export function blankLineAfterImportProblems(filePath: string, text: string): readonly string[] {
-  if (!isScriptFile(filePath)) {
-    return [];
-  }
-  return importGapProblems(filePath, text, scriptKindForPath(filePath));
-}
-
-function importGapProblems(filePath: string, text: string, kind: ts.ScriptKind): readonly string[] {
-  const source = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, kind);
-  let lastImport: ts.Statement | null = null;
-  for (const statement of source.statements) {
-    if (ts.isImportDeclaration(statement) || ts.isImportEqualsDeclaration(statement)) {
-      lastImport = statement;
-      continue;
-    }
-    if (lastImport != null) {
-      break;
-    }
-  }
-  if (lastImport == null) {
-    return [];
-  }
-  const endLine = source.getLineAndCharacterOfPosition(lastImport.end).line;
-  const lines = text.split('\n');
-  const nextLine = lines[endLine + 1];
-  if (nextLine != null && nextLine.trim().length === 0) {
-    return [];
-  }
-  if (endLine + 1 >= lines.length) {
-    return [];
-  }
-  return [`${filePath} must keep a blank line after the import block`];
-}
-
 export function blankLineInsideFunctionProblems(filePath: string, text: string): readonly string[] {
   if (!isScriptFile(filePath)) {
     return [];

@@ -52,9 +52,7 @@
     "import/group-exports": "off",
     // because a module imports every binding it uses
     "import/max-dependencies": "off",
-    // because oxfmt owns the blank line after an import
-    "import/newline-after-import": "off",
-    "import/no-cycle": "error",
+    "import/no-cycle": ["error", { "ignoreTypes": false }],
     // because the project uses named exports
     "import/no-named-export": "off",
     "import/no-nodejs-modules": [

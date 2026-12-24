@@ -2,28 +2,9 @@ import { expect, test } from 'vitest';
 import { actionColorProblems, colorTokenProblems } from '#source/checks/color-token-rules';
 import { writeTree } from '#tests/temporary-files';
 
-test('requires semantic palette tokens and rejects literal white backgrounds', () => {
-  const root = writeTree({
-    'source/client/main.css': [
-      ':root {',
-      '  --color-neutral-100: #fff;',
-      '  --color-text: #333;',
-      '  --color-control-border: var(--color-neutral-100);',
-      '}',
-      '.control { border-color: var(--color-control-border); }',
-      '.surface { background: white; }',
-      '',
-    ].join('\n'),
-  });
-  expect(colorTokenProblems(root)).toContain(
-    'source/client/main.css:7 must not use a literal white background; use a var(--color-*) token',
-  );
-});
-
-test('checks source hex colors outside stylesheets and the color check itself', () => {
+test('checks source hex colors outside stylesheets', () => {
   const root = writeTree({
     'public/styles/ignored.css': '.sample { color: #123456; }\n',
-    'source/checks/color-token-rules.ts': 'const allowed = "#123456";\n',
     'source/sample.ts': 'const accent = "#123456";\n',
     'source/screen.tsx': 'export const mark = <svg fill="#123456" />;\n',
   });

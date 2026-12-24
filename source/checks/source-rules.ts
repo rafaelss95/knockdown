@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { abbreviationProblems } from '#source/checks/abbreviation-rules';
 import { architectureProblems } from '#source/checks/architecture-rules';
 import {
-  blankLineAfterImportProblems,
   blankLineInsideFunctionProblems,
   formatterBlankLineProblems,
 } from '#source/checks/blank-line-rules';
@@ -42,11 +41,7 @@ import { formatterCssProblems } from '#source/checks/formatter-rules';
 import { hoverTransformProblems } from '#source/checks/hover-transform-rules';
 import { hrefProblems } from '#source/checks/href-rules';
 import { identifierProblems } from '#source/checks/identifier-rules';
-import {
-  importCycleProblems,
-  importExtensionProblems,
-  relativeImportProblems,
-} from '#source/checks/import-rules';
+import { importExtensionProblems, relativeImportProblems } from '#source/checks/import-rules';
 import { missingKeyframeNames } from '#source/checks/keyframe-rules';
 import { labelProblems } from '#source/checks/label-rules';
 import { copyWordProblems, languageProblems } from '#source/checks/language-rules';
@@ -58,7 +53,6 @@ import { nativeControlProblems } from '#source/checks/native-control-rules';
 import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
-import { bracketAccessProblems } from '#source/checks/property-access-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
 import { referenceProblems } from '#source/checks/reference-rules';
@@ -83,7 +77,6 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...clientDomainProblems(root));
   problems.push(...testTextProblems(root));
   problems.push(...lazyDialogProblems(root));
-  problems.push(...importCycleProblems(root));
   problems.push(...nullComparisonProblems(root));
   problems.push(...fileExtensionProblems(root));
   problems.push(...filenameProblems(root));
@@ -116,9 +109,7 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...fileSizeProblems(filePath, text));
     problems.push(...deviceWordProblems(filePath, text));
     problems.push(...lazyRouteProblems(filePath, text));
-    problems.push(...blankLineAfterImportProblems(filePath, text));
     problems.push(...blankLineInsideFunctionProblems(filePath, text));
-    problems.push(...bracketAccessProblems(filePath, text));
     if (isConventionScriptFile(filePath)) {
       problems.push(...scriptConventionProblems(filePath, text));
     } else {

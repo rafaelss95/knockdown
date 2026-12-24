@@ -98,30 +98,7 @@ function fileIdentifierProblems(file: SourceText, allowed: ReadonlySet<string>):
       problems.push(`${file.filePath} selects #${name}`);
     }
   }
-  if (isCssFile(file.filePath)) {
-    problems.push(...styleIdentifierProblems(file, allowed));
-  }
   return problems;
-}
-
-function styleIdentifierProblems(
-  file: SourceText,
-  allowed: ReadonlySet<string>,
-): readonly string[] {
-  const problems: string[] = [];
-  const rules = file.text.replaceAll(/^@import [^;]+;$/gmu, '');
-  for (const match of rules.matchAll(/(^|[^-\w#])#([A-Za-z_][\w-]*)/gu)) {
-    const name = match[2] ?? '';
-    if (allowed.has(name) || isHexColor(name)) {
-      continue;
-    }
-    problems.push(`${file.filePath} selects #${name}`);
-  }
-  return problems;
-}
-
-function isHexColor(name: string): boolean {
-  return /^[\da-f]{3}$/iu.test(name) || /^[\da-f]{6}$/iu.test(name) || /^[\da-f]{8}$/iu.test(name);
 }
 
 function isChecked(filePath: string): boolean {

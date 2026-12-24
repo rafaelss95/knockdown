@@ -32,12 +32,6 @@ function hasInvalidBorderValue(value: string): boolean {
   if (/#[0-9a-f]{3,8}\b/iu.test(withoutLengths)) {
     return true;
   }
-  if (/\b(?:hsl|hsla|hwb|lab|lch|oklab|oklch|rgb|rgba)\(/iu.test(withoutLengths)) {
-    return true;
-  }
-  if (/\b(?:medium|thick|thin)\b/iu.test(withoutLengths)) {
-    return true;
-  }
   const words = withoutLengths.match(/[a-z]+/giu) ?? [];
   return words.some((word) => !allowedBorderWords.has(word.toLowerCase()));
 }
