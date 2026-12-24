@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotActions } from '#source/client/features/lots/lot-actions';
-import type { OpportunityListItem } from '#source/contract/shared';
+import type { ListedLot } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { KanbanIcon } from '#source/client/design-system/icon';
@@ -48,10 +48,7 @@ enum LotChoice {
   NONE_ARCHIVED = 'none-archived',
 }
 
-function choiceOf(
-  chosenItems: readonly OpportunityListItem[],
-  statuses: readonly LotStatus[],
-): LotChoice {
+function choiceOf(chosenItems: readonly ListedLot[], statuses: readonly LotStatus[]): LotChoice {
   const archivedCount = chosenItems.filter((item) => item.archive != null).length;
   if (chosenItems.length === 0) {
     return statuses.includes(LotStatus.ACTIVE) ? LotChoice.NONE : LotChoice.NONE_ARCHIVED;
@@ -118,7 +115,7 @@ type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: bool
 
 type SelectionActionsProps = {
   allChoice: AllChoice | null;
-  chosenItems: readonly OpportunityListItem[];
+  chosenItems: readonly ListedLot[];
   groupId: string;
   isShown: boolean;
   onClear: () => void;

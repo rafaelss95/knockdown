@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { databasePorts } from '#source/adapters/database/ports';
+import { analyzeRecords, groupRecords } from '#source/application/analysis';
 import { importLots } from '#source/application/list-import';
-import { listOpportunities } from '#source/application/opportunities';
+import { AnalysisDepth } from '#source/application/lot-judgment';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
@@ -116,8 +117,13 @@ test('asks for a fresh check of the sale terms in the week of the auction', asyn
   await expect(recheckKinds()).resolves.toEqual([]);
   clock.now = '2026-12-09T12:00:00.000Z';
   await expect(recheckKinds()).resolves.toEqual([TaskKind.RECHECK_SALE_TERMS]);
-  const [listed] = await listOpportunities(ports, owner, group.id);
-  expect(listed?.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.RECHECK_SALE_TERMS);
+  const [stored] = await ports.opportunities.forGroup(group.id);
+  if (stored == null) {
+    throw new RangeError('missing lot');
+  }
+  const records = await groupRecords(ports, group.id);
+  const settled = analyzeRecords(stored, records.recordsOf(stored), null, AnalysisDepth.SUMMARY);
+  expect(settled.tasks.map((task) => task.kind)).toContain(TaskKind.RECHECK_SALE_TERMS);
   await saveSaleTerms(ports, owner, id, terms);
   await expect(recheckKinds()).resolves.toEqual([]);
   const [latest] = await ports.activities.forOpportunity(id);

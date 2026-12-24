@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
-import type { ArchiveNote, OpportunityListItem } from '#source/contract/shared';
+import type { ArchiveNote, ListedLot } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { CellMeter } from '#source/client/design-system/cell-meter';
@@ -34,12 +34,7 @@ import {
 } from '#source/client/features/common/verdict-badge';
 import { LotMenu } from '#source/client/features/lots/lot-actions';
 import { formatLocalDay, moneyOrDash } from '#source/client/format';
-import {
-  confirmedFieldCount,
-  lotHeadline,
-  lotPlace,
-  stageLine,
-} from '#source/client/lot-facts-text';
+import { lotHeadline, lotPlace, stageLine } from '#source/client/lot-facts-text';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import {
@@ -56,6 +51,9 @@ import {
   selectLotText,
 } from '#source/client/texts/sentences';
 import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
+import { LotField } from '#source/domain/lot';
+
+const lotFields = Object.values(LotField);
 
 export function LotTable(props: LotListProps): ReactNode {
   const { selection } = props;
@@ -84,8 +82,8 @@ export function LotTable(props: LotListProps): ReactNode {
 function lotColumns(
   target: LotActionsTarget,
   isSelecting: boolean,
-): readonly DataColumn<OpportunityListItem>[] {
-  const columns: DataColumn<OpportunityListItem>[] = [
+): readonly DataColumn<ListedLot>[] {
+  const columns: DataColumn<ListedLot>[] = [
     {
       label: copy.lot.description,
       value: (item) => <LotIdentity isSelecting={isSelecting} item={item} />,
@@ -263,8 +261,7 @@ function LotCard(props: LotCardProps): ReactNode {
         {lotHeadline(lot)}
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-        {lotPlace(lot)} ·{' '}
-        {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
+        {lotPlace(lot)} · {confirmedCountText(props.item.confirmedFieldCount, lotFields.length)}
       </Paragraph>
       <FigureList
         figures={[
@@ -325,35 +322,35 @@ function ArchivedLine(props: ArchivedMarkProps): ReactNode {
 }
 
 function Confidence(props: LotItemViewProps): ReactNode {
-  const confirmed = confirmedFieldCount(props.item.analysis);
+  const { confirmedFieldCount } = props.item;
   return (
     <CellMeter
-      cells={props.item.analysis.fields.map((entry) => entry.field)}
-      filledCount={confirmed}
-      label={confirmedCountText(confirmed, props.item.analysis.fields.length)}
+      cells={lotFields}
+      filledCount={confirmedFieldCount}
+      label={confirmedCountText(confirmedFieldCount, lotFields.length)}
     />
   );
 }
 
-function verdictWord(item: OpportunityListItem): string {
+function verdictWord(item: ListedLot): string {
   return verdictLabel(item.analysis.judgment.verdict).toLocaleLowerCase('pt-BR');
 }
 
-function notesText(item: OpportunityListItem): string {
+function notesText(item: ListedLot): string {
   return `${outcomeLabel(item.triage.outcome)} · ${funnelColumnLabel(item.opportunity.funnelColumn)}`;
 }
 
 type ArchivedMarkProps = { archive: ArchiveNote };
 type LotCardProps = LotItemProps & SelectionHolder;
 
-type LotIdentityProps = { isSelecting: boolean; item: OpportunityListItem };
+type LotIdentityProps = { isSelecting: boolean; item: ListedLot };
 
-type LotItemProps = { item: OpportunityListItem; target: LotActionsTarget };
+type LotItemProps = { item: ListedLot; target: LotActionsTarget };
 
-type LotItemViewProps = { item: OpportunityListItem };
+type LotItemViewProps = { item: ListedLot };
 
 type LotListProps = {
-  items: readonly OpportunityListItem[];
+  items: readonly ListedLot[];
   selection: LotSelection | null;
   target: LotActionsTarget;
 };

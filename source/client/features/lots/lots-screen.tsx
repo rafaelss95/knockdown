@@ -5,7 +5,7 @@ import type { InfiniteList } from '#source/client/design-system/infinite-list';
 import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
 import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
-import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
+import type { ListFilter, ListedLot } from '#source/contract/shared';
 import { loadGroupLots } from '#source/client/api/groups';
 import { copy } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonLook } from '#source/client/design-system/button';
@@ -106,8 +106,8 @@ export function GroupLotsScreen(): ReactNode {
 
 function allChoiceFor(
   view: ListView,
-  items: readonly OpportunityListItem[],
-  chosenItems: readonly OpportunityListItem[],
+  items: readonly ListedLot[],
+  chosenItems: readonly ListedLot[],
   choose: (opportunityIds: ReadonlySet<string>) => void,
 ): AllChoice | null {
   switch (view) {
@@ -246,7 +246,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
         }
         subtitle={lotsSummaryText(
           props.view.list.totalCount,
-          props.view.digest.worthwhile.length,
+          props.view.digest.worthwhileCount,
           props.view.digest.belowTargetCount,
           props.view.digest.auctions.length,
         )}
@@ -366,7 +366,7 @@ type LotResultsProps = {
   filter: ListFilter;
   hasItems: boolean;
   isRefreshing: boolean;
-  list: InfiniteList<OpportunityListItem>;
+  list: InfiniteList<ListedLot>;
   listPath: (query: URLSearchParams) => string;
   selection: LotSelection | null;
   target: LotActionsTarget;

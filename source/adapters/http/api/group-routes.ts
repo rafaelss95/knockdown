@@ -7,6 +7,7 @@ import type {
   CreatedLot,
   GroupLotsView,
   GroupsView,
+  ImportHistoryView,
   ImportResultView,
   ListingReadingView,
   ListSearchesView,
@@ -26,11 +27,11 @@ import { route } from '#source/adapters/http/router';
 import { isGroupAdmin } from '#source/application/access';
 import { assumedLotCount } from '#source/application/analysis';
 import { groupBids } from '#source/application/bids';
-import { buildDigest } from '#source/application/digest';
+import { buildDigest, todaySummary } from '#source/application/digest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
 import { settleTriage } from '#source/application/funnel-automation';
-import { activityFeed, moveLots } from '#source/application/funnel-moves';
-import { keptImportFileIds } from '#source/application/import-files';
+import { moveLots } from '#source/application/funnel-moves';
+import { importHistory } from '#source/application/import-history';
 import {
   cancelInvitation,
   groupInvitations,
@@ -52,6 +53,7 @@ import {
   removeListSearch,
   saveListSearch,
 } from '#source/application/list-searches';
+import { funnelLot, listedLot } from '#source/application/listed-lots';
 import { readListing } from '#source/application/listing-readings';
 import { archiveLots, restoreLots } from '#source/application/lot-archive';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
@@ -90,7 +92,6 @@ import { LotSource, PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { knownPlaces } from '#source/domain/neighborhood';
 
-const ACTIVITY_FEED_LENGTH = 20;
 const MAXIMUM_PART_BYTE_COUNT = 2_000_000;
 const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.groups, groups),
@@ -120,6 +121,7 @@ const routes: readonly Route<ApiHandler>[] = [
   route(endpoints.settleFunnel, settle),
   route(endpoints.sendListPart, importPart),
   route(endpoints.finishImport, finishImport),
+  route(endpoints.importHistory, imports),
 ];
 
 export function groupRoutes(): readonly Route<ApiHandler>[] {
@@ -158,18 +160,17 @@ async function groupLots(context: ApiContext): Promise<Response> {
   );
   const activeItems = items.filter((item) => item.archive == null);
   const matches = sortedLots(filterOpportunities(items, filter), filter.order);
+  const page = pageOf(matches, pageNumberFrom(context.url.searchParams));
   const places = knownPlaces(items.map((item) => item.opportunity.lot));
   const view: GroupLotsView = {
     archivedCount: await archivedLotCount(context.ports, context.actor, groupId),
-    digest: buildDigest(activeItems, calendarDateOf(context.ports.clock())),
-    feed: await activityFeed(context.ports, context.actor, groupId, ACTIVITY_FEED_LENGTH),
+    digest: todaySummary(buildDigest(activeItems, calendarDateOf(context.ports.clock()))),
     group,
-    importFileIds: await keptImportFileIds(context.ports, groupId),
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     list: {
       filter: withKnownSpellings(filter, places),
       matchCount: matches.length,
-      page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
+      page: { ...page, items: page.items.map((item) => listedLot(item)) },
       places,
       ranges: listRanges(activeItems),
       totalCount: activeItems.length,
@@ -181,11 +182,12 @@ async function groupLots(context: ApiContext): Promise<Response> {
 async function funnel(context: ApiContext): Promise<Response> {
   const groupId = parameter(context, 'groupId');
   const { group } = await showGroup(context.ports, context.actor, groupId);
+  const items = await listOpportunities(context.ports, context.actor, groupId);
   const view: FunnelView = {
     discards: await discardNotes(context.ports, context.actor, groupId),
     group,
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
-    items: await listOpportunities(context.ports, context.actor, groupId),
+    items: items.map((item) => funnelLot(item)),
   };
   return jsonResponse(view);
 }
@@ -312,6 +314,15 @@ async function newLot(context: ApiContext): Promise<Response> {
     ),
   };
   return jsonResponse(view, HttpResponseStatus.CREATED);
+}
+
+async function imports(context: ApiContext): Promise<Response> {
+  const view: ImportHistoryView = await importHistory(
+    context.ports,
+    context.actor,
+    parameter(context, 'groupId'),
+  );
+  return jsonResponse(view);
 }
 
 async function importPart(context: ApiContext): Promise<Response> {

@@ -232,7 +232,7 @@ test('lists who voted and who has not voted yet while a decision is open', async
     },
   ]);
   const [item] = await listOpportunities(ports, second, opportunity.groupId);
-  expect(item?.waitingNames).toEqual([second.displayName, third.displayName]);
+  expect(item?.triage.pendingPersonIds).toEqual([second.id, third.id]);
 });
 
 test('keeps the name of a member who voted and was removed later', async () => {

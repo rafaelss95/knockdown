@@ -1,30 +1,21 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, nullable, object, pipe, readonly, string } from 'valibot';
+import { object, string } from 'valibot';
+import type { LotJudgment } from '#source/application/lot-judgment';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Tally, VoteChoice } from '#source/domain/decision';
 import type { Lot } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
 import { requireGroup, requireOpportunity } from '#source/application/access';
-import {
-  AnalysisDepth,
-  analyzeRecords,
-  groupRecords,
-  lotAnalysisSchema,
-} from '#source/application/analysis';
+import { groupJudgingRecords } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { automaticActivity, settleOpportunity } from '#source/application/funnel-automation';
+import { AnalysisDepth, judgeRecords } from '#source/application/lot-judgment';
 import { namesFor } from '#source/application/names';
 import { ruleFor } from '#source/application/people';
-import { opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { votersFor } from '#source/application/voters';
 import { ActivityKind, LinkKind } from '#source/domain/activity';
-import {
-  DecisionSubject,
-  proposalRule,
-  tallySchema,
-  tallyVotes,
-  VoteChoice,
-} from '#source/domain/decision';
+import { DecisionSubject, proposalRule, tallyVotes } from '#source/domain/decision';
 import { FunnelColumn } from '#source/domain/funnel';
 import { ShareMode } from '#source/domain/group';
 import {
@@ -35,6 +26,7 @@ import {
   LotEditProblem,
   recordedFieldsOf,
 } from '#source/domain/lot-edit';
+import { confirmedFields } from '#source/domain/lot-evidence';
 import { LotStatus } from '#source/domain/lot-status';
 import { emptyRecordReading } from '#source/domain/record-reading';
 
@@ -157,7 +149,7 @@ export async function listOpportunities(
   await requireGroup(ports, actor.id, groupId);
   const people = await ports.groups.members(groupId);
   const triageRule = await ruleFor(ports, groupId, DecisionSubject.TRIAGE);
-  const records = await groupRecords(ports, groupId);
+  const records = await groupJudgingRecords(ports, groupId);
   const triageVotes = await ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE);
   const opportunities = await ports.opportunities.forGroup(groupId);
   const names = await namesFor(
@@ -173,18 +165,9 @@ export async function listOpportunities(
       continue;
     }
     const votes = triageVotes.get(opportunity.id) ?? [];
-    const triage = tallyVotes(
-      proposalRule(votes, triageRule),
-      votersFor(people, records.recordsOf(opportunity).members, opportunity.shareMode),
-      votes,
-    );
+    const lotRecords = records.recordsOf(opportunity);
     items.push({
-      analysis: analyzeRecords(
-        opportunity,
-        records.recordsOf(opportunity),
-        null,
-        AnalysisDepth.SUMMARY,
-      ),
+      analysis: judgeRecords(opportunity, lotRecords, null, AnalysisDepth.SUMMARY),
       archive:
         opportunity.archive == null
           ? null
@@ -192,10 +175,14 @@ export async function listOpportunities(
               archivedAt: opportunity.archive.archivedAt,
               archivedByName: names.get(opportunity.archive.archivedBy) ?? '',
             },
+      confirmedFieldCount: confirmedFields(lotRecords.fieldRecords).length,
       myTriageChoice: votes.find((vote) => vote.personId === actor.id)?.choice ?? null,
       opportunity,
-      triage,
-      waitingNames: triage.pendingPersonIds.map((personId) => names.get(personId) ?? ''),
+      triage: tallyVotes(
+        proposalRule(votes, triageRule),
+        votersFor(people, lotRecords.members, opportunity.shareMode),
+        votes,
+      ),
     });
   }
   return items;
@@ -250,16 +237,15 @@ export function statusOf(opportunity: Opportunity): LotStatus {
   return opportunity.archive == null ? LotStatus.ACTIVE : LotStatus.ARCHIVED;
 }
 
-const archiveNoteSchema = object({ archivedAt: string(), archivedByName: string() });
-export const opportunityListItemSchema = object({
-  analysis: lotAnalysisSchema,
-  archive: nullable(archiveNoteSchema),
-  myTriageChoice: nullable(enum_(VoteChoice)),
-  opportunity: opportunitySchema,
-  triage: tallySchema,
-  waitingNames: pipe(array(string()), readonly()),
-});
+export const archiveNoteSchema = object({ archivedAt: string(), archivedByName: string() });
 
 export type ArchiveNote = InferOutput<typeof archiveNoteSchema>;
 
-export type OpportunityListItem = InferOutput<typeof opportunityListItemSchema>;
+export type OpportunityListItem = {
+  analysis: LotJudgment;
+  archive: ArchiveNote | null;
+  confirmedFieldCount: number;
+  myTriageChoice: VoteChoice | null;
+  opportunity: Opportunity;
+  triage: Tally;
+};

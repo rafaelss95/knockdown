@@ -145,7 +145,7 @@ function total(amounts: readonly number[]): number {
 }
 
 export const missingInputSchema = object({ input: enum_(ScenarioInput), label: string() });
-const scenarioResultSchema = object({
+export const scenarioResultSchema = object({
   bidInCents: number(),
   cashBeforeSaleInCents: number(),
   costBeforeTaxInCents: number(),

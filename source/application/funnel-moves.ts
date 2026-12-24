@@ -1,12 +1,9 @@
-import type { InferOutput } from 'valibot';
-import { boolean, nullable, object } from 'valibot';
 import type { SelectionResult } from '#source/application/lot-archive';
 import type { Activity, MovedCard, Opportunity, Person, Ports } from '#source/application/ports';
 import type { FunnelColumn } from '#source/domain/funnel';
-import { requireGroup, requireOpportunity } from '#source/application/access';
+import { requireOpportunity } from '#source/application/access';
 import { settleOpportunities, settleOpportunity } from '#source/application/funnel-automation';
 import { selectedOpportunities } from '#source/application/lot-archive';
-import { activitySchema, opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import {
@@ -17,24 +14,6 @@ import {
   funnelColumnNamed,
 } from '#source/domain/funnel';
 import { SelectionProblem } from '#source/domain/lot-selection';
-
-const feedKinds = [
-  ActivityKind.BID_RECORDED,
-  ActivityKind.BID_UNDONE,
-  ActivityKind.CARD_MOVED,
-  ActivityKind.DAILY_RUN,
-  ActivityKind.DOCUMENTS_CHANGED,
-  ActivityKind.LIST_CHECKED,
-  ActivityKind.LIST_IMPORTED,
-  ActivityKind.LOT_ARCHIVED,
-  ActivityKind.LOT_CHANGED,
-  ActivityKind.LOT_CREATED,
-  ActivityKind.LOT_RESTORED,
-  ActivityKind.SALE_TERMS_CHANGED,
-  ActivityKind.SALE_TERMS_CHECKED,
-  ActivityKind.SETTINGS_CHANGED,
-  ActivityKind.VOTE_CAST,
-] as const;
 
 export async function moveCard(
   ports: Ports,
@@ -109,30 +88,6 @@ export async function resumeAutomaticMoves(
   const resumed = { ...opportunity, isHeld: false, updatedAt: ports.clock() };
   await ports.opportunities.update(resumed, { at: resumed.updatedAt, by: actor.id });
   return settleOpportunity(ports, resumed);
-}
-
-export async function activityFeed(
-  ports: Ports,
-  actor: Person,
-  groupId: string,
-  limit: number,
-): Promise<FeedEntry[]> {
-  await requireGroup(ports, actor.id, groupId);
-  const groupOpportunities = await ports.opportunities.forGroup(groupId);
-  const opportunities = new Map(
-    groupOpportunities.map((opportunity) => [opportunity.id, opportunity]),
-  );
-  const movedIds = new Set<string>();
-  const entries: FeedEntry[] = [];
-  for (const activity of await ports.activities.feed(groupId, feedKinds, limit)) {
-    const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
-    entries.push({
-      activity,
-      canUndo: isUndoableMove(activity, opportunity, movedIds),
-      opportunity,
-    });
-  }
-  return entries;
 }
 
 export function isUndoableMove(
@@ -233,16 +188,8 @@ function movedCard(
   };
 }
 
-export const feedEntrySchema = object({
-  activity: activitySchema,
-  canUndo: boolean(),
-  opportunity: nullable(opportunitySchema),
-});
-
 type LotMoveRequest = RequestedMove & SelectionRequest;
 
 type RequestedMove = { reason: string; to: FunnelColumn };
 
 type SelectionRequest = { opportunityIds: readonly string[] };
-
-export type FeedEntry = InferOutput<typeof feedEntrySchema>;

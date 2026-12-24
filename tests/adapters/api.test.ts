@@ -1,8 +1,12 @@
 import { expect, test } from 'vitest';
+import type { Person, Ports } from '#source/application/ports';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
+import { runDailyJob } from '#source/application/funnel-automation';
+import { importHistorySchema } from '#source/application/import-history';
 import { emptyListFilter } from '#source/application/list-filter';
 import { importLots } from '#source/application/list-import';
 import { selectionResultSchema } from '#source/application/lot-archive';
+import { openSearch, saveSearch } from '#source/application/people';
 import {
   apiErrorSchema,
   bidsViewSchema,
@@ -13,6 +17,7 @@ import {
   settingsViewSchema,
   settleViewSchema,
 } from '#source/contract/api';
+import { ActivityKind } from '#source/domain/activity';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
@@ -25,10 +30,21 @@ const OWNER_EMAIL = 'owner@example.test';
 const MAXIMUM_PRICE_IN_CENTS = 15_000_000;
 const MINIMUM_DISCOUNT_IN_BASIS_POINTS = 3000;
 const LOT_COUNT = 3;
-const FEED_ENTRY_COUNT = 4;
 const APPRAISAL_SHARE_IN_BASIS_POINTS = 8500;
 const ASSUMED_MONTHS_TO_SALE = 12;
 const TARGET_RETURN_IN_BASIS_POINTS = 2000;
+
+async function ownedGroup(): Promise<OwnedGroup> {
+  const ports = testPorts();
+  const client = apiClient(ports);
+  const groupPath = await newGroupPath(client);
+  const groupId = groupPath.replace('/api/groups/', '');
+  const owner = await ports.people.findByEmail(OWNER_EMAIL);
+  if (owner == null) {
+    throw new RangeError('missing owner');
+  }
+  return { client, groupId, groupPath, owner, ports };
+}
 
 test('answers every refused API request with JSON problems', async () => {
   const ports = testPorts();
@@ -66,15 +82,8 @@ test('creates a group and lists it with the person who asked', async () => {
   expect(listed.person.email).toBe(OWNER_EMAIL);
 });
 
-test('reads the lots of a group with the filters, the page, and the feed', async () => {
-  const ports = testPorts();
-  const client = apiClient(ports);
-  const groupPath = await newGroupPath(client);
-  const groupId = groupPath.replace('/api/groups/', '');
-  const owner = await ports.people.findByEmail(OWNER_EMAIL);
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
+test('reads the lots of a group with the filters and the page', async () => {
+  const { client, groupId, groupPath, owner, ports } = await ownedGroup();
   await importLots(
     ports,
     owner,
@@ -101,7 +110,6 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   expect(view.list.page.items.map((item) => item.opportunity.lot.kind)).toEqual([
     PropertyKind.HOUSE,
   ]);
-  expect(view.feed).toHaveLength(FEED_ENTRY_COUNT);
   const funnel = await jsonOf(funnelViewSchema, client.get(`${groupPath}/funnel`));
   expect(funnel.items).toHaveLength(LOT_COUNT);
   const bids = await jsonOf(bidsViewSchema, client.get(`${groupPath}/bids`));
@@ -134,6 +142,25 @@ test('reads the lots of a group with the filters, the page, and the feed', async
   ).resolves.toEqual({ changedCount: 1, keptCount: 0 });
   const restored = await jsonOf(groupLotsViewSchema, client.get(groupPath));
   expect(restored.list.matchCount).toBe(LOT_COUNT);
+});
+
+test('answers the import history of a group without its lots', async () => {
+  const { client, groupId, groupPath, owner, ports } = await ownedGroup();
+  const empty = await jsonOf(importHistorySchema, client.get(`${groupPath}/import`));
+  expect(empty).toEqual({ fileIds: [], lastCheck: null, runs: [], states: [] });
+  await importLots(ports, owner, groupId, [sampleLot()], 'first.csv');
+  await importLots(ports, owner, groupId, [sampleLot()], 'second.csv');
+  await saveSearch(ports, owner, groupId, { ...openSearch(), states: ['TO'] });
+  await runDailyJob(ports);
+  const history = await jsonOf(importHistorySchema, client.get(`${groupPath}/import`));
+  expect(history.runs.map((run) => run.detail.origin)).toEqual(['second.csv', 'first.csv']);
+  expect(history.lastCheck).toMatchObject({
+    detail: { state: 'TO' },
+    kind: ActivityKind.LIST_CHECKED,
+  });
+  expect(history.states).toEqual(['TO']);
+  const stranger = await apiClient(ports, 'stranger@example.test').get(`${groupPath}/import`);
+  expect(stranger.status).toBe(HttpResponseStatus.MISSING);
 });
 
 test('saves the group assumptions and refuses a negative one', async () => {
@@ -233,3 +260,11 @@ test('changes the members, the saved search, and a decision rule', async () => {
   const badCity = await client.post(`${groupPath}/search`, { cities: [1] });
   await expect(badCity.json()).resolves.toEqual({ problems: ['request-body'] });
 });
+
+type OwnedGroup = {
+  client: ReturnType<typeof apiClient>;
+  groupId: string;
+  groupPath: string;
+  owner: Person;
+  ports: Ports;
+};

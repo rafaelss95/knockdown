@@ -1,45 +1,39 @@
 import type { InferOutput } from 'valibot';
-import {
-  array,
-  boolean,
-  enum_,
-  nullable,
-  number,
-  object,
-  pipe,
-  readonly,
-  string,
-  union,
-} from 'valibot';
+import { array, boolean, enum_, nullable, number, object, pipe, readonly, union } from 'valibot';
+import type { JudgingRecords, LotJudgment } from '#source/application/lot-judgment';
 import type {
-  CheckedSaleTerms,
   DealMember,
   GroupAssumptions,
   LotVersion,
   Opportunity,
   Ports,
+  StoredCostLine,
   StoredDebt,
   StoredReview,
   StoredScenario,
 } from '#source/application/ports';
 import type { BreakEvenPoints } from '#source/domain/ceiling';
-import type { CostLine } from '#source/domain/cost-line';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Member } from '#source/domain/group';
 import type { FieldVersion, FieldView } from '#source/domain/lot-evidence';
 import type { NeighborhoodBenchmarks, NeighborhoodComparison } from '#source/domain/neighborhood';
-import type { RecordReading } from '#source/domain/record-reading';
-import type { UpcomingStage } from '#source/domain/sale-terms';
 import type { Scenario } from '#source/domain/scenario';
-import type { Judgment } from '#source/domain/verdict';
 import {
   assumedScenario,
   emptyAssumptions,
-  targetReturnOf,
   usesDefaultTarget,
   usesGroupAssumptions,
 } from '#source/application/assumptions';
-import { contractLineText, costTemplate, debtLineText } from '#source/application/cost-template';
+import { costTemplate } from '#source/application/cost-template';
+import {
+  AnalysisDepth,
+  buyerDebtLine,
+  contractBalanceLine,
+  judgeRecords,
+  stageJudgmentSchema,
+  stageWaitSchema,
+  toScenario,
+} from '#source/application/lot-judgment';
 import {
   dealMemberSchema,
   storedDebtSchema,
@@ -53,8 +47,8 @@ import {
   breakEvenPointsSchema,
   returnCeiling,
 } from '#source/domain/ceiling';
-import { CostGroup, CostLineKind, costLineSchema, CostTiming } from '#source/domain/cost-line';
-import { buyerDebtInCents, hasPropertyTaxDebt } from '#source/domain/debt';
+import { CostLineKind, costLineSchema } from '#source/domain/cost-line';
+import { hasPropertyTaxDebt } from '#source/domain/debt';
 import {
   applicableAnswers,
   checklist,
@@ -80,14 +74,7 @@ import {
   neighborhoodBenchmarks,
   neighborhoodComparisonSchema,
 } from '#source/domain/neighborhood';
-import {
-  alertEntrySchema,
-  hasBlockingAlert,
-  recordAlerts,
-  recordRiskLevel,
-  RiskLevel,
-  SaleObject,
-} from '#source/domain/record-reading';
+import { alertEntrySchema, recordRiskLevel, RiskLevel } from '#source/domain/record-reading';
 import {
   DealAssumption,
   neededReviews,
@@ -97,12 +84,7 @@ import {
   reviewSubjects,
   uncoveredSubjects,
 } from '#source/domain/review';
-import {
-  needsFreshCheck,
-  Occupancy,
-  upcomingStages,
-  upcomingStageSchema,
-} from '#source/domain/sale-terms';
+import { needsFreshCheck, Occupancy, upcomingStageSchema } from '#source/domain/sale-terms';
 import { evaluateScenario, missingInputs, scenarioEvaluationSchema } from '#source/domain/scenario';
 import { annualizedReturn, caseRowSchema, scenarioCases } from '#source/domain/scenario-cases';
 import {
@@ -111,84 +93,35 @@ import {
   sensitivityRowSchema,
 } from '#source/domain/sensitivity';
 import { analyzedTaskSchema, derivedTasks, taskEffects } from '#source/domain/tasks';
-import { judgeLot, judgmentSchema, quickJudgment, Verdict, withRisk } from '#source/domain/verdict';
+import { judgmentSchema } from '#source/domain/verdict';
 
 const missingEvidence = { evidenceClass: EvidenceClass.MISSING, source: '' };
 
-function defaultScenario(opportunity: Opportunity, identifiers: () => string): StoredScenario {
+function defaultCostLines(identifiers: () => string): StoredCostLine[] {
+  return costTemplate().map((line) => ({
+    amountInCents: null,
+    evidence: missingEvidence,
+    group: line.group,
+    id: identifiers(),
+    isItemized: false,
+    kind: line.kind,
+    label: line.label,
+    rateInBasisPoints: null,
+    timing: line.timing,
+  }));
+}
+
+function defaultScenario(
+  opportunity: Opportunity,
+  costLines: readonly StoredCostLine[],
+): StoredScenario {
   return {
-    costLines: costTemplate().map((line) => ({
-      amountInCents: null,
-      evidence: missingEvidence,
-      group: line.group,
-      id: identifiers(),
-      isItemized: false,
-      kind: line.kind,
-      label: line.label,
-      rateInBasisPoints: null,
-      timing: line.timing,
-    })),
+    costLines,
     monthsToSale: null,
     plannedBidInCents: opportunity.lot.priceInCents,
     salePriceEvidence: missingEvidence,
     salePriceInCents: null,
     targetProfitInCents: 0,
-  };
-}
-
-function toScenario(stored: StoredScenario, extraLines: readonly (CostLine | null)[]): Scenario {
-  const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
-  const costLines: CostLine[] = [...stored.costLines];
-  for (const line of extraLines) {
-    if (line == null) {
-      continue;
-    }
-    costLines.push(line);
-  }
-  return {
-    costLines,
-    monthsToSale: stored.monthsToSale,
-    plannedBidInCents: stored.plannedBidInCents,
-    salePriceInCents: isPriceKnown ? stored.salePriceInCents : null,
-    targetProfitInCents: stored.targetProfitInCents,
-  };
-}
-
-function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
-  const amountInCents = buyerDebtInCents(debts.map((entry) => entry.debt));
-  if (amountInCents === 0) {
-    return null;
-  }
-  return {
-    amountInCents,
-    evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: debtLineText().source },
-    group: CostGroup.REGULARIZATION,
-    isItemized: false,
-    kind: CostLineKind.FIXED,
-    label: debtLineText().label,
-    rateInBasisPoints: null,
-    timing: CostTiming.BEFORE_SALE,
-  };
-}
-
-function contractBalanceLine(reading: RecordReading): CostLine | null {
-  const amountInCents = reading.contractBalanceInCents;
-  if (reading.saleObject !== SaleObject.RIGHTS || amountInCents == null || amountInCents === 0) {
-    return null;
-  }
-  const { label, source } = contractLineText();
-  return {
-    amountInCents,
-    evidence: {
-      evidenceClass: EvidenceClass.REPORTED,
-      source: reading.source.length > 0 ? reading.source : source,
-    },
-    group: CostGroup.ACQUISITION,
-    isItemized: false,
-    kind: CostLineKind.FIXED,
-    label,
-    rateInBasisPoints: null,
-    timing: CostTiming.BEFORE_SALE,
   };
 }
 
@@ -212,11 +145,6 @@ function toMembers(members: readonly DealMember[]): Member[] {
     role: member.role,
     typedShareInBasisPoints: member.typedShareInBasisPoints,
   }));
-}
-
-export enum AnalysisDepth {
-  FULL = 'full',
-  SUMMARY = 'summary',
 }
 
 export async function opportunityScenario(
@@ -249,7 +177,7 @@ export async function storedScenario(
   if (stored != null) {
     return stored;
   }
-  const created = defaultScenario(opportunity, ports.identifiers);
+  const created = defaultScenario(opportunity, defaultCostLines(ports.identifiers));
   if (actorId != null) {
     await ports.scenarios.create(opportunity.id, created, { at: ports.clock(), by: actorId });
     return (await ports.scenarios.find(opportunity.id)) ?? created;
@@ -294,11 +222,12 @@ export async function assumedLotCount(ports: Ports, groupId: string): Promise<nu
   const saleTerms = await ports.saleTerms.checkedForGroup(groupId);
   const scenarios = await ports.scenarios.forGroup(groupId);
   const opportunities = await ports.opportunities.forGroup(groupId);
+  const costLines = defaultCostLines(ports.identifiers);
   return opportunities.filter(
     (opportunity) =>
       opportunity.archive == null &&
       usesGroupAssumptions(
-        scenarios.get(opportunity.id) ?? defaultScenario(opportunity, ports.identifiers),
+        scenarios.get(opportunity.id) ?? defaultScenario(opportunity, costLines),
         opportunity.lot,
         assumptions,
         saleTerms.get(opportunity.id)?.terms.occupancy ?? Occupancy.UNKNOWN,
@@ -306,30 +235,46 @@ export async function assumedLotCount(ports: Ports, groupId: string): Promise<nu
   ).length;
 }
 
-export async function groupRecords(ports: Ports, groupId: string): Promise<GroupRecords> {
-  const answers = await ports.checklists.answersForGroup(groupId);
+export async function groupJudgingRecords(
+  ports: Ports,
+  groupId: string,
+): Promise<GroupRecords<ListedRecords>> {
   const assumptions = await groupAssumptions(ports, groupId);
-  const benchmarks = await groupBenchmarks(ports, groupId);
   const debts = await ports.debts.forGroup(groupId);
   const fieldRecords = await ports.lotFields.forGroup(groupId);
   const members = await ports.deals.membersForGroup(groupId);
-  const reviews = await ports.reviews.forGroup(groupId);
   const saleTerms = await ports.saleTerms.checkedForGroup(groupId);
   const scenarios = await ports.scenarios.forGroup(groupId);
-  const versions = await ports.opportunities.versionsForGroup(groupId);
+  const costLines = defaultCostLines(ports.identifiers);
   const now = ports.clock();
   return {
     recordsOf: (opportunity) => ({
-      answers: answers.get(opportunity.id) ?? [],
       assumptions,
-      benchmarks,
       debts: debts.get(opportunity.id) ?? [],
       fieldRecords: fieldRecords.get(opportunity.id) ?? [],
       members: members.get(opportunity.id) ?? [],
       now,
-      reviews: reviews.get(opportunity.id) ?? [],
       saleTerms: saleTerms.get(opportunity.id) ?? null,
-      stored: scenarios.get(opportunity.id) ?? defaultScenario(opportunity, ports.identifiers),
+      stored: scenarios.get(opportunity.id) ?? defaultScenario(opportunity, costLines),
+    }),
+  };
+}
+
+export async function groupRecords(
+  ports: Ports,
+  groupId: string,
+): Promise<GroupRecords<OpportunityRecords>> {
+  const judging = await groupJudgingRecords(ports, groupId);
+  const answers = await ports.checklists.answersForGroup(groupId);
+  const benchmarks = await groupBenchmarks(ports, groupId);
+  const reviews = await ports.reviews.forGroup(groupId);
+  const versions = await ports.opportunities.versionsForGroup(groupId);
+  return {
+    recordsOf: (opportunity) => ({
+      ...judging.recordsOf(opportunity),
+      answers: answers.get(opportunity.id) ?? [],
+      benchmarks,
+      reviews: reviews.get(opportunity.id) ?? [],
       versions: versions.get(opportunity.id) ?? [],
     }),
   };
@@ -342,12 +287,6 @@ export function analyzeRecords(
   depth: AnalysisDepth,
 ): LotAnalysis {
   const { answers, assumptions, benchmarks, debts, members, reviews, saleTerms } = records;
-  const stored = assumedScenario(
-    records.stored,
-    opportunity.lot,
-    assumptions,
-    saleTerms?.terms.occupancy ?? Occupancy.UNKNOWN,
-  );
   const fields = fieldViews(records.versions, records.fieldRecords);
   const needsSaleTermsCheck =
     saleTerms != null &&
@@ -356,36 +295,28 @@ export function analyzeRecords(
       calendarDateOf(saleTerms.checkedAt),
       calendarDateOf(records.now),
     );
-  const stages = saleTerms?.terms.stages ?? [];
   return analyze(
     {
       answers,
       debts,
       depth,
       fields,
-      hasAuctionDates: stages.length > 0,
+      hasAuctionDates: (saleTerms?.terms.stages ?? []).length > 0,
       members,
       needsSaleTermsCheck,
       neighborhoodComparison: compareWithNeighborhood(opportunity.lot, benchmarks),
-      now: records.now,
       opportunity,
       reviews,
-      stages: upcomingStages(stages, records.now),
-      stored,
-      targetReturnInBasisPoints: targetReturnOf(assumptions),
       usesDefaultTarget: usesDefaultTarget(assumptions),
     },
-    requestedBidInCents,
+    judgeRecords(opportunity, records, requestedBidInCents, depth),
   );
 }
 
-function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): LotAnalysis {
-  const { debts, fields, members, opportunity, reviews, stored } = inputs;
+function analyze(inputs: AnalysisInputs, judged: LotJudgment): LotAnalysis {
+  const { debts, fields, members, opportunity, reviews } = inputs;
+  const { bidInCents, evaluation, scenario, stored } = judged;
   const answers = applicableAnswers(inputs.answers, opportunity.lot.saleType);
-  const debtLine = buyerDebtLine(debts);
-  const scenario = toScenario(stored, [debtLine, contractBalanceLine(opportunity.recordReading)]);
-  const bidInCents =
-    requestedBidInCents ?? stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0;
   const domainMembers = toMembers(members);
   const hasDeal = members.length > 0;
   const plan = hasDeal
@@ -405,24 +336,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     needed,
     reviews.map((entry) => entry.review),
   );
-  const plainStages = judgedStages(scenario, inputs);
-  const headline = headlineStage(plainStages);
-  const plainJudgment =
-    headline?.judgment ??
-    judgmentAt(scenario, opportunity.lot.priceInCents ?? stored.plannedBidInCents, inputs);
-  const alerts = recordAlerts(opportunity.recordReading, {
-    appraisalValueInCents: opportunity.lot.appraisalValueInCents,
-    bidInCents: plainJudgment.bidInCents,
-    now: inputs.now,
-    saleType: opportunity.lot.saleType,
-  });
-  const isRisky = hasBlockingAlert(alerts);
-  const stageJudgments: StageJudgment[] = [];
-  for (const stage of plainStages) {
-    stageJudgments.push(Object.assign(stage, { judgment: withRisk(stage.judgment, isRisky) }));
-  }
   const isFull = inputs.depth === AnalysisDepth.FULL;
-  const evaluation = evaluateScenario(scenario, bidInCents);
   return {
     annualizedReturnInBasisPoints: annualizedReturn(
       evaluation.result?.returnOnTotalCostInBasisPoints ?? null,
@@ -435,7 +349,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
     checklist: opportunity.lot.saleType == null ? [] : checklist(opportunity.lot.saleType),
     checklistAnswers: answers,
-    debtLine,
+    debtLine: judged.debtLine,
     debts,
     evaluation,
     fields,
@@ -444,13 +358,13 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     isWellAboveNeighborhood:
       inputs.neighborhoodComparison != null &&
       isWellAboveNeighborhood(inputs.neighborhoodComparison),
-    judgment: withRisk(plainJudgment, isRisky),
+    judgment: judged.judgment,
     members,
     monthsRows: isFull ? monthsSensitivity(scenario, bidInCents) : [],
     neededReviews: needed,
     neighborhoodComparison: inputs.neighborhoodComparison,
-    recordAlerts: alerts,
-    recordRiskLevel: recordRiskLevel(alerts),
+    recordAlerts: judged.recordAlerts,
+    recordRiskLevel: recordRiskLevel(judged.recordAlerts),
     returnCeilingInCents: returnLimit,
     reviewOptions: reviewSubjects(opportunity.lot.saleType).map((subject) => ({
       profession: professionFor(subject),
@@ -460,8 +374,8 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     salePriceRows: isFull ? salePriceSensitivity(scenario, bidInCents) : [],
     scenario: stored,
     scenarioCases: isFull ? scenarioCases(scenario, bidInCents) : [],
-    stageJudgments,
-    stageWait: stageWaitOf(stageJudgments, headline),
+    stageJudgments: judged.stageJudgments,
+    stageWait: judged.stageWait,
     tasks: derivedTasks({
       bidderId: members.find((member) => member.role === MemberRole.BIDDER)?.personId ?? null,
       concerns: concernsOf(answers),
@@ -486,7 +400,7 @@ function analyze(inputs: AnalysisInputs, requestedBidInCents: number | null): Lo
     })),
     typedShareGapInBasisPoints: typedShareGap(domainMembers),
     uncoveredReviews: uncovered,
-    upcomingStage: inputs.stages[0] ?? null,
+    upcomingStage: judged.upcomingStage,
     usesDefaultTarget: inputs.usesDefaultTarget,
   };
 }
@@ -506,91 +420,6 @@ function bidLimitOnly(
   };
 }
 
-function judgmentAt(
-  scenario: Scenario,
-  bidInCents: number | null,
-  inputs: AnalysisInputs,
-): Judgment {
-  const target = inputs.targetReturnInBasisPoints;
-  switch (inputs.depth) {
-    case AnalysisDepth.FULL:
-      return judgeLot(scenario, bidInCents, target);
-    case AnalysisDepth.SUMMARY: {
-      const quick = quickJudgment(scenario, bidInCents, target);
-      return quick.pessimisticProfitInCents == null
-        ? quick
-        : judgeLot(scenario, bidInCents, target);
-    }
-  }
-}
-
-function judgedStages(scenario: Scenario, inputs: AnalysisInputs): StageJudgment[] {
-  const judged: StageJudgment[] = [];
-  for (const stage of inputs.stages) {
-    if (stage.minimumPriceInCents == null) {
-      continue;
-    }
-    judged.push({
-      judgment: judgmentAt(scenario, stage.minimumPriceInCents, inputs),
-      stageNumber: stage.stageNumber,
-      startsAt: stage.startsAt,
-      startsOn: stage.startsOn,
-    });
-  }
-  return judged;
-}
-
-function headlineStage(stageJudgments: readonly StageJudgment[]): StageJudgment | null {
-  let cheapest: StageJudgment | null = null;
-  for (const stage of stageJudgments) {
-    if (
-      cheapest == null ||
-      (stage.judgment.bidInCents ?? 0) < (cheapest.judgment.bidInCents ?? 0)
-    ) {
-      cheapest = stage;
-    }
-  }
-  return cheapest;
-}
-
-function stageWaitOf(
-  stageJudgments: readonly StageJudgment[],
-  headline: StageJudgment | null,
-): StageWait | null {
-  const [next] = stageJudgments;
-  if (next == null || headline == null || headline === next) {
-    return null;
-  }
-  if (
-    headline.judgment.verdict !== Verdict.WORTHWHILE ||
-    next.judgment.verdict === Verdict.WORTHWHILE
-  ) {
-    return null;
-  }
-  const maximum = headline.judgment.maximumBidInCents;
-  const nextBid = next.judgment.bidInCents;
-  return {
-    gapInCents: maximum == null || nextBid == null ? null : nextBid - maximum,
-    nextStageNumber: next.stageNumber,
-    worthwhileStageNumber: headline.stageNumber,
-    worthwhileStartsAt: headline.startsAt,
-    worthwhileStartsOn: headline.startsOn,
-  };
-}
-
-const stageJudgmentSchema = object({
-  judgment: judgmentSchema,
-  stageNumber: number(),
-  startsAt: nullable(string()),
-  startsOn: string(),
-});
-const stageWaitSchema = object({
-  gapInCents: nullable(number()),
-  nextStageNumber: number(),
-  worthwhileStageNumber: number(),
-  worthwhileStartsAt: nullable(string()),
-  worthwhileStartsOn: string(),
-});
 export const lotAnalysisSchema = object({
   annualizedReturnInBasisPoints: nullable(number()),
   bidInCents: number(),
@@ -636,35 +465,26 @@ type AnalysisInputs = {
   members: readonly DealMember[];
   needsSaleTermsCheck: boolean;
   neighborhoodComparison: NeighborhoodComparison | null;
-  now: string;
   opportunity: Opportunity;
   reviews: readonly StoredReview[];
-  stages: readonly UpcomingStage[];
-  stored: StoredScenario;
-  targetReturnInBasisPoints: number | null;
   usesDefaultTarget: boolean;
 };
 
-type GroupRecords = { recordsOf: (opportunity: Opportunity) => OpportunityRecords };
+type GroupRecords<Records> = { recordsOf: (opportunity: Opportunity) => Records };
 
-type OpportunityRecords = {
+type DiligenceRecords = {
   answers: readonly ChecklistAnswer[];
-  assumptions: GroupAssumptions;
   benchmarks: NeighborhoodBenchmarks;
-  debts: readonly StoredDebt[];
-  fieldRecords: readonly FieldVersion[];
-  members: readonly DealMember[];
-  now: string;
   reviews: readonly StoredReview[];
-  saleTerms: CheckedSaleTerms | null;
-  stored: StoredScenario;
   versions: readonly LotVersion[];
 };
+
+type ListedRecords = JudgingRecords & MemberRecords;
+
+type MemberRecords = { fieldRecords: readonly FieldVersion[]; members: readonly DealMember[] };
+
+type OpportunityRecords = DiligenceRecords & ListedRecords;
 
 type PricedScenario = { bidInCents: number; scenario: Scenario };
 
 export type LotAnalysis = InferOutput<typeof lotAnalysisSchema>;
-
-type StageJudgment = InferOutput<typeof stageJudgmentSchema>;
-
-type StageWait = InferOutput<typeof stageWaitSchema>;

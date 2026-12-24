@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CardDrag } from '#source/client/features/funnel/card-drag';
-import type { OpportunityListItem } from '#source/contract/shared';
+import type { FunnelLot } from '#source/contract/shared';
 import { moveCard } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
@@ -47,10 +47,7 @@ function laneOf(column: FunnelColumn): FunnelLane {
   return funnelLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
 }
 
-export function useFunnelMoves(
-  items: readonly OpportunityListItem[],
-  onMoved: () => void,
-): FunnelMoves {
+export function useFunnelMoves(items: readonly FunnelLot[], onMoved: () => void): FunnelMoves {
   const [placedColumns, setPlacedColumns] = useState<ReadonlyMap<string, FunnelColumn>>(new Map());
   const [pending, setPending] = useState<PendingMove | null>(null);
   const [chooserId, setChooserId] = useState<string | null>(null);
@@ -58,7 +55,7 @@ export function useFunnelMoves(
   const [arrivedId, setArrivedId] = useState<string | null>(null);
   const [problems, setProblems] = useState<CardProblems | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const columnOf = (item: OpportunityListItem): FunnelColumn =>
+  const columnOf = (item: FunnelLot): FunnelColumn =>
     placedColumns.get(item.opportunity.id) ?? item.opportunity.funnelColumn;
   const place = (opportunityId: string, column: FunnelColumn | null): void => {
     setPlacedColumns((columns) => {
@@ -71,11 +68,7 @@ export function useFunnelMoves(
       return next;
     });
   };
-  const move = async (
-    item: OpportunityListItem,
-    to: FunnelColumn,
-    reason: string,
-  ): Promise<void> => {
+  const move = async (item: FunnelLot, to: FunnelColumn, reason: string): Promise<void> => {
     const opportunityId = item.opportunity.id;
     const isAsked = pending?.opportunityId === opportunityId;
     const previous = placedColumns.get(opportunityId) ?? null;
@@ -102,7 +95,7 @@ export function useFunnelMoves(
       setBusyId(null);
     }
   };
-  const request = (item: OpportunityListItem, to: FunnelColumn): void => {
+  const request = (item: FunnelLot, to: FunnelColumn): void => {
     const isAsking = movesAskingReason[columnOf(item)].some((column) => column === to);
     if (!isAsking) {
       void move(item, to, '');
@@ -168,14 +161,14 @@ export type FunnelMoves = {
   chooserId: () => string | null;
   closeChooser: () => void;
   closeReason: () => void;
-  columnOf: (item: OpportunityListItem) => FunnelColumn;
+  columnOf: (item: FunnelLot) => FunnelColumn;
   drag: CardDrag;
   isDropTarget: (column: FunnelColumn, laneColumns: readonly FunnelColumn[]) => boolean;
-  itemsIn: (column: FunnelColumn) => readonly OpportunityListItem[];
-  move: (item: OpportunityListItem, to: FunnelColumn, reason: string) => Promise<void>;
+  itemsIn: (column: FunnelColumn) => readonly FunnelLot[];
+  move: (item: FunnelLot, to: FunnelColumn, reason: string) => Promise<void>;
   pending: () => PendingMove | null;
   problemsOf: (opportunityId: string) => readonly string[];
-  request: (item: OpportunityListItem, to: FunnelColumn) => void;
+  request: (item: FunnelLot, to: FunnelColumn) => void;
   toggleChooser: (opportunityId: string) => void;
 };
 

@@ -16,13 +16,9 @@ import type {
 import type { DecisionRule } from '#source/domain/decision';
 import type { CardFacts } from '#source/domain/funnel';
 import { requireGroup } from '#source/application/access';
-import {
-  AnalysisDepth,
-  analyzeOpportunity,
-  analyzeRecords,
-  groupRecords,
-} from '#source/application/analysis';
+import { analyzeOpportunity, analyzeRecords, groupRecords } from '#source/application/analysis';
 import { buildDigest, hasNews } from '#source/application/digest';
+import { AnalysisDepth } from '#source/application/lot-judgment';
 import { ruleFor } from '#source/application/people';
 import { votersFor } from '#source/application/voters';
 import { ActivityKind } from '#source/domain/activity';
@@ -194,16 +190,12 @@ async function settleGroup(
       continue;
     }
     run.checkedCount += 1;
-    const analysis = analyzeRecords(
-      opportunity,
-      records.recordsOf(opportunity),
-      null,
-      AnalysisDepth.SUMMARY,
-    );
+    const lotRecords = records.recordsOf(opportunity);
+    const analysis = analyzeRecords(opportunity, lotRecords, null, AnalysisDepth.SUMMARY);
     const facts = factsFrom(opportunity, analysis, context, {
       auctionVotes: auctionVotes.get(opportunity.id) ?? [],
       bids: bids.get(opportunity.id) ?? [],
-      dealMembers: records.recordsOf(opportunity).members,
+      dealMembers: lotRecords.members,
       discardReason,
       triageVotes: triageVotes.get(opportunity.id) ?? [],
     });

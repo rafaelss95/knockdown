@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
-import type { FeedEntry } from '#source/contract/shared';
+import type { Activity } from '#source/contract/shared';
 import { importFilePath } from '#source/client/api/groups';
 import { copy } from '#source/client/copy';
 import {
@@ -45,9 +45,9 @@ export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
 export function runColumns(
   groupId: string,
   keptIds: readonly string[],
-): readonly DataColumn<FeedEntry>[] {
+): readonly DataColumn<Activity>[] {
   return [
-    { label: copy.import.runWhen, value: (entry) => formatShortMoment(entry.activity.createdAt) },
+    { label: copy.import.runWhen, value: (entry) => formatShortMoment(entry.createdAt) },
     { isNumeric: true, label: copy.import.runNew, value: (entry) => countIn(entry, 'created') },
     { isNumeric: true, label: copy.import.runChanged, value: (entry) => countIn(entry, 'changed') },
     {
@@ -112,16 +112,16 @@ function RunCounter(props: RunCounterProps): ReactNode {
   );
 }
 
-export function countIn(entry: FeedEntry, key: string): number {
-  return Number(entry.activity.detail[key] ?? 0);
+export function countIn(entry: Activity, key: string): number {
+  return Number(entry.detail[key] ?? 0);
 }
 
-export function textIn(entry: FeedEntry, key: string): string {
-  return String(entry.activity.detail[key] ?? '');
+export function textIn(entry: Activity, key: string): string {
+  return String(entry.detail[key] ?? '');
 }
 
 type ManualImportMenuProps = { onFormat: () => void; onSend: () => void };
 
 type RunCounterProps = { count: number; label: string };
 
-type RunCountersProps = { entry: FeedEntry };
+type RunCountersProps = { entry: Activity };

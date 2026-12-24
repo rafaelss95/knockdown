@@ -1,4 +1,6 @@
-import type { LotAnalysis } from '#source/application/analysis';
+import type { InferOutput } from 'valibot';
+import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
+import type { LotJudgment } from '#source/application/lot-judgment';
 import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports';
 import { shiftedDate } from '#source/domain/calendar';
 import { isActiveColumn } from '#source/domain/funnel';
@@ -65,8 +67,44 @@ function auctionMoment(auction: DigestAuction): string {
   return `${auction.startsOn} ${auction.startsAt ?? ''}`;
 }
 
+export function todaySummary(digest: Digest): TodaySummary {
+  const later = digest.worthwhile.filter((lot) => lot.laterStageNumber != null);
+  return {
+    auctions: digest.auctions.map((auction) => ({
+      address: auction.address,
+      opportunityId: auction.opportunityId,
+      startsAt: auction.startsAt,
+      startsOn: auction.startsOn,
+    })),
+    belowTargetCount: digest.belowTargetCount,
+    worthwhileCount: digest.worthwhile.length,
+    worthwhileLaterCount: later.length,
+  };
+}
+
 export function hasNews(digest: Digest): boolean {
   return digest.worthwhile.length > 0 || digest.auctions.length > 0;
 }
 
-export type DigestEntry = { analysis: LotAnalysis; opportunity: Opportunity };
+const todayAuctionSchema = object({
+  address: string(),
+  opportunityId: string(),
+  startsAt: nullable(string()),
+  startsOn: string(),
+});
+export const todaySummarySchema = object({
+  auctions: pipe(array(todayAuctionSchema), readonly()),
+  belowTargetCount: number(),
+  worthwhileCount: number(),
+  worthwhileLaterCount: number(),
+});
+
+export type TodaySummary = InferOutput<typeof todaySummarySchema>;
+
+type DigestAnalysis = {
+  judgment: LotJudgment['judgment'];
+  stageJudgments: LotJudgment['stageJudgments'];
+  stageWait: LotJudgment['stageWait'];
+};
+
+export type DigestEntry = { analysis: DigestAnalysis; opportunity: Opportunity };

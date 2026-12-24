@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import type { FunnelLane, FunnelMoves } from '#source/client/features/funnel/funnel-moves';
 import type { FormSubmit } from '#source/client/forms';
 import type { FunnelView } from '#source/contract/api';
-import type { OpportunityListItem } from '#source/contract/shared';
+import type { FunnelLot } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook, HandleButton } from '#source/client/design-system/button';
@@ -371,29 +371,19 @@ function ReasonDialog(props: ReasonDialogProps): ReactNode {
 
 type FunnelLaneProps = { lane: FunnelLane; moves: FunnelMoves };
 
-type CardBodyProps = {
-  column: FunnelColumn;
-  item: OpportunityListItem;
-  look: CardLook;
-  note: string | null;
-};
+type CardBodyProps = { column: FunnelColumn; item: FunnelLot; look: CardLook; note: string | null };
 
-type CardSummaryProps = { item: OpportunityListItem };
+type CardSummaryProps = { item: FunnelLot };
 
 type DiscardNote = FunnelView['discards'][number];
 
 type DiscardedLotsProps = { moves: FunnelMoves; notes: readonly DiscardNote[] };
 
-type FunnelCardProps = {
-  item: OpportunityListItem;
-  look: CardLook;
-  moves: FunnelMoves;
-  note: string | null;
-};
+type FunnelCardProps = { item: FunnelLot; look: CardLook; moves: FunnelMoves; note: string | null };
 
-type ReasonDialogProps = { items: readonly OpportunityListItem[]; moves: FunnelMoves };
+type ReasonDialogProps = { items: readonly FunnelLot[]; moves: FunnelMoves };
 
-type FunnelLanesProps = { items: readonly OpportunityListItem[]; moves: FunnelMoves };
+type FunnelLanesProps = { items: readonly FunnelLot[]; moves: FunnelMoves };
 
 type FunnelPauseProps = {
   assumptions: FunnelView['group']['assumptions'];

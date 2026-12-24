@@ -7,6 +7,7 @@ import type {
   GroupLotsView,
   GroupsView,
   ImportFinishRequest,
+  ImportHistoryView,
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
@@ -52,6 +53,10 @@ export async function loadGroupLots(
 
 export async function loadFunnel(groupId: string): Promise<FunnelView> {
   return callApi(endpoints.funnel, { body: null, parameters: { groupId } });
+}
+
+export async function loadImportHistory(groupId: string): Promise<ImportHistoryView> {
+  return callApi(endpoints.importHistory, { body: null, parameters: { groupId } });
 }
 
 export async function loadBids(groupId: string): Promise<BidsView> {

@@ -1,20 +1,17 @@
 import { expect, test } from 'vitest';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
-import {
-  AnalysisDepth,
-  analyzeOpportunity,
-  analyzeRecords,
-  groupRecords,
-} from '#source/application/analysis';
+import { analyzeOpportunity, analyzeRecords, groupRecords } from '#source/application/analysis';
 import { groupBids, recordBid } from '#source/application/bids';
 import { recordDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { importLots } from '#source/application/list-import';
 import { recordLotField } from '#source/application/lot-fields';
+import { AnalysisDepth } from '#source/application/lot-judgment';
 import { listOpportunities } from '#source/application/opportunities';
 import { showLot } from '#source/application/scenario-editing';
 import { castVote } from '#source/application/votes';
+import { confirmedFieldCount } from '#source/client/lot-facts-text';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
@@ -126,6 +123,35 @@ test('analyzes every lot of a group read at once exactly as it analyzes one lot'
   );
   expect(fresh.tasks).toEqual(alone.tasks);
   await expect(ports.scenarios.find(unopened.id)).resolves.toBeNull();
+});
+
+test('lists every lot with the numbers its page shows', async () => {
+  const { first, opportunity, ports } = await referenceDeal();
+  await addRecords(ports, first, opportunity);
+  await importLots(
+    ports,
+    first,
+    opportunity.groupId,
+    [sampleLot({ sourceIdentifier: 'unopened' })],
+    'second.csv',
+  );
+  const items = await listOpportunities(ports, first, opportunity.groupId);
+  expect(items).toHaveLength(FEW_LOT_COUNT);
+  for (const item of items) {
+    const alone = await analyzeOpportunity(ports, item.opportunity, null, null);
+    expect(item.analysis).toMatchObject({
+      bidInCents: alone.bidInCents,
+      evaluation: alone.evaluation,
+      stageWait: alone.stageWait,
+      upcomingStage: alone.upcomingStage,
+    });
+    expect(item.analysis.judgment).toEqual({
+      ...alone.judgment,
+      maximumBidInCents: item.analysis.judgment.maximumBidInCents,
+    });
+    expect(item.confirmedFieldCount).toBe(confirmedFieldCount(alone));
+  }
+  expect(items.map((item) => item.confirmedFieldCount)).toEqual([1, 0]);
 });
 
 test('reads the latest vote of each person and every bid of each lot in a group', async () => {

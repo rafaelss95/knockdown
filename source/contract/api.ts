@@ -12,6 +12,7 @@ import {
 } from 'valibot';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
 import type { SimulatedGroup } from '#source/application/group-simulation';
+import type { ImportHistory } from '#source/application/import-history';
 import type { AcceptedInvitation } from '#source/application/invitations';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings';
 import type { SelectionResult } from '#source/application/lot-archive';
@@ -37,19 +38,14 @@ import type { ProfessionalReview } from '#source/domain/review';
 import type { SaleTerms } from '#source/domain/sale-terms';
 import { lotAnalysisSchema } from '#source/application/analysis';
 import { groupBidSchema } from '#source/application/bids';
+import { todaySummarySchema } from '#source/application/digest';
 import { discardNoteSchema } from '#source/application/discard-notes';
-import { feedEntrySchema } from '#source/application/funnel-moves';
 import { pendingInvitationSchema, receivedInvitationSchema } from '#source/application/invitations';
 import { listFilterSchema, listRangesSchema } from '#source/application/list-filter';
 import { importSummarySchema } from '#source/application/list-import';
-import { opportunityListItemSchema } from '#source/application/opportunities';
+import { funnelLotSchema, listedLotSchema } from '#source/application/listed-lots';
 import { groupDetailsSchema } from '#source/application/people';
-import {
-  digestSchema,
-  opportunitySchema,
-  personSchema,
-  purchaseGroupSchema,
-} from '#source/application/ports';
+import { opportunitySchema, personSchema, purchaseGroupSchema } from '#source/application/ports';
 import { lotViewSchema } from '#source/application/scenario-editing';
 import { decisionViewSchema, groupDecisionPlaceSchema } from '#source/application/votes';
 import { knownPlaceSchema } from '#source/domain/neighborhood';
@@ -90,13 +86,13 @@ export const funnelViewSchema = object({
   discards: pipe(array(discardNoteSchema), readonly()),
   group: purchaseGroupSchema,
   isAdmin: boolean(),
-  items: pipe(array(opportunityListItemSchema), readonly()),
+  items: pipe(array(funnelLotSchema), readonly()),
 });
 const lotListViewSchema = object({
   filter: listFilterSchema,
   matchCount: number(),
   page: object({
-    items: pipe(array(opportunityListItemSchema), readonly()),
+    items: pipe(array(listedLotSchema), readonly()),
     pageCount: number(),
     pageNumber: number(),
   }),
@@ -106,10 +102,8 @@ const lotListViewSchema = object({
 });
 export const groupLotsViewSchema = object({
   archivedCount: number(),
-  digest: digestSchema,
-  feed: pipe(array(feedEntrySchema), readonly()),
+  digest: todaySummarySchema,
   group: purchaseGroupSchema,
-  importFileIds: pipe(array(string()), readonly()),
   isAdmin: boolean(),
   list: lotListViewSchema,
 });
@@ -200,6 +194,8 @@ export type ImportPartRequest = {
   lines: readonly string[];
   origin: string;
 };
+
+export type ImportHistoryView = ImportHistory;
 
 export type ListingReadingRequest = ListingRequest;
 

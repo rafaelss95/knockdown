@@ -1,4 +1,4 @@
-import type { LotAnalysis } from '#source/contract/shared';
+import type { ListedLot, LotAnalysis } from '#source/contract/shared';
 
 const RULER_WIDTH_IN_PIXELS = 1000;
 const RULER_HEIGHT_IN_PIXELS = 24;
@@ -46,7 +46,7 @@ export function hammerPosition(geometry: RulerGeometry): number {
   return Math.max(0, geometry.hammer - HAMMER_HALF_WIDTH_IN_PIXELS);
 }
 
-export function rulerGeometry(analysis: LotAnalysis): RulerGeometry | null {
+export function rulerGeometry(analysis: RuledAnalysis): RulerGeometry | null {
   const result = analysis.evaluation.result;
   if (result == null) {
     return null;
@@ -65,6 +65,8 @@ export function rulerGeometry(analysis: LotAnalysis): RulerGeometry | null {
     sale: width(result.salePriceInCents),
   };
 }
+
+export type RuledAnalysis = Pick<ListedLot['analysis'], 'evaluation'>;
 
 type Segment = { start: number; width: number };
 

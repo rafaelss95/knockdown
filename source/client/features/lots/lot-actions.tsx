@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { lazy, useState } from 'react';
 import type { FormSubmit } from '#source/client/forms';
 import type { SelectionResultView } from '#source/contract/api';
-import type { OpportunityListItem } from '#source/contract/shared';
+import type { ListedLot } from '#source/contract/shared';
 import { archiveLots, moveLots, restoreLots } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
@@ -47,10 +47,7 @@ const moveColumns = [
   FunnelColumn.BID_PLACED,
 ] as const;
 
-export function useLotActions(
-  target: LotActionsTarget,
-  items: readonly OpportunityListItem[],
-): LotActions {
+export function useLotActions(target: LotActionsTarget, items: readonly ListedLot[]): LotActions {
   const notify = useNotify();
   const [problems, setProblems] = useState<readonly string[]>([]);
   const [busyAction, setBusyAction] = useState<LotAction | null>(null);
@@ -229,4 +226,4 @@ export type LotActions = {
 
 export type LotActionsTarget = { groupId: string; onDone: () => void };
 
-type LotMenuProps = { item: OpportunityListItem; target: LotActionsTarget };
+type LotMenuProps = { item: ListedLot; target: LotActionsTarget };
