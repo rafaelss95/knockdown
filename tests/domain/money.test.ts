@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   flooredQuotient,
+  medianInCents,
   percentageOfAmount,
   ratioInBasisPoints,
   roundedQuotient,
@@ -55,6 +56,23 @@ test('floors and rounds big integer quotients', () => {
     roundNegative: roundedQuotient(-DIVIDEND, DIVISOR),
     roundPositive: roundedQuotient(DIVIDEND, DIVISOR),
   }).toEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
+});
+
+test('takes the middle amount of a list in any order', () => {
+  expect(medianInCents([SMALLER_BID_SHARE_IN_CENTS, TOTAL_COST_IN_CENTS, PROFIT_IN_CENTS])).toBe(
+    SMALLER_BID_SHARE_IN_CENTS,
+  );
+});
+
+test('takes the rounded mean of the middle pair of an even list', () => {
+  expect(
+    medianInCents([
+      TOTAL_COST_IN_CENTS,
+      LARGER_BID_SHARE_IN_CENTS,
+      PROFIT_IN_CENTS,
+      SMALLER_BID_SHARE_IN_CENTS,
+    ]),
+  ).toBe(LARGER_BID_SHARE_IN_CENTS);
 });
 
 test('splits the reference bid and profit with the largest remainder method', () => {
