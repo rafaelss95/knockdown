@@ -168,7 +168,6 @@ async function groupLots(context: ApiContext): Promise<Response> {
     isAdmin: await isGroupAdmin(context.ports, context.actor.id, groupId),
     list: {
       filter: withKnownSpellings(filter, places),
-      matchCount: matches.length,
       page: pageOf(matches, pageNumberFrom(context.url.searchParams)),
       places,
       ranges: listRanges(activeItems),

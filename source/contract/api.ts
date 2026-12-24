@@ -94,7 +94,6 @@ export const funnelViewSchema = object({
 });
 const lotListViewSchema = object({
   filter: listFilterSchema,
-  matchCount: number(),
   page: object({
     items: pipe(array(opportunityListItemSchema), readonly()),
     pageCount: number(),

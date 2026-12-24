@@ -62,7 +62,6 @@ export function scenarioCases(scenario: Scenario, bidInCents: number): CaseRow[]
       returnOnTotalCostInBasisPoints: result.returnOnTotalCostInBasisPoints,
       salePriceInCents: result.salePriceInCents,
       scenarioCase,
-      totalCostInCents: result.totalCostInCents,
     });
   }
   return rows;
@@ -112,7 +111,6 @@ export const caseRowSchema = object({
   returnOnTotalCostInBasisPoints: nullable(number()),
   salePriceInCents: number(),
   scenarioCase: enum_(ScenarioCase),
-  totalCostInCents: number(),
 });
 
 export type CaseSettings = {

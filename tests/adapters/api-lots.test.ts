@@ -372,7 +372,7 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
       typedSharesInBasisPoints: [null, null],
     }),
   );
-  expect(simulated.opportunity.id).toBe(termed.opportunity.id);
+  expect(simulated.problems).toEqual([]);
   const simulationProblems = await Promise.all([
     problemsOf(client.post(`${lotPath}/group-simulation`, { shareMode: 'random' })),
     problemsOf(

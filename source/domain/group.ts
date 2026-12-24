@@ -189,7 +189,6 @@ export function groupPlan(
     members: memberPlans(scenario, result, members, weights),
     pocketBidLimitInCents: pocketLimit,
     pocketCeilingInCents: pocketCeiling(members, weights),
-    returnCeilingInCents: returnLimit,
     sharesInBasisPoints: sharesInBasisPoints(weights),
   };
 }
@@ -293,7 +292,6 @@ export const groupPlanSchema = object({
   members: pipe(array(memberPlanSchema), readonly()),
   pocketBidLimitInCents: nullable(number()),
   pocketCeilingInCents: nullable(number()),
-  returnCeilingInCents: nullable(number()),
   sharesInBasisPoints: pipe(array(number()), readonly()),
 });
 

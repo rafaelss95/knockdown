@@ -37,7 +37,7 @@ test('keeps a confirmed correction through later lists and shows every version',
     priceInCents: LOWER_PRICE_IN_CENTS,
     privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,
   });
-  const area = view.fields.find((entry) => entry.field === LotField.PRIVATE_AREA);
+  const area = view.analysis.fields.find((entry) => entry.field === LotField.PRIVATE_AREA);
   expect(area?.current).toMatchObject({
     authorName: owner.displayName,
     evidence: { evidenceClass: EvidenceClass.CONFIRMED, source: 'Property record' },
@@ -46,7 +46,7 @@ test('keeps a confirmed correction through later lists and shows every version',
     sampleLot().privateAreaInSquareDecimeters,
     MEASURED_AREA_IN_SQUARE_DECIMETERS,
   ]);
-  const price = view.fields.find((entry) => entry.field === LotField.PRICE);
+  const price = view.analysis.fields.find((entry) => entry.field === LotField.PRICE);
   expect(price?.current).toMatchObject({
     evidence: { evidenceClass: EvidenceClass.REPORTED, source: 'third.csv' },
     value: LOWER_PRICE_IN_CENTS,

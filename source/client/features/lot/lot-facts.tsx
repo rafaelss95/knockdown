@@ -57,7 +57,7 @@ export function LotFacts(props: LotFactsProps): ReactNode {
   return (
     <Panel anchorId={LotAnchor.FACTS} look={PanelLook.PLAIN} title={copy.lot.facts}>
       <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
-        {props.view.fields.map((entry) => (
+        {props.view.analysis.fields.map((entry) => (
           <FactItem
             entry={entry}
             key={contentKey(entry)}

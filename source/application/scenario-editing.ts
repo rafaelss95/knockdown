@@ -45,7 +45,6 @@ import { approvedAmountSchema } from '#source/domain/decision';
 import { evidenceProblem } from '#source/domain/evidence';
 import { isActiveColumn } from '#source/domain/funnel';
 import { lotLock, lotLockSchema } from '#source/domain/lot-edit';
-import { fieldViewSchema } from '#source/domain/lot-evidence';
 import { lotPhotos, lotPhotoSchema, photoCandidates } from '#source/domain/lot-photo';
 import { isShareInBasisPoints } from '#source/domain/money';
 import { RecordFlag } from '#source/domain/record-reading';
@@ -71,7 +70,6 @@ export async function showLot(
   const comparables = await ports.comparables.forOpportunity(opportunity.id);
   const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {
-    acquisitionYear,
     activities: await ports.activities.forOpportunity(opportunity.id),
     afterAuction:
       won == null
@@ -92,14 +90,11 @@ export async function showLot(
     ),
     comparables: comparables.map((entry) => ({
       comparable: entry.comparable,
-      createdAt: entry.createdAt,
-      createdBy: entry.createdBy,
       id: entry.id,
       pricePerSquareMeterInCents: pricePerSquareMeter(entry.comparable),
     })),
     debtGroups: debtGroups(analysis.debts, acquisitionYear, opportunity.lot.saleType),
     decisions: await decisionViews(ports, opportunity, people),
-    fields: analysis.fields,
     lock: lotLock(opportunity.lot),
     opportunity,
     people,
@@ -283,8 +278,6 @@ function isWholeOrNull(amount: number | null): boolean {
 const clashingLotSchema = object({ address: string(), opportunityId: string() });
 const pricedComparableSchema = object({
   comparable: comparableSchema,
-  createdAt: string(),
-  createdBy: string(),
   id: string(),
   pricePerSquareMeterInCents: number(),
 });
@@ -295,7 +288,6 @@ const saleTermsChangeSchema = object({
   terms: saleTermsSchema,
 });
 export const lotViewSchema = object({
-  acquisitionYear: nullable(number()),
   activities: pipe(array(activitySchema), readonly()),
   afterAuction: nullable(pipe(array(afterAuctionEntrySchema), readonly())),
   analysis: lotAnalysisSchema,
@@ -306,7 +298,6 @@ export const lotViewSchema = object({
   comparables: pipe(array(pricedComparableSchema), readonly()),
   debtGroups: pipe(array(debtGroupViewSchema), readonly()),
   decisions: pipe(array(decisionViewSchema), readonly()),
-  fields: pipe(array(fieldViewSchema), readonly()),
   lock: lotLockSchema,
   opportunity: opportunitySchema,
   people: pipe(array(personSchema), readonly()),
