@@ -17,7 +17,6 @@ export function identifierProblems(root: string): readonly string[] {
     .filter((filePath) => isChecked(filePath))
     .map((filePath) => ({ filePath, text: readFileSync(filePath, 'utf8') }));
   const allowed = referencedIdentifiers(texts);
-  allowed.add(skipLinkTarget);
   const problems: string[] = [];
   texts.forEach((file) => {
     problems.push(...fileIdentifierProblems(file, allowed));
@@ -28,7 +27,6 @@ export function identifierProblems(root: string): readonly string[] {
 export function pageIdentifierProblems(filePath: string, text: string): readonly string[] {
   const page = { filePath, text };
   const allowed = referencedIdentifiers([page]);
-  allowed.add(skipLinkTarget);
   return [fileIdentifierProblems(page, allowed), repeatedIdentifierProblems(page)].flat();
 }
 
@@ -46,7 +44,7 @@ function repeatedIdentifierProblems(page: SourceText): readonly string[] {
 }
 
 function referencedIdentifiers(texts: readonly SourceText[]): Set<string> {
-  const allowed = new Set<string>();
+  const allowed = new Set<string>([skipLinkTarget]);
   const pattern = new RegExp(String.raw`\b(?:${referenceAttributes.join('|')})="([^"]*)"`, 'gu');
   texts.forEach((file) => {
     addReferences(file.text, pattern, allowed);

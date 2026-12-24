@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { isCopyFile, parsedScript } from '#source/checks/file-kinds';
+import { parsedScript } from '#source/checks/file-kinds';
 
 const visibleAttributeNames = new Set(['alt', 'aria-label', 'placeholder', 'title']);
 
@@ -20,7 +20,7 @@ export function typescriptProblems(filePath: string, text: string): readonly str
     if (ts.isUnionTypeNode(node) && isLiteralUnion(node)) {
       problems.push(`${filePath} uses a literal union where an enum is required`);
     }
-    if (!isCopyFile(filePath) && ts.isJsxText(node) && hasLetters(node.getText())) {
+    if (ts.isJsxText(node) && hasLetters(node.getText())) {
       problems.push(
         `${filePath} has visible text outside source/client/copy.ts and source/client/texts`,
       );
@@ -41,7 +41,6 @@ function jsxAttributeProblems(filePath: string, node: ts.JsxAttribute): readonly
     problems.push(`${filePath} uses an inline style`);
   }
   if (
-    !isCopyFile(filePath) &&
     visibleAttributeNames.has(attributeName) &&
     node.initializer != null &&
     ts.isStringLiteral(node.initializer) &&

@@ -1,5 +1,10 @@
 import ts from 'typescript';
-import { everyNodeProblems, isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import {
+  everyNodeProblems,
+  isPackageJsonFile,
+  isScriptFile,
+  scriptKindForPath,
+} from '#source/checks/file-kinds';
 
 type LineSpan = { end: number; start: number };
 
@@ -84,7 +89,7 @@ function hasBlankLineBetween(source: ts.SourceFile, left: ts.Node, right: ts.Nod
 }
 
 export function formatterBlankLineProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.endsWith('package.json')) {
+  if (!isPackageJsonFile(filePath)) {
     return [];
   }
   if (text.includes('strip-function-blank-lines.ts') && text.includes('--check')) {

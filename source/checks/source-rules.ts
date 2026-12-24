@@ -10,11 +10,7 @@ import { booleanPrefixProblems } from '#source/checks/boolean-prefix-rules';
 import { deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
-import {
-  clientStyleEntryPath,
-  clientStyleText,
-  styleEntryProblems,
-} from '#source/checks/client-styles';
+import { clientStyleText, styleEntryProblems } from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
 import { copyNumberProblems } from '#source/checks/copy-number-rules';
@@ -28,13 +24,7 @@ import {
 } from '#source/checks/design-system-rules';
 import { endpointProblems } from '#source/checks/endpoint-rules';
 import { fileExtensionProblems } from '#source/checks/file-extension-rules';
-import {
-  isCssFile,
-  isModuleImportFile,
-  isOxfmtConfigFile,
-  isPackageJsonFile,
-  isTypeScriptSourceFile,
-} from '#source/checks/file-kinds';
+import { isCssFile, isModuleImportFile, isTypeScriptSourceFile } from '#source/checks/file-kinds';
 import { fileSizeProblems } from '#source/checks/file-size-rules';
 import { filenameProblems } from '#source/checks/filename-rules';
 import { listFiles } from '#source/checks/files';
@@ -80,13 +70,8 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...customPropertyNameProblems(root));
   problems.push(...identifierProblems(root));
   problems.push(...statusNamingProblems(root));
-  problems.push(...hoverTransformProblems(clientStyleEntryPath(), clientStyleText(root)));
-  problems.push(
-    ...styleEntryProblems(
-      root,
-      listFiles(root).filter((filePath) => isClientStylesheet(filePath)),
-    ),
-  );
+  problems.push(...hoverTransformProblems(clientStyleText(root)));
+  problems.push(...styleEntryProblems(root));
   problems.push(...folderDepthProblems(root));
   for (const filePath of listFiles(root)) {
     const text = readFileSync(filePath, 'utf8');
@@ -132,10 +117,8 @@ export function checkSourceRules(root: string): readonly string[] {
       problems.push(...typescriptProblems(filePath, text));
       continue;
     }
-    if (isOxfmtConfigFile(filePath) || isPackageJsonFile(filePath)) {
-      problems.push(...formatterCssProblems(filePath, text));
-      problems.push(...formatterBlankLineProblems(filePath, text));
-    }
+    problems.push(...formatterCssProblems(filePath, text));
+    problems.push(...formatterBlankLineProblems(filePath, text));
     if (isCssFile(filePath)) {
       css += text;
     }

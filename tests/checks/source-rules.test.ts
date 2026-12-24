@@ -357,22 +357,15 @@ describe('source rules', () => {
   test('rejects an id that no label or aria attribute needs', () => {
     const lookup = ['getElementBy', 'Id'].join('');
     const root = writeTree({
-      'page.html': '<button id="cart-toggle" type="button"></button>\n',
+      'page.html':
+        '<main id="content"></main>\n<h2 id="cart-title"></h2>\n<div aria-labelledby="cart-title"></div>\n<button id="cart-toggle" type="button"></button>\n',
       'shop.ts': `document.${lookup}("cart-toggle");\n`,
     });
     const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('gives cart-toggle an id'))).toBe(true);
+    expect(problems.filter((problem) => problem.includes('gives'))).toEqual([
+      expect.stringContaining('gives cart-toggle an id'),
+    ]);
     expect(problems.some((problem) => problem.includes('uses getElementById'))).toBe(true);
-  });
-  test('keeps the skip link target and an aria reference', () => {
-    const root = writeTree({
-      'page.html':
-        '<main id="content"></main>\n<h2 id="cart-title"></h2>\n<div aria-labelledby="cart-title"></div>\n',
-      'shop.ts': 'document.querySelector("[data-part=\'cart-toggle\']");\n',
-    });
-    const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('gives'))).toBe(false);
-    expect(problems.some((problem) => problem.includes('getElementById'))).toBe(false);
   });
   test('requires a boolean name to use an approved prefix', () => {
     const root = writeTree({ 'sample.ts': 'let ready = false;\n' });

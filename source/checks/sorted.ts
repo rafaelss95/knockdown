@@ -12,7 +12,7 @@ import {
 import { listFiles, relativePathOf } from '#source/checks/files';
 import { stripJsonComments } from '#source/checks/oxlint-rules';
 
-const LIST_MARKER_LENGTH = 2;
+const LIST_MARKER = '- ';
 const MIN_SORTABLE_LITERAL_COUNT = 2;
 const sortedLiteralRoots = new Set(['scripts', 'source']);
 
@@ -209,7 +209,7 @@ function literalCollectionProblems(filePath: string, text: string): string[] {
   const sourceFile = parsedScript(filePath, text);
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
-    if (ts.isVariableStatement(node) && hasConstModifier(node)) {
+    if (ts.isVariableStatement(node) && isConst(node)) {
       for (const declaration of node.declarationList.declarations) {
         problems.push(...literalCollectionBindingProblems(filePath, declaration));
       }
@@ -222,10 +222,7 @@ function literalCollectionProblems(filePath: string, text: string): string[] {
 
 const sortableLiteralPattern = /^[a-z0-9._-]+$/u;
 
-function hasConstModifier(node: ts.VariableStatement): boolean {
-  if (node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ConstKeyword) === true) {
-    return true;
-  }
+function isConst(node: ts.VariableStatement): boolean {
   return (node.declarationList.flags & ts.NodeFlags.Const) !== 0;
 }
 
@@ -359,27 +356,12 @@ function readmeListProblems(text: string): readonly string[] {
   return problems;
 }
 
-function readmeItems(body: string): string[] {
-  const items: string[] = [];
-  for (const line of body.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('- ')) {
-      items.push(trimmed.slice(LIST_MARKER_LENGTH).trim());
-      continue;
-    }
-    if (!trimmed.startsWith('|') || trimmed.startsWith('| ---') || trimmed.startsWith('| Source')) {
-      continue;
-    }
-    let cell = '';
-    for (const piece of trimmed.replace(/^\|/u, '').split('|')) {
-      cell = piece.trim();
-      break;
-    }
-    if (cell.length > 0 && cell !== 'Source') {
-      items.push(cell);
-    }
-  }
-  return items;
+function readmeItems(body: string): readonly string[] {
+  return body
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith(LIST_MARKER))
+    .map((line) => line.slice(LIST_MARKER.length).trim());
 }
 
 function isSorted(values: readonly string[]): boolean {
