@@ -96,11 +96,7 @@ test('plans with proportional shares once every contribution is known', async ()
 });
 
 test('adds only group members to a deal and removes them on request', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, , third] = people;
-  if (first == null || third == null) {
-    return;
-  }
+  const { first, opportunity, people, ports, third } = await referenceDeal();
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(addDealMember(ports, first, opportunity.id, stranger.id)).rejects.toThrow(
     ValidationError,

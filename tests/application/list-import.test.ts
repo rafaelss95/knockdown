@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import type { Database } from '#source/adapters/database/database';
 import type { ImportSummary } from '#source/application/list-import';
-import type { Activity, Person, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Activity, Ports } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
+import type { OwnerGroup } from '#tests/support/lot-setup';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { finishListImport, importListPart, importLots } from '#source/application/list-import';
 import { openSearch, saveSearch, signIn } from '#source/application/people';
@@ -26,12 +26,6 @@ const SECOND_LIST_KNOWN_COUNT = 3;
 const PART_QUERY_COUNT = 5;
 const FINISH_QUERY_COUNT = 3;
 
-async function setup(database: Database = sqliteDatabase()): Promise<Setup> {
-  const ports = testPorts(database);
-  const { group, owner } = await ownerGroup(ports);
-  return { group, owner, ports };
-}
-
 function numberedLots(lotCount: number, description: string = sampleLot().description): Lot[] {
   return Array.from({ length: lotCount }, (_, index) =>
     sampleLot({ description, sourceIdentifier: `lot-${String(index)}` }),
@@ -53,7 +47,7 @@ function addedSummaries(one: ImportSummary, other: ImportSummary): ImportSummary
 }
 
 async function importInParts(
-  { group, owner, ports }: Setup,
+  { group, owner, ports }: OwnerGroup,
   lots: readonly Lot[],
   origin: string,
 ): Promise<ImportSummary> {
@@ -72,7 +66,7 @@ async function importInParts(
   });
 }
 
-async function groupRecords({ group, ports }: Setup): Promise<GroupRecords> {
+async function groupRecords({ group, ports }: OwnerGroup): Promise<GroupRecords> {
   const opportunities = await ports.opportunities.forGroup(group.id);
   const lots: ImportedLot[] = [];
   for (const opportunity of opportunities) {
@@ -94,7 +88,7 @@ async function groupRecords({ group, ports }: Setup): Promise<GroupRecords> {
 
 async function importQueryCounts(lotCount: number): Promise<ImportQueryCounts> {
   const { counter, database } = countedDatabase(sqliteDatabase());
-  const { group, owner, ports } = await setup(database);
+  const { group, owner, ports } = await ownerGroup(testPorts(database));
   const lots = numberedLots(lotCount);
   const changedLots = lots.map((lot) => ({ ...lot, priceInCents: NEW_PRICE_IN_CENTS }));
   const createdQueryCount = await queriesOf(counter, async () =>
@@ -113,13 +107,13 @@ async function importQueryCounts(lotCount: number): Promise<ImportQueryCounts> {
 }
 
 async function firstListed(): Promise<FirstListed> {
-  const { group, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   const lot = sampleLot();
   await importLots(ports, owner, group.id, [lot], 'first.csv');
   return { group, lot, other: sampleLot({ sourceIdentifier: '2000000000002' }), owner, ports };
 }
 test('imports a list, skips lots outside the search, and records changes as versions', async () => {
-  const { group, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
   const inside = sampleLot();
   const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000001' });
@@ -161,7 +155,7 @@ test('marks a lot missing from a later list of the same state and restores it wh
 });
 
 test('logs the file, the states, and the rows the import could not read', async () => {
-  const { group, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   await importLots(
     ports,
     owner,
@@ -178,7 +172,7 @@ test('logs the file, the states, and the rows the import could not read', async 
 });
 
 test('keeps one opportunity for a lot listed twice in the same file', async () => {
-  const { group, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   const lot = sampleLot();
   const summary = await importLots(
     ports,
@@ -199,13 +193,17 @@ test('keeps one opportunity for a lot listed twice in the same file', async () =
 test('writes nothing when an import fails partway', async () => {
   const database = sqliteDatabase();
   const failure = { isOn: false };
-  const { group, owner, ports } = await setup({
-    batch: async (statements) => database.batch(statements),
-    prepare: (query) =>
-      database.prepare(
-        failure.isOn ? query.replace('INSERT INTO activities', 'INSERT INTO absent_table') : query,
-      ),
-  });
+  const { group, owner, ports } = await ownerGroup(
+    testPorts({
+      batch: async (statements) => database.batch(statements),
+      prepare: (query) =>
+        database.prepare(
+          failure.isOn
+            ? query.replace('INSERT INTO activities', 'INSERT INTO absent_table')
+            : query,
+        ),
+    }),
+  );
   failure.isOn = true;
   await expect(
     importLots(ports, owner, group.id, numberedLots(FEW_LOT_COUNT), 'list.csv'),
@@ -216,7 +214,7 @@ test('writes nothing when an import fails partway', async () => {
 });
 
 test('imports lots whose rows do not fit in one statement', async () => {
-  const { group, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   const lots = numberedLots(LONG_LOT_COUNT, 'a'.repeat(LONG_DESCRIPTION_LENGTH));
   await importLots(ports, owner, group.id, lots, 'list.csv');
   const opportunities = await ports.opportunities.forGroup(group.id);
@@ -228,8 +226,8 @@ test('imports lots whose rows do not fit in one statement', async () => {
 });
 
 test('imports a list in parts with the same result as one import', async () => {
-  const whole = await setup();
-  const parted = await setup();
+  const whole = await ownerGroup();
+  const parted = await ownerGroup();
   for (const { group, owner, ports } of [whole, parted]) {
     await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
   }
@@ -276,7 +274,7 @@ test('leaves the list flags and the list activity to the end of an import in par
 });
 
 test('reads only the lots of a part, never the whole group', async () => {
-  const { group, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   await importLots(ports, owner, group.id, numberedLots(MANY_LOT_COUNT), 'first.csv');
   const guarded: Ports = {
     ...ports,
@@ -300,7 +298,7 @@ test('reads only the lots of a part, never the whole group', async () => {
 });
 
 test('refuses a part or the end of an import from a person outside the group', async () => {
-  const { group, ports } = await setup();
+  const { group, ports } = await ownerGroup();
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(
     importListPart(ports, stranger, group.id, [sampleLot()], 'list.csv'),
@@ -321,7 +319,7 @@ test('imports a part and ends a list in the same number of queries however many 
   const counts: number[][] = [];
   for (const lotCount of [FEW_LOT_COUNT, MANY_LOT_COUNT]) {
     const { counter, database } = countedDatabase(sqliteDatabase());
-    const { group, owner, ports } = await setup(database);
+    const { group, owner, ports } = await ownerGroup(testPorts(database));
     const lots = numberedLots(lotCount);
     const partQueryCount = await queriesOf(counter, async () =>
       importListPart(ports, owner, group.id, lots, 'list.csv'),
@@ -349,7 +347,7 @@ test('imports a list in the same number of queries however many lots it has', as
   expect(many).toEqual(few);
 });
 
-type FirstListed = ListedPair & Setup;
+type FirstListed = ListedPair & OwnerGroup;
 
 type GroupRecords = { activities: readonly RecordedActivity[]; lots: readonly ImportedLot[] };
 
@@ -369,5 +367,3 @@ type ImportQueryCounts = {
 type ListedPair = { lot: Lot; other: Lot };
 
 type RecordedActivity = { detail: Activity['detail']; kind: ActivityKind };
-
-type Setup = { group: PurchaseGroup; owner: Person; ports: Ports };

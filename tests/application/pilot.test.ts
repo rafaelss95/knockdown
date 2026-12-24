@@ -26,13 +26,9 @@ const RECORD_LINK = 'https://example.test/record.pdf';
 const WHOLE_IN_BASIS_POINTS = 10_000;
 
 test('measures the pilot from the triage moves, the scenarios, and the bids', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
+  const { first, opportunity, people, ports } = await referenceDeal();
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
-  }
-  const [first] = people;
-  if (first == null) {
-    return;
   }
   await recordBid(
     ports,

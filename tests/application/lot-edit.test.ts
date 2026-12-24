@@ -1,9 +1,7 @@
 import { expect, test } from 'vitest';
-import type { Person, Ports } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
-import { importLots } from '#source/application/list-import';
 import { createOpportunity, editLot } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
@@ -13,7 +11,7 @@ import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { LotEditProblem, lockedLotFields } from '#source/domain/lot-edit';
 import { thirdNeighborhood } from '#tests/support/fake';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const NEW_PRICE_IN_CENTS = 8_200_000;
@@ -42,20 +40,15 @@ function editOf(lot: Lot): LotEdit {
   };
 }
 
-async function setup(): Promise<EditSetup> {
-  const { group, owner, ports } = await ownerGroup();
-  return { groupId: group.id, owner, ports };
-}
-
 test('edits every part of a lot registered by hand and records who changed what', async () => {
-  const { groupId, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   const manual = sampleLot({
     bathroomCount: null,
     kind: PropertyKind.UNIDENTIFIED,
     source: LotSource.MANUAL,
     sourceIdentifier: 'manual-1',
   });
-  const created = await createOpportunity(ports, owner, groupId, manual, links);
+  const created = await createOpportunity(ports, owner, group.id, manual, links);
   expect(lockedLotFields(created.lot)).toEqual([]);
   const edited = await editLot(ports, owner, created.id, {
     ...editOf(manual),
@@ -106,18 +99,11 @@ test('edits every part of a lot registered by hand and records who changed what'
 });
 
 test('keeps what came from the CAIXA list and lets a member fill what it left empty', async () => {
-  const { groupId, owner, ports } = await setup();
-  await importLots(
-    ports,
-    owner,
-    groupId,
-    [sampleLot({ bathroomCount: null, privateAreaInSquareDecimeters: null })],
-    'list.csv',
-  );
-  const [imported] = await ports.opportunities.forGroup(groupId);
-  if (imported == null) {
-    throw new RangeError('missing lot');
-  }
+  const { group, owner, ports } = await ownerGroup();
+  const imported = await importedSampleLot(ports, owner, group.id, {
+    bathroomCount: null,
+    privateAreaInSquareDecimeters: null,
+  });
   const locked = lockedLotFields(imported.lot);
   expect(locked).toContain(ListingField.PRICE);
   expect(locked).not.toContain(ListingField.BATHROOMS);
@@ -144,11 +130,11 @@ test('keeps what came from the CAIXA list and lets a member fill what it left em
 });
 
 test('hides the edit of a lot from people outside its group', async () => {
-  const { groupId, owner, ports } = await setup();
+  const { group, owner, ports } = await ownerGroup();
   const created = await createOpportunity(
     ports,
     owner,
-    groupId,
+    group.id,
     sampleLot({ source: LotSource.MANUAL }),
     links,
   );
@@ -157,5 +143,3 @@ test('hides the edit of a lot from people outside its group', async () => {
     AbsentResourceError,
   );
 });
-
-type EditSetup = { groupId: string; owner: Person; ports: Ports };
