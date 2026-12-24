@@ -2,6 +2,9 @@ import type { TestSpecification } from 'vitest/node';
 import { statSync } from 'node:fs';
 import { BaseSequencer } from 'vitest/node';
 
+const SCREEN_PROJECT = 'client';
+const SCREEN_WEIGHT = 5;
+
 export class SizeSequencer extends BaseSequencer {
   override shard(files: TestSpecification[]): Promise<TestSpecification[]> {
     const { shard } = this.ctx.config;
@@ -11,7 +14,7 @@ export class SizeSequencer extends BaseSequencer {
     const sizedFiles = files.map((file) => ({
       file,
       path: file.moduleId,
-      size: statSync(file.moduleId).size,
+      size: weightedSize(file.project.name, statSync(file.moduleId).size),
     }));
     const share = evenShares(sizedFiles, shard.count)[shard.index - 1] ?? [];
     return Promise.resolve(share.map(({ file }) => file));
@@ -32,6 +35,10 @@ export function evenShares<T extends SizedFile>(
     smallest.size += file.size;
   }
   return shares.map((share) => share.files);
+}
+
+export function weightedSize(project: string, size: number): number {
+  return project === SCREEN_PROJECT ? size * SCREEN_WEIGHT : size;
 }
 
 type SizedFile = { path: string; size: number };
