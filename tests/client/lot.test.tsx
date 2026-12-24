@@ -16,19 +16,19 @@ import {
   moneyLabel,
   openDialog,
   startingWith,
+  typeInto,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { sectionNamed } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
 
 const CASE_NAMES = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC].map(
   (scenarioCase) => scenarioCaseLabel(scenarioCase),
 );
 const COST_LINE = 'Reforma da cozinha';
-const FIRST_EMAIL = 'first@example.test';
 const LOT_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
 const TICK_COUNT = 3;
 
@@ -125,9 +125,7 @@ test('saves the scenario and shows what is missing to calculate', async () => {
     sectionNamed(screenCopy.scenario.title),
     screenCopy.scenario.edit,
   );
-  fireEvent.input(within(scenario).getByLabelText(moneyLabel(copy.lot.salePrice)), {
-    target: { value: '' },
-  });
+  typeInto(within(scenario).getByLabelText(moneyLabel(copy.lot.salePrice)), '');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(scenario).getByRole('button', { name: copy.action.save }));
   await expect(
@@ -140,15 +138,13 @@ test('saves the scenario and shows what is missing to calculate', async () => {
 test('adds, edits, and removes a cost line', async () => {
   await openReferenceLot();
   const form = await openDialog(sectionNamed(screenCopy.cost.sheet), screenCopy.cost.addLine);
-  fireEvent.input(within(form).getByLabelText(copy.common.label), { target: { value: COST_LINE } });
-  fireEvent.input(within(form).getByLabelText(`${copy.common.amount} / ${copy.common.rate}`), {
-    target: { value: '10.000,00' },
-  });
+  typeInto(within(form).getByLabelText(copy.common.label), COST_LINE);
+  typeInto(within(form).getByLabelText(`${copy.common.amount} / ${copy.common.rate}`), '10.000,00');
   await chooseOption(
     within(form).getByLabelText(screenCopy.review.evidence),
     screenCopy.onboarding.classConfirmed,
   );
-  fireEvent.input(within(form).getByLabelText(copy.lot.source), { target: { value: 'Orçamento' } });
+  typeInto(within(form).getByLabelText(copy.lot.source), 'Orçamento');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
@@ -158,7 +154,7 @@ test('adds, edits, and removes a cost line', async () => {
   expect(item).toHaveTextContent(screenCopy.onboarding.classConfirmed);
   fireEvent.click(within(item).getByRole('button'));
   const edit = await loadedDialog(await screen.findByRole('dialog', { name: COST_LINE }));
-  fireEvent.input(within(edit).getByLabelText(copy.common.label), { target: { value: 'Pintura' } });
+  typeInto(within(edit).getByLabelText(copy.common.label), 'Pintura');
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const painted = await within(sectionNamed(screenCopy.cost.sheet)).findByText('Pintura');

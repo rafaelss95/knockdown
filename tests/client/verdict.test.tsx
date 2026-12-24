@@ -18,7 +18,13 @@ import { PropertyKind } from '#source/domain/lot';
 import { emptySaleTerms } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, loadedDialog, openDialog, withAnyMoney } from '#tests/client/controls';
+import {
+  dialogClosed,
+  loadedDialog,
+  openDialog,
+  typeInto,
+  withAnyMoney,
+} from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
@@ -192,13 +198,9 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(within(panel).getByLabelText(screenCopy.assumption.renovation)).not.toHaveAttribute(
     'placeholder',
   );
-  fireEvent.input(target, { target: { value: '20' } });
-  fireEvent.input(within(panel).getByLabelText(screenCopy.assumption.renovation), {
-    target: { value: '15.000,00' },
-  });
-  fireEvent.input(within(panel).getByLabelText(screenCopy.scenario.monthsToSale), {
-    target: { value: '12' },
-  });
+  typeInto(target, '20');
+  typeInto(within(panel).getByLabelText(screenCopy.assumption.renovation), '15.000,00');
+  typeInto(within(panel).getByLabelText(screenCopy.scenario.monthsToSale), '12');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
@@ -212,9 +214,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(within(saved).getByLabelText(screenCopy.verdict.targetReturn)).toHaveValue('20,00');
   expect(within(saved).getByLabelText(screenCopy.assumption.renovation)).toHaveValue('15.000,00');
   expect(within(saved).getByLabelText(screenCopy.scenario.monthsToSale)).toHaveValue('12');
-  fireEvent.input(within(saved).getByLabelText(screenCopy.assumption.renovation), {
-    target: { value: '-5' },
-  });
+  typeInto(within(saved).getByLabelText(screenCopy.assumption.renovation), '-5');
   expect(within(saved).getByLabelText(screenCopy.assumption.renovation)).toHaveValue('5');
   fireEvent.click(within(saved).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
@@ -232,21 +232,11 @@ test('saves a sale price per square meter for a city', async () => {
     panelSection(screenCopy.assumption.title),
     screenCopy.assumption.edit,
   );
-  fireEvent.input(within(panel).getByLabelText(screenCopy.address.city), {
-    target: { value: sampleCity },
-  });
-  fireEvent.input(within(panel).getByLabelText(screenCopy.address.state), {
-    target: { value: 'to' },
-  });
-  fireEvent.input(within(panel).getByLabelText(screenCopy.address.neighborhood), {
-    target: { value: sampleNeighborhood },
-  });
-  fireEvent.input(within(panel).getByLabelText(copy.common.pricePerSquareMeter), {
-    target: { value: '2.500,00' },
-  });
-  fireEvent.input(within(panel).getByLabelText(screenCopy.assumption.renovationPerSquareMeter), {
-    target: { value: '300' },
-  });
+  typeInto(within(panel).getByLabelText(screenCopy.address.city), sampleCity);
+  typeInto(within(panel).getByLabelText(screenCopy.address.state), 'to');
+  typeInto(within(panel).getByLabelText(screenCopy.address.neighborhood), sampleNeighborhood);
+  typeInto(within(panel).getByLabelText(copy.common.pricePerSquareMeter), '2.500,00');
+  typeInto(within(panel).getByLabelText(screenCopy.assumption.renovationPerSquareMeter), '300');
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const saved = await openDialog(
@@ -293,8 +283,7 @@ test('warns that the verdicts use the system defaults until the group sets its t
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(PAUSED_NOTICE)).resolves.toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(screen.getByRole('button', { name: copy.group.target }));
-  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.target }));
+  const dialog = await openDialog(document.body, copy.group.target);
   const target = within(dialog).getByLabelText(screenCopy.verdict.targetReturn);
   fireEvent.change(target, { target: { value: '-5' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));

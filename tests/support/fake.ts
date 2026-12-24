@@ -65,10 +65,6 @@ export function fakeSource(): string {
   return faker.lorem.words({ max: 3, min: 1 });
 }
 
-export function containing(text: string): (name: string) => boolean {
-  return (name) => name.includes(text);
-}
-
 function unique(generate: () => string): string {
   let value = generate();
   while (usedValues.has(value)) {

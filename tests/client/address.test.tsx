@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
+import { startingWith } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 
@@ -24,14 +25,14 @@ test('drops a dialog route that no dialog of the page answers to', async () => {
   await waitFor(() => {
     expect(window.location.search).toBe('');
   });
-  expect(screen.queryByRole('dialog', { name: new RegExp(`^${copy.lot.edit}`, 'u') })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: startingWith(copy.lot.edit) })).toBeNull();
 });
 
 test('keeps a dialog route on the page that has the dialog', async () => {
   const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}?dialog=edit-lot&dialog=nonexistent`);
   await expect(
-    screen.findByRole('dialog', { name: new RegExp(`^${copy.lot.edit}`, 'u') }),
+    screen.findByRole('dialog', { name: startingWith(copy.lot.edit) }),
   ).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe('?dialog=edit-lot');
@@ -53,7 +54,7 @@ test('opens a dialog of the check tab from a direct link', async () => {
   const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}?${CHECK_TAB_SEARCH}&dialog=new-debt`);
   await expect(
-    screen.findByRole('dialog', { name: new RegExp(`^${screenCopy.debt.add}`, 'u') }),
+    screen.findByRole('dialog', { name: startingWith(screenCopy.debt.add) }),
   ).resolves.toBeVisible();
   await waitFor(() => {
     expect(window.location.search).toBe(`?${CHECK_TAB_SEARCH}&dialog=new-debt`);

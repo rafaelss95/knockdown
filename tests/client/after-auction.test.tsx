@@ -12,10 +12,9 @@ import { emptySaleTerms } from '#source/domain/sale-terms';
 import { markupProblems } from '#tests/client/clean-markup';
 import { containing } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleLot } from '#tests/support/ports';
 
-const FIRST_EMAIL = 'first@example.test';
 const BID_IN_CENTS = 9_000_000;
 const OTHER_ADDRESS = 'Rua Vizinha, 20';
 const OTHER_LOT_COUNT = 2;

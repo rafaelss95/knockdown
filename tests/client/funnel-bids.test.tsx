@@ -8,14 +8,12 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { lotNumberText } from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { markupProblems } from '#tests/client/clean-markup';
-import { chooseOption, moneyLabel, openDialog } from '#tests/client/controls';
+import { chooseOption, containing, moneyLabel, openDialog, typeInto } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf } from '#tests/support/api-client';
-import { referenceDeal } from '#tests/support/deal-setup';
-import { containing } from '#tests/support/fake';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
 
-const FIRST_EMAIL = 'first@example.test';
 const COLUMN_COUNT = 4;
 const HIGH_BID_IN_CENTS = 12_000_000;
 
@@ -63,9 +61,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   expect(document.title).toBe(pageTitle(copy.bid.title));
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const edit = await openDialog(row ?? document.body, copy.action.edit, copy.bid.edit);
-  fireEvent.input(within(edit).getByLabelText(moneyLabel(copy.bid.amount)), {
-    target: { value: '110.000,00' },
-  });
+  typeInto(within(edit).getByLabelText(moneyLabel(copy.bid.amount)), '110.000,00');
   await chooseOption(
     within(edit).getByLabelText(copy.bid.progressStatus),
     bidProgressStatusLabel(BidProgressStatus.WON),

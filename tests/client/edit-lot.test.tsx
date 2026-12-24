@@ -10,7 +10,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog, moneyLabel } from '#tests/client/controls';
+import { loadedDialog, moneyLabel, typeInto } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, jsonOf } from '#tests/support/api-client';
@@ -57,15 +57,9 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(sampleStreetAddress);
   expect(screen.getByLabelText(screenCopy.address.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.input(screen.getByLabelText(screenCopy.address.neighborhood), {
-    target: { value: sampleNeighborhood },
-  });
-  fireEvent.input(screen.getByLabelText(moneyLabel(screenCopy.auction.firstStagePrice)), {
-    target: { value: '82.000,00' },
-  });
-  fireEvent.input(screen.getByLabelText(screenCopy.property.floor), {
-    target: { value: String(FLOOR_NUMBER) },
-  });
+  typeInto(screen.getByLabelText(screenCopy.address.neighborhood), sampleNeighborhood);
+  typeInto(screen.getByLabelText(moneyLabel(screenCopy.auction.firstStagePrice)), '82.000,00');
+  typeInto(screen.getByLabelText(screenCopy.property.floor), String(FLOOR_NUMBER));
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(copy.lot.updated)).resolves.toBeVisible();
   await waitFor(() => {
@@ -94,7 +88,7 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   expect(screen.getByLabelText(copy.common.description)).toBeDisabled();
   expect(screen.getAllByText(copy.lot.lockedByImport).length).toBeGreaterThan(0);
   expect(screen.getByLabelText(screenCopy.filter.bathrooms)).toBeEnabled();
-  fireEvent.input(screen.getByLabelText(screenCopy.filter.bathrooms), { target: { value: '1' } });
+  typeInto(screen.getByLabelText(screenCopy.filter.bathrooms), '1');
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(

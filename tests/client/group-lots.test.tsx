@@ -41,12 +41,13 @@ import {
   slide,
   startingWith,
   toggleOptions,
+  typeInto,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { ReachedObserver } from '#tests/client/reached-observer';
 import { workerGroup, workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, joinGroup, newGroupPath, newHouse } from '#tests/support/api-client';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import {
   coastCity,
   sampleCity,
@@ -330,9 +331,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
     sampleNeighborhood,
   );
   await chooseOption(within(sheet).getByLabelText(screenCopy.property.garage), atLeastText(1));
-  fireEvent.input(within(sheet).getByLabelText(screenCopy.property.floor), {
-    target: { value: '2' },
-  });
+  typeInto(within(sheet).getByLabelText(screenCopy.property.floor), '2');
   fireEvent.click(within(sheet).getByRole('button', { name: screenCopy.filter.apply }));
   await waitFor(() => {
     expect(window.location.search).toBe(
@@ -344,9 +343,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   });
   expect(screen.getByRole('button', { name: filterCountText(PLACE_FILTER_COUNT) })).toBeVisible();
   expect(screen.getByRole('searchbox', { name: screenCopy.filter.search })).toHaveValue('');
-  fireEvent.input(screen.getByRole('searchbox', { name: screenCopy.filter.search }), {
-    target: { value: ' 10000 ' },
-  });
+  typeInto(screen.getByRole('searchbox', { name: screenCopy.filter.search }), ' 10000 ');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
   await waitFor(() => {
     expect(window.location.search).toBe(
@@ -394,7 +391,7 @@ test('undoes an automatic move from the notifications', async () => {
   await runDailyJob(worker.ports);
   openApplication(`/groups/${groupId}`);
   fireEvent.click(
-    await screen.findByRole('button', { name: new RegExp(`^${copy.notification.title}, `, 'u') }),
+    await screen.findByRole('button', { name: startingWith(`${copy.notification.title}, `) }),
   );
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.notification.title }),
@@ -422,9 +419,7 @@ test('saves a search for the person on this device and removes it', async () => 
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', { name: screenCopy.search.add }),
   );
-  fireEvent.input(within(dialog).getByLabelText(screenCopy.search.name), {
-    target: { value: SAVED_SEARCH_NAME },
-  });
+  typeInto(within(dialog).getByLabelText(screenCopy.search.name), SAVED_SEARCH_NAME);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(screenCopy.search.saved)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: screenCopy.search.title }));
@@ -474,9 +469,7 @@ test('tells when a search could not be saved or removed and lets the removal be 
     await screen.findByRole('dialog', { name: screenCopy.search.add }),
   );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  fireEvent.input(within(dialog).getByLabelText(screenCopy.search.name), {
-    target: { value: 'Terrenos' },
-  });
+  typeInto(within(dialog).getByLabelText(screenCopy.search.name), 'Terrenos');
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(screenCopy.search.saveFailed)).resolves.toBeVisible();
   expect(within(dialog).getByLabelText(screenCopy.search.name)).toHaveValue('Terrenos');
@@ -502,7 +495,7 @@ test('opens the lots of the first group from the start page', async () => {
 
 test('draws the mini ruler of a lot with a complete scenario', async () => {
   const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, 'first@example.test');
+  serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}`);
   await screen.findByRole('link', {
     name: startingWith(propertyKindLabel(PropertyKind.APARTMENT)),
@@ -570,9 +563,7 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   fireEvent.click(
     screen.getByRole('link', { name: startingWith(propertyKindLabel(PropertyKind.APARTMENT)) }),
   );
-  const map = await screen.findByRole('link', {
-    name: (name: string) => name.startsWith(sampleAddress),
-  });
+  const map = await screen.findByRole('link', { name: startingWith(sampleAddress) });
   expect(map.getAttribute('href')).toContain(
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sampleAddress)}`,
   );

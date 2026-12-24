@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { FormFields } from '#source/client/features/common/form-fields';
 import { formRequest } from '#source/client/forms';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { maximumGroupNameLength } from '#source/domain/group';
 import { markupProblems } from '#tests/client/clean-markup';
+import { typeInto } from '#tests/client/controls';
 import { exampleGroupName } from '#tests/support/fake';
 
 const EMAIL_LABEL = 'E-mail de exemplo';
@@ -28,7 +29,7 @@ test('draws each field of a form by its kind, with the limits the API checks', (
   expect(name).toHaveValue(exampleGroupName);
   expect(name).toBeRequired();
   expect(name).toHaveAccessibleDescription(NAME_HINT);
-  fireEvent.input(name, { target: { value: 'x'.repeat(maximumGroupNameLength + 1) } });
+  typeInto(name, 'x'.repeat(maximumGroupNameLength + 1));
   expect(name).toHaveValue('x'.repeat(maximumGroupNameLength));
   expect(screen.getByLabelText(EMAIL_LABEL)).toHaveAttribute('type', 'email');
   expect(markupProblems(document.body.innerHTML)).toEqual([]);

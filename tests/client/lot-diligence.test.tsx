@@ -39,7 +39,6 @@ import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
   dialogClosed,
-  loadedDialog,
   moneyLabel,
   openDialog,
   shownDialog,
@@ -64,17 +63,15 @@ const READING_TITLE = screenCopy.reading.change;
 const AUCTIONEER = fakeCompany();
 const PRICE_SOURCE = fakeSource();
 
-async function openNewLot(): Promise<string> {
+async function openNewLot(): Promise<void> {
   const { opportunityId } = await workerGroupWithHouse();
   await import('#source/client/features/lot/lot-screen');
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 1 });
-  return opportunityId;
 }
 
 async function openFact(label: string): Promise<HTMLElement> {
-  const facts = panelSection(copy.lot.facts);
-  fireEvent.click(within(facts).getByRole('button', { name: new RegExp(`^${label}`, 'u') }));
+  fireEvent.click(factRow(label));
   return screen.findByRole('dialog', { name: label });
 }
 
@@ -84,9 +81,7 @@ async function saveFact(form: HTMLElement): Promise<void> {
 }
 
 function factRow(label: string): HTMLElement {
-  return within(panelSection(copy.lot.facts)).getByRole('button', {
-    name: new RegExp(`^${label}`, 'u'),
-  });
+  return within(panelSection(copy.lot.facts)).getByRole('button', { name: startingWith(label) });
 }
 
 test('records a value of the lot with its evidence and keeps its history', async () => {
@@ -251,13 +246,10 @@ test('saves the sale terms and lists their versions', async () => {
 
 test('saves the links of the documents and answers the checklist', async () => {
   await openNewLot();
-  fireEvent.click(
-    within(panelSection(copy.common.documents)).getByRole('button', {
-      name: startingWith(screenCopy.reading.noticeLink),
-    }),
-  );
-  const documents = await loadedDialog(
-    await screen.findByRole('dialog', { name: copy.lot.editLinks }),
+  const documents = await openDialog(
+    panelSection(copy.common.documents),
+    startingWith(screenCopy.reading.noticeLink),
+    copy.lot.editLinks,
   );
   typeInto(
     within(documents).getByLabelText(screenCopy.reading.noticeLink),
@@ -286,12 +278,7 @@ test('saves the links of the documents and answers the checklist', async () => {
 
 test('records a debt the buyer pays and removes it', async () => {
   await openNewLot();
-  fireEvent.click(
-    within(panelSection(screenCopy.debt.title)).getByRole('button', { name: screenCopy.debt.add }),
-  );
-  const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: screenCopy.debt.add }),
-  );
+  const dialog = await openDialog(panelSection(screenCopy.debt.title), screenCopy.debt.add);
   expect(within(dialog).queryByLabelText(screenCopy.debt.otherWhat)).toBeNull();
   await chooseOption(
     within(dialog).getByLabelText(screenCopy.debt.kind),
@@ -362,12 +349,10 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
     `${screenCopy.reading.recordRisk}: ${riskLevelLabel(RiskLevel.LOW)}.`,
   );
   const reading = await openDialog(panel, READING_TITLE);
-  fireEvent.input(within(reading).getByLabelText(screenCopy.reading.recordText), {
-    target: {
-      value:
-        'R.2 Hipoteca em favor do banco. Av.3 Penhora do imóvel. Av.4 Penhora do imóvel. Av.5 Cancelamento da penhora da Av.3. R.6 Usufruto vitalício. Imóvel foreiro à União.',
-    },
-  });
+  typeInto(
+    within(reading).getByLabelText(screenCopy.reading.recordText),
+    'R.2 Hipoteca em favor do banco. Av.3 Penhora do imóvel. Av.4 Penhora do imóvel. Av.5 Cancelamento da penhora da Av.3. R.6 Usufruto vitalício. Imóvel foreiro à União.',
+  );
   fireEvent.click(within(reading).getByRole('button', { name: screenCopy.reading.markFromText }));
   expect(
     within(reading).getByRole('checkbox', { name: recordFlagLabel(RecordFlag.MORTGAGE) }),

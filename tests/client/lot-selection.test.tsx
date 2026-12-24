@@ -28,7 +28,9 @@ import {
   anyOf,
   chooseOption,
   loadedDialog,
+  startingWith,
   toggleOptions,
+  typeInto,
   withAnyShortDate,
 } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
@@ -147,9 +149,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   const dialog = await moveChosen(1, FunnelColumn.DISCOVERED);
   await expect(within(dialog).findByText(problemText('reason-required'))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DILIGENCE);
-  fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
-    target: { value: fakeSource() },
-  });
+  typeInto(within(dialog).getByLabelText(copy.common.reason), fakeSource());
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(movedLotsText(FunnelColumn.DISCOVERED, 1))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DISCOVERED);
@@ -302,7 +302,7 @@ test('shows the checks only while selecting and leaves no link or menu behind th
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
   const rows = screen.getAllByRole('row');
   expect(rows.some((row) => row.querySelector('a.stretched-link') != null)).toBe(true);
-  const menuName = new RegExp(`^${lotActionsLabel('')}`, 'u');
+  const menuName = startingWith(lotActionsLabel(''));
   expect(screen.getAllByRole('button', { name: menuName })).toHaveLength(streets.length);
   fireEvent.click(select);
   const cancel = screen.getByRole('button', { name: copy.action.cancel });

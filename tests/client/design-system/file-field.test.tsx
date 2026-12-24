@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { FileField } from '#source/client/design-system/file-field';
-import { containing, fakeLabel } from '#tests/support/fake';
+import { containing } from '#tests/client/controls';
+import { fakeLabel } from '#tests/support/fake';
 
 const FILE_LABEL = fakeLabel();
 const FILE_HINT = fakeLabel();

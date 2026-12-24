@@ -8,8 +8,9 @@ import { initialsOf } from '#source/client/account';
 import { copy, pageTitle, problemTexts } from '#source/client/copy';
 import { termsSections } from '#source/client/texts/content';
 import { markupProblems } from '#tests/client/clean-markup';
-import { loadedDialog } from '#tests/client/controls';
+import { loadedDialog, typeInto } from '#tests/client/controls';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
+import { smallScreen } from '#tests/client/small-screen';
 import {
   fakePersonName,
   familyGroupName,
@@ -97,7 +98,6 @@ test('lists the identity, the theme, the terms and the sign out in the account m
     '/cdn-cgi/access/logout',
   );
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  fireEvent.click(terms);
 });
 
 test('renames the account from the account menu', async () => {
@@ -124,14 +124,12 @@ test('renames the account from the account menu', async () => {
     await screen.findByRole('dialog', { name: copy.account.yourName }),
   );
   expect(within(naming).getByLabelText(copy.account.name)).toHaveValue('owner');
-  fireEvent.input(within(naming).getByLabelText(copy.account.name), { target: { value: '   ' } });
+  typeInto(within(naming).getByLabelText(copy.account.name), '   ');
   fireEvent.click(within(naming).getByRole('button', { name: copy.action.save }));
   await expect(within(naming).findByRole('alert')).resolves.toHaveTextContent(
     problemTexts['display-name'] ?? '',
   );
-  fireEvent.input(within(naming).getByLabelText(copy.account.name), {
-    target: { value: NEW_NAME },
-  });
+  typeInto(within(naming).getByLabelText(copy.account.name), NEW_NAME);
   fireEvent.click(within(naming).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(copy.account.nameSaved)).resolves.toBeVisible();
   await waitFor(() => {
@@ -258,18 +256,11 @@ test('switches to the lots of another group from a lot page', async () => {
 });
 
 test('puts the vocabulary in the account menu on a small screen', async () => {
-  vi.stubGlobal('matchMedia', () => ({
-    addEventListener: () => null,
-    matches: true,
-    removeEventListener: () => null,
-  }));
+  smallScreen();
   serveLocalWorker();
-  open('/nowhere');
-  const avatar = await within(appBar()).findByText('OW');
-  fireEvent.click(avatar.closest('button') ?? avatar);
+  await openAccountMenu();
   const vocabulary = await screen.findByRole('link', { name: copy.vocabulary.title });
   expect(vocabulary).toHaveAttribute('href', '/vocabulary');
-  fireEvent.click(vocabulary);
 });
 
 test('shows a strip while the device is offline', async () => {

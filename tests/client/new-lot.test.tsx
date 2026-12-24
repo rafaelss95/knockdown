@@ -20,6 +20,7 @@ import {
   containing,
   moneyLabel,
   startingWith,
+  typeInto,
 } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroup } from '#tests/client/worker-lots';
@@ -57,7 +58,7 @@ const FULL_LISTING = [
 const LISTING = `Casa com ${LINK_BEDROOMS_QUOTE} e 44,25 m² de área privativa. Valor de Avaliação: R$ 150.000,00. Cidade: Cidade Exemplo/TO`;
 
 function type(label: string, value: string): void {
-  fireEvent.input(screen.getByLabelText(label), { target: { value } });
+  typeInto(screen.getByLabelText(label), value);
 }
 
 async function openManualEntry(path: string): Promise<void> {
