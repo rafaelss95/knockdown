@@ -31,37 +31,38 @@ const BID_STEP_IN_REAIS = 100;
 const LARGE_STEP_IN_REAIS = 1000;
 
 export function DealRuler(props: DealRulerProps): ReactNode {
-  const [base, setBase] = useState(props.analysis);
-  const [shown, setShown] = useState(props.analysis);
+  const { analysis, opportunity } = props.view;
+  const [base, setBase] = useState(analysis);
+  const [shown, setShown] = useState(analysis);
   const [bidInReais, setBidInReais] = useState(
-    (props.analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL,
+    (analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL,
   );
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestCount = useRef(0);
   const action = useViewAction<LotPageView>(props.onView);
   const notify = useNotify();
-  if (base !== props.analysis) {
-    setBase(props.analysis);
-    setShown(props.analysis);
-    setBidInReais((props.analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL);
+  if (base !== analysis) {
+    setBase(analysis);
+    setShown(analysis);
+    setBidInReais((analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL);
   }
   const simulate = async (reais: number): Promise<void> => {
     const bidInCents = Math.round(reais * CENTS_PER_REAL);
     requestCount.current += 1;
     const requestNumber = requestCount.current;
     try {
-      const view = await simulateBid(props.opportunityId, bidInCents);
+      const view = await simulateBid(opportunity.id, bidInCents);
       if (requestNumber === requestCount.current) {
         setShown(view.analysis);
       }
     } catch {
-      setShown(props.analysis);
+      setShown(analysis);
     }
   };
   const applyToScenario = async (): Promise<void> => {
-    const { scenario } = props.analysis;
+    const { scenario } = analysis;
     const isSaved = await action.run(async () =>
-      saveScenario(props.opportunityId, {
+      saveScenario(opportunity.id, {
         monthsToSale: scenario.monthsToSale,
         plannedBidInCents: Math.round(bidInReais * CENTS_PER_REAL),
         salePriceEvidence: scenario.salePriceEvidence,
@@ -90,7 +91,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
     },
     [],
   );
-  return props.analysis.evaluation.result ? (
+  return analysis.evaluation.result ? (
     <Panel
       look={PanelLook.PLAIN}
       note={screenCopy.verdict.rulerHelp}
@@ -99,10 +100,10 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       <RulerDrawing analysis={shown} />
       <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
         {screenCopy.verdict.pocketBidLimit}{' '}
-        {formatMoney(props.analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
-        {formatMoney(props.analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
-        {formatMoney(props.analysis.breakEven?.bidLimitInCents ?? null)} · {copy.lot.salePrice}{' '}
-        {formatMoney(props.analysis.evaluation.result.salePriceInCents)}
+        {formatMoney(analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
+        {formatMoney(analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
+        {formatMoney(analysis.breakEven?.bidLimitInCents ?? null)} · {copy.lot.salePrice}{' '}
+        {formatMoney(analysis.evaluation.result.salePriceInCents)}
       </Paragraph>
       <RulerFigures analysis={shown} />
       <InlineForm
@@ -115,7 +116,7 @@ export function DealRuler(props: DealRulerProps): ReactNode {
         <ScrubSlider
           label={copy.bid.amount}
           largeStep={LARGE_STEP_IN_REAIS}
-          maximum={props.analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
+          maximum={analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
           minimum={0}
           onChange={schedule}
           step={BID_STEP_IN_REAIS}
@@ -183,10 +184,6 @@ function RulerFigures(props: RulerPartProps): ReactNode {
   ) : null;
 }
 
-type DealRulerProps = {
-  analysis: LotAnalysis;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-};
+type DealRulerProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type RulerPartProps = { analysis: LotAnalysis };

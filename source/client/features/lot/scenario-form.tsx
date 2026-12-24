@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { LotPageView, ScenarioRequest } from '#source/contract/api';
-import type { LotAnalysis } from '#source/contract/shared';
 import { saveScenario } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { ButtonSize } from '#source/client/design-system/button';
@@ -19,7 +18,8 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
-  const { scenario } = props;
+  const { analysis, opportunity } = props.view;
+  const { scenario } = analysis;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.title}>
       <FigureList
@@ -40,7 +40,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         doneText={screenCopy.scenario.saved}
         isSaving={action.isSaving()}
         onSubmit={async (form) =>
-          action.run(async () => saveScenario(props.opportunityId, scenarioFrom(form)))
+          action.run(async () => saveScenario(opportunity.id, scenarioFrom(form)))
         }
         problems={action.problems()}
         route="scenario"
@@ -90,8 +90,4 @@ function scenarioFrom(form: FormData): ScenarioRequest {
   };
 }
 
-type ScenarioFormProps = {
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-  scenario: LotAnalysis['scenario'];
-};
+type ScenarioFormProps = { onView: (view: LotPageView) => void; view: LotPageView };

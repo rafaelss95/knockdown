@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import type { CostLineRequest, LotPageView } from '#source/contract/api';
-import type { LotAnalysis, StoredCostLine } from '#source/contract/shared';
+import type { StoredCostLine } from '#source/contract/shared';
 import type { CostLine } from '#source/domain/cost-line';
 import { removeCostLine, saveCostLine } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
@@ -43,24 +43,25 @@ const kindOptions = optionsOf(Object.values(CostLineKind), costKindLabel);
 const timingOptions = optionsOf(Object.values(CostTiming), timingLabel);
 
 export function CostSheet(props: CostSheetProps): ReactNode {
+  const { analysis, opportunity } = props.view;
   const amountAt = (index: number): number | null =>
-    props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
+    analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.cost.sheet}>
       <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
-        {props.analysis.scenario.costLines.map((line, index) => (
+        {analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
             amountInCents={amountAt(index)}
-            itemizedInCents={props.analysis.evaluation.result?.itemizedInCents ?? null}
+            itemizedInCents={analysis.evaluation.result?.itemizedInCents ?? null}
             key={contentKey(line)}
             line={line}
             onView={props.onView}
-            opportunityId={props.opportunityId}
+            opportunityId={opportunity.id}
           />
         ))}
-        {props.analysis.debtLine ? <DebtCostLine line={props.analysis.debtLine} /> : null}
+        {analysis.debtLine ? <DebtCostLine line={analysis.debtLine} /> : null}
       </List.Root>
-      <CostLineDialog line={null} onView={props.onView} opportunityId={props.opportunityId} />
+      <CostLineDialog line={null} onView={props.onView} opportunityId={opportunity.id} />
     </Panel>
   );
 }
@@ -253,10 +254,6 @@ type CostLineItemProps = {
   opportunityId: string;
 };
 
-type CostSheetProps = {
-  analysis: LotAnalysis;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-};
+type CostSheetProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type DebtCostLineProps = { line: CostLine };

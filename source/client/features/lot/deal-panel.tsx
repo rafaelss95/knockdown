@@ -76,7 +76,6 @@ export function DealPanel(props: DealPanelProps): ReactNode {
             key={member.personId}
             member={member}
             onView={props.onView}
-            opportunityId={opportunityId}
             view={props.view}
           />
         ))}
@@ -112,7 +111,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         triggerLook={ButtonLook.SECONDARY}
         triggerSize={ButtonSize.SMALL}
       >
-        {() => <SimulationTool lot={props.view} opportunityId={opportunityId} />}
+        {() => <SimulationTool lot={props.view} />}
       </Dialog>
     </Panel>
   );
@@ -125,7 +124,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
     props.view.analysis.groupPlan?.limitingMemberIndexes.includes(props.index) === true;
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () =>
-      updateDealMember(props.opportunityId, props.member.personId, {
+      updateDealMember(props.view.opportunity.id, props.member.personId, {
         maximumContributionInCents: optionalCents(form, 'maximumContribution'),
         role: enumValue(Object.values(MemberRole), formText(form, 'role')) ?? MemberRole.MEMBER,
         typedShareInBasisPoints: optionalBasisPoints(form, 'typedShare'),
@@ -217,6 +216,5 @@ type MemberItemProps = {
   index: number;
   member: DealMember;
   onView: (view: LotPageView) => void;
-  opportunityId: string;
   view: LotPageView;
 };

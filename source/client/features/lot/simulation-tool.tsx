@@ -43,7 +43,7 @@ import { ShareMode } from '#source/domain/group';
 const EXTRA_ROW_COUNT = 2;
 
 export function SimulationTool(props: SimulationToolProps): ReactNode {
-  const { lot, opportunityId } = props;
+  const { lot } = props;
   const [simulated, setSimulated] = useState<GroupSimulationView | null>(null);
   const action = useViewAction<GroupSimulationView>(setSimulated);
   const rows: readonly SimulationRow[] = [
@@ -60,7 +60,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
   ];
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    await action.run(async () => simulateGroup(opportunityId, simulationFrom(form)));
+    await action.run(async () => simulateGroup(lot.opportunity.id, simulationFrom(form)));
   };
   return (
     <Stack gap={Space.XLARGE}>
@@ -222,4 +222,4 @@ type MemberPlan = GroupPlan['members'][number];
 
 type SimulationRow = { contribution: string; key: string; share: string };
 
-type SimulationToolProps = { lot: LotPageView; opportunityId: string };
+type SimulationToolProps = { lot: LotPageView };
