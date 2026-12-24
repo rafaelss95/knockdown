@@ -21,7 +21,7 @@ import { Tooltip } from '#source/client/design-system/tooltip';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 
-export const Dialog: (props: DialogProps) => ReactNode = DialogFrame;
+export const Dialog: (props: DialogFrameProps) => ReactNode = DialogFrame;
 
 function DialogFormRoot(props: DialogFormProps): ReactNode {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -158,8 +158,6 @@ export const DialogForm = {
   Root: DialogFormRoot,
 } as const;
 
-type DialogProps = DialogFrameProps & RequiredRoute;
-
 type DialogCancelProps = { onClick: () => void };
 
 type DialogFormProps = {
@@ -172,8 +170,6 @@ type DialogFormProps = {
 };
 
 type DialogActionsProps = { children: ReactNode };
-
-type RequiredRoute = { route: string };
 
 type SheetFormProps = {
   actions: ReactNode;
