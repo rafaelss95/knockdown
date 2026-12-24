@@ -3,7 +3,6 @@ import { useState } from 'react';
 import type { RequestedBid } from '#source/client/features/common/bid-form';
 import type { LotPageView } from '#source/contract/api';
 import type { BidView, LotAnalysis } from '#source/contract/shared';
-import type { BidTerms } from '#source/domain/bid';
 import { changeBidProgressStatus, placeBid, simulateBid, undoBid } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
@@ -11,33 +10,22 @@ import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
+import { Fieldset } from '#source/client/design-system/form-section';
 import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
 import { Alignment, Direction, Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
-import { MoneyField } from '#source/client/design-system/money-field';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { ProblemList } from '#source/client/design-system/problem-list';
-import { SelectField } from '#source/client/design-system/select-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
-import { bidFrom } from '#source/client/features/common/bid-form';
-import { paymentOptions } from '#source/client/features/common/payment-options';
+import { BidFields, DEFAULT_STAGE_COUNT } from '#source/client/features/common/bid-fields';
+import { bidFrom, bidTermsText } from '#source/client/features/common/bid-form';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { centsToField, formatMoney } from '#source/client/format';
+import { formatMoney } from '#source/client/format';
 import { submittedForm } from '#source/client/forms';
-import {
-  bidProgressStatusLabel,
-  paymentMethodLabel,
-  stageLabel,
-} from '#source/client/texts/group-labels';
+import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { BidProgressStatus } from '#source/domain/bid';
-
-const DEFAULT_STAGE_COUNT = 2;
-const progressStatusOptions = [BidProgressStatus.PLANNED, BidProgressStatus.PLACED].map(
-  (progressStatus) => ({ label: bidProgressStatusLabel(progressStatus), value: progressStatus }),
-);
 
 function needsConfirmation(progressStatus: BidProgressStatus): boolean {
   switch (progressStatus) {
@@ -56,14 +44,15 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const listAction = useViewAction<LotPageView>(props.onView);
   const [pending, setPending] = useState<PendingBid | null>(null);
+  const { analysis, saleTerms } = props.view;
   const opportunityId: string = props.view.opportunity.id;
   const submit = async (form: FormData): Promise<boolean> => {
     let isPlaced = false;
     const isDone = await action.attempt(async () => {
       const bid = bidFrom(form);
       if (needsConfirmation(bid.progressStatus)) {
-        const { analysis } = await simulateBid(opportunityId, bid.amountInCents);
-        setPending({ ...bid, analysis });
+        const simulated = await simulateBid(opportunityId, bid.amountInCents);
+        setPending({ ...bid, analysis: simulated.analysis });
         return;
       }
       props.onView(await placeBid(opportunityId, { ...bid, isConfirmed: false }));
@@ -118,7 +107,17 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
                   }
                 }}
               >
-                <BidFields view={props.view} />
+                <BidFields
+                  amountInCents={analysis.bidInCents}
+                  progressStatus={BidProgressStatus.PLANNED}
+                  progressStatuses={[BidProgressStatus.PLANNED, BidProgressStatus.PLACED]}
+                  stageCount={Math.max(saleTerms.stages.length, DEFAULT_STAGE_COUNT)}
+                  terms={{
+                    depositInCents: null,
+                    paymentMethod: null,
+                    stageNumber: analysis.upcomingStage?.stageNumber ?? null,
+                  }}
+                />
                 <ProblemList problems={action.problems()} />
               </DialogForm.Root>
             ) : (
@@ -161,51 +160,6 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
         </List.Root>
       )}
     </Panel>
-  );
-}
-
-function BidFields(props: BidFieldsProps): ReactNode {
-  const stageCount = Math.max(props.view.saleTerms.stages.length, DEFAULT_STAGE_COUNT);
-  const stageOptions = [
-    { label: copy.common.blankChoice, value: '' },
-    ...Array.from({ length: stageCount }, (_, index) => ({
-      label: stageLabel(index + 1),
-      value: String(index + 1),
-    })),
-  ];
-  const upcomingStageNumber = props.view.analysis.upcomingStage?.stageNumber ?? null;
-  return (
-    <>
-      <MoneyField
-        defaultValue={centsToField(props.view.analysis.bidInCents)}
-        isRequired
-        label={copy.bid.amount}
-        name="amount"
-      />
-      <FieldRow>
-        <SelectField
-          defaultValue={BidProgressStatus.PLANNED}
-          label={copy.bid.progressStatus}
-          name="progressStatus"
-          options={progressStatusOptions}
-        />
-        <SelectField
-          defaultValue={upcomingStageNumber == null ? '' : String(upcomingStageNumber)}
-          label={screenCopy.auction.stage}
-          name="stage"
-          options={stageOptions}
-        />
-      </FieldRow>
-      <FieldRow>
-        <MoneyField label={copy.bid.deposit} name="deposit" />
-        <SelectField
-          defaultValue=""
-          label={copy.bid.paymentMethod}
-          name="paymentMethod"
-          options={paymentOptions}
-        />
-      </FieldRow>
-    </>
   );
 }
 
@@ -301,16 +255,6 @@ function BidItem(props: BidItemProps): ReactNode {
   );
 }
 
-function bidTermsText(terms: BidTerms): string {
-  return [
-    terms.stageNumber == null ? '' : stageLabel(terms.stageNumber),
-    terms.depositInCents == null ? '' : `${copy.bid.deposit} ${formatMoney(terms.depositInCents)}`,
-    terms.paymentMethod == null ? '' : paymentMethodLabel(terms.paymentMethod),
-  ]
-    .filter((part) => part.length > 0)
-    .join(' · ');
-}
-
 type BidConfirmationProps = {
   bid: PendingBid;
   isSaving: boolean;
@@ -318,8 +262,6 @@ type BidConfirmationProps = {
   onConfirm: () => Promise<void>;
   problems: readonly string[];
 };
-
-type BidFieldsProps = { view: LotPageView };
 
 type BidItemProps = {
   bid: BidView;

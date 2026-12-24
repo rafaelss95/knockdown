@@ -106,6 +106,10 @@ export function centsToField(amountInCents: number | null): string {
   return centsToInput(amountInCents).replace('.', ',');
 }
 
+export function countToField(count: number | null): string {
+  return count == null ? '' : String(count);
+}
+
 export function basisPointsToField(basisPoints: number | null): string {
   return centsToField(basisPoints);
 }

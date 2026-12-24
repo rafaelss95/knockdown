@@ -8,26 +8,12 @@ import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
-import { FieldRow } from '#source/client/design-system/form-section';
 import { PenIcon, TrashIcon } from '#source/client/design-system/icon';
-import { MoneyField } from '#source/client/design-system/money-field';
-import { SelectField } from '#source/client/design-system/select-field';
+import { BidFields, DEFAULT_STAGE_COUNT } from '#source/client/features/common/bid-fields';
 import { bidFrom } from '#source/client/features/common/bid-form';
-import { paymentOptions } from '#source/client/features/common/payment-options';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { centsToField, formatShortMoment } from '#source/client/format';
-import { bidProgressStatusLabel, stageLabel } from '#source/client/texts/group-labels';
-import { screenCopy } from '#source/client/texts/screen-copy';
+import { formatShortMoment } from '#source/client/format';
 import { lastModifiedText } from '#source/client/texts/sentences';
-
-const STAGE_CHOICE_COUNT = 2;
-const stageOptions = [
-  { label: copy.common.blankChoice, value: '' },
-  ...Array.from({ length: STAGE_CHOICE_COUNT }, (_, index) => ({
-    label: stageLabel(index + 1),
-    value: String(index + 1),
-  })),
-];
 
 export function BidRowActions(props: BidRowActionsProps): ReactNode {
   const account = useAccount();
@@ -36,7 +22,6 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
   if (account.view?.person.id !== bid.createdBy) {
     return null;
   }
-  const progressStatuses = [bid.progressStatus, ...bid.nextProgressStatuses];
   return (
     <RowActions>
       <FormDialog
@@ -53,42 +38,13 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         triggerIcon={PenIcon}
         triggerLabel={copy.action.edit}
       >
-        <MoneyField
-          defaultValue={centsToField(bid.amountInCents)}
-          isRequired
-          label={copy.bid.amount}
-          name="amount"
+        <BidFields
+          amountInCents={bid.amountInCents}
+          progressStatus={bid.progressStatus}
+          progressStatuses={[bid.progressStatus, ...bid.nextProgressStatuses]}
+          stageCount={DEFAULT_STAGE_COUNT}
+          terms={bid}
         />
-        <FieldRow>
-          <SelectField
-            defaultValue={bid.progressStatus}
-            label={copy.bid.progressStatus}
-            name="progressStatus"
-            options={progressStatuses.map((progressStatus) => ({
-              label: bidProgressStatusLabel(progressStatus),
-              value: progressStatus,
-            }))}
-          />
-          <SelectField
-            defaultValue={bid.stageNumber == null ? '' : String(bid.stageNumber)}
-            label={screenCopy.auction.stage}
-            name="stage"
-            options={stageOptions}
-          />
-        </FieldRow>
-        <FieldRow>
-          <MoneyField
-            defaultValue={bid.depositInCents == null ? '' : centsToField(bid.depositInCents)}
-            label={copy.bid.deposit}
-            name="deposit"
-          />
-          <SelectField
-            defaultValue={bid.paymentMethod ?? ''}
-            label={copy.bid.paymentMethod}
-            name="paymentMethod"
-            options={paymentOptions}
-          />
-        </FieldRow>
       </FormDialog>
       <AlertDialog
         isBusy={action.isSaving()}
