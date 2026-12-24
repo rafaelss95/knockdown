@@ -8,10 +8,10 @@ import {
   debtPeriod,
   DebtProblem,
   debtProblems,
-  DebtPaymentStatus,
   debtTotalInCents,
   hasPropertyTaxDebt,
 } from '#source/domain/debt';
+import { sampleDebt } from '#tests/support/sample-debt';
 
 const PRINCIPAL_IN_CENTS = 120_000;
 const FINE_IN_CENTS = 2400;
@@ -24,19 +24,13 @@ const ACQUISITION_YEAR = 2025;
 const LATER_YEAR = 2026;
 
 function propertyTax(overrides: Partial<Debt> = {}): Debt {
-  return {
-    description: '',
+  return sampleDebt({
     fineInCents: FINE_IN_CENTS,
     interestInCents: INTEREST_IN_CENTS,
-    kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
-    payer: DebtPayer.BUYER,
-    paymentStatus: DebtPaymentStatus.ACTIVE_DEBT,
     principalInCents: PRINCIPAL_IN_CENTS,
-    referenceDate: '2026-12-08',
-    source: 'City hall portal',
     year: TAX_YEAR,
     ...overrides,
-  };
+  });
 }
 
 test('adds principal, fine, and interest, and counts only what the buyer pays', () => {

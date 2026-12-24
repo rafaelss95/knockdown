@@ -1,35 +1,17 @@
 import { expect, test } from 'vitest';
-import type { Debt } from '#source/domain/debt';
 import {
   DebtKind,
   DebtLikelihood,
   debtLikelihood,
   DebtPayer,
-  DebtPaymentStatus,
   LikelihoodReason,
 } from '#source/domain/debt';
 import { SaleType } from '#source/domain/diligence';
-
-const PRINCIPAL_IN_CENTS = 100_000;
-
-function debt(kind: DebtKind, payer: DebtPayer): Debt {
-  return {
-    description: '',
-    fineInCents: 0,
-    interestInCents: 0,
-    kind,
-    payer,
-    paymentStatus: DebtPaymentStatus.OPEN,
-    principalInCents: PRINCIPAL_IN_CENTS,
-    referenceDate: '2026-12-01',
-    source: 'Edital',
-    year: null,
-  };
-}
+import { sampleDebt } from '#tests/support/sample-debt';
 
 test('rates the chance that a debt falls on the buyer, with the reason', () => {
   const rated = (kind: DebtKind, payer: DebtPayer, saleType: SaleType | null): string[] => {
-    const entry = debtLikelihood(debt(kind, payer), saleType);
+    const entry = debtLikelihood(sampleDebt({ kind, payer }), saleType);
     return [entry.likelihood, entry.reason];
   };
   expect(rated(DebtKind.OTHER, DebtPayer.BUYER, null)).toEqual([
