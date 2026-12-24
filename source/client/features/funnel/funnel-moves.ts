@@ -37,7 +37,13 @@ export const funnelLanes: readonly FunnelLane[] = [
     target: FunnelColumn.BID_PLACED,
   },
 ];
-const restingBoard: BoardView = { busyId: null, chooser: null, pending: null, problems: null };
+const restingBoard: BoardView = {
+  busyId: null,
+  chooser: null,
+  movedId: null,
+  pending: null,
+  problems: null,
+};
 const discardedLane: FunnelLane = {
   columns: [FunnelColumn.DISCARDED],
   label: copy.funnel.discardedLots,
@@ -73,7 +79,7 @@ export function useFunnelMoves(items: readonly FunnelLot[], onMoved: () => void)
       const { id: opportunityId, funnelColumn, lot } = card.item.opportunity;
       const isAsked = view.current().pending?.card.item.opportunity.id === opportunityId;
       const previous = card.column === funnelColumn ? null : card.column;
-      change({ busyId: opportunityId, chooser: null, problems: null });
+      change({ busyId: opportunityId, chooser: null, movedId: opportunityId, problems: null });
       if (!isAsked) {
         place(opportunityId, to);
       }
@@ -182,6 +188,7 @@ export type FunnelMoves = {
 export type BoardView = {
   busyId: string | null;
   chooser: MoveChooser | null;
+  movedId: string | null;
   pending: PendingMove | null;
   problems: CardProblems | null;
 };

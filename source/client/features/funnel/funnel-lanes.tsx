@@ -23,6 +23,7 @@ import {
   KanbanCard,
   KanbanCards,
   KanbanColumn,
+  KanbanEnd,
   KanbanSlot,
 } from '#source/client/design-system/kanban';
 import {
@@ -44,6 +45,7 @@ import { TargetForm } from '#source/client/features/common/target-form';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
 import { CardMenu } from '#source/client/features/funnel/card-menu';
 import { cardOf, cardsIn, funnelLanes } from '#source/client/features/funnel/funnel-moves';
+import { useLanePage } from '#source/client/features/funnel/lane-page';
 import { StageDeadline } from '#source/client/features/funnel/stage-deadline';
 import { moneyOrDash } from '#source/client/format';
 import { formText, submittedForm } from '#source/client/forms';
@@ -67,6 +69,7 @@ import { textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
 
+const emptyNotes: CardNotes = new Map();
 const emptyProblems: readonly string[] = [];
 const SteadyCard = memo(FunnelCard);
 const SteadyLane = memo(FunnelLaneSection, isSameLane);
@@ -136,21 +139,42 @@ function FunnelLaneSection(props: FunnelLaneProps): ReactNode {
       label={lane.label}
       note={lane.note}
     >
+      <LaneCards
+        board={props.board}
+        cards={cards}
+        drag={props.drag}
+        look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
+        notes={emptyNotes}
+        slot={isTarget ? <KanbanSlot key="slot" label={copy.import.dropHere} /> : null}
+      />
+    </KanbanColumn>
+  );
+}
+
+function LaneCards(props: LaneCardsProps): ReactNode {
+  const { board, notes } = props;
+  const page = useLanePage(board, props.cards);
+  return (
+    <>
       <KanbanCards>
-        {cards.map((card) => (
+        {page.shown.map(({ column, item }) => (
           <SteadyCard
-            board={props.board}
-            column={card.column}
+            board={board}
+            column={column}
             drag={props.drag}
-            item={card.item}
-            key={card.item.opportunity.id}
-            look={lane.columns.length > 1 ? CardLook.GROUPED_COLUMN : CardLook.COLUMN}
-            note={null}
+            isArriving={page.arrivedIds.has(item.opportunity.id)}
+            item={item}
+            key={item.opportunity.id}
+            look={props.look}
+            note={notes.get(item.opportunity.id) ?? null}
           />
         ))}
-        {isTarget ? <KanbanSlot key="slot" label={copy.import.dropHere} /> : null}
+        {props.slot}
       </KanbanCards>
-    </KanbanColumn>
+      {page.hasMore ? (
+        <KanbanEnd key={page.shown.length} onReached={page.handleEndReached} />
+      ) : null}
+    </>
   );
 }
 
@@ -208,19 +232,14 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
           />
         ) : (
           <>
-            <KanbanCards>
-              {cards.map((card) => (
-                <SteadyCard
-                  board={board}
-                  column={card.column}
-                  drag={drag}
-                  item={card.item}
-                  key={card.item.opportunity.id}
-                  look={CardLook.SHEET}
-                  note={notes.get(card.item.opportunity.id) ?? null}
-                />
-              ))}
-            </KanbanCards>
+            <LaneCards
+              board={board}
+              cards={cards}
+              drag={drag}
+              look={CardLook.SHEET}
+              notes={notes}
+              slot={null}
+            />
             <CardMenu board={board} cards={cards} />
           </>
         )}
@@ -246,6 +265,7 @@ function FunnelCard(props: FunnelCardProps): ReactNode {
     <KanbanCard
       cardId={opportunityId}
       dragOffset={dragOffset}
+      isArriving={props.isArriving}
       isBusy={isBusy}
       isHighlighted={item.analysis.judgment.verdict === Verdict.WORTHWHILE}
     >
@@ -420,6 +440,17 @@ type FunnelLaneProps = {
   lane: FunnelLane;
 };
 
+type CardNotes = ReadonlyMap<string, string | null>;
+
+type LaneCardsProps = {
+  board: FunnelBoard;
+  cards: readonly LaneCard[];
+  drag: CardDrag;
+  look: CardLook;
+  notes: CardNotes;
+  slot: ReactNode;
+};
+
 type CardBodyProps = { column: FunnelColumn; item: FunnelLot; look: CardLook; note: string | null };
 
 type CardSummaryProps = { item: FunnelLot };
@@ -432,6 +463,7 @@ type FunnelCardProps = {
   board: FunnelBoard;
   column: FunnelColumn;
   drag: CardDrag;
+  isArriving: boolean;
   item: FunnelLot;
   look: CardLook;
   note: string | null;

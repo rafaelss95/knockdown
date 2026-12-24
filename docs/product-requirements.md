@@ -209,7 +209,7 @@ Each new lot that matches a saved search enters the triage queue. Members vote "
 
 ### FR-21 Funnel
 
-The funnel has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the funnel a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. The list and the funnel show the same data.
+The funnel has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the funnel a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. A long column shows its first cards and more as it scrolls, its count is always the full number, and a card the member just moved always shows in its new column. The list and the funnel show the same data.
 
 | Column       | Entry rule                                                                      |
 | ------------ | ------------------------------------------------------------------------------- |

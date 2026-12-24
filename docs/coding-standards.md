@@ -121,7 +121,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - The hammer of the brand strikes once when the page opens, in 150 ms, as the canvas frame of the brand shows. The mark and the name sit `1rem` apart.
 - A small screen keeps the brand and the initials at the top of every screen. The page scrolls below the header, never behind it.
 - A dialog scrolls alone while it is open. Its form saves with "Salvar". Cancelar comes first and the main action last, at the right, and both have the same width. The filters sheet opens from the left with the same pair fixed at its foot.
-- A long list, such as the lots or the notifications, loads more as it scrolls. It has no pager, no "Mostrar mais", and no button to try again. While the next page loads, a spinner and a line of text say so, and a page that fails is asked for again by itself after a short wait.
+- A long list, such as the lots, the notifications, or the cards of a funnel lane, loads more as it scrolls. It has no pager, no "Mostrar mais", and no button to try again. While the next page loads, a spinner and a line of text say so, and a page that fails is asked for again by itself after a short wait. The cards of a lane are already in the browser, so more of them show without a spinner, and the count of the lane is always the full number.
 - The search of the lots sits in the filter row, not beside the page actions.
 - A menu does not repeat the label of the control that opens it. A divider comes before "Ver todos", and its arrow sits at the right.
 - A value shown once for the whole list, such as the target of the group, is not repeated on each row.
