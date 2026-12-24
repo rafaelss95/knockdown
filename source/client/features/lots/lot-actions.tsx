@@ -51,11 +51,17 @@ const moveColumns = [
 const emptyRequest: LotActionRequest = { action: LotAction.MOVE, items: [], onDone: noop };
 const emptyRefusal: Refusal = { problems: [], request: emptyRequest };
 
-export function useLotActions(groupId: string): LotActions {
+export function useLotActions(groupId: string, listSearch: string): LotActions {
   const notify = useNotify();
   const [asked, setAsked] = useState<AskedAction>({ isOpen: false, request: emptyRequest });
   const [busyRequest, setBusyRequest] = useState<LotActionRequest | null>(null);
   const [refusal, setRefusal] = useState<Refusal>(emptyRefusal);
+  const [shownSearch, setShownSearch] = useState(listSearch);
+  if (shownSearch !== listSearch) {
+    setShownSearch(listSearch);
+    setAsked({ isOpen: false, request: asked.request });
+    setRefusal(emptyRefusal);
+  }
   const { items } = asked.request;
   const lots = items.map((item) => ({
     id: item.opportunity.id,

@@ -230,7 +230,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
     },
     pageCount: props.view.list.page.pageCount,
   });
-  const actions = useLotActions(props.groupId);
+  const actions = useLotActions(props.groupId, pageSearch(location.search));
   const startOnLot = useLatestCallback((action: LotAction, item: ListedLot): void => {
     actions.start({ action, items: [item], onDone: props.onRefresh });
   });

@@ -59,10 +59,14 @@ async function groupWithThreeLots(): Promise<GroupSetup> {
   const { groupId, worker } = await workerGroup();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const lots = streets.map((address, index) =>
-    sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
+    sampleLot({ address, sourceIdentifier: identifierAt(index) }),
   );
   await importLots(worker.ports, owner, groupId, lots, 'list.csv');
   return { groupId, ports: worker.ports, requests: worker.requests };
+}
+
+function identifierAt(index: number): string {
+  return `30000000000${String(index)}`;
 }
 
 async function startSelecting(): Promise<void> {
@@ -313,6 +317,26 @@ test('acts on the lot whose menu opened the dialog and gives the focus back to t
   const opportunities = await ports.opportunities.forGroup(groupId);
   const archived = opportunities.filter((opportunity) => opportunity.archive != null);
   expect(archived.map((opportunity) => opportunity.lot.address)).toEqual([second]);
+});
+
+test('closes the dialog of a lot when the person goes back to another list', async () => {
+  const { groupId } = await groupWithThreeLots();
+  const [first = '', second = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  await screen.findByRole('button', { name: lotActionsLabel(apartmentTitle(second)) });
+  window.history.pushState(null, '', `/groups/${groupId}?search=${identifierAt(0)}`);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  await waitFor(() => {
+    expect(
+      screen.queryByRole('button', { name: lotActionsLabel(apartmentTitle(second)) }),
+    ).toBeNull();
+  });
+  await pressLotMenu(first, copy.funnel.move);
+  await shownMoveDialog();
+  window.history.back();
+  await screen.findByRole('button', { name: lotActionsLabel(apartmentTitle(second)) });
+  await dialogClosed();
+  expect(window.location.search).not.toContain('dialog');
 });
 
 test('shows a restore that fails in a toast and not in the dialog of another lot', async () => {
