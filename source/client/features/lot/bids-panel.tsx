@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { RequestedBid } from '#source/client/features/common/bid-form';
-import type { LotPageView } from '#source/contract/api';
-import type { BidView, LotAnalysis } from '#source/contract/shared';
+import type { LotPageView, SimulationView } from '#source/contract/api';
+import type { BidView } from '#source/contract/shared';
 import type { BidTerms } from '#source/domain/bid';
 import { changeBidProgressStatus, loadLotAtBid, placeBid, undoBid } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
@@ -335,6 +335,4 @@ type BidsPanelProps = {
   view: LotPageView;
 };
 
-type PendingBid = RequestedBid & SimulatedBid;
-
-type SimulatedBid = { analysis: LotAnalysis };
+type PendingBid = RequestedBid & SimulationView;

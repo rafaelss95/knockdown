@@ -11,7 +11,7 @@ import {
   lotAnalysisSchema,
 } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
-import { automaticActivity, settleOpportunity } from '#source/application/funnel-automation';
+import { settleOpportunity } from '#source/application/funnel-automation';
 import { namesFor } from '#source/application/names';
 import { ruleFor } from '#source/application/people';
 import { opportunitySchema } from '#source/application/ports';
@@ -39,7 +39,7 @@ import { LotStatus } from '#source/domain/lot-status';
 import { emptyRecordReading } from '#source/domain/record-reading';
 
 const activeStandings = [LotStatus.ACTIVE] as const;
-const MANUAL_ORIGIN = 'manual';
+export const MANUAL_ORIGIN = 'manual';
 const EDIT_ORIGIN = 'edit';
 
 export async function createOpportunity(
@@ -67,13 +67,11 @@ export async function createOpportunity(
     lot,
     origin: MANUAL_ORIGIN,
   });
-  await ports.activities.add({
-    ...automaticActivity(opportunity, ActivityKind.LOT_CREATED, opportunity.createdAt, {
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.LOT_CREATED, opportunity.createdAt, {
       origin: MANUAL_ORIGIN,
     }),
-    createdBy: actor.id,
-    isAutomatic: false,
-  });
+  );
   return opportunity;
 }
 
@@ -135,15 +133,11 @@ export async function updateDocuments(
   await ports.opportunities.update(updated, { at: now, by: actor.id });
   const changed = changedLinks(opportunity, updated);
   if (changed.length > 0) {
-    await ports.activities.add({
-      createdAt: now,
-      createdBy: actor.id,
-      detail: { documents: changed.join(' ') },
-      groupId: opportunity.groupId,
-      isAutomatic: false,
-      kind: ActivityKind.DOCUMENTS_CHANGED,
-      opportunityId: opportunity.id,
-    });
+    await ports.activities.add(
+      memberActivity(actor, opportunity, ActivityKind.DOCUMENTS_CHANGED, now, {
+        documents: changed.join(' '),
+      }),
+    );
   }
   return settleOpportunity(ports, updated);
 }

@@ -98,7 +98,7 @@ type PilotInput = {
 
 type PilotBid = { amountInCents: number; ceilingInCents: number | null };
 
-type TimedEvent = { at: string; opportunityId: string };
+export type TimedEvent = { at: string; opportunityId: string };
 
 export type PilotMetrics = InferOutput<typeof pilotMetricsSchema>;
 

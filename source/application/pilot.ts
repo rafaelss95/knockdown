@@ -1,13 +1,13 @@
 import type { Activity, Person, Ports } from '#source/application/ports';
 import type { Evidence } from '#source/domain/evidence';
-import type { PilotMetrics } from '#source/domain/pilot-metrics';
+import type { PilotMetrics, TimedEvent } from '#source/domain/pilot-metrics';
 import { requireGroup } from '#source/application/access';
+import { MANUAL_ORIGIN } from '#source/application/opportunities';
 import { ActivityKind } from '#source/domain/activity';
 import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { pilotMetrics } from '#source/domain/pilot-metrics';
 
 const PILOT_ACTIVITY_LIMIT = 100_000;
-const MANUAL_ORIGIN = 'manual';
 const decidedColumns = new Set<FunnelColumn>([
   FunnelColumn.BID_PLACED,
   FunnelColumn.READY_TO_BID,
@@ -84,5 +84,3 @@ function firstEvents(events: readonly TimedEvent[]): TimedEvent[] {
   }
   return [...first.values()];
 }
-
-type TimedEvent = { at: string; opportunityId: string };

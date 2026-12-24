@@ -17,7 +17,7 @@ import type { BidTerms } from '#source/domain/bid';
 import type { ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
-import { auditStamp } from '#source/application/audit';
+import { auditStamp, memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { bidSchema, opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
@@ -73,15 +73,12 @@ export async function recordBid(
     updatedAt: now,
   };
   await ports.bids.add(bid);
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: { amountInCents, progressStatus },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.BID_RECORDED,
-    opportunityId: opportunity.id,
-  });
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.BID_RECORDED, now, {
+      amountInCents,
+      progressStatus,
+    }),
+  );
   await settleOpportunity(ports, opportunity);
   return bid;
 }
@@ -137,15 +134,12 @@ export async function editBid(
     updatedAt: now,
   };
   await ports.bids.update(edited, { at: now, by: actor.id });
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: { amountInCents: change.amountInCents, progressStatus: change.progressStatus },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.BID_EDITED,
-    opportunityId: opportunity.id,
-  });
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.BID_EDITED, now, {
+      amountInCents: change.amountInCents,
+      progressStatus: change.progressStatus,
+    }),
+  );
   await settleOpportunity(ports, opportunity);
   return edited;
 }
@@ -169,15 +163,11 @@ export async function undoBid(
   const { bid, opportunity } = await ownBid(ports, actor, opportunityId, bidId);
   const now = ports.clock();
   await ports.bids.remove(bid.id, { at: now, by: actor.id });
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: { amountInCents: bid.amountInCents },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.BID_UNDONE,
-    opportunityId: opportunity.id,
-  });
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.BID_UNDONE, now, {
+      amountInCents: bid.amountInCents,
+    }),
+  );
 }
 
 export async function groupBids(ports: Ports, actor: Person, groupId: string): Promise<GroupBid[]> {

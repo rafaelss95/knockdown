@@ -11,14 +11,14 @@ import {
   string,
 } from 'valibot';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
-import type { SimulatedGroup } from '#source/application/group-simulation';
+import type { GroupSimulation, SimulatedGroup } from '#source/application/group-simulation';
 import type { AcceptedInvitation } from '#source/application/invitations';
 import type { ListingReading, ListingRequest } from '#source/application/listing-readings';
 import type { SelectionResult } from '#source/application/lot-archive';
 import type { NotificationList } from '#source/application/notifications';
 import type { LinkUpdate } from '#source/application/opportunities';
-import type { GroupAssumptions, GroupRule } from '#source/application/ports';
-import type { LotView, ScenarioInputs } from '#source/application/scenario-editing';
+import type { GroupAssumptions, GroupRule, StoredInputs } from '#source/application/ports';
+import type { LotView } from '#source/application/scenario-editing';
 import type { groupNameForm, memberForm } from '#source/contract/forms';
 import type { BidProgressStatus, BidTerms } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
@@ -173,11 +173,7 @@ export type DocumentsRequest = LinkUpdate;
 
 export type FieldRequest = { evidence: Evidence; field: LotField; value: LotFieldValue };
 
-export type GroupSimulationRequest = {
-  contributionsInCents: readonly number[];
-  shareMode: ShareMode;
-  typedSharesInBasisPoints: readonly (number | null)[];
-};
+export type GroupSimulationRequest = GroupSimulation;
 
 export type GroupSimulationView = SimulatedGroup;
 
@@ -232,7 +228,7 @@ export type RecordReadingRequest = RecordReading;
 
 export type SaleTermsRequest = SaleTerms;
 
-export type ScenarioRequest = ScenarioInputs;
+export type ScenarioRequest = StoredInputs;
 
 export type SearchRequest = SavedSearch;
 

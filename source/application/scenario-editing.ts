@@ -1,14 +1,15 @@
 import type { InferOutput } from 'valibot';
 import { array, enum_, intersect, nullable, number, object, pipe, readonly, string } from 'valibot';
+import type { DetailEntries } from '#source/application/audit';
 import type {
   Opportunity,
   Person,
   Ports,
   SaleTermsVersion,
   StoredCostLine,
+  StoredInputs,
 } from '#source/application/ports';
 import type { CostLine } from '#source/domain/cost-line';
-import type { Evidence } from '#source/domain/evidence';
 import type { UpcomingStage } from '#source/domain/sale-terms';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireOpportunity } from '#source/application/access';
@@ -150,7 +151,7 @@ export async function saveScenarioInputs(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  inputs: ScenarioInputs,
+  inputs: StoredInputs,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const problems = inputProblems(inputs);
@@ -224,7 +225,7 @@ export async function removeCostLine(
   return settleOpportunity(ports, opportunity);
 }
 
-function costLineEntries(line: CostLine): CostLineEntries {
+function costLineEntries(line: CostLine): DetailEntries {
   return {
     amountInCents: line.amountInCents,
     evidence: line.evidence.evidenceClass,
@@ -234,7 +235,7 @@ function costLineEntries(line: CostLine): CostLineEntries {
   };
 }
 
-function inputProblems(inputs: ScenarioInputs): string[] {
+function inputProblems(inputs: StoredInputs): string[] {
   const problems: string[] = [];
   if (evidenceProblem(inputs.salePriceEvidence) != null) {
     problems.push('sale-price-source');
@@ -308,16 +309,6 @@ export const lotViewSchema = object({
   today: string(),
   versions: pipe(array(lotVersionSchema), readonly()),
 });
-
-export type ScenarioInputs = {
-  monthsToSale: number | null;
-  plannedBidInCents: number | null;
-  salePriceEvidence: Evidence;
-  salePriceInCents: number | null;
-  targetProfitInCents: number;
-};
-
-type CostLineEntries = Readonly<Record<string, number | string | null>>;
 
 type ClashingLot = InferOutput<typeof clashingLotSchema>;
 

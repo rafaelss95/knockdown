@@ -2,6 +2,7 @@ import type { Opportunity, Person, Ports } from '#source/application/ports';
 import type { Evidence } from '#source/domain/evidence';
 import type { LotField, LotFieldValue } from '#source/domain/lot';
 import { requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
@@ -36,14 +37,8 @@ export async function recordLotField(
     field,
     value,
   });
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: { fields: field },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.LOT_CHANGED,
-    opportunityId: opportunity.id,
-  });
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.LOT_CHANGED, now, { fields: field }),
+  );
   return settleOpportunity(ports, updated);
 }

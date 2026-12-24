@@ -48,7 +48,7 @@ export const simulatedGroupSchema = object({
   problems: pipe(array(enum_(GroupProblem)), readonly()),
 });
 
-type GroupSimulation = {
+export type GroupSimulation = {
   contributionsInCents: readonly number[];
   shareMode: ShareMode;
   typedSharesInBasisPoints: readonly (number | null)[];

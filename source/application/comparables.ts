@@ -1,3 +1,4 @@
+import type { DetailEntries } from '#source/application/audit';
 import type { Opportunity, Person, Ports, StoredComparable } from '#source/application/ports';
 import type { Comparable } from '#source/domain/comparable';
 import { requireOpportunity } from '#source/application/access';
@@ -103,7 +104,7 @@ export async function useComparablePrice(
   });
 }
 
-function comparableEntries(comparable: Comparable): ComparableEntries {
+function comparableEntries(comparable: Comparable): DetailEntries {
   return {
     areaInSquareDecimeters: comparable.areaInSquareDecimeters,
     link: comparable.link,
@@ -111,5 +112,3 @@ function comparableEntries(comparable: Comparable): ComparableEntries {
     reach: comparable.reach,
   };
 }
-
-type ComparableEntries = Readonly<Record<string, number | string | null>>;
