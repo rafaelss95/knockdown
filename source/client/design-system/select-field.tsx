@@ -10,7 +10,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
   const id = useId();
   const hint = props.disabledReason ?? props.hint;
   return (
-    <div className="field" data-example={props.isExample === true ? 'true' : undefined}>
+    <div className="field">
       <label className="field-label" htmlFor={id}>
         {props.label}
       </label>
@@ -18,11 +18,10 @@ export function SelectField(props: SelectFieldProps): ReactNode {
         <Select
           defaultValue={props.defaultValue}
           id={id}
-          isDisabled={props.isExample}
           name={props.name}
           onChange={props.onChange}
           options={props.options}
-          placeholder={props.placeholder ?? designText().chooseOption}
+          placeholder={designText().chooseOption}
           value={props.value}
         />
       ) : (
@@ -33,7 +32,7 @@ export function SelectField(props: SelectFieldProps): ReactNode {
                 id={id}
                 isDisabled
                 options={props.options}
-                placeholder={props.placeholder ?? designText().chooseOption}
+                placeholder={designText().chooseOption}
                 value={props.value}
               />
             </div>
@@ -50,11 +49,9 @@ type SelectFieldProps = {
   defaultValue?: string | undefined;
   disabledReason?: string | null | undefined;
   hint?: string | undefined;
-  isExample?: boolean | undefined;
   label: string;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   options: readonly SelectOption[];
-  placeholder?: string | undefined;
   value?: string | undefined;
 };

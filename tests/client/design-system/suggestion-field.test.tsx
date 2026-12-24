@@ -7,7 +7,6 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { fakeLabel } from '#tests/support/fake';
 
 const ACCENTED_SUGGESTION = 'Fênix';
-const EXAMPLE_LABEL = fakeLabel();
 const FIELD_LENGTH = 60;
 const LOCKED_LABEL = fakeLabel();
 const UNKNOWN_NEIGHBORHOOD = 'Bairro Novo';
@@ -99,7 +98,7 @@ test('chooses a suggestion with the arrow keys and Enter', () => {
   expect(field).toHaveValue('Aurora');
 });
 
-test('offers nothing on a locked field, on an example, or without suggestions', () => {
+test('offers nothing on a locked field or without suggestions', () => {
   const keep = vi.fn<(value: string) => void>();
   const { container } = render(
     <form>
@@ -114,16 +113,6 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
         value="Centro"
       />
       <SuggestionField
-        isExample
-        label={EXAMPLE_LABEL}
-        maximumLength={FIELD_LENGTH}
-        name="example"
-        onChange={keep}
-        suggestions={suggestions}
-        suggestionsLabel={LABEL}
-        value=""
-      />
-      <SuggestionField
         label={EMPTY_HINT}
         maximumLength={FIELD_LENGTH}
         name="empty"
@@ -135,7 +124,6 @@ test('offers nothing on a locked field, on an example, or without suggestions', 
     </form>,
   );
   expect(screen.getByLabelText(LOCKED_LABEL)).toBeDisabled();
-  expect(screen.getByLabelText(EXAMPLE_LABEL)).toBeDisabled();
   expect(shownSuggestions()).toEqual([]);
   const form = container.querySelector('form') ?? document.createElement('form');
   expect(new FormData(form).get('locked')).toBe('Centro');
