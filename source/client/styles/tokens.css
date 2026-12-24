@@ -3,13 +3,11 @@
   --anchor-width: auto;
   --available-height: 100vh;
   --collapsible-panel-height: auto;
-  --color-action: light-dark(#1f3830, #d8ad54);
   --color-amber: light-dark(#a2700f, #d8a44e);
   --color-background: light-dark(#ebede8, #0e1113);
   --color-brand: #d8a44e;
   --color-button: light-dark(#1f3830, #3e7c63);
   --color-card: light-dark(#f4f5f1, #272d30);
-  --color-chosen: light-dark(#a2700f, #d8a44e);
   --color-control: light-dark(#8a918f, #8b938e);
   --color-control-border: var(--color-muted);
   --color-danger: light-dark(#a8431a, #e08c7c);
@@ -22,7 +20,6 @@
   --color-line: light-dark(#e3e6df, #343b3e);
   --color-muted: light-dark(#636a69, #8b938e);
   --color-neutral-100: light-dark(#eef0eb, #2b3134);
-  --color-on-action: light-dark(#ffffff, #171b1d);
   --color-on-brand: light-dark(#14171a, #171b1d);
   --color-on-button: #ffffff;
   --color-on-danger: light-dark(#ffffff, #171b1d);
@@ -30,7 +27,6 @@
   --color-on-tooltip: #c8ccc5;
   --color-overlay: light-dark(#f3f4f199, #0e111399);
   --color-scrim: light-dark(#14171a59, #0e111399);
-  --color-secondary: light-dark(#5f6762, #9aa29e);
   --color-selected: var(--color-button);
   --color-selected-background: light-dark(#e3efe8, #1b2e25);
   --color-shadow: light-dark(#14171a1f, #0000004d);
@@ -73,7 +69,6 @@
   --radius-card: 0.625rem;
   --radius-chip: 0.375rem;
   --radius-control: 0.5rem;
-  --radius-dialog: 0.75rem;
   --radius-panel: 0.75rem;
   --space-card-gap: 1rem;
   --space-gutter: 1.75rem;
