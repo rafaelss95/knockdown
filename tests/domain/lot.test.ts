@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Lot, SavedSearch } from '#source/domain/lot';
+import type { SavedSearch } from '#source/domain/lot';
 import { SaleType } from '#source/domain/diligence';
 import {
   lotChanges,
@@ -14,7 +14,7 @@ import {
   withFieldValue,
 } from '#source/domain/lot';
 import { lotPhotos, photoCandidates } from '#source/domain/lot-photo';
-import { coastCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import { coastCity, sampleCity } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const PRICE_IN_CENTS = 10_000_000;
@@ -22,30 +22,14 @@ const DISCOUNT_IN_BASIS_POINTS = 4000;
 const APPRAISAL_IN_CENTS = 16_666_667;
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 9_000_000;
-const lot: Lot = {
-  address: 'Rua Exemplo, 100',
+const lot = sampleLot({
   appraisalValueInCents: APPRAISAL_IN_CENTS,
   bathroomCount: 1,
-  bedroomCount: 2,
-  city: sampleCity,
-  description: 'Apartment',
   discountInBasisPoints: DISCOUNT_IN_BASIS_POINTS,
   floorNumber: 0,
   hasElevator: false,
-  kind: PropertyKind.APARTMENT,
-  link: 'https://example.test/lot',
-  neighborhood: sampleNeighborhood,
-  parkingSpaceCount: 1,
-  photoLink: null,
   priceInCents: PRICE_IN_CENTS,
-  privateAreaInSquareDecimeters: 4425,
-  recordNumber: '',
-  saleType: SaleType.EXTRAJUDICIAL,
-  source: LotSource.CAIXA,
-  sourceIdentifier: '1000000000001',
-  state: 'TO',
-  totalAreaInSquareDecimeters: null,
-};
+});
 const open: SavedSearch = {
   cities: [],
   kinds: [],

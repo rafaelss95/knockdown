@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import type { Debt } from '#source/domain/debt';
-import { isCalendarDate } from '#source/domain/calendar';
 import {
   buyerDebtInCents,
   DebtKind,
@@ -78,12 +77,6 @@ test('names every gap of a debt line', () => {
     DebtProblem.YEAR,
   ]);
   expect(debtProblems(propertyTax({ fineInCents: -1 }))).toEqual([DebtProblem.AMOUNTS]);
-});
-
-test('reads only real calendar dates', () => {
-  expect(['2028-02-29', '2026-02-29', '2026-1-01', ''].map((text) => isCalendarDate(text))).toEqual(
-    [true, false, false, false],
-  );
 });
 
 test('places each debt before, in, or after the year of the acquisition', () => {

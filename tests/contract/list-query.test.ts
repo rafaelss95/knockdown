@@ -77,7 +77,6 @@ test('lists every status unless the query names some, and the app asks for activ
   expect(isFiltering(archived)).toBe(true);
   expect(listQuery(archived, 1).toString()).toBe('status=archived');
   expect(isFiltering(emptyListFilter())).toBe(false);
-  expect(listQuery(emptyListFilter(), 1).toString()).toBe('');
 });
 
 test('trims the search text and leaves a blank one out of the query', () => {

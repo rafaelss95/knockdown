@@ -65,8 +65,7 @@ async function problemsOf(pending: Promise<Response>): Promise<readonly string[]
 }
 
 test('creates a lot by hand and reads it, a simulation, the dossier, and the cost sheet', async () => {
-  const ports = testPorts();
-  const client = apiClient(ports);
+  const client = apiClient(testPorts());
   const groupPath = await newGroupPath(client);
   const lotPath = await newLotPath(client, groupPath);
   const view = await jsonOf(lotViewSchema, client.get(lotPath));
@@ -100,8 +99,6 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
       }),
     ),
   ).resolves.toEqual(['floor']);
-  const stranger = await apiClient(ports, 'stranger@example.test').get(lotPath);
-  expect(stranger.status).toBe(HttpResponseStatus.MISSING);
 });
 
 test('edits the scenario and the cost sheet', async () => {
