@@ -1,7 +1,8 @@
 import ts from 'typescript';
 import {
   isCopyFile,
-  isPolarityStyleFile,
+  isCssFile,
+  isHtmlFile,
   isScriptFile,
   parsedScript,
 } from '#source/checks/file-kinds';
@@ -53,7 +54,7 @@ export function polarityProblems(filePath: string, text: string): readonly strin
   if (isScriptFile(filePath)) {
     return scriptProblems(filePath, text);
   }
-  if (isPolarityStyleFile(filePath)) {
+  if (isCssFile(filePath) || isHtmlFile(filePath)) {
     return classProblems(filePath, text);
   }
   return [];

@@ -18,7 +18,7 @@ import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
 import { copyNumberProblems } from '#source/checks/copy-number-rules';
 import { cssVariableProblems } from '#source/checks/css-variable-rules';
-import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules';
+import { folderDepthProblems } from '#source/checks/depth-rules';
 import {
   designSystemProblems,
   isClientStylesheet,
@@ -144,9 +144,6 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...quantityNameProblems(filePath, text));
     problems.push(...oxlintConfigProblems(filePath, text));
     problems.push(...referenceProblems(filePath, text));
-    if (!isCssFile(filePath)) {
-      problems.push(...cssDepthProblems(filePath, text));
-    }
     if (isTypeScriptSourceFile(filePath)) {
       problems.push(...typescriptProblems(filePath, text));
       continue;

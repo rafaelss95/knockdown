@@ -1,10 +1,9 @@
-import { isMarkupFile } from '#source/checks/file-kinds';
+import { isHtmlFile } from '#source/checks/file-kinds';
 
-const skipLink = 'skip-link';
 const allowedHashHrefs = new Set(['#content']);
 
 export function hrefProblems(filePath: string, text: string): readonly string[] {
-  if (!isMarkupFile(filePath)) {
+  if (!isHtmlFile(filePath)) {
     return [];
   }
   const problems: string[] = [];
@@ -16,8 +15,7 @@ export function hrefProblems(filePath: string, text: string): readonly string[] 
       continue;
     }
     if (href.includes('#')) {
-      const skipTarget = href === '#content' && attributes.includes(skipLink);
-      if (!skipTarget && !allowedHashHrefs.has(href)) {
+      if (!allowedHashHrefs.has(href)) {
         problems.push(`${filePath} uses a hash href`);
       }
       continue;
@@ -33,14 +31,8 @@ export function hrefProblems(filePath: string, text: string): readonly string[] 
 }
 
 function readHref(attributes: string): string | null {
-  const match = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|\{[^}]*\})/iu.exec(` ${attributes}`);
-  if (match == null) {
-    return null;
-  }
-  if (match[0].includes('{')) {
-    return null;
-  }
-  return match[1] ?? match[2] ?? null;
+  const match = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/iu.exec(` ${attributes}`);
+  return match?.[1] ?? match?.[2] ?? null;
 }
 
 function isExternal(href: string): boolean {

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { isCssFile, isMarkupFile, isScriptWithCjsFile } from '#source/checks/file-kinds';
+import { isCssFile, isHtmlFile, isScriptWithCjsFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
 const skipLinkTarget = 'content';
@@ -80,7 +80,7 @@ function addNames(value: string, allowed: Set<string>): void {
 
 function fileIdentifierProblems(file: SourceText, allowed: ReadonlySet<string>): readonly string[] {
   const problems: string[] = [];
-  if (isMarkupFile(file.filePath)) {
+  if (isHtmlFile(file.filePath)) {
     for (const match of file.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
       const name = match[1] ?? '';
       if (!allowed.has(name)) {
@@ -125,7 +125,7 @@ function isHexColor(name: string): boolean {
 }
 
 function isChecked(filePath: string): boolean {
-  return isMarkupFile(filePath) || isScriptWithCjsFile(filePath) || isCssFile(filePath);
+  return isHtmlFile(filePath) || isScriptWithCjsFile(filePath) || isCssFile(filePath);
 }
 
 type SourceText = { filePath: string; text: string };

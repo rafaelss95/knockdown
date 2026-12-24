@@ -165,9 +165,7 @@ describe('source rules', () => {
   });
   test('rejects an abbreviated class name', () => {
     const name = ['b', 'tn'].join('');
-    const root = writeTree({
-      'page.astro': `---\nconst value = 1;\n---\n<div class="${name}"></div>\n`,
-    });
+    const root = writeTree({ 'screen.tsx': `export const view = <div className="${name}" />;\n` });
     expect(checkSourceRules(root).some((problem) => problem.includes('abbreviation'))).toBe(true);
   });
   test('rejects Portuguese test titles and British spelling', () => {
@@ -186,9 +184,7 @@ describe('source rules', () => {
     expect(checkSourceRules(american).some((problem) => problem.includes('British'))).toBe(false);
   });
   test('allows faq', () => {
-    const faq = writeTree({
-      'page.astro': '---\nconst value = 1;\n---\n<div class="faq-item"></div>\n',
-    });
+    const faq = writeTree({ 'theme.css': '.faq-item { opacity: 1; }\n' });
     expect(checkSourceRules(faq)).toEqual([]);
   });
   test('rejects a Portuguese file name and a missing keyframe', () => {
@@ -200,9 +196,8 @@ describe('source rules', () => {
     expect(problems.some((problem) => problem.includes('Portuguese prepositions'))).toBe(true);
     expect(problems.some((problem) => problem.includes('bounce'))).toBe(true);
   });
-  test('rejects deep nesting and a negative name', () => {
+  test('rejects deep folders and a negative name', () => {
     const deep = writeTree({
-      'page.astro': '<style>\n  .one .two .three .four { color: var(--ink); }\n</style>\n',
       'sample.ts': 'export const isNotReady = true;\n',
       'source/one/two/three/four/page.ts': 'export const value = 1;\n',
     });
@@ -213,7 +208,6 @@ describe('source rules', () => {
     });
     const problems = checkSourceRules(deep);
     expect(problems.some((problem) => problem.includes('folders deep'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('nested'))).toBe(true);
     expect(problems.some((problem) => problem.includes('negative name'))).toBe(true);
     expect(checkSourceRules(allowed).some((problem) => problem.includes('negative'))).toBe(false);
     expect(checkSourceRules(allowed).some((problem) => problem.includes('folders deep'))).toBe(
@@ -248,7 +242,7 @@ describe('source rules', () => {
   });
   test('rejects undefined returns, inline object types, const gaps, and bad hrefs', () => {
     const values = writeTree({
-      'page.astro':
+      'page.html':
         '<a class="skip-link" href="#content"></a><a href="catalogo.html"></a><a href="#legacy"></a>\n',
       'sample.ts': [
         'type Pair = { left: number };',
@@ -366,21 +360,21 @@ describe('source rules', () => {
   });
   test('allows base and variant classes but rejects state classes', () => {
     const classes = ['card', ['is', 'open'].join('-')].join(' ');
-    const root = writeTree({ 'page.astro': `<div class="${classes}"></div>\n` });
+    const root = writeTree({ 'page.html': `<div class="${classes}"></div>\n` });
     expect(checkSourceRules(root).some((problem) => problem.includes('uses a state class'))).toBe(
       true,
     );
   });
   test('rejects a form field without a label', () => {
     const root = writeTree({
-      'page.astro': '<label for="name">Name</label\n><input id="name" />\n<input id="email" />\n',
+      'page.html': '<label for="name">Name</label\n><input id="name" />\n<input id="email" />\n',
     });
     expect(
       checkSourceRules(root).filter((problem) => problem.includes('form field without a label')),
     ).toEqual([expect.stringContaining('<input id="email" />')]);
   });
   test('keeps one class and a state attribute', () => {
-    const root = writeTree({ 'page.astro': '<div class="card" data-open=""></div>\n' });
+    const root = writeTree({ 'page.html': '<div class="card" data-open=""></div>\n' });
     expect(checkSourceRules(root).some((problem) => problem.includes('more than one class'))).toBe(
       false,
     );
@@ -388,7 +382,7 @@ describe('source rules', () => {
   test('rejects an id that no label or aria attribute needs', () => {
     const lookup = ['getElementBy', 'Id'].join('');
     const root = writeTree({
-      'page.astro': '<button id="cart-toggle" type="button"></button>\n',
+      'page.html': '<button id="cart-toggle" type="button"></button>\n',
       'shop.ts': `document.${lookup}("cart-toggle");\n`,
     });
     const problems = checkSourceRules(root);
@@ -397,7 +391,7 @@ describe('source rules', () => {
   });
   test('keeps the skip link target and an aria reference', () => {
     const root = writeTree({
-      'page.astro':
+      'page.html':
         '<main id="content"></main>\n<h2 id="cart-title"></h2>\n<div aria-labelledby="cart-title"></div>\n',
       'shop.ts': 'document.querySelector("[data-part=\'cart-toggle\']");\n',
     });

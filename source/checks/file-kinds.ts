@@ -1,7 +1,6 @@
 import { basename, extname } from 'node:path';
 import ts from 'typescript';
 
-const ASTRO_EXTENSION = '.astro';
 const CJS_EXTENSION = '.cjs';
 const CSS_EXTENSION = '.css';
 const HTML_EXTENSION = '.html';
@@ -29,10 +28,7 @@ const SCRIPT_WITH_CJS_EXTENSIONS = [
   TSX_EXTENSION,
 ] as const;
 
-const MARKUP_EXTENSIONS = [ASTRO_EXTENSION, HTML_EXTENSION] as const;
-const STYLE_SOURCE_EXTENSIONS = [ASTRO_EXTENSION, CSS_EXTENSION] as const;
 const ABBREVIATION_CHECK_EXTENSIONS = [
-  ASTRO_EXTENSION,
   CSS_EXTENSION,
   JAVA_SCRIPT_EXTENSION,
   TS_EXTENSION,
@@ -40,7 +36,6 @@ const ABBREVIATION_CHECK_EXTENSIONS = [
 ] as const;
 
 const MODULE_IMPORT_EXTENSIONS = [
-  ASTRO_EXTENSION,
   CJS_EXTENSION,
   CSS_EXTENSION,
   JAVA_SCRIPT_EXTENSION,
@@ -53,8 +48,6 @@ const WORKFLOW_EXTENSIONS = [WORKFLOW_YAML_EXTENSION, WORKFLOW_YML_EXTENSION] as
 const TYPESCRIPT_EXTENSIONS = [TS_EXTENSION, TSX_EXTENSION] as const;
 const scriptExtensionSet = new Set<string>(SCRIPT_EXTENSIONS);
 const scriptWithCjsExtensionSet = new Set<string>(SCRIPT_WITH_CJS_EXTENSIONS);
-const markupExtensionSet = new Set<string>(MARKUP_EXTENSIONS);
-const styleSourceExtensionSet = new Set<string>(STYLE_SOURCE_EXTENSIONS);
 const abbreviationCheckExtensionSet = new Set<string>(ABBREVIATION_CHECK_EXTENSIONS);
 const moduleImportExtensionSet = new Set<string>(MODULE_IMPORT_EXTENSIONS);
 const workflowExtensionSet = new Set<string>(WORKFLOW_EXTENSIONS);
@@ -62,10 +55,6 @@ const typescriptExtensionSet = new Set<string>(TYPESCRIPT_EXTENSIONS);
 
 export function hasExtension(filePath: string, extension: string): boolean {
   return extname(filePath) === extension;
-}
-
-export function isAstroFile(filePath: string): boolean {
-  return hasExtension(filePath, ASTRO_EXTENSION);
 }
 
 export function isCssFile(filePath: string): boolean {
@@ -115,14 +104,6 @@ export function isScriptWithCjsFile(filePath: string): boolean {
   return scriptWithCjsExtensionSet.has(extname(filePath));
 }
 
-export function isMarkupFile(filePath: string): boolean {
-  return markupExtensionSet.has(extname(filePath));
-}
-
-export function isStyleSourceFile(filePath: string): boolean {
-  return styleSourceExtensionSet.has(extname(filePath));
-}
-
 export function isAbbreviationCheckedFile(filePath: string): boolean {
   return abbreviationCheckExtensionSet.has(extname(filePath));
 }
@@ -141,10 +122,6 @@ export function isTypeScriptSourceFile(filePath: string): boolean {
 
 export function isConventionScriptFile(filePath: string): boolean {
   return isScriptFile(filePath);
-}
-
-export function isPolarityStyleFile(filePath: string): boolean {
-  return isCssFile(filePath) || isAstroFile(filePath) || isHtmlFile(filePath);
 }
 
 export function isOxlintConfigFile(filePath: string): boolean {

@@ -1,7 +1,6 @@
 import {
   WORKFLOW_YML_EXTENSION,
   hasExtension,
-  isAstroFile,
   isCopyFile,
   isCssFile,
   isHtmlFile,
@@ -137,7 +136,6 @@ function isExempt(filePath: string): boolean {
 
 function isText(filePath: string): boolean {
   return (
-    isAstroFile(filePath) ||
     isCssFile(filePath) ||
     isHtmlFile(filePath) ||
     isJavaScriptFile(filePath) ||
