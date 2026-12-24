@@ -30,6 +30,7 @@ import {
   anyOf,
   chooseOption,
   loadedDialog,
+  shownTooltip,
   toggleOptions,
   withAnyShortDate,
 } from '#tests/client/controls';
@@ -246,10 +247,8 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
-    fireEvent.pointerEnter(blocked);
-    fireEvent.focus(blocked);
+    await shownTooltip(blocked, copy.lot.chooseFirst);
   }
-  await expect(screen.findAllByText(copy.lot.chooseFirst)).resolves.not.toHaveLength(0);
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(screen.queryByRole('menu')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));

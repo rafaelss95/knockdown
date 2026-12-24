@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router';
 import { CurrentGroupProvider, useCurrentGroupState } from '#source/client/current-group';
 import { provideDesignText } from '#source/client/design-system/design-text';
 import { ToastProvider } from '#source/client/design-system/toast';
-import { TooltipProvider } from '#source/client/design-system/tooltip';
 import { DialogRouting } from '#source/client/dialog-routing';
 import { applicationDesignText } from '#source/client/features/common/design-text';
 import { Shell } from '#source/client/features/shell/shell';
@@ -17,11 +16,9 @@ export function Application(): ReactNode {
   return (
     <BrowserRouter>
       <MotionConfig reducedMotion="user">
-        <TooltipProvider>
-          <ToastProvider>
-            <ApplicationFrame />
-          </ToastProvider>
-        </TooltipProvider>
+        <ToastProvider>
+          <ApplicationFrame />
+        </ToastProvider>
       </MotionConfig>
     </BrowserRouter>
   );
