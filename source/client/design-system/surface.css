@@ -49,7 +49,6 @@
 }
 
 .surface[data-look="notice"] .icon {
-  flex: none;
   height: 0.8125rem;
   width: 0.8125rem;
 }
@@ -117,7 +116,6 @@
 
 .surface:is([data-look="panel"], [data-look="framed"]) .button-quiet {
   border-color: var(--color-line);
-  font-weight: 600;
 }
 
 .surface:is([data-look="panel"], [data-look="framed"]) > .button,
@@ -155,7 +153,6 @@
   font-size: var(--font-size-caption);
   gap: 0.125rem;
   line-height: 1.5;
-  margin: 0;
   max-width: 18rem;
   text-align: right;
 }

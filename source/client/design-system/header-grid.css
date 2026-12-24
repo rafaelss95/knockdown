@@ -39,11 +39,6 @@
   display: none;
 }
 
-.page-header[data-size="compact"] .page-title {
-  font-size: var(--font-size-display);
-  letter-spacing: -0.04375rem;
-}
-
 .page-header[data-size="compact"] {
   align-items: start;
 }
@@ -60,21 +55,11 @@
       "subtitle subtitle"
       "actions actions"
       "details details";
-    grid-template-columns: minmax(0, 1fr) auto;
     margin: 0 calc(-1 * var(--space-gutter));
     padding: 0.5rem var(--space-gutter) 0.75rem;
     position: sticky;
     top: 0;
     z-index: 10;
-  }
-
-  .page-title {
-    font-size: var(--font-size-display);
-    letter-spacing: 0;
-  }
-
-  .page-subtitle {
-    font-size: var(--font-size-medium);
   }
 
   .page-header > .account-button {

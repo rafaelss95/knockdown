@@ -36,8 +36,6 @@
   display: flex;
   flex-direction: column;
   list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
 .list[data-marker="bullet"] {
@@ -111,7 +109,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin: 0;
 }
 
 .definition-list[data-look="grid"] {
@@ -168,7 +165,6 @@
 .definition-value {
   font-size: var(--font-size-body);
   font-variant-numeric: tabular-nums;
-  margin: 0;
 }
 
 .definition-list[data-look="rows"] .definition-value {
