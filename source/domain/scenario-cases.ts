@@ -115,7 +115,7 @@ export const caseRowSchema = object({
   totalCostInCents: number(),
 });
 
-export type CaseSettings = {
+type CaseSettings = {
   optimisticFewerMonths: number;
   optimisticSaleRiseInBasisPoints: number;
   pessimisticExtraMonths: number;

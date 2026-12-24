@@ -11,7 +11,6 @@ import { formatMoney, formatPercent } from '#source/client/format';
 import { missingInputLabel, scenarioCaseLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
-import { caseSettings } from '#source/domain/scenario-cases';
 
 const resultColumns: readonly DataColumn<ResultLine>[] = [
   { label: screenCopy.scenario.metric, value: (line) => line.metric },
@@ -136,7 +135,7 @@ function CasesTable(props: CasesTableProps): ReactNode {
         rows={props.analysis.scenarioCases}
       />
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-        {scenarioCasesNote(caseSettings)}
+        {scenarioCasesNote()}
       </Paragraph>
     </>
   );

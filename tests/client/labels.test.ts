@@ -7,6 +7,7 @@ import {
   decisionRuleLabel,
   decisionSubjectLabel,
   groupProblemLabel,
+  lotSourceLabel,
   moveReasonLabel,
   outcomeLabel,
   paymentMethodLabel,
@@ -56,7 +57,7 @@ import {
   PurchaseStructure,
   ShareMode,
 } from '#source/domain/group';
-import { LotField, PropertyKind } from '#source/domain/lot';
+import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { Profession } from '#source/domain/review';
 import { Acceptance, Occupancy, SaleTermsPart } from '#source/domain/sale-terms';
 import { TaskEffect, TaskKind } from '#source/domain/tasks';
@@ -107,6 +108,7 @@ test('names every value of every list with its own label in words', () => {
     labelProblems('group problem', GroupProblem, groupProblemLabel),
     labelProblems('link kind', LinkKind, linkKindLabel),
     labelProblems('lot field', LotField, lotFieldLabel),
+    labelProblems('lot source', LotSource, lotSourceLabel),
     labelProblems('move reason', MoveReason, moveReasonLabel),
     labelProblems('occupancy', Occupancy, occupancyLabel),
     labelProblems('outcome', DecisionOutcome, outcomeLabel),
