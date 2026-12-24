@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import {
   Alignment,
@@ -57,10 +58,8 @@ export function SelectionBar(props: SelectionBarProps): ReactNode {
   );
 }
 
-type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
-
 type SelectionBarProps = {
-  allChoice?: AllChoice | null | undefined;
+  allChoice?: CheckChoice | null | undefined;
   children: ReactNode;
   count: string;
   isShown: boolean;
