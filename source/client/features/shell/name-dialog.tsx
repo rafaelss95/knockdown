@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { lazy, useState } from 'react';
+import { lazy } from 'react';
 import type { GroupsView } from '#source/contract/api';
 import { renameMe } from '#source/client/api/people';
-import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon } from '#source/client/design-system/icon';
+import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 
 const NameFields = lazy(async () =>
@@ -15,29 +15,20 @@ const NameFields = lazy(async () =>
 );
 
 export function NameDialog(props: NameDialogProps): ReactNode {
-  const [problems, setProblems] = useState<readonly string[]>([]);
-  const [isSaving, setIsSaving] = useState(false);
+  const action = useViewAction(props.onRenamed);
   return (
     <FormDialog
       doneText={copy.account.nameSaved}
-      isSaving={isSaving}
+      isSaving={action.isSaving()}
       isTriggerIconOnly
       onClose={props.onClosed}
-      onSubmit={async (form) => {
-        setIsSaving(true);
-        try {
+      onSubmit={async (form) =>
+        action.run(async () => {
           const view = await renameMe({ displayName: formText(form, 'displayName') });
-          props.onRenamed(view.person);
-          setProblems([]);
-          return true;
-        } catch (error) {
-          setProblems(problemsOf(error));
-          return false;
-        } finally {
-          setIsSaving(false);
-        }
-      }}
-      problems={problems}
+          return view.person;
+        })
+      }
+      problems={action.problems()}
       route={props.route}
       title={copy.account.yourName}
       triggerIcon={PenIcon}

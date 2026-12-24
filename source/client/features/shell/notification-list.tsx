@@ -63,7 +63,7 @@ export function NotificationList(props: NotificationListProps): ReactNode {
     );
     setOlder((shown) =>
       shown.map((entry) =>
-        entry.activityNumber === activityNumber ? markedEntry(entry, !isRead) : entry,
+        entry.activityNumber === activityNumber ? { ...entry, isUnread: !isRead } : entry,
       ),
     );
   };
@@ -112,18 +112,6 @@ function shownEntries(
     byNumber.set(entry.activityNumber, entry);
   }
   return [...byNumber.values()].toSorted((one, other) => other.activityNumber - one.activityNumber);
-}
-
-function markedEntry(entry: NotificationEntry, isUnread: boolean): NotificationEntry {
-  return {
-    activity: entry.activity,
-    activityNumber: entry.activityNumber,
-    actorName: entry.actorName,
-    canUndo: entry.canUndo,
-    groupName: entry.groupName,
-    isUnread,
-    lotAddress: entry.lotAddress,
-  };
 }
 
 function NotificationItem(props: NotificationItemProps): ReactNode {
