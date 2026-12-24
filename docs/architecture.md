@@ -75,6 +75,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `importLots`                            | Records new lots and versions from a list at once, and logs the activity          |
 | `createOpportunity`                     | Records a lot typed by a member                                                   |
 | `listOpportunities`                     | Builds the list and the funnel for a person, and `filterOpportunities` narrows it |
+| `importHistory`                         | Lists the kept files and the latest imports of a group                            |
 | `showLot`                               | Evaluates the scenario, the ceiling, the break-even points, and the group plan    |
 | `saveScenarioInputs` and `saveCostLine` | Record the sale price, months, target profit, planned bid, and each cost line     |
 | `createGroup` and `addGroupMember`      | Start a group and add its members                                                 |
@@ -101,7 +102,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `IdentifierSource` | `crypto.randomUUID` in the Worker     |
 | `ActivityLog`      | A D1 repository                       |
 
-Before it evaluates a lot, `analyzeRecords` fills every missing input from the group assumptions with `assumedScenario` in `assumptions.ts`, and then judges the lot with `judgeLot` (D-28, D-29). The lot list, My bids, and the daily job call `groupRecords`, which reads each table once for the whole group, and then `analyzeRecords` for each lot. The lot page calls `analyzeOpportunity`, which reads one lot (D-46).
+Before it evaluates a lot, `judgeRecords` in `lot-judgment.ts` fills every missing input from the group assumptions with `assumedScenario` in `assumptions.ts`, and then judges the lot with `judgeLot` (D-28, D-29). The lot list and the funnel call it for each lot over `groupJudgingRecords`, which reads once for the whole group each table a verdict needs, and `listed-lots.ts` keeps only what each screen shows (D-106). The moves of cards and the daily job call `groupRecords`, which adds the remaining tables, and then `analyzeRecords` for each lot, which builds the whole analysis on top of `judgeRecords`. The lot page calls `analyzeOpportunity`, which reads one lot (D-46).
 
 Every use case that changes data a member typed also adds an activity through `memberActivity` or `groupActivity` in `audit.ts`, with the author, the time, and the values it recorded or removed (D-19).
 
@@ -174,7 +175,7 @@ The schema lives in `migrations`. Every table has an integer primary key or a te
 | `deal_members`         | The members of each deal with role, maximum contribution, and share                      |
 | `votes`                | Every vote with the rule in force                                                        |
 | `bids`                 | Bids with their stage, deposit, payment method, and the ceiling and profit when recorded |
-| `activities`           | The "What changed" feed, the import results, and the audit trail                         |
+| `activities`           | The notifications, the import results, and the audit trail                               |
 
 Tasks are not stored. They are derived from the data on every read, so they can never go stale.
 

@@ -116,7 +116,7 @@ Why: the source changing a value is news the group must see, while a value a mem
 
 ### D-19 Every change names its author, and nothing removed is lost
 
-Each change a member makes to a lot, a deal, or the group settings adds an entry to the activity log with the author, the time, and the values it recorded or removed. The sale terms also keep every version. The lot page lists every entry of the lot, and the group feed keeps to the automatic work, the votes, the bids, the lot changes, and the group settings.
+Each change a member makes to a lot, a deal, or the group settings adds an entry to the activity log with the author, the time, and the values it recorded or removed. The sale terms also keep every version. The lot page lists every entry of the lot, and the notifications keep to the automatic work, the votes, the bids, the lot changes, and the group settings.
 
 Why: FR-27 asks that every change names who made it and when, and D-13 asks that a removed cost line or debt stays readable with its source and author.
 
@@ -643,12 +643,18 @@ The API keeps the reads of a request and serves the same read again from memory 
 
 Why: a vote or a cost line read the same lot, the group, and the deal three times, once to change it, once to settle the card, and once to answer with the lot page, and passed the 50 D1 queries a Free plan request allows. A move of 50 lots needed close to 1,000. A test now sends the lot page, a vote, a cost line, and a move of 50 lots through the API and fails when any of them needs more than 50 queries, counting a `db.batch()` as one query, as D1 does.
 
+### D-106 A list answers only what its screen shows
+
+The lot list, the funnel, and the daily summary each have a view of their own in the contract, with only the values their screen draws: `listedLot` and `funnelLot` in `source/application/listed-lots.ts`, and `todaySummary` in `source/application/digest.ts`. The lot page is the only answer that carries the whole analysis. A list judges its lots with `judgeRecords`, the same function the lot page uses, so a verdict never differs between the two, and it skips the tables that only the lot page reads, such as the checklist answers, the reviews, and the versions. The import screen has its own endpoint with the kept files and the latest imports, so it does not judge the lots of the group.
+
+Why: every row used to carry the whole analysis of its lot. With the lots of the performance requirement, the funnel answered over 6 megabytes, which a phone downloaded, parsed, and checked to draw a few lines per card, and the Worker spent most of its CPU on values no screen showed. A test compares each answer with its schema and fails when one grows past its size per lot.
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).
 2. Save the group target with "Alvo do grupo" on the lots page. Until then, the verdicts use the system defaults and the cards do not move on their own.
 3. To receive the daily summary by e-mail, follow [operations.md](operations.md#daily-summary-by-e-mail).
-4. After the first daily run, read the CAIXA list check in "What changed" and say whether the download worked, so the automatic import can be built or dropped. The CAIXA firewall refused the download from a data center during development, so a refusal is likely.
+4. After the first daily run, read the CAIXA list check on the import screen and say whether the download worked, so the automatic import can be built or dropped. The CAIXA firewall refused the download from a data center during development, so a refusal is likely.
 5. Open a CAIXA lot with many photos and say whether the gallery shows them all, so the address series of D-87 can be confirmed or changed.
 
 The purchase structure, the income tax rate, and the breakdown of the R$ 33,574.11 stay open as tasks and lines on each lot, where the group settles them with its lawyer and accountant.

@@ -485,7 +485,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 
 ## 10. Screens
 
-1. Opportunities: the list with verdicts, mini rulers, the menu of each lot, filters, and the "What changed" feed.
+1. Opportunities: the list with verdicts, mini rulers, the menu of each lot, filters, and the daily summary.
 2. Funnel: the seven columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
 4. Group: members, assumptions, shares, contributions, pocket ceiling, rules, and votes.
