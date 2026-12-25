@@ -42,6 +42,11 @@ import {
 export function LotHeader(props: LotHeaderProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const { lot } = props.view.opportunity;
+  const bidButton = (
+    <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
+      {copy.bid.record}
+    </Button>
+  );
   return (
     <PageHeader
       actions={
@@ -55,11 +60,10 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
           >
             {screenCopy.dossier.title}
           </ButtonLink>
-          <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
-            {copy.bid.record}
-          </Button>
+          {bidButton}
         </>
       }
+      barAction={bidButton}
       breadcrumb={{
         current: lotNumberText(lot.sourceIdentifier),
         steps: [{ href: groupLotsPath(props.view.opportunity.groupId), label: copy.lot.title }],
@@ -163,7 +167,6 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
           ) : null}
         </Stack>
       }
-      isCompact
       title={`${lotHeadline(lot)} · ${lotPlace(lot)}`}
     />
   );

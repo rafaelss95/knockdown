@@ -5,13 +5,27 @@ import { HeaderArea, HeaderGrid } from '#source/client/design-system/header-grid
 import {
   Heading,
   HeadingLevel,
+  Text,
   TextSize,
   TextWeight,
 } from '#source/client/design-system/typography';
 
 export function PageHeader(props: PageHeaderProps): ReactNode {
   return (
-    <HeaderGrid.Root isCompact={props.isCompact}>
+    <HeaderGrid.Root
+      bar={
+        props.barAction == null ? null : (
+          <>
+            <HeaderGrid.Slot area={HeaderArea.BAR_TITLE}>
+              <Text size={TextSize.MEDIUM} weight={TextWeight.SEMIBOLD}>
+                {props.title}
+              </Text>
+            </HeaderGrid.Slot>
+            {props.barAction}
+          </>
+        )
+      }
+    >
       {props.breadcrumb == null ? null : (
         <Breadcrumb label={props.title} trail={props.breadcrumb} />
       )}
@@ -35,9 +49,9 @@ export function PageHeader(props: PageHeaderProps): ReactNode {
 
 type PageHeaderProps = {
   actions?: ReactNode;
+  barAction?: ReactNode;
   breadcrumb?: BreadcrumbTrail | undefined;
   details?: ReactNode;
-  isCompact?: boolean;
   subtitle?: ReactNode;
   title: string;
 };
