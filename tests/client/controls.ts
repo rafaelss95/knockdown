@@ -126,6 +126,17 @@ export async function keepEditing(ask: HTMLElement): Promise<void> {
   });
 }
 
+export function pointAt(column: string): void {
+  Object.defineProperty(document, 'elementsFromPoint', {
+    configurable: true,
+    value: () => {
+      const card = document.querySelector('[data-card]');
+      const section = document.querySelector(`[data-column="${column}"]`);
+      return [card, section].filter((element) => element != null);
+    },
+  });
+}
+
 export function typeInto(field: HTMLElement, value: string): void {
   fireEvent.input(field, { target: { value } });
 }
@@ -134,7 +145,7 @@ export async function dialogClosed(): Promise<void> {
   await waitFor(() => {
     const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));
     if (open != null) {
-      throw new TypeError(`The dialog ${open.textContent ?? ''} is still open.`);
+      throw new TypeError(`The dialog ${open.textContent} is still open.`);
     }
   });
 }
@@ -151,9 +162,6 @@ export async function shownToast(): Promise<HTMLElement> {
 
 export async function shownTooltip(trigger: Element, text: string): Promise<void> {
   fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
-  fireEvent.mouseEnter(trigger);
-  fireEvent.pointerMove(trigger, { pointerType: 'mouse' });
-  fireEvent.mouseMove(trigger);
   await waitFor(() => {
     expect(screen.getAllByText(text).map((element) => element.className)).toContain('tooltip');
   });

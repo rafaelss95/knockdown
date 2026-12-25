@@ -366,7 +366,7 @@ async function bidUndo(context: ApiContext): Promise<Response> {
 }
 
 async function lotView(context: ApiContext): Promise<LotPageView> {
-  return showLot(context.ports, context.actor, opportunityIdOf(context), null);
+  return showLot(context.ports, context.actor, opportunityIdOf(context));
 }
 
 function opportunityIdOf(context: ApiContext): string {

@@ -11,7 +11,7 @@ import { LotField } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { coastCity, sampleCity } from '#tests/support/fake';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
-import { sampleLot, testPorts } from '#tests/support/ports';
+import { numberedLots, sampleLot, testPorts } from '#tests/support/ports';
 import { recentActivities } from '#tests/support/recent-activities';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
@@ -26,12 +26,6 @@ const PART_LOT_COUNT = 2;
 const SECOND_LIST_KNOWN_COUNT = 3;
 const PART_QUERY_COUNT = 5;
 const FINISH_QUERY_COUNT = 3;
-
-function numberedLots(lotCount: number, description: string = sampleLot().description): Lot[] {
-  return Array.from({ length: lotCount }, (_, index) =>
-    sampleLot({ description, sourceIdentifier: `lot-${String(index)}` }),
-  );
-}
 
 async function refuseGroupRead(): Promise<never> {
   throw new Error('a part read the whole group');
@@ -216,7 +210,7 @@ test('writes nothing when an import fails partway', async () => {
 
 test('imports lots whose rows do not fit in one statement', async () => {
   const { group, owner, ports } = await ownerGroup();
-  const lots = numberedLots(LONG_LOT_COUNT, 'a'.repeat(LONG_DESCRIPTION_LENGTH));
+  const lots = numberedLots(LONG_LOT_COUNT, { description: 'a'.repeat(LONG_DESCRIPTION_LENGTH) });
   await importLots(ports, owner, group.id, lots, 'list.csv');
   const opportunities = await ports.opportunities.forGroup(group.id);
   expect(opportunities.map((opportunity) => opportunity.lot)).toEqual(lots);
@@ -286,9 +280,7 @@ test('reads only the lots of a part, never the whole group', async () => {
       versionsOfRecordedLots: refuseGroupRead,
     },
   };
-  const changed = Array.from({ length: FEW_LOT_COUNT }, (_, index) =>
-    sampleLot({ priceInCents: NEW_PRICE_IN_CENTS, sourceIdentifier: `lot-${String(index)}` }),
-  );
+  const changed = numberedLots(FEW_LOT_COUNT, { priceInCents: NEW_PRICE_IN_CENTS });
   await expect(importListPart(guarded, owner, group.id, changed, 'second.csv')).resolves.toEqual({
     changed: FEW_LOT_COUNT,
     created: 0,

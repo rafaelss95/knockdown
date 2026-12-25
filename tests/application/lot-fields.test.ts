@@ -14,7 +14,7 @@ const LOWER_PRICE_IN_CENTS = 7_000_000;
 
 test('keeps a confirmed correction through later lists and shows every version', async () => {
   const { group, opportunity, owner, ports } = await importedLot();
-  const id = opportunity?.id ?? '';
+  const id = opportunity.id;
   const corrected = await recordLotField(
     ports,
     owner,
@@ -32,7 +32,7 @@ test('keeps a confirmed correction through later lists and shows every version',
     [sampleLot({ priceInCents: LOWER_PRICE_IN_CENTS })],
     'third.csv',
   );
-  const view = await showLot(ports, owner, id, null);
+  const view = await showLot(ports, owner, id);
   expect(view.opportunity.lot).toMatchObject({
     priceInCents: LOWER_PRICE_IN_CENTS,
     privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,
@@ -61,7 +61,7 @@ test('keeps a confirmed correction through later lists and shows every version',
 
 test('never lets a later list overwrite a confirmed value and asks the group to settle it', async () => {
   const { group, opportunity, owner, ports } = await importedLot();
-  const id = opportunity?.id ?? '';
+  const id = opportunity.id;
   const confirmedPrice = sampleLot().priceInCents;
   await recordLotField(ports, owner, id, LotField.PRICE, confirmedPrice, {
     evidenceClass: EvidenceClass.CONFIRMED,
@@ -74,7 +74,7 @@ test('never lets a later list overwrite a confirmed value and asks the group to 
     [sampleLot({ priceInCents: LOWER_PRICE_IN_CENTS })],
     'second.csv',
   );
-  const contradicted = await showLot(ports, owner, id, null);
+  const contradicted = await showLot(ports, owner, id);
   expect(contradicted.opportunity.lot.priceInCents).toBe(confirmedPrice);
   expect(contradicted.analysis.tasks).toContainEqual({
     effects: [TaskEffect.READY_TO_BID, TaskEffect.EVIDENCE],
@@ -87,7 +87,7 @@ test('never lets a later list overwrite a confirmed value and asks the group to 
     evidenceClass: EvidenceClass.CONFIRMED,
     source: 'Second auction stage of the notice',
   });
-  const settled = await showLot(ports, owner, id, null);
+  const settled = await showLot(ports, owner, id);
   expect(settled.opportunity.lot.priceInCents).toBe(LOWER_PRICE_IN_CENTS);
   expect(settled.analysis.tasks.map((task) => task.kind)).not.toContain(
     TaskKind.RESOLVE_SOURCE_CONFLICT,

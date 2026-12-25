@@ -59,7 +59,6 @@ export async function showLot(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  requestedBidInCents: number | null,
 ): Promise<LotView> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const [
@@ -76,7 +75,7 @@ export async function showLot(
   ] = await Promise.all([
     ports.activities.forOpportunity(opportunity.id),
     approvedCeiling(ports, opportunity),
-    analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
+    analyzeOpportunity(ports, opportunity, actor.id, null),
     ports.bids.forOpportunity(opportunity.id),
     ports.comparables.forOpportunity(opportunity.id),
     decisionViews(ports, opportunity),

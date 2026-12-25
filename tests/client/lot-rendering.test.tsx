@@ -8,7 +8,7 @@ import { selectedLotsText, selectLotText } from '#source/client/texts/sentences'
 import { PropertyKind } from '#source/domain/lot';
 import { dialogClosed, loadedDialog } from '#tests/client/controls';
 import { HeldObserver, reachListEnd } from '#tests/client/held-observer';
-import { openApplication } from '#tests/client/local-worker';
+import { holdCalls, openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { fakeAddresses } from '#tests/support/fake';
@@ -30,10 +30,7 @@ const layouts = [
 ];
 
 async function openedFirstPage(rowSelector: string): Promise<void> {
-  const lots = streets.map((address, index) =>
-    sampleLot({ address, sourceIdentifier: `lot-${String(index)}` }),
-  );
-  const { groupId } = await workerGroupWithLots(lots);
+  const groupId = await groupToFilter();
   vi.stubGlobal('IntersectionObserver', HeldObserver);
   openApplication(`/groups/${groupId}`);
   await shownLots(rowSelector, PAGE_LOT_COUNT);
@@ -64,7 +61,7 @@ function watchRows(): RowWatch {
       watch.counts.add(rows.length);
     }
     for (const row of rows) {
-      const text = row.textContent ?? '';
+      const text = row.textContent;
       if (text.includes(LEFT_PREFIX)) {
         watch.leftTexts.add(text);
       }
@@ -137,19 +134,14 @@ test('leaves no lot of the old result on the screen when the filter changes', as
   const groupId = await groupToFilter();
   openApplication(`/groups/${groupId}`);
   await shownLots(ROW_SELECTOR, PAGE_LOT_COUNT);
-  const workerFetch = globalThis.fetch;
-  const gate = Promise.withResolvers<null>();
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    await gate.promise;
-    return workerFetch(input, options);
-  });
+  const release = holdCalls(() => true);
   fireEvent.input(screen.getByRole('searchbox', { name: screenCopy.filter.search }), {
     target: { value: KEPT_PREFIX },
   });
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
   await shownLots(ROW_SELECTOR, 0);
   const watch = watchRows();
-  gate.resolve(null);
+  release();
   await shownLots(ROW_SELECTOR, KEPT_COUNT);
   expect([...watch.leftTexts]).toEqual([]);
   expect([...watch.counts]).toEqual([FIRST_SHOWN_COUNT, KEPT_COUNT]);

@@ -5,34 +5,16 @@ import { lotPath } from '#source/client/paths';
 import { discardedCountText, moveLotsTitle } from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
 import { loadedDialog } from '#tests/client/controls';
+import { HeldObserver, reachListEnd, watching } from '#tests/client/held-observer';
 import { appBar, openApplication } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { fakeAddresses } from '#tests/support/fake';
-import { sampleLot } from '#tests/support/ports';
+import { addressedLots } from '#tests/support/ports';
 
 const CARD_COUNT = 30;
 const FIRST_CARD_COUNT = 12;
 const MOVE_REASON = 'Fora do perfil';
-const ends = new Set<() => void>();
-
-class EndObserver {
-  private readonly reach: () => void;
-
-  public constructor(callback: ObserverCallback) {
-    this.reach = () => {
-      callback([{ isIntersecting: true }]);
-    };
-  }
-
-  public observe(): void {
-    ends.add(this.reach);
-  }
-
-  public unobserve(): void {
-    ends.delete(this.reach);
-  }
-}
 
 test('shows the first cards of a long lane and the others as its end comes near', async () => {
   const groupId = await groupWithCards();
@@ -49,7 +31,7 @@ test('shows the first cards of a long lane and the others as its end comes near'
   expect(all).toHaveLength(CARD_COUNT);
   expect(all.slice(0, FIRST_CARD_COUNT)).toEqual(first);
   expect(all.map((card) => card.style.opacity)).toEqual(all.map(() => '1'));
-  expect(ends.size).toBe(0);
+  expect(watching.size).toBe(0);
 });
 
 test('shows as many cards as before when the person comes back from a lot', async () => {
@@ -135,11 +117,8 @@ test('shows a moved card in its new lane even after the shown ones', async () =>
 });
 
 async function groupWithCards(moved: MovedCards | null = null): Promise<string> {
-  vi.stubGlobal('IntersectionObserver', EndObserver);
-  const lots = fakeAddresses(CARD_COUNT).map((address, index) =>
-    sampleLot({ address, sourceIdentifier: `lot-${String(index)}` }),
-  );
-  const { groupId, worker } = await workerGroupWithLots(lots);
+  vi.stubGlobal('IntersectionObserver', HeldObserver);
+  const { groupId, worker } = await workerGroupWithLots(addressedLots(fakeAddresses(CARD_COUNT)));
   if (moved != null) {
     const stored = await worker.ports.opportunities.forGroup(groupId);
     await apiClient(worker.ports).post(`/api/groups/${groupId}/move`, {
@@ -152,15 +131,7 @@ async function groupWithCards(moved: MovedCards | null = null): Promise<string> 
 }
 
 function scrollToEnd(): void {
-  document.addEventListener(
-    'scroll',
-    () => {
-      for (const reach of ends) {
-        reach();
-      }
-    },
-    { once: true },
-  );
+  document.addEventListener('scroll', reachListEnd, { once: true });
   fireEvent.scroll(document);
 }
 
@@ -169,7 +140,3 @@ function cardsOf(column: FunnelColumn): readonly HTMLElement[] {
 }
 
 type MovedCards = { count: number; to: FunnelColumn };
-
-type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
-
-type ObserverEntry = { isIntersecting: boolean };

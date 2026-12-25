@@ -39,6 +39,7 @@ import {
   loadedDialog,
   moneyLabel,
   openDialog,
+  pointAt,
   shownToast,
   startingWith,
   typeInto,
@@ -48,7 +49,7 @@ import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { fakeAddresses, otherCity, sampleCity } from '#tests/support/fake';
-import { sampleAddress, sampleLot } from '#tests/support/ports';
+import { addressedLots, sampleAddress } from '#tests/support/ports';
 
 const CARD_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
 const CARD_VERDICTS = anyOf(
@@ -237,10 +238,9 @@ test('moves a card without dragging and puts it back when the move fails', async
 });
 
 test('moves the card whose menu opened last', async () => {
-  const [firstAddress = '', secondAddress = ''] = fakeAddresses(PAIR_COUNT);
-  const lots = [firstAddress, secondAddress].map((address) =>
-    sampleLot({ address, sourceIdentifier: address }),
-  );
+  const addresses = fakeAddresses(PAIR_COUNT);
+  const [firstAddress = '', secondAddress = ''] = addresses;
+  const lots = addressedLots(addresses);
   const { groupId } = await workerGroupWithLots(lots);
   openApplication(`/groups/${groupId}/funnel`);
   const [firstHandle, secondHandle] = await Promise.all(
@@ -365,17 +365,6 @@ function columnCount(name: string): string | null {
 function columnNamed(name: string): HTMLElement {
   const heading = screen.getByRole('heading', { level: 2, name });
   return heading.closest('section') ?? document.body;
-}
-
-function pointAt(column: string): void {
-  Object.defineProperty(document, 'elementsFromPoint', {
-    configurable: true,
-    value: () => {
-      const card = document.querySelector('[data-card]');
-      const section = document.querySelector(`[data-column="${column}"]`);
-      return [card, section].filter((element) => element != null);
-    },
-  });
 }
 
 test('shows on the card and in the list how long until the next auction', async () => {

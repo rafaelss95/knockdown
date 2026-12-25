@@ -6,12 +6,12 @@ import { noop } from '#source/client/design-system/noop';
 import { lotPath } from '#source/client/paths';
 import { movedText } from '#source/client/texts/sentences';
 import { FunnelColumn } from '#source/domain/funnel';
-import { shownToast } from '#tests/client/controls';
-import { openApplication } from '#tests/client/local-worker';
+import { pointAt, shownToast } from '#tests/client/controls';
+import { holdCalls, openApplication } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { fakeAddresses } from '#tests/support/fake';
-import { sampleLot } from '#tests/support/ports';
+import { addressedLots } from '#tests/support/ports';
 
 const CARD_COUNT = 5;
 const MOVE_COUNT = 3;
@@ -181,18 +181,9 @@ test('stops offering a lane once the dragged card leaves the board', async () =>
 });
 
 async function heldMoveToAnalysis(card: Element | undefined): Promise<() => void> {
-  const workerFetch = window.fetch;
-  const held = Promise.withResolvers<null>();
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (input.includes(cardId(card))) {
-      await held.promise;
-    }
-    return workerFetch(input, options);
-  });
+  const release = holdCalls((path) => path.includes(cardId(card)));
   await chooseLane(card, copy.funnel.laneAnalysis);
-  return () => {
-    held.resolve(null);
-  };
+  return release;
 }
 
 function heldRefusalsOf(card: Element | undefined): (() => void)[] {
@@ -233,10 +224,7 @@ async function moveToAnalysis(card: Element | undefined): Promise<void> {
 }
 
 async function openedBoard(): Promise<OpenedBoard> {
-  const lots = fakeAddresses(CARD_COUNT).map((address, index) =>
-    sampleLot({ address, sourceIdentifier: `lot-${String(index)}` }),
-  );
-  const { groupId, worker } = await workerGroupWithLots(lots);
+  const { groupId, worker } = await workerGroupWithLots(addressedLots(fakeAddresses(CARD_COUNT)));
   openApplication(`/groups/${groupId}/funnel`);
   const cards = await waitFor(() => {
     const shown = [...document.querySelectorAll('[data-card]')];
@@ -244,13 +232,6 @@ async function openedBoard(): Promise<OpenedBoard> {
     return shown;
   });
   return { cards, groupId, worker };
-}
-
-function pointAt(column: FunnelColumn): void {
-  Object.defineProperty(document, 'elementsFromPoint', {
-    configurable: true,
-    value: () => [...document.querySelectorAll(`[data-column="${column}"]`)],
-  });
 }
 
 function cardIn(column: FunnelColumn): Element | null {

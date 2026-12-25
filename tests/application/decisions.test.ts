@@ -69,14 +69,14 @@ test('walks a lot from triage to won with automatic moves', async () => {
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.BID_PLACED,
   });
-  await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
+  await expect(showLot(ports, first, opportunity.id)).resolves.toMatchObject({
     afterAuction: null,
   });
   await changeBidProgressStatus(ports, first, opportunity.id, recorded.id, BidProgressStatus.WON);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.WON,
   });
-  const won = await showLot(ports, first, opportunity.id, null);
+  const won = await showLot(ports, first, opportunity.id);
   expect(won.afterAuction?.map((entry) => entry.step)).toContain(AfterAuctionStep.PAY_BID);
   const activities = await recentActivities(ports, opportunity.groupId, RECENT_ACTIVITY_COUNT);
   expect(activities.filter((activity) => activity.kind === ActivityKind.CARD_MOVED)).toHaveLength(
@@ -192,7 +192,7 @@ test('weighs a majority of shares by the shares of the deal, not by heads', asyn
 test('lists who voted and who has not voted yet while a decision is open', async () => {
   const { first, opportunity, ports, second, third } = await referenceDeal();
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(view.decisions).toEqual([
     {
       againstNames: [],
@@ -247,7 +247,7 @@ test('keeps the name of a member who voted and was removed later', async () => {
   const { first, opportunity, ports, second } = await referenceDeal();
   await castVote(ports, second, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   await removeMember(ports, first, opportunity.groupId, second.id);
-  const lot = await showLot(ports, first, opportunity.id, null);
+  const lot = await showLot(ports, first, opportunity.id);
   const triage = lot.decisions.find((decision) => decision.subject === DecisionSubject.TRIAGE);
   expect(triage?.forNames).toEqual([second.displayName]);
 });

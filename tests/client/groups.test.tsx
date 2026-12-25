@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
 import { copy, pageTitle, problemTexts } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
@@ -21,7 +21,7 @@ import {
   typeInto,
   withAnyShortDate,
 } from '#tests/client/controls';
-import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { holdCalls, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import {
   coastCity,
@@ -129,16 +129,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   fireEvent.keyDown(within(again).getByLabelText(copy.group.name), { key: 'Escape' });
   const escaped = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   fireEvent.click(within(escaped).getByRole('button', { name: copy.action.cancel }));
-  let release = (): void => undefined;
-  const workerFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
-    if (options?.method === 'POST') {
-      await new Promise<void>((resolve) => {
-        release = resolve;
-      });
-    }
-    return workerFetch(input, options);
-  });
+  const release = holdCalls((_path, options) => options?.method === 'POST');
   const save = within(again).getByRole('button', { name: copy.action.save });
   fireEvent.click(save);
   await waitFor(() => {

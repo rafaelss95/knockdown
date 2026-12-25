@@ -6,8 +6,8 @@ import { handleRequest } from '#source/adapters/http/application-handler';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { funnelViewSchema, groupLotsViewSchema } from '#source/contract/api';
 import { apiClient } from '#tests/support/api-client';
-import { importLots } from '#tests/support/lot-setup';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
+import { numberedLots } from '#tests/support/ports';
 
 const LOT_COUNT = 500;
 const MAXIMUM_RENDER_MILLISECONDS = 300;
@@ -19,16 +19,8 @@ const TEST_TIMEOUT_IN_MILLISECONDS = 30_000;
 const OWNER_EMAIL = 'owner@example.test';
 
 async function fiveHundredLots(): Promise<LongList> {
-  const ports = testPorts();
-  const { group, people } = await groupWithPeople(ports, [OWNER_EMAIL]);
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
-  const lots = Array.from({ length: LOT_COUNT }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-  );
-  await importLots(ports, owner, group.id, lots, 'list.csv');
+  const { group, owner, ports } = await ownerGroup();
+  await importLots(ports, owner, group.id, numberedLots(LOT_COUNT), 'list.csv');
   return { groupPath: `/api/groups/${group.id}`, ports };
 }
 

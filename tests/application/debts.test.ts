@@ -18,7 +18,7 @@ const TAX_YEAR = 2025;
 
 test('turns the debts the buyer pays into one cost line and asks a lawyer who pays', async () => {
   const { first, opportunity, ports } = await referenceDeal();
-  const before = await showLot(ports, first, opportunity.id, null);
+  const before = await showLot(ports, first, opportunity.id);
   expect(before.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.CHECK_PROPERTY_TAX);
   const stored = await recordDebt(
     ports,
@@ -32,7 +32,7 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
     }),
   );
   expect(stored.debt.description).toBe('Unpaid tax');
-  const after = await showLot(ports, first, opportunity.id, null);
+  const after = await showLot(ports, first, opportunity.id);
   expect(after.analysis.debtLine).toMatchObject({ amountInCents: 126_000 });
   expect(after.analysis.evaluation.result).toMatchObject({ profitInCents: 2_160_911 });
   expect(after.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.CHECK_PROPERTY_TAX);
@@ -50,7 +50,7 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
     },
   ]);
   await removeDebt(ports, first, opportunity.id, stored.id);
-  const removed = await showLot(ports, first, opportunity.id, null);
+  const removed = await showLot(ports, first, opportunity.id);
   expect(removed.analysis.debtLine).toBeNull();
   expect(removed.analysis.evaluation.result).toMatchObject({ profitInCents: 2_286_911 });
   await expect(
@@ -66,7 +66,7 @@ test('closes the property tax task when the checklist says the tax was checked',
     note: 'No debt on the portal',
     source: 'City hall portal',
   });
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(view.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.CHECK_PROPERTY_TAX);
 });
 

@@ -39,7 +39,7 @@ test('keeps an approved ceiling approved when the group changes the rule later',
     subject: DecisionSubject.SET_CEILING,
   });
   await expect(approvedCeiling(ports, opportunity)).resolves.toEqual(approved);
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(
     view.decisions.find((decision) => decision.subject === DecisionSubject.SET_CEILING),
   ).toMatchObject({ outcome: DecisionOutcome.APPROVED, rule: DecisionRule.MAJORITY_OF_PEOPLE });
@@ -58,7 +58,7 @@ test('freezes the group ceiling the members approved and judges bids against it'
   await castVote(ports, third, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   const frozen = await approvedCeiling(ports, opportunity);
   expect(frozen?.amountInCents).toBe(GROUP_CEILING_IN_CENTS);
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(view.approvedCeiling).toEqual(frozen);
   expect(
     view.decisions.find((decision) => decision.subject === DecisionSubject.SET_CEILING),
@@ -69,10 +69,10 @@ test('freezes the group ceiling the members approved and judges bids against it'
     role: MemberRole.MEMBER,
     typedShareInBasisPoints: null,
   });
-  const changed = await showLot(ports, first, opportunity.id, null);
+  const changed = await showLot(ports, first, opportunity.id);
   expect(changed.analysis.ceilingInCents).not.toBe(GROUP_CEILING_IN_CENTS);
   await castVote(ports, first, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
-  const reopened = await showLot(ports, first, opportunity.id, null);
+  const reopened = await showLot(ports, first, opportunity.id);
   expect(reopened.approvedCeiling).toEqual(frozen);
   expect(
     reopened.decisions.find((decision) => decision.subject === DecisionSubject.SET_CEILING),

@@ -106,7 +106,7 @@ async function lotWithStages(stages: readonly AuctionStage[]): Promise<ImportedL
 }
 test('fills every missing input of a new lot from the group assumptions', async () => {
   const { opportunityId, owner, ports } = await importedLot(groupAssumptions());
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(
     analysis.scenario.costLines.every(
       (line) =>
@@ -141,7 +141,7 @@ test('keeps the values a member typed over the group assumptions', async () => {
     salePriceInCents: TYPED_SALE_PRICE_IN_CENTS,
     targetProfitInCents: 0,
   });
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.scenario).toMatchObject({
     monthsToSale: MONTHS_TO_SALE,
     salePriceInCents: TYPED_SALE_PRICE_IN_CENTS,
@@ -153,13 +153,13 @@ test('calls a lot a loss when the estimated sale price does not cover the costs'
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
   );
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
 });
 
 test('judges with the marked system defaults while the group has no assumptions', async () => {
   const { opportunityId, owner, ports } = await importedLot(emptyAssumptions());
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.usesDefaultTarget).toBe(true);
   expect(analysis.judgment.targetReturnInBasisPoints).toBe(
     defaultAssumptions().targetReturnInBasisPoints,
@@ -179,7 +179,7 @@ test('skips the commission of a direct sale and the condominium of a house by de
     kind: PropertyKind.HOUSE,
     saleType: SaleType.DIRECT_SALE,
   });
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   const lines = analysis.scenario.costLines;
   expect(lineOf(lines, TemplateItem.AUCTIONEER_COMMISSION)?.rateInBasisPoints).toBe(0);
   expect(lineOf(lines, TemplateItem.CONDOMINIUM_FEE)?.amountInCents).toBe(0);
@@ -189,7 +189,7 @@ test('keeps the cards still while the verdict rests on the default target', asyn
   const { groupId, opportunityId, owner, ports } = await importedLot(emptyAssumptions(), {
     priceInCents: LOSING_PRICE_IN_CENTS,
   });
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
   await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
@@ -202,7 +202,7 @@ test('leaves the renovation of a plot at zero by default', async () => {
     kind: PropertyKind.LAND,
     privateAreaInSquareDecimeters: null,
   });
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(0);
   expect(analysis.judgment.verdict).not.toBe(Verdict.INCOMPLETE);
 });
@@ -212,7 +212,7 @@ test('leaves a lot incomplete when not even the defaults can price it', async ()
     appraisalValueInCents: null,
     privateAreaInSquareDecimeters: null,
   });
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.judgment.verdict).toBe(Verdict.INCOMPLETE);
   expect(analysis.judgment.missingInputs.length).toBeGreaterThan(0);
 });
@@ -335,7 +335,7 @@ test('judges every upcoming auction stage and heads with the cheapest one', asyn
     { minimumPriceInCents: null, startsAt: null, startsOn: '2026-12-27' },
     { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-05' },
   ]);
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.stageJudgments.map((stage) => [stage.startsOn, stage.judgment.verdict])).toEqual([
     ['2026-12-20', Verdict.LOSS],
     ['2027-01-05', Verdict.WORTHWHILE],
@@ -368,7 +368,7 @@ test('estimates the sale price and the renovation from the area of the lot', asy
       renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
     }),
   );
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect({
     renovation: analysis.scenario.costLines.find((line) => line.group === CostGroup.RENOVATION)
       ?.amountInCents,
@@ -385,7 +385,7 @@ test('prices rural lots and parking spaces without the urban price per square me
       }),
       { kind },
     );
-    const { analysis } = await showLot(ports, owner, opportunityId, null);
+    const { analysis } = await showLot(ports, owner, opportunityId);
     expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(
       RENOVATION_IN_CENTS,
     );
@@ -400,7 +400,7 @@ test('keeps the appraisal estimate when it is lower or the lot has no area', asy
       cityPrices: [cityWidePrice],
     }),
   );
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.scenario).toMatchObject({ salePriceInCents: 6_546_500 });
 });
 
@@ -520,7 +520,7 @@ test('prefers the price of the neighborhood of the lot over the price of its cit
       ],
     }),
   );
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.scenario).toMatchObject({ salePriceInCents: 8_850_000 });
 });
 
@@ -538,7 +538,7 @@ test('falls back to the price of the city when the neighborhood has none', async
       ],
     }),
   );
-  const { analysis } = await showLot(ports, owner, opportunityId, null);
+  const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.scenario).toMatchObject({ salePriceInCents: 11_062_500 });
 });
 
@@ -596,7 +596,7 @@ test('counts a lot priced by the appraisal share of the group', async () => {
 test('adds the legal advisor, the documents, and the eviction to every new lot', async () => {
   const { opportunityId, owner, ports } = await importedLot(emptyAssumptions());
   const amountsOf = async (): Promise<Record<string, number | null>> => {
-    const { analysis } = await showLot(ports, owner, opportunityId, null);
+    const { analysis } = await showLot(ports, owner, opportunityId);
     const amounts: Record<string, number | null> = {};
     for (const line of analysis.scenario.costLines) {
       amounts[line.label] = line.rateInBasisPoints ?? line.amountInCents;

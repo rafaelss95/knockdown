@@ -73,6 +73,18 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
   };
 }
 
+export function numberedLots(count: number, overrides: Partial<Lot> = {}): readonly Lot[] {
+  return Array.from({ length: count }, (_, index) =>
+    sampleLot({ ...overrides, sourceIdentifier: `lot-${String(index)}` }),
+  );
+}
+
+export function addressedLots(addresses: readonly string[]): readonly Lot[] {
+  return addresses.map((address, index) =>
+    sampleLot({ address, sourceIdentifier: `lot-${String(index)}` }),
+  );
+}
+
 export async function groupWithPeople(
   ports: Ports,
   emails: readonly string[],

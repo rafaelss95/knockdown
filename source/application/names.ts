@@ -1,13 +1,5 @@
 import type { Person, Ports } from '#source/application/ports';
 
-export async function namesFor(
-  ports: Ports,
-  groupId: string,
-  personIds: readonly string[],
-): Promise<ReadonlyMap<string, string>> {
-  return namesAmong(ports, await ports.groups.everyone(groupId), personIds);
-}
-
 export async function namesAmong(
   ports: Ports,
   people: readonly Person[],

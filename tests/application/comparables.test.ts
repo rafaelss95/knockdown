@@ -46,12 +46,12 @@ test('records listings, suggests a sale price, and uses it as a hypothesis', asy
   for (const price of [HIGH_PRICE_IN_CENTS, MIDDLE_PRICE_IN_CENTS, LOW_PRICE_IN_CENTS]) {
     await addComparable(ports, owner, opportunityId, listing(price));
   }
-  const view = await showLot(ports, owner, opportunityId, null);
+  const view = await showLot(ports, owner, opportunityId);
   expect(view.comparables).toHaveLength(LISTING_COUNT);
   expect(view.comparables[0]?.comparable.link).toBe('https://www.olx.com.br/anuncio/1');
   expect(view.comparableSummary?.suggestedSalePriceInCents).toBe(SUGGESTED_PRICE_IN_CENTS);
   await useComparablePrice(ports, owner, opportunityId);
-  const priced = await showLot(ports, owner, opportunityId, null);
+  const priced = await showLot(ports, owner, opportunityId);
   expect(priced.analysis.scenario).toMatchObject({
     salePriceEvidence: {
       evidenceClass: EvidenceClass.HYPOTHESIS,
@@ -62,7 +62,7 @@ test('records listings, suggests a sale price, and uses it as a hypothesis', asy
   const [first] = priced.comparables;
   await removeComparable(ports, owner, opportunityId, first?.id ?? '');
   await removeComparable(ports, owner, opportunityId, 'missing');
-  const after = await showLot(ports, owner, opportunityId, null);
+  const after = await showLot(ports, owner, opportunityId);
   expect(after.comparables).toHaveLength(LISTING_COUNT - 1);
   const activities = await recentActivities(ports, groupId, FEED_LENGTH);
   expect(activities.map((activity) => activity.kind)).toContain(ActivityKind.COMPARABLE_REMOVED);

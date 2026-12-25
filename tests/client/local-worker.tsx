@@ -31,6 +31,20 @@ export function serveLocalWorker(
   return { answered: async () => Promise.all(answers), ports, requests };
 }
 
+export function holdCalls(isHeld: (path: string, options?: RequestInit) => boolean): () => void {
+  const workerFetch = globalThis.fetch;
+  const gate = Promise.withResolvers<null>();
+  vi.stubGlobal('fetch', async (path: string, options?: RequestInit) => {
+    if (isHeld(path, options)) {
+      await gate.promise;
+    }
+    return workerFetch(path, options);
+  });
+  return () => {
+    gate.resolve(null);
+  };
+}
+
 export function appBar(): HTMLElement {
   const bar = document.querySelector('.app-bar');
   if (!(bar instanceof HTMLElement)) {

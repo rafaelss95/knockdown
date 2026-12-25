@@ -29,7 +29,7 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
   const { id } = await importedSampleLot(ports, owner, group.id, {
     priceInCents: CHEAP_PRICE_IN_CENTS,
   });
-  const before = await showLot(ports, owner, id, null);
+  const before = await showLot(ports, owner, id);
   expect(before.analysis.judgment.verdict).toBe(Verdict.WORTHWHILE);
   expect(before.analysis.recordAlerts.map((entry) => entry.weight)).not.toContain(
     AlertWeight.BLOCKING,
@@ -40,7 +40,7 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
     saleObject: SaleObject.RIGHTS,
     source: ' Edital ',
   });
-  const after = await showLot(ports, owner, id, null);
+  const after = await showLot(ports, owner, id);
   expect(after.opportunity.recordReading).toMatchObject({
     saleObject: SaleObject.RIGHTS,
     source: 'Edital',

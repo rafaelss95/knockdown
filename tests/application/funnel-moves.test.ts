@@ -79,11 +79,9 @@ test('undoes only the latest automatic move of a card from its notification', as
 
 test('refuses to undo a card without an automatic move or outside the groups of the person', async () => {
   const { opportunity, owner, ports } = await importedLot();
-  await expect(undoAutomaticMove(ports, owner, opportunity?.id ?? '')).rejects.toThrow(
-    ValidationError,
-  );
+  await expect(undoAutomaticMove(ports, owner, opportunity.id)).rejects.toThrow(ValidationError);
   const stranger = await signIn(ports, 'stranger@example.test');
-  await expect(undoAutomaticMove(ports, stranger, opportunity?.id ?? '')).rejects.toThrow(
+  await expect(undoAutomaticMove(ports, stranger, opportunity.id)).rejects.toThrow(
     AbsentResourceError,
   );
 });

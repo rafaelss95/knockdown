@@ -83,9 +83,7 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
 
 async function moveChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.move }));
-  const dialog = await loadedDialog(
-    await screen.findByRole('dialog', { name: moveLotsTitle(chosenCount) }),
-  );
+  const dialog = await shownMoveDialog(chosenCount);
   await chooseOption(within(dialog).getByLabelText(copy.funnel.stage), funnelColumnLabel(column));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   return dialog;
@@ -111,8 +109,8 @@ async function pressLotMenu(street: string, action: string): Promise<HTMLElement
   return menu;
 }
 
-async function shownMoveDialog(): Promise<HTMLElement> {
-  return loadedDialog(await screen.findByRole('dialog', { name: moveLotsTitle(1) }));
+async function shownMoveDialog(chosenCount = 1): Promise<HTMLElement> {
+  return loadedDialog(await screen.findByRole('dialog', { name: moveLotsTitle(chosenCount) }));
 }
 
 function lotCheck(street: string): HTMLElement {

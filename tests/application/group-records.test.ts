@@ -20,7 +20,7 @@ import { LotField } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { referenceDeal } from '#tests/support/deal-setup';
 import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
-import { sampleLot, testPorts } from '#tests/support/ports';
+import { numberedLots, sampleLot, testPorts } from '#tests/support/ports';
 import { sampleDebt } from '#tests/support/sample-debt';
 import { lawyerReview } from '#tests/support/sample-review';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
@@ -53,10 +53,7 @@ async function groupQueryCounts(lotCount: number): Promise<GroupQueryCounts> {
   const { counter, database } = countedDatabase(sqliteDatabase());
   const ports = testPorts(database);
   const { group, owner } = await ownerGroup(ports);
-  const lots = Array.from({ length: lotCount }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-  );
-  await importLots(ports, owner, group.id, lots, 'list.csv');
+  await importLots(ports, owner, group.id, numberedLots(lotCount), 'list.csv');
   for (const opportunity of await ports.opportunities.forGroup(group.id)) {
     await addRecords(ports, owner, opportunity);
     await castVote(ports, owner, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
@@ -86,7 +83,7 @@ test('settles every lot of a group read at once exactly as its page analyzes it'
   if (opened == null || unopened == null) {
     throw new RangeError('the import creates both lots');
   }
-  await showLot(ports, second, opened.id, null);
+  await showLot(ports, second, opened.id);
   const group = await lotRecordsOfGroup(ports, opportunity.groupId);
   for (const each of opportunities) {
     const records = group.recordsOf(each);

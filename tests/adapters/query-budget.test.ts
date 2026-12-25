@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import type { HubNamespace } from '#source/adapters/http/live-socket';
-import type { Lot } from '#source/domain/lot';
 import { refuseEveryone } from '#source/adapters/access/authentication';
 import { announceToEveryone } from '#source/adapters/http/live-socket';
 import { runDailyJob } from '#source/application/funnel-automation';
@@ -10,7 +9,7 @@ import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { apiClient } from '#tests/support/api-client';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
-import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+import { groupWithPeople, numberedLots, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const FREE_PLAN_QUERY_BUDGET = 50;
@@ -31,10 +30,7 @@ test('answers each change of a lot in a few round trips to the database', async 
   const { counter, database } = countedDatabase(sqliteDatabase());
   const ports = testPorts(database);
   const { group, owner } = await ownerGroup(ports);
-  const lots = Array.from({ length: MAXIMUM_SELECTED_COUNT }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-  );
-  await importLots(ports, owner, group.id, lots, 'list.csv');
+  await importLots(ports, owner, group.id, numberedLots(MAXIMUM_SELECTED_COUNT), 'list.csv');
   const opportunities = await ports.opportunities.forGroup(group.id);
   const [first] = opportunities;
   const client = apiClient(ports, owner.email);
@@ -53,7 +49,6 @@ test('answers each change of a lot in a few round trips to the database', async 
         timing: 'before-sale',
       }),
     ),
-    lot: await queriesOf(counter, async () => client.get(lotPath)),
     move: await queriesOf(counter, async () =>
       client.post(`/api/groups/${group.id}/move`, {
         opportunityIds: opportunities.map((opportunity) => opportunity.id),
@@ -101,15 +96,11 @@ test('answers each screen in a few round trips to the database, however many lot
       simulation: await count(`${lotPath}/simulation?bid=1000000`),
     };
   };
-  const lots = (count: number): readonly Lot[] =>
-    Array.from({ length: count }, (_, index) =>
-      sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-    );
-  await importLots(ports, owner, group.id, lots(FEW_LOT_COUNT), 'few.csv');
+  await importLots(ports, owner, group.id, numberedLots(FEW_LOT_COUNT), 'few.csv');
   await screenCounts();
   const few = await screenCounts();
   expect(Object.entries(few).filter(([, count]) => count > SCREEN_ROUND_TRIP_LIMIT)).toEqual([]);
-  await importLots(ports, owner, group.id, lots(MANY_LOT_COUNT), 'many.csv');
+  await importLots(ports, owner, group.id, numberedLots(MANY_LOT_COUNT), 'many.csv');
   await expect(screenCounts()).resolves.toEqual(few);
 });
 
@@ -121,15 +112,7 @@ test('runs the daily job of every group within the D1 queries of one run', async
     const [owner] = people;
     if (owner != null) {
       await saveSearch(ports, owner, group.id, { ...openSearch(), states: ['SP', 'TO'] });
-      await importLots(
-        ports,
-        owner,
-        group.id,
-        Array.from({ length: MANY_LOT_COUNT }, (_, lotIndex) =>
-          sampleLot({ sourceIdentifier: `lot-${String(lotIndex)}` }),
-        ),
-        'list.csv',
-      );
+      await importLots(ports, owner, group.id, numberedLots(MANY_LOT_COUNT), 'list.csv');
     }
   }
   const hubs: HubNamespace = {
