@@ -205,8 +205,8 @@ test('groups analysis and diligence in one lane and names the stage of each card
 test('moves a card without dragging and puts it back when the move fails', async () => {
   const { handle } = await openedFunnel();
   fireEvent.click(handle);
-  expect(handle).toHaveAttribute('aria-expanded', 'true');
   const menu = await screen.findByRole('menu', { name: copy.action.moveTo });
+  expect(handle).toHaveAttribute('aria-expanded', 'true');
   expect(
     within(menu).queryByRole('menuitem', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   ).toBeNull();

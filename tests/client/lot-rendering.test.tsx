@@ -7,7 +7,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { selectedLotsText, selectLotText } from '#source/client/texts/sentences';
 import { PropertyKind } from '#source/domain/lot';
 import { dialogClosed, loadedDialog } from '#tests/client/controls';
-import { HeldObserver, reachListEnd } from '#tests/client/held-observer';
+import { HeldObserver, reachListEnd, watching } from '#tests/client/held-observer';
 import { holdCalls, openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
@@ -34,6 +34,9 @@ async function openedFirstPage(rowSelector: string): Promise<void> {
   vi.stubGlobal('IntersectionObserver', HeldObserver);
   openApplication(`/groups/${groupId}`);
   await shownLots(rowSelector, PAGE_LOT_COUNT);
+  await waitFor(() => {
+    expect(watching.size).toBe(1);
+  });
 }
 
 async function shownLots(rowSelector: string, count: number): Promise<void> {
