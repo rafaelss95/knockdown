@@ -39,6 +39,26 @@ async function goBackToLots(entryCount = 1): Promise<void> {
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
 }
 
+async function openLotDialog(): Promise<void> {
+  const addButton = screen.getByRole('button', { name: copy.lot.add });
+  fireEvent.pointerDown(addButton);
+  fireEvent.click(addButton);
+  await screen.findByRole('dialog', { name: copy.lot.add });
+}
+
+function keepShort(scroller: HTMLElement): ShortList {
+  const list = { lastPlace: 0 };
+  let shownPlace = 0;
+  Object.defineProperty(scroller, 'scrollTop', {
+    configurable: true,
+    get: () => shownPlace,
+    set: (place: number) => {
+      shownPlace = Math.min(place, list.lastPlace);
+    },
+  });
+  return list;
+}
+
 function scrollTo(scroller: HTMLElement, place: number): void {
   fireEvent.scroll(scroller, { target: { scrollTop: place } });
 }
@@ -86,17 +106,26 @@ test('goes back to the place the list had before its search changed', async () =
   expect(window.location.search).not.toContain(SEARCH_TEXT);
 });
 
-test('still brings the place back when the address changes while the list loads', async () => {
+test('still brings the place back when a dialog opens while the list loads', async () => {
+  const scroller = await openScrolledLots();
+  await openHouse();
+  const list = keepShort(scroller);
+  await goBackToLots();
+  await openLotDialog();
+  expect(scroller.scrollTop).toBe(0);
+  list.lastPlace = LIST_HEIGHT_IN_PIXELS;
+  reachListEnd();
+  expect(scroller.scrollTop).toBe(LIST_PLACE);
+});
+
+test('lets the place go when the address changes after the list came back', async () => {
   const scroller = await openScrolledLots();
   await openHouse();
   await goBackToLots();
-  const addButton = screen.getByRole('button', { name: copy.lot.add });
-  fireEvent.pointerDown(addButton);
-  fireEvent.click(addButton);
-  await screen.findByRole('dialog', { name: copy.lot.add });
+  await openLotDialog();
   scrollTo(scroller, 0);
   reachListEnd();
-  expect(scroller.scrollTop).toBe(LIST_PLACE);
+  expect(scroller.scrollTop).toBe(0);
 });
 
 test('leaves the place to the browser when a link jumps to a part of the screen', async () => {
@@ -118,7 +147,8 @@ test('leaves the place to the browser when a link jumps to a part of the screen'
 
 test('keeps the place when a dialog opens over the screen', async () => {
   const scroller = await openScrolledLots();
-  fireEvent.click(screen.getByRole('button', { name: copy.lot.add }));
-  await screen.findByRole('dialog', { name: copy.lot.add });
+  await openLotDialog();
   expect(scroller.scrollTop).toBe(LIST_PLACE);
 });
+
+type ShortList = { lastPlace: number };

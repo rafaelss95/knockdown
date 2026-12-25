@@ -243,6 +243,7 @@ export function SelectorFace(props: SelectorFaceProps): ReactNode {
 export function PendingSelectorTrigger(props: PendingSelectorTriggerProps): ReactNode {
   return (
     <button
+      aria-busy
       aria-expanded="false"
       aria-haspopup="menu"
       className="menu-selector"
@@ -257,6 +258,7 @@ export function PendingSelectorTrigger(props: PendingSelectorTriggerProps): Reac
 export function PendingAvatarTrigger(props: PendingAvatarTriggerProps): ReactNode {
   return (
     <button
+      aria-busy
       aria-expanded="false"
       aria-haspopup="dialog"
       aria-label={avatarButtonLabel(props.avatarText, props.label)}

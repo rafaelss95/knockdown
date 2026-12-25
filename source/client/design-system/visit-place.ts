@@ -23,9 +23,9 @@ export function useVisitPlace(visit: Visit): VisitPlace {
       return noop;
     }
     const isSamePage = shownPage.current === page;
-    const isReturning = arrival === Arrival.RETURN || (arrival === Arrival.JUMP && !isSamePage);
-    const keptPlace = isSamePage && arrival === Arrival.REPLACEMENT ? awaited.current?.place : null;
-    const awaitedPlace = (isReturning ? placeByVisit.get(key) : keptPlace) ?? null;
+    const awaitedPlace = isSamePage
+      ? placeOnSamePage(arrival, key, awaited.current)
+      : placeOnOtherPage(arrival, key);
     const place = awaitedPlace ?? (isSamePage ? element.scrollTop : 0);
     shownPage.current = page;
     awaited.current = awaitedPlace == null ? null : { place, shownPlace: place };
@@ -55,6 +55,37 @@ export function useVisitPlace(visit: Visit): VisitPlace {
   };
 }
 
+function placeOnOtherPage(arrival: Arrival, key: string): number | null {
+  switch (arrival) {
+    case Arrival.JUMP:
+    case Arrival.RETURN:
+      return placeByVisit.get(key) ?? null;
+    case Arrival.REPLACEMENT:
+    case Arrival.STEP:
+      return null;
+  }
+}
+
+function placeOnSamePage(
+  arrival: Arrival,
+  key: string,
+  awaited: AwaitedPlace | null,
+): number | null {
+  switch (arrival) {
+    case Arrival.JUMP:
+    case Arrival.STEP:
+      return null;
+    case Arrival.REPLACEMENT:
+      return awaited == null || isReached(awaited) ? null : awaited.place;
+    case Arrival.RETURN:
+      return placeByVisit.get(key) ?? null;
+  }
+}
+
+function isReached({ place, shownPlace }: AwaitedPlace): boolean {
+  return place - shownPlace <= TOLERANCE_IN_PIXELS;
+}
+
 function watchSize(content: Element | null, onChange: () => void): () => void {
   if (content == null || typeof ResizeObserver !== 'function') {
     return noop;
@@ -66,12 +97,9 @@ function watchSize(content: Element | null, onChange: () => void): () => void {
   };
 }
 
-function hasLeft(element: Element, { place, shownPlace }: AwaitedPlace): boolean {
-  const { clientHeight, scrollHeight, scrollTop } = element;
-  const lastPlace = scrollHeight - clientHeight;
-  const isHeldByShortContent =
-    scrollTop >= lastPlace - TOLERANCE_IN_PIXELS && scrollTop <= place + TOLERANCE_IN_PIXELS;
-  return Math.abs(scrollTop - shownPlace) > TOLERANCE_IN_PIXELS && !isHeldByShortContent;
+function hasLeft(element: Element, { shownPlace }: AwaitedPlace): boolean {
+  const lastPlace = element.scrollHeight - element.clientHeight;
+  return Math.abs(element.scrollTop - Math.min(shownPlace, lastPlace)) > TOLERANCE_IN_PIXELS;
 }
 
 export type Visit = { arrival: Arrival; key: string; page: string };
