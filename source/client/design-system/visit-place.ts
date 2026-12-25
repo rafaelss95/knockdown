@@ -9,33 +9,41 @@ export function useVisitPlace(visit: Visit): VisitPlace {
   const { isReturning, key, page } = visit;
   const scroller = useRef<HTMLDivElement>(null);
   const shownPage = useRef<string | null>(null);
+  const awaitedPlace = useRef<number | null>(null);
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element == null) {
       return noop;
     }
-    if (shownPage.current === page) {
-      placeByVisit.set(key, element.scrollTop);
-      return noop;
-    }
+    const usualPlace = shownPage.current === page ? awaitedPlace.current : 0;
+    const place = (isReturning ? placeByVisit.get(key) : null) ?? usualPlace;
     shownPage.current = page;
-    const place = isReturning ? (placeByVisit.get(key) ?? 0) : 0;
-    const restore = (): void => {
-      element.scrollTop = place;
-    };
-    restore();
-    return place === 0 ? noop : keepPlace(element.firstElementChild, restore);
+    awaitedPlace.current = place === 0 ? null : place;
+    element.scrollTop = place ?? element.scrollTop;
+    placeByVisit.set(key, place ?? element.scrollTop);
+    return awaitedPlace.current == null
+      ? noop
+      : keepPlace({
+          content: element.firstElementChild,
+          onTakeover: () => {
+            awaitedPlace.current = null;
+          },
+          restore: () => {
+            element.scrollTop = awaitedPlace.current ?? element.scrollTop;
+          },
+        });
   }, [isReturning, key, page]);
   return {
     handleScroll: () => {
-      placeByVisit.set(key, scroller.current?.scrollTop ?? 0);
+      placeByVisit.set(key, awaitedPlace.current ?? scroller.current?.scrollTop ?? 0);
     },
     scroller,
   };
 }
 
-function keepPlace(content: Element | null, restore: () => void): () => void {
+function keepPlace({ content, onTakeover, restore }: PlaceKeeping): () => void {
   if (content == null || typeof ResizeObserver !== 'function') {
+    onTakeover();
     return noop;
   }
   const observer = new ResizeObserver(restore);
@@ -44,13 +52,19 @@ function keepPlace(content: Element | null, restore: () => void): () => void {
     observer.unobserve(content);
     takeover.abort();
   };
+  const handleTakeover = (): void => {
+    stop();
+    onTakeover();
+  };
   for (const name of takeoverEvents) {
-    window.addEventListener(name, stop, { passive: true, signal: takeover.signal });
+    window.addEventListener(name, handleTakeover, { passive: true, signal: takeover.signal });
   }
   observer.observe(content);
   return stop;
 }
 
 export type Visit = { isReturning: boolean; key: string; page: string };
+
+type PlaceKeeping = { content: Element | null; onTakeover: () => void; restore: () => void };
 
 type VisitPlace = { handleScroll: () => void; scroller: RefObject<HTMLDivElement | null> };
