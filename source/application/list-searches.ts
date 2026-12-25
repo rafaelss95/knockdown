@@ -26,13 +26,12 @@ export async function saveListSearch(
   if (problems.length > 0) {
     throw new ValidationError(problems);
   }
-  await ports.listSearches.save({
-    createdAt: ports.clock(),
-    groupId: group.id,
-    id: ports.identifiers(),
-    personId: actor.id,
-    search: cleaned,
-  });
+  await ports.listSearches.save(
+    group.id,
+    actor.id,
+    { id: ports.identifiers(), search: cleaned },
+    auditStamp(ports, actor),
+  );
   return ports.listSearches.forPerson(group.id, actor.id);
 }
 

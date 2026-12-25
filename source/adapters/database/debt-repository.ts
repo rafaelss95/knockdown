@@ -12,7 +12,7 @@ import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 
 export function debtRepository(database: Database): DebtRepository {
   return {
-    add: async (opportunityId, stored) => {
+    add: async (opportunityId, stored, stamp) => {
       const { debt } = stored;
       await database
         .prepare(
@@ -31,10 +31,10 @@ export function debtRepository(database: Database): DebtRepository {
           debt.paymentStatus,
           debt.payer,
           debt.source,
-          stored.createdAt,
-          stored.createdBy,
-          stored.createdAt,
-          stored.createdBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -69,8 +69,6 @@ export function debtRepository(database: Database): DebtRepository {
 
 function debtFrom(row: Row): StoredDebt {
   return {
-    createdAt: textColumn(row, 'created_at'),
-    createdBy: textColumn(row, 'created_by'),
     debt: {
       description: textColumn(row, 'description'),
       fineInCents: integerColumn(row, 'fine_cents'),

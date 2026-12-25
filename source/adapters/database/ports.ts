@@ -8,7 +8,6 @@ import type {
   PlaceLookup,
   Ports,
 } from '#source/application/ports';
-import { unreachableListProbe } from '#source/adapters/caixa/caixa-download';
 import { activityRepository } from '#source/adapters/database/activity-repository';
 import { bidRepository } from '#source/adapters/database/bid-repository';
 import { checklistRepository } from '#source/adapters/database/checklist-repository';
@@ -28,18 +27,15 @@ import { reviewRepository } from '#source/adapters/database/review-repository';
 import { saleTermsRepository } from '#source/adapters/database/sale-terms-repository';
 import { scenarioRepository } from '#source/adapters/database/scenario-repository';
 import { voteRepository } from '#source/adapters/database/vote-repository';
-import { silentNotifier } from '#source/adapters/email/notifier';
-import { unreachableListingPages } from '#source/adapters/listing/listing-page';
-import { unreachablePlaces } from '#source/adapters/places/place-lookup';
 
 export function databasePorts(
   database: Database,
   clock: Clock,
   identifiers: IdentifierSource,
-  notifier: Notifier = silentNotifier(),
-  listProbe: ListProbe = unreachableListProbe(),
-  listingPages: ListingPages = unreachableListingPages(),
-  places: PlaceLookup = unreachablePlaces(),
+  notifier: Notifier,
+  listProbe: ListProbe,
+  listingPages: ListingPages,
+  places: PlaceLookup,
 ): Ports {
   const gathered = gatheredDatabase(database);
   return {

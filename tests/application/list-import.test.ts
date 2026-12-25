@@ -7,11 +7,12 @@ import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { finishListImport, importListPart } from '#source/application/list-import';
 import { openSearch, saveSearch, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
-import { LotField, LotSource } from '#source/domain/lot';
+import { LotField } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
 import { coastCity, sampleCity } from '#tests/support/fake';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
+import { recentActivities } from '#tests/support/recent-activities';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const NEW_PRICE_IN_CENTS = 7_000_000;
@@ -77,7 +78,7 @@ async function groupRecords({ group, ports }: OwnerGroup): Promise<GroupRecords>
       lot: opportunity.lot,
     });
   }
-  const activities = await ports.activities.recent(group.id, RECENT_ACTIVITY_COUNT);
+  const activities = await recentActivities(ports, group.id, RECENT_ACTIVITY_COUNT);
   return {
     activities: activities.map((activity) => ({ detail: activity.detail, kind: activity.kind })),
     lots: lots.toSorted((one, other) =>
@@ -135,7 +136,7 @@ test('imports a list, skips lots outside the search, and records changes as vers
   expect(opportunity?.lot.priceInCents).toBe(NEW_PRICE_IN_CENTS);
   const versions = await ports.opportunities.versions(opportunity?.id ?? '');
   expect(versions.map((version) => version.changedFields)).toEqual([[], [LotField.PRICE]]);
-  const activities = await ports.activities.recent(group.id, RECENT_ACTIVITY_COUNT);
+  const activities = await recentActivities(ports, group.id, RECENT_ACTIVITY_COUNT);
   const kinds = activities.map((activity) => activity.kind);
   expect(kinds).toContain(ActivityKind.LOT_CHANGED);
   expect(kinds).toContain(ActivityKind.LIST_IMPORTED);
@@ -146,12 +147,12 @@ test('marks a lot missing from a later list of the same state and restores it wh
   const later = await importLots(ports, owner, group.id, [other], 'second.csv');
   expect(later.delisted).toBe(1);
   await expect(
-    ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier),
-  ).resolves.toMatchObject({ isInLatestList: false });
+    ports.opportunities.forSourceIdentifiers(group.id, [lot.sourceIdentifier]),
+  ).resolves.toMatchObject([{ isInLatestList: false }]);
   await importLots(ports, owner, group.id, [lot, other], 'third.csv');
   await expect(
-    ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier),
-  ).resolves.toMatchObject({ isInLatestList: true });
+    ports.opportunities.forSourceIdentifiers(group.id, [lot.sourceIdentifier]),
+  ).resolves.toMatchObject([{ isInLatestList: true }]);
 });
 
 test('logs the file, the states, and the rows the import could not read', async () => {
@@ -164,7 +165,7 @@ test('logs the file, the states, and the rows the import could not read', async 
     'lists.csv',
     REJECTED_ROW_COUNT,
   );
-  const [latest] = await ports.activities.recent(group.id, 1);
+  const [latest] = await recentActivities(ports, group.id, 1);
   expect(latest).toMatchObject({
     detail: { origin: 'lists.csv', rejected: REJECTED_ROW_COUNT, states: 'RJ TO' },
     kind: ActivityKind.LIST_IMPORTED,
@@ -210,7 +211,7 @@ test('writes nothing when an import fails partway', async () => {
   ).rejects.toThrow('absent_table');
   failure.isOn = false;
   await expect(ports.opportunities.forGroup(group.id)).resolves.toEqual([]);
-  await expect(ports.activities.recent(group.id, RECENT_ACTIVITY_COUNT)).resolves.toEqual([]);
+  await expect(recentActivities(ports, group.id, RECENT_ACTIVITY_COUNT)).resolves.toEqual([]);
 });
 
 test('imports lots whose rows do not fit in one statement', async () => {
@@ -267,9 +268,9 @@ test('leaves the list flags and the list activity to the end of an import in par
   const summary = await importListPart(ports, owner, group.id, [other], 'second.csv');
   expect(summary).toEqual({ changed: 0, created: 1, delisted: 0, skipped: 0, unchanged: 0 });
   await expect(
-    ports.opportunities.findBySource(group.id, LotSource.CAIXA, lot.sourceIdentifier),
-  ).resolves.toMatchObject({ isInLatestList: true });
-  const [latest] = await ports.activities.recent(group.id, 1);
+    ports.opportunities.forSourceIdentifiers(group.id, [lot.sourceIdentifier]),
+  ).resolves.toMatchObject([{ isInLatestList: true }]);
+  const [latest] = await recentActivities(ports, group.id, 1);
   expect(latest?.kind).toBe(ActivityKind.LOT_CREATED);
 });
 

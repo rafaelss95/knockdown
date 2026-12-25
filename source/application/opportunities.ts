@@ -39,17 +39,9 @@ export async function createOpportunity(
   actor: Person,
   groupId: string,
   lot: Lot,
-  links: DocumentLinks,
 ): Promise<Opportunity> {
   await requireGroup(ports, actor.id, groupId);
-  if ((await ports.opportunities.findBySource(groupId, lot.source, lot.sourceIdentifier)) != null) {
-    throw new ValidationError(['duplicate']);
-  }
-  const opportunity = {
-    ...newOpportunity(ports, actor, groupId, lot),
-    noticeLink: links.noticeLink.trim(),
-    propertyRecordLink: links.propertyRecordLink.trim(),
-  };
+  const opportunity = newOpportunity(ports, actor, groupId, lot);
   await ports.opportunities.create(opportunity, actor.id);
   await ports.opportunities.addVersion(opportunity.id, {
     authorName: actor.displayName,
@@ -225,8 +217,6 @@ function changedLinks(previous: Opportunity, next: Opportunity): LinkKind[] {
   }
   return changed;
 }
-
-export type DocumentLinks = { noticeLink: string; propertyRecordLink: string };
 
 export type LinkUpdate = { noticeLink: string; propertyRecordLink: string; sourceLink: string };
 

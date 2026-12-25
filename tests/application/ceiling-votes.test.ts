@@ -98,7 +98,6 @@ test('refuses a ceiling vote on a lot without a ceiling', async () => {
     first,
     opportunity.groupId,
     sampleLot({ appraisalValueInCents: null, source: LotSource.MANUAL, sourceIdentifier: 'bare' }),
-    { noticeLink: '', propertyRecordLink: '' },
   );
   await expect(
     castVote(ports, first, bare.id, DecisionSubject.SET_CEILING, VoteChoice.FOR),

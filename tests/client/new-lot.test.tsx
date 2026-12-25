@@ -173,7 +173,6 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
     owner,
     groupId,
     sampleLot({ city, neighborhood: KNOWN_NEIGHBORHOOD }),
-    { noticeLink: '', propertyRecordLink: '' },
   );
   await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
   type(screenCopy.address.street, 'Rua Nova');

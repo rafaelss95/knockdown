@@ -71,7 +71,7 @@ export async function showLot(
     decisions,
     history,
     people,
-    storedTerms,
+    checkedTerms,
     versions,
   ] = await Promise.all([
     ports.activities.forOpportunity(opportunity.id),
@@ -82,10 +82,10 @@ export async function showLot(
     decisionViews(ports, opportunity),
     ports.saleTerms.history(opportunity.id),
     ports.groups.members(opportunity.groupId),
-    ports.saleTerms.find(opportunity.id),
+    ports.saleTerms.checked(opportunity.id),
     ports.opportunities.versions(opportunity.id),
   ]);
-  const saleTerms = storedTerms ?? emptySaleTerms();
+  const saleTerms = checkedTerms?.terms ?? emptySaleTerms();
   const won = bids.findLast((bid) => bid.progressStatus === BidProgressStatus.WON) ?? null;
   const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {

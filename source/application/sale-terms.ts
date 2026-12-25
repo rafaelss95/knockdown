@@ -25,8 +25,8 @@ export async function saveSaleTerms(
   if (problems.length > 0) {
     throw new ValidationError(problems);
   }
-  const previous = await ports.saleTerms.find(opportunity.id);
-  const changes = saleTermsChanges(previous ?? emptySaleTerms(), cleaned);
+  const previous = await ports.saleTerms.checked(opportunity.id);
+  const changes = saleTermsChanges(previous?.terms ?? emptySaleTerms(), cleaned);
   if (previous == null && changes.length === 0) {
     return cleaned;
   }

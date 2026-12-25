@@ -72,8 +72,6 @@ test('closes the property tax task when the checklist says the tax was checked',
 
 test('groups the debts by the year the group bought the lot', () => {
   const stored = (identifier: string, year: number | null): StoredDebt => ({
-    createdAt: '2026-12-08T12:00:00.000Z',
-    createdBy: 'person',
     debt: sampleDebt({ year }),
     id: identifier,
   });

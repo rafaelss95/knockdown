@@ -13,14 +13,14 @@ import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 
 export function bidRepository(database: Database): BidRepository {
   return {
-    add: async (bid) => {
+    add: async (opportunityId, bid) => {
       await database
         .prepare(
           'INSERT INTO bids (id, opportunity_id, amount_cents, progress_status, ceiling_cents, profit_cents, created_at, created_by, updated_at, updated_by, stage_number, deposit_cents, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
           bid.id,
-          bid.opportunityId,
+          opportunityId,
           bid.amountInCents,
           bid.progressStatus,
           bid.ceilingInCents,
@@ -95,7 +95,6 @@ function bidFrom(row: Row): Bid {
     createdBy: textColumn(row, 'created_by'),
     depositInCents: nullableIntegerColumn(row, 'deposit_cents'),
     id: textColumn(row, 'id'),
-    opportunityId: textColumn(row, 'opportunity_id'),
     paymentMethod: nullableEnumColumn(Object.values(PaymentMethod), row, 'payment_method'),
     profitInCents: nullableIntegerColumn(row, 'profit_cents'),
     progressStatus: enumColumn(Object.values(BidProgressStatus), row, 'progress_status'),

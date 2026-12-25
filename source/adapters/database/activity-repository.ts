@@ -109,13 +109,6 @@ export function activityRepository(database: Database): ActivityRepository {
       }
       return latest;
     },
-    recent: async (groupId, limit) => {
-      const { results } = await database
-        .prepare('SELECT * FROM activities WHERE group_id = ? ORDER BY -id LIMIT ?')
-        .bind(groupId, limit)
-        .all();
-      return results.map((row) => activityFrom(row));
-    },
   };
 }
 

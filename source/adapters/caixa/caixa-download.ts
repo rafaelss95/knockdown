@@ -1,4 +1,4 @@
-import type { ListCheck, ListProbe } from '#source/application/ports';
+import type { ListProbe } from '#source/application/ports';
 import { caixaListUrl } from '#source/adapters/caixa/caixa-format';
 import { hasCaixaHeader } from '#source/adapters/caixa/caixa-list';
 import { decodeListFile } from '#source/contract/list-import';
@@ -24,12 +24,6 @@ export function caixaListProbe(fetcher: typeof fetch): ListProbe {
         return { httpStatus: UNANSWERED_STATUS, isAvailable: false };
       }
     },
-  };
-}
-
-export function unreachableListProbe(): ListProbe {
-  return {
-    check: async (): Promise<ListCheck> => ({ httpStatus: UNANSWERED_STATUS, isAvailable: false }),
   };
 }
 

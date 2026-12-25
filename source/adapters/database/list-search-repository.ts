@@ -21,21 +21,21 @@ export function listSearchRepository(database: Database): ListSearchRepository {
         .bind(stamp.at, stamp.by, groupId, personId, searchId)
         .run();
     },
-    save: async (stored) => {
+    save: async (groupId, personId, stored, stamp) => {
       await database
         .prepare(
           'INSERT INTO list_searches (id, group_id, person_id, name, query, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (group_id, person_id, name) DO UPDATE SET query = excluded.query, is_deleted = 0, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
         )
         .bind(
           stored.id,
-          stored.groupId,
-          stored.personId,
+          groupId,
+          personId,
           stored.search.name,
           stored.search.query,
-          stored.createdAt,
-          stored.personId,
-          stored.createdAt,
-          stored.personId,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -44,10 +44,7 @@ export function listSearchRepository(database: Database): ListSearchRepository {
 
 function listSearchFrom(row: Row): StoredListSearch {
   return {
-    createdAt: textColumn(row, 'created_at'),
-    groupId: textColumn(row, 'group_id'),
     id: textColumn(row, 'id'),
-    personId: textColumn(row, 'person_id'),
     search: { name: textColumn(row, 'name'), query: textColumn(row, 'query') },
   };
 }

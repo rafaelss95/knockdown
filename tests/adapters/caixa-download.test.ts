@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { caixaListProbe, unreachableListProbe } from '#source/adapters/caixa/caixa-download';
+import { caixaListProbe } from '#source/adapters/caixa/caixa-download';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { repositoryRoot } from '#tests/repository-root';
 import { requestAddress } from '#tests/support/request-address';
@@ -40,8 +40,4 @@ test('reports a refusal, a page that is not the list, and a network failure', as
     isAvailable: false,
   });
   await expect(offline.check('TO')).resolves.toEqual({ httpStatus: 0, isAvailable: false });
-  await expect(unreachableListProbe().check('TO')).resolves.toEqual({
-    httpStatus: 0,
-    isAvailable: false,
-  });
 });

@@ -10,6 +10,7 @@ import { TaskKind } from '#source/domain/tasks';
 import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
 import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
@@ -45,7 +46,7 @@ test('records the sale terms of a lot and shows the next auction stage', async (
     new ValidationError([SaleTermsProblem.ACCEPTANCE_WITHOUT_SOURCE]),
   );
   await saveSaleTerms(ports, owner, id, saved);
-  const activities = await ports.activities.recent(group.id, FEED_LENGTH);
+  const activities = await recentActivities(ports, group.id, FEED_LENGTH);
   expect(
     activities
       .filter((activity) => activity.kind === ActivityKind.SALE_TERMS_CHANGED)

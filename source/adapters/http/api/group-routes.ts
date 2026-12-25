@@ -298,7 +298,6 @@ async function newLot(context: ApiContext): Promise<Response> {
         source: LotSource.MANUAL,
         sourceIdentifier: context.ports.identifiers(),
       },
-      { noticeLink: '', propertyRecordLink: '' },
     ),
   };
   return jsonResponse(view, HttpResponseStatus.CREATED);

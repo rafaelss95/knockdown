@@ -17,14 +17,13 @@ import { sampleLot } from '#tests/support/ports';
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;
 const MOVE_ATTEMPT_COUNT = 2;
-const links = { noticeLink: '', propertyRecordLink: '' };
 
 async function groupWithLots(count: number): Promise<LotsSetup> {
   const { group, owner, partner, ports } = await partnerGroup();
   const opportunityIds: string[] = [];
   for (let index = 0; index < count; index += 1) {
     const lot = sampleLot({ sourceIdentifier: `lot-${String(index)}` });
-    const created = await createOpportunity(ports, owner, group.id, lot, links);
+    const created = await createOpportunity(ports, owner, group.id, lot);
     opportunityIds.push(created.id);
   }
   return { groupId: group.id, opportunityIds, owner, partner, ports };

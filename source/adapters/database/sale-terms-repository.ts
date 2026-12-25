@@ -32,13 +32,6 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
         results.map((row) => [textColumn(row, 'opportunity_id'), checkedFrom(row)] as const),
       );
     },
-    find: async (opportunityId) => {
-      const row = await database
-        .prepare('SELECT * FROM sale_terms WHERE opportunity_id = ?')
-        .bind(opportunityId)
-        .first();
-      return row == null ? null : termsFrom(row);
-    },
     history: async (opportunityId) => {
       const { results } = await database
         .prepare(

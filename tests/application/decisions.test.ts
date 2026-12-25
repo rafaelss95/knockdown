@@ -20,6 +20,7 @@ import {
 import { FunnelColumn } from '#source/domain/funnel';
 import { MemberRole, ShareMode } from '#source/domain/group';
 import { referenceDeal, voteToEnterAuction } from '#tests/support/deal-setup';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const AUCTION_DATE = '2027-01-15';
 const NOTICE_LINK = 'https://example.test/notice.pdf';
@@ -77,7 +78,7 @@ test('walks a lot from triage to won with automatic moves', async () => {
   });
   const won = await showLot(ports, first, opportunity.id, null);
   expect(won.afterAuction?.map((entry) => entry.step)).toContain(AfterAuctionStep.PAY_BID);
-  const activities = await ports.activities.recent(opportunity.groupId, RECENT_ACTIVITY_COUNT);
+  const activities = await recentActivities(ports, opportunity.groupId, RECENT_ACTIVITY_COUNT);
   expect(activities.filter((activity) => activity.kind === ActivityKind.CARD_MOVED)).toHaveLength(
     AUTOMATIC_MOVE_COUNT,
   );
@@ -136,7 +137,7 @@ test('settles every card in the daily job and logs the run', async () => {
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
-  const [latest] = await ports.activities.recent(opportunity.groupId, 1);
+  const [latest] = await recentActivities(ports, opportunity.groupId, 1);
   expect(latest).toMatchObject({
     detail: { checked: 1, criticalTasks: 3, moved: 1 },
     kind: ActivityKind.DAILY_RUN,

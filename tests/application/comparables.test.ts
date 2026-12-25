@@ -11,6 +11,7 @@ import { ActivityKind } from '#source/domain/activity';
 import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
 import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;
@@ -63,7 +64,7 @@ test('records listings, suggests a sale price, and uses it as a hypothesis', asy
   await removeComparable(ports, owner, opportunityId, 'missing');
   const after = await showLot(ports, owner, opportunityId, null);
   expect(after.comparables).toHaveLength(LISTING_COUNT - 1);
-  const activities = await ports.activities.recent(groupId, FEED_LENGTH);
+  const activities = await recentActivities(ports, groupId, FEED_LENGTH);
   expect(activities.map((activity) => activity.kind)).toContain(ActivityKind.COMPARABLE_REMOVED);
   await expect(
     addComparable(ports, owner, opportunityId, { ...listing(0), link: 'olx' }),

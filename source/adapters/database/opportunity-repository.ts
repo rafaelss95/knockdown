@@ -98,15 +98,6 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .first();
       return row == null ? null : opportunityFrom(row);
     },
-    findBySource: async (groupId, source, sourceIdentifier) => {
-      const row = await database
-        .prepare(
-          'SELECT * FROM opportunities WHERE group_id = ? AND source = ? AND source_identifier = ?',
-        )
-        .bind(groupId, source, sourceIdentifier)
-        .first();
-      return row == null ? null : opportunityFrom(row);
-    },
     forGroup: async (groupId) => {
       const { results } = await database
         .prepare('SELECT * FROM opportunities WHERE group_id = ? ORDER BY created_at, id')

@@ -2,7 +2,7 @@ import type { Opportunity, Person, Ports, StoredReview } from '#source/applicati
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { ProfessionalReview } from '#source/domain/review';
 import { requireOpportunity } from '#source/application/access';
-import { memberActivity } from '#source/application/audit';
+import { auditStamp, memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
@@ -53,16 +53,11 @@ export async function recordReview(
   if (problems.length > 0) {
     throw new ValidationError(problems);
   }
-  const stored = {
-    authorName: actor.displayName,
-    createdAt: ports.clock(),
-    createdBy: actor.id,
-    id: ports.identifiers(),
-    review: cleaned,
-  };
-  await ports.reviews.add(opportunity.id, stored);
+  const stamp = auditStamp(ports, actor);
+  const stored = { authorName: actor.displayName, id: ports.identifiers(), review: cleaned };
+  await ports.reviews.add(opportunity.id, stored, stamp);
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.REVIEW_RECORDED, stored.createdAt, {
+    memberActivity(actor, opportunity, ActivityKind.REVIEW_RECORDED, stamp.at, {
       profession: cleaned.profession,
       professionalName: cleaned.professionalName,
       reviewedOn: cleaned.reviewedOn,

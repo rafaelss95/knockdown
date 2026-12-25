@@ -9,7 +9,7 @@ export function importFileRepository(database: Database): ImportFileRepository {
     find: async (groupId, fileId, since) => {
       const row = await database
         .prepare(
-          'SELECT * FROM import_files WHERE group_id = ? AND id = ? AND created_at >= ? AND is_deleted = 0',
+          'SELECT content, file_name FROM import_files WHERE group_id = ? AND id = ? AND created_at >= ? AND is_deleted = 0',
         )
         .bind(groupId, fileId, since)
         .first();
@@ -32,20 +32,20 @@ export function importFileRepository(database: Database): ImportFileRepository {
         .bind(stamp.at, stamp.by, cutoff)
         .run();
     },
-    save: async (file) => {
+    save: async (groupId, fileId, file, stamp) => {
       await database
         .prepare(
           'INSERT INTO import_files (id, group_id, file_name, content, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         )
         .bind(
-          file.id,
-          file.groupId,
+          fileId,
+          groupId,
           file.fileName,
           base64Of(file.content),
-          file.createdAt,
-          file.createdBy,
-          file.createdAt,
-          file.createdBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -65,12 +65,5 @@ function bytesOf(base64: string): Uint8Array<ArrayBuffer> {
 }
 
 function importFileFrom(row: Row): ImportFile {
-  return {
-    content: bytesOf(textColumn(row, 'content')),
-    createdAt: textColumn(row, 'created_at'),
-    createdBy: textColumn(row, 'created_by'),
-    fileName: textColumn(row, 'file_name'),
-    groupId: textColumn(row, 'group_id'),
-    id: textColumn(row, 'id'),
-  };
+  return { content: bytesOf(textColumn(row, 'content')), fileName: textColumn(row, 'file_name') };
 }

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { placeLookup, unreachablePlaces } from '#source/adapters/places/place-lookup';
+import { placeLookup } from '#source/adapters/places/place-lookup';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { emptyAssumptions } from '#source/application/assumptions';
 import { createOpportunity } from '#source/application/opportunities';
@@ -27,8 +27,6 @@ test('looks up a CEP and the cities of a state through the providers', async () 
     street: 'Rua A',
   });
   await expect(places.cities('TO')).resolves.toEqual([sampleCity]);
-  await expect(unreachablePlaces().address('49000000')).resolves.toBeNull();
-  await expect(unreachablePlaces().cities('TO')).resolves.toEqual([]);
 });
 
 test('checks the CEP and the state before asking the providers', async () => {
@@ -44,20 +42,12 @@ test('checks the CEP and the state before asking the providers', async () => {
 
 test('suggests the neighborhoods of a city from the lots and the prices of the group', async () => {
   const { group, owner, ports } = await ownerGroup();
-  const links = { noticeLink: '', propertyRecordLink: '' };
-  await createOpportunity(
-    ports,
-    owner,
-    group.id,
-    sampleLot({ neighborhood: sampleNeighborhood }),
-    links,
-  );
+  await createOpportunity(ports, owner, group.id, sampleLot({ neighborhood: sampleNeighborhood }));
   await createOpportunity(
     ports,
     owner,
     group.id,
     sampleLot({ city: coastCity, neighborhood: 'Centro', sourceIdentifier: 'other-city' }),
-    links,
   );
   await saveAssumptions(ports, owner, group.id, {
     ...emptyAssumptions(),

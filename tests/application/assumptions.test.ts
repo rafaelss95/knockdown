@@ -54,6 +54,7 @@ import {
   sampleNeighborhood,
 } from '#tests/support/fake';
 import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const FAILURE_MESSAGE = 'database unavailable';
 const OTHER_GROUP_NAME = 'Outro grupo';
@@ -222,7 +223,7 @@ test('stores the assumptions, logs the change, and refuses negative values', asy
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({
     assumptions: groupAssumptions(),
   });
-  await expect(ports.activities.recent(group.id, 1)).resolves.toMatchObject([
+  await expect(recentActivities(ports, group.id, 1)).resolves.toMatchObject([
     { detail: { part: 'assumptions' } },
   ]);
   await expect(
@@ -425,7 +426,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
   ]);
   const { mails, notifier } = recordingNotifier(ports);
   await runDailyJob({ ...ports, notifier });
-  await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
+  await expect(recentActivities(ports, groupId, 1)).resolves.toMatchObject([
     { detail: { emailed: 1, worthwhile: 1 }, kind: ActivityKind.DAILY_RUN },
   ]);
   expect(mails).toMatchObject([
@@ -471,7 +472,7 @@ test('the daily job goes on to the next group when one group fails', async () =>
     },
   });
   expect(result.failures).toEqual([{ groupId: failing.id, message: FAILURE_MESSAGE }]);
-  await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
+  await expect(recentActivities(ports, groupId, 1)).resolves.toMatchObject([
     { kind: ActivityKind.DAILY_RUN },
   ]);
 });
@@ -481,7 +482,7 @@ test('the daily job sends nothing when no lot is worth buying', async () => {
   const { mails, notifier } = recordingNotifier(ports);
   await runDailyJob({ ...ports, notifier });
   expect(mails).toEqual([]);
-  await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
+  await expect(recentActivities(ports, groupId, 1)).resolves.toMatchObject([
     { detail: { emailed: 0, worthwhile: 0 } },
   ]);
 });

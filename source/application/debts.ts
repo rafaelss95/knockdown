@@ -42,21 +42,11 @@ export async function recordDebt(
   if (problems.length > 0) {
     throw new ValidationError(problems);
   }
-  const stored = {
-    createdAt: ports.clock(),
-    createdBy: actor.id,
-    debt: cleaned,
-    id: ports.identifiers(),
-  };
-  await ports.debts.add(opportunity.id, stored);
+  const stamp = auditStamp(ports, actor);
+  const stored = { debt: cleaned, id: ports.identifiers() };
+  await ports.debts.add(opportunity.id, stored, stamp);
   await ports.activities.add(
-    memberActivity(
-      actor,
-      opportunity,
-      ActivityKind.DEBT_RECORDED,
-      stored.createdAt,
-      debtEntries(cleaned),
-    ),
+    memberActivity(actor, opportunity, ActivityKind.DEBT_RECORDED, stamp.at, debtEntries(cleaned)),
   );
   await settleOpportunity(ports, opportunity);
   return stored;
