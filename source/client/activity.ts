@@ -1,4 +1,5 @@
 import type { Activity } from '#source/contract/shared';
+import { amountOf, countOf, textOf } from '#source/client/activity-values';
 import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
 import { formatArea, formatCalendarDate, formatMoney, formatPercent } from '#source/client/format';
@@ -220,17 +221,4 @@ function listedLabels<T extends string>(
     names.push(label(member));
   }
   return names.join(', ');
-}
-
-function textOf(activity: Activity, key: string): string {
-  return String(activity.detail[key] ?? '');
-}
-
-function amountOf(activity: Activity, key: string): number | null {
-  const value = activity.detail[key];
-  return typeof value === 'number' ? value : null;
-}
-
-function countOf(activity: Activity, key: string): number {
-  return amountOf(activity, key) ?? 0;
 }

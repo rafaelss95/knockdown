@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { FunnelColumn } from '#source/domain/funnel';
+import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { enumValue } from '#source/client/enums';
 import { Store } from '#source/client/store';
 import { funnelColumns } from '#source/domain/funnel';
@@ -16,10 +17,7 @@ export function useCardDrag(
     isDragging: false,
     start: null,
   });
-  const latestDrop = useRef(onDrop);
-  useEffect(() => {
-    latestDrop.current = onDrop;
-  });
+  const drop = useLatestCallback(onDrop);
   const active = useMemo(() => {
     const view = new Store(restingDrag);
     const created: DragListeners = {
@@ -48,7 +46,7 @@ export function useCardDrag(
         created.stop();
         state.hasJustDragged = wasDragging;
         if (wasDragging && opportunityId != null && dropped != null) {
-          latestDrop.current(opportunityId, dropped);
+          drop(opportunityId, dropped);
         }
       },
       stop: (): void => {
@@ -82,7 +80,7 @@ export function useCardDrag(
       return wasDragged;
     };
     return { cancel: created.stop, consumeDrag, press, unlisten: created.unlisten, view };
-  }, []);
+  }, [drop]);
   useEffect(
     () => () => {
       active.unlisten();

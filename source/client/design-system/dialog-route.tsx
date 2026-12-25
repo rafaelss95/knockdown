@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from 'react';
 import { createContext, Suspense, useContext, useEffect, useRef, useState } from 'react';
+import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { ListSkeleton, SkeletonVariant } from '#source/client/design-system/skeleton';
+import { matchesMedia } from '#source/client/design-system/view-preference';
 
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
 const FIELD_SELECTOR = [
@@ -28,9 +30,7 @@ export function DialogBody(props: DialogBodyProps): ReactNode {
 }
 
 export function firstField(popup: HTMLElement | null): HTMLElement | null {
-  const isCoarsePointer =
-    typeof window.matchMedia === 'function' && window.matchMedia(COARSE_POINTER_QUERY).matches;
-  if (popup == null || isCoarsePointer) {
+  if (popup == null || matchesMedia(COARSE_POINTER_QUERY)) {
     return null;
   }
   return popup.querySelector<HTMLElement>(FIELD_SELECTOR);
@@ -74,7 +74,6 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
   const isControlled = options.isOpen != null;
   const isControlledOpen = options.isOpen === true;
   const isFirstRun = useRef(true);
-  const latestOpenChange = useRef(options.onOpenChange);
   const register = router?.register;
   useEffect(() => {
     if (route == null || register == null) {
@@ -82,8 +81,8 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
     }
     return register(route);
   }, [register, route]);
-  useEffect(() => {
-    latestOpenChange.current = options.onOpenChange;
+  const changeOpen = useLatestCallback((isNowOpen: boolean): void => {
+    options.onOpenChange?.(isNowOpen);
   });
   useEffect(() => {
     if (route == null || router == null || !isControlled) {
@@ -96,11 +95,11 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
       return;
     }
     if (isFirst && router.openRoutes.includes(route)) {
-      latestOpenChange.current?.(true);
+      changeOpen(true);
       return;
     }
     router.close(route);
-  }, [isControlled, isControlledOpen, route, router]);
+  }, [changeOpen, isControlled, isControlledOpen, route, router]);
   const setOpen = (isNowOpen: boolean): void => {
     if (isControlled) {
       return;
