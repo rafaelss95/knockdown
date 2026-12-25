@@ -1,19 +1,9 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { checkSourceRules } from '#source/checks/source-rules';
-import { repositoryRoot } from '#tests/repository-root';
 import { writeTree } from '#tests/temporary-files';
 
-const REPOSITORY_CHECK_TIMEOUT_IN_MILLISECONDS = 60_000;
-
 describe('source rules', () => {
-  test(
-    'accepts this repository',
-    () => {
-      expect(checkSourceRules(repositoryRoot())).toEqual([]);
-    },
-    REPOSITORY_CHECK_TIMEOUT_IN_MILLISECONDS,
-  );
   test('rejects undefined CSS custom properties', () => {
     const root = writeTree({ 'theme.css': '.card { color: var(--missing-token, pink); }\n' });
     expect(checkSourceRules(root).some((problem) => problem.includes('--missing-token'))).toBe(

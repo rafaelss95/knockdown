@@ -34,6 +34,9 @@
   "engines": {
     "node": ">=22.23.5 <23"
   },
+  "imports": {
+    "#tests/*": "./tests/*.ts"
+  },
   "name": "knockdown",
   "private": true,
   "scripts": {
