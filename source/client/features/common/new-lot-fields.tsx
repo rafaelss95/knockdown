@@ -27,18 +27,16 @@ import {
   kindOptions,
   saleTypeOptions,
 } from '#source/client/features/common/select-options';
-import { centsToField } from '#source/client/format';
+import { centsToField, countToField } from '#source/client/format';
 import { useListingReading } from '#source/client/listing-reading';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { stateNameOf, suggestionSourceText } from '#source/client/texts/sentences';
 import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingField } from '#source/domain/listing-reading';
-import { PropertyKind } from '#source/domain/lot';
-import { stateCodes } from '#source/domain/place';
+import { FLOOR_DIGIT_COUNT, PropertyKind } from '#source/domain/lot';
+import { POSTAL_CODE_LENGTH, stateCodes } from '#source/domain/place';
 
-const POSTAL_CODE_LENGTH = 8;
-const FLOOR_DIGIT_COUNT = 2;
 const emptyPlace: Place = { address: '', city: '', neighborhood: '', state: '' };
 const placeParts = ['address', 'city', 'neighborhood', 'state'] as const;
 const COUNT_DIGIT_COUNT = 2;
@@ -491,27 +489,19 @@ function placeOf(lot: Lot): Place {
 
 function factsOf(lot: Lot): LotFacts {
   return {
-    [ListingField.APPRAISAL]: optionalField(lot.appraisalValueInCents),
-    [ListingField.BATHROOMS]: countField(lot.bathroomCount),
-    [ListingField.BEDROOMS]: countField(lot.bedroomCount),
+    [ListingField.APPRAISAL]: centsToField(lot.appraisalValueInCents),
+    [ListingField.BATHROOMS]: countToField(lot.bathroomCount),
+    [ListingField.BEDROOMS]: countToField(lot.bedroomCount),
     [ListingField.DESCRIPTION]: lot.description,
-    [ListingField.FLOOR]: countField(lot.floorNumber),
+    [ListingField.FLOOR]: countToField(lot.floorNumber),
     [ListingField.KIND]: lot.kind,
-    [ListingField.PARKING]: countField(lot.parkingSpaceCount),
-    [ListingField.PRICE]: optionalField(lot.priceInCents),
-    [ListingField.PRIVATE_AREA]: optionalField(lot.privateAreaInSquareDecimeters),
+    [ListingField.PARKING]: countToField(lot.parkingSpaceCount),
+    [ListingField.PRICE]: centsToField(lot.priceInCents),
+    [ListingField.PRIVATE_AREA]: centsToField(lot.privateAreaInSquareDecimeters),
     [ListingField.RECORD_NUMBER]: lot.recordNumber,
     [ListingField.SALE_TYPE]: lot.saleType ?? '',
-    [ListingField.TOTAL_AREA]: optionalField(lot.totalAreaInSquareDecimeters),
+    [ListingField.TOTAL_AREA]: centsToField(lot.totalAreaInSquareDecimeters),
   };
-}
-
-function optionalField(hundredths: number | null): string {
-  return hundredths == null ? '' : centsToField(hundredths);
-}
-
-function countField(count: number | null): string {
-  return count == null ? '' : String(count);
 }
 
 function placePartOf(field: PlaceField): PlacePart {

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 export function useOnline(): boolean {
-  return useSyncExternalStore(subscribe, readOnline, readServerOnline);
+  return useSyncExternalStore(subscribe, readOnline);
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -15,8 +15,4 @@ function subscribe(onChange: () => void): () => void {
 
 function readOnline(): boolean {
   return navigator.onLine;
-}
-
-function readServerOnline(): boolean {
-  return true;
 }

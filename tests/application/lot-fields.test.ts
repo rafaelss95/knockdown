@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import { importLots } from '#source/application/list-import';
 import { recordLotField } from '#source/application/lot-fields';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
@@ -7,14 +6,14 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { LotField } from '#source/domain/lot';
 import { FieldProblem } from '#source/domain/lot-evidence';
 import { TaskEffect, TaskKind } from '#source/domain/tasks';
-import { importedLot } from '#tests/support/lot-setup';
+import { importedLot, importLots } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const MEASURED_AREA_IN_SQUARE_DECIMETERS = 4300;
 const LOWER_PRICE_IN_CENTS = 7_000_000;
 
 test('keeps a confirmed correction through later lists and shows every version', async () => {
-  const { group, opportunity, owner, ports } = await importedLot(undefined, 'first.csv');
+  const { group, opportunity, owner, ports } = await importedLot();
   const id = opportunity?.id ?? '';
   const corrected = await recordLotField(
     ports,
@@ -38,7 +37,7 @@ test('keeps a confirmed correction through later lists and shows every version',
     priceInCents: LOWER_PRICE_IN_CENTS,
     privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,
   });
-  const area = view.fields.find((entry) => entry.field === LotField.PRIVATE_AREA);
+  const area = view.analysis.fields.find((entry) => entry.field === LotField.PRIVATE_AREA);
   expect(area?.current).toMatchObject({
     authorName: owner.displayName,
     evidence: { evidenceClass: EvidenceClass.CONFIRMED, source: 'Property record' },
@@ -47,7 +46,7 @@ test('keeps a confirmed correction through later lists and shows every version',
     sampleLot().privateAreaInSquareDecimeters,
     MEASURED_AREA_IN_SQUARE_DECIMETERS,
   ]);
-  const price = view.fields.find((entry) => entry.field === LotField.PRICE);
+  const price = view.analysis.fields.find((entry) => entry.field === LotField.PRICE);
   expect(price?.current).toMatchObject({
     evidence: { evidenceClass: EvidenceClass.REPORTED, source: 'third.csv' },
     value: LOWER_PRICE_IN_CENTS,
@@ -61,7 +60,7 @@ test('keeps a confirmed correction through later lists and shows every version',
 });
 
 test('never lets a later list overwrite a confirmed value and asks the group to settle it', async () => {
-  const { group, opportunity, owner, ports } = await importedLot(undefined, 'first.csv');
+  const { group, opportunity, owner, ports } = await importedLot();
   const id = opportunity?.id ?? '';
   const confirmedPrice = sampleLot().priceInCents;
   await recordLotField(ports, owner, id, LotField.PRICE, confirmedPrice, {

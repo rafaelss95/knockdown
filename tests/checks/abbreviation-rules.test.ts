@@ -21,7 +21,6 @@ test('reports an abbreviation once per file', () => {
 test('leaves package names, file extensions, and addresses alone', () => {
   const text = [
     `import { faker } from '@faker-${script}/faker/locale/pt_BR';`,
-    `import { createSignal } from 'solid-${script}';`,
     `const file = 'route.${script}';`,
     `const link = 'https://example.test/${button}';`,
   ].join('\n');

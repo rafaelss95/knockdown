@@ -1,13 +1,17 @@
 import { sep } from 'node:path';
 import ts from 'typescript';
-import { parsedScript } from '#source/checks/file-kinds';
+import { moduleSpecifiers } from '#source/checks/architecture-rules';
+import {
+  CLIENT_FOLDER,
+  isCssFile,
+  isTypeScriptSourceFile,
+  parsedScript,
+} from '#source/checks/file-kinds';
 
-const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
 const DESIGN_SYSTEM_FOLDER = `${CLIENT_FOLDER}design-system${sep}`;
 const FEATURES_FOLDER = `${CLIENT_FOLDER}features${sep}`;
 const COMMON_FEATURE = 'common';
 const INDEX_PAGE = `${CLIENT_FOLDER}index.html`;
-const STYLESHEET_EXTENSION = '.css';
 const stringLiteralPattern = /'[^'\n]*'|"[^"\n]*"|`[^`]*`/gu;
 const classTokenPattern = /[a-z][a-z0-9-]*/gu;
 const commentPattern = /\/\*[\s\S]*?\*\//gu;
@@ -41,10 +45,9 @@ const textTags = [
   'strong',
   'time',
 ] as const;
-const fieldPrimitiveFiles = [
+export const fieldPrimitiveFiles = [
   'checkbox-field.tsx',
   'checkbox-group-field.tsx',
-  'divider.tsx',
   'file-field.tsx',
   'multiple-select-field.tsx',
   'range-slider-field.tsx',
@@ -68,6 +71,7 @@ const primitiveFiles = [
   'data-view.tsx',
   'dialog-frame.tsx',
   'dialog.tsx',
+  'divider.tsx',
   'empty-state.tsx',
   'fill-mark.tsx',
   'form.tsx',
@@ -113,7 +117,7 @@ const textPrimitiveFiles = [
 ] as const;
 
 export function designSystemProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.includes(CLIENT_FOLDER) || !/\.tsx?$/u.test(filePath)) {
+  if (!filePath.includes(CLIENT_FOLDER) || !isTypeScriptSourceFile(filePath)) {
     return [];
   }
   if (filePath.includes(FEATURES_FOLDER)) {
@@ -126,10 +130,10 @@ export function designSystemProblems(filePath: string, text: string): readonly s
 }
 
 function featureProblems(filePath: string, text: string): readonly string[] {
-  const source = sourceOf(filePath, text);
+  const source = parsedScript(filePath, text);
   const problems = new Set<string>();
   const ownFeature = featureOf(filePath);
-  for (const specifier of importSpecifiers(source)) {
+  for (const specifier of moduleSpecifiers(source)) {
     if (libraryPrefixes.some((prefix) => specifier.startsWith(prefix))) {
       problems.add(`${filePath} imports ${specifier}; wrap it in a design-system component`);
     }
@@ -160,9 +164,9 @@ function featureProblems(filePath: string, text: string): readonly string[] {
 }
 
 function partProblems(filePath: string, text: string): readonly string[] {
-  const source = sourceOf(filePath, text);
+  const source = parsedScript(filePath, text);
   const problems = new Set<string>();
-  for (const specifier of importSpecifiers(source)) {
+  for (const specifier of moduleSpecifiers(source)) {
     if (!specifier.startsWith(CLIENT_IMPORT_PREFIX)) {
       continue;
     }
@@ -202,7 +206,7 @@ function isNativeTag(name: string): boolean {
 }
 
 export function isClientStylesheet(filePath: string): boolean {
-  return filePath.includes(CLIENT_FOLDER) && filePath.endsWith(STYLESHEET_EXTENSION);
+  return filePath.includes(CLIENT_FOLDER) && isCssFile(filePath);
 }
 
 export function isDesignSystemMarkup(filePath: string): boolean {
@@ -236,20 +240,6 @@ function featureOf(filePath: string): string {
     .slice(filePath.indexOf(FEATURES_FOLDER) + FEATURES_FOLDER.length)
     .split(sep);
   return feature;
-}
-
-function sourceOf(filePath: string, text: string): ts.SourceFile {
-  return parsedScript(filePath, text);
-}
-
-function importSpecifiers(source: ts.SourceFile): readonly string[] {
-  const specifiers: string[] = [];
-  for (const statement of source.statements) {
-    if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
-      specifiers.push(statement.moduleSpecifier.text);
-    }
-  }
-  return specifiers;
 }
 
 function visitJsx(source: ts.SourceFile, onElement: JsxVisitor): void {

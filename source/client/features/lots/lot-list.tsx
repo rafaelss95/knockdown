@@ -114,12 +114,12 @@ function lotColumns(
     },
     {
       isNumeric: true,
-      label: screenCopy.auction.minimumColumn,
+      label: screenCopy.auction.minimumBid,
       value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
       width: ColumnWidth.MEDIUM,
     },
     {
-      label: screenCopy.auction.stageColumn,
+      label: screenCopy.auction.stage,
       value: (item) => <StageCell item={item} />,
       width: ColumnWidth.SMALL,
     },
@@ -276,7 +276,7 @@ function LotCardContent(props: LotCardProps): ReactNode {
       <FigureList
         figures={[
           { label: copy.bid.highest, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
-          { label: screenCopy.auction.minimumColumn, value: moneyOrDash(lot.priceInCents) },
+          { label: screenCopy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
         ]}
       />
       {analysis.upcomingStage == null ? null : (

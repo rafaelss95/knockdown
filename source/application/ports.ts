@@ -226,7 +226,6 @@ export type Clock = () => string;
 export type DealRepository = {
   members: (opportunityId: string) => Promise<readonly DealMember[]>;
   membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly DealMember[]>>;
-  remove: (opportunityId: string, personId: string, stamp: AuditStamp) => Promise<void>;
   save: (opportunityId: string, members: readonly DealMember[], stamp: AuditStamp) => Promise<void>;
 };
 

@@ -39,25 +39,6 @@ export function numberField(
   missing: string,
   problem: string = numberLimits[kind].problem,
 ) {
-  return rangedNumber(kind, missing, problem);
-}
-
-export function optionalNumberField(
-  kind: NumberKind,
-  problem: string = numberLimits[kind].problem,
-) {
-  return nullish(rangedNumber(kind, BODY_PROBLEM, problem), null);
-}
-
-export function defaultNumberField(
-  kind: NumberKind,
-  defaultValue: number,
-  problem: string = numberLimits[kind].problem,
-) {
-  return nullish(rangedNumber(kind, BODY_PROBLEM, problem), defaultValue);
-}
-
-function rangedNumber(kind: NumberKind, missing: string, problem: string) {
   const range = numberLimits[kind];
   return pipe(
     number(missing),
@@ -65,6 +46,21 @@ function rangedNumber(kind: NumberKind, missing: string, problem: string) {
     minValue(range.minimum, problem),
     maxValue(range.maximum, problem),
   );
+}
+
+export function optionalNumberField(
+  kind: NumberKind,
+  problem: string = numberLimits[kind].problem,
+) {
+  return nullish(numberField(kind, BODY_PROBLEM, problem), null);
+}
+
+export function defaultNumberField(
+  kind: NumberKind,
+  defaultValue: number,
+  problem: string = numberLimits[kind].problem,
+) {
+  return nullish(numberField(kind, BODY_PROBLEM, problem), defaultValue);
 }
 
 export function enumField<Members extends EnumMembers>(members: Members, problem: string) {
@@ -101,7 +97,13 @@ export function requestReader<Schema extends GenericSchema, Request>(
   return Object.assign(read, { schema });
 }
 
-export function fieldsFrom<Schema extends GenericSchema>(
+export function fieldsReader<Schema extends GenericSchema>(
+  schema: Schema,
+): RequestReader<InferOutput<Schema>> {
+  return requestReader(schema, (fields) => fields);
+}
+
+function fieldsFrom<Schema extends GenericSchema>(
   schema: Schema,
   value: unknown,
 ): InferOutput<Schema> {

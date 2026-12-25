@@ -12,7 +12,6 @@ export function FileField(props: FileFieldProps): ReactNode {
       <label className="file-drop" htmlFor={id}>
         <FileUpIcon />
         <span className="file-drop-title">{fileName ?? props.label}</span>
-        {props.hint == null ? null : <span className="field-hint">{props.hint}</span>}
       </label>
       <input
         accept={props.accept}
@@ -20,9 +19,7 @@ export function FileField(props: FileFieldProps): ReactNode {
         id={id}
         name={props.name}
         onChange={(event) => {
-          const file = event.currentTarget.files?.[0] ?? null;
-          setFileName(file?.name ?? null);
-          props.onChange?.(file);
+          setFileName(event.currentTarget.files?.[0]?.name ?? null);
         }}
         required={props.isRequired}
         type="file"
@@ -33,9 +30,7 @@ export function FileField(props: FileFieldProps): ReactNode {
 
 type FileFieldProps = {
   accept?: string | undefined;
-  hint?: string | undefined;
   isRequired?: boolean | undefined;
   label: string;
   name: string;
-  onChange?: ((file: File | null) => void) | undefined;
 };

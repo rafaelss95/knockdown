@@ -11,16 +11,14 @@ import {
 
 const SHARED_ITEM_COUNT = 11;
 
-test('builds the judicial checklist with critical and lawyer items', () => {
+test('builds the judicial checklist with its lawyer items', () => {
   const items = checklist(SaleType.JUDICIAL);
   expect(items).toHaveLength(SHARED_ITEM_COUNT + specificItems(SaleType.JUDICIAL).length);
   expect(items.find((entry) => entry.item === ChecklistItem.COURT_CASE)).toEqual({
-    isCritical: true,
     item: ChecklistItem.COURT_CASE,
     needsLawyer: true,
   });
   expect(items.find((entry) => entry.item === ChecklistItem.FINANCING)).toEqual({
-    isCritical: false,
     item: ChecklistItem.FINANCING,
     needsLawyer: false,
   });

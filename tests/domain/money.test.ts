@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import {
   flooredQuotient,
+  medianInCents,
   percentageOfAmount,
   ratioInBasisPoints,
   roundedQuotient,
   splitByWeights,
-  wholeInBasisPoints,
+  WHOLE_IN_BASIS_POINTS,
 } from '#source/domain/money';
 import {
   REFERENCE_AGGREGATE_COST_IN_CENTS,
@@ -40,8 +41,7 @@ test('rounds a percentage of an amount half away from zero', () => {
     commission: percentageOfAmount(REFERENCE_BID_IN_CENTS, COMMISSION_IN_BASIS_POINTS),
     half: percentageOfAmount(1, HALF_IN_BASIS_POINTS),
     negativeHalf: percentageOfAmount(-1, HALF_IN_BASIS_POINTS),
-    whole: wholeInBasisPoints(),
-  }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1, whole: 10_000 });
+  }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1 });
 });
 
 test('rounds ratios to basis points and refuses an empty denominator', () => {
@@ -59,6 +59,23 @@ test('floors and rounds big integer quotients', () => {
     roundNegative: roundedQuotient(-DIVIDEND, DIVISOR),
     roundPositive: roundedQuotient(DIVIDEND, DIVISOR),
   }).toEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
+});
+
+test('takes the middle amount of a list in any order', () => {
+  expect(medianInCents([SMALLER_BID_SHARE_IN_CENTS, TOTAL_COST_IN_CENTS, PROFIT_IN_CENTS])).toBe(
+    SMALLER_BID_SHARE_IN_CENTS,
+  );
+});
+
+test('takes the rounded mean of the middle pair of an even list', () => {
+  expect(
+    medianInCents([
+      TOTAL_COST_IN_CENTS,
+      LARGER_BID_SHARE_IN_CENTS,
+      PROFIT_IN_CENTS,
+      SMALLER_BID_SHARE_IN_CENTS,
+    ]),
+  ).toBe(LARGER_BID_SHARE_IN_CENTS);
 });
 
 test('splits the reference bid and profit with the largest remainder method', () => {
@@ -104,9 +121,9 @@ test('rounds every percentage and ratio as the exact integer division does', () 
   for (let index = 0; index < RANDOM_CASE_COUNT; index += 1) {
     amounts.push(next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS), -next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS));
   }
-  const whole = BigInt(wholeInBasisPoints());
+  const whole = BigInt(WHOLE_IN_BASIS_POINTS);
   for (const amount of amounts) {
-    for (const rate of [0, 1, HALF_IN_BASIS_POINTS, next(wholeInBasisPoints())]) {
+    for (const rate of [0, 1, HALF_IN_BASIS_POINTS, next(WHOLE_IN_BASIS_POINTS)]) {
       expect(percentageOfAmount(amount, rate)).toBe(
         roundedQuotient(BigInt(amount) * BigInt(rate), whole),
       );

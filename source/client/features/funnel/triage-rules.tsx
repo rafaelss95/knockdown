@@ -24,7 +24,11 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { Loaded } from '#source/client/features/common/loaded';
-import { kindOptions, saleTypeOptions } from '#source/client/features/common/select-options';
+import {
+  kindOptions,
+  optionsOf,
+  saleTypeOptions,
+} from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { basisPointsToField, centsToField } from '#source/client/format';
 import {
@@ -48,10 +52,7 @@ import { textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn, funnelColumns } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 
-const ruleOptions = Object.values(DecisionRule).map((rule) => ({
-  label: decisionRuleLabel(rule),
-  value: rule,
-}));
+const ruleOptions = optionsOf(Object.values(DecisionRule), decisionRuleLabel);
 
 export function TriageRules(props: TriageRulesProps): ReactNode {
   const [isEdited, setIsEdited] = useState(false);
@@ -128,7 +129,6 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
   const notify = useNotify();
   const submit = async (event: FormSubmit): Promise<void> => {
-    event.preventDefault();
     const form = submittedForm(event);
     const changed = props.view.details.rules.flatMap((item) => {
       const rule = enumValue(Object.values(DecisionRule), formText(form, item.subject));
@@ -282,7 +282,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       <FieldRow>
         <MoneyField
           defaultValue={centsToField(search.maximumPriceInCents)}
-          label={screenCopy.filter.maximumPriceShort}
+          label={screenCopy.filter.maximumPrice}
           name="maximumPrice"
         />
         <PercentField

@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
 import { Group, GroupLook } from '#source/client/design-system/form';
-import '#source/client/design-system/menu.css';
 import '#source/client/design-system/segmented-control.css';
+import { Emphasis } from '#source/client/design-system/tone';
+import { Text, TextSize } from '#source/client/design-system/typography';
 
 export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>): ReactNode {
   return (
     <Group label={props.label} look={GroupLook.CHOICES}>
-      <span className="menu-label">{props.label}</span>
+      <Text isLabel size={TextSize.CAPTION} tone={Emphasis.SOFT}>
+        {props.label}
+      </Text>
       <div className="segmented">
         {props.options.map((option) => (
           <ToggleButton

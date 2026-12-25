@@ -2,15 +2,13 @@ import type { InferOutput } from 'valibot';
 import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import { isAboveCeiling } from '#source/domain/bid';
-import { calendarDateOf, shiftedDate } from '#source/domain/calendar';
+import { calendarDateOf, DAY_IN_MILLISECONDS, shiftedDate } from '#source/domain/calendar';
 import { EvidenceClass } from '#source/domain/evidence';
 import { ratioInBasisPoints } from '#source/domain/money';
 
 const MILLISECONDS_PER_HOUR = 3_600_000;
-const HOUR_COUNT_PER_DAY = 24;
 export const TRIAGE_WINDOW_DAY_COUNT = 2;
-const TRIAGE_WINDOW_IN_MILLISECONDS =
-  TRIAGE_WINDOW_DAY_COUNT * HOUR_COUNT_PER_DAY * MILLISECONDS_PER_HOUR;
+const TRIAGE_WINDOW_IN_MILLISECONDS = TRIAGE_WINDOW_DAY_COUNT * DAY_IN_MILLISECONDS;
 const WEEK_DAY_COUNT = 7;
 const SHOWN_WEEK_COUNT = 4;
 const MONDAY_ALIGNMENT = 6;
@@ -98,7 +96,7 @@ type PilotInput = {
 
 type PilotBid = { amountInCents: number; ceilingInCents: number | null };
 
-type TimedEvent = { at: string; opportunityId: string };
+export type TimedEvent = { at: string; opportunityId: string };
 
 export type PilotMetrics = InferOutput<typeof pilotMetricsSchema>;
 

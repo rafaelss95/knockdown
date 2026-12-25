@@ -54,15 +54,6 @@ const sharedItems = [
   ChecklistItem.PROPERTY_RECORD,
   ChecklistItem.REGISTRATION_COSTS,
 ] as const;
-const criticalItems = new Set<ChecklistItem>([
-  ChecklistItem.AUCTION_NOTICE,
-  ChecklistItem.COURT_CASE,
-  ChecklistItem.DEBT_RESPONSIBILITY,
-  ChecklistItem.LIENS,
-  ChecklistItem.OCCUPANCY,
-  ChecklistItem.PROPERTY_RECORD,
-  ChecklistItem.SUCCESSION_RISK,
-]);
 const lawyerItems = new Set<ChecklistItem>([
   ChecklistItem.APPEAL_RISK,
   ChecklistItem.COURT_APPROVAL,
@@ -118,11 +109,7 @@ export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
 export function checklist(saleType: SaleType): ChecklistEntry[] {
   return [sharedItems, specificItems(saleType)]
     .flat()
-    .map((item) => ({
-      isCritical: criticalItems.has(item),
-      item,
-      needsLawyer: lawyerItems.has(item),
-    }));
+    .map((item) => ({ item, needsLawyer: lawyerItems.has(item) }));
 }
 
 export function applicableAnswers(
@@ -150,11 +137,7 @@ export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[]
   return concerns;
 }
 
-export const checklistEntrySchema = object({
-  isCritical: boolean(),
-  item: enum_(ChecklistItem),
-  needsLawyer: boolean(),
-});
+export const checklistEntrySchema = object({ item: enum_(ChecklistItem), needsLawyer: boolean() });
 export const checklistAnswerSchema = object({
   answerStatus: enum_(ChecklistAnswerStatus),
   item: enum_(ChecklistItem),

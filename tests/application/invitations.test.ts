@@ -13,22 +13,12 @@ import { groupsOf, signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { InvitationDeliveryStatus, InvitationProblem } from '#source/domain/invitation';
-import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { partnerGroup } from '#tests/support/lot-setup';
 
 const MEMBER_COUNT = 2;
 
-async function setup(): Promise<Awaited<ReturnType<typeof groupWithPeople>> & Ported> {
-  const ports = testPorts();
-  const setupResult = await groupWithPeople(ports, ['owner@example.test', 'partner@example.test']);
-  return { ...setupResult, ports };
-}
-
 test('invites by e-mail, lists the invitation for the person, and lets the person join', async () => {
-  const { group, people, ports } = await setup();
-  const [owner] = people;
-  if (owner == null) {
-    throw new RangeError('the group needs an owner');
-  }
+  const { group, owner, ports } = await partnerGroup();
   const invitation = await inviteMember(ports, owner, group.id, ' Claudio@Example.test ');
   expect(invitation.email).toBe('claudio@example.test');
   await expect(groupInvitations(ports, group.id)).resolves.toEqual([
@@ -64,11 +54,7 @@ test('invites by e-mail, lists the invitation for the person, and lets the perso
 });
 
 test('refuses a repeated invitation, a member, a bad e-mail, and a partner who invites', async () => {
-  const { group, people, ports } = await setup();
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   await inviteMember(ports, owner, group.id, 'ana@example.test');
   await expect(inviteMember(ports, owner, group.id, 'ANA@example.test')).rejects.toEqual(
     new ValidationError([InvitationProblem.ALREADY_INVITED]),
@@ -85,11 +71,7 @@ test('refuses a repeated invitation, a member, a bad e-mail, and a partner who i
 });
 
 test('lets the person decline and the admin cancel, and hides invitations of others', async () => {
-  const { group, people, ports } = await setup();
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   const declined = await inviteMember(ports, owner, group.id, 'ana@example.test');
   const ana = await signIn(ports, 'ana@example.test');
   await expect(acceptInvitation(ports, partner, declined.id)).rejects.toThrow(AbsentResourceError);
@@ -121,14 +103,8 @@ async function deliver(): Promise<InvitationDeliveryStatus> {
   return InvitationDeliveryStatus.DELIVERED;
 }
 
-type Ported = { ports: ReturnType<typeof testPorts> };
-
 test('keeps whether the invitation e-mail went out and lets an admin send it again', async () => {
-  const { group, people, ports } = await setup();
-  const [owner, partner] = people;
-  if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
-  }
+  const { group, owner, partner, ports } = await partnerGroup();
   const refused = { ...ports, notifier: { ...ports.notifier, sendInvitation: bounce } };
   const invitation = await inviteMember(refused, owner, group.id, 'ana@example.test');
   expect(invitation.delivery).toBe(InvitationDeliveryStatus.FAILED);

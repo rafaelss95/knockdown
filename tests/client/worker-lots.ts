@@ -1,27 +1,30 @@
-import type { Person } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import type { LocalWorker } from '#tests/client/local-worker';
-import { importLots } from '#source/application/list-import';
+import type { GroupWithHouse } from '#tests/support/api-client';
 import { signIn } from '#source/application/people';
 import { serveLocalWorker } from '#tests/client/local-worker';
-import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { apiClient, groupWithHouse, newGroupPath } from '#tests/support/api-client';
+import { importLots } from '#tests/support/lot-setup';
 
-export async function workerGroup(): Promise<WorkerGroupPath> {
-  const worker = serveLocalWorker();
+export async function workerGroup(ports?: Ports): Promise<WorkerGroup> {
+  const worker = serveLocalWorker(ports);
   const groupPath = await newGroupPath(apiClient(worker.ports));
-  return { groupId: groupPath.replace('/api/groups/', ''), groupPath, worker };
+  return { groupId: groupPath.replace('/api/groups/', ''), worker };
 }
 
-export async function workerGroupWithLots(
-  lots: readonly Lot[],
-  fileName = 'list.csv',
-): Promise<WorkerGroup> {
+export async function workerGroupWithHouse(): Promise<WorkerGroupWithHouse> {
+  const worker = serveLocalWorker();
+  return { ...(await groupWithHouse(worker.ports)), worker };
+}
+
+export async function workerGroupWithLots(lots: readonly Lot[]): Promise<WorkerGroup> {
   const { groupId, worker } = await workerGroup();
   const owner = await signIn(worker.ports, 'owner@example.test');
-  await importLots(worker.ports, owner, groupId, lots, fileName);
-  return { groupId, owner, worker };
+  await importLots(worker.ports, owner, groupId, lots, 'list.csv');
+  return { groupId, worker };
 }
 
-export type WorkerGroup = { groupId: string; owner: Person; worker: LocalWorker };
+export type WorkerGroup = { groupId: string; worker: LocalWorker };
 
-export type WorkerGroupPath = { groupId: string; groupPath: string; worker: LocalWorker };
+export type WorkerGroupWithHouse = GroupWithHouse & WorkerGroup;

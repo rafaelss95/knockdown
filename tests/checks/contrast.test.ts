@@ -28,7 +28,6 @@ const textTokens = [
   '--color-emphasis',
   '--color-highlight',
   '--color-muted',
-  '--color-secondary',
   '--color-success',
   '--color-text',
   '--color-text-faint',
@@ -47,7 +46,7 @@ function themeBlocks(): Map<string, Map<string, string>> {
     raw.set(token, [lightValue ?? value, darkValue ?? value]);
   }
   const resolved = (theme: number, value: string): string | null => {
-    const [, reference] = /^var\((--color-[a-z0-9-]+)\)$/u.exec(value) ?? [];
+    const [, reference] = colorTokenPattern.exec(value) ?? [];
     if (reference == null) {
       return /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/u.test(value) ? value : null;
     }
@@ -108,13 +107,8 @@ function colorTokenOf(rule: Rule, properties: readonly string[]): string | null 
 }
 
 function luminance(hex: string): number {
-  const offsets = Array.from(
-    { length: CHANNEL_COUNT },
-    (_, index) => 1 + index * CHANNEL_DIGIT_COUNT,
-  );
-  const [red = 0, green = 0, blue = 0] = offsets.map((offset) => {
-    const digits = hex.slice(offset, offset + CHANNEL_DIGIT_COUNT);
-    const channel = Number.parseInt(digits, HEX_RADIX) / CHANNEL_MAXIMUM;
+  const [red = 0, green = 0, blue = 0] = channelsOf(hex).map((value) => {
+    const channel = value / CHANNEL_MAXIMUM;
     return channel <= LINEAR_THRESHOLD
       ? channel / LINEAR_DIVISOR
       : ((channel + GAMMA_ADDEND) / GAMMA_DIVISOR) ** GAMMA;
@@ -129,7 +123,7 @@ function contrast(foreground: string, background: string): number {
   return ((lighter ?? 0) + LUMINANCE_FLARE) / ((darker ?? 0) + LUMINANCE_FLARE);
 }
 
-test('keeps every text color, the focus ring, the chosen vote, and field borders readable in both themes', () => {
+test('keeps every text color, the focus ring, and field borders readable in both themes', () => {
   const failures: string[] = [];
   for (const [theme, tokens] of themeBlocks()) {
     const check = (foreground: string, background: string, minimum: number): void => {
@@ -150,7 +144,6 @@ test('keeps every text color, the focus ring, the chosen vote, and field borders
       for (const token of textTokens) {
         check(token, ground, TEXT_CONTRAST);
       }
-      check('--color-chosen', ground, GRAPHIC_CONTRAST);
       check('--color-control-border', ground, GRAPHIC_CONTRAST);
       check('--color-focus', ground, GRAPHIC_CONTRAST);
     }

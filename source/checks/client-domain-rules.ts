@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { parsedScript } from '#source/checks/file-kinds';
-import { listFiles } from '#source/checks/files';
+import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
+import { listFiles, relativePathOf } from '#source/checks/files';
 
 export enum ExportKind {
   LOGIC = 'logic',
@@ -15,8 +15,8 @@ export function clientDomainProblems(root: string): readonly string[] {
   const problems: string[] = [];
   const exportedKinds = new Map<string, ReadonlyMap<string, ExportKind>>();
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
-    if (!relativePath.startsWith(CLIENT_FOLDER) || !/\.tsx?$/u.test(relativePath)) {
+    const relativePath = relativePathOf(root, filePath);
+    if (!relativePath.startsWith(CLIENT_FOLDER) || !isTypeScriptSourceFile(relativePath)) {
       continue;
     }
     for (const { moduleName, name } of domainValueImports(
@@ -62,7 +62,7 @@ function domainValueImports(filePath: string, text: string): readonly DomainImpo
 }
 
 export function exportKinds(text: string): ReadonlyMap<string, ExportKind> {
-  const source = ts.createSourceFile('domain.ts', text, ts.ScriptTarget.Latest, true);
+  const source = parsedScript('domain.ts', text);
   const kinds = new Map<string, ExportKind>();
   for (const statement of source.statements) {
     const isExported =

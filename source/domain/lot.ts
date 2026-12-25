@@ -4,6 +4,7 @@ import { SaleType } from '#source/domain/diligence';
 
 export const GROUND_FLOOR_NUMBER = 0;
 export const MAXIMUM_FLOOR_NUMBER = 99;
+export const FLOOR_DIGIT_COUNT = 2;
 
 export enum LotField {
   APPRAISAL_VALUE = 'appraisal-value',
@@ -91,6 +92,10 @@ export function isFloorNumber(value: number): boolean {
   return (
     Number.isSafeInteger(value) && value >= GROUND_FLOOR_NUMBER && value <= MAXIMUM_FLOOR_NUMBER
   );
+}
+
+export function areaOf(lot: MeasuredLot): number | null {
+  return lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
 }
 
 export function normalizedPlaceName(text: string): string {
@@ -240,6 +245,11 @@ export const savedSearchSchema = object({
   saleTypes: pipe(array(enum_(SaleType)), readonly()),
   states: pipe(array(string()), readonly()),
 });
+
+type MeasuredLot = {
+  privateAreaInSquareDecimeters: number | null;
+  totalAreaInSquareDecimeters: number | null;
+};
 
 export type LotFieldValue = number | SaleType | null;
 

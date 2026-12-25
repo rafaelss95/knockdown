@@ -1,12 +1,10 @@
 import type { InferOutput } from 'valibot';
 import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Lot, PropertyKind } from '#source/domain/lot';
-import { normalizedPlaceName } from '#source/domain/lot';
-import { ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
+import { areaOf, normalizedPlaceName } from '#source/domain/lot';
+import { medianInCents, ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
 
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
-const MIDDLE_DIVISOR = 2;
-const MEDIAN_PAIR_DIVISOR = 2n;
 const MINIMUM_LOT_COUNT = 3;
 const WELL_ABOVE_IN_BASIS_POINTS = 2500;
 
@@ -24,7 +22,7 @@ export function neighborhoodBenchmarks(lots: readonly PricedLot[]): Neighborhood
   }
   const benchmarks = new Map<string, NeighborhoodBenchmark>();
   for (const [key, prices] of pricesByNeighborhood) {
-    benchmarks.set(key, { lotCount: prices.length, medianInCents: median(prices) });
+    benchmarks.set(key, { lotCount: prices.length, medianInCents: medianInCents(prices) });
   }
   return benchmarks;
 }
@@ -58,7 +56,7 @@ export function isWellAboveNeighborhood(comparison: NeighborhoodComparison): boo
 }
 
 export function appraisalPerSquareMeterInCents(lot: PricedLot): number | null {
-  const squareDecimeters = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+  const squareDecimeters = areaOf(lot);
   if (lot.appraisalValueInCents == null || squareDecimeters == null || squareDecimeters <= 0) {
     return null;
   }
@@ -75,23 +73,10 @@ export function neighborhoodNames(
 ): readonly string[] {
   const cityName = normalizedPlaceName(city);
   const stateCode = state.toUpperCase();
-  const spellingsByName = new Map<string, Map<string, number>>();
-  for (const place of places) {
-    const name = normalizedPlaceName(place.neighborhood);
-    const isElsewhere =
-      place.state.toUpperCase() !== stateCode || normalizedPlaceName(place.city ?? '') !== cityName;
-    if (isElsewhere || name.length === 0) {
-      continue;
-    }
-    const spellings = spellingsByName.get(name) ?? new Map<string, number>();
-    countSpelling(spellings, spacedName(place.neighborhood));
-    spellingsByName.set(name, spellings);
-  }
-  const names: string[] = [];
-  for (const spellings of spellingsByName.values()) {
-    names.push(preferredSpelling(spellings));
-  }
-  return names.toSorted(byPlaceName);
+  const known = knownPlaces(places).find(
+    (place) => place.state === stateCode && normalizedPlaceName(place.city) === cityName,
+  );
+  return known?.neighborhoods ?? [];
 }
 
 export function knownPlaces(places: readonly NeighborhoodPlace[]): readonly KnownPlace[] {
@@ -192,17 +177,6 @@ function neighborhoodKey(lot: PricedLot): string | null {
     return null;
   }
   return [lot.state, city, neighborhood, lot.kind].join('|');
-}
-
-function median(prices: readonly number[]): number {
-  const sorted = prices.toSorted((one, other) => one - other);
-  const middle = Math.floor(sorted.length / MIDDLE_DIVISOR);
-  const upper = sorted[middle] ?? 0;
-  if (sorted.length % MIDDLE_DIVISOR === 1) {
-    return upper;
-  }
-  const lower = sorted[middle - 1] ?? upper;
-  return roundedQuotient(BigInt(lower + upper), MEDIAN_PAIR_DIVISOR);
 }
 
 export const knownPlaceSchema = object({

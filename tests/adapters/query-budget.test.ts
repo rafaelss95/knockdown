@@ -4,13 +4,12 @@ import type { Lot } from '#source/domain/lot';
 import { refuseEveryone } from '#source/adapters/access/authentication';
 import { announceToEveryone } from '#source/adapters/http/live-socket';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { importLots } from '#source/application/list-import';
 import { createGroup, openSearch, saveSearch, signIn } from '#source/application/people';
 import { GroupRole } from '#source/domain/group';
 import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { apiClient } from '#tests/support/api-client';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 

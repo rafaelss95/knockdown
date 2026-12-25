@@ -29,6 +29,7 @@ import type {
 } from '#source/contract/api';
 import type { GroupRole } from '#source/domain/group';
 import { callApi, linkOf, startRead } from '#source/client/api/transport';
+import { noop } from '#source/client/design-system/noop';
 import { endpoints } from '#source/contract/endpoints';
 import { withActiveDefault } from '#source/contract/list-query';
 
@@ -183,13 +184,8 @@ export async function finishListImport(
   return callApi(endpoints.finishImport, { body: request, parameters: { groupId } });
 }
 
-export async function settleFunnel(groupId: string): Promise<boolean> {
-  try {
-    await callApi(endpoints.settleFunnel, { body: {}, parameters: { groupId } });
-    return true;
-  } catch {
-    return false;
-  }
+export async function settleFunnel(groupId: string): Promise<void> {
+  await callApi(endpoints.settleFunnel, { body: {}, parameters: { groupId } }).catch(noop);
 }
 
 export async function createLot(groupId: string, request: NewLotRequest): Promise<CreatedLot> {

@@ -1,8 +1,6 @@
 .cell-meter {
   align-items: center;
-  color: var(--color-text-soft);
   display: flex;
-  font-size: var(--font-size-tiny);
   gap: 0.1875rem;
 }
 

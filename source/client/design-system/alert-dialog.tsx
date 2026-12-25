@@ -2,13 +2,7 @@ import type { ReactNode } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
-import {
-  Button,
-  ButtonContent,
-  buttonClasses,
-  ButtonSize,
-  ButtonLook,
-} from '#source/client/design-system/button';
+import { Button, buttonClasses, ButtonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import '#source/client/design-system/button.css';
@@ -28,7 +22,7 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
       setIsOwnOpen(false);
     }
   };
-  const cancelLook = buttonClasses(ButtonLook.SECONDARY, ButtonSize.COMPACT);
+  const cancelLook = buttonClasses(ButtonLook.SECONDARY);
   return (
     <BaseAlertDialog.Root onOpenChange={changeOpen} open={isOpen}>
       {props.trigger == null ? null : <AlertTrigger trigger={props.trigger} />}
@@ -61,14 +55,6 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
 }
 
 function AlertTrigger(props: AlertTriggerProps): ReactNode {
-  if (props.trigger.icon == null) {
-    const look = buttonClasses(ButtonLook.TEXT, ButtonSize.SMALL);
-    return (
-      <BaseAlertDialog.Trigger className={look.className} data-size={look.size}>
-        <ButtonContent>{props.trigger.label}</ButtonContent>
-      </BaseAlertDialog.Trigger>
-    );
-  }
   return (
     <Tooltip label={props.trigger.label}>
       <BaseAlertDialog.Trigger aria-label={props.trigger.label} className="icon-action">
@@ -89,6 +75,6 @@ type AlertDialogProps = {
   trigger?: AlertDialogTrigger | undefined;
 };
 
-type AlertDialogTrigger = { icon: IconComponent | null; label: string };
+type AlertDialogTrigger = { icon: IconComponent; label: string };
 
 type AlertTriggerProps = { trigger: AlertDialogTrigger };

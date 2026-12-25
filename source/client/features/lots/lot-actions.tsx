@@ -192,7 +192,7 @@ export function LotMenu(props: LotMenuProps): ReactNode {
             props.onAction(LotAction.MOVE, item);
           }}
         >
-          {copy.funnel.move}
+          {copy.action.move}
         </Menu.Action>
       ) : null}
       {item.archive == null ? (

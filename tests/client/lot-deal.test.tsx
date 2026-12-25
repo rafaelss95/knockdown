@@ -29,7 +29,6 @@ import {
   asShown,
   chooseOption,
   dialogClosed,
-  loadedDialog,
   moneyLabel,
   openDialog,
   typeInto,
@@ -37,31 +36,28 @@ import {
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
-import { groupWithHouse } from '#tests/support/api-client';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { workerGroupWithHouse } from '#tests/client/worker-lots';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 
 const ACTIVITY_ENTRY_COUNT = 21;
 const CEILING_IN_CENTS = 5_642_589;
 const DEPOSIT_LABEL = moneyLabel(copy.bid.deposit);
 const EXIT_RULE = 'Vende ao grupo';
-const FIRST_EMAIL = 'first@example.test';
 const OWNER_NAME = 'owner';
 const DEAL_MEMBER_COUNT = 3;
 const PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
 
-async function openReferenceLot(): Promise<string> {
+async function openReferenceLot(): Promise<void> {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
   await screen.findByRole('heading', { level: 1 });
-  return opportunity.id;
 }
 
-async function openNewLot(): Promise<string> {
-  const { opportunityId } = await groupWithHouse(serveLocalWorker().ports);
+async function openNewLot(): Promise<void> {
+  const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}`);
   await screen.findByRole('heading', { level: 1 });
-  return opportunityId;
 }
 
 function appHeader(): HTMLElement {
@@ -245,8 +241,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
 
 test('records a planned bid and moves the card by hand', async () => {
   await openNewLot();
-  fireEvent.click(within(appHeader()).getByRole('button', { name: copy.bid.record }));
-  const bids = await loadedDialog(await screen.findByRole('dialog', { name: copy.bid.record }));
+  const bids = await openDialog(appHeader(), copy.bid.record);
   typeInto(within(bids).getByLabelText(moneyLabel(copy.bid.amount)), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
@@ -257,7 +252,7 @@ test('records a planned bid and moves the card by hand', async () => {
   });
   const move = await openDialog(
     panelSection(copy.funnel.stage),
-    copy.funnel.move,
+    copy.action.move,
     moveLotsTitle(1),
   );
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));

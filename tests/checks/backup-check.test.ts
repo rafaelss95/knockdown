@@ -7,7 +7,7 @@ import {
   rowCountQuery,
   rowCountsFrom,
   tableNamesFrom,
-  tableNamesQuery,
+  TABLE_NAMES_QUERY,
   totalRowCount,
 } from '#source/checks/backup-check';
 import { repositoryRoot } from '#tests/repository-root';
@@ -22,7 +22,7 @@ const LATER_ACTIVITY_COUNT = 7;
 test('counts the rows of every table of the real schema', async () => {
   const database = sqliteDatabase();
   await groupWithPeople(testPorts(database), ['owner@example.test', 'partner@example.test']);
-  const tables = await database.prepare(tableNamesQuery()).all();
+  const tables = await database.prepare(TABLE_NAMES_QUERY).all();
   const tableNames = tableNamesFrom(JSON.stringify([{ results: tables.results }]));
   expect(tableNames).toContain('people');
   expect(tableNames.some((name) => name.startsWith('sqlite_'))).toBe(false);

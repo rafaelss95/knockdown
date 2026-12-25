@@ -6,7 +6,6 @@
 
 .photo-viewer {
   border-radius: var(--radius-card);
-  margin: 0;
   overflow: hidden;
   position: relative;
   width: 100%;

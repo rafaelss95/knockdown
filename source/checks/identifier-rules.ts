@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { isCssFile, isMarkupFile, isScriptWithCjsFile } from '#source/checks/file-kinds';
+import { isCssFile, isHtmlFile, isScriptWithCjsFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
 const skipLinkTarget = 'content';
@@ -17,7 +17,6 @@ export function identifierProblems(root: string): readonly string[] {
     .filter((filePath) => isChecked(filePath))
     .map((filePath) => ({ filePath, text: readFileSync(filePath, 'utf8') }));
   const allowed = referencedIdentifiers(texts);
-  allowed.add(skipLinkTarget);
   const problems: string[] = [];
   texts.forEach((file) => {
     problems.push(...fileIdentifierProblems(file, allowed));
@@ -28,7 +27,6 @@ export function identifierProblems(root: string): readonly string[] {
 export function pageIdentifierProblems(filePath: string, text: string): readonly string[] {
   const page = { filePath, text };
   const allowed = referencedIdentifiers([page]);
-  allowed.add(skipLinkTarget);
   return [fileIdentifierProblems(page, allowed), repeatedIdentifierProblems(page)].flat();
 }
 
@@ -46,7 +44,7 @@ function repeatedIdentifierProblems(page: SourceText): readonly string[] {
 }
 
 function referencedIdentifiers(texts: readonly SourceText[]): Set<string> {
-  const allowed = new Set<string>();
+  const allowed = new Set<string>([skipLinkTarget]);
   const pattern = new RegExp(String.raw`\b(?:${referenceAttributes.join('|')})="([^"]*)"`, 'gu');
   texts.forEach((file) => {
     addReferences(file.text, pattern, allowed);
@@ -80,7 +78,7 @@ function addNames(value: string, allowed: Set<string>): void {
 
 function fileIdentifierProblems(file: SourceText, allowed: ReadonlySet<string>): readonly string[] {
   const problems: string[] = [];
-  if (isMarkupFile(file.filePath)) {
+  if (isHtmlFile(file.filePath)) {
     for (const match of file.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
       const name = match[1] ?? '';
       if (!allowed.has(name)) {
@@ -98,34 +96,11 @@ function fileIdentifierProblems(file: SourceText, allowed: ReadonlySet<string>):
       problems.push(`${file.filePath} selects #${name}`);
     }
   }
-  if (isCssFile(file.filePath)) {
-    problems.push(...styleIdentifierProblems(file, allowed));
-  }
   return problems;
-}
-
-function styleIdentifierProblems(
-  file: SourceText,
-  allowed: ReadonlySet<string>,
-): readonly string[] {
-  const problems: string[] = [];
-  const rules = file.text.replaceAll(/^@import [^;]+;$/gmu, '');
-  for (const match of rules.matchAll(/(^|[^-\w#])#([A-Za-z_][\w-]*)/gu)) {
-    const name = match[2] ?? '';
-    if (allowed.has(name) || isHexColor(name)) {
-      continue;
-    }
-    problems.push(`${file.filePath} selects #${name}`);
-  }
-  return problems;
-}
-
-function isHexColor(name: string): boolean {
-  return /^[\da-f]{3}$/iu.test(name) || /^[\da-f]{6}$/iu.test(name) || /^[\da-f]{8}$/iu.test(name);
 }
 
 function isChecked(filePath: string): boolean {
-  return isMarkupFile(filePath) || isScriptWithCjsFile(filePath) || isCssFile(filePath);
+  return isHtmlFile(filePath) || isScriptWithCjsFile(filePath) || isCssFile(filePath);
 }
 
 type SourceText = { filePath: string; text: string };

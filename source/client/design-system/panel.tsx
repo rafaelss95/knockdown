@@ -42,11 +42,11 @@ export function Panel(props: PanelProps): ReactNode {
         >
           <Heading
             id={titleId}
-            isLabel={!isFramed}
+            isLabel
             level={HeadingLevel.TWO}
-            size={isFramed ? TextSize.MEDIUM : TextSize.CAPTION}
-            tone={isFramed ? Emphasis.DEFAULT : Emphasis.FAINT}
-            weight={isFramed ? TextWeight.SEMIBOLD : TextWeight.REGULAR}
+            size={TextSize.CAPTION}
+            tone={Emphasis.FAINT}
+            weight={TextWeight.REGULAR}
           >
             {props.title}
           </Heading>

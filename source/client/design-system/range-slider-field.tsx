@@ -11,7 +11,7 @@ export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
   const [low = props.minimum, high = props.maximum] = values;
   const labelId = useId();
   return (
-    <div className="field-group">
+    <div>
       <p className="field-label" id={labelId}>
         {props.label}
       </p>

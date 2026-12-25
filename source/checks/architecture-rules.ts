@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { memberNamed } from '#source/checks/enum-member';
 import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
-import { listFiles } from '#source/checks/files';
+import { listFiles, relativePathOf } from '#source/checks/files';
 import { formatList } from '#source/checks/format-list';
 
 enum Layer {
@@ -43,11 +43,8 @@ const allowedPackagesByLayer: PackageRules = {
     '@base-ui/react/input',
     '@base-ui/react/menu',
     '@base-ui/react/popover',
-    '@base-ui/react/radio',
-    '@base-ui/react/radio-group',
     '@base-ui/react/select',
     '@base-ui/react/slider',
-    '@base-ui/react/tabs',
     '@base-ui/react/toast',
     '@base-ui/react/tooltip',
     'motion/react',
@@ -63,7 +60,7 @@ const allowedPackagesByLayer: PackageRules = {
 export function architectureProblems(root: string): readonly string[] {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1).replaceAll('\\', '/');
+    const relativePath = relativePathOf(root, filePath);
     const [folderName, layerName] = relativePath.split('/');
     if (folderName !== SOURCE_FOLDER_NAME || !isTypeScriptSourceFile(filePath)) {
       continue;
@@ -117,7 +114,7 @@ function specifierProblem(relativePath: string, layer: Layer, specifier: string)
   return `${relativePath} imports ${specifier}, but only the checks layer may use packages or other import roots`;
 }
 
-function moduleSpecifiers(source: ts.SourceFile): readonly string[] {
+export function moduleSpecifiers(source: ts.SourceFile): readonly string[] {
   const specifiers: string[] = [];
   for (const statement of source.statements) {
     if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) {

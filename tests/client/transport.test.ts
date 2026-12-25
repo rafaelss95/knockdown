@@ -83,7 +83,6 @@ test('says the session ended when Access already had its reload', async () => {
 });
 
 test('reloads for Access without showing the end of the session, once in a while', async () => {
-  window.sessionStorage.clear();
   const saved = vi.spyOn(Storage.prototype, 'setItem');
   answer(Response.json({ problems: ['signed-out'] }, { status: 401 }));
   const reloading = loadGroups();

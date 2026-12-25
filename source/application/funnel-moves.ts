@@ -2,6 +2,7 @@ import type { SelectionResult } from '#source/application/lot-archive';
 import type { Activity, MovedCard, Opportunity, Person, Ports } from '#source/application/ports';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { requireOpportunity } from '#source/application/access';
+import { memberActivity } from '#source/application/audit';
 import { settleOpportunities, settleOpportunity } from '#source/application/funnel-automation';
 import { selectedOpportunities } from '#source/application/lot-archive';
 import { ValidationError } from '#source/application/validation-error';
@@ -173,15 +174,11 @@ function movedCard(
   reason: string,
 ): MovedCard {
   return {
-    activity: {
-      createdAt: moved.updatedAt,
-      createdBy: actor.id,
-      detail: { from: opportunity.funnelColumn, reason, to: moved.funnelColumn },
-      groupId: opportunity.groupId,
-      isAutomatic: false,
-      kind: ActivityKind.CARD_MOVED,
-      opportunityId: opportunity.id,
-    },
+    activity: memberActivity(actor, opportunity, ActivityKind.CARD_MOVED, moved.updatedAt, {
+      from: opportunity.funnelColumn,
+      reason,
+      to: moved.funnelColumn,
+    }),
     funnelColumn: moved.funnelColumn,
     id: opportunity.id,
     isHeld: moved.isHeld,

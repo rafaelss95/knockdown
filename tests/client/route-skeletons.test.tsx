@@ -28,19 +28,19 @@ function watchSkeletons(): SkeletonShapes {
 }
 
 test('draws the cards of the stored view from the first skeleton of the lots', async () => {
-  const { groupPath } = await workerGroup();
+  const { groupId } = await workerGroup();
   saveListView(ListScreen.LOTS, ListView.CARDS);
   const shapes = watchSkeletons();
-  openApplication(groupPath.replace('/api', ''));
+  openApplication(`/groups/${groupId}`);
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
   expect(shapes).toEqual({ hasCards: true, hasTable: false });
 });
 
 test('draws the table of the stored view from the first skeleton of the lots', async () => {
-  const { groupPath } = await workerGroup();
+  const { groupId } = await workerGroup();
   saveListView(ListScreen.LOTS, ListView.TABLE);
   const shapes = watchSkeletons();
-  openApplication(groupPath.replace('/api', ''));
+  openApplication(`/groups/${groupId}`);
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
   expect(shapes).toEqual({ hasCards: false, hasTable: true });
 });

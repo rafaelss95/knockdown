@@ -8,7 +8,7 @@ import { DecisionOutcome } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
-import { normalizedPlaceName, PropertyKind } from '#source/domain/lot';
+import { areaOf, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 import { LotStatus } from '#source/domain/lot-status';
 import { Verdict, verdictRank } from '#source/domain/verdict';
 
@@ -63,38 +63,6 @@ export function emptyListFilter(): ListFilter {
     statuses: [LotStatus.ACTIVE],
     verdicts: [],
   };
-}
-
-export function isFiltering(filter: ListFilter): boolean {
-  const lists = [
-    filter.cities,
-    filter.columns,
-    filter.kinds,
-    filter.neighborhoods,
-    filter.saleTypes,
-    filter.verdicts,
-  ];
-  const texts = [filter.searchText, filter.state];
-  const numbers = [
-    filter.auctionDayCount,
-    filter.floorNumber,
-    filter.minimumParkingSpaceCount,
-    filter.maximumAreaInSquareDecimeters,
-    filter.maximumPriceInCents,
-    filter.minimumAreaInSquareDecimeters,
-    filter.minimumBathroomCount,
-    filter.minimumBedroomCount,
-    filter.minimumDiscountInBasisPoints,
-    filter.minimumPriceInCents,
-  ];
-  return (
-    lists.some((list) => list.length > 0) ||
-    texts.some((text) => text.trim().length > 0) ||
-    numbers.some((value) => value != null) ||
-    filter.hasElevator ||
-    filter.isAwaitingMyVote ||
-    !isActiveOnly(filter.statuses)
-  );
 }
 
 export function isActiveOnly(statuses: readonly LotStatus[]): boolean {
@@ -176,10 +144,6 @@ function rangeOf(values: readonly number[]): NumberRange {
     maximum = maximum == null ? value : Math.max(maximum, value);
   }
   return { maximum: maximum ?? 0, minimum: minimum ?? 0 };
-}
-
-function areaOf(lot: Lot): number | null {
-  return lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
 }
 
 function matchesRanges(item: OpportunityListItem, filter: ListFilter): boolean {

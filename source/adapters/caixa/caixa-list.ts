@@ -25,11 +25,6 @@ export function hasCaixaHeader(text: string): boolean {
   return text.split(/\r?\n/u).some((line) => isHeader(line));
 }
 
-export function readCaixaList(text: string): CaixaList {
-  const lines = text.split(/\r?\n/u);
-  return readCaixaRows(lines, lines, FIRST_LINE_NUMBER);
-}
-
 export function readCaixaRows(
   headLines: readonly string[],
   lines: readonly string[],

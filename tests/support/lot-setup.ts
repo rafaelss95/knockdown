@@ -1,14 +1,35 @@
+import type { ImportSummary } from '#source/application/list-import';
 import type { Opportunity, Person, Ports, PurchaseGroup } from '#source/application/ports';
-import { importLots } from '#source/application/list-import';
+import type { Lot } from '#source/domain/lot';
+import { finishListImport, importListPart } from '#source/application/list-import';
 import { groupWithPeople, sampleLot, testPorts } from '#tests/support/ports';
+
+export async function importLots(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+  lots: readonly Lot[],
+  origin: string,
+  rejectedRowCount = 0,
+): Promise<ImportSummary> {
+  const summary = await importListPart(ports, actor, groupId, lots, origin);
+  return finishListImport(ports, actor, groupId, {
+    fileId: '',
+    listedIdentifiers: lots.map((lot) => lot.sourceIdentifier),
+    origin,
+    rejectedRowCount,
+    states: lots.map((lot) => lot.state),
+    summary,
+  });
+}
 
 export async function importedSampleLot(
   ports: Ports,
   person: Person,
   groupId: string,
-  fileName = 'list.csv',
+  overrides: Partial<Lot> = {},
 ): Promise<Opportunity> {
-  await importLots(ports, person, groupId, [sampleLot()], fileName);
+  await importLots(ports, person, groupId, [sampleLot(overrides)], 'list.csv');
   const [opportunity] = await ports.opportunities.forGroup(groupId);
   if (opportunity == null) {
     throw new RangeError('the import creates one lot');
@@ -50,12 +71,9 @@ export async function trioGroup(ports: Ports = testPorts()): Promise<TrioGroup> 
   return { group, owner, partner, ports, third };
 }
 
-export async function importedLot(
-  ports: Ports = testPorts(),
-  fileName = 'list.csv',
-): Promise<ImportedLot> {
+export async function importedLot(ports: Ports = testPorts()): Promise<ImportedLot> {
   const { group, owner } = await ownerGroup(ports);
-  const opportunity = await importedSampleLot(ports, owner, group.id, fileName);
+  const opportunity = await importedSampleLot(ports, owner, group.id);
   return { group, opportunity, owner, ports };
 }
 

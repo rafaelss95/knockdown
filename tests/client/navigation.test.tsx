@@ -10,7 +10,7 @@ import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, startingWith } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { groupWithHouse } from '#tests/support/api-client';
+import { workerGroupWithHouse } from '#tests/client/worker-lots';
 
 const SECONDARY_BUTTON = 1;
 const FIRST_VALUE = 1;
@@ -18,7 +18,7 @@ const SECOND_VALUE = 2;
 const THIRD_VALUE = 3;
 
 async function openLots(): Promise<string> {
-  const { groupId } = await groupWithHouse(serveLocalWorker().ports);
+  const { groupId } = await workerGroupWithHouse();
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   return groupId;

@@ -27,7 +27,7 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
       open: (route) => {
         changeDialogs(navigate, (routes) => (routes.includes(route) ? routes : [...routes, route]));
       },
-      openRoutes: new URLSearchParams(location.search).getAll(DIALOG_PARAMETER),
+      openRoutes: openDialogRoutes(location.search),
       register: registerRoute,
     }),
     [location.search, navigate],
@@ -66,12 +66,7 @@ export function usePendingWork(isPending: boolean): void {
     if (!isPending) {
       return;
     }
-    address.pendingCount += 1;
-    announce();
-    return () => {
-      address.pendingCount -= 1;
-      announce();
-    };
+    return holdAddress();
   }, [isPending]);
 }
 

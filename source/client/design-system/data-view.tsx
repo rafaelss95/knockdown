@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Tone } from '#source/client/design-system/tone';
 import { designText } from '#source/client/design-system/design-text';
 import { useLatestCallback } from '#source/client/design-system/latest-callback';
@@ -16,8 +16,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize } from '#source/client/design-system/typography';
 import {
   ListView,
-  saveListView,
-  storedListView,
+  useListView,
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
@@ -41,14 +40,10 @@ export enum DataViewLook {
 
 export function DataView<T>(props: DataViewProps<T>): ReactNode {
   const isSmallScreen = useSmallScreen();
-  const [view, setView] = useState(() => storedListView(props.name));
+  const { chooseView, listView } = useListView(props.name);
   const isTableOnly = props.isTableOnly === true;
   const isCardsOnly = !isTableOnly && (isSmallScreen || props.isCardsOnly === true);
-  const shown = shownView(isTableOnly, isCardsOnly, view);
-  const choose = (chosen: ListView): void => {
-    setView(chosen);
-    saveListView(props.name, chosen);
-  };
+  const shown = shownView(isTableOnly, isCardsOnly, listView);
   const { columns, selection } = props;
   const chooseRow = useLatestCallback((key: string, isChosen: boolean): void => {
     selection?.onChange(toggled(selection.chosenKeys, key, isChosen));
@@ -65,7 +60,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
     <div className="data-view">
       {isCardsOnly || isTableOnly ? null : (
         <div className="data-view-head">
-          <ViewToggle onChoose={choose} view={view} />
+          <ViewToggle onChoose={chooseView} view={listView} />
         </div>
       )}
       {isTable(shown) ? (
@@ -197,7 +192,6 @@ function SheetRow<T>(props: SheetRowProps<T>): ReactNode {
             className="sheet-cell"
             data-align={alignmentOf(column)}
             data-emphasis={column.emphasis}
-            data-label={column.label}
             data-width={column.width}
             key={column.label}
           >

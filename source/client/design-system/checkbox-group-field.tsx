@@ -6,7 +6,7 @@ import '#source/client/design-system/field.css';
 
 export function CheckboxGroupField(props: CheckboxGroupFieldProps): ReactNode {
   return (
-    <fieldset className="field-group">
+    <fieldset>
       <legend className="field-label">{props.label}</legend>
       <div className="check-list">
         {props.options.map((option) => (

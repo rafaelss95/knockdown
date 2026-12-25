@@ -17,9 +17,7 @@
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-control-border);
   border-radius: var(--radius-control);
-  box-sizing: border-box;
   color: var(--color-text);
-  font-family: var(--font-text);
   font-size: var(--font-size-body);
   max-width: 100%;
   min-height: 2.25rem;

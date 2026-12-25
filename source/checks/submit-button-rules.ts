@@ -1,7 +1,5 @@
-import { extname, sep } from 'node:path';
+import { CLIENT_FOLDER, isTsxFile } from '#source/checks/file-kinds';
 
-const CLIENT_FOLDER = `${sep}source${sep}client${sep}`;
-const COMPONENT_EXTENSION = '.tsx';
 const buttonStartPattern = /<Button\b/gu;
 const depthChanges = new Map([
   ['{', 1],
@@ -12,7 +10,7 @@ const disabledPattern = /\bdisabledReason\b/u;
 const submitSwitchPattern = /\bisSubmitDisabled\b/u;
 
 export function submitButtonProblems(filePath: string, text: string): readonly string[] {
-  if (extname(filePath) !== COMPONENT_EXTENSION || !filePath.includes(CLIENT_FOLDER)) {
+  if (!isTsxFile(filePath) || !filePath.includes(CLIENT_FOLDER)) {
     return [];
   }
   const problems: string[] = [];

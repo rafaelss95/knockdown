@@ -7,7 +7,6 @@ export enum DefinitionLook {
   DIVIDED = 'divided',
   GRID = 'grid',
   ROWS = 'rows',
-  STACKED = 'stacked',
 }
 
 export enum ListLook {
@@ -24,30 +23,17 @@ export enum ListLook {
 export enum ListMarker {
   BULLET = 'bullet',
   NONE = 'none',
-  NUMBER = 'number',
-}
-
-function isNumbered(marker: ListMarker): boolean {
-  switch (marker) {
-    case ListMarker.BULLET:
-    case ListMarker.NONE:
-      return false;
-    case ListMarker.NUMBER:
-      return true;
-  }
 }
 
 function ListRoot(props: ListProps): ReactNode {
-  const marker = props.marker ?? ListMarker.NONE;
-  const gap = props.gap ?? Space.SMALL;
-  const look = props.look ?? ListLook.PLAIN;
-  const role = props.isAnnounced === true ? 'alert' : undefined;
-  return isNumbered(marker) ? (
-    <ol className="list" data-gap={gap} data-look={look} data-marker={marker} role={role}>
-      {props.children}
-    </ol>
-  ) : (
-    <ul className="list" data-gap={gap} data-look={look} data-marker={marker} role={role}>
+  return (
+    <ul
+      className="list"
+      data-gap={props.gap ?? Space.SMALL}
+      data-look={props.look ?? ListLook.PLAIN}
+      data-marker={props.marker ?? ListMarker.NONE}
+      role={props.isAnnounced === true ? 'alert' : undefined}
+    >
       {props.children}
     </ul>
   );
@@ -59,7 +45,7 @@ function ListItem(props: ListItemProps): ReactNode {
 
 function DefinitionListRoot(props: DefinitionListProps): ReactNode {
   return (
-    <dl className="definition-list" data-look={props.look ?? DefinitionLook.STACKED}>
+    <dl className="definition-list" data-look={props.look}>
       {props.children}
     </dl>
   );
@@ -87,6 +73,6 @@ type ListProps = {
 
 type ListItemProps = { children: ReactNode };
 
-type DefinitionListProps = { children: ReactNode; look?: DefinitionLook | undefined };
+type DefinitionListProps = { children: ReactNode; look: DefinitionLook };
 
 type DefinitionProps = { children: ReactNode; term: ReactNode };

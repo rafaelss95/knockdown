@@ -3,9 +3,7 @@ import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import {
   Alignment,
-  ColumnSize,
   Direction,
-  Grid,
   Justification,
   SmallScreenLayout,
   Space,
@@ -39,6 +37,9 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
       >
         <Paragraph>{copy.action.move}</Paragraph>
       </Stack>
+      <Stack element={StackElement.HEADER}>
+        <Paragraph>{copy.app.loading}</Paragraph>
+      </Stack>
     </>,
   );
   const row = screen.getByRole('complementary', { name: screenCopy.filter.title });
@@ -52,79 +53,6 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
   const column = screen.getByRole('region', { name: screenCopy.address.city });
   expect(column).toHaveAttribute('data-direction', Direction.COLUMN);
   expect(column).toHaveAttribute('data-gap', Space.MEDIUM);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
-test('names every alignment and element a stack can take', () => {
-  const alignments = [
-    Alignment.BASELINE,
-    Alignment.CENTER,
-    Alignment.END,
-    Alignment.START,
-    Alignment.STRETCH,
-  ] as const;
-  const justifications = [
-    Justification.BETWEEN,
-    Justification.CENTER,
-    Justification.END,
-    Justification.START,
-  ] as const;
-  const { container } = render(
-    <>
-      {alignments.map((alignment) => (
-        <Stack align={alignment} key={alignment}>
-          <Paragraph>{alignment}</Paragraph>
-        </Stack>
-      ))}
-      {justifications.map((justification) => (
-        <Stack element={StackElement.ARTICLE} justify={justification} key={justification}>
-          <Paragraph>{justification}</Paragraph>
-        </Stack>
-      ))}
-      <Stack element={StackElement.ASIDE} gap={Space.NONE}>
-        <Paragraph>{copy.common.reason}</Paragraph>
-      </Stack>
-      <Stack element={StackElement.HEADER} gap={Space.XXSMALL}>
-        <Paragraph>{copy.action.move}</Paragraph>
-      </Stack>
-      <Stack element={StackElement.FOOTER} gap={Space.XSMALL}>
-        <Paragraph>{screenCopy.address.city}</Paragraph>
-      </Stack>
-      <Stack element={StackElement.DIV} gap={Space.SMALL}>
-        <Paragraph>{screenCopy.filter.title}</Paragraph>
-      </Stack>
-      <Stack gap={Space.XLARGE}>
-        <Paragraph>{copy.app.loading}</Paragraph>
-      </Stack>
-      <Stack gap={Space.XXLARGE}>
-        <Paragraph>{copy.funnel.title}</Paragraph>
-      </Stack>
-    </>,
-  );
-  expect(container.querySelectorAll('[data-align]')).toHaveLength(alignments.length);
-  expect(container.querySelectorAll('article[data-justify]')).toHaveLength(justifications.length);
-  expect(container.querySelector('aside')).toHaveAttribute('data-gap', Space.NONE);
-  expect(container.querySelector('header')).toHaveAttribute('data-gap', Space.XXSMALL);
-  expect(container.querySelector('footer')).toHaveAttribute('data-gap', Space.XSMALL);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-});
-
-test('lays items on a grid whose columns grow from a minimum size', () => {
-  const sizes = [ColumnSize.LARGE, ColumnSize.MEDIUM, ColumnSize.SMALL] as const;
-  const { container } = render(
-    <>
-      {sizes.map((size) => (
-        <Grid columnSize={size} key={size}>
-          <Paragraph>{size}</Paragraph>
-        </Grid>
-      ))}
-    </>,
-  );
-  for (const size of sizes) {
-    expect(container.querySelector(`[data-columns="${size}"]`)).toHaveAttribute(
-      'data-gap',
-      Space.MEDIUM,
-    );
-  }
+  expect(screen.getByRole('banner')).toHaveAttribute('data-gap', Space.MEDIUM);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });

@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import type { ProfessionalReview } from '#source/domain/review';
 import { ChecklistItem, SaleType } from '#source/domain/diligence';
 import {
   allReviewSubjects,
@@ -14,18 +13,7 @@ import {
   reviewSubjects,
   uncoveredSubjects,
 } from '#source/domain/review';
-
-function lawyerReview(overrides: Partial<ProfessionalReview> = {}): ProfessionalReview {
-  return {
-    profession: Profession.LAWYER,
-    professionalName: 'Ana Souza',
-    registrationNumber: 'OAB/TO 1234',
-    reviewedOn: '2026-12-08',
-    scope: 'Read the notice and the property record. No lien survives the sale.',
-    subjects: [ChecklistItem.LIENS],
-    ...overrides,
-  };
-}
+import { lawyerReview } from '#tests/support/sample-review';
 
 test('asks a lawyer for every legal item, the structure, and an accountant for the tax', () => {
   expect(
@@ -98,7 +86,7 @@ test('keeps only the subjects no review covers and the professions to ask', () =
     ChecklistItem.EVICTION_STEPS,
     DealAssumption.INCOME_TAX_RATE,
   ];
-  const uncovered = uncoveredSubjects(needed, [lawyerReview()]);
+  const uncovered = uncoveredSubjects(needed, [lawyerReview({ subjects: [ChecklistItem.LIENS] })]);
   expect(uncovered).toEqual([ChecklistItem.EVICTION_STEPS, DealAssumption.INCOME_TAX_RATE]);
   expect(professionsToAsk(uncovered)).toEqual([Profession.ACCOUNTANT, Profession.LAWYER]);
   expect(professionsToAsk([])).toEqual([]);

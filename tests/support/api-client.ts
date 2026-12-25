@@ -8,7 +8,7 @@ import { sampleCity, sampleGroupName, sampleStreetAddress } from '#tests/support
 
 const ORIGIN = 'http://localhost';
 const OWNER_EMAIL = 'owner@example.test';
-const HOUSE_PRICE_IN_CENTS = 9_000_000;
+export const HOUSE_PRICE_IN_CENTS = 9_000_000;
 
 export function apiClient(ports: Ports, email: string | null = OWNER_EMAIL): ApiClient {
   const dependencies = {

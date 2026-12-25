@@ -62,7 +62,7 @@ import type {
   InvitationsView,
   JoinedGroupView,
 } from '#source/contract/api';
-import type { RequestParsers } from '#source/contract/request-parsers';
+import type { requestParsers } from '#source/contract/request-parsers';
 import type { EmptyRequest, FileRequest } from '#source/contract/requests';
 
 export enum HttpMethod {
@@ -341,10 +341,6 @@ export function pathOf<Path extends string>(
   );
 }
 
-export function allEndpoints(): readonly Endpoint<unknown, unknown, string>[] {
-  return Object.values(endpoints);
-}
-
 function get<Answer>(
   answer: AnswerPick<Answer> | null,
 ): <Path extends string>(path: Path) => Endpoint<null, Answer, Path> {
@@ -366,7 +362,6 @@ export type AnswerSchema<Answer> = GenericSchema<unknown, Answer>;
 
 export type Endpoint<Body, Answer, Path extends string> = {
   answer: AnswerPick<Answer> | null;
-  carried?: Carried<Answer, Body>;
   method: HttpMethod;
   path: Path;
   request: RequestPick<Body> | null;
@@ -374,7 +369,7 @@ export type Endpoint<Body, Answer, Path extends string> = {
 
 type RequestParser<Body> = (value: unknown) => Body;
 
-export type RequestPick<Body> = (parsers: RequestParsers) => RequestParser<Body>;
+export type RequestPick<Body> = (parsers: typeof requestParsers) => RequestParser<Body>;
 
 export type FileAnswer = Blob;
 
@@ -385,5 +380,3 @@ type PathParameterName<Path extends string> = Path extends `${string}:${infer Na
   : Path extends `${string}:${infer Name}`
     ? Name
     : never;
-
-type Carried<Answer, Body> = { answer: Answer; body: Body };

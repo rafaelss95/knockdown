@@ -126,7 +126,7 @@ type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
 type DialogOpenOptions = {
   isOpen?: boolean | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  route: string | null;
+  route: string;
 };
 
 type DialogBodyProps = { children: ReactNode };

@@ -123,6 +123,11 @@ test('suggests each neighborhood of the city once, in its most used spelling', (
   ).toEqual(['Fênix', 'Girassol', 'Jasmim']);
 });
 
+test('suggests no neighborhood for a city no lot is in', () => {
+  const places = [{ city: 'Cidade Exemplo', neighborhood: 'Aurora', state: 'TO' }];
+  expect(neighborhoodNames(places, 'TO', 'Cidade Vizinha')).toEqual([]);
+});
+
 test('prefers the spelling used most even when it is written in capitals', () => {
   expect(
     neighborhoodNames(

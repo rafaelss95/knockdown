@@ -26,7 +26,6 @@ export enum ButtonLook {
 }
 
 export enum ButtonSize {
-  COMPACT = 'compact',
   SMALL = 'small',
 }
 
@@ -56,7 +55,7 @@ export function Button(props: ButtonProps): ReactNode {
       className={buttonClass(props.look ?? ButtonLook.PRIMARY)}
       data-disabled={isDisabled ? 'true' : undefined}
       data-example={props.isExample === true ? 'true' : undefined}
-      data-size={sizeOf(props.size)}
+      data-size={props.size}
       disabled={isBusy}
       onClick={() => {
         if (!isDisabled) {
@@ -145,7 +144,7 @@ function RowContent(props: RowContentProps): ReactNode {
   return (
     <>
       <props.icon />
-      <span className="row-button-label">
+      <span>
         <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
           {props.label}
         </Text>
@@ -183,42 +182,35 @@ export function HandleButton(props: HandleButtonProps): ReactNode {
 export function ButtonLink(props: ButtonLinkProps): ReactNode {
   return (
     <a
-      aria-label={props.label}
       className={buttonClass(props.look ?? ButtonLook.PRIMARY)}
-      data-size={sizeOf(props.size)}
+      data-size={props.size}
       href={props.href}
-      onClick={() => {
-        props.onClick?.();
-      }}
     >
-      <ButtonContent icon={props.icon} trailingIcon={props.trailingIcon}>
-        {props.children}
-      </ButtonContent>
+      <ButtonContent icon={props.icon}>{props.children}</ButtonContent>
     </a>
   );
 }
 
 export function IconButton(props: IconButtonProps): ReactNode {
   const pending = usePendingClick(props.onClick);
-  const isBusy = props.isBusy === true || pending.isPending;
   return (
     <Tooltip label={props.tooltip ?? props.label}>
       <button
-        aria-busy={isBusy}
-        aria-disabled={props.isExample === true ? 'true' : undefined}
+        aria-busy={pending.isPending}
         aria-label={props.label}
-        aria-pressed={props.isPressed}
         className={iconButtonClass(props.shape)}
-        data-example={props.isExample === true ? 'true' : undefined}
         data-shape={props.shape}
-        data-tone={props.isDanger === true ? 'danger' : undefined}
-        disabled={isBusy}
+        disabled={pending.isPending}
         onClick={() => {
           pending.click();
         }}
         type="button"
       >
-        {isBusy ? <span aria-hidden="true" className="button-spinner" /> : <props.icon />}
+        {pending.isPending ? (
+          <span aria-hidden="true" className="button-spinner" />
+        ) : (
+          <props.icon />
+        )}
         {props.badge == null ? null : (
           <span aria-hidden="true" className="count-badge">
             {props.badge}
@@ -330,11 +322,8 @@ export function ZoomButton(props: ZoomButtonProps): ReactNode {
   );
 }
 
-export function buttonClasses(
-  look: ButtonLook | undefined,
-  size: ButtonSize | undefined,
-): ButtonClasses {
-  return { className: buttonClass(look ?? ButtonLook.SECONDARY), size: sizeOf(size) };
+export function buttonClasses(look: ButtonLook | undefined, size?: ButtonSize): ButtonClasses {
+  return { className: buttonClass(look ?? ButtonLook.SECONDARY), size: size ?? null };
 }
 
 function buttonClass(look: ButtonLook): string {
@@ -350,11 +339,7 @@ function buttonClass(look: ButtonLook): string {
   }
 }
 
-function sizeOf(size: ButtonSize | undefined): string | null {
-  return size == null || size === ButtonSize.COMPACT ? null : size;
-}
-
-type ButtonClasses = { className: string; size: string | null };
+export type ButtonClasses = { className: string; size: string | null };
 
 type ChipButtonProps = {
   badge?: string | null | undefined;
@@ -424,10 +409,6 @@ type SelectorFaceProps = { label: string };
 type IconButtonProps = {
   badge?: string | null | undefined;
   icon: IconComponent;
-  isBusy?: boolean | undefined;
-  isDanger?: boolean | undefined;
-  isExample?: boolean | undefined;
-  isPressed?: boolean | undefined;
   label: string;
   onClick?: (() => unknown) | undefined;
   shape: IconButtonShape;
@@ -438,11 +419,8 @@ type ButtonLinkProps = {
   children: ReactNode;
   href: string;
   icon?: IconComponent | undefined;
-  label?: string | undefined;
   look?: ButtonLook | undefined;
-  onClick?: (() => unknown) | undefined;
   size?: ButtonSize | undefined;
-  trailingIcon?: IconComponent | undefined;
 };
 
 type ToggleButtonProps = {

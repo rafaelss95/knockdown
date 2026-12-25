@@ -4,11 +4,7 @@ import '#source/client/design-system/reveal.css';
 
 export function Reveal(props: RevealProps): ReactNode {
   return (
-    <BaseCollapsible.Root
-      className="reveal"
-      data-sticky={props.isSticky === true ? 'true' : undefined}
-      open={props.isShown}
-    >
+    <BaseCollapsible.Root className="reveal" open={props.isShown}>
       <BaseCollapsible.Panel className="reveal-panel">
         <div className="reveal-body">
           <div className="reveal-content">{props.children}</div>
@@ -18,4 +14,4 @@ export function Reveal(props: RevealProps): ReactNode {
   );
 }
 
-type RevealProps = { children: ReactNode; isShown: boolean; isSticky?: boolean | undefined };
+type RevealProps = { children: ReactNode; isShown: boolean };

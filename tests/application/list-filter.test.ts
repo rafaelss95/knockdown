@@ -6,12 +6,10 @@ import { moveCard } from '#source/application/funnel-moves';
 import {
   emptyListFilter,
   filterOpportunities,
-  isFiltering,
   pageOf,
   sortedLots,
   withKnownSpellings,
 } from '#source/application/list-filter';
-import { importLots } from '#source/application/list-import';
 import { listOpportunities } from '#source/application/opportunities';
 import { castVote } from '#source/application/votes';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
@@ -21,7 +19,7 @@ import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
 import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
-import { partnerGroup } from '#tests/support/lot-setup';
+import { importLots, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const LONG_LIST_COUNT = 120;
@@ -38,7 +36,7 @@ const HIGH_DISCOUNT = 4500;
 const LOW_PRICE = 9_000_000;
 const HIGH_PRICE = 15_000_000;
 
-async function listedLots(): Promise<OpportunityListItem[]> {
+async function listedLots(): Promise<ListedLots> {
   const { group, owner, ports } = await partnerGroup();
   await importLots(
     ports,
@@ -54,7 +52,11 @@ async function listedLots(): Promise<OpportunityListItem[]> {
   const [apartment, , land] = await ports.opportunities.forGroup(group.id);
   await castVote(ports, owner, apartment?.id ?? '', DecisionSubject.TRIAGE, VoteChoice.FOR);
   await moveCard(ports, owner, land?.id ?? '', FunnelColumn.IN_ANALYSIS, '');
-  return listOpportunities(ports, owner, group.id);
+  const [first, second, third] = await listOpportunities(ports, owner, group.id);
+  if (first == null || second == null || third == null) {
+    throw new RangeError('the import creates three lots');
+  }
+  return [first, second, third];
 }
 
 function identifiers(items: readonly OpportunityListItem[]): string[] {
@@ -63,10 +65,24 @@ function identifiers(items: readonly OpportunityListItem[]): string[] {
 
 test('keeps every lot when no filter is set', async () => {
   const items = await listedLots();
-  expect(isFiltering(emptyListFilter())).toBe(false);
   expect(identifiers(filterOpportunities(items, emptyListFilter()))).toEqual([
     'apartment',
     'house',
+    'land',
+  ]);
+});
+
+test('leaves the archived lots out when no filter is set', async () => {
+  const [apartment, house, land] = await listedLots();
+  const archived = {
+    ...house,
+    opportunity: {
+      ...house.opportunity,
+      archive: { archivedAt: '2026-12-20T12:00:00.000Z', archivedBy: 'owner' },
+    },
+  };
+  expect(identifiers(filterOpportunities([apartment, archived, land], emptyListFilter()))).toEqual([
+    'apartment',
     'land',
   ]);
 });
@@ -84,16 +100,10 @@ test('filters the list by column, kind, cities, and the lots waiting for my vote
   expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toEqual([]);
   expect(filtered({ isAwaitingMyVote: true })).toEqual(['house', 'land']);
   expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toEqual([]);
-  expect(isFiltering({ ...emptyListFilter(), cities: [nearbyCity] })).toBe(true);
-  expect(isFiltering({ ...emptyListFilter(), isAwaitingMyVote: true })).toBe(true);
 });
 
 test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms, and auction', async () => {
-  const items = await listedLots();
-  const [apartment, house, land] = items;
-  if (apartment == null || house == null || land == null) {
-    return;
-  }
+  const [apartment, house, land] = await listedLots();
   const lots = [
     withLot(judged(apartment, Verdict.WORTHWHILE), {
       bathroomCount: 2,
@@ -145,17 +155,10 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
   expect(filtered({ minimumBathroomCount: 2 })).toEqual(['apartment']);
   expect(filtered({ auctionDayCount: LATER_DAY_COUNT })).toEqual(['house']);
   expect(filtered({ auctionDayCount: 1 })).toEqual([]);
-  expect(isFiltering({ ...emptyListFilter(), minimumBedroomCount: 2 })).toBe(true);
-  expect(isFiltering({ ...emptyListFilter(), isUnknownKept: true })).toBe(false);
-  expect(isFiltering({ ...emptyListFilter(), searchText: 'jasm' })).toBe(true);
 });
 
 test('keeps only lots on the chosen floor or with an elevator when asked', async () => {
-  const items = await listedLots();
-  const [apartment, house] = items;
-  if (apartment == null || house == null) {
-    return;
-  }
+  const [apartment, house] = await listedLots();
   const ground = withLot(apartment, {
     floorNumber: 0,
     hasElevator: false,
@@ -204,11 +207,7 @@ test('splits a long list into pages of fifty and keeps the page inside the list'
 });
 
 test('lists worthwhile lots first and losses last, then the nearest auction first', async () => {
-  const items = await listedLots();
-  const [apartment, house, land] = items;
-  if (apartment == null || house == null || land == null) {
-    return;
-  }
+  const [apartment, house, land] = await listedLots();
   expect(
     identifiers(
       sortedLots(
@@ -221,12 +220,14 @@ test('lists worthwhile lots first and losses last, then the nearest auction firs
       ),
     ),
   ).toEqual(['land', 'house', 'apartment']);
-  const tied = [apartment, house, land].map((item) => judged(item, Verdict.INCOMPLETE));
-  expect(identifiers(sortedLots(tied, LotOrder.VERDICT))).toEqual(identifiers(items));
-  const [tiedApartment, tiedHouse, tiedLand] = tied;
-  if (tiedApartment == null || tiedHouse == null || tiedLand == null) {
-    return;
-  }
+  const tiedApartment = judged(apartment, Verdict.INCOMPLETE);
+  const tiedHouse = judged(house, Verdict.INCOMPLETE);
+  const tiedLand = judged(land, Verdict.INCOMPLETE);
+  expect(identifiers(sortedLots([tiedApartment, tiedHouse, tiedLand], LotOrder.VERDICT))).toEqual([
+    'apartment',
+    'house',
+    'land',
+  ]);
   expect(
     identifiers(
       sortedLots(
@@ -238,11 +239,7 @@ test('lists worthwhile lots first and losses last, then the nearest auction firs
 });
 
 test('sorts by the auction, the return, the discount, the price, or the newest', async () => {
-  const items = await listedLots();
-  const [apartment, house, land] = items;
-  if (apartment == null || house == null || land == null) {
-    return;
-  }
+  const [apartment, house, land] = await listedLots();
   const auctions = [
     judged(house, Verdict.WORTHWHILE),
     dated(land, LATER_DAY_COUNT),
@@ -348,3 +345,5 @@ test('sends the chosen places back in the spelling the lots use', () => {
     neighborhoods: ['Centro'],
   });
 });
+
+type ListedLots = readonly [OpportunityListItem, OpportunityListItem, OpportunityListItem];

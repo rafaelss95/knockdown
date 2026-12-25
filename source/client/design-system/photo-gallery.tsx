@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import {
   Button,
-  ButtonSize,
   ButtonLook,
   IconButton,
   IconButtonShape,
@@ -46,7 +45,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
   };
   useEffect(() => {
     if (!isOpen) {
-      return keepNothing;
+      return;
     }
     const move = (event: KeyboardEvent): void => {
       const offset = keyOffsets.get(event.key) ?? 0;
@@ -73,7 +72,6 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
       {probed == null ? null : (
         <img
           alt=""
-          className="photo-probe"
           hidden
           key={probed.source}
           onError={() => {
@@ -190,7 +188,6 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
                   onClick={() => {
                     setShownIndex(photoIndex);
                   }}
-                  size={ButtonSize.COMPACT}
                 >
                   {String(photoIndex + 1)}
                 </Button>
@@ -201,10 +198,6 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
       </Dialog>
     </div>
   );
-}
-
-function keepNothing(): null {
-  return null;
 }
 
 export type GalleryPhoto = { alt: string; caption: string; source: string };

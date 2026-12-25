@@ -9,7 +9,7 @@ export function SliderField(props: SliderFieldProps): ReactNode {
   const [value, setValue] = useState(props.defaultValue);
   const labelId = useId();
   return (
-    <div className="field-group">
+    <div>
       <p className="field-label" id={labelId}>
         {props.label}
       </p>

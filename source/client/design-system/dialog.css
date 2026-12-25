@@ -143,7 +143,6 @@
   padding: 0 1.5rem 1.5rem;
   flex-direction: column;
   gap: 0.875rem;
-  padding-bottom: 1.5rem;
 }
 
 .sheet-content > .form[data-look="sheet"] {
@@ -151,8 +150,6 @@
 }
 
 .side-sheet[data-layout="footer"] .sheet-content {
-  display: flex;
-  flex-direction: column;
   overflow: clip;
   padding: 0;
 }
@@ -186,7 +183,6 @@
   flex: 1;
   font-size: var(--font-size-large);
   font-weight: 700;
-  margin: 0;
 }
 
 .dialog-description {
@@ -210,11 +206,6 @@
     color var(--motion-quick) ease-out,
     transform var(--motion-press) var(--ease-press);
   width: 1.75rem;
-}
-
-.dialog-close .icon {
-  height: 0.875rem;
-  width: 0.875rem;
 }
 
 .dialog-close:hover {

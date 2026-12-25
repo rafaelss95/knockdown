@@ -1,7 +1,10 @@
+import type { BidRequest } from '#source/contract/api';
 import type { BidTerms } from '#source/domain/bid';
+import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
-import { parseCents, parseWholeNumber } from '#source/client/format';
-import { FormError, formText } from '#source/client/forms';
+import { formatMoney, parseCents } from '#source/client/format';
+import { FormError, formText, optionalCents, optionalWholeNumber } from '#source/client/forms';
+import { paymentMethodLabel, stageLabel } from '#source/client/texts/group-labels';
 import { BidProblem, BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 
 export function bidFrom(form: FormData): RequestedBid {
@@ -13,15 +16,9 @@ export function bidFrom(form: FormData): RequestedBid {
   if (amountInCents == null || progressStatus == null) {
     throw new FormError(['bid']);
   }
-  const depositText = formText(form, 'deposit');
-  const stageText = formText(form, 'stage');
-  const depositInCents = depositText.length === 0 ? null : parseCents(depositText);
-  const stageNumber = stageText.length === 0 ? null : parseWholeNumber(stageText);
-  if (depositText.length > 0 && depositInCents == null) {
+  const depositInCents = optionalCents(form, 'deposit');
+  if (depositInCents == null && formText(form, 'deposit').length > 0) {
     throw new FormError([BidProblem.DEPOSIT]);
-  }
-  if (stageText.length > 0 && stageNumber == null) {
-    throw new FormError([BidProblem.STAGE]);
   }
   return {
     amountInCents,
@@ -29,13 +26,19 @@ export function bidFrom(form: FormData): RequestedBid {
     terms: {
       depositInCents,
       paymentMethod: enumValue(Object.values(PaymentMethod), formText(form, 'paymentMethod')),
-      stageNumber,
+      stageNumber: optionalWholeNumber(form, 'stage'),
     },
   };
 }
 
-export type RequestedBid = {
-  amountInCents: number;
-  progressStatus: BidProgressStatus;
-  terms: BidTerms;
-};
+export function bidTermsText(terms: BidTerms): string {
+  return [
+    terms.stageNumber == null ? '' : stageLabel(terms.stageNumber),
+    terms.depositInCents == null ? '' : `${copy.bid.deposit} ${formatMoney(terms.depositInCents)}`,
+    terms.paymentMethod == null ? '' : paymentMethodLabel(terms.paymentMethod),
+  ]
+    .filter((part) => part.length > 0)
+    .join(' · ');
+}
+
+export type RequestedBid = Omit<BidRequest, 'isConfirmed'>;

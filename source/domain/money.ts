@@ -1,14 +1,15 @@
 export const WHOLE_IN_BASIS_POINTS = 10_000;
+const PAIR_COUNT = 2;
 const ROUNDING_FACTOR = 2n;
 const ZERO_CENTS = 0n;
 const ONE_CENT = 1n;
 
-export function wholeInBasisPoints(): number {
-  return WHOLE_IN_BASIS_POINTS;
-}
-
 export function isShareInBasisPoints(value: number): boolean {
   return Number.isSafeInteger(value) && value >= 0 && value <= WHOLE_IN_BASIS_POINTS;
+}
+
+export function isWholeOrNull(value: number | null): boolean {
+  return value == null || (Number.isSafeInteger(value) && value >= 0);
 }
 
 export function percentageOfAmount(amountInCents: number, rateInBasisPoints: number): number {
@@ -46,6 +47,17 @@ export function flooredQuotient(numerator: bigint, denominator: bigint): bigint 
     return quotient - ONE_CENT;
   }
   return quotient;
+}
+
+export function medianInCents(amounts: readonly number[]): number {
+  const sorted = amounts.toSorted((one, other) => one - other);
+  const middle = Math.floor(sorted.length / PAIR_COUNT);
+  const upper = sorted[middle] ?? 0;
+  if (sorted.length % PAIR_COUNT === 1) {
+    return upper;
+  }
+  const lower = sorted[middle - 1] ?? upper;
+  return Math.round((lower + upper) / PAIR_COUNT);
 }
 
 export function splitByWeights(amountInCents: number, weights: readonly number[]): number[] {

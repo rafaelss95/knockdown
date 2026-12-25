@@ -1,61 +1,38 @@
 import { expect, test } from 'vitest';
 import { costTemplate } from '#source/application/cost-template';
-import { leaveDeal, setDealTerms, setShareMode } from '#source/application/deal';
+import { setDealTerms, setShareMode } from '#source/application/deal';
 import { recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
+import { acceptInvitation, inviteMember } from '#source/application/invitations';
 import { notifications } from '#source/application/notifications';
-import { addGroupMember, saveDecisionRule } from '#source/application/people';
+import { saveDecisionRule, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
-import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
+import { ChecklistAnswerStatus, ChecklistItem } from '#source/domain/diligence';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
-import { Profession } from '#source/domain/review';
 import { referenceDeal } from '#tests/support/deal-setup';
+import { sampleDebt } from '#tests/support/sample-debt';
+import { lawyerReview } from '#tests/support/sample-review';
 
-const DEBT_IN_CENTS = 120_000;
-const DEBT_YEAR = 2025;
 const FEED_LENGTH = 100;
 
 test('records who changed each part of a lot and keeps what a member removed', async () => {
-  const { opportunity, people, ports } = await referenceDeal();
-  const [first, , third] = people;
-  if (first == null || third == null) {
-    return;
-  }
+  const { first, opportunity, ports, third } = await referenceDeal();
   await answerChecklistItem(ports, first, opportunity.id, {
     answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.OCCUPANCY,
     note: 'Occupied by the former owner',
     source: 'Auction notice',
   });
-  await recordReview(ports, first, opportunity.id, {
-    profession: Profession.LAWYER,
-    professionalName: 'Ana Souza',
-    registrationNumber: 'OAB/TO 1234',
-    reviewedOn: '2026-12-08',
-    scope: 'Read the notice.',
-    subjects: [ChecklistItem.LIENS],
-  });
-  const debt = await recordDebt(ports, first, opportunity.id, {
-    description: 'Unpaid tax',
-    fineInCents: 0,
-    interestInCents: 0,
-    kind: DebtKind.MUNICIPAL_PROPERTY_TAX,
-    payer: DebtPayer.BUYER,
-    paymentStatus: DebtPaymentStatus.OPEN,
-    principalInCents: DEBT_IN_CENTS,
-    referenceDate: '2026-12-08',
-    source: 'City hall portal',
-    year: DEBT_YEAR,
-  });
-  await removeDebt(ports, first, opportunity.id, debt.id);
+  await recordReview(ports, first, opportunity.id, lawyerReview());
+  const debt = sampleDebt();
+  const stored = await recordDebt(ports, first, opportunity.id, debt);
+  await removeDebt(ports, first, opportunity.id, stored.id);
   await setShareMode(ports, first, opportunity.id, ShareMode.PROPORTIONAL);
   await setDealTerms(ports, first, opportunity.id, {
     exitRule: 'Agreed with the lawyer',
     purchaseStructure: PurchaseStructure.COMPANY,
   });
-  await leaveDeal(ports, first, opportunity.id, third.id);
   const activities = await ports.activities.forOpportunity(opportunity.id);
   const kinds = new Set(activities.map((activity) => activity.kind));
   expect(
@@ -72,7 +49,7 @@ test('records who changed each part of a lot and keeps what a member removed', a
   ).toEqual([]);
   expect(activities.find((activity) => activity.kind === ActivityKind.DEBT_REMOVED)).toMatchObject({
     createdBy: first.id,
-    detail: { source: 'City hall portal', totalInCents: DEBT_IN_CENTS, year: DEBT_YEAR },
+    detail: { source: debt.source, totalInCents: debt.principalInCents, year: debt.year },
     isAutomatic: false,
   });
   expect(
@@ -88,15 +65,17 @@ test('records each change of the group settings in the feed', async () => {
     rule: DecisionRule.EVERYONE,
     subject: DecisionSubject.TRIAGE,
   });
-  await addGroupMember(ports, first, opportunity.groupId, 'fourth@example.test');
-  await addGroupMember(ports, first, opportunity.groupId, 'fourth@example.test');
+  const fourth = await signIn(ports, 'fourth@example.test');
+  const invitation = await inviteMember(ports, first, opportunity.groupId, fourth.email);
+  await acceptInvitation(ports, fourth, invitation.id);
   const settings = await ports.activities.feed(
     opportunity.groupId,
     [ActivityKind.SETTINGS_CHANGED],
     FEED_LENGTH,
   );
   expect(settings.map((activity) => activity.detail)).toEqual([
-    { part: 'member', person: 'fourth' },
+    { part: 'member', person: fourth.displayName },
+    { part: 'invitation', person: fourth.email },
     { part: 'rule', rule: DecisionRule.EVERYONE, subject: DecisionSubject.TRIAGE },
   ]);
 });

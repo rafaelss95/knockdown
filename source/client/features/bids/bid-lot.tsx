@@ -6,22 +6,12 @@ import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
-import { formatCalendarDate, formatMoney } from '#source/client/format';
+import { bidTermsText } from '#source/client/features/common/bid-form';
+import { formatCalendarDate } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
-import { paymentMethodLabel, stageLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { lotNumberText, registeredText } from '#source/client/texts/sentences';
-
-export function bidTermsText(bid: GroupBid['bid']): string {
-  return [
-    bid.stageNumber == null ? '' : stageLabel(bid.stageNumber),
-    bid.depositInCents == null ? '' : `${copy.bid.deposit} ${formatMoney(bid.depositInCents)}`,
-    bid.paymentMethod == null ? '' : paymentMethodLabel(bid.paymentMethod),
-  ]
-    .filter((part) => part.length > 0)
-    .join(' · ');
-}
 
 export function BidLot(props: BidRowProps): ReactNode {
   const { bid, opportunity } = props.item;

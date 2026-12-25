@@ -80,11 +80,10 @@ export async function settleOpportunity(
 }
 
 export async function runDailyJob(ports: Ports): Promise<DailyRun> {
-  let movedCount = 0;
   const failures: DailyFailure[] = [];
   for (const group of await ports.groups.all()) {
     try {
-      movedCount += await runGroupDay(readCachedPorts(ports), group);
+      await runGroupDay(readCachedPorts(ports), group);
     } catch (error) {
       failures.push({
         groupId: group.id,
@@ -92,10 +91,10 @@ export async function runDailyJob(ports: Ports): Promise<DailyRun> {
       });
     }
   }
-  return { failures, movedCount };
+  return { failures };
 }
 
-async function runGroupDay(ports: Ports, group: PurchaseGroup): Promise<number> {
+async function runGroupDay(ports: Ports, group: PurchaseGroup): Promise<void> {
   const today = calendarDateOf(ports.clock());
   const [lastRun] = await ports.activities.feed(group.id, [ActivityKind.DAILY_RUN], 1);
   const hasRunToday = lastRun != null && calendarDateOf(lastRun.createdAt) === today;
@@ -118,7 +117,6 @@ async function runGroupDay(ports: Ports, group: PurchaseGroup): Promise<number> 
     kind: ActivityKind.DAILY_RUN,
     opportunityId: null,
   });
-  return run.movedCount;
 }
 
 async function checkLists(ports: Ports, group: PurchaseGroup): Promise<void> {
@@ -155,12 +153,10 @@ export async function settleOpportunities(
   ports: Ports,
   groupId: string,
   opportunityIds: readonly string[],
-): Promise<number> {
-  if (opportunityIds.length === 0) {
-    return 0;
+): Promise<void> {
+  if (opportunityIds.length > 0) {
+    await settleGroup(ports, groupId, null, new Set(opportunityIds));
   }
-  const run = await settleGroup(ports, groupId, null, new Set(opportunityIds));
-  return run.movedCount;
 }
 
 async function settleGroup(
@@ -318,7 +314,7 @@ export function automaticActivity(
 
 type DailyFailure = { groupId: string; message: string };
 
-type DailyRun = { failures: readonly DailyFailure[]; movedCount: number };
+type DailyRun = { failures: readonly DailyFailure[] };
 
 type FunnelContext = {
   auctionRule: DecisionRule;

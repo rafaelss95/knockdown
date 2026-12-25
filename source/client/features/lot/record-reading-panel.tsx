@@ -23,6 +23,7 @@ import { TextField } from '#source/client/design-system/text-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { centsToField } from '#source/client/format';
 import { FormError, formText, formTexts, optionalCents } from '#source/client/forms';
@@ -48,13 +49,10 @@ import {
 
 const NOTIFIED = 'true';
 const UNNOTIFIED = 'false';
-const saleObjectOptions = Object.values(SaleObject).map((saleObject) => ({
-  label: saleObjectLabel(saleObject),
-  value: saleObject,
-}));
+const saleObjectOptions = optionsOf(Object.values(SaleObject), saleObjectLabel);
 const noticeKindOptions = [
   { label: '-', value: '' },
-  ...Object.values(NoticeKind).map((kind) => ({ label: noticeKindLabel(kind), value: kind })),
+  ...optionsOf(Object.values(NoticeKind), noticeKindLabel),
 ];
 const answerOptions = [
   { label: screenCopy.decision.unknownAnswer, value: '' },

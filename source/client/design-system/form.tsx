@@ -6,7 +6,6 @@ export enum FormLook {
   DIALOG = 'dialog',
   INLINE = 'inline',
   PAGE = 'page',
-  PAGE_PANEL = 'page-panel',
   SHEET = 'sheet',
 }
 

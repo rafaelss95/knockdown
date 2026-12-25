@@ -95,7 +95,6 @@ export const copy = {
     planned: 'Lance planejado',
     progressStatus: 'Status',
     record: 'Registrar lance',
-    register: 'Registrar lance',
     remove: 'Remover lance',
     removeText:
       'Tem certeza que deseja remover este lance? A remoção fica registrada no histórico do lote, com autor e data.',
@@ -157,7 +156,6 @@ export const copy = {
     laneTriage: 'A triar',
     lotMoved: 'Lote movido.',
     medianDecision: 'Tempo mediano da importação à decisão da triagem',
-    move: 'Mover',
     paused:
       'Automação pausada desde a última importação: o grupo ainda não salvou o alvo, então nenhum card se move sozinho. Os votos de triagem continuam valendo.',
     pausedRule: 'O Knockdown não move cards sozinho até o grupo salvar o alvo.',
@@ -178,9 +176,7 @@ export const copy = {
     adminRule: 'só o admin edita o grupo, convida e remove membros e muda as regras de decisão',
     create: 'Criar grupo',
     createHelp: 'Depois de salvar, configure as premissas e convide os sócios.',
-    createShort: 'Criar grupo',
     created: 'Grupo criado com sucesso.',
-    currentTag: 'Atual',
     edit: 'Editar grupo',
     editNote: 'Convites, sócios e premissas são gerenciados nas respectivas seções.',
     empty: 'Crie um grupo para acompanhar lotes com seus sócios.',
@@ -367,7 +363,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   failed:
     'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',
   field: 'Escolha o dado a registrar e como ele é conhecido.',
-  file: 'Escolha o arquivo da lista da CAIXA para importar.',
   floor: `Digite um andar de ${groupedNumber(GROUND_FLOOR_NUMBER)} a ${groupedNumber(MAXIMUM_FLOOR_NUMBER)}.`,
   'group-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
   'group-role': 'Escolha admin ou sócio.',
@@ -396,7 +391,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'outdated-page': 'Esta página está desatualizada em relação ao servidor. Recarregue a página.',
   'page-length': `O texto colado pode ter até ${groupedNumber(textLimits[TextKind.PAGE].maximumLength)} caracteres.`,
   percentage: `Digite um percentual de ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].minimum / BASIS_POINTS_PER_PERCENT)}% a ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].maximum / BASIS_POINTS_PER_PERCENT)}%.`,
-  person: 'Essa pessoa não é membro deste grupo.',
   'postal-code': `Digite um CEP com ${countedText(POSTAL_CODE_LENGTH, 'número', 'números')}.`,
   profession: 'Escolha a profissão de quem revisou.',
   'professional-name': 'Digite o nome do profissional.',
@@ -426,8 +420,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'target-profit': 'Digite o lucro desejado como um valor.',
   time: 'Digite um horário válido. Ex.: 10:00',
   undo: 'Este card não tem movimento automático para desfazer.',
-  'unexpected-answer':
-    'O servidor respondeu num formato que esta página não conhece. Recarregue a página.',
   'value-kind': 'Esse tipo de valor não serve para este dado.',
   'value-out-of-range': 'Esse valor está fora do intervalo que este dado aceita.',
   'value-without-class': 'Escolha como o valor é conhecido.',

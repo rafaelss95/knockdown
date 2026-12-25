@@ -7,8 +7,6 @@ import { PropertyKind } from '#source/domain/lot';
 
 const LINK_MISSING = 'link-missing';
 const LINK_UNREAD = 'link-unread';
-const POSTAL_CODE_LENGTH = 8;
-const POSTAL_CODE_PREFIX_LENGTH = 5;
 const STATE_CODE_LENGTH = 2;
 
 export function linkEntryProblems(form: FormData): readonly string[] {
@@ -28,7 +26,7 @@ export function newLotFrom(form: FormData): NewLotRequest {
     .map((part) => part.trim())
     .filter((part) => part.length > 0)
     .join(', ');
-  const postalCode = postalCodeText(formText(form, 'postalCode'));
+  const postalCode = formText(form, 'postalCode');
   return {
     address: postalCode.length === 0 ? address : addressWithPostalCode(address, postalCode),
     appraisalValueInCents: optionalCents(form, 'appraisal'),
@@ -48,12 +46,4 @@ export function newLotFrom(form: FormData): NewLotRequest {
     state,
     totalAreaInSquareDecimeters: optionalCents(form, 'totalArea'),
   };
-}
-
-function postalCodeText(typed: string): string {
-  const digits = typed.replaceAll(/\D/gu, '');
-  if (digits.length !== POSTAL_CODE_LENGTH) {
-    return typed.trim();
-  }
-  return `${digits.slice(0, POSTAL_CODE_PREFIX_LENGTH)}-${digits.slice(POSTAL_CODE_PREFIX_LENGTH)}`;
 }

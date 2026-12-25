@@ -23,10 +23,12 @@ import {
   THIRD_CONTRIBUTION_IN_CENTS,
 } from '#tests/support/reference-example';
 
+export const FIRST_EMAIL = 'first@example.test';
+
 export async function referenceDeal(): Promise<ReferenceDeal> {
   const ports = testPorts();
   const { group, people } = await groupWithPeople(ports, [
-    'first@example.test',
+    FIRST_EMAIL,
     'second@example.test',
     'third@example.test',
   ]);

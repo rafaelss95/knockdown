@@ -37,7 +37,7 @@ export function GroupSimulationScreen(): ReactNode {
             title={screenCopy.scenario.simulateGroup}
           />
           <Panel isTitleHidden look={PanelLook.PLAIN} title={screenCopy.scenario.simulateGroup}>
-            <SimulationTool lot={lot} opportunityId={opportunityId} />
+            <SimulationTool lot={lot} />
           </Panel>
         </>
       )}

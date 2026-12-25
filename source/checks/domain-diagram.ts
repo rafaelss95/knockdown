@@ -1,16 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { auditColumns } from '#source/checks/sql-audit-rules';
 
 const DIAGRAM_PATH = 'docs/domain-model.md';
 const MIGRATIONS_FOLDER = 'migrations';
-const auditColumns = [
-  'created_at',
-  'created_by',
-  'is_deleted',
-  'updated_at',
-  'updated_by',
-] as const;
 const storedTypes: ReadonlyMap<string, string> = new Map([
   ['activities.detail', 'ActivityDetail'],
   ['lot_field_records.value', 'LotFieldValue'],
@@ -183,7 +177,7 @@ function isUniqueColumn(database: DatabaseSync, table: string, column: string): 
 }
 
 function isAuditColumn(name: string): boolean {
-  return auditColumns.some((column) => column === name);
+  return name === 'is_deleted' || auditColumns.some((column) => column === name);
 }
 
 type ForeignKey = { column: string; parent: string };

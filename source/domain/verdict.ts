@@ -2,7 +2,7 @@ import type { InferOutput } from 'valibot';
 import { array, boolean, enum_, nullable, number, object, pipe, readonly } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestAtLeast } from '#source/domain/bisection';
-import { wholeInBasisPoints } from '#source/domain/money';
+import { WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario, missingInputSchema } from '#source/domain/scenario';
 import { pessimisticProfit } from '#source/domain/scenario-cases';
 
@@ -146,7 +146,7 @@ function returnMargin(
   }
   const lowestRoundedToTarget = targetReturnInBasisPoints - HALF_BASIS_POINT;
   const margin =
-    result.profitInCents * wholeInBasisPoints() - result.totalCostInCents * lowestRoundedToTarget;
+    result.profitInCents * WHOLE_IN_BASIS_POINTS - result.totalCostInCents * lowestRoundedToTarget;
   return returnInBasisPoints >= targetReturnInBasisPoints
     ? Math.max(margin, 0)
     : Math.min(margin, -1);

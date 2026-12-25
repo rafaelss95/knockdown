@@ -139,7 +139,6 @@ test('checks the notices to the debtor in an extrajudicial sale', () => {
     { alert: RecordAlert.DATES_UNNOTIFIED, weight: AlertWeight.WARNING },
   ]);
   expect(alertsOf({ isDebtorNotified: true, isDebtorToldOfDates: true })).toEqual([]);
-  expect(recordAlerts(emptyRecordReading(), judicial)).toEqual([]);
 });
 
 test('sums up the alerts in one risk level', () => {

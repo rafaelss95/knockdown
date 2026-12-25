@@ -48,7 +48,7 @@ export function useFailureRetry(): FailureRetry {
   const [hasFailed, setHasFailed] = useState(false);
   useEffect(() => {
     if (!hasFailed) {
-      return stopNothing;
+      return;
     }
     const timer = window.setTimeout(() => {
       setHasFailed(false);
@@ -63,10 +63,6 @@ export function useFailureRetry(): FailureRetry {
     },
     hasFailed,
   };
-}
-
-function stopNothing(): null {
-  return null;
 }
 
 type FailureRetry = { fail: () => void; hasFailed: boolean };

@@ -173,9 +173,9 @@ function FirstGroup(): ReactNode {
         text={copy.group.firstGroupText}
         title={copy.group.firstGroupTitle}
       >
-        <ButtonLink href={groupsPath()}>{copy.group.createShort}</ButtonLink>
+        <ButtonLink href={groupsPath()}>{copy.group.create}</ButtonLink>
         <Button isExample look={ButtonLook.SECONDARY}>
-          {screenCopy.invitation.joinShort}
+          {screenCopy.invitation.join}
         </Button>
       </EmptyState>
     </StatePage>

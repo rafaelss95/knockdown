@@ -45,15 +45,9 @@ const restingBoard: BoardView = {
   pending: null,
   problems: null,
 };
-const discardedLane: FunnelLane = {
-  columns: [FunnelColumn.DISCARDED],
-  label: copy.funnel.discardedLots,
-  note: funnelRuleLabel(FunnelColumn.DISCARDED),
-  target: FunnelColumn.DISCARDED,
-};
 
-function laneOf(column: FunnelColumn): FunnelLane {
-  return funnelLanes.find((lane) => lane.columns.includes(column)) ?? discardedLane;
+function laneTargetOf(column: FunnelColumn): FunnelColumn {
+  return funnelLanes.find((lane) => lane.columns.includes(column))?.target ?? column;
 }
 
 export function useFunnelMoves(
@@ -124,7 +118,7 @@ export function useFunnelMoves(
   }, [groupId, onMoved, view]);
   const drag = useCardDrag((opportunityId, column) => {
     const card = cardOf([...lanes.values()].flat(), opportunityId);
-    if (card == null || laneOf(card.column).target === column) {
+    if (card == null || laneTargetOf(card.column) === column) {
       return;
     }
     board.request(card, column);
@@ -191,12 +185,12 @@ function cardsByLane(lots: readonly FunnelLot[], placements: Placements): Funnel
     column: placements.get(item.opportunity.id)?.at(-1)?.column ?? item.opportunity.funnelColumn,
     item,
   }));
-  return new Map(
-    [...funnelLanes, discardedLane].map((lane) => [
-      lane.target,
-      lane.columns.flatMap((column) => cards.filter((card) => card.column === column)),
-    ]),
-  );
+  const cardsOf = (columns: readonly FunnelColumn[]): readonly LaneCard[] =>
+    columns.flatMap((column) => cards.filter((card) => card.column === column));
+  return new Map([
+    ...funnelLanes.map((lane) => [lane.target, cardsOf(lane.columns)] as const),
+    [FunnelColumn.DISCARDED, cardsOf([FunnelColumn.DISCARDED])],
+  ]);
 }
 
 export function cardsIn(lanes: FunnelMoves['lanes'], target: FunnelColumn): readonly LaneCard[] {

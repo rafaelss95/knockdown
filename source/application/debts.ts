@@ -1,5 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { array, enum_, intersect, nullable, number, object, pipe, readonly } from 'valibot';
+import type { DetailEntries } from '#source/application/audit';
 import type { Opportunity, Person, Ports, StoredDebt } from '#source/application/ports';
 import type { Debt } from '#source/domain/debt';
 import type { SaleType } from '#source/domain/diligence';
@@ -110,7 +111,7 @@ export async function removeDebt(
   return settleOpportunity(ports, opportunity);
 }
 
-function debtEntries(debt: Debt): DebtEntries {
+function debtEntries(debt: Debt): DetailEntries {
   return {
     description: debt.description,
     kind: debt.kind,
@@ -127,8 +128,6 @@ export const debtGroupViewSchema = object({
   debts: pipe(array(intersect([storedDebtSchema, debtVerdictSchema])), readonly()),
   period: nullable(enum_(DebtPeriod)),
 });
-
-type DebtEntries = Readonly<Record<string, number | string | null>>;
 
 export type DebtView = StoredDebt & DebtVerdict;
 

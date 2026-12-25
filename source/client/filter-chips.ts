@@ -5,8 +5,8 @@ import { funnelColumnLabel, verdictLabel } from '#source/client/texts/group-labe
 import { propertyKindLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import {
+  atLeastText,
   auctionWithinText,
-  countAtLeastText,
   floorText,
   lotStatusesText,
   stateNameOf,
@@ -118,19 +118,19 @@ function rangeChips(filter: ListFilter): FilterChip[] {
   }
   if (filter.minimumBedroomCount != null) {
     chips.push({
-      label: `${screenCopy.filter.bedrooms}: ${countAtLeastText(filter.minimumBedroomCount)}`,
+      label: `${screenCopy.filter.bedrooms}: ${atLeastText(filter.minimumBedroomCount)}`,
       remaining: { ...filter, minimumBedroomCount: null },
     });
   }
   if (filter.minimumBathroomCount != null) {
     chips.push({
-      label: `${screenCopy.filter.bathrooms}: ${countAtLeastText(filter.minimumBathroomCount)}`,
+      label: `${screenCopy.filter.bathrooms}: ${atLeastText(filter.minimumBathroomCount)}`,
       remaining: { ...filter, minimumBathroomCount: null },
     });
   }
   if (filter.minimumParkingSpaceCount != null) {
     chips.push({
-      label: `${screenCopy.property.garage}: ${countAtLeastText(filter.minimumParkingSpaceCount)}`,
+      label: `${screenCopy.property.garage}: ${atLeastText(filter.minimumParkingSpaceCount)}`,
       remaining: { ...filter, minimumParkingSpaceCount: null },
     });
   }

@@ -160,17 +160,6 @@ export async function recordReview(
   return callApi(endpoints.recordReview, { body: request, parameters: { opportunityId } });
 }
 
-export async function loadLotAtBid(
-  opportunityId: string,
-  bidInCents: number,
-): Promise<LotPageView> {
-  return callApi(endpoints.lot, {
-    body: null,
-    parameters: { opportunityId },
-    query: new URLSearchParams({ bid: String(bidInCents) }),
-  });
-}
-
 export async function joinDeal(opportunityId: string): Promise<LotPageView> {
   return callApi(endpoints.joinDeal, { body: {}, parameters: { opportunityId } });
 }

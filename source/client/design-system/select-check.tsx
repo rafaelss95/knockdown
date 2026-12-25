@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Checkbox } from '@base-ui/react/checkbox';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import { CheckIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/check-square.css';
 import '#source/client/design-system/checkbox-field.css';
 import '#source/client/design-system/select-check.css';
 
-export function SelectCheck(props: SelectCheckProps): ReactNode {
+export function SelectCheck(props: CheckChoice): ReactNode {
   return (
     <span className="select-check">
       <Checkbox.Root
@@ -23,9 +24,3 @@ export function SelectCheck(props: SelectCheckProps): ReactNode {
     </span>
   );
 }
-
-type SelectCheckProps = {
-  isChecked: boolean;
-  label: string;
-  onChange: (isChecked: boolean) => void;
-};

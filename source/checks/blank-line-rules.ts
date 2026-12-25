@@ -1,63 +1,15 @@
 import ts from 'typescript';
 import {
-  isAstroFile,
+  everyNodeProblems,
+  isPackageJsonFile,
   isScriptFile,
   parsedScript,
   scriptKindForPath,
 } from '#source/checks/file-kinds';
 
-const FRONTMATTER_FENCE_LENGTH = 3;
-
 type LineSpan = { end: number; start: number };
 
-export function blankLineAfterImportProblems(filePath: string, text: string): readonly string[] {
-  if (isAstroFile(filePath)) {
-    const problems: string[] = [];
-    const frontmatter = frontmatterSlice(text);
-    if (frontmatter != null) {
-      problems.push(...importGapProblems(filePath, snippet(frontmatter.text, ts.ScriptKind.TS)));
-    }
-    for (const script of scriptSlices(text)) {
-      problems.push(...importGapProblems(filePath, snippet(script.text, script.kind)));
-    }
-    return problems;
-  }
-  if (!isScriptFile(filePath)) {
-    return [];
-  }
-  return importGapProblems(filePath, parsedScript(filePath, text));
-}
-
-function importGapProblems(filePath: string, source: ts.SourceFile): readonly string[] {
-  let lastImport: ts.Statement | null = null;
-  for (const statement of source.statements) {
-    if (ts.isImportDeclaration(statement) || ts.isImportEqualsDeclaration(statement)) {
-      lastImport = statement;
-      continue;
-    }
-    if (lastImport != null) {
-      break;
-    }
-  }
-  if (lastImport == null) {
-    return [];
-  }
-  const endLine = source.getLineAndCharacterOfPosition(lastImport.end).line;
-  const lines = source.text.split('\n');
-  const nextLine = lines[endLine + 1];
-  if (nextLine != null && nextLine.trim().length === 0) {
-    return [];
-  }
-  if (endLine + 1 >= lines.length) {
-    return [];
-  }
-  return [`${filePath} must keep a blank line after the import block`];
-}
-
 export function blankLineInsideFunctionProblems(filePath: string, text: string): readonly string[] {
-  if (isAstroFile(filePath)) {
-    return astroProblems(filePath, text);
-  }
   if (!isScriptFile(filePath)) {
     return [];
   }
@@ -65,31 +17,21 @@ export function blankLineInsideFunctionProblems(filePath: string, text: string):
 }
 
 export function stripBlankLinesInsideFunctions(filePath: string, text: string): string {
-  if (isAstroFile(filePath)) {
-    return stripAstro(text);
-  }
   if (!isScriptFile(filePath)) {
     return text;
   }
   return stripSource(text, scriptKindForPath(filePath));
 }
 
-export function blankLineBetweenMemberProblemsFromSource(
-  filePath: string,
-  source: ts.SourceFile,
-): readonly string[] {
-  const problems: string[] = [];
-  const visit = (node: ts.Node): void => {
+export function blankLineBetweenMemberProblems(filePath: string, text: string): readonly string[] {
+  return everyNodeProblems(filePath, text, (node, source) => {
     if (ts.isSourceFile(node) || ts.isModuleBlock(node)) {
-      problems.push(...siblingMemberGapProblems(filePath, source, node.statements));
+      return siblingMemberGapProblems(filePath, source, node.statements);
     }
-    if (ts.isObjectLiteralExpression(node)) {
-      problems.push(...objectMemberGapProblems(filePath, source, node));
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return problems;
+    return ts.isObjectLiteralExpression(node)
+      ? objectMemberGapProblems(filePath, source, node)
+      : [];
+  });
 }
 
 function siblingMemberGapProblems(
@@ -148,7 +90,7 @@ function hasBlankLineBetween(source: ts.SourceFile, left: ts.Node, right: ts.Nod
 }
 
 export function formatterBlankLineProblems(filePath: string, text: string): readonly string[] {
-  if (!filePath.endsWith('package.json')) {
+  if (!isPackageJsonFile(filePath)) {
     return [];
   }
   if (text.includes('strip-function-blank-lines.ts') && text.includes('--check')) {
@@ -157,58 +99,19 @@ export function formatterBlankLineProblems(filePath: string, text: string): read
   return [`${filePath} does not check blank lines inside functions`];
 }
 
-function astroProblems(filePath: string, text: string): readonly string[] {
-  const problems: string[] = [];
-  const frontmatter = frontmatterSlice(text);
-  if (frontmatter != null) {
-    problems.push(...problemsInSource(filePath, snippet(frontmatter.text, ts.ScriptKind.TS)));
-  }
-  for (const script of scriptSlices(text)) {
-    problems.push(...problemsInSource(filePath, snippet(script.text, script.kind)));
-  }
-  return problems;
-}
-
-function stripAstro(text: string): string {
-  let next = text;
-  const scripts = scriptSlices(text);
-  for (let index = scripts.length - 1; index >= 0; index -= 1) {
-    const script = scripts[index];
-    if (script == null) {
-      continue;
-    }
-    const stripped = stripSource(script.text, script.kind);
-    next = next.slice(0, script.start) + stripped + next.slice(script.end);
-  }
-  const frontmatter = frontmatterSlice(next);
-  if (frontmatter == null) {
-    return next;
-  }
-  const stripped = stripSource(frontmatter.text, ts.ScriptKind.TS);
-  return next.slice(0, frontmatter.start) + stripped + next.slice(frontmatter.end);
-}
-
 function problemsInSource(filePath: string, source: ts.SourceFile): readonly string[] {
-  const lines = source.text.split('\n');
-  const problems: string[] = [];
-  for (const line of interiorBlankLines(source)) {
-    const content = lines[line];
-    if (content != null && content.trim().length === 0) {
-      problems.push(`${filePath} has a blank line inside a function at line ${String(line + 1)}`);
-    }
-  }
-  return problems;
+  return interiorBlankLines(source).map(
+    (line) => `${filePath} has a blank line inside a function at line ${String(line + 1)}`,
+  );
 }
 
 function stripSource(text: string, kind: ts.ScriptKind): string {
-  const lines = text.split('\n');
-  const blank = new Set(interiorBlankLines(snippet(text, kind)));
-  const kept = lines.filter((line, index) => line.trim().length > 0 || !blank.has(index));
-  return kept.join('\n');
-}
-
-function snippet(text: string, kind: ts.ScriptKind): ts.SourceFile {
-  return ts.createSourceFile('snippet.ts', text, ts.ScriptTarget.Latest, true, kind);
+  const source = ts.createSourceFile('snippet.ts', text, ts.ScriptTarget.Latest, true, kind);
+  const blank = new Set(interiorBlankLines(source));
+  return text
+    .split('\n')
+    .filter((_, index) => !blank.has(index))
+    .join('\n');
 }
 
 function interiorBlankLines(source: ts.SourceFile): readonly number[] {
@@ -297,35 +200,4 @@ function insideSpan(offset: number, spans: readonly LineSpan[]): boolean {
     }
   }
   return false;
-}
-
-type ScriptSlice = { end: number; kind: ts.ScriptKind; start: number; text: string };
-
-function scriptSlices(text: string): readonly ScriptSlice[] {
-  const slices: ScriptSlice[] = [];
-  const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/giu;
-  for (const match of text.matchAll(pattern)) {
-    const body = match[2];
-    const index = match.index;
-    if (body == null || index == null) {
-      continue;
-    }
-    const open = match[0].indexOf('>') + 1;
-    const kind = (match[1] ?? '').includes('tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-    slices.push({ end: index + open + body.length, kind, start: index + open, text: body });
-  }
-  return slices;
-}
-
-type FrontmatterSlice = { end: number; start: number; text: string };
-
-function frontmatterSlice(text: string): FrontmatterSlice | null {
-  if (!text.startsWith('---')) {
-    return null;
-  }
-  const end = text.indexOf('\n---', FRONTMATTER_FENCE_LENGTH);
-  if (end === -1) {
-    return null;
-  }
-  return { end, start: FRONTMATTER_FENCE_LENGTH, text: text.slice(FRONTMATTER_FENCE_LENGTH, end) };
 }

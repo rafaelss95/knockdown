@@ -62,7 +62,6 @@ test('reproduces the group example of the requirements to the cent', () => {
     ],
     pocketBidLimitInCents: 5_642_589,
     pocketCeilingInCents: 9_000_000,
-    returnCeilingInCents: 10_142_589,
     sharesInBasisPoints: [
       LARGER_THIRD_IN_BASIS_POINTS,
       SMALLER_THIRD_IN_BASIS_POINTS,

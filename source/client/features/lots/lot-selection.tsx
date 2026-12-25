@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import type { ListedLot } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
@@ -90,7 +91,7 @@ function ActiveLotActions(props: LotActionProps): ReactNode {
         }}
         size={ButtonSize.SMALL}
       >
-        {copy.funnel.move}
+        {copy.action.move}
       </Button>
       <Button
         disabledReason={props.disabledReason}
@@ -122,10 +123,8 @@ function RestoreAction(props: RestoreActionProps): ReactNode {
   );
 }
 
-type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
-
 type SelectionActionsProps = {
-  allChoice: AllChoice | null;
+  allChoice: CheckChoice | null;
   chosenItems: readonly ListedLot[];
   isRestoring: boolean;
   isShown: boolean;

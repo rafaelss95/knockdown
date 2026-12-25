@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import type { CityPrice } from '#source/contract/shared';
 import { saveAssumptions, settleFunnel } from '#source/client/api/groups';
@@ -18,7 +17,7 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
-import { basisPointsToField, centsToField, parseCents } from '#source/client/format';
+import { basisPointsToField, centsToField, countToField, parseCents } from '#source/client/format';
 import {
   formTexts,
   optionalBasisPoints,
@@ -111,7 +110,6 @@ const assumptionFields: readonly AssumptionField[] = [
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
   const action = useViewAction<SettingsView>(props.onView);
-  const [isOpen, setIsOpen] = useState(false);
   const submit = async (form: FormData): Promise<boolean> => {
     const values: AssumptionsRequest = { ...saved };
     for (const field of assumptionFields) {
@@ -130,9 +128,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         props.view.isAdmin ? (
           <FormDialog
             doneText={screenCopy.assumption.saved}
-            isOpen={isOpen}
             isSaving={action.isSaving()}
-            onOpenChange={setIsOpen}
             onSubmit={submit}
             problems={action.problems()}
             route={AdminAction.ASSUMPTIONS}
@@ -244,7 +240,7 @@ function assumptionText(value: number | null, unit: AssumptionUnit): string {
     case AssumptionUnit.MONEY:
       return centsToField(value);
     case AssumptionUnit.MONTHS:
-      return value == null ? '' : String(value);
+      return countToField(value);
     case AssumptionUnit.PERCENT:
       return basisPointsToField(value);
   }

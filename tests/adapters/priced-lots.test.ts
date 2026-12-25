@@ -1,9 +1,8 @@
 import { expect, test } from 'vitest';
 import type { Lot } from '#source/domain/lot';
-import { importLots } from '#source/application/list-import';
 import { neighborhoodBenchmarks } from '#source/domain/neighborhood';
 import { otherNeighborhood } from '#tests/support/fake';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 

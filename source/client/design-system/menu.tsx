@@ -29,7 +29,6 @@ export enum MenuTriggerLook {
   BUTTON = 'button',
   CHIP = 'chip',
   ICON = 'icon',
-  PRIMARY = 'primary',
   SELECTOR = 'selector',
 }
 
@@ -86,11 +85,9 @@ function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <BaseMenu.Popup aria-label={props.label} className="menu-list menu-panel">
-            <div className="menu-label">
-              <Text isLabel size={TextSize.CAPTION} tone={Emphasis.SOFT}>
-                {props.label}
-              </Text>
-            </div>
+            <Text isLabel size={TextSize.CAPTION} tone={Emphasis.SOFT}>
+              {props.label}
+            </Text>
             {props.children}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -207,7 +204,7 @@ function eventTarget(event: Event | undefined): Node | null {
 }
 
 function ButtonTrigger(props: ButtonTriggerProps): ReactNode {
-  const classes = buttonClasses(props.look, ButtonSize.SMALL);
+  const classes = buttonClasses(ButtonLook.SECONDARY, ButtonSize.SMALL);
   return (
     <BaseMenu.Trigger className={classes.className} data-size={classes.size}>
       <ButtonContent icon={props.icon} trailingIcon={ChevronDownIcon}>
@@ -221,7 +218,6 @@ function menuSize(look: MenuTriggerLook): string | null {
   switch (look) {
     case MenuTriggerLook.BUTTON:
     case MenuTriggerLook.CHIP:
-    case MenuTriggerLook.PRIMARY:
     case MenuTriggerLook.SELECTOR:
       return null;
     case MenuTriggerLook.ICON:
@@ -243,9 +239,7 @@ function IconTrigger(props: IconTriggerProps): ReactNode {
 function MenuTrigger(props: MenuTriggerProps): ReactNode {
   switch (props.look) {
     case MenuTriggerLook.BUTTON:
-      return <ButtonTrigger icon={props.icon} label={props.label} look={undefined} />;
-    case MenuTriggerLook.PRIMARY:
-      return <ButtonTrigger icon={props.icon} label={props.label} look={ButtonLook.PRIMARY} />;
+      return <ButtonTrigger icon={props.icon} label={props.label} />;
     case MenuTriggerLook.ICON:
       return <IconTrigger icon={props.icon} label={props.label} tooltip={props.tooltip} />;
     case MenuTriggerLook.CHIP:
@@ -268,11 +262,7 @@ export const Menu = {
   Root: MenuRoot,
 } as const;
 
-type ButtonTriggerProps = {
-  icon: IconComponent | undefined;
-  label: string;
-  look: ButtonLook | undefined;
-};
+type ButtonTriggerProps = { icon: IconComponent | undefined; label: string };
 
 type IdentityCardProps = {
   action: ReactNode;

@@ -18,17 +18,13 @@ import { ApiProblem } from '#source/contract/api-problem';
 import { HttpMethod } from '#source/contract/endpoints';
 import { memberNamed } from '#source/domain/enum-member';
 
-const routes: readonly Route<ApiHandler>[] = [
-  groupRoutes(),
-  importFileRoutes(),
-  lotRoutes(),
-  personRoutes(),
-  placeRoutes(),
+export const apiRoutes: readonly Route<ApiHandler>[] = [
+  groupRoutes,
+  importFileRoutes,
+  lotRoutes,
+  personRoutes,
+  placeRoutes,
 ].flat();
-
-export function apiRoutes(): readonly Route<ApiHandler>[] {
-  return routes;
-}
 
 export async function handleApiRequest(
   request: Request,
@@ -43,7 +39,7 @@ export async function handleApiRequest(
   if (method === HttpMethod.POST && request.headers.get('Origin') !== url.origin) {
     return problemResponse(HttpResponseStatus.FORBIDDEN, [ApiProblem.CROSS_ORIGIN]);
   }
-  const match = matchRoute(routes, method, url.pathname);
+  const match = matchRoute(apiRoutes, method, url.pathname);
   if (match == null) {
     return problemResponse(HttpResponseStatus.MISSING, [ApiProblem.MISSING]);
   }

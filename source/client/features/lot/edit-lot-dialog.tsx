@@ -12,9 +12,9 @@ import { formatShortMoment } from '#source/client/format';
 import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
 
 export const EDIT_LOT_ROUTE = 'edit-lot';
-const EditLotBody = lazy(async () =>
-  import('#source/client/features/lot/edit-lot-body').then((module) => ({
-    default: module.EditLotBody,
+const NewLotFields = lazy(async () =>
+  import('#source/client/features/common/new-lot-fields').then((module) => ({
+    default: module.NewLotFields,
   })),
 );
 
@@ -36,7 +36,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       triggerLook={ButtonLook.SECONDARY}
       triggerSize={ButtonSize.SMALL}
     >
-      <EditLotBody view={props.view} />
+      <NewLotFields groupId={opportunity.groupId} lock={props.view.lock} saved={opportunity.lot} />
     </FormDialog>
   );
 }

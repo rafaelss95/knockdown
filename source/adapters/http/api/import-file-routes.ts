@@ -9,14 +9,10 @@ import { importFile, keepImportFile } from '#source/application/import-files';
 import { endpoints } from '#source/contract/endpoints';
 
 const MAXIMUM_UPLOAD_BYTE_COUNT = 1_500_000;
-const routes: readonly Route<ApiHandler>[] = [
+export const importFileRoutes: readonly Route<ApiHandler>[] = [
   route(endpoints.keepImportFile, keep),
   route(endpoints.importFile, download),
 ];
-
-export function importFileRoutes(): readonly Route<ApiHandler>[] {
-  return routes;
-}
 
 async function keep(context: ApiContext): Promise<Response> {
   const view: KeptImportFileView = {

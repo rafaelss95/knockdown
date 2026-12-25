@@ -2,11 +2,10 @@ import { expect, test } from 'vitest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
 import { automaticActivity } from '#source/application/funnel-automation';
 import { moveCard } from '#source/application/funnel-moves';
-import { importLots } from '#source/application/list-import';
 import { archiveLots } from '#source/application/lot-archive';
 import { ActivityKind } from '#source/domain/activity';
 import { MoveReason, FunnelColumn } from '#source/domain/funnel';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
 const DISCARDED_COUNT = 2;

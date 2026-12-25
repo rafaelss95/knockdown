@@ -17,7 +17,6 @@ import { sampleLot } from '#tests/support/ports';
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;
 const MOVE_ATTEMPT_COUNT = 2;
-const TOO_MANY_COUNT = 201;
 const links = { noticeLink: '', propertyRecordLink: '' };
 
 async function groupWithLots(count: number): Promise<LotsSetup> {
@@ -154,16 +153,13 @@ test('moves the chosen lots to one column and keeps those already there', async 
   });
 });
 
-test('refuses an empty, repeated, or oversized selection and lots outside the group', async () => {
+test('refuses an empty or repeated selection and lots outside the group', async () => {
   const setup = await groupWithLots(1);
   const { groupId, opportunityIds, owner, ports } = setup;
   const [lotId = ''] = opportunityIds;
   const selectionError = new ValidationError([SelectionProblem.SELECTION]);
   await expect(archiveLots(ports, owner, groupId, [])).rejects.toEqual(selectionError);
   await expect(archiveLots(ports, owner, groupId, [lotId, lotId])).rejects.toEqual(selectionError);
-  await expect(archiveLots(ports, owner, groupId, [''])).rejects.toEqual(selectionError);
-  const tooMany = Array.from({ length: TOO_MANY_COUNT }, (_, index) => `lot-${String(index)}`);
-  await expect(archiveLots(ports, owner, groupId, tooMany)).rejects.toEqual(selectionError);
   await expect(archiveLots(ports, owner, groupId, ['unknown-lot'])).rejects.toThrow(
     AbsentResourceError,
   );

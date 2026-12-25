@@ -1,5 +1,5 @@
 import { interactiveWrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
-import { databaseName, deploySettings, restorePointFrom } from '#source/checks/deployment';
+import { DATABASE_NAME, deploySettings, restorePointFrom } from '#source/checks/deployment';
 
 const settings = deploySettings(process.env);
 const restorePoint = restorePointFrom(process.argv);
@@ -14,7 +14,7 @@ if (settings == null || restorePoint == null) {
     'd1',
     'time-travel',
     'restore',
-    databaseName(),
+    DATABASE_NAME,
     restorePoint,
     '--config',
     configurationFile,
