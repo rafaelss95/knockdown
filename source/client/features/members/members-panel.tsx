@@ -199,6 +199,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
               align={Alignment.CENTER}
               direction={Direction.ROW}
               gap={Space.MEDIUM}
+              isWrapped
               justify={Justification.BETWEEN}
             >
               <Stack gap={Space.XXSMALL}>

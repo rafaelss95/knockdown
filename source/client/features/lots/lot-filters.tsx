@@ -166,7 +166,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         />
         <Select
           isActive={props.filter.auctionDayCount != null}
-          label={screenCopy.filter.auctionDays}
+          label={auctionSoonText(SOON_DAY_COUNT)}
           look={SelectLook.CHIP}
           onChange={(value) => {
             go({ ...props.filter, auctionDayCount: value === ANY_VALUE ? null : SOON_DAY_COUNT });
@@ -191,7 +191,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
         </ChipButton>
         <MySearches filter={props.filter} groupId={props.groupId} listPath={props.listPath} />
       </Stack>
-      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
         <LotSort filter={props.filter} listPath={props.listPath} />
         {props.selectToggle}
       </Stack>

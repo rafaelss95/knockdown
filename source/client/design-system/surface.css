@@ -169,6 +169,7 @@
   align-self: center;
   background: var(--color-surface);
   border-radius: var(--radius-panel);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -178,6 +179,12 @@
 }
 
 @media (--small-screen) {
+  .surface:is([data-look="panel"], [data-look="framed"]) .button {
+    height: auto;
+    min-height: 2rem;
+    padding-block: 0.25rem;
+  }
+
   .surface[data-look="document"] {
     padding: 1rem;
   }

@@ -2,6 +2,7 @@ import type { PointerEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
+import { avatarButtonLabel } from '#source/client/design-system/avatar-button-label';
 import { useIsFormBusy } from '#source/client/design-system/form-scope';
 import {
   ArrowRightIcon,
@@ -242,6 +243,7 @@ export function SelectorFace(props: SelectorFaceProps): ReactNode {
 export function PendingSelectorTrigger(props: PendingSelectorTriggerProps): ReactNode {
   return (
     <button
+      aria-busy
       aria-expanded="false"
       aria-haspopup="menu"
       className="menu-selector"
@@ -256,14 +258,15 @@ export function PendingSelectorTrigger(props: PendingSelectorTriggerProps): Reac
 export function PendingAvatarTrigger(props: PendingAvatarTriggerProps): ReactNode {
   return (
     <button
+      aria-busy
       aria-expanded="false"
       aria-haspopup="dialog"
-      aria-label={props.label}
+      aria-label={avatarButtonLabel(props.avatarText, props.label)}
       className="account-button"
       onClick={props.onPress}
       type="button"
     >
-      <Avatar size={AvatarSize.MEDIUM} text={props.avatarText} />
+      <Avatar isDecorative size={AvatarSize.MEDIUM} text={props.avatarText} />
     </button>
   );
 }

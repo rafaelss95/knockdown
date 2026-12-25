@@ -7,7 +7,7 @@ import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
+import { lastModifiedText } from '#source/client/texts/sentences';
 import { createdLotSchema } from '#source/contract/api';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, moneyLabel, typeInto } from '#tests/client/controls';
@@ -39,11 +39,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   openApplication(`/opportunities/${opportunityId}`);
   fireEvent.click(await screen.findByRole('button', { name: copy.lot.edit }));
   const dialog = await loadedDialog(
-    await loadedDialog(
-      await screen.findByRole('dialog', {
-        name: editLotTitle(created.opportunity.lot.sourceIdentifier),
-      }),
-    ),
+    await loadedDialog(await screen.findByRole('dialog', { name: copy.lot.edit })),
   );
   await waitFor(() => {
     expect(`${window.location.pathname}${window.location.search}`).toBe(

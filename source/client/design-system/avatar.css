@@ -8,7 +8,7 @@
   font-weight: 600;
   height: 1.75rem;
   justify-content: center;
-  width: 1.75rem;
+  min-width: 1.75rem;
 }
 
 .avatar:not([data-look], [data-tone], [data-size="small"]) {
@@ -21,7 +21,7 @@
 
 .avatar[data-size="small"] {
   height: 1.5rem;
-  width: 1.5rem;
+  min-width: 1.5rem;
 }
 
 .avatar[data-size="small"]:not([data-look], [data-tone]) {
@@ -30,13 +30,13 @@
 
 .avatar[data-size="large"] {
   height: 2.125rem;
-  width: 2.125rem;
+  min-width: 2.125rem;
 }
 
 .avatar[data-size="tiny"] {
   font-size: var(--font-size-tiny);
   height: 1.125rem;
-  width: 1.125rem;
+  min-width: 1.125rem;
 }
 
 .avatar[data-tone="danger"] {

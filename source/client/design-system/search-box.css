@@ -8,6 +8,7 @@
   color: var(--color-text-soft);
   display: flex;
   height: 2rem;
+  max-width: 100%;
   overflow: hidden;
   width: 14rem;
 }
@@ -37,6 +38,11 @@
   width: 2.25rem;
 }
 
+.search-submit:focus-visible {
+  outline-color: var(--color-on-button);
+  outline-offset: -0.25rem;
+}
+
 .search-submit:hover {
   filter: brightness(1.12);
 }
@@ -56,6 +62,10 @@
   justify-content: center;
   transition: color var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
   width: 1.75rem;
+}
+
+.search-clear:focus-visible {
+  outline-offset: -0.25rem;
 }
 
 .search-clear:hover {

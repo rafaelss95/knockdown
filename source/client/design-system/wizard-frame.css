@@ -117,6 +117,7 @@
 .note-grid-text {
   font-size: var(--font-size-caption);
   line-height: 1.45;
+  max-width: 8.5rem;
 }
 
 .wizard-source {
@@ -218,6 +219,33 @@
   font-weight: 600;
 }
 
+@media (--medium-screen) {
+  .wizard-columns {
+    align-items: stretch;
+    flex-wrap: wrap;
+    margin-inline: auto;
+    max-width: 40rem;
+  }
+
+  .wizard-panel[data-look="card"] {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  .wizard-panel[data-look="aside"] {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .wizard-list[data-look="notes"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .note-grid-text {
+    max-width: none;
+  }
+}
+
 @media (--small-screen) {
   .wizard {
       gap: 0.625rem;
@@ -282,10 +310,6 @@
       color: var(--color-text-soft);
       font-size: var(--font-size-medium);
       line-height: 1.4;
-    }
-
-  .wizard-list[data-look="notes"] {
-      grid-template-columns: minmax(0, 1fr);
     }
 
   .note-grid-item {

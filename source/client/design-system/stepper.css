@@ -110,9 +110,6 @@
       color: var(--color-text-faint);
       display: block;
       font-size: var(--font-size-caption);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
   .wizard-step[data-state="current"] .step-name-numbered {

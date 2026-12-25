@@ -106,6 +106,7 @@ test('renames the account from the account menu', async () => {
   await screen.findByRole('heading', { name: copy.app.missingPageTitle });
   const avatar = await within(appBar()).findByText('OW');
   const menuButton = avatar.closest('button') ?? avatar;
+  expect(menuButton).toHaveAccessibleName('OW owner');
   fireEvent.click(menuButton);
   const edit = await screen.findByRole('button', { name: copy.action.edit });
   expect(edit.parentElement).toHaveTextContent(/^owner/u);

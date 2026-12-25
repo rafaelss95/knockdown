@@ -198,7 +198,7 @@ function LotVerdict(props: LotItemViewProps): ReactNode {
         {verdictReason(analysis.judgment, false)}
       </Paragraph>
       {analysis.stageWait == null ? null : (
-        <Badge isStrong tone={Tone.WARNING}>
+        <Badge isMultiline isStrong tone={Tone.WARNING}>
           {stageWaitSummary(analysis.stageWait)}
         </Badge>
       )}

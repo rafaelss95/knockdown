@@ -9,6 +9,8 @@
   },
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
+    "@playwright/test": "1.66.0",
+    "@rafaelss95/toolkit": "github:rafaelss95/toolkit#cf3033e7d8b921f91918b23d71c8153a6840f22a",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
@@ -48,6 +50,7 @@
     "check:diagram": "tsx scripts/domain-diagram.ts --check",
     "check:duplicates": "jscpd --silent",
     "check:line-endings": "tsx scripts/check-line-endings.ts",
+    "check:screens": "npm run build && toolkit pages",
     "check:sorted": "tsx scripts/check-sorted.ts",
     "check:source": "tsx scripts/check-source-rules.ts",
     "check:styles": "tsx scripts/check-styles.ts",

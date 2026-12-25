@@ -192,7 +192,7 @@ export function LotMenu(props: LotMenuProps): ReactNode {
             props.onAction(LotAction.MOVE, item);
           }}
         >
-          {copy.action.move}
+          {moveLotsTitle(1)}
         </Menu.Action>
       ) : null}
       {item.archive == null ? (
@@ -202,7 +202,7 @@ export function LotMenu(props: LotMenuProps): ReactNode {
             props.onAction(LotAction.ARCHIVE, item);
           }}
         >
-          {copy.action.archive}
+          {archiveTitle(1)}
         </Menu.Action>
       ) : (
         <Menu.Action

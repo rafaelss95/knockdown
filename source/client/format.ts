@@ -5,6 +5,7 @@ const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
 const ISO_DATE_LENGTH = 10;
+const JOINING_SPACE = '\u{A0}';
 const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
 const wholeMoneyFormat = new Intl.NumberFormat('pt-BR', {
@@ -68,14 +69,14 @@ export function formatWholePercent(basisPoints: number): string {
 }
 
 export function formatWholeArea(squareDecimeters: number): string {
-  return `${wholeFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)} m²`;
+  return `${wholeFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)}${JOINING_SPACE}m²`;
 }
 
 export function formatArea(squareDecimeters: number | null): string {
   if (squareDecimeters == null) {
     return '';
   }
-  return `${decimalFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)} m²`;
+  return `${decimalFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)}${JOINING_SPACE}m²`;
 }
 
 export function formatDateTime(isoText: string): string {

@@ -20,12 +20,6 @@
   overflow: clip;
 }
 
-.group[data-look="fields"] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
 .form[data-look="page"] {
   display: flex;
   flex-direction: column;
@@ -85,6 +79,10 @@
 
 .group-legend {
   padding: 0;
+}
+
+.group[data-look="fields"] > .group-legend {
+  padding-bottom: 0.375rem;
 }
 
 .form[data-look="dialog"]:not([aria-busy="true"]) > .dialog-scroll {

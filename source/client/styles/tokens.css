@@ -18,11 +18,13 @@
   --color-focus: light-dark(#a2700f, #7fb8a0);
   --color-highlight: light-dark(#8f600d, #d8b87a);
   --color-line: light-dark(#e3e6df, #343b3e);
-  --color-muted: light-dark(#636a69, #8b938e);
+  --color-muted: light-dark(#636a69, #929a95);
   --color-neutral-100: light-dark(#eef0eb, #2b3134);
   --color-on-brand: light-dark(#14171a, #171b1d);
   --color-on-button: #ffffff;
   --color-on-danger: light-dark(#ffffff, #171b1d);
+  --color-on-tint-danger: light-dark(#973a14, #e69a8c);
+  --color-on-tint-neutral: light-dark(#545c5b, #a9b1ad);
   --color-on-tooltip: #c8ccc5;
   --color-overlay: light-dark(#f3f4f199, #0e111399);
   --color-scrim: light-dark(#14171a59, #0e111399);
@@ -34,7 +36,7 @@
   --color-success-background: light-dark(#e6f1ea, #16241c);
   --color-surface: light-dark(#ffffff, #1f2427);
   --color-text: light-dark(#14171a, #c8ccc5);
-  --color-text-faint: light-dark(#5f6762, #8b938e);
+  --color-text-faint: light-dark(#5f6762, #929a95);
   --color-text-soft: light-dark(#646c6b, #9aa29e);
   --color-tint-amber: light-dark(#8f600d1f, #d8a44e1f);
   --color-tint-danger: light-dark(#a8431a1f, #e08c7c1f);

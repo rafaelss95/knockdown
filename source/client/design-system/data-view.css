@@ -11,6 +11,10 @@
   text-align: left;
 }
 
+.sheet-row-head {
+  overflow-wrap: break-word;
+}
+
 .sheet-column-head {
   font-weight: 400;
   letter-spacing: 0.0625rem;
@@ -64,6 +68,7 @@
   border: 0.0625rem solid var(--color-line);
   border-radius: var(--radius-card);
   overflow-x: auto;
+  position: relative;
 }
 
 .sheet[data-look="framed"] {

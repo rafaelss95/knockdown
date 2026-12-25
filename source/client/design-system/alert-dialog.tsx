@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Button, buttonClasses, ButtonLook } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
+import { openingFocus } from '#source/client/design-system/opening-focus';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/dialog.css';
 
 export function AlertDialog(props: AlertDialogProps): ReactNode {
   const [isOwnOpen, setIsOwnOpen] = useState(false);
+  const popupReference = useRef<HTMLDivElement>(null);
   const isOpen = props.isOpen ?? isOwnOpen;
   const changeOpen = (isNowOpen: boolean): void => {
     setIsOwnOpen(isNowOpen);
@@ -29,7 +31,12 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
       <BaseAlertDialog.Portal>
         <BaseAlertDialog.Backdrop className="dialog-backdrop" data-look="alert" forceRender />
         <BaseAlertDialog.Viewport className="dialog-viewport" data-look="alert">
-          <BaseAlertDialog.Popup className="dialog" data-look="alert">
+          <BaseAlertDialog.Popup
+            className="dialog"
+            data-look="alert"
+            initialFocus={(interaction) => openingFocus(popupReference.current, interaction)}
+            ref={popupReference}
+          >
             <header className="dialog-head">
               <BaseAlertDialog.Title className="dialog-title">{props.title}</BaseAlertDialog.Title>
             </header>

@@ -1,8 +1,15 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
-import { Button, IconButton, IconButtonShape } from '#source/client/design-system/button';
+import {
+  Button,
+  IconButton,
+  IconButtonShape,
+  PendingAvatarTrigger,
+  PendingSelectorTrigger,
+} from '#source/client/design-system/button';
 import { CloseIcon } from '#source/client/design-system/icon';
+import { noop } from '#source/client/design-system/noop';
 import { screenCopy } from '#source/client/texts/screen-copy';
 
 test('shows a button as busy while the work its click started is running', async () => {
@@ -44,4 +51,16 @@ test('shows an icon button as busy while its click is running', async () => {
   await waitFor(() => {
     expect(button).toBeEnabled();
   });
+});
+
+test('shows the triggers as busy until their menus arrive', () => {
+  render(
+    <>
+      <PendingAvatarTrigger avatarText="OW" label={copy.account.accessIdentity} onPress={noop} />
+      <PendingSelectorTrigger label={copy.lot.title} onPress={noop} />
+    </>,
+  );
+  for (const trigger of screen.getAllByRole('button')) {
+    expect(trigger).toHaveAttribute('aria-busy', 'true');
+  }
 });

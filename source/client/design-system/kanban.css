@@ -5,27 +5,35 @@
 }
 
 .board {
-  align-items: stretch;
-  display: flex;
-  gap: 0.75rem;
+  display: grid;
+  gap: 0.4375rem 0.75rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: auto 1fr;
   min-height: 24rem;
 }
 
 .board-column {
-  align-content: start;
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-line);
   border-radius: 0.5rem;
   display: grid;
-  gap: 0.4375rem;
+  grid-row: span 2;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
   min-width: 0;
   padding: 0.5625rem;
   transition: border-color var(--motion-quick) ease-out, background var(--motion-quick) ease-out;
 }
 
-.board-column:has(> .cards-end) {
-  grid-template-rows: auto auto 1fr;
+.lane-body {
+  align-content: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lane-body:has(> .cards-end) {
+  grid-template-rows: auto 1fr;
 }
 
 .board-column[data-drop-target="true"] {
@@ -51,7 +59,11 @@
   overflow-wrap: anywhere;
   padding: 0.4375rem 0.5rem;
   position: relative;
-  transition: border-color var(--motion-quick) ease-out, box-shadow var(--motion-quick) ease-out;
+  transition: border-color var(--motion-quick) ease-out, box-shadow var(--motion-quick) ease-out, filter var(--motion-quick) ease-out;
+}
+
+.card:active {
+  filter: brightness(0.97);
 }
 
 .card:hover {
@@ -92,7 +104,7 @@
 }
 
 .card > .stack:first-of-type {
-  padding-right: 1.25rem;
+  padding-right: 1.5rem;
 }
 
 .card-slot {
@@ -104,24 +116,25 @@
   min-height: 2.5rem;
 }
 
-.board > .board-column {
-  flex: 1 1 0;
-}
-
 @media (--small-screen) {
   .board {
-    flex-direction: column;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 0.75rem;
   }
 
   .board-column {
     border: 0;
     border-radius: 0.75rem;
-    gap: 0.625rem;
+    grid-row: auto;
+    grid-template-rows: none;
     padding: 0.75rem 0.875rem;
+    row-gap: 0.625rem;
   }
 
-  .board > .board-column {
-    flex: none;
+  .board-column:not(:has(.card, .card-slot)) {
+    row-gap: 0;
   }
 
   .card {

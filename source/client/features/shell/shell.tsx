@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import type { Location } from 'react-router';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { useLocation, useMatch } from 'react-router';
+import { NavigationType, useLocation, useMatch, useNavigationType } from 'react-router';
 import type { NavigationLink } from '#source/client/design-system/app-shell';
+import type { Visit } from '#source/client/design-system/visit-place';
 import { AccountProvider, initialsOf, useAccount, useAccountState } from '#source/client/account';
 import { useOnline } from '#source/client/connection';
 import { copy } from '#source/client/copy';
@@ -24,6 +26,7 @@ import {
 } from '#source/client/design-system/button';
 import { BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
+import { Arrival } from '#source/client/design-system/visit-place';
 import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { SessionExpiredPage } from '#source/client/features/common/failure-panel';
@@ -41,6 +44,12 @@ import {
 import { useSessionExpired, useSignedOut } from '#source/client/session';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme';
 
+const KEY_OF_KEYLESS_ENTRIES = 'default';
+const arrivals = {
+  [NavigationType.Pop]: Arrival.RETURN,
+  [NavigationType.Push]: Arrival.STEP,
+  [NavigationType.Replace]: Arrival.REPLACEMENT,
+} as const;
 const AccountMenu = lazy(async () =>
   import('#source/client/features/shell/account-menu').then((module) => ({
     default: module.AccountMenu,
@@ -58,6 +67,8 @@ export function Shell(props: ShellProps): ReactNode {
   const isSignedOut = useSignedOut();
   const isSessionExpired = useSessionExpired();
   const closeEveryDialog = useCloseEveryDialog();
+  const navigationType = useNavigationType();
+  const location = useLocation();
   useEffect(() => {
     if (isSessionExpired) {
       closeEveryDialog();
@@ -77,11 +88,23 @@ export function Shell(props: ShellProps): ReactNode {
             </TabBar>
           ) : null
         }
+        visit={visitOf(location, navigationType)}
       >
         {isSessionExpired ? <SessionExpiredPage /> : props.children}
       </AppShell>
     </AccountProvider>
   );
+}
+
+function visitOf(location: Location, navigationType: NavigationType): Visit {
+  const { hash, key, pathname, search } = location;
+  const hasKey = key !== KEY_OF_KEYLESS_ENTRIES;
+  const isJump = !hasKey && hash.length > 0;
+  return {
+    arrival: isJump ? Arrival.JUMP : arrivals[navigationType],
+    key: hasKey ? key : `${pathname}${search}${hash}`,
+    page: pathname,
+  };
 }
 
 function ShellBar(): ReactNode {

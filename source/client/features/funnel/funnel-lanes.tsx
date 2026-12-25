@@ -344,6 +344,7 @@ function CardSummary(props: CardSummaryProps): ReactNode {
         align={Alignment.END}
         direction={Direction.ROW}
         gap={Space.SMALL}
+        isWrapped
         justify={Justification.BETWEEN}
       >
         <Text isSingleLine size={TextSize.TINY} tone={Emphasis.FAINT}>

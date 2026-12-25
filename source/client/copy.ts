@@ -35,7 +35,6 @@ export const copy = {
     yourName: 'Seu nome',
   },
   action: {
-    archive: 'Arquivar',
     cancel: 'Cancelar',
     chooseOption: 'Selecione',
     clearAll: 'Limpar tudo',
