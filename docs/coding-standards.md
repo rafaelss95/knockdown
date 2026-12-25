@@ -120,6 +120,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - Layouts are named after the width of the screen (small, medium, large), never after a device. The check rejects phone, mobile, tablet, desktop, and laptop in code.
 - The hammer of the brand strikes once when the page opens, in 150 ms, as the canvas frame of the brand shows. The mark and the name sit `1rem` apart.
 - A small screen keeps the brand and the initials at the top of every screen. The page scrolls below the header, never behind it.
+- On a small screen the header of a lot leaves with the page, and a bar of one line keeps its name and the button that records a bid.
 - A screen a link opens starts at its top, and going back brings back the place the last screen had, also while its data still loads.
 - A dialog scrolls alone while it is open. Its form saves with "Salvar". Cancelar comes first and the main action last, at the right, and both have the same width. The filters sheet opens from the left with the same pair fixed at its foot.
 - A long list, such as the lots, the notifications, or the cards of a funnel lane, loads more as it scrolls. It has no pager, no "Mostrar mais", and no button to try again. While the next page loads, a spinner and a line of text say so, and a page that fails is asked for again by itself after a short wait. The cards of a lane are already in the browser, so more of them show without a spinner, and the count of the lane is always the full number.

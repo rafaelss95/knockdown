@@ -7,6 +7,10 @@ export class HeldObserver {
     this.callback = callback;
   }
 
+  public leave(): void {
+    this.callback([{ isIntersecting: false }]);
+  }
+
   public observe(): void {
     watching.add(this);
   }

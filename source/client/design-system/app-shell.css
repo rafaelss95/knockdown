@@ -191,8 +191,7 @@
 }
 
 @media (--small-screen) {
-  .app-bar-end,
-  .brand {
+  .app-bar-end {
     gap: 0.5rem;
   }
 
@@ -202,6 +201,10 @@
 
   .app-navigation {
     display: none;
+  }
+
+  .shell-scroll:has(.page-bar-place) {
+    scroll-padding-top: 4rem;
   }
 
   .content {
