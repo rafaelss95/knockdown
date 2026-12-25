@@ -1,7 +1,7 @@
 import type { Ports } from '#source/application/ports';
 
 const readMethods = {
-  activities: ['byOthers', 'feed', 'forOpportunity', 'latest', 'latestForGroup', 'recent'],
+  activities: ['byOthers', 'feed', 'forOpportunity', 'latest', 'latestForGroup'],
   bids: ['forGroup', 'forOpportunity'],
   checklists: ['answers', 'answersForGroup'],
   comparables: ['forOpportunity'],
@@ -15,7 +15,6 @@ const readMethods = {
   lotFields: ['forGroup', 'forOpportunities', 'forOpportunity'],
   opportunities: [
     'find',
-    'findBySource',
     'forGroup',
     'forSourceIdentifiers',
     'identified',
@@ -26,7 +25,7 @@ const readMethods = {
   ],
   people: ['find', 'findByEmail', 'named', 'notificationStates', 'notificationsReadAt'],
   reviews: ['forGroup', 'forOpportunity'],
-  saleTerms: ['checked', 'checkedForGroup', 'find', 'history'],
+  saleTerms: ['checked', 'checkedForGroup', 'history'],
   scenarios: ['find', 'forGroup'],
   votes: ['history', 'historyForGroup', 'latest', 'latestForGroup'],
 } as const satisfies ReadMethods;

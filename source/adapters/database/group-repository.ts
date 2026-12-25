@@ -2,7 +2,7 @@ import type { Database, Row } from '#source/adapters/database/database';
 import type { GroupMember, GroupRepository, PurchaseGroup } from '#source/application/ports';
 import { assumptionsFromJson, savedSearchFromJson } from '#source/adapters/database/lot-json';
 import { personFrom } from '#source/adapters/database/people-repository';
-import { enumMember, textColumn } from '#source/adapters/database/rows';
+import { enumColumn, groupedBy, textColumn } from '#source/adapters/database/rows';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { GroupRole } from '#source/domain/group';
 
@@ -55,14 +55,7 @@ export function groupRepository(database: Database): GroupRepository {
         )
         .bind(personId)
         .all();
-      const membersByGroup = new Map<string, GroupMember[]>();
-      for (const row of results) {
-        const groupId = textColumn(row, 'group_id');
-        const members = membersByGroup.get(groupId) ?? [];
-        members.push(memberFrom(row));
-        membersByGroup.set(groupId, members);
-      }
-      return membersByGroup;
+      return groupedBy(results, 'group_id', (row) => memberFrom(row));
     },
     find: async (groupId) => {
       const row = await database
@@ -109,8 +102,8 @@ export function groupRepository(database: Database): GroupRepository {
         .bind(groupId)
         .all();
       return results.map((row) => ({
-        rule: enumMember(Object.values(DecisionRule), textColumn(row, 'rule')),
-        subject: enumMember(Object.values(DecisionSubject), textColumn(row, 'subject')),
+        rule: enumColumn(Object.values(DecisionRule), row, 'rule'),
+        subject: enumColumn(Object.values(DecisionSubject), row, 'subject'),
       }));
     },
     saveAssumptions: async (groupId, assumptions, stamp) => {
@@ -158,11 +151,5 @@ function groupFrom(row: Row): PurchaseGroup {
 }
 
 function memberFrom(row: Row): GroupMember {
-  const person = personFrom(row);
-  return {
-    displayName: person.displayName,
-    email: person.email,
-    id: person.id,
-    role: enumMember(Object.values(GroupRole), textColumn(row, 'role')),
-  };
+  return { ...personFrom(row), role: enumColumn(Object.values(GroupRole), row, 'role') };
 }

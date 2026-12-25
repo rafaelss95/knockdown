@@ -1,9 +1,9 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { StoredVote, VoteRepository } from '#source/application/ports';
 import {
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   nullableIntegerColumn,
   textColumn,
 } from '#source/adapters/database/rows';
@@ -44,7 +44,7 @@ export function voteRepository(database: Database): VoteRepository {
         )
         .bind(subject, groupId)
         .all();
-      return groupedByOpportunity(results, (row) => voteFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => voteFrom(row));
     },
     latest: async (opportunityId, subject) => {
       const { results } = await database
@@ -62,7 +62,7 @@ export function voteRepository(database: Database): VoteRepository {
         )
         .bind(subject, groupId)
         .all();
-      return groupedByOpportunity(results, (row) => voteFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => voteFrom(row));
     },
   };
 }
@@ -70,10 +70,10 @@ export function voteRepository(database: Database): VoteRepository {
 function voteFrom(row: Row): StoredVote {
   return {
     amountInCents: nullableIntegerColumn(row, 'amount_cents'),
-    choice: enumMember(Object.values(VoteChoice), textColumn(row, 'choice')),
+    choice: enumColumn(Object.values(VoteChoice), row, 'choice'),
     createdAt: textColumn(row, 'created_at'),
     personId: textColumn(row, 'person_id'),
-    rule: enumMember(Object.values(DecisionRule), textColumn(row, 'rule')),
-    subject: enumMember(Object.values(DecisionSubject), textColumn(row, 'subject')),
+    rule: enumColumn(Object.values(DecisionRule), row, 'rule'),
+    subject: enumColumn(Object.values(DecisionSubject), row, 'subject'),
   };
 }

@@ -2,6 +2,7 @@ import type { Database } from '#source/adapters/database/database';
 import type { Person, Ports, PurchaseGroup } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import { databasePorts } from '#source/adapters/database/ports';
+import { silentNotifier } from '#source/adapters/email/notifier';
 import { createGroup, signIn } from '#source/application/people';
 import { SaleType } from '#source/domain/diligence';
 import { GroupRole } from '#source/domain/group';
@@ -37,6 +38,10 @@ export function testPorts(database: Database = sqliteDatabase()): Ports {
       sequence += 1;
       return `id-${String(sequence)}`;
     },
+    silentNotifier(),
+    { check: async () => ({ httpStatus: 0, isAvailable: false }) },
+    { text: async () => null },
+    { address: async () => null, cities: async () => [] },
   );
 }
 
@@ -66,6 +71,18 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
     totalAreaInSquareDecimeters: null,
     ...overrides,
   };
+}
+
+export function numberedLots(count: number, overrides: Partial<Lot> = {}): readonly Lot[] {
+  return Array.from({ length: count }, (_, index) =>
+    sampleLot({ ...overrides, sourceIdentifier: `lot-${String(index)}` }),
+  );
+}
+
+export function addressedLots(addresses: readonly string[]): readonly Lot[] {
+  return addresses.map((address, index) =>
+    sampleLot({ address, sourceIdentifier: `lot-${String(index)}` }),
+  );
 }
 
 export async function groupWithPeople(

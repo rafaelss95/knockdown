@@ -23,7 +23,7 @@ const postalCodeProviders: readonly PostalCodeProvider[] = [
 
 export async function lookUpPostalCode(
   digits: string,
-  fetcher: Fetcher = async (url, options) => fetch(url, options),
+  fetcher: Fetcher,
 ): Promise<PostalAddress | null> {
   for (const provider of postalCodeProviders) {
     const address = await askProvider(provider, digits, fetcher);

@@ -1,11 +1,11 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { ComparableRepository, StoredComparable } from '#source/application/ports';
-import { enumMember, integerColumn, textColumn } from '#source/adapters/database/rows';
+import { enumColumn, integerColumn, textColumn } from '#source/adapters/database/rows';
 import { ComparableReach } from '#source/domain/comparable';
 
 export function comparableRepository(database: Database): ComparableRepository {
   return {
-    add: async (opportunityId, stored) => {
+    add: async (opportunityId, stored, stamp) => {
       const { comparable } = stored;
       await database
         .prepare(
@@ -19,10 +19,10 @@ export function comparableRepository(database: Database): ComparableRepository {
           comparable.areaInSquareDecimeters,
           comparable.observedOn,
           comparable.reach,
-          stored.createdAt,
-          stored.createdBy,
-          stored.createdAt,
-          stored.createdBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -53,10 +53,8 @@ function comparableFrom(row: Row): StoredComparable {
       link: textColumn(row, 'link'),
       observedOn: textColumn(row, 'observed_on'),
       priceInCents: integerColumn(row, 'price_cents'),
-      reach: enumMember(Object.values(ComparableReach), textColumn(row, 'reach')),
+      reach: enumColumn(Object.values(ComparableReach), row, 'reach'),
     },
-    createdAt: textColumn(row, 'created_at'),
-    createdBy: textColumn(row, 'created_by'),
     id: textColumn(row, 'id'),
   };
 }

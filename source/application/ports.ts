@@ -20,7 +20,7 @@ import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
 import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/domain/invitation';
 import type { ListSearch } from '#source/domain/list-search';
-import type { Lot, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
+import type { Lot, LotFieldValue, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
 import type { PricedLot } from '#source/domain/neighborhood';
 import type { PostalAddress } from '#source/domain/place';
@@ -48,12 +48,7 @@ export const activitySchema = object({
   kind: enum_(ActivityKind),
   opportunityId: nullable(string()),
 });
-export const storedDebtSchema = object({
-  createdAt: string(),
-  createdBy: string(),
-  debt: debtSchema,
-  id: string(),
-});
+export const storedDebtSchema = object({ debt: debtSchema, id: string() });
 export const dealMemberSchema = object({
   displayName: string(),
   joinOrder: number(),
@@ -64,8 +59,6 @@ export const dealMemberSchema = object({
 });
 export const storedReviewSchema = object({
   authorName: string(),
-  createdAt: string(),
-  createdBy: string(),
   id: string(),
   review: professionalReviewSchema,
 });
@@ -85,7 +78,6 @@ export const bidSchema = object({
   createdBy: string(),
   depositInCents: nullable(number()),
   id: string(),
-  opportunityId: string(),
   paymentMethod: nullable(enum_(PaymentMethod)),
   profitInCents: nullable(number()),
   progressStatus: enum_(BidProgressStatus),
@@ -190,7 +182,6 @@ export type ActivityRepository = {
   forOpportunity: (opportunityId: string) => Promise<readonly Activity[]>;
   latest: (opportunityId: string, kind: ActivityKind) => Promise<Activity | null>;
   latestForGroup: (groupId: string, kind: ActivityKind) => Promise<ReadonlyMap<string, Activity>>;
-  recent: (groupId: string, limit: number) => Promise<readonly Activity[]>;
 };
 
 type ArchiveChange = {
@@ -201,7 +192,7 @@ type ArchiveChange = {
 };
 
 export type BidRepository = {
-  add: (bid: Bid) => Promise<void>;
+  add: (opportunityId: string, bid: Bid) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly Bid[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
   remove: (bidId: string, stamp: AuditStamp) => Promise<void>;
@@ -230,13 +221,13 @@ export type DealRepository = {
 };
 
 export type ComparableRepository = {
-  add: (opportunityId: string, comparable: StoredComparable) => Promise<void>;
+  add: (opportunityId: string, comparable: StoredComparable, stamp: AuditStamp) => Promise<void>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredComparable[]>;
   remove: (opportunityId: string, comparableId: string, stamp: AuditStamp) => Promise<void>;
 };
 
 export type DebtRepository = {
-  add: (opportunityId: string, debt: StoredDebt) => Promise<void>;
+  add: (opportunityId: string, debt: StoredDebt, stamp: AuditStamp) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredDebt[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredDebt[]>;
   remove: (opportunityId: string, debtId: string, stamp: AuditStamp) => Promise<void>;
@@ -282,20 +273,13 @@ export type ImportChanges = {
   versions: readonly VersionRecord[];
 };
 
-export type ImportFile = {
-  content: Uint8Array<ArrayBuffer>;
-  createdAt: string;
-  createdBy: string;
-  fileName: string;
-  groupId: string;
-  id: string;
-};
+export type ImportFile = { content: Uint8Array<ArrayBuffer>; fileName: string };
 
 export type ImportFileRepository = {
   find: (groupId: string, fileId: string, since: string) => Promise<ImportFile | null>;
   idsFor: (groupId: string, since: string) => Promise<readonly string[]>;
   removeBefore: (cutoff: string, stamp: AuditStamp) => Promise<void>;
-  save: (file: ImportFile) => Promise<void>;
+  save: (groupId: string, fileId: string, file: ImportFile, stamp: AuditStamp) => Promise<void>;
 };
 
 export type ImportRepository = { save: (changes: ImportChanges) => Promise<void> };
@@ -329,7 +313,7 @@ export type InvitationRepository = {
   pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
 };
 
-export type ListCheck = { httpStatus: number; isAvailable: boolean };
+type ListCheck = { httpStatus: number; isAvailable: boolean };
 
 export type ListingChange = {
   id: string;
@@ -346,7 +330,12 @@ export type ListingPages = { text: (link: string) => Promise<string | null> };
 export type ListSearchRepository = {
   forPerson: (groupId: string, personId: string) => Promise<readonly StoredListSearch[]>;
   remove: (groupId: string, personId: string, searchId: string, stamp: AuditStamp) => Promise<void>;
-  save: (search: StoredListSearch) => Promise<void>;
+  save: (
+    groupId: string,
+    personId: string,
+    search: StoredListSearch,
+    stamp: AuditStamp,
+  ) => Promise<void>;
 };
 
 export type LotFieldRepository = {
@@ -368,11 +357,6 @@ export type OpportunityRepository = {
   changeArchive: (change: ArchiveChange) => Promise<void>;
   create: (opportunity: Opportunity, createdBy: string) => Promise<void>;
   find: (opportunityId: string) => Promise<Opportunity | null>;
-  findBySource: (
-    groupId: string,
-    source: LotSource,
-    sourceIdentifier: string,
-  ) => Promise<Opportunity | null>;
   forGroup: (groupId: string) => Promise<readonly Opportunity[]>;
   forSourceIdentifiers: (
     groupId: string,
@@ -443,7 +427,7 @@ export type Ports = {
 };
 
 export type ReviewRepository = {
-  add: (opportunityId: string, review: StoredReview) => Promise<void>;
+  add: (opportunityId: string, review: StoredReview, stamp: AuditStamp) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredReview[]>>;
   forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
 };
@@ -451,7 +435,6 @@ export type ReviewRepository = {
 export type SaleTermsRepository = {
   checked: (opportunityId: string) => Promise<CheckedSaleTerms | null>;
   checkedForGroup: (groupId: string) => Promise<ReadonlyMap<string, CheckedSaleTerms>>;
-  find: (opportunityId: string) => Promise<SaleTerms | null>;
   history: (opportunityId: string) => Promise<readonly SaleTermsVersion[]>;
   save: (opportunityId: string, terms: SaleTerms, stamp: AuditStamp) => Promise<void>;
 };
@@ -483,12 +466,7 @@ export type SettledCard = {
 
 export type StoredCostLine = CostLine & Identified;
 
-export type StoredComparable = {
-  comparable: Comparable;
-  createdAt: string;
-  createdBy: string;
-  id: string;
-};
+export type StoredComparable = { comparable: Comparable; id: string };
 
 type StoredFieldRecord = {
   createdAt: string;
@@ -498,13 +476,7 @@ type StoredFieldRecord = {
   value: LotFieldValue;
 };
 
-export type StoredListSearch = {
-  createdAt: string;
-  groupId: string;
-  id: string;
-  personId: string;
-  search: ListSearch;
-};
+export type StoredListSearch = { id: string; search: ListSearch };
 
 export type StoredVote = {
   amountInCents: number | null;

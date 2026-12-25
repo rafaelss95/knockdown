@@ -1,5 +1,5 @@
 import type { InferOutput } from 'valibot';
-import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { array, number, object, pipe, readonly, string } from 'valibot';
 import type { LotJudgment } from '#source/application/lot-judgment';
 import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports';
 import { shiftedDate } from '#source/domain/calendar';
@@ -73,7 +73,6 @@ export function todaySummary(digest: Digest): TodaySummary {
     auctions: digest.auctions.map((auction) => ({
       address: auction.address,
       opportunityId: auction.opportunityId,
-      startsAt: auction.startsAt,
       startsOn: auction.startsOn,
     })),
     belowTargetCount: digest.belowTargetCount,
@@ -89,7 +88,6 @@ export function hasNews(digest: Digest): boolean {
 const todayAuctionSchema = object({
   address: string(),
   opportunityId: string(),
-  startsAt: nullable(string()),
   startsOn: string(),
 });
 export const todaySummarySchema = object({

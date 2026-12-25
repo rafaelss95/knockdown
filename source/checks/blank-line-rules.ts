@@ -4,7 +4,6 @@ import {
   isPackageJsonFile,
   isScriptFile,
   parsedScript,
-  scriptKindForPath,
 } from '#source/checks/file-kinds';
 
 type LineSpan = { end: number; start: number };
@@ -20,7 +19,11 @@ export function stripBlankLinesInsideFunctions(filePath: string, text: string): 
   if (!isScriptFile(filePath)) {
     return text;
   }
-  return stripSource(text, scriptKindForPath(filePath));
+  const blank = new Set(interiorBlankLines(parsedScript(filePath, text)));
+  return text
+    .split('\n')
+    .filter((_, index) => !blank.has(index))
+    .join('\n');
 }
 
 export function blankLineBetweenMemberProblems(filePath: string, text: string): readonly string[] {
@@ -81,8 +84,7 @@ function hasBlankLineBetween(source: ts.SourceFile, left: ts.Node, right: ts.Nod
   const startLine = source.getLineAndCharacterOfPosition(right.getStart(source)).line;
   const lines = source.text.split('\n');
   for (let line = endLine + 1; line < startLine; line += 1) {
-    const content = lines[line];
-    if (content != null && content.trim().length === 0) {
+    if (isBlankLine(lines[line])) {
       return true;
     }
   }
@@ -103,15 +105,6 @@ function problemsInSource(filePath: string, source: ts.SourceFile): readonly str
   return interiorBlankLines(source).map(
     (line) => `${filePath} has a blank line inside a function at line ${String(line + 1)}`,
   );
-}
-
-function stripSource(text: string, kind: ts.ScriptKind): string {
-  const source = ts.createSourceFile('snippet.ts', text, ts.ScriptTarget.Latest, true, kind);
-  const blank = new Set(interiorBlankLines(source));
-  return text
-    .split('\n')
-    .filter((_, index) => !blank.has(index))
-    .join('\n');
 }
 
 function interiorBlankLines(source: ts.SourceFile): readonly number[] {

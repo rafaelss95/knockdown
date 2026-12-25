@@ -37,10 +37,11 @@ export function useSmallScreen(): boolean {
 }
 
 export function isSmallScreen(): boolean {
-  if (typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia(SMALL_SCREEN_QUERY).matches;
+  return matchesMedia(SMALL_SCREEN_QUERY);
+}
+
+export function matchesMedia(query: string): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
 }
 
 function listenToSmallScreen(listener: () => void): () => void {

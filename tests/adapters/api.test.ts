@@ -22,7 +22,7 @@ import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 import { apiClient, joinGroup, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleCity, sampleGroupName, sampleNeighborhood } from '#tests/support/fake';
-import { importLots } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { anyText } from '#tests/support/matchers';
 import { sampleLot, testPorts } from '#tests/support/ports';
 
@@ -35,15 +35,9 @@ const ASSUMED_MONTHS_TO_SALE = 12;
 const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 
 async function ownedGroup(): Promise<OwnedGroup> {
-  const ports = testPorts();
-  const client = apiClient(ports);
-  const groupPath = await newGroupPath(client);
-  const groupId = groupPath.replace('/api/groups/', '');
-  const owner = await ports.people.findByEmail(OWNER_EMAIL);
-  if (owner == null) {
-    throw new RangeError('missing owner');
-  }
-  return { client, groupId, groupPath, owner, ports };
+  const { group, owner, ports } = await ownerGroup();
+  const groupPath = `/api/groups/${group.id}`;
+  return { client: apiClient(ports), groupId: group.id, groupPath, owner, ports };
 }
 
 test('answers every refused API request with JSON problems', async () => {

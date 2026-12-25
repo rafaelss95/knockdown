@@ -4,9 +4,10 @@ import { activityStatement } from '#source/adapters/database/activity-repository
 import { lotFromJson, recordReadingFromJson } from '#source/adapters/database/lot-json';
 import {
   booleanColumn,
+  enumColumn,
   enumMember,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   nullableEnumColumn,
   nullableIntegerColumn,
   nullableTextColumn,
@@ -97,15 +98,6 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .first();
       return row == null ? null : opportunityFrom(row);
     },
-    findBySource: async (groupId, source, sourceIdentifier) => {
-      const row = await database
-        .prepare(
-          'SELECT * FROM opportunities WHERE group_id = ? AND source = ? AND source_identifier = ?',
-        )
-        .bind(groupId, source, sourceIdentifier)
-        .first();
-      return row == null ? null : opportunityFrom(row);
-    },
     forGroup: async (groupId) => {
       const { results } = await database
         .prepare('SELECT * FROM opportunities WHERE group_id = ? ORDER BY created_at, id')
@@ -162,7 +154,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
       return results.map((row) => ({
         appraisalValueInCents: nullableIntegerColumn(row, 'appraisal_value'),
         city: nullableTextColumn(row, 'city'),
-        kind: enumMember(Object.values(PropertyKind), textColumn(row, 'kind')),
+        kind: enumColumn(Object.values(PropertyKind), row, 'kind'),
         neighborhood: textColumn(row, 'neighborhood'),
         privateAreaInSquareDecimeters: nullableIntegerColumn(row, 'private_area'),
         state: textColumn(row, 'state'),
@@ -233,7 +225,7 @@ export function opportunityRepository(database: Database): OpportunityRepository
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => versionFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => versionFrom(row));
     },
   };
 }
@@ -246,7 +238,7 @@ function opportunityFrom(row: Row): Opportunity {
     createdAt: textColumn(row, 'created_at'),
     createdBy: textColumn(row, 'created_by'),
     exitRule: textColumn(row, 'exit_rule'),
-    funnelColumn: enumMember(Object.values(FunnelColumn), textColumn(row, 'funnel_column')),
+    funnelColumn: enumColumn(Object.values(FunnelColumn), row, 'funnel_column'),
     groupId: textColumn(row, 'group_id'),
     id: textColumn(row, 'id'),
     isHeld: booleanColumn(row, 'is_held'),
@@ -260,7 +252,7 @@ function opportunityFrom(row: Row): Opportunity {
       'purchase_structure',
     ),
     recordReading: recordReadingFromJson(textColumn(row, 'record_reading')),
-    shareMode: enumMember(Object.values(ShareMode), textColumn(row, 'share_mode')),
+    shareMode: enumColumn(Object.values(ShareMode), row, 'share_mode'),
     updatedAt: textColumn(row, 'updated_at'),
   };
 }

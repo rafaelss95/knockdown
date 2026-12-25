@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { Activity } from '#source/contract/shared';
+import { countOf, textOf } from '#source/client/activity-values';
 import { importFilePath } from '#source/client/api/groups';
 import { copy } from '#source/client/copy';
 import {
@@ -48,23 +49,23 @@ export function runColumns(
 ): readonly DataColumn<Activity>[] {
   return [
     { label: copy.import.runWhen, value: (entry) => formatShortMoment(entry.createdAt) },
-    { isNumeric: true, label: copy.import.runNew, value: (entry) => countIn(entry, 'created') },
-    { isNumeric: true, label: copy.import.runChanged, value: (entry) => countIn(entry, 'changed') },
+    { isNumeric: true, label: copy.import.runNew, value: (entry) => countOf(entry, 'created') },
+    { isNumeric: true, label: copy.import.runChanged, value: (entry) => countOf(entry, 'changed') },
     {
       isNumeric: true,
       label: copy.import.runDelisted,
-      value: (entry) => countIn(entry, 'delisted'),
+      value: (entry) => countOf(entry, 'delisted'),
     },
     {
       isNumeric: true,
       label: copy.import.runRejected,
-      value: (entry) => countIn(entry, 'rejected'),
+      value: (entry) => countOf(entry, 'rejected'),
     },
-    { label: copy.import.runNotes, value: (entry) => textIn(entry, 'origin') },
+    { label: copy.import.runNotes, value: (entry) => textOf(entry, 'origin') },
     {
       label: copy.import.runFile,
       value: (entry) => {
-        const fileId = textIn(entry, 'fileId');
+        const fileId = textOf(entry, 'fileId');
         return keptIds.includes(fileId) ? (
           <TextLink
             href={importFilePath(groupId, fileId)}
@@ -83,11 +84,11 @@ export function runColumns(
 export function RunCounters(props: RunCountersProps): ReactNode {
   return (
     <DefinitionList.Root look={DefinitionLook.GRID}>
-      <RunCounter count={countIn(props.entry, 'created')} label={copy.import.changesNew} />
-      <RunCounter count={countIn(props.entry, 'changed')} label={copy.import.changesChanged} />
-      <RunCounter count={countIn(props.entry, 'unchanged')} label={copy.import.lotsUnchanged} />
-      <RunCounter count={countIn(props.entry, 'delisted')} label={copy.import.changesDelisted} />
-      <RunCounter count={countIn(props.entry, 'rejected')} label={copy.import.changesRejected} />
+      <RunCounter count={countOf(props.entry, 'created')} label={copy.import.changesNew} />
+      <RunCounter count={countOf(props.entry, 'changed')} label={copy.import.changesChanged} />
+      <RunCounter count={countOf(props.entry, 'unchanged')} label={copy.import.lotsUnchanged} />
+      <RunCounter count={countOf(props.entry, 'delisted')} label={copy.import.changesDelisted} />
+      <RunCounter count={countOf(props.entry, 'rejected')} label={copy.import.changesRejected} />
     </DefinitionList.Root>
   );
 }
@@ -110,14 +111,6 @@ function RunCounter(props: RunCounterProps): ReactNode {
       </Text>
     </DefinitionList.Item>
   );
-}
-
-export function countIn(entry: Activity, key: string): number {
-  return Number(entry.detail[key] ?? 0);
-}
-
-export function textIn(entry: Activity, key: string): string {
-  return String(entry.detail[key] ?? '');
 }
 
 type ManualImportMenuProps = { onFormat: () => void; onSend: () => void };

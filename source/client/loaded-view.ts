@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { usePendingWork } from '#source/client/dialog-routing';
 
 const RELOAD_EVENT = 'reload';
@@ -12,14 +13,11 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   const [loaded, setLoaded] = useState<LoadedState<T>>({ error: null, key: null, view: null });
   const [round, setRound] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const latestLoad = useRef(load);
-  useEffect(() => {
-    latestLoad.current = load;
-  });
+  const latestLoad = useLatestCallback(load);
   const request = useMemo(() => ({ key, round }), [key, round]);
   useEffect(() => {
     let isCurrent = true;
-    latestLoad.current().then(
+    latestLoad().then(
       (view) => {
         if (isCurrent) {
           setLoaded({ error: null, key: request.key, view });
@@ -36,7 +34,7 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
     return () => {
       isCurrent = false;
     };
-  }, [request]);
+  }, [latestLoad, request]);
   const show = useCallback(
     (view: T): void => {
       setLoaded({ error: null, key, view });

@@ -41,16 +41,10 @@ export function judgeRecords(
   depth: AnalysisDepth,
 ): LotJudgment {
   const { lot } = opportunity;
-  const stored = assumedScenario(
-    records.stored,
-    lot,
-    records.assumptions,
-    records.saleTerms?.terms.occupancy ?? Occupancy.UNKNOWN,
-  );
+  const priced = pricedRecords(opportunity, records);
+  const { debtLine, scenario, stored } = priced;
   const target = targetReturnOf(records.assumptions);
-  const debtLine = buyerDebtLine(records.debts);
-  const scenario = toScenario(stored, [debtLine, contractBalanceLine(opportunity.recordReading)]);
-  const bidInCents = requestedBidInCents ?? stored.plannedBidInCents ?? lot.priceInCents ?? 0;
+  const bidInCents = requestedBidInCents ?? priced.bidInCents;
   const stages = upcomingStages(records.saleTerms?.terms.stages ?? [], records.now);
   const plainStages = judgedStages(scenario, stages, target, depth);
   const headline = headlineStage(plainStages);
@@ -82,10 +76,27 @@ export function judgeRecords(
   };
 }
 
-export function toScenario(
-  stored: StoredScenario,
-  extraLines: readonly (CostLine | null)[],
-): Scenario {
+export function pricedRecords(
+  opportunity: Opportunity,
+  records: Omit<JudgingRecords, 'now'>,
+): PricedRecords {
+  const { lot, recordReading } = opportunity;
+  const stored = assumedScenario(
+    records.stored,
+    lot,
+    records.assumptions,
+    records.saleTerms?.terms.occupancy ?? Occupancy.UNKNOWN,
+  );
+  const debtLine = buyerDebtLine(records.debts);
+  return {
+    bidInCents: stored.plannedBidInCents ?? lot.priceInCents ?? 0,
+    debtLine,
+    scenario: toScenario(stored, [debtLine, contractBalanceLine(recordReading)]),
+    stored,
+  };
+}
+
+function toScenario(stored: StoredScenario, extraLines: readonly (CostLine | null)[]): Scenario {
   const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
   const costLines: CostLine[] = [...stored.costLines];
   for (const line of extraLines) {
@@ -102,7 +113,7 @@ export function toScenario(
   };
 }
 
-export function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
+function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
   const amountInCents = buyerDebtInCents(debts.map((entry) => entry.debt));
   if (amountInCents === 0) {
     return null;
@@ -119,7 +130,7 @@ export function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
   };
 }
 
-export function contractBalanceLine(reading: RecordReading): CostLine | null {
+function contractBalanceLine(reading: RecordReading): CostLine | null {
   const amountInCents = reading.contractBalanceInCents;
   if (reading.saleObject !== SaleObject.RIGHTS || amountInCents == null || amountInCents === 0) {
     return null;
@@ -233,6 +244,13 @@ export type JudgingRecords = {
   debts: readonly StoredDebt[];
   now: string;
   saleTerms: CheckedSaleTerms | null;
+  stored: StoredScenario;
+};
+
+export type PricedRecords = {
+  bidInCents: number;
+  debtLine: CostLine | null;
+  scenario: Scenario;
   stored: StoredScenario;
 };
 

@@ -162,7 +162,9 @@ test('shows the terms and privacy page', async () => {
   ).resolves.toBeVisible();
   expect(screen.getByRole('heading', { level: 2, name: dataSection?.title ?? '' })).toBeVisible();
   expect(screen.getByText(copy.terms.contact)).toHaveAttribute('data-example', 'true');
-  expect(document.title).toBe(pageTitle(copy.terms.title));
+  await waitFor(() => {
+    expect(document.title).toBe(pageTitle(copy.terms.title));
+  });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { namesFor } from '#source/application/names';
+import { namesAmong } from '#source/application/names';
 import {
   accountDeletion,
   changeMemberRole,
@@ -45,7 +45,7 @@ test('keeps the name in the history, drops the e-mail, and deletes the groups wi
   await expect(ports.people.find(partner.id)).resolves.toMatchObject({ displayName: KEPT_NAME });
   const members = await ports.groups.members(group.id);
   expect(members.map((member) => member.id)).toEqual([owner.id]);
-  await expect(namesFor(ports, group.id, [])).resolves.toEqual(
+  await expect(namesAmong(ports, await ports.groups.everyone(group.id), [])).resolves.toEqual(
     new Map([
       [owner.id, owner.displayName],
       [partner.id, KEPT_NAME],

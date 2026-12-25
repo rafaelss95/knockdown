@@ -65,14 +65,13 @@ export async function recordBid(
     createdBy: actor.id,
     depositInCents: terms.depositInCents,
     id: ports.identifiers(),
-    opportunityId: opportunity.id,
     paymentMethod: terms.paymentMethod,
     profitInCents: analysis.evaluation.result?.profitInCents ?? null,
     progressStatus,
     stageNumber: terms.stageNumber,
     updatedAt: now,
   };
-  await ports.bids.add(bid);
+  await ports.bids.add(opportunity.id, bid);
   await ports.activities.add(
     memberActivity(actor, opportunity, ActivityKind.BID_RECORDED, now, {
       amountInCents,

@@ -56,17 +56,14 @@ export function sqliteDatabase(observe?: QueryObserver): Database {
   const database = migratedDatabase();
   openDatabases.add(database);
   const queries = new WeakMap<PreparedStatement, StatementSource>();
+  const rowsOf = ({ query, values }: StatementSource): QueryResult => {
+    observe?.(database, query, values);
+    const rows = database.prepare(query).all(...values);
+    return { results: rows.map((row) => toRow(row)) };
+  };
   const statement = (query: string, values: readonly BoundValue[]): PreparedStatement => {
     const prepared: PreparedStatement = {
-      all: async () => {
-        observe?.(database, query, values);
-        return {
-          results: database
-            .prepare(query)
-            .all(...values)
-            .map((row) => toRow(row)),
-        };
-      },
+      all: async () => rowsOf({ query, values }),
       bind: (...next) => statement(query, next),
       first: async () => {
         observe?.(database, query, values);
@@ -86,13 +83,7 @@ export function sqliteDatabase(observe?: QueryObserver): Database {
         for (const item of statements) {
           const source = queries.get(item);
           if (source != null) {
-            observe?.(database, source.query, source.values);
-            answers.push({
-              results: database
-                .prepare(source.query)
-                .all(...source.values)
-                .map((row) => toRow(row)),
-            });
+            answers.push(rowsOf(source));
           }
         }
         database.exec('COMMIT');

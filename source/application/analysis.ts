@@ -1,18 +1,16 @@
 import type { InferOutput } from 'valibot';
 import { array, boolean, enum_, nullable, number, object, pipe, readonly, union } from 'valibot';
+import type { PricedRecords } from '#source/application/lot-judgment';
 import type { LotRecords } from '#source/application/lot-records';
 import type { Opportunity, Ports } from '#source/application/ports';
 import type { NeighborhoodBenchmarks } from '#source/domain/neighborhood';
-import type { Scenario } from '#source/domain/scenario';
-import { assumedScenario, usesDefaultTarget } from '#source/application/assumptions';
+import { usesDefaultTarget } from '#source/application/assumptions';
 import {
   AnalysisDepth,
-  buyerDebtLine,
-  contractBalanceLine,
   judgeRecords,
+  pricedRecords,
   stageJudgmentSchema,
   stageWaitSchema,
-  toScenario,
 } from '#source/application/lot-judgment';
 import { groupAssumptions, lotRecords, storedScenario } from '#source/application/lot-records';
 import { domainMembers, openWork } from '#source/application/open-work';
@@ -45,7 +43,7 @@ import {
   reviewOptionSchema,
   reviewSubjects,
 } from '#source/domain/review';
-import { Occupancy, upcomingStageSchema } from '#source/domain/sale-terms';
+import { upcomingStageSchema } from '#source/domain/sale-terms';
 import { scenarioEvaluationSchema } from '#source/domain/scenario';
 import { annualizedReturn, caseRowSchema, scenarioCases } from '#source/domain/scenario-cases';
 import {
@@ -59,26 +57,14 @@ import { judgmentSchema } from '#source/domain/verdict';
 export async function opportunityScenario(
   ports: Ports,
   opportunity: Opportunity,
-): Promise<PricedScenario> {
-  const [assumptions, debts, saleTerms, typed] = await Promise.all([
+): Promise<PricedRecords> {
+  const [assumptions, debts, saleTerms, stored] = await Promise.all([
     groupAssumptions(ports, opportunity.groupId),
     ports.debts.forOpportunity(opportunity.id),
     ports.saleTerms.checked(opportunity.id),
     storedScenario(ports, opportunity, null),
   ]);
-  const stored = assumedScenario(
-    typed,
-    opportunity.lot,
-    assumptions,
-    saleTerms?.terms.occupancy ?? Occupancy.UNKNOWN,
-  );
-  return {
-    bidInCents: stored.plannedBidInCents ?? opportunity.lot.priceInCents ?? 0,
-    scenario: toScenario(stored, [
-      buyerDebtLine(debts),
-      contractBalanceLine(opportunity.recordReading),
-    ]),
-  };
+  return pricedRecords(opportunity, { assumptions, debts, saleTerms, stored });
 }
 
 export async function analyzeOpportunity(
@@ -193,7 +179,5 @@ export const lotAnalysisSchema = object({
   upcomingStage: nullable(upcomingStageSchema),
   usesDefaultTarget: boolean(),
 });
-
-type PricedScenario = { bidInCents: number; scenario: Scenario };
 
 export type LotAnalysis = InferOutput<typeof lotAnalysisSchema>;

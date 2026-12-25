@@ -1,9 +1,9 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { DebtRepository, StoredDebt } from '#source/application/ports';
 import {
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -12,7 +12,7 @@ import { DebtKind, DebtPayer, DebtPaymentStatus } from '#source/domain/debt';
 
 export function debtRepository(database: Database): DebtRepository {
   return {
-    add: async (opportunityId, stored) => {
+    add: async (opportunityId, stored, stamp) => {
       const { debt } = stored;
       await database
         .prepare(
@@ -31,10 +31,10 @@ export function debtRepository(database: Database): DebtRepository {
           debt.paymentStatus,
           debt.payer,
           debt.source,
-          stored.createdAt,
-          stored.createdBy,
-          stored.createdAt,
-          stored.createdBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -45,7 +45,7 @@ export function debtRepository(database: Database): DebtRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => debtFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => debtFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
@@ -69,18 +69,13 @@ export function debtRepository(database: Database): DebtRepository {
 
 function debtFrom(row: Row): StoredDebt {
   return {
-    createdAt: textColumn(row, 'created_at'),
-    createdBy: textColumn(row, 'created_by'),
     debt: {
       description: textColumn(row, 'description'),
       fineInCents: integerColumn(row, 'fine_cents'),
       interestInCents: integerColumn(row, 'interest_cents'),
-      kind: enumMember(Object.values(DebtKind), textColumn(row, 'kind')),
-      payer: enumMember(Object.values(DebtPayer), textColumn(row, 'payer')),
-      paymentStatus: enumMember(
-        Object.values(DebtPaymentStatus),
-        textColumn(row, 'payment_status'),
-      ),
+      kind: enumColumn(Object.values(DebtKind), row, 'kind'),
+      payer: enumColumn(Object.values(DebtPayer), row, 'payer'),
+      paymentStatus: enumColumn(Object.values(DebtPaymentStatus), row, 'payment_status'),
       principalInCents: integerColumn(row, 'principal_cents'),
       referenceDate: textColumn(row, 'reference_date'),
       source: textColumn(row, 'source'),

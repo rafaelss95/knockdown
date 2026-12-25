@@ -1,4 +1,5 @@
 import { saveLocally } from '#source/client/design-system/save-locally';
+import { matchesMedia } from '#source/client/design-system/view-preference';
 import { Store, useStore } from '#source/client/store';
 
 export enum Theme {
@@ -48,17 +49,10 @@ export function isDarkShown(theme: Theme): boolean {
     case Theme.LIGHT:
       return false;
     case Theme.SYSTEM:
-      return prefersDark();
+      return matchesMedia(DARK_QUERY);
   }
 }
 
 export function toggledTheme(theme: Theme): Theme {
   return isDarkShown(theme) ? Theme.LIGHT : Theme.DARK;
-}
-
-function prefersDark(): boolean {
-  if (typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia(DARK_QUERY).matches;
 }

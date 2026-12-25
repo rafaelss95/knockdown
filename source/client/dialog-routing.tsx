@@ -1,23 +1,23 @@
 import type { ReactNode } from 'react';
 import type { NavigateFunction } from 'react-router';
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import type { DialogRouter } from '#source/client/design-system/dialog-route';
 import { DialogRouterProvider } from '#source/client/design-system/dialog-route';
+import { Store, useStore } from '#source/client/store';
 import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
 
 const SETTLE_DELAY_IN_MILLISECONDS = 0;
 const address = {
   acceptedParameters: new Map<string, number>(),
-  listeners: new Set<() => void>(),
-  pendingCount: 0,
   routes: new Map<string, number>(),
 };
+const pendingWork = new Store(0);
 
 export function DialogRouting(props: DialogRoutingProps): ReactNode {
   const location = useLocation();
   const navigate = useNavigate();
-  const pendingCount = useSyncExternalStore(listenToAddress, currentPendingCount);
+  const pendingCount = useStore(pendingWork);
   const router = useMemo<DialogRouter>(
     () => ({
       close: (route) => {
@@ -71,11 +71,9 @@ export function usePendingWork(isPending: boolean): void {
 }
 
 function holdAddress(): () => void {
-  address.pendingCount += 1;
-  announce();
+  pendingWork.change(pendingWork.current() + 1);
   return () => {
-    address.pendingCount -= 1;
-    announce();
+    pendingWork.change(pendingWork.current() - 1);
   };
 }
 
@@ -96,7 +94,7 @@ function countDown(counts: Map<string, number>, name: string): void {
 }
 
 function keepKnownAddress(navigate: NavigateFunction, pathname: string, search: string): void {
-  if (address.pendingCount > 0) {
+  if (pendingWork.current() > 0) {
     return;
   }
   const parameters = new URLSearchParams(search);
@@ -119,23 +117,6 @@ function keepKnownAddress(navigate: NavigateFunction, pathname: string, search: 
     return;
   }
   void navigate({ hash: window.location.hash, pathname, search: next }, { replace: true });
-}
-
-function announce(): void {
-  for (const listener of address.listeners) {
-    listener();
-  }
-}
-
-function listenToAddress(listener: () => void): () => void {
-  address.listeners.add(listener);
-  return () => {
-    address.listeners.delete(listener);
-  };
-}
-
-function currentPendingCount(): number {
-  return address.pendingCount;
 }
 
 export function pageSearch(search: string): string {

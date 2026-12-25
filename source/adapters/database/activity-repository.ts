@@ -7,7 +7,7 @@ import type {
 } from '#source/application/ports';
 import {
   booleanColumn,
-  enumMember,
+  enumColumn,
   nullableTextColumn,
   integerColumn,
   parseObject,
@@ -109,13 +109,6 @@ export function activityRepository(database: Database): ActivityRepository {
       }
       return latest;
     },
-    recent: async (groupId, limit) => {
-      const { results } = await database
-        .prepare('SELECT * FROM activities WHERE group_id = ? ORDER BY -id LIMIT ?')
-        .bind(groupId, limit)
-        .all();
-      return results.map((row) => activityFrom(row));
-    },
   };
 }
 
@@ -126,7 +119,7 @@ function activityFrom(row: Row): Activity {
     detail: detailFrom(textColumn(row, 'detail')),
     groupId: textColumn(row, 'group_id'),
     isAutomatic: booleanColumn(row, 'is_automatic'),
-    kind: enumMember(Object.values(ActivityKind), textColumn(row, 'kind')),
+    kind: enumColumn(Object.values(ActivityKind), row, 'kind'),
     opportunityId: nullableTextColumn(row, 'opportunity_id'),
   };
 }

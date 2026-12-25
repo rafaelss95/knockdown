@@ -6,10 +6,7 @@ const cityProviders: readonly ((stateCode: string) => string)[] = [
   (stateCode) => `https://brasilapi.com.br/api/ibge/municipios/v1/${stateCode}`,
 ];
 
-export async function loadCities(
-  stateCode: string,
-  fetcher: Fetcher = async (url, options) => fetch(url, options),
-): Promise<readonly string[]> {
+export async function loadCities(stateCode: string, fetcher: Fetcher): Promise<readonly string[]> {
   for (const provider of cityProviders) {
     const cities = await askProvider(provider(stateCode), fetcher);
     if (cities.length > 0) {

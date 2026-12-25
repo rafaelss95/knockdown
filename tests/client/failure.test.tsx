@@ -70,11 +70,7 @@ test('closes every open dialog when the session ends while the person works', as
   serveLocalWorker();
   openApplication('/groups');
   await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
-  const dialog = await openDialog(
-    await screen.findByRole('main'),
-    copy.group.create,
-    copy.group.create,
-  );
+  const dialog = await openDialog(await screen.findByRole('main'), copy.group.create);
   typeInto(within(dialog).getByLabelText(copy.group.name), 'Grupo da praia');
   endSession();
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));

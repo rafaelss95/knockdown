@@ -138,7 +138,7 @@ export function isPackageLockJsonFile(filePath: string): boolean {
   return basename(filePath) === 'package-lock.json';
 }
 
-export function scriptKindForPath(filePath: string): ts.ScriptKind {
+function scriptKindForPath(filePath: string): ts.ScriptKind {
   if (isTsxFile(filePath)) {
     return ts.ScriptKind.TSX;
   }

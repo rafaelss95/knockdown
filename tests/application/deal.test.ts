@@ -82,7 +82,7 @@ test('lets a partner change only their own contribution and share, never a role 
 test('plans with proportional shares once every contribution is known', async () => {
   const { first, opportunity, ports } = await referenceDeal();
   await setShareMode(ports, first, opportunity.id, ShareMode.PROPORTIONAL);
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(view.analysis.groupPlan?.groupBidCeilingInCents).toBe(PROPORTIONAL_CEILING_IN_CENTS);
 });
 
@@ -108,7 +108,7 @@ test('refuses a negative contribution and a share above the whole', async () => 
 
 test('records the purchase structure and the exit rule and asks for them while missing', async () => {
   const { first, opportunity, ports } = await referenceDeal();
-  const before = await showLot(ports, first, opportunity.id, null);
+  const before = await showLot(ports, first, opportunity.id);
   expect(before.analysis.tasks.map((task) => task.kind)).toContain(
     TaskKind.CHOOSE_PURCHASE_STRUCTURE,
   );
@@ -120,7 +120,7 @@ test('records the purchase structure and the exit rule and asks for them while m
     exitRule: 'The others buy the share at the paid amount',
     purchaseStructure: PurchaseStructure.ALL_ON_RECORD,
   });
-  const after = await showLot(ports, first, opportunity.id, null);
+  const after = await showLot(ports, first, opportunity.id);
   expect(after.analysis.tasks.map((task) => task.kind)).not.toContain(
     TaskKind.CHOOSE_PURCHASE_STRUCTURE,
   );
@@ -134,7 +134,7 @@ test('turns a checklist concern into a critical task until it is cleared', async
     note: ' A lien from the bank ',
     source: 'Property record',
   });
-  const concerned = await showLot(ports, first, opportunity.id, null);
+  const concerned = await showLot(ports, first, opportunity.id);
   expect(concerned.analysis.tasks).toContainEqual({
     effects: [TaskEffect.READY_TO_BID],
     isCritical: true,
@@ -156,7 +156,7 @@ test('turns a checklist concern into a critical task until it is cleared', async
     note: 'Cleared by the lawyer',
     source: 'Lawyer review',
   });
-  const cleared = await showLot(ports, first, opportunity.id, null);
+  const cleared = await showLot(ports, first, opportunity.id);
   expect(cleared.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.RESOLVE_CONCERN);
   await expect(
     answerChecklistItem(ports, first, opportunity.id, {
@@ -182,7 +182,7 @@ test('keeps the shared checklist answers and drops the others when the sale type
     evidenceClass: EvidenceClass.CONFIRMED,
     source: 'Auction notice',
   });
-  const judicial = await showLot(ports, first, opportunity.id, null);
+  const judicial = await showLot(ports, first, opportunity.id);
   expect(judicial.analysis.checklistAnswers.map((answer) => answer.item)).toEqual([
     ChecklistItem.LIENS,
   ]);
@@ -192,7 +192,7 @@ test('keeps the shared checklist answers and drops the others when the sale type
 
 test('asks for a professional review until a member records one for every subject', async () => {
   const { first, opportunity, ports } = await referenceDeal();
-  const before = await showLot(ports, first, opportunity.id, null);
+  const before = await showLot(ports, first, opportunity.id);
   expect(before.analysis.tasks).toContainEqual({
     effects: [TaskEffect.EVIDENCE],
     isCritical: false,
@@ -224,7 +224,7 @@ test('asks for a professional review until a member records one for every subjec
       ],
     },
   });
-  const reviewed = await showLot(ports, first, opportunity.id, null);
+  const reviewed = await showLot(ports, first, opportunity.id);
   expect(reviewed.analysis.reviews).toEqual([stored]);
   expect(reviewed.analysis.uncoveredReviews).toEqual([]);
   expect(reviewed.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.REQUEST_REVIEW);
@@ -232,7 +232,7 @@ test('asks for a professional review until a member records one for every subjec
     exitRule: '',
     purchaseStructure: PurchaseStructure.COMPANY,
   });
-  const structured = await showLot(ports, first, opportunity.id, null);
+  const structured = await showLot(ports, first, opportunity.id);
   expect(structured.analysis.uncoveredReviews).toEqual([DealAssumption.PURCHASE_STRUCTURE]);
   await expect(
     recordReview(ports, first, opportunity.id, {

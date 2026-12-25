@@ -20,6 +20,7 @@ import {
 import { FunnelColumn } from '#source/domain/funnel';
 import { MemberRole, ShareMode } from '#source/domain/group';
 import { referenceDeal, voteToEnterAuction } from '#tests/support/deal-setup';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const AUCTION_DATE = '2027-01-15';
 const NOTICE_LINK = 'https://example.test/notice.pdf';
@@ -68,16 +69,16 @@ test('walks a lot from triage to won with automatic moves', async () => {
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.BID_PLACED,
   });
-  await expect(showLot(ports, first, opportunity.id, null)).resolves.toMatchObject({
+  await expect(showLot(ports, first, opportunity.id)).resolves.toMatchObject({
     afterAuction: null,
   });
   await changeBidProgressStatus(ports, first, opportunity.id, recorded.id, BidProgressStatus.WON);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.WON,
   });
-  const won = await showLot(ports, first, opportunity.id, null);
+  const won = await showLot(ports, first, opportunity.id);
   expect(won.afterAuction?.map((entry) => entry.step)).toContain(AfterAuctionStep.PAY_BID);
-  const activities = await ports.activities.recent(opportunity.groupId, RECENT_ACTIVITY_COUNT);
+  const activities = await recentActivities(ports, opportunity.groupId, RECENT_ACTIVITY_COUNT);
   expect(activities.filter((activity) => activity.kind === ActivityKind.CARD_MOVED)).toHaveLength(
     AUTOMATIC_MOVE_COUNT,
   );
@@ -136,7 +137,7 @@ test('settles every card in the daily job and logs the run', async () => {
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
-  const [latest] = await ports.activities.recent(opportunity.groupId, 1);
+  const [latest] = await recentActivities(ports, opportunity.groupId, 1);
   expect(latest).toMatchObject({
     detail: { checked: 1, criticalTasks: 3, moved: 1 },
     kind: ActivityKind.DAILY_RUN,
@@ -191,7 +192,7 @@ test('weighs a majority of shares by the shares of the deal, not by heads', asyn
 test('lists who voted and who has not voted yet while a decision is open', async () => {
   const { first, opportunity, ports, second, third } = await referenceDeal();
   await castVote(ports, first, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(view.decisions).toEqual([
     {
       againstNames: [],
@@ -246,7 +247,7 @@ test('keeps the name of a member who voted and was removed later', async () => {
   const { first, opportunity, ports, second } = await referenceDeal();
   await castVote(ports, second, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
   await removeMember(ports, first, opportunity.groupId, second.id);
-  const lot = await showLot(ports, first, opportunity.id, null);
+  const lot = await showLot(ports, first, opportunity.id);
   const triage = lot.decisions.find((decision) => decision.subject === DecisionSubject.TRIAGE);
   expect(triage?.forNames).toEqual([second.displayName]);
 });

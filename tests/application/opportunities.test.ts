@@ -15,21 +15,14 @@ import { sampleLot } from '#tests/support/ports';
 const NOTICE_LINK = 'https://example.test/notice.pdf';
 const RECORD_LINK = 'https://example.test/record.pdf';
 
-test('creates a manual opportunity once and keeps its first version', async () => {
+test('creates a manual opportunity and keeps its first version', async () => {
   const { group, owner, ports } = await partnerGroup();
   const lot = sampleLot({ source: LotSource.MANUAL, sourceIdentifier: 'auctioneer-42' });
-  const links = { noticeLink: ` ${NOTICE_LINK} `, propertyRecordLink: '' };
-  const opportunity = await createOpportunity(ports, owner, group.id, lot, links);
-  expect(opportunity).toMatchObject({
-    funnelColumn: FunnelColumn.DISCOVERED,
-    noticeLink: NOTICE_LINK,
-  });
+  const opportunity = await createOpportunity(ports, owner, group.id, lot);
+  expect(opportunity.funnelColumn).toBe(FunnelColumn.DISCOVERED);
   await expect(ports.opportunities.versions(opportunity.id)).resolves.toMatchObject([
     { changedFields: [], origin: 'manual' },
   ]);
-  await expect(createOpportunity(ports, owner, group.id, lot, links)).rejects.toThrow(
-    ValidationError,
-  );
 });
 
 test('lists opportunities with their analysis and triage', async () => {

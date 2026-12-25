@@ -1,6 +1,7 @@
 import type { ImportFile, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup } from '#source/application/access';
+import { auditStamp } from '#source/application/audit';
 import { ValidationError } from '#source/application/validation-error';
 import { DAY_IN_MILLISECONDS } from '#source/domain/calendar';
 import { IMPORT_FILE_RETENTION_DAY_COUNT } from '#source/domain/import-file';
@@ -15,7 +16,7 @@ export async function keepImportFile(
   ports: Ports,
   actor: Person,
   groupId: string,
-  upload: ImportUpload,
+  upload: ImportFile,
 ): Promise<string> {
   await requireGroup(ports, actor.id, groupId);
   const fileName = upload.fileName.trim();
@@ -28,17 +29,10 @@ export async function keepImportFile(
   ) {
     throw new ValidationError([FILE_PROBLEM]);
   }
-  const now = ports.clock();
-  await ports.importFiles.removeBefore(retentionStart(now), { at: now, by: actor.id });
+  const stamp = auditStamp(ports, actor);
+  await ports.importFiles.removeBefore(retentionStart(stamp.at), stamp);
   const id = ports.identifiers();
-  await ports.importFiles.save({
-    content: upload.content,
-    createdAt: now,
-    createdBy: actor.id,
-    fileName,
-    groupId,
-    id,
-  });
+  await ports.importFiles.save(groupId, id, { content: upload.content, fileName }, stamp);
   return id;
 }
 
@@ -65,5 +59,3 @@ export function retentionStart(now: string): string {
     Date.parse(now) - IMPORT_FILE_RETENTION_DAY_COUNT * DAY_IN_MILLISECONDS,
   ).toISOString();
 }
-
-export type ImportUpload = { content: Uint8Array<ArrayBuffer>; fileName: string };

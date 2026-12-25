@@ -16,7 +16,6 @@ import { sampleLot } from '#tests/support/ports';
 
 const NEW_PRICE_IN_CENTS = 8_200_000;
 const NEW_AREA_IN_SQUARE_DECIMETERS = 4425;
-const links = { noticeLink: '', propertyRecordLink: '' };
 
 function editOf(lot: Lot): LotEdit {
   return {
@@ -48,7 +47,7 @@ test('edits every part of a lot registered by hand and records who changed what'
     source: LotSource.MANUAL,
     sourceIdentifier: 'manual-1',
   });
-  const created = await createOpportunity(ports, owner, group.id, manual, links);
+  const created = await createOpportunity(ports, owner, group.id, manual);
   expect(lockedLotFields(created.lot)).toEqual([]);
   const edited = await editLot(ports, owner, created.id, {
     ...editOf(manual),
@@ -136,7 +135,6 @@ test('hides the edit of a lot from people outside its group', async () => {
     owner,
     group.id,
     sampleLot({ source: LotSource.MANUAL }),
-    links,
   );
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(editLot(ports, stranger, created.id, editOf(created.lot))).rejects.toThrow(

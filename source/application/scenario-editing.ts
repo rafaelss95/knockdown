@@ -59,7 +59,6 @@ export async function showLot(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  requestedBidInCents: number | null,
 ): Promise<LotView> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const [
@@ -71,21 +70,21 @@ export async function showLot(
     decisions,
     history,
     people,
-    storedTerms,
+    checkedTerms,
     versions,
   ] = await Promise.all([
     ports.activities.forOpportunity(opportunity.id),
     approvedCeiling(ports, opportunity),
-    analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
+    analyzeOpportunity(ports, opportunity, actor.id, null),
     ports.bids.forOpportunity(opportunity.id),
     ports.comparables.forOpportunity(opportunity.id),
     decisionViews(ports, opportunity),
     ports.saleTerms.history(opportunity.id),
     ports.groups.members(opportunity.groupId),
-    ports.saleTerms.find(opportunity.id),
+    ports.saleTerms.checked(opportunity.id),
     ports.opportunities.versions(opportunity.id),
   ]);
-  const saleTerms = storedTerms ?? emptySaleTerms();
+  const saleTerms = checkedTerms?.terms ?? emptySaleTerms();
   const won = bids.findLast((bid) => bid.progressStatus === BidProgressStatus.WON) ?? null;
   const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {

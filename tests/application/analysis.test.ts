@@ -7,6 +7,7 @@ import {
   saveCostLine,
   saveScenarioInputs,
   showLot,
+  simulateBid,
 } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { CostLineKind } from '#source/domain/cost-line';
@@ -25,7 +26,7 @@ const PLAN_BID_IN_CENTS = 5_642_589;
 
 test('opens a new lot with the cost template filled from the system defaults', async () => {
   const { opportunity, owner, ports } = await importedLot();
-  const view = await showLot(ports, owner, opportunity?.id ?? '', null);
+  const view = await showLot(ports, owner, opportunity.id);
   expect(view.analysis.evaluation.result).not.toBeNull();
   expect(view.analysis.scenario.costLines.map((line) => line.label)).toEqual(
     costTemplate().map((line) => line.label),
@@ -39,7 +40,7 @@ test('opens a new lot with the cost template filled from the system defaults', a
     TaskKind.REQUEST_REVIEW,
   ]);
   expect(view.versions).toHaveLength(1);
-  const again = await showLot(ports, owner, opportunity?.id ?? '', null);
+  const again = await showLot(ports, owner, opportunity.id);
   expect(again.analysis.scenario.costLines.map((line) => line.id)).toEqual(
     view.analysis.scenario.costLines.map((line) => line.id),
   );
@@ -47,7 +48,7 @@ test('opens a new lot with the cost template filled from the system defaults', a
 
 test('reproduces the reference deal through the use cases', async () => {
   const { first, opportunity, ports } = await referenceDeal();
-  const view = await showLot(ports, first, opportunity.id, null);
+  const view = await showLot(ports, first, opportunity.id);
   expect(view.analysis.evaluation.result).toMatchObject({
     profitInCents: 2_286_911,
     returnOnBidInBasisPoints: 2911,
@@ -65,8 +66,8 @@ test('reproduces the reference deal through the use cases', async () => {
     costRiseInBasisPoints: 6812,
     saleDropInBasisPoints: 1694,
   });
-  const simulated = await showLot(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS + 1);
-  expect(simulated.analysis.bidInCents).toBe(REFERENCE_BID_IN_CENTS + 1);
+  const simulated = await simulateBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS + 1);
+  expect(simulated.bidInCents).toBe(REFERENCE_BID_IN_CENTS + 1);
 });
 
 test('edits and removes cost lines and refuses invalid input', async () => {
@@ -179,7 +180,7 @@ test('refuses a cost rate above 100 percent', async () => {
 test('hides a lot from people outside its group', async () => {
   const { opportunity, ports } = await referenceDeal();
   const stranger = await signIn(ports, 'stranger@example.test');
-  await expect(showLot(ports, stranger, opportunity.id, null)).rejects.toThrow(AbsentResourceError);
+  await expect(showLot(ports, stranger, opportunity.id)).rejects.toThrow(AbsentResourceError);
 });
 
 test('refuses to mark the aggregate itself as an itemized part', async () => {

@@ -358,7 +358,6 @@ export const problemTexts: Readonly<Record<string, string>> = {
   'debt-year': 'Digite um ano válido para a dívida.',
   'description-length': `Cada texto pode ter até ${groupedNumber(textLimits[TextKind.DESCRIPTION].maximumLength)} caracteres.`,
   'display-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
-  duplicate: 'Este lote já está no grupo.',
   email: 'Digite um e-mail válido.',
   failed:
     'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',

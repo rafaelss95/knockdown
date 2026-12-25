@@ -4,6 +4,7 @@ import type { Activity, GroupMember, Opportunity, Person, Ports } from '#source/
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { auditStamp } from '#source/application/audit';
 import { isUndoableMove } from '#source/application/funnel-moves';
+import { namesAmong } from '#source/application/names';
 import { activitySchema } from '#source/application/ports';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
@@ -135,28 +136,17 @@ async function rosterOf(
   activities: readonly Activity[],
   personId: string,
 ): Promise<Roster> {
-  const names = new Map<string, string>();
   const adminGroupIds = new Set<string>();
   for (const [groupId, members] of membersByGroup) {
-    for (const member of members) {
-      names.set(member.id, member.displayName);
-      if (member.id === personId && member.role === GroupRole.ADMIN) {
-        adminGroupIds.add(groupId);
-      }
+    if (members.some((member) => member.id === personId && member.role === GroupRole.ADMIN)) {
+      adminGroupIds.add(groupId);
     }
   }
-  const missingIds = new Set<string>();
-  for (const activity of activities) {
-    if (activity.createdBy == null || names.has(activity.createdBy)) {
-      continue;
-    }
-    missingIds.add(activity.createdBy);
-  }
-  if (missingIds.size > 0) {
-    for (const person of await ports.people.named([...missingIds])) {
-      names.set(person.id, person.displayName);
-    }
-  }
+  const names = await namesAmong(
+    ports,
+    [...membersByGroup.values()].flat(),
+    activities.flatMap((activity) => (activity.createdBy == null ? [] : [activity.createdBy])),
+  );
   return { adminGroupIds, names };
 }
 

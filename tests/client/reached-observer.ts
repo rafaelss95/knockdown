@@ -1,19 +1,7 @@
-export class ReachedObserver {
-  private readonly callback: ObserverCallback;
+import { HeldObserver } from '#tests/client/held-observer';
 
-  public constructor(callback: ObserverCallback) {
-    this.callback = callback;
-  }
-
-  public observe(): void {
-    this.callback([{ isIntersecting: true }]);
-  }
-
-  public unobserve(): number {
-    return this.callback.length;
+export class ReachedObserver extends HeldObserver {
+  public override observe(): void {
+    this.reach();
   }
 }
-
-type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
-
-type ObserverEntry = { isIntersecting: boolean };

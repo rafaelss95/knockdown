@@ -10,6 +10,7 @@ import { TaskKind } from '#source/domain/tasks';
 import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
 import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
@@ -18,8 +19,8 @@ const FEED_LENGTH = 20;
 
 test('records the sale terms of a lot and shows the next auction stage', async () => {
   const { group, opportunity, owner, ports } = await importedLot();
-  const id = opportunity?.id ?? '';
-  const empty = await showLot(ports, owner, id, null);
+  const id = opportunity.id;
+  const empty = await showLot(ports, owner, id);
   expect(empty.saleTerms).toEqual(emptySaleTerms());
   expect(empty.analysis.upcomingStage).toBeNull();
   expect(empty.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.RECORD_AUCTION_DATES);
@@ -31,7 +32,7 @@ test('records the sale terms of a lot and shows the next auction stage', async (
     stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-30' }],
   });
   expect(saved).toMatchObject({ auctioneer: 'Licensed auctioneer', source: 'Auction notice' });
-  const view = await showLot(ports, owner, id, null);
+  const view = await showLot(ports, owner, id);
   expect(view.saleTerms).toEqual(saved);
   expect(view.analysis.upcomingStage).toEqual({
     dayCount: DAYS_TO_STAGE,
@@ -45,7 +46,7 @@ test('records the sale terms of a lot and shows the next auction stage', async (
     new ValidationError([SaleTermsProblem.ACCEPTANCE_WITHOUT_SOURCE]),
   );
   await saveSaleTerms(ports, owner, id, saved);
-  const activities = await ports.activities.recent(group.id, FEED_LENGTH);
+  const activities = await recentActivities(ports, group.id, FEED_LENGTH);
   expect(
     activities
       .filter((activity) => activity.kind === ActivityKind.SALE_TERMS_CHANGED)
@@ -55,7 +56,7 @@ test('records the sale terms of a lot and shows the next auction stage', async (
 
 test('keeps every version of the sale terms with its source, author, and time', async () => {
   const { opportunity, owner, ports } = await importedLot();
-  const id = opportunity?.id ?? '';
+  const id = opportunity.id;
   const first = await saveSaleTerms(ports, owner, id, {
     ...emptySaleTerms(),
     source: 'Auction notice',
@@ -69,7 +70,7 @@ test('keeps every version of the sale terms with its source, author, and time', 
       { minimumPriceInCents: LOWER_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-30' },
     ],
   });
-  const view = await showLot(ports, owner, id, null);
+  const view = await showLot(ports, owner, id);
   expect(
     view.saleTermsHistory.map((version) => ({
       author: version.authorName,
@@ -96,7 +97,7 @@ test('asks for a fresh check of the sale terms in the week of the auction', asyn
     stages: [{ minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' }],
   });
   const recheckKinds = async (): Promise<TaskKind[]> => {
-    const view = await showLot(ports, owner, id, null);
+    const view = await showLot(ports, owner, id);
     return view.analysis.tasks
       .filter((task) => task.kind === TaskKind.RECHECK_SALE_TERMS && task.isCritical)
       .map((task) => task.kind);
@@ -137,13 +138,13 @@ test('warns about the other lots auctioned at the same time', async () => {
     startsAt: '10:00',
     startsOn: '2026-12-30',
   };
-  await expect(showLot(ports, owner, first, null)).resolves.toMatchObject({ clashingLots: [] });
+  await expect(showLot(ports, owner, first)).resolves.toMatchObject({ clashingLots: [] });
   await saveSaleTerms(ports, owner, first, { ...emptySaleTerms(), stages: [stage] });
   await saveSaleTerms(ports, owner, second, { ...emptySaleTerms(), stages: [stage] });
   await saveSaleTerms(ports, owner, third, {
     ...emptySaleTerms(),
     stages: [{ ...stage, startsAt: '14:00' }],
   });
-  const view = await showLot(ports, owner, first, null);
+  const view = await showLot(ports, owner, first);
   expect(view.clashingLots).toEqual([{ address: otherStreetAddress, opportunityId: second }]);
 });

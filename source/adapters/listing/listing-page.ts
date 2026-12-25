@@ -109,10 +109,6 @@ async function boundedText(response: Response): Promise<string> {
   return text;
 }
 
-export function unreachableListingPages(): ListingPages {
-  return { text: async () => null };
-}
-
 export function pageText(html: string): string {
   const meta = [...html.matchAll(metaContent)].map((match) => match[1] ?? '');
   const body = html

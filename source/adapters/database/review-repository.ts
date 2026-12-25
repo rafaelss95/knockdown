@@ -1,9 +1,10 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { ReviewRepository, StoredReview } from '#source/application/ports';
 import {
+  enumColumn,
   enumMember,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   parseTextArray,
   textColumn,
 } from '#source/adapters/database/rows';
@@ -11,7 +12,7 @@ import { allReviewSubjects, Profession } from '#source/domain/review';
 
 export function reviewRepository(database: Database): ReviewRepository {
   return {
-    add: async (opportunityId, stored) => {
+    add: async (opportunityId, stored, stamp) => {
       const { review } = stored;
       await database
         .prepare(
@@ -26,10 +27,10 @@ export function reviewRepository(database: Database): ReviewRepository {
           review.reviewedOn,
           review.scope,
           JSON.stringify(review.subjects),
-          stored.createdAt,
-          stored.createdBy,
-          stored.createdAt,
-          stored.createdBy,
+          stamp.at,
+          stamp.by,
+          stamp.at,
+          stamp.by,
         )
         .run();
     },
@@ -40,7 +41,7 @@ export function reviewRepository(database: Database): ReviewRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => reviewFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => reviewFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
@@ -57,11 +58,9 @@ export function reviewRepository(database: Database): ReviewRepository {
 function reviewFrom(row: Row): StoredReview {
   return {
     authorName: textColumn(row, 'display_name'),
-    createdAt: textColumn(row, 'created_at'),
-    createdBy: textColumn(row, 'created_by'),
     id: textColumn(row, 'id'),
     review: {
-      profession: enumMember(Object.values(Profession), textColumn(row, 'profession')),
+      profession: enumColumn(Object.values(Profession), row, 'profession'),
       professionalName: textColumn(row, 'professional_name'),
       registrationNumber: textColumn(row, 'registration_number'),
       reviewedOn: textColumn(row, 'reviewed_on'),

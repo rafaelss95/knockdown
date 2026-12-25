@@ -2,9 +2,9 @@ import type { Database, Row } from '#source/adapters/database/database';
 import type { ChecklistRepository } from '#source/application/ports';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import {
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   textColumn,
 } from '#source/adapters/database/rows';
 import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
@@ -25,7 +25,7 @@ export function checklistRepository(database: Database): ChecklistRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => answerFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => answerFrom(row));
     },
     save: async (opportunityId, answer, stamp) => {
       await database
@@ -50,11 +50,8 @@ export function checklistRepository(database: Database): ChecklistRepository {
 
 function answerFrom(row: Row): ChecklistAnswer {
   return {
-    answerStatus: enumMember(
-      Object.values(ChecklistAnswerStatus),
-      textColumn(row, 'answer_status'),
-    ),
-    item: enumMember(Object.values(ChecklistItem), textColumn(row, 'item')),
+    answerStatus: enumColumn(Object.values(ChecklistAnswerStatus), row, 'answer_status'),
+    item: enumColumn(Object.values(ChecklistItem), row, 'item'),
     note: textColumn(row, 'note'),
     source: textColumn(row, 'source'),
   };

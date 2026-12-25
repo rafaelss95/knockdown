@@ -1,5 +1,5 @@
 import type { DetailEntries } from '#source/application/audit';
-import type { Opportunity, Person, Ports, StoredComparable } from '#source/application/ports';
+import type { Opportunity, Person, Ports } from '#source/application/ports';
 import type { Comparable } from '#source/domain/comparable';
 import { requireOpportunity } from '#source/application/access';
 import { auditStamp, memberActivity } from '#source/application/audit';
@@ -21,7 +21,7 @@ export async function addComparable(
   actor: Person,
   opportunityId: string,
   comparable: Comparable,
-): Promise<StoredComparable> {
+): Promise<void> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const cleaned = {
     ...comparable,
@@ -32,23 +32,18 @@ export async function addComparable(
   if (problems.length > 0) {
     throw new ValidationError(problems);
   }
-  const stored = {
-    comparable: cleaned,
-    createdAt: ports.clock(),
-    createdBy: actor.id,
-    id: ports.identifiers(),
-  };
-  await ports.comparables.add(opportunity.id, stored);
+  const stamp = auditStamp(ports, actor);
+  const stored = { comparable: cleaned, id: ports.identifiers() };
+  await ports.comparables.add(opportunity.id, stored, stamp);
   await ports.activities.add(
     memberActivity(
       actor,
       opportunity,
       ActivityKind.COMPARABLE_ADDED,
-      stored.createdAt,
+      stamp.at,
       comparableEntries(cleaned),
     ),
   );
-  return stored;
 }
 
 export async function removeComparable(

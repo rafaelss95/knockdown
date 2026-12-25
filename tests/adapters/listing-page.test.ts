@@ -1,9 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import {
-  listingPageSource,
-  pageText,
-  unreachableListingPages,
-} from '#source/adapters/listing/listing-page';
+import { listingPageSource, pageText } from '#source/adapters/listing/listing-page';
 
 const HUGE_PAGE_LENGTH = 3_000_000;
 const MAXIMUM_PAGE_LENGTH = 400_000;
@@ -47,7 +43,6 @@ test('reads a page through fetch and gives up on errors and refusals', async () 
     throw new TypeError('offline');
   });
   await expect(listingPageSource(broken).text('https://example.test/item')).resolves.toBeNull();
-  await expect(unreachableListingPages().text('https://example.test')).resolves.toBeNull();
 });
 
 test('follows a redirect only to a public address and reads only a page', async () => {

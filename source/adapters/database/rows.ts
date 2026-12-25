@@ -26,13 +26,14 @@ export function nullableTextColumn(row: Row, column: string): string | null {
 
 export const GROUP_OPPORTUNITIES = 'SELECT id FROM opportunities WHERE group_id = ?';
 
-export function groupedByOpportunity<T>(
+export function groupedBy<T>(
   rows: readonly Row[],
+  column: string,
   mapper: (row: Row) => T,
 ): Map<string, T[]> {
   const grouped = new Map<string, T[]>();
   for (const row of rows) {
-    const key = textColumn(row, 'opportunity_id');
+    const key = textColumn(row, column);
     const entries = grouped.get(key) ?? [];
     entries.push(mapper(row));
     grouped.set(key, entries);
@@ -52,13 +53,16 @@ export function enumMember<T extends string>(members: readonly T[], raw: string)
   return member;
 }
 
+export function enumColumn<T extends string>(members: readonly T[], row: Row, column: string): T {
+  return enumMember(members, textColumn(row, column));
+}
+
 export function nullableEnumColumn<T extends string>(
   members: readonly T[],
   row: Row,
   column: string,
 ): T | null {
-  const raw = nullableTextColumn(row, column);
-  return raw == null ? null : enumMember(members, raw);
+  return row[column] == null ? null : enumColumn(members, row, column);
 }
 
 export function parseObject(text: string): Row {

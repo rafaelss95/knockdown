@@ -14,6 +14,7 @@ import {
 } from '#source/domain/record-reading';
 import { Verdict } from '#source/domain/verdict';
 import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
+import { recentActivities } from '#tests/support/recent-activities';
 
 const CHEAP_PRICE_IN_CENTS = 3_000_000;
 const BALANCE_IN_CENTS = 2_500_000;
@@ -28,7 +29,7 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
   const { id } = await importedSampleLot(ports, owner, group.id, {
     priceInCents: CHEAP_PRICE_IN_CENTS,
   });
-  const before = await showLot(ports, owner, id, null);
+  const before = await showLot(ports, owner, id);
   expect(before.analysis.judgment.verdict).toBe(Verdict.WORTHWHILE);
   expect(before.analysis.recordAlerts.map((entry) => entry.weight)).not.toContain(
     AlertWeight.BLOCKING,
@@ -39,7 +40,7 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
     saleObject: SaleObject.RIGHTS,
     source: ' Edital ',
   });
-  const after = await showLot(ports, owner, id, null);
+  const after = await showLot(ports, owner, id);
   expect(after.opportunity.recordReading).toMatchObject({
     saleObject: SaleObject.RIGHTS,
     source: 'Edital',
@@ -53,7 +54,7 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
   expect(after.analysis.scenario.costLines.map((line) => line.label)).not.toContain(
     contractLineText().label,
   );
-  await expect(ports.activities.recent(group.id, 1)).resolves.toMatchObject([
+  await expect(recentActivities(ports, group.id, 1)).resolves.toMatchObject([
     { kind: ActivityKind.RECORD_READ },
   ]);
   await expect(

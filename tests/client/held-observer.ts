@@ -1,4 +1,4 @@
-const watching = new Set<HeldObserver>();
+export const watching = new Set<HeldObserver>();
 
 export class HeldObserver {
   private readonly callback: ObserverCallback;

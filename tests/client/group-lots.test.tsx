@@ -55,7 +55,7 @@ import {
   sampleNeighborhood,
   sampleStreetAddress,
 } from '#tests/support/fake';
-import { sampleAddress, sampleLot } from '#tests/support/ports';
+import { numberedLots, sampleAddress, sampleLot } from '#tests/support/ports';
 
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
@@ -90,10 +90,7 @@ async function openedLongList(): Promise<void> {
 }
 
 async function longListGroup(): Promise<string> {
-  const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
-    sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
-  );
-  const { groupId } = await workerGroupWithLots(lots);
+  const { groupId } = await workerGroupWithLots(numberedLots(LONG_LIST_COUNT));
   return groupId;
 }
 test('starts an empty group with the way to add a lot', async () => {
