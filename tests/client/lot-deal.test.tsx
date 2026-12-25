@@ -86,9 +86,9 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
   );
   const simulation = await openDialog(deal, screenCopy.scenario.simulateGroup);
   expect(
-    within(simulation).getByLabelText(
-      moneyLabel(`${screenCopy.member.title} 1 · ${screenCopy.deal.maximumContribution}`),
-    ),
+    within(
+      within(simulation).getByRole('group', { name: `${screenCopy.member.title} 1` }),
+    ).getByLabelText(moneyLabel(screenCopy.deal.maximumContribution)),
   ).toHaveValue('40.000,00');
   fireEvent.click(
     within(simulation).getByRole('button', { name: screenCopy.scenario.runSimulation }),
@@ -250,11 +250,7 @@ test('records a planned bid and moves the card by hand', async () => {
       `R$ 85.000,00 · ${bidProgressStatusLabel(BidProgressStatus.PLANNED)}`,
     );
   });
-  const move = await openDialog(
-    panelSection(copy.funnel.stage),
-    copy.action.move,
-    moveLotsTitle(1),
-  );
+  const move = await openDialog(panelSection(copy.funnel.stage), moveLotsTitle(1));
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
     problemTexts['same-column'] ?? '',

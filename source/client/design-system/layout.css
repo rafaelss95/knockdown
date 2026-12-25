@@ -76,6 +76,10 @@
   grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
 }
 
+.grid:not(:has(.field-hint)) > .field {
+  justify-content: space-between;
+}
+
 .stack[data-raised="true"] {
   position: relative;
   z-index: 1;
@@ -97,6 +101,22 @@
 @media (--medium-screen) {
   .columns {
     grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  .columns[data-main="wide"] {
+    align-items: stretch;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .columns[data-main="wide"] > .stack:first-child {
+    flex: 1 1 32rem;
+    min-width: 0;
+  }
+
+  .columns[data-main="wide"] > .stack:last-child {
+    flex: 1 1 21rem;
+    min-width: 0;
   }
 }
 

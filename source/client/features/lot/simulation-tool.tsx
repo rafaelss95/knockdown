@@ -13,7 +13,7 @@ import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { DataView } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { FieldRow } from '#source/client/design-system/form-section';
+import { FieldRow, Fieldset } from '#source/client/design-system/form-section';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List } from '#source/client/design-system/list';
 import { MoneyField } from '#source/client/design-system/money-field';
@@ -75,18 +75,20 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
           options={shareModeOptions}
         />
         {rows.map((row, index) => (
-          <FieldRow key={row.key}>
-            <MoneyField
-              defaultValue={row.contribution}
-              label={`${screenCopy.member.title} ${String(index + 1)} · ${screenCopy.deal.maximumContribution}`}
-              name="contribution"
-            />
-            <PercentField
-              defaultValue={row.share}
-              label={`${screenCopy.member.title} ${String(index + 1)} · ${screenCopy.deal.typedShare}`}
-              name="share"
-            />
-          </FieldRow>
+          <Fieldset key={row.key} legend={`${screenCopy.member.title} ${String(index + 1)}`}>
+            <FieldRow>
+              <MoneyField
+                defaultValue={row.contribution}
+                label={screenCopy.deal.maximumContribution}
+                name="contribution"
+              />
+              <PercentField
+                defaultValue={row.share}
+                label={screenCopy.deal.typedShare}
+                name="share"
+              />
+            </FieldRow>
+          </Fieldset>
         ))}
         <ProblemList problems={action.problems()} />
       </PageForm>

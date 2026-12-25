@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { useLocation, useMatch } from 'react-router';
+import { NavigationType, useLocation, useMatch, useNavigationType } from 'react-router';
 import type { NavigationLink } from '#source/client/design-system/app-shell';
 import { AccountProvider, initialsOf, useAccount, useAccountState } from '#source/client/account';
 import { useOnline } from '#source/client/connection';
@@ -58,6 +58,8 @@ export function Shell(props: ShellProps): ReactNode {
   const isSignedOut = useSignedOut();
   const isSessionExpired = useSessionExpired();
   const closeEveryDialog = useCloseEveryDialog();
+  const isReturning = useNavigationType() === NavigationType.Pop;
+  const { key, pathname } = useLocation();
   useEffect(() => {
     if (isSessionExpired) {
       closeEveryDialog();
@@ -77,6 +79,7 @@ export function Shell(props: ShellProps): ReactNode {
             </TabBar>
           ) : null
         }
+        visit={{ isReturning, key, page: pathname }}
       >
         {isSessionExpired ? <SessionExpiredPage /> : props.children}
       </AppShell>

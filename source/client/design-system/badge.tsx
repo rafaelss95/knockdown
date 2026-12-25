@@ -14,6 +14,7 @@ export function Badge(props: BadgeProps): ReactNode {
       data-look={props.look}
       data-tone={props.tone}
       data-weight={props.isStrong === true ? 'strong' : undefined}
+      data-wrap={props.isMultiline === true ? 'lines' : undefined}
     >
       {props.icon ? <props.icon /> : null}
       {props.children}
@@ -24,6 +25,7 @@ export function Badge(props: BadgeProps): ReactNode {
 type BadgeProps = {
   children: ReactNode;
   icon?: IconComponent;
+  isMultiline?: boolean;
   isStrong?: boolean;
   look?: BadgeLook;
   tone?: Tone;

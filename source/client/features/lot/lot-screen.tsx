@@ -100,6 +100,7 @@ function LotContent(props: LotContentProps): ReactNode {
       case LotTab.CHECK:
         return (
           <SplitLayout
+            isMainWide
             main={
               <>
                 <LotFacts onView={props.onView} view={props.view} />

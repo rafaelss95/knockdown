@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
+import type { Visit } from '#source/client/design-system/visit-place';
 import { WifiOffIcon } from '#source/client/design-system/icon';
 import { Text } from '#source/client/design-system/typography';
 import '#source/client/design-system/app-shell.css';
+import { useVisitPlace } from '#source/client/design-system/visit-place';
 
 export function AppShell(props: AppShellProps): ReactNode {
+  const { handleScroll, scroller } = useVisitPlace(props.visit);
   return (
     <div className="shell">
       <a className="skip-link" href="#content">
@@ -11,8 +14,8 @@ export function AppShell(props: AppShellProps): ReactNode {
       </a>
       {props.appBar}
       {props.banner}
-      <div className="shell-scroll">
-        <main className="content" id="content">
+      <div className="shell-scroll" onScroll={handleScroll} ref={scroller}>
+        <main className="content" id="content" tabIndex={-1}>
           {props.children}
         </main>
       </div>
@@ -93,6 +96,7 @@ type AppShellProps = {
   children: ReactNode;
   skipText: string;
   tabBar: ReactNode;
+  visit: Visit;
 };
 
 type AppBarProps = { end: ReactNode; start: ReactNode };

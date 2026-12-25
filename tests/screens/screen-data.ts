@@ -1,0 +1,175 @@
+import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Lot } from '#source/domain/lot';
+import type { TrioGroup } from '#tests/support/lot-setup';
+import { recordBid } from '#source/application/bids';
+import { addComparable } from '#source/application/comparables';
+import { joinDeal, updateDealMember } from '#source/application/deal';
+import { recordDebt } from '#source/application/debts';
+import { answerChecklistItem, recordReview } from '#source/application/diligence';
+import { moveCard } from '#source/application/funnel-moves';
+import { inviteMember } from '#source/application/invitations';
+import { archiveLots } from '#source/application/lot-archive';
+import { saveSaleTerms } from '#source/application/sale-terms';
+import { saveCostLine, saveScenarioInputs } from '#source/application/scenario-editing';
+import { castVote } from '#source/application/votes';
+import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
+import { calendarDateOf, shiftedDate } from '#source/domain/calendar';
+import { ComparableReach } from '#source/domain/comparable';
+import { DecisionSubject, VoteChoice } from '#source/domain/decision';
+import { ChecklistAnswerStatus, ChecklistItem } from '#source/domain/diligence';
+import { EvidenceClass } from '#source/domain/evidence';
+import { FunnelColumn } from '#source/domain/funnel';
+import { PropertyKind } from '#source/domain/lot';
+import { Acceptance, Occupancy } from '#source/domain/sale-terms';
+import { fakeAddresses, fakeCompany, fakeSource, otherCity } from '#tests/support/fake';
+import { importLots, trioGroup } from '#tests/support/lot-setup';
+import { groupWithPeople, sampleLot } from '#tests/support/ports';
+import {
+  aggregateLine,
+  REFERENCE_MONTHS_TO_SALE,
+  REFERENCE_SALE_PRICE_IN_CENTS,
+  referenceMembers,
+} from '#tests/support/reference-example';
+import { sampleDebt } from '#tests/support/sample-debt';
+import { lawyerReview } from '#tests/support/sample-review';
+
+const BID_IN_CENTS = 7_000_000;
+const FIRST_IDENTIFIER = 1_000_000_000_010;
+const FIRST_PRICE_IN_CENTS = 6_000_000;
+const FIRST_STAGE_DAY_COUNT = 5;
+const LOT_COUNT = 14;
+const PRICE_STEP_IN_CENTS = 1_234_567;
+const REJECTED_ROW_COUNT = 2;
+const SECOND_STAGE_DAY_COUNT = 19;
+const comparableReaches = [
+  ComparableReach.BUILDING,
+  ComparableReach.STREET,
+  ComparableReach.NEIGHBORHOOD,
+] as const;
+const propertyKinds = Object.values(PropertyKind);
+
+export async function recordScreenData(ports: Ports): Promise<ScreenData> {
+  const trio = await trioGroup(ports);
+  const { group, owner, partner } = trio;
+  await importLots(ports, owner, group.id, screenLots(), 'list.csv', REJECTED_ROW_COUNT);
+  const [first, second, third, fourth, fifth, sixth] = await ports.opportunities.forGroup(group.id);
+  if (
+    first == null ||
+    second == null ||
+    third == null ||
+    fourth == null ||
+    fifth == null ||
+    sixth == null
+  ) {
+    throw new RangeError('the screens need six lots');
+  }
+  for (const opportunity of [first, second, third]) {
+    await saveNumbers(ports, owner, opportunity);
+  }
+  await recordAnalysis(trio, first.id);
+  await recordDecisions(trio, first.id);
+  await recordBid(ports, partner, second.id, BID_IN_CENTS, BidProgressStatus.PLACED);
+  await moveCard(ports, partner, third.id, FunnelColumn.DILIGENCE, fakeSource());
+  await moveCard(ports, partner, fourth.id, FunnelColumn.DISCARDED, fakeSource());
+  await moveCard(ports, partner, fifth.id, FunnelColumn.IN_ANALYSIS, '');
+  await archiveLots(ports, owner, group.id, [sixth.id]);
+  await inviteMember(ports, owner, group.id, 'guest@example.test');
+  await inviteToOtherGroup(ports, owner.email);
+  return { groupId: group.id, opportunityId: first.id, ownerEmail: owner.email };
+}
+
+function screenLots(): readonly Lot[] {
+  return fakeAddresses(LOT_COUNT).map((address, index) =>
+    sampleLot({
+      address,
+      city: index % propertyKinds.length === 0 ? otherCity : sampleLot().city,
+      kind: propertyKinds[index % propertyKinds.length] ?? PropertyKind.HOUSE,
+      priceInCents: FIRST_PRICE_IN_CENTS + index * PRICE_STEP_IN_CENTS,
+      sourceIdentifier: String(FIRST_IDENTIFIER + index),
+    }),
+  );
+}
+
+async function saveNumbers(ports: Ports, owner: Person, opportunity: Opportunity): Promise<void> {
+  await saveScenarioInputs(ports, owner, opportunity.id, {
+    monthsToSale: REFERENCE_MONTHS_TO_SALE,
+    plannedBidInCents: opportunity.lot.priceInCents,
+    salePriceEvidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: '' },
+    salePriceInCents: REFERENCE_SALE_PRICE_IN_CENTS,
+    targetProfitInCents: 0,
+  });
+}
+
+async function recordAnalysis(trio: TrioGroup, opportunityId: string): Promise<void> {
+  const { owner, partner, ports } = trio;
+  const today = calendarDateOf(ports.clock());
+  await saveCostLine(ports, owner, opportunityId, aggregateLine(), null);
+  await saveSaleTerms(ports, owner, opportunityId, {
+    auctioneer: fakeCompany(),
+    commissionRule: fakeSource(),
+    declaredDebts: fakeSource(),
+    fgtsAcceptance: Acceptance.ACCEPTED,
+    financingAcceptance: Acceptance.REFUSED,
+    occupancy: Occupancy.OCCUPIED,
+    paymentRules: fakeSource(),
+    source: fakeSource(),
+    stages: [
+      {
+        minimumPriceInCents: BID_IN_CENTS,
+        startsAt: '10:00',
+        startsOn: shiftedDate(today, FIRST_STAGE_DAY_COUNT),
+      },
+      {
+        minimumPriceInCents: FIRST_PRICE_IN_CENTS,
+        startsAt: null,
+        startsOn: shiftedDate(today, SECOND_STAGE_DAY_COUNT),
+      },
+    ],
+  });
+  const yesterday = shiftedDate(today, -1);
+  for (const reach of comparableReaches) {
+    await addComparable(ports, partner, opportunityId, {
+      areaInSquareDecimeters: 5000,
+      link: 'https://example.test/listing',
+      observedOn: yesterday,
+      priceInCents: REFERENCE_SALE_PRICE_IN_CENTS,
+      reach,
+    });
+  }
+  await recordDebt(ports, owner, opportunityId, sampleDebt({ referenceDate: yesterday }));
+  await answerChecklistItem(ports, partner, opportunityId, {
+    answerStatus: ChecklistAnswerStatus.CONCERN,
+    item: ChecklistItem.LIENS,
+    note: fakeSource(),
+    source: fakeSource(),
+  });
+  await recordReview(ports, partner, opportunityId, lawyerReview({ reviewedOn: yesterday }));
+}
+
+async function recordDecisions(trio: TrioGroup, opportunityId: string): Promise<void> {
+  const { owner, partner, ports, third } = trio;
+  const people = [owner, partner, third];
+  for (const [index, member] of referenceMembers().entries()) {
+    const person = people[index] ?? owner;
+    await joinDeal(ports, person, opportunityId);
+    await updateDealMember(ports, owner, opportunityId, { ...member, personId: person.id });
+  }
+  await castVote(ports, partner, opportunityId, DecisionSubject.TRIAGE, VoteChoice.FOR);
+  await castVote(ports, third, opportunityId, DecisionSubject.TRIAGE, VoteChoice.AGAINST);
+  await castVote(ports, partner, opportunityId, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
+  await recordBid(ports, owner, opportunityId, BID_IN_CENTS, BidProgressStatus.PLANNED, {
+    depositInCents: 500_000,
+    paymentMethod: PaymentMethod.CASH,
+    stageNumber: 1,
+  });
+}
+
+async function inviteToOtherGroup(ports: Ports, email: string): Promise<void> {
+  const { group, people } = await groupWithPeople(ports, ['host@example.test']);
+  const [host] = people;
+  if (host != null) {
+    await inviteMember(ports, host, group.id, email);
+  }
+}
+
+type ScreenData = { groupId: string; opportunityId: string; ownerEmail: string };

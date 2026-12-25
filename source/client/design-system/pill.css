@@ -2,7 +2,6 @@
   align-items: center;
   display: inline-flex;
   font-size: var(--font-size-caption);
-  white-space: nowrap;
 }
 
 .pill:not([data-look="avatar"]) {
@@ -17,10 +16,11 @@
 .pill[data-look="avatar"] {
   background: var(--color-tint-neutral);
   border-radius: 6.1875rem;
-  color: var(--color-text-soft);
+  color: var(--color-on-tint-neutral);
   font-weight: 600;
   gap: 0.25rem;
   padding: 0.125rem 0.375rem 0.125rem 0.125rem;
+  white-space: nowrap;
 }
 
 .pill[data-tone="warning"] {
@@ -40,7 +40,7 @@
 
 .pill[data-look="avatar"][data-tone="danger"] {
   background: var(--color-tint-danger);
-  color: var(--color-danger);
+  color: var(--color-on-tint-danger);
 }
 
 .pill[data-look="avatar"][data-tone="success"] {

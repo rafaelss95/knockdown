@@ -68,7 +68,7 @@ export function KanbanColumn(props: KanbanColumnProps): ReactNode {
           {props.note}
         </Paragraph>
       </Stack>
-      {props.children}
+      <div className="lane-body">{props.children}</div>
     </section>
   );
 }

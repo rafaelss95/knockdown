@@ -4,7 +4,8 @@
     "scripts/*.ts",
     "source/client/main.tsx",
     "source/contract/*.ts",
-    "source/infrastructure/worker.ts"
+    "source/infrastructure/worker.ts",
+    "tests/screens/screen-server.ts"
   ],
   "ignoreIssues": { "source/infrastructure/worker.ts": ["exports"] },
   "includeEntryExports": true,

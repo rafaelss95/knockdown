@@ -13,7 +13,7 @@ const CHOSEN_COUNT = 2;
 function bar(isShown: boolean): ReactNode {
   return (
     <SelectionBar count={selectedLotsText(CHOSEN_COUNT)} isShown={isShown}>
-      <Button>{copy.action.archive}</Button>
+      <Button>{copy.action.move}</Button>
     </SelectionBar>
   );
 }
@@ -22,9 +22,9 @@ test('says how many items are chosen and shows the actions for them', () => {
   const { rerender } = render(bar(false));
   rerender(bar(true));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toHaveAttribute('aria-live', 'polite');
-  const archive = screen.getByRole('button', { name: copy.action.archive });
-  expect(archive).toBeVisible();
-  expect(archive.parentElement).toHaveAttribute('data-small-screen', SmallScreenLayout.FILL);
+  const move = screen.getByRole('button', { name: copy.action.move });
+  expect(move).toBeVisible();
+  expect(move.parentElement).toHaveAttribute('data-small-screen', SmallScreenLayout.FILL);
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
 

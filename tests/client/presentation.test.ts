@@ -26,7 +26,7 @@ test('formats money, percentages, areas, and dates for the interface', () => {
     money: formatMoney(AMOUNT_IN_CENTS),
     percent: formatPercent(RATE_IN_BASIS_POINTS),
   }).toEqual({
-    area: '44,25 m²',
+    area: '44,25\u00A0m²',
     date: '9 de dez. de 2026, 06:00',
     emptyArea: '',
     emptyMoney: '',

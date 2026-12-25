@@ -34,7 +34,7 @@ const textTokens = [
   '--color-text-soft',
   '--color-warning-text',
 ] as const;
-const grounds = ['--color-background', '--color-surface'] as const;
+const grounds = ['--color-background', '--color-card', '--color-surface'] as const;
 
 function themeBlocks(): Map<string, Map<string, string>> {
   const style = clientStyleText(repositoryRoot());

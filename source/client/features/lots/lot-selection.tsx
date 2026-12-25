@@ -6,7 +6,7 @@ import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/but
 import { KanbanIcon } from '#source/client/design-system/icon';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { LotAction } from '#source/client/features/lots/lot-actions';
-import { selectedLotsText } from '#source/client/texts/sentences';
+import { archiveTitle, moveLotsTitle, selectedLotsText } from '#source/client/texts/sentences';
 import { LotStatus } from '#source/domain/lot-status';
 
 export function SelectionActions(props: SelectionActionsProps): ReactNode {
@@ -19,6 +19,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
     >
       <ChoiceActions
         choice={choiceOf(props.chosenItems, props.statuses)}
+        chosenCount={chosenCount}
         isRestoring={props.isRestoring}
         onAction={props.onAction}
       />
@@ -57,18 +58,36 @@ function choiceOf(chosenItems: readonly ListedLot[], statuses: readonly LotStatu
 }
 
 function ChoiceActions(props: ChoiceActionsProps): ReactNode {
-  const { isRestoring, onAction } = props;
+  const { chosenCount, isRestoring, onAction } = props;
   switch (props.choice) {
     case LotChoice.ACTIVE:
-      return <ActiveLotActions disabledReason={undefined} onAction={onAction} />;
+      return (
+        <ActiveLotActions
+          chosenCount={chosenCount}
+          disabledReason={undefined}
+          onAction={onAction}
+        />
+      );
     case LotChoice.ARCHIVED:
       return (
         <RestoreAction disabledReason={undefined} isRestoring={isRestoring} onAction={onAction} />
       );
     case LotChoice.MIXED:
-      return <ActiveLotActions disabledReason={copy.lot.mixedChoice} onAction={onAction} />;
+      return (
+        <ActiveLotActions
+          chosenCount={chosenCount}
+          disabledReason={copy.lot.mixedChoice}
+          onAction={onAction}
+        />
+      );
     case LotChoice.NONE:
-      return <ActiveLotActions disabledReason={copy.lot.chooseFirst} onAction={onAction} />;
+      return (
+        <ActiveLotActions
+          chosenCount={chosenCount}
+          disabledReason={copy.lot.chooseFirst}
+          onAction={onAction}
+        />
+      );
     case LotChoice.NONE_ARCHIVED:
       return (
         <RestoreAction
@@ -80,7 +99,7 @@ function ChoiceActions(props: ChoiceActionsProps): ReactNode {
   }
 }
 
-function ActiveLotActions(props: LotActionProps): ReactNode {
+function ActiveLotActions(props: ActiveLotActionsProps): ReactNode {
   return (
     <>
       <Button
@@ -91,7 +110,7 @@ function ActiveLotActions(props: LotActionProps): ReactNode {
         }}
         size={ButtonSize.SMALL}
       >
-        {copy.action.move}
+        {moveLotsTitle(props.chosenCount)}
       </Button>
       <Button
         disabledReason={props.disabledReason}
@@ -101,7 +120,7 @@ function ActiveLotActions(props: LotActionProps): ReactNode {
         }}
         size={ButtonSize.SMALL}
       >
-        {copy.action.archive}
+        {archiveTitle(props.chosenCount)}
       </Button>
     </>
   );
@@ -133,13 +152,18 @@ type SelectionActionsProps = {
   statuses: readonly LotStatus[];
 };
 
-type ChoiceActionsProps = {
-  choice: LotChoice;
-  isRestoring: boolean;
+type ActiveLotActionsProps = {
+  chosenCount: number;
+  disabledReason: string | undefined;
   onAction: (action: LotAction) => void;
 };
 
-type LotActionProps = { disabledReason: string | undefined; onAction: (action: LotAction) => void };
+type ChoiceActionsProps = {
+  choice: LotChoice;
+  chosenCount: number;
+  isRestoring: boolean;
+  onAction: (action: LotAction) => void;
+};
 
 type RestoreActionProps = {
   disabledReason: string | undefined;

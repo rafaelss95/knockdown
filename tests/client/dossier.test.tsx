@@ -24,10 +24,11 @@ const CHECKLIST_NOTE = 'Tudo certo';
 const MEMBER_ROW_COUNT = 5;
 const NEW_MEMBER_NUMBER = 4;
 
-function contributionLabel(memberNumber: number): string {
-  return moneyLabel(
-    `${screenCopy.member.title} ${String(memberNumber)} · ${screenCopy.deal.maximumContribution}`,
-  );
+function contributionField(memberNumber: number): HTMLElement {
+  const member = screen.getByRole('group', {
+    name: `${screenCopy.member.title} ${String(memberNumber)}`,
+  });
+  return within(member).getByLabelText(moneyLabel(screenCopy.deal.maximumContribution));
 }
 
 async function openReference(path: string): Promise<string> {
@@ -86,17 +87,17 @@ test('exports the dossier with the sections the person chose', async () => {
 
 test('simulates another group without changing the deal', async () => {
   await openReference('group-simulation');
-  expect(screen.getByLabelText(contributionLabel(1))).toHaveValue('40.000,00');
-  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), 'muito');
-  expect(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER))).toHaveValue('');
-  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), '1,2,3');
-  expect(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER))).toHaveValue('1,23');
-  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), ',');
+  expect(contributionField(1)).toHaveValue('40.000,00');
+  typeInto(contributionField(NEW_MEMBER_NUMBER), 'muito');
+  expect(contributionField(NEW_MEMBER_NUMBER)).toHaveValue('');
+  typeInto(contributionField(NEW_MEMBER_NUMBER), '1,2,3');
+  expect(contributionField(NEW_MEMBER_NUMBER)).toHaveValue('1,23');
+  typeInto(contributionField(NEW_MEMBER_NUMBER), ',');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
     problemTexts.contributions ?? '',
   );
-  typeInto(screen.getByLabelText(contributionLabel(NEW_MEMBER_NUMBER)), '35.000,00');
+  typeInto(contributionField(NEW_MEMBER_NUMBER), '35.000,00');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   const result = await screen.findByRole('heading', { name: screenCopy.scenario.simulationResult });
   const panel = result.closest('section') ?? document.body;

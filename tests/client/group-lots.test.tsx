@@ -142,7 +142,7 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
     `${propertyKindLabel(PropertyKind.HOUSE)} · ${sampleStreetAddress}`,
   );
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.move }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: moveLotsTitle(1) }));
   const moveDialog = await loadedDialog(
     await screen.findByRole('dialog', { name: moveLotsTitle(1) }),
   );
@@ -165,7 +165,7 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
   ).resolves.toBeVisible();
   const refreshed = await screen.findByRole('button', { name: menuName });
   fireEvent.click(refreshed);
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.archive }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: archiveTitle(1) }));
   const confirm = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
   expect(within(confirm).getByText(archiveText(1))).toBeVisible();
   expect(within(confirm).getByRole('listitem')).toHaveTextContent(
@@ -228,7 +228,7 @@ test(
     await openedLongList();
     fireEvent.click(screen.getByRole('button', { name: copy.action.select }));
     fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-    fireEvent.click(screen.getByRole('button', { name: copy.action.archive }));
+    fireEvent.click(screen.getByRole('button', { name: archiveTitle(LONG_LIST_COUNT) }));
     await expect(screen.findByText(problemTexts.selection ?? '')).resolves.toBeVisible();
     expect(screen.queryByRole('alertdialog')).toBeNull();
   },

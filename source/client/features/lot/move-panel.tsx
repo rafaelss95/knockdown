@@ -46,7 +46,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         route="move"
         title={moveLotsTitle(1)}
         triggerIcon={ArrowRightIcon}
-        triggerLabel={copy.action.move}
+        triggerLabel={moveLotsTitle(1)}
         triggerSize={ButtonSize.SMALL}
       >
         <MoveFields current={current} />

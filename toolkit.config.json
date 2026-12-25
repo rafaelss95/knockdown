@@ -1,0 +1,29 @@
+{
+  "pages": [
+    { "name": "account-deletion", "path": "/account/delete" },
+    { "name": "bids", "path": "/groups/id-4/bids" },
+    { "name": "check", "path": "/opportunities/id-5?tab=check" },
+    { "name": "dossier", "path": "/opportunities/id-5/dossier" },
+    { "name": "funnel", "path": "/groups/id-4/funnel" },
+    { "name": "groups", "path": "/groups" },
+    { "name": "imports", "path": "/groups/id-4/import" },
+    { "name": "lot", "path": "/opportunities/id-5" },
+    { "name": "lots", "path": "/groups/id-4" },
+    { "name": "members", "path": "/groups/id-4/settings" },
+    { "name": "not-found", "path": "/missing" },
+    { "name": "onboarding", "path": "/onboarding" },
+    { "name": "simulation", "path": "/opportunities/id-5/group-simulation" },
+    { "name": "terms", "path": "/terms" },
+    { "name": "vocabulary", "path": "/vocabulary" }
+  ],
+  "previewArguments": ["--import", "tsx", "tests/screens/screen-server.ts"],
+  "skippedPageChecks": {
+    "page-head": "every screen sits behind the login, no search engine reads it",
+    "page-load": "check:bundle keeps the size of the entry and of every screen",
+    "reduced-motion": "a press shrinks a control at once there, no movement plays",
+    "script-order": "every screen sits behind the login, no search engine reads it",
+    "search-file": "every screen sits behind the login, no search engine reads it",
+    "tooltip": "the tooltip opens under the pointer by design, the source check requires it",
+    "touch-area": "the canvas draws its controls from 28 to 36 pixels, over the 24 of axe"
+  }
+}

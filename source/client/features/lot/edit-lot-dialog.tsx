@@ -9,7 +9,7 @@ import { PenIcon } from '#source/client/design-system/icon';
 import { newLotFrom } from '#source/client/features/common/new-lot-request';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatShortMoment } from '#source/client/format';
-import { editLotTitle, lastModifiedText } from '#source/client/texts/sentences';
+import { lastModifiedText } from '#source/client/texts/sentences';
 
 export const EDIT_LOT_ROUTE = 'edit-lot';
 const NewLotFields = lazy(async () =>
@@ -30,7 +30,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       onSubmit={async (form) => action.run(async () => editLot(opportunity.id, newLotFrom(form)))}
       problems={action.problems()}
       route={EDIT_LOT_ROUTE}
-      title={editLotTitle(opportunity.lot.sourceIdentifier)}
+      title={copy.lot.edit}
       triggerIcon={PenIcon}
       triggerLabel={copy.lot.edit}
       triggerLook={ButtonLook.SECONDARY}

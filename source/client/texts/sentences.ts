@@ -196,10 +196,6 @@ export function archivedLineText(date: string, name: string): string {
   return name.length === 0 ? `arquivado em ${date}` : `arquivado em ${date} por ${name}`;
 }
 
-export function editLotTitle(identifier: string): string {
-  return `Editar lote ${identifier}`;
-}
-
 export function lastModifiedText(moment: string): string {
   return `Última modificação em ${moment}`;
 }

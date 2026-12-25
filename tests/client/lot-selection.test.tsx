@@ -82,7 +82,7 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
 }
 
 async function moveChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.move }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: moveLotsTitle(chosenCount) }));
   const dialog = await shownMoveDialog(chosenCount);
   await chooseOption(within(dialog).getByLabelText(copy.funnel.stage), funnelColumnLabel(column));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
@@ -182,7 +182,9 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
   fireEvent.click(lotCheck(first));
   fireEvent.click(lotCheck(second));
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.archive }));
+  fireEvent.click(
+    within(selectionBar()).getByRole('button', { name: archiveTitle(ARCHIVED_COUNT) }),
+  );
   const confirmation = await screen.findByRole('alertdialog', {
     name: archiveTitle(ARCHIVED_COUNT),
   });
@@ -205,10 +207,10 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(lotCheck(first));
-  expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
-  expect(within(selectionBar()).queryByRole('button', { name: copy.action.move })).toBeNull();
+  expect(within(selectionBar()).queryByRole('button', { name: archiveTitle(1) })).toBeNull();
+  expect(within(selectionBar()).queryByRole('button', { name: moveLotsTitle(1) })).toBeNull();
   fireEvent.click(lotCheck(third));
-  for (const name of [copy.action.archive, copy.action.move]) {
+  for (const name of [archiveTitle(CHOSEN_PAIR_COUNT), moveLotsTitle(CHOSEN_PAIR_COUNT)]) {
     expect(within(selectionBar()).getByRole('button', { name })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -234,7 +236,7 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     'true',
   );
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  for (const name of [copy.action.archive, copy.action.move]) {
+  for (const name of [archiveTitle(ARCHIVED_COUNT), moveLotsTitle(ARCHIVED_COUNT)]) {
     expect(within(selectionBar()).queryByRole('button', { name })).toBeNull();
   }
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
@@ -254,7 +256,7 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
   ).toBeNull();
-  for (const name of [copy.action.archive, copy.action.move]) {
+  for (const name of [archiveTitle(0), moveLotsTitle(0)]) {
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
@@ -272,7 +274,7 @@ test('keeps the move dialog of a lot in the address until it closes', async () =
   const { groupId } = await groupWithThreeLots();
   const [, second = ''] = streets;
   openApplication(`/groups/${groupId}`);
-  const menu = await pressLotMenu(second, copy.action.move);
+  const menu = await pressLotMenu(second, moveLotsTitle(1));
   const dialog = await shownMoveDialog();
   expect(window.location.search).toBe('?dialog=move');
   fireEvent.keyDown(dialog, { key: 'Escape' });
@@ -287,7 +289,7 @@ test('acts on the lot whose menu opened the dialog and gives the focus back to t
   const { groupId, ports } = await groupWithThreeLots();
   const [first = '', second = '', third = ''] = streets;
   openApplication(`/groups/${groupId}`);
-  const firstMenu = await pressLotMenu(first, copy.action.move);
+  const firstMenu = await pressLotMenu(first, moveLotsTitle(1));
   const dialog = await shownMoveDialog();
   expect(within(dialog).getByRole('listitem')).toHaveTextContent(apartmentTitle(first));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
@@ -295,14 +297,14 @@ test('acts on the lot whose menu opened the dialog and gives the focus back to t
   await waitFor(() => {
     expect(firstMenu).toHaveFocus();
   });
-  const thirdMenu = await pressLotMenu(third, copy.action.archive);
+  const thirdMenu = await pressLotMenu(third, archiveTitle(1));
   const dropped = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
   expect(within(dropped).getByRole('listitem')).toHaveTextContent(apartmentTitle(third));
   fireEvent.click(within(dropped).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(thirdMenu).toHaveFocus();
   });
-  await pressLotMenu(second, copy.action.archive);
+  await pressLotMenu(second, archiveTitle(1));
   const confirmed = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
   expect(within(confirmed).getByRole('listitem')).toHaveTextContent(apartmentTitle(second));
   fireEvent.click(within(confirmed).getByRole('button', { name: copy.action.confirm }));
@@ -324,7 +326,7 @@ test('closes the dialog of a lot when the person goes back to another list', asy
       screen.queryByRole('button', { name: lotActionsLabel(apartmentTitle(second)) }),
     ).toBeNull();
   });
-  await pressLotMenu(first, copy.action.move);
+  await pressLotMenu(first, moveLotsTitle(1));
   await shownMoveDialog();
   window.history.back();
   await screen.findByRole('button', { name: lotActionsLabel(apartmentTitle(second)) });
@@ -343,7 +345,7 @@ test('shows a restore that fails in a toast and not in the dialog of another lot
   );
   openApplication(`/groups/${groupId}?status=active&status=archived`);
   await pressLotMenu(first, copy.action.restore);
-  await pressLotMenu(second, copy.action.move);
+  await pressLotMenu(second, moveLotsTitle(1));
   const dialog = await shownMoveDialog();
   answer.resolve(Response.json({ problems: ['archived'] }, { status: 400 }));
   await expect(shownToast()).resolves.toHaveTextContent(problemTexts.archived ?? '');
