@@ -5,7 +5,7 @@ import type { RecordReading } from '#source/domain/record-reading';
 import { caixaPhotoUrl } from '#source/adapters/caixa/caixa-format';
 import {
   enumArray,
-  enumMember,
+  enumColumn,
   integerColumn,
   nullableEnumColumn,
   nullableIntegerColumn,
@@ -86,7 +86,7 @@ function cityPricesOf(value: unknown): CityPrice[] {
 
 export function lotFromJson(text: string): Lot {
   const record = parseObject(text);
-  const source = enumMember(Object.values(LotSource), textColumn(record, 'source'));
+  const source = enumColumn(Object.values(LotSource), record, 'source');
   const sourceIdentifier = textColumn(record, 'sourceIdentifier');
   return {
     address: textColumn(record, 'address'),
@@ -98,7 +98,7 @@ export function lotFromJson(text: string): Lot {
     discountInBasisPoints: nullableIntegerColumn(record, 'discountInBasisPoints'),
     floorNumber: nullableIntegerColumn(record, 'floorNumber'),
     hasElevator: typeof record.hasElevator === 'boolean' ? record.hasElevator : null,
-    kind: enumMember(Object.values(PropertyKind), textColumn(record, 'kind')),
+    kind: enumColumn(Object.values(PropertyKind), record, 'kind'),
     link: textColumn(record, 'link'),
     neighborhood:
       typeof record.neighborhood === 'string'

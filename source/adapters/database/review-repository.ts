@@ -1,9 +1,10 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { ReviewRepository, StoredReview } from '#source/application/ports';
 import {
+  enumColumn,
   enumMember,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   parseTextArray,
   textColumn,
 } from '#source/adapters/database/rows';
@@ -40,7 +41,7 @@ export function reviewRepository(database: Database): ReviewRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => reviewFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => reviewFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
@@ -61,7 +62,7 @@ function reviewFrom(row: Row): StoredReview {
     createdBy: textColumn(row, 'created_by'),
     id: textColumn(row, 'id'),
     review: {
-      profession: enumMember(Object.values(Profession), textColumn(row, 'profession')),
+      profession: enumColumn(Object.values(Profession), row, 'profession'),
       professionalName: textColumn(row, 'professional_name'),
       registrationNumber: textColumn(row, 'registration_number'),
       reviewedOn: textColumn(row, 'reviewed_on'),

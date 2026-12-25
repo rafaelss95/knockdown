@@ -8,9 +8,9 @@ import type {
 } from '#source/application/ports';
 import {
   booleanColumn,
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -76,7 +76,9 @@ export function scenarioRepository(database: Database): ScenarioRepository {
           .bind(groupId)
           .all(),
       ]);
-      const linesByOpportunity = groupedByOpportunity(lines.results, (row) => costLineFrom(row));
+      const linesByOpportunity = groupedBy(lines.results, 'opportunity_id', (row) =>
+        costLineFrom(row),
+      );
       const found = new Map<string, StoredScenario>();
       for (const row of scenarios.results) {
         const opportunityId = textColumn(row, 'opportunity_id');
@@ -159,10 +161,7 @@ function scenarioFrom(row: Row, costLines: readonly StoredCostLine[]): StoredSce
     monthsToSale: nullableIntegerColumn(row, 'months_to_sale'),
     plannedBidInCents: nullableIntegerColumn(row, 'planned_bid_cents'),
     salePriceEvidence: {
-      evidenceClass: enumMember(
-        Object.values(EvidenceClass),
-        textColumn(row, 'sale_price_evidence_class'),
-      ),
+      evidenceClass: enumColumn(Object.values(EvidenceClass), row, 'sale_price_evidence_class'),
       source: textColumn(row, 'sale_price_source'),
     },
     salePriceInCents: nullableIntegerColumn(row, 'sale_price_cents'),
@@ -174,15 +173,15 @@ function costLineFrom(row: Row): StoredCostLine {
   return {
     amountInCents: nullableIntegerColumn(row, 'amount_cents'),
     evidence: {
-      evidenceClass: enumMember(Object.values(EvidenceClass), textColumn(row, 'evidence_class')),
+      evidenceClass: enumColumn(Object.values(EvidenceClass), row, 'evidence_class'),
       source: textColumn(row, 'evidence_source'),
     },
-    group: enumMember(Object.values(CostGroup), textColumn(row, 'cost_group')),
+    group: enumColumn(Object.values(CostGroup), row, 'cost_group'),
     id: textColumn(row, 'id'),
     isItemized: booleanColumn(row, 'is_itemized'),
-    kind: enumMember(Object.values(CostLineKind), textColumn(row, 'kind')),
+    kind: enumColumn(Object.values(CostLineKind), row, 'kind'),
     label: textColumn(row, 'label'),
     rateInBasisPoints: nullableIntegerColumn(row, 'rate_basis_points'),
-    timing: enumMember(Object.values(CostTiming), textColumn(row, 'timing')),
+    timing: enumColumn(Object.values(CostTiming), row, 'timing'),
   };
 }

@@ -2,7 +2,7 @@ import type { Database, Row } from '#source/adapters/database/database';
 import type { AuditStamp, CheckedSaleTerms, SaleTermsRepository } from '#source/application/ports';
 import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms';
 import {
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
   nullableIntegerColumn,
   nullableTextColumn,
@@ -80,12 +80,9 @@ function termsFrom(row: Row): SaleTerms {
     auctioneer: textColumn(row, 'auctioneer'),
     commissionRule: textColumn(row, 'commission_rule'),
     declaredDebts: textColumn(row, 'declared_debts'),
-    fgtsAcceptance: enumMember(Object.values(Acceptance), textColumn(row, 'fgts_acceptance')),
-    financingAcceptance: enumMember(
-      Object.values(Acceptance),
-      textColumn(row, 'financing_acceptance'),
-    ),
-    occupancy: enumMember(Object.values(Occupancy), textColumn(row, 'occupancy')),
+    fgtsAcceptance: enumColumn(Object.values(Acceptance), row, 'fgts_acceptance'),
+    financingAcceptance: enumColumn(Object.values(Acceptance), row, 'financing_acceptance'),
+    occupancy: enumColumn(Object.values(Occupancy), row, 'occupancy'),
     paymentRules: textColumn(row, 'payment_rules'),
     source: textColumn(row, 'source'),
     stages: stagesFrom(textColumn(row, 'stages')),

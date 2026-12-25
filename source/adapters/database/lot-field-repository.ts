@@ -3,9 +3,10 @@ import type { LotFieldRepository } from '#source/application/ports';
 import type { LotFieldValue } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
 import {
+  enumColumn,
   enumMember,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   textColumn,
 } from '#source/adapters/database/rows';
 import { SaleType } from '#source/domain/diligence';
@@ -39,7 +40,7 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => recordFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => recordFrom(row));
     },
     forOpportunities: async (opportunityIds) => {
       const { results } = await database
@@ -48,7 +49,7 @@ export function lotFieldRepository(database: Database): LotFieldRepository {
         )
         .bind(JSON.stringify(opportunityIds))
         .all();
-      return groupedByOpportunity(results, (row) => recordFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => recordFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
@@ -67,10 +68,10 @@ function recordFrom(row: Row): FieldVersion {
     authorName: textColumn(row, 'display_name'),
     createdAt: textColumn(row, 'created_at'),
     evidence: {
-      evidenceClass: enumMember(Object.values(EvidenceClass), textColumn(row, 'evidence_class')),
+      evidenceClass: enumColumn(Object.values(EvidenceClass), row, 'evidence_class'),
       source: textColumn(row, 'source'),
     },
-    field: enumMember(Object.values(LotField), textColumn(row, 'field')),
+    field: enumColumn(Object.values(LotField), row, 'field'),
     isFromList: false,
     value: valueFrom(textColumn(row, 'value')),
   };

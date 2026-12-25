@@ -1,9 +1,9 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { DealMember, DealRepository } from '#source/application/ports';
 import {
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   integerColumn,
   nullableIntegerColumn,
   textColumn,
@@ -28,7 +28,7 @@ export function dealRepository(database: Database): DealRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => memberFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => memberFrom(row));
     },
     save: async (opportunityId, members, stamp) => {
       await database.batch(
@@ -61,7 +61,7 @@ function memberFrom(row: Row): DealMember {
     joinOrder: integerColumn(row, 'join_order'),
     maximumContributionInCents: nullableIntegerColumn(row, 'maximum_contribution_cents'),
     personId: textColumn(row, 'person_id'),
-    role: enumMember(Object.values(MemberRole), textColumn(row, 'role')),
+    role: enumColumn(Object.values(MemberRole), row, 'role'),
     typedShareInBasisPoints: nullableIntegerColumn(row, 'typed_share_basis_points'),
   };
 }

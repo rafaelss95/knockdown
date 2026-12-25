@@ -1,6 +1,6 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { Invitation, InvitationRepository } from '#source/application/ports';
-import { enumMember, textColumn } from '#source/adapters/database/rows';
+import { enumColumn, textColumn } from '#source/adapters/database/rows';
 import { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/domain/invitation';
 
 export function invitationRepository(database: Database): InvitationRepository {
@@ -68,14 +68,11 @@ export function invitationRepository(database: Database): InvitationRepository {
 function invitationFrom(row: Row): Invitation {
   return {
     createdAt: textColumn(row, 'created_at'),
-    delivery: enumMember(Object.values(InvitationDeliveryStatus), textColumn(row, 'delivery')),
+    delivery: enumColumn(Object.values(InvitationDeliveryStatus), row, 'delivery'),
     email: textColumn(row, 'email'),
     groupId: textColumn(row, 'group_id'),
     id: textColumn(row, 'id'),
     invitedBy: textColumn(row, 'created_by'),
-    responseStatus: enumMember(
-      Object.values(InvitationResponseStatus),
-      textColumn(row, 'response_status'),
-    ),
+    responseStatus: enumColumn(Object.values(InvitationResponseStatus), row, 'response_status'),
   };
 }

@@ -7,7 +7,7 @@ import type {
 } from '#source/application/ports';
 import {
   booleanColumn,
-  enumMember,
+  enumColumn,
   nullableTextColumn,
   integerColumn,
   parseObject,
@@ -126,7 +126,7 @@ function activityFrom(row: Row): Activity {
     detail: detailFrom(textColumn(row, 'detail')),
     groupId: textColumn(row, 'group_id'),
     isAutomatic: booleanColumn(row, 'is_automatic'),
-    kind: enumMember(Object.values(ActivityKind), textColumn(row, 'kind')),
+    kind: enumColumn(Object.values(ActivityKind), row, 'kind'),
     opportunityId: nullableTextColumn(row, 'opportunity_id'),
   };
 }

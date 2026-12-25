@@ -1,9 +1,9 @@
 import type { Database, Row } from '#source/adapters/database/database';
 import type { Bid, BidRepository } from '#source/application/ports';
 import {
-  enumMember,
+  enumColumn,
   GROUP_OPPORTUNITIES,
-  groupedByOpportunity,
+  groupedBy,
   integerColumn,
   nullableEnumColumn,
   nullableIntegerColumn,
@@ -42,7 +42,7 @@ export function bidRepository(database: Database): BidRepository {
         )
         .bind(groupId)
         .all();
-      return groupedByOpportunity(results, (row) => bidFrom(row));
+      return groupedBy(results, 'opportunity_id', (row) => bidFrom(row));
     },
     forOpportunity: async (opportunityId) => {
       const { results } = await database
@@ -98,10 +98,7 @@ function bidFrom(row: Row): Bid {
     opportunityId: textColumn(row, 'opportunity_id'),
     paymentMethod: nullableEnumColumn(Object.values(PaymentMethod), row, 'payment_method'),
     profitInCents: nullableIntegerColumn(row, 'profit_cents'),
-    progressStatus: enumMember(
-      Object.values(BidProgressStatus),
-      textColumn(row, 'progress_status'),
-    ),
+    progressStatus: enumColumn(Object.values(BidProgressStatus), row, 'progress_status'),
     stageNumber: nullableIntegerColumn(row, 'stage_number'),
     updatedAt: textColumn(row, 'updated_at'),
   };
