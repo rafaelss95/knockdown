@@ -77,27 +77,20 @@ export function useFunnelMoves(
     const move = async (card: LaneCard, to: FunnelColumn, reason: string): Promise<void> => {
       const { id: opportunityId, lot } = card.item.opportunity;
       const isAsked = view.current().pending?.card.item.opportunity.id === opportunityId;
+      const waiting: Placement = { column: to, isWaiting: true };
       change({ busyId: opportunityId, chooserId: null, movedId: opportunityId, problems: null });
       if (!isAsked) {
-        setPlacements((current) =>
-          new Map(current).set(opportunityId, {
-            column: to,
-            earlier: current.get(opportunityId) ?? null,
-            isWaiting: true,
-          }),
-        );
+        setPlacements((current) => withWaiting(current, opportunityId, waiting));
       }
       try {
         const moved = await moveCard(opportunityId, { reason, to });
         const column = moved.opportunity.funnelColumn;
         change({ pending: null });
-        setPlacements((current) =>
-          new Map(current).set(opportunityId, { column, earlier: null, isWaiting: false }),
-        );
+        setPlacements((current) => withAnswer(current, opportunityId, { column, waiting }));
         setAnnouncement(movedText(lotTitle(lot), column));
         onMoved();
       } catch (error) {
-        setPlacements((current) => withoutWaiting(current, opportunityId));
+        setPlacements((current) => withoutWaiting(current, opportunityId, waiting));
         change({ problems: { opportunityId, problems: problemsOf(error) } });
       } finally {
         change({ busyId: null });
@@ -152,28 +145,50 @@ function keptLots(earlier: readonly FunnelLot[], lots: readonly FunnelLot[]): re
 
 function waitingPlacements(placements: Placements): Placements {
   return new Map(
-    [...placements]
-      .filter(([, placement]) => placement.isWaiting)
-      .map(([opportunityId, placement]) => [opportunityId, { ...placement, earlier: null }]),
+    [...placements].map(([opportunityId, placed]) => [
+      opportunityId,
+      placed.filter((each) => each.isWaiting),
+    ]),
   );
 }
 
-function withoutWaiting(placements: Placements, opportunityId: string): Placements {
-  const placement = placements.get(opportunityId);
-  if (placement?.isWaiting !== true) {
-    return placements;
-  }
-  const next = new Map(placements);
-  if (placement.earlier == null) {
-    next.delete(opportunityId);
-    return next;
-  }
-  return next.set(opportunityId, placement.earlier);
+function withWaiting(
+  placements: Placements,
+  opportunityId: string,
+  waiting: Placement,
+): Placements {
+  return new Map(placements).set(opportunityId, [
+    ...(placements.get(opportunityId) ?? []),
+    waiting,
+  ]);
+}
+
+function withAnswer(placements: Placements, opportunityId: string, answer: MoveAnswer): Placements {
+  const placed = placements.get(opportunityId) ?? [];
+  const later = placed.includes(answer.waiting)
+    ? placed.slice(placed.indexOf(answer.waiting) + 1)
+    : [];
+  return new Map(placements).set(opportunityId, [
+    { column: answer.column, isWaiting: false },
+    ...later,
+  ]);
+}
+
+function withoutWaiting(
+  placements: Placements,
+  opportunityId: string,
+  waiting: Placement,
+): Placements {
+  const placed = placements.get(opportunityId) ?? [];
+  return new Map(placements).set(
+    opportunityId,
+    placed.filter((each) => each !== waiting),
+  );
 }
 
 function cardsByLane(lots: readonly FunnelLot[], placements: Placements): FunnelMoves['lanes'] {
   const cards = lots.map((item) => ({
-    column: placements.get(item.opportunity.id)?.column ?? item.opportunity.funnelColumn,
+    column: placements.get(item.opportunity.id)?.at(-1)?.column ?? item.opportunity.funnelColumn,
     item,
   }));
   return new Map(
@@ -228,9 +243,11 @@ export type BoardView = {
 
 type LoadedLots = { lots: readonly FunnelLot[]; source: readonly FunnelLot[] };
 
-type Placement = { column: FunnelColumn; earlier: Placement | null; isWaiting: boolean };
+type Placement = { column: FunnelColumn; isWaiting: boolean };
 
-type Placements = ReadonlyMap<string, Placement>;
+type Placements = ReadonlyMap<string, readonly Placement[]>;
+
+type MoveAnswer = { column: FunnelColumn; waiting: Placement };
 
 type CardProblems = { opportunityId: string; problems: readonly string[] };
 

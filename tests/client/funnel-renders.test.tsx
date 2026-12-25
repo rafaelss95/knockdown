@@ -124,6 +124,27 @@ test('puts a refused move back where the last loaded board has the card', async 
   });
 });
 
+test('keeps the waiting move of a card while its other move is refused', async () => {
+  const { cards } = await openedBoard();
+  const [answered, moved] = cards;
+  const refusals = heldRefusalsOf(moved);
+  await chooseLane(moved, copy.funnel.laneAnalysis);
+  await chooseLane(moved, copy.funnel.laneReady);
+  await moveToAnalysis(answered);
+  refusals.shift()?.();
+  await expect(shownToast()).resolves.toBeVisible();
+  expect(laneOf(moved)).toBe(FunnelColumn.READY_TO_BID);
+  await chooseLane(moved, copy.funnel.laneAnalysis);
+  refusals.pop()?.();
+  await waitFor(() => {
+    expect(laneOf(moved)).toBe(FunnelColumn.READY_TO_BID);
+  });
+  refusals.pop()?.();
+  await waitFor(() => {
+    expect(laneOf(moved)).toBe(FunnelColumn.DISCOVERED);
+  });
+});
+
 test('puts a refused move back in the lane of the move before it', async () => {
   const { cards } = await openedBoard();
   const [moved] = cards;
@@ -134,9 +155,7 @@ test('puts a refused move back in the lane of the move before it', async () => {
       ? Response.json({ problems: [] }, { status: REFUSED_STATUS })
       : workerFetch(input, options),
   );
-  const card = document.querySelector(`[data-card="${cardId(moved)}"]`) ?? undefined;
-  fireEvent.click(handleOf(card));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneReady }));
+  await chooseLane(moved, copy.funnel.laneReady);
   await expect(shownToast()).resolves.toBeVisible();
   expect(laneOf(moved)).toBe(FunnelColumn.IN_ANALYSIS);
 });
@@ -170,11 +189,32 @@ async function heldMoveToAnalysis(card: Element | undefined): Promise<() => void
     }
     return workerFetch(input, options);
   });
-  fireEvent.click(handleOf(card));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
+  await chooseLane(card, copy.funnel.laneAnalysis);
   return () => {
     held.resolve(null);
   };
+}
+
+function heldRefusalsOf(card: Element | undefined): (() => void)[] {
+  const workerFetch = window.fetch;
+  const refusals: (() => void)[] = [];
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+    if (!input.includes(cardId(card))) {
+      return workerFetch(input, options);
+    }
+    const refusal = Promise.withResolvers<Response>();
+    refusals.push(() => {
+      refusal.resolve(Response.json({ problems: [] }, { status: REFUSED_STATUS }));
+    });
+    return refusal.promise;
+  });
+  return refusals;
+}
+
+async function chooseLane(card: Element | undefined, name: string): Promise<void> {
+  const shown = document.querySelector(`[data-card="${cardId(card)}"]`) ?? undefined;
+  fireEvent.click(handleOf(shown));
+  fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
 
 async function moveForOthers(
@@ -186,8 +226,7 @@ async function moveForOthers(
 }
 
 async function moveToAnalysis(card: Element | undefined): Promise<void> {
-  fireEvent.click(handleOf(card));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
+  await chooseLane(card, copy.funnel.laneAnalysis);
   await expect(
     screen.findByText(movedText(cardTitle(card), FunnelColumn.IN_ANALYSIS)),
   ).resolves.toBeDefined();
