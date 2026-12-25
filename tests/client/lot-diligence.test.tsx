@@ -454,3 +454,20 @@ test('sums up the property and sends each pending item to the check tab', async 
   });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
 });
+
+test('goes to the facts of the check tab only once the tab shows them', async () => {
+  const scroll = vi.fn<() => void>();
+  Element.prototype.scrollIntoView = scroll;
+  await openNewLot();
+  vi.stubGlobal('requestAnimationFrame', (draw: FrameRequestCallback) => {
+    draw(0);
+    return 0;
+  });
+  fireEvent.click(
+    within(panelSection(screenCopy.task.pendingTitle)).getByRole('button', {
+      name: startingWith(missingDataText(MISSING_DATA_COUNT)),
+    }),
+  );
+  const facts = await screen.findByRole('heading', { level: 2, name: copy.lot.facts });
+  expect(scroll.mock.contexts).toEqual([facts]);
+});

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import type { LotPageView } from '#source/contract/api';
@@ -89,12 +89,20 @@ function LotContent(props: LotContentProps): ReactNode {
     setTab(LotTab.DECIDE);
     setIsRecordingBid(true);
   };
+  const awaitedAnchor = useRef<LotAnchor | null>(null);
   const check = (anchor: LotAnchor): void => {
+    awaitedAnchor.current = anchor;
     setTab(LotTab.CHECK);
-    requestAnimationFrame(() => {
-      document.querySelector(`#${anchor}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   };
+  useEffect(() => {
+    if (awaitedAnchor.current == null || tab !== LotTab.CHECK) {
+      return;
+    }
+    document
+      .querySelector(`#${awaitedAnchor.current}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    awaitedAnchor.current = null;
+  }, [tab]);
   const content = (): ReactNode => {
     switch (tab) {
       case LotTab.CHECK:
