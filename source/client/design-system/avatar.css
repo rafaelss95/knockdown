@@ -19,18 +19,7 @@
   color: var(--color-text);
 }
 
-.avatar .icon {
-  height: 0.875rem;
-  width: 0.875rem;
-}
-
-.avatar[data-size="medium"] {
-  height: 1.75rem;
-  width: 1.75rem;
-}
-
 .avatar[data-size="small"] {
-  font-size: var(--font-size-caption);
   height: 1.5rem;
   width: 1.5rem;
 }
@@ -40,7 +29,6 @@
 }
 
 .avatar[data-size="large"] {
-  font-size: var(--font-size-caption);
   height: 2.125rem;
   width: 2.125rem;
 }

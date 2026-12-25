@@ -12,23 +12,9 @@ export enum LotEditProblem {
 export function editedLot(lot: Lot, edit: LotEdit): Lot {
   return {
     ...lot,
-    address: edit.address,
-    appraisalValueInCents: edit.appraisalValueInCents,
-    bathroomCount: edit.bathroomCount,
-    bedroomCount: edit.bedroomCount,
+    ...edit,
     city: edit.city.length === 0 ? null : edit.city,
-    description: edit.description,
-    floorNumber: edit.floorNumber,
     kind: edit.kind ?? lot.kind,
-    link: edit.link,
-    neighborhood: edit.neighborhood,
-    parkingSpaceCount: edit.parkingSpaceCount,
-    priceInCents: edit.priceInCents,
-    privateAreaInSquareDecimeters: edit.privateAreaInSquareDecimeters,
-    recordNumber: edit.recordNumber,
-    saleType: edit.saleType,
-    state: edit.state,
-    totalAreaInSquareDecimeters: edit.totalAreaInSquareDecimeters,
   };
 }
 

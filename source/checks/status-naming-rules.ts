@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { isScriptFile, scriptKindForPath } from '#source/checks/file-kinds';
+import { isScriptFile, parsedScript } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
 const lifecycleMembers = ['ACTIVE', 'ARCHIVED'] as const;
@@ -17,9 +17,7 @@ export function statusNamingProblems(root: string): readonly string[] {
 }
 
 export function statusNamingProblemsIn(files: readonly SourceText[]): readonly string[] {
-  const trees = files.map(({ filePath, text }) =>
-    ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, scriptKindForPath(filePath)),
-  );
+  const trees = files.map(({ filePath, text }) => parsedScript(filePath, text));
   const enums = trees.flatMap((tree) => statusEnums(tree));
   const lifecycleNames = new Set<string>();
   for (const declaration of enums) {

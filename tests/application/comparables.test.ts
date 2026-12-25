@@ -5,14 +5,12 @@ import {
   removeComparable,
   useComparablePrice,
 } from '#source/application/comparables';
-import { importLots } from '#source/application/list-import';
 import { showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
-import { ownerGroup } from '#tests/support/lot-setup';
-import { sampleLot } from '#tests/support/ports';
+import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;
@@ -25,15 +23,11 @@ const LISTING_COUNT = 3;
 
 async function lotWithArea(area: number | null): Promise<LotSetup> {
   const { group, owner, ports } = await ownerGroup();
-  await importLots(
-    ports,
-    owner,
-    group.id,
-    [sampleLot({ privateAreaInSquareDecimeters: area, totalAreaInSquareDecimeters: area })],
-    'list.csv',
-  );
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  return { groupId: group.id, opportunityId: opportunity?.id ?? '', owner, ports };
+  const opportunity = await importedSampleLot(ports, owner, group.id, {
+    privateAreaInSquareDecimeters: area,
+    totalAreaInSquareDecimeters: area,
+  });
+  return { groupId: group.id, opportunityId: opportunity.id, owner, ports };
 }
 
 function listing(priceInCents: number): Parameters<typeof addComparable>[3] {

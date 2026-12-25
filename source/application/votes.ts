@@ -1,12 +1,13 @@
 import type { InferOutput } from 'valibot';
 import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
 import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports';
-import type { ApprovedAmount, Tally } from '#source/domain/decision';
+import type { ApprovedAmount, Voter } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
+import { memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
 import { namesFor } from '#source/application/names';
-import { ruleFor } from '#source/application/people';
+import { ruleAmong, ruleFor } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { votersFor } from '#source/application/voters';
 import { ActivityKind } from '#source/domain/activity';
@@ -15,7 +16,6 @@ import {
   DecisionOutcome,
   DecisionRule,
   DecisionSubject,
-  defaultRule,
   isCeilingSubject,
   proposalRule,
   proposalVotes,
@@ -37,7 +37,7 @@ export async function castVote(
   opportunityId: string,
   subject: DecisionSubject,
   choice: VoteChoice,
-): Promise<VoteResult> {
+): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const amountInCents = await votedAmount(ports, opportunity, subject);
   const earlier = await countedVotes(ports, opportunity.id, subject);
@@ -54,23 +54,14 @@ export async function castVote(
     rule,
     subject,
   });
-  await ports.activities.add({
-    createdAt: now,
-    createdBy: actor.id,
-    detail: amountInCents == null ? { choice, subject } : { amountInCents, choice, subject },
-    groupId: opportunity.groupId,
-    isAutomatic: false,
-    kind: ActivityKind.VOTE_CAST,
-    opportunityId: opportunity.id,
-  });
-  const people = await ports.groups.members(opportunity.groupId);
-  const voters = votersFor(
-    people,
-    await ports.deals.members(opportunity.id),
-    opportunity.shareMode,
+  await ports.activities.add(
+    memberActivity(actor, opportunity, ActivityKind.VOTE_CAST, now, {
+      amountInCents,
+      choice,
+      subject,
+    }),
   );
-  const tally = tallyVotes(rule, voters, await countedVotes(ports, opportunity.id, subject));
-  return { opportunity: await settleOpportunity(ports, opportunity), tally };
+  return settleOpportunity(ports, opportunity);
 }
 
 export async function approvedCeiling(
@@ -103,7 +94,6 @@ export async function groupDecisions(
       [...votesByLot.values()].flat().map((vote) => vote.personId),
     ),
   );
-  const nameOf = (personId: string): string => names.get(personId) ?? '';
   const decisions: GroupDecision[] = [];
   for (const opportunity of await ports.opportunities.forGroup(groupId)) {
     if (opportunity.archive != null) {
@@ -123,22 +113,14 @@ export async function groupDecisions(
         dealMembers.get(opportunity.id) ?? [],
         opportunity.shareMode,
       );
-      const rule = proposalRule(votes, latest.rule);
-      const tally = tallyVotes(rule, voters, votes);
       decisions.push({
-        againstNames: votersOf(votes, VoteChoice.AGAINST).map((personId) => nameOf(personId)),
-        amountInCents: latest.amountInCents,
+        ...decisionView(latest.subject, votes, latest.rule, voters, names),
         decidedAt: votes.reduce(
           (accumulator, vote) => (vote.createdAt > accumulator ? vote.createdAt : accumulator),
           '',
         ),
-        forNames: votersOf(votes, VoteChoice.FOR).map((personId) => nameOf(personId)),
         lotIdentifier: opportunity.lot.sourceIdentifier,
         opportunityId: opportunity.id,
-        outcome: tally.outcome,
-        rule,
-        subject: latest.subject,
-        waitingNames: tally.pendingPersonIds.map((personId) => nameOf(personId)),
       });
     }
   }
@@ -192,26 +174,32 @@ export async function decisionViews(
     opportunity.groupId,
     subjectVotes.flatMap((entry) => entry.votes.map((vote) => vote.personId)),
   );
-  const nameOf = (personId: string): string => names.get(personId) ?? '';
   const rules = await ports.groups.rules(opportunity.groupId);
-  const views: DecisionView[] = [];
-  for (const { subject, votes } of subjectVotes) {
-    const rule = proposalRule(
-      votes,
-      rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject),
-    );
-    const tally = tallyVotes(rule, voters, votes);
-    views.push({
-      againstNames: votersOf(votes, VoteChoice.AGAINST).map((personId) => nameOf(personId)),
-      amountInCents: votes.at(-1)?.amountInCents ?? null,
-      forNames: votersOf(votes, VoteChoice.FOR).map((personId) => nameOf(personId)),
-      outcome: tally.outcome,
-      rule,
-      subject,
-      waitingNames: tally.pendingPersonIds.map((personId) => nameOf(personId)),
-    });
-  }
-  return views;
+  return subjectVotes.map(({ subject, votes }) =>
+    decisionView(subject, votes, ruleAmong(rules, subject), voters, names),
+  );
+}
+
+function decisionView(
+  subject: DecisionSubject,
+  votes: readonly StoredVote[],
+  currentRule: DecisionRule,
+  voters: readonly Voter[],
+  names: ReadonlyMap<string, string>,
+): DecisionView {
+  const namesOf = (personIds: readonly string[]): string[] =>
+    personIds.map((personId) => names.get(personId) ?? '');
+  const rule = proposalRule(votes, currentRule);
+  const tally = tallyVotes(rule, voters, votes);
+  return {
+    againstNames: namesOf(votersOf(votes, VoteChoice.AGAINST)),
+    amountInCents: votes.at(-1)?.amountInCents ?? null,
+    forNames: namesOf(votersOf(votes, VoteChoice.FOR)),
+    outcome: tally.outcome,
+    rule,
+    subject,
+    waitingNames: namesOf(tally.pendingPersonIds),
+  };
 }
 
 function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
@@ -241,8 +229,6 @@ export const groupDecisionPlaceSchema = object({
 });
 
 export type GroupDecision = DecisionView & GroupDecisionPlace;
-
-export type VoteResult = { opportunity: Opportunity; tally: Tally };
 
 export type DecisionView = InferOutput<typeof decisionViewSchema>;
 

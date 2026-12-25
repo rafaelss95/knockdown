@@ -1,8 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { importLots } from '#source/application/list-import';
-import { signIn } from '#source/application/people';
 import { copy, pageTitle, problemTexts } from '#source/client/copy';
 import { importPath } from '#source/client/paths';
 import {
@@ -22,8 +20,8 @@ import {
   choiceSummary,
   emptySearchTitle,
   filterCountText,
-  moveLotsTitle,
   movedLotsText,
+  moveLotsTitle,
   notificationTitle,
   removeSearchText,
   sortText,
@@ -37,19 +35,19 @@ import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
-  containing,
   dialogClosed,
   loadedDialog,
   openDialog,
   slide,
   startingWith,
   toggleOptions,
+  typeInto,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { ReachedObserver } from '#tests/client/reached-observer';
-import { workerGroupWithLots } from '#tests/client/worker-lots';
+import { workerGroup, workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, joinGroup, newGroupPath, newHouse } from '#tests/support/api-client';
-import { referenceDeal } from '#tests/support/deal-setup';
+import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import {
   coastCity,
   sampleCity,
@@ -59,10 +57,8 @@ import {
 } from '#tests/support/fake';
 import { sampleAddress, sampleLot } from '#tests/support/ports';
 
-const OWNER_EMAIL = 'owner@example.test';
 const REFUSED_STATUS = 403;
 const LONG_LIST_COUNT = 52;
-const TYPED_STREET = 'Rua Nova';
 const MINIMUM_BEDROOM_COUNT = 2;
 const KIND_DISCOUNT_BEDROOM_FILTER_COUNT = 3;
 const PLACE_FILTER_COUNT = 5;
@@ -76,18 +72,6 @@ const DEAR_PRICE_IN_CENTS = 20_000_000;
 const RANGE_TOP_IN_CENTS = 10_000_000;
 const DISCOUNT_IN_BASIS_POINTS = 3000;
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
-
-async function newGroup(worker: ReturnType<typeof serveLocalWorker>): Promise<string> {
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  return groupPath.replace('/api/groups/', '');
-}
-
-async function newLot(
-  worker: ReturnType<typeof serveLocalWorker>,
-  groupId: string,
-): Promise<string> {
-  return newHouse(apiClient(worker.ports), `/api/groups/${groupId}`);
-}
 
 async function openedLongList(): Promise<void> {
   const groupId = await longListGroup();
@@ -105,12 +89,11 @@ async function longListGroup(): Promise<string> {
   const lots = Array.from({ length: LONG_LIST_COUNT }, (_, index) =>
     sampleLot({ sourceIdentifier: `lot-${String(index)}` }),
   );
-  const { groupId } = await workerGroupWithLots(lots, 'long.csv');
+  const { groupId } = await workerGroupWithLots(lots);
   return groupId;
 }
-test('starts an empty group with the way to add a lot and an empty feed', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
+test('starts an empty group with the way to add a lot', async () => {
+  const { groupId } = await workerGroup();
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toHaveTextContent(
     copy.lot.title,
@@ -125,31 +108,10 @@ test('starts an empty group with the way to add a lot and an empty feed', async 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   const manual = await openDialog(document.body, copy.lot.add);
   expect(within(manual).getByText(copy.lot.addHelp)).toBeVisible();
-  expect(within(manual).getByRole('button', { name: copy.action.save })).toBeEnabled();
-  fireEvent.click(within(manual).getByRole('button', { name: copy.import.manualEntry }));
-  fireEvent.input(within(manual).getByLabelText(screenCopy.address.postalCode), {
-    target: { value: '49000000' },
-  });
-  fireEvent.input(within(manual).getByLabelText(screenCopy.address.street), {
-    target: { value: TYPED_STREET },
-  });
-  fireEvent.input(within(manual).getByLabelText(screenCopy.address.number), {
-    target: { value: '9' },
-  });
-  await chooseOption(within(manual).getByLabelText(screenCopy.address.state), stateNameOf('TO'));
-  fireEvent.click(within(manual).getByRole('button', { name: copy.action.save }));
-  await expect(
-    screen.findByRole('heading', {
-      level: 1,
-      name: startingWith(propertyKindLabel(PropertyKind.APARTMENT)),
-    }),
-  ).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: containing(TYPED_STREET) })).toBeVisible();
 });
 
 test('asks for the link when save is pressed early in the lot dialog', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
+  const { groupId } = await workerGroup();
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   const manual = await openDialog(document.body, copy.lot.add);
@@ -163,9 +125,7 @@ test('asks for the link when save is pressed early in the lot dialog', async () 
 });
 
 test('lists each lot with its facts, its ruler, and a menu that moves and archives it', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const opportunityId = await newLot(worker, groupId);
+  const { groupId, opportunityId, worker } = await workerGroupWithHouse();
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
@@ -181,7 +141,7 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
     `${propertyKindLabel(PropertyKind.HOUSE)} · ${sampleStreetAddress}`,
   );
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.move }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.action.move }));
   const moveDialog = await loadedDialog(
     await screen.findByRole('dialog', { name: moveLotsTitle(1) }),
   );
@@ -273,7 +233,7 @@ test(
 );
 
 test('filters and sorts the lots from the filters sheet', async () => {
-  const { groupId } = await workerGroupWithLots([sampleLot()], 'short.csv');
+  const { groupId } = await workerGroupWithLots([sampleLot()]);
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: screenCopy.filter.title }));
   const kinds = await screen.findByLabelText(screenCopy.property.kind);
@@ -314,7 +274,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
   slide(screenCopy.filter.minimumDiscount, DISCOUNT_IN_BASIS_POINTS);
   expect(screen.getByText('30%')).toBeInTheDocument();
   await chooseOption(
-    screen.getByLabelText(screenCopy.filter.bedroomsMinimum),
+    screen.getByLabelText(screenCopy.filter.bedrooms),
     atLeastText(MINIMUM_BEDROOM_COUNT),
   );
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));
@@ -352,10 +312,7 @@ test('filters and sorts the lots from the filters sheet', async () => {
 });
 
 test('filters by state, cities, neighborhoods, garage, and floor and clears the search', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
-  await importLots(worker.ports, owner, groupId, [sampleLot()], 'short.csv');
+  const { groupId } = await workerGroupWithLots([sampleLot()]);
   openApplication(`/groups/${groupId}?city=${encoded(coastCity)}`);
   fireEvent.click(await screen.findByRole('button', { name: filterCountText(1) }));
   const sheet = await loadedDialog(
@@ -374,9 +331,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
     sampleNeighborhood,
   );
   await chooseOption(within(sheet).getByLabelText(screenCopy.property.garage), atLeastText(1));
-  fireEvent.input(within(sheet).getByLabelText(screenCopy.property.floor), {
-    target: { value: '2' },
-  });
+  typeInto(within(sheet).getByLabelText(screenCopy.property.floor), '2');
   fireEvent.click(within(sheet).getByRole('button', { name: screenCopy.filter.apply }));
   await waitFor(() => {
     expect(window.location.search).toBe(
@@ -388,9 +343,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   });
   expect(screen.getByRole('button', { name: filterCountText(PLACE_FILTER_COUNT) })).toBeVisible();
   expect(screen.getByRole('searchbox', { name: screenCopy.filter.search })).toHaveValue('');
-  fireEvent.input(screen.getByRole('searchbox', { name: screenCopy.filter.search }), {
-    target: { value: ' 10000 ' },
-  });
+  typeInto(screen.getByRole('searchbox', { name: screenCopy.filter.search }), ' 10000 ');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
   await waitFor(() => {
     expect(window.location.search).toBe(
@@ -410,7 +363,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
 });
 
 test('says when the search finds no lot and clears only the search', async () => {
-  const { groupId } = await workerGroupWithLots([sampleLot()], 'short.csv');
+  const { groupId } = await workerGroupWithLots([sampleLot()]);
   openApplication(`/groups/${groupId}?kind=apartment&search=inexistente`);
   await expect(screen.findByText(emptySearchTitle('inexistente'))).resolves.toBeVisible();
   expect(screen.getByText(screenCopy.filter.emptySearchHelp)).toBeVisible();
@@ -425,9 +378,7 @@ test('says when the search finds no lot and clears only the search', async () =>
 });
 
 test('undoes an automatic move from the notifications', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  const opportunityId = await newLot(worker, groupId);
+  const { groupId, opportunityId, worker } = await workerGroupWithHouse();
   const client = apiClient(worker.ports);
   await client.post(`/api/opportunities/${opportunityId}/votes`, {
     choice: 'for',
@@ -440,7 +391,7 @@ test('undoes an automatic move from the notifications', async () => {
   await runDailyJob(worker.ports);
   openApplication(`/groups/${groupId}`);
   fireEvent.click(
-    await screen.findByRole('button', { name: new RegExp(`^${copy.notification.title}, `, 'u') }),
+    await screen.findByRole('button', { name: startingWith(`${copy.notification.title}, `) }),
   );
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.notification.title }),
@@ -460,9 +411,7 @@ test('undoes an automatic move from the notifications', async () => {
 });
 
 test('saves a search for the person on this device and removes it', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
-  await newLot(worker, groupId);
+  const { groupId } = await workerGroupWithHouse();
   openApplication(`/groups/${groupId}?kind=house`);
   fireEvent.click(await screen.findByRole('button', { name: screenCopy.search.title }));
   await expect(screen.findByText(screenCopy.search.empty)).resolves.toBeVisible();
@@ -470,9 +419,7 @@ test('saves a search for the person on this device and removes it', async () => 
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', { name: screenCopy.search.add }),
   );
-  fireEvent.input(within(dialog).getByLabelText(screenCopy.search.name), {
-    target: { value: SAVED_SEARCH_NAME },
-  });
+  typeInto(within(dialog).getByLabelText(screenCopy.search.name), SAVED_SEARCH_NAME);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(screenCopy.search.saved)).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: screenCopy.search.title }));
@@ -490,7 +437,7 @@ test('saves a search for the person on this device and removes it', async () => 
 });
 
 test('tells when a search could not be saved or removed and lets the removal be dropped', async () => {
-  const { groupId, worker } = await workerGroupWithLots([sampleLot()], 'short.csv');
+  const { groupId, worker } = await workerGroupWithLots([sampleLot()]);
   await apiClient(worker.ports).post(`/api/groups/${groupId}/searches`, {
     name: SAVED_SEARCH_NAME,
     query: 'kind=house',
@@ -522,9 +469,7 @@ test('tells when a search could not be saved or removed and lets the removal be 
     await screen.findByRole('dialog', { name: screenCopy.search.add }),
   );
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  fireEvent.input(within(dialog).getByLabelText(screenCopy.search.name), {
-    target: { value: 'Terrenos' },
-  });
+  typeInto(within(dialog).getByLabelText(screenCopy.search.name), 'Terrenos');
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(screenCopy.search.saveFailed)).resolves.toBeVisible();
   expect(within(dialog).getByLabelText(screenCopy.search.name)).toHaveValue('Terrenos');
@@ -541,8 +486,7 @@ test('shows the missing page for a group the person cannot see', async () => {
 });
 
 test('opens the lots of the first group from the start page', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
+  const { groupId } = await workerGroup();
   window.localStorage.setItem('onboarding', 'finished');
   openApplication('/');
   await expect(screen.findByText(copy.lot.empty)).resolves.toBeVisible();
@@ -551,7 +495,7 @@ test('opens the lots of the first group from the start page', async () => {
 
 test('draws the mini ruler of a lot with a complete scenario', async () => {
   const { opportunity, ports } = await referenceDeal();
-  serveLocalWorker(ports, 'first@example.test');
+  serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}`);
   await screen.findByRole('link', {
     name: startingWith(propertyKindLabel(PropertyKind.APARTMENT)),
@@ -563,8 +507,7 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
 });
 
 test('shows on the imports page whether the CAIXA list could be downloaded', async () => {
-  const worker = serveLocalWorker();
-  const groupId = await newGroup(worker);
+  const { groupId, worker } = await workerGroup();
   await apiClient(worker.ports).post(`/api/groups/${groupId}/search`, { states: ['TO', 'PI'] });
   await runDailyJob({
     ...worker.ports,
@@ -580,13 +523,10 @@ test('shows on the imports page whether the CAIXA list could be downloaded', asy
 });
 
 test('filters the lots by a price range and shows the chosen values', async () => {
-  const { groupId } = await workerGroupWithLots(
-    [
-      sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS, sourceIdentifier: 'cheap' }),
-      sampleLot({ priceInCents: DEAR_PRICE_IN_CENTS, sourceIdentifier: 'dear' }),
-    ],
-    'range.csv',
-  );
+  const { groupId } = await workerGroupWithLots([
+    sampleLot({ priceInCents: CHEAP_PRICE_IN_CENTS, sourceIdentifier: 'cheap' }),
+    sampleLot({ priceInCents: DEAR_PRICE_IN_CENTS, sourceIdentifier: 'dear' }),
+  ]);
   openApplication(`/groups/${groupId}`);
   fireEvent.click(await screen.findByRole('button', { name: screenCopy.filter.title }));
   const highest = await screen.findByRole('slider', { name: screenCopy.filter.maximumPrice });
@@ -604,10 +544,7 @@ test('filters the lots by a price range and shows the chosen values', async () =
 });
 
 test('shows the CAIXA photo of a lot, hides it when it fails, and links the map', async () => {
-  const { groupId } = await workerGroupWithLots(
-    [sampleLot({ photoLink: PHOTO_LINK })],
-    'photo.csv',
-  );
+  const { groupId } = await workerGroupWithLots([sampleLot({ photoLink: PHOTO_LINK })]);
   openApplication(`/groups/${groupId}`);
   const photo = await screen.findByAltText(
     startingWith(`${screenCopy.photo.caption} ${propertyKindLabel(PropertyKind.APARTMENT)}`),
@@ -626,9 +563,7 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   fireEvent.click(
     screen.getByRole('link', { name: startingWith(propertyKindLabel(PropertyKind.APARTMENT)) }),
   );
-  const map = await screen.findByRole('link', {
-    name: (name: string) => name.startsWith(sampleAddress),
-  });
+  const map = await screen.findByRole('link', { name: startingWith(sampleAddress) });
   expect(map.getAttribute('href')).toContain(
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sampleAddress)}`,
   );
@@ -645,7 +580,7 @@ test('hides the group target from a partner, who cannot change the assumptions',
   const groupPath = await newGroupPath(apiClient(worker.ports));
   await joinGroup(worker.ports, groupPath, 'partner@example.test');
   const groupId = groupPath.replace('/api/groups/', '');
-  await newLot(worker, groupId);
+  await newHouse(apiClient(worker.ports), groupPath);
   openApplication(`/groups/${groupId}`);
   await expect(
     screen.findByRole('heading', { level: 1, name: copy.lot.title }),

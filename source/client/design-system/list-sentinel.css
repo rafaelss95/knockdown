@@ -2,8 +2,6 @@
   align-items: center;
   color: var(--color-text-soft);
   display: flex;
-  font-size: var(--font-size-medium);
-  font-weight: 500;
   gap: 0.625rem;
   justify-content: center;
   min-height: 3.5rem;

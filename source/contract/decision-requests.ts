@@ -15,6 +15,7 @@ import {
   BODY_PROBLEM,
   checkField,
   enumField,
+  fieldsReader,
   listField,
   numberField,
   optionalEnumField,
@@ -36,9 +37,8 @@ const RULE_PROBLEM = 'rule';
 const SHARE_MODE_PROBLEM = 'share-mode';
 const VOTE_PROBLEM = 'vote';
 const selectionField = listField(textField(TextKind.CODE), SelectionProblem.SELECTION);
-export const parseBidProgressStatusRequest: RequestReader<BidProgressStatusRequest> = requestReader(
+export const parseBidProgressStatusRequest: RequestReader<BidProgressStatusRequest> = fieldsReader(
   object({ progressStatus: enumField(BidProgressStatus, BidProblem.PROGRESS_STATUS) }),
-  (fields) => fields,
 );
 
 export const parseBidRequest: RequestReader<BidRequest> = requestReader(
@@ -80,30 +80,26 @@ export const parseLotSelectionRequest: RequestReader<LotSelectionRequest> = requ
   (fields) => ({ opportunityIds: checkedSelection(fields.opportunityIds) }),
 );
 
-export const parseMoveRequest: RequestReader<MoveRequest> = requestReader(
+export const parseMoveRequest: RequestReader<MoveRequest> = fieldsReader(
   object({ reason: textField(TextKind.LINE), to: enumField(FunnelColumn, COLUMN_PROBLEM) }),
-  (fields) => fields,
 );
 
-export const parseRuleRequest: RequestReader<RuleRequest> = requestReader(
+export const parseRuleRequest: RequestReader<RuleRequest> = fieldsReader(
   object({
     rule: enumField(DecisionRule, RULE_PROBLEM),
     subject: enumField(DecisionSubject, RULE_PROBLEM),
   }),
-  (fields) => fields,
 );
 
-export const parseShareModeRequest: RequestReader<ShareModeRequest> = requestReader(
+export const parseShareModeRequest: RequestReader<ShareModeRequest> = fieldsReader(
   object({ shareMode: enumField(ShareMode, SHARE_MODE_PROBLEM) }),
-  (fields) => fields,
 );
 
-export const parseVoteRequest: RequestReader<VoteRequest> = requestReader(
+export const parseVoteRequest: RequestReader<VoteRequest> = fieldsReader(
   object({
     choice: enumField(VoteChoice, VOTE_PROBLEM),
     subject: enumField(DecisionSubject, VOTE_PROBLEM),
   }),
-  (fields) => fields,
 );
 
 function checkedSelection(opportunityIds: readonly string[]): readonly string[] {

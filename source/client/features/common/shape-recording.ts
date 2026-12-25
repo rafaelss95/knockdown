@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect } from 'react';
-import type { SkeletonShape } from '#source/client/design-system/skeleton';
+import { saveLocally } from '#source/client/design-system/save-locally';
 import { measuredShape } from '#source/client/design-system/skeleton-measure';
 import { isSmallScreen } from '#source/client/design-system/view-preference';
 import {
@@ -20,19 +20,11 @@ export function useShapeRecording(view: unknown): void {
       const page = document.querySelector(CONTENT_SELECTOR);
       const key = shapeKey(route, isSmallScreen());
       if (page != null) {
-        saveShape(key, measuredShape(page, { ...route.shape, ...storedShape(key) }));
+        const shape = measuredShape(page, { ...route.shape, ...storedShape(key) });
+        saveLocally(key, JSON.stringify(shape));
       }
     };
     record();
     return record;
   }, [route, view]);
-}
-
-function saveShape(key: string, shape: SkeletonShape): boolean {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(shape));
-    return true;
-  } catch {
-    return false;
-  }
 }

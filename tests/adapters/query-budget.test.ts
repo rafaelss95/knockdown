@@ -1,11 +1,10 @@
 import { expect, test } from 'vitest';
-import { importLots } from '#source/application/list-import';
 import { createGroup, signIn } from '#source/application/people';
 import { GroupRole } from '#source/domain/group';
 import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { apiClient } from '#tests/support/api-client';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
-import { ownerGroup } from '#tests/support/lot-setup';
+import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 

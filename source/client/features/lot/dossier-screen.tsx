@@ -145,7 +145,7 @@ function FactsTable(props: DossierPartProps): ReactNode {
         columns={factColumns}
         name="dossier-facts"
         rowKey={(entry) => entry.field}
-        rows={props.view.fields}
+        rows={props.view.analysis.fields}
       />
     </Panel>
   );

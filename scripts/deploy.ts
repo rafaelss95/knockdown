@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { wrangler, writtenDeployConfiguration } from '#scripts/cloudflare';
-import { databaseName, deploySettings } from '#source/checks/deployment';
+import { DATABASE_NAME, deploySettings } from '#source/checks/deployment';
 
 const settings = deploySettings(process.env);
 if (settings == null) {
@@ -19,7 +19,7 @@ if (settings == null) {
       'd1',
       'migrations',
       'apply',
-      databaseName(),
+      DATABASE_NAME,
       '--remote',
       '--config',
       configurationFile,

@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
-const skippedDirectoryNames = new Set([
+const skippedNames = new Set([
   '.git',
   '.vitest',
   '.wrangler',
@@ -14,11 +14,12 @@ const skippedDirectoryNames = new Set([
 function collectRelativePaths(root: string, prefix: string): readonly string[] {
   const collected: string[] = [];
   for (const entry of readdirSync(join(root, prefix), { encoding: 'utf8', withFileTypes: true })) {
+    if (skippedNames.has(entry.name)) {
+      continue;
+    }
     const relativePath = prefix.length > 0 ? join(prefix, entry.name) : entry.name;
     if (entry.isDirectory()) {
-      if (!skippedDirectoryNames.has(entry.name)) {
-        collected.push(...collectRelativePaths(root, relativePath));
-      }
+      collected.push(...collectRelativePaths(root, relativePath));
       continue;
     }
     collected.push(relativePath);
@@ -29,10 +30,6 @@ function collectRelativePaths(root: string, prefix: string): readonly string[] {
 export function listFiles(root: string): readonly string[] {
   const found: string[] = [];
   for (const relativePath of collectRelativePaths(root, '')) {
-    const parts = relativePath.split(/[/\\]/u);
-    if (parts.some((part) => skippedDirectoryNames.has(part))) {
-      continue;
-    }
     const fullPath = join(root, relativePath);
     if (!statSync(fullPath).isFile()) {
       continue;
@@ -41,4 +38,8 @@ export function listFiles(root: string): readonly string[] {
   }
   found.sort((left, right) => (left < right ? -1 : 1));
   return found;
+}
+
+export function relativePathOf(root: string, filePath: string): string {
+  return relative(root, filePath).replaceAll('\\', '/');
 }

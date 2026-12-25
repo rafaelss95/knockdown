@@ -34,14 +34,9 @@ export function TextInput(props: TextInputProps): ReactNode {
     />
   );
   return (
-    <Field.Root
-      className="field"
-      data-example={field.isExample === true ? 'true' : undefined}
-      disabled={field.isExample === true || disabledReason != null}
-      name={field.name}
-    >
+    <Field.Root className="field" disabled={disabledReason != null} name={field.name}>
       <Field.Label className={field.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
-        {format.label(field.label)}
+        {field.label}
       </Field.Label>
       {disabledReason == null ? (
         input
@@ -58,16 +53,11 @@ export function TextInput(props: TextInputProps): ReactNode {
   );
 }
 
-export function sameLabel(label: string): string {
-  return label;
-}
-
 export type FieldProps = {
   autoComplete?: string | undefined;
   defaultValue?: string | null | undefined;
   disabledReason?: string | null | undefined;
   hint?: string | undefined;
-  isExample?: boolean | undefined;
   isLabelHidden?: boolean | undefined;
   isRequired?: boolean | undefined;
   label: string;
@@ -81,7 +71,6 @@ export type FieldProps = {
 export type InputFormat = {
   clean: (text: string) => string;
   inputMode: InputMode;
-  label: (label: string) => string;
   maximumLength: number | null;
   type: string;
 };

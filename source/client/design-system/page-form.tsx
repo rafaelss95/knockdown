@@ -5,10 +5,7 @@ import { Form, FormLook } from '#source/client/design-system/form';
 
 export function PageForm(props: PageFormProps): ReactNode {
   return (
-    <Form
-      look={props.isPlain === true ? FormLook.PAGE : FormLook.PAGE_PANEL}
-      onSubmit={props.onSubmit}
-    >
+    <Form look={FormLook.PAGE} onSubmit={props.onSubmit}>
       {props.children}
       <DialogForm.Actions>{props.actions}</DialogForm.Actions>
     </Form>
@@ -18,6 +15,5 @@ export function PageForm(props: PageFormProps): ReactNode {
 type PageFormProps = {
   actions: ReactNode;
   children: ReactNode;
-  isPlain?: boolean | undefined;
   onSubmit: (event: FormSubmit) => unknown;
 };

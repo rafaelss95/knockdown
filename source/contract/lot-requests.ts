@@ -17,6 +17,7 @@ import {
   BODY_PROBLEM,
   defaultNumberField,
   enumField,
+  fieldsReader,
   listField,
   numberField,
   optionalEnumField,
@@ -45,17 +46,16 @@ const RECORD_READING_PROBLEM = 'record-reading';
 const SALE_TERMS_PROBLEM = 'sale-terms';
 const STATE_PROBLEM = 'state';
 const statePattern = /^[A-Z]{2}$/u;
-export const parseChecklistRequest: RequestReader<ChecklistRequest> = requestReader(
+export const parseChecklistRequest: RequestReader<ChecklistRequest> = fieldsReader(
   object({
     answerStatus: enumField(ChecklistAnswerStatus, CHECKLIST_PROBLEM),
     item: enumField(ChecklistItem, CHECKLIST_PROBLEM),
     note: textField(TextKind.DESCRIPTION),
     source: textField(TextKind.DESCRIPTION),
   }),
-  (fields) => fields,
 );
 
-export const parseComparableRequest: RequestReader<ComparableRequest> = requestReader(
+export const parseComparableRequest: RequestReader<ComparableRequest> = fieldsReader(
   object({
     areaInSquareDecimeters: defaultNumberField(NumberKind.AREA, 0, ComparableProblem.AREA),
     link: textField(TextKind.LINK, ComparableProblem.LINK),
@@ -63,10 +63,9 @@ export const parseComparableRequest: RequestReader<ComparableRequest> = requestR
     priceInCents: defaultNumberField(NumberKind.AMOUNT, 0, ComparableProblem.PRICE),
     reach: enumField(ComparableReach, COMPARABLE_PROBLEM),
   }),
-  (fields) => fields,
 );
 
-export const parseDebtRequest: RequestReader<DebtRequest> = requestReader(
+export const parseDebtRequest: RequestReader<DebtRequest> = fieldsReader(
   object({
     description: textField(TextKind.DESCRIPTION),
     fineInCents: defaultNumberField(NumberKind.AMOUNT, 0, DebtProblem.AMOUNTS),
@@ -79,16 +78,14 @@ export const parseDebtRequest: RequestReader<DebtRequest> = requestReader(
     source: textField(TextKind.LINK),
     year: optionalNumberField(NumberKind.YEAR, DebtProblem.YEAR),
   }),
-  (fields) => fields,
 );
 
-export const parseDocumentsRequest: RequestReader<DocumentsRequest> = requestReader(
+export const parseDocumentsRequest: RequestReader<DocumentsRequest> = fieldsReader(
   object({
     noticeLink: textField(TextKind.LINK),
     propertyRecordLink: textField(TextKind.LINK),
     sourceLink: textField(TextKind.LINK),
   }),
-  (fields) => fields,
 );
 
 export const parseFieldRequest: RequestReader<FieldRequest> = requestReader(
@@ -163,7 +160,7 @@ export const parseRecordReadingRequest: RequestReader<RecordReadingRequest> = re
   }),
 );
 
-export const parseReviewRequest: RequestReader<ReviewRequest> = requestReader(
+export const parseReviewRequest: RequestReader<ReviewRequest> = fieldsReader(
   object({
     profession: enumField(Profession, PROFESSION_PROBLEM),
     professionalName: textField(TextKind.NAME),
@@ -172,7 +169,6 @@ export const parseReviewRequest: RequestReader<ReviewRequest> = requestReader(
     scope: textField(TextKind.DESCRIPTION),
     subjects: listField(picklist(allReviewSubjects(), BODY_PROBLEM)),
   }),
-  (fields) => fields,
 );
 
 export const parseSaleTermsRequest: RequestReader<SaleTermsRequest> = requestReader(

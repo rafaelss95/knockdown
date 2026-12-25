@@ -18,10 +18,9 @@ const SQUARE_METER_PRICE = formatMoney(SQUARE_METER_PRICE_IN_CENTS);
 const SUGGESTED_SALE_IN_CENTS = 22_500_000;
 
 test('records a listing, suggests a sale price, and uses it', async () => {
-  const { groupId, worker } = await workerGroupWithLots(
-    [sampleLot({ privateAreaInSquareDecimeters: LOT_AREA_IN_SQUARE_DECIMETERS })],
-    'list.csv',
-  );
+  const { groupId, worker } = await workerGroupWithLots([
+    sampleLot({ privateAreaInSquareDecimeters: LOT_AREA_IN_SQUARE_DECIMETERS }),
+  ]);
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   openApplication(`/opportunities/${opportunity?.id ?? ''}`);
   fireEvent.click(await screen.findByRole('tab', { name: copy.lot.tabCheck }));

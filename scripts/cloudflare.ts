@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { DeploySettings } from '#source/checks/deployment';
-import { databaseIdFrom, databaseName, deployConfiguration } from '#source/checks/deployment';
+import { databaseIdFrom, DATABASE_NAME, deployConfiguration } from '#source/checks/deployment';
 
 const DEPLOY_CONFIGURATION_FILE = 'wrangler.deploy.json';
 const DATABASE_LOCATION = 'enam';
@@ -17,6 +17,20 @@ export function interactiveWrangler(commandArguments: readonly string[]): void {
   execFileSync('npx', ['wrangler', ...commandArguments], { stdio: 'inherit' });
 }
 
+export function executed(database: string, configuration: string, query: string): string {
+  return wrangler([
+    'd1',
+    'execute',
+    database,
+    '--remote',
+    '--json',
+    '--command',
+    query,
+    '--config',
+    configuration,
+  ]);
+}
+
 export function createDatabase(name: string): void {
   wrangler(['d1', 'create', name, '--location', DATABASE_LOCATION]);
 }
@@ -24,7 +38,7 @@ export function createDatabase(name: string): void {
 export function writtenDeployConfiguration(settings: DeploySettings, isCreating: boolean): string {
   let databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
   if (databaseId == null && isCreating) {
-    createDatabase(databaseName());
+    createDatabase(DATABASE_NAME);
     databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
   }
   if (databaseId == null) {

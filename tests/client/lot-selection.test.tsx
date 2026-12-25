@@ -1,13 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
-import { importLots } from '#source/application/list-import';
-import { signIn } from '#source/application/people';
 import { copy, problemText, problemTexts } from '#source/client/copy';
 import {
+  funnelColumnLabel,
   lotActionsLabel,
   lotStatusLabel,
-  funnelColumnLabel,
 } from '#source/client/texts/group-labels';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
@@ -16,8 +14,8 @@ import {
   archivedLineText,
   archivedLotText,
   archiveTitle,
-  moveLotsTitle,
   movedLotsText,
+  moveLotsTitle,
   restoredDoneText,
   selectedLotsText,
   selectLotText,
@@ -30,16 +28,17 @@ import {
   anyOf,
   chooseOption,
   loadedDialog,
+  startingWith,
   toggleOptions,
+  typeInto,
   withAnyShortDate,
 } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { smallScreen } from '#tests/client/small-screen';
-import { workerGroup } from '#tests/client/worker-lots';
+import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { fakeAddresses, fakeSource } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
-const OWNER_EMAIL = 'owner@example.test';
 const CHOSEN_PAIR_COUNT = 2;
 const ARCHIVED_COUNT = 2;
 const BOTH_STATUS_COUNT = 2;
@@ -53,13 +52,11 @@ const SELECTION_PATTERN = anyOf(
 const streets = fakeAddresses(LOT_COUNT);
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
-  const { groupId, worker } = await workerGroup();
-  const owner = await signIn(worker.ports, OWNER_EMAIL);
   const lots = streets.map((address, index) =>
     sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
   );
-  await importLots(worker.ports, owner, groupId, lots, 'list.csv');
-  return { groupId, ports: worker.ports, requests: worker.requests };
+  const { groupId, worker } = await workerGroupWithLots(lots);
+  return { groupId, ports: worker.ports };
 }
 
 async function startSelecting(): Promise<void> {
@@ -78,7 +75,7 @@ async function shownLotCheck(street: string): Promise<HTMLElement> {
 }
 
 async function moveChosen(chosenCount: number, column: FunnelColumn): Promise<HTMLElement> {
-  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.funnel.move }));
+  fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.move }));
   const dialog = await loadedDialog(
     await screen.findByRole('dialog', { name: moveLotsTitle(chosenCount) }),
   );
@@ -152,9 +149,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   const dialog = await moveChosen(1, FunnelColumn.DISCOVERED);
   await expect(within(dialog).findByText(problemText('reason-required'))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DILIGENCE);
-  fireEvent.input(within(dialog).getByLabelText(copy.common.reason), {
-    target: { value: fakeSource() },
-  });
+  typeInto(within(dialog).getByLabelText(copy.common.reason), fakeSource());
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(movedLotsText(FunnelColumn.DISCOVERED, 1))).resolves.toBeVisible();
   await expect(columnOf(ports, groupId, first)).resolves.toBe(FunnelColumn.DISCOVERED);
@@ -194,9 +189,9 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
   fireEvent.click(lotCheck(first));
   expect(within(selectionBar()).queryByRole('button', { name: copy.action.archive })).toBeNull();
-  expect(within(selectionBar()).queryByRole('button', { name: copy.funnel.move })).toBeNull();
+  expect(within(selectionBar()).queryByRole('button', { name: copy.action.move })).toBeNull();
   fireEvent.click(lotCheck(third));
-  for (const name of [copy.action.archive, copy.funnel.move]) {
+  for (const name of [copy.action.archive, copy.action.move]) {
     expect(within(selectionBar()).getByRole('button', { name })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -222,7 +217,7 @@ test('archives the chosen lots, shows them with the status filter, and restores 
     'true',
   );
   fireEvent.click(await screen.findByRole('checkbox', { name: copy.lot.selectShown }));
-  for (const name of [copy.action.archive, copy.funnel.move]) {
+  for (const name of [copy.action.archive, copy.action.move]) {
     expect(within(selectionBar()).queryByRole('button', { name })).toBeNull();
   }
   fireEvent.click(within(selectionBar()).getByRole('button', { name: copy.action.restore }));
@@ -242,7 +237,7 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   expect(
     within(selectionBar()).queryByRole('button', { name: copy.action.clearSelection }),
   ).toBeNull();
-  for (const name of [copy.action.archive, copy.funnel.move]) {
+  for (const name of [copy.action.archive, copy.action.move]) {
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
@@ -307,7 +302,7 @@ test('shows the checks only while selecting and leaves no link or menu behind th
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
   const rows = screen.getAllByRole('row');
   expect(rows.some((row) => row.querySelector('a.stretched-link') != null)).toBe(true);
-  const menuName = new RegExp(`^${lotActionsLabel('')}`, 'u');
+  const menuName = startingWith(lotActionsLabel(''));
   expect(screen.getAllByRole('button', { name: menuName })).toHaveLength(streets.length);
   fireEvent.click(select);
   const cancel = screen.getByRole('button', { name: copy.action.cancel });
@@ -335,7 +330,7 @@ function apartmentTitle(street: string): string {
 
 type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };
 
-type GroupSetup = { groupId: string; ports: Ports; requests: readonly string[] };
+type GroupSetup = { groupId: string; ports: Ports };
 
 test('marks an archived lot on its page and restores it from there', async () => {
   const { groupId, ports } = await groupWithThreeLots();

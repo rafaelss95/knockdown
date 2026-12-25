@@ -1,6 +1,4 @@
 import { expect, test } from 'vitest';
-import { databasePorts } from '#source/adapters/database/ports';
-import { importLots } from '#source/application/list-import';
 import { listOpportunities } from '#source/application/opportunities';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
@@ -9,9 +7,8 @@ import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
 import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
-import { importedLot, ownerGroup } from '#tests/support/lot-setup';
-import { sampleLot } from '#tests/support/ports';
-import { sqliteDatabase } from '#tests/support/sqlite-database';
+import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
+import { sampleLot, testPorts } from '#tests/support/ports';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
@@ -89,19 +86,9 @@ test('keeps every version of the sale terms with its source, author, and time', 
 
 test('asks for a fresh check of the sale terms in the week of the auction', async () => {
   const clock = { now: '2026-12-01T12:00:00.000Z' };
-  let sequence = 0;
-  const ports = databasePorts(
-    sqliteDatabase(),
-    () => clock.now,
-    () => {
-      sequence += 1;
-      return `id-${String(sequence)}`;
-    },
-  );
-  const { group, owner } = await ownerGroup(ports);
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  const id = opportunity?.id ?? '';
+  const ports = { ...testPorts(), clock: () => clock.now };
+  const { group, opportunity, owner } = await importedLot(ports);
+  const { id } = opportunity;
   const terms = await saveSaleTerms(ports, owner, id, {
     ...emptySaleTerms(),
     source: 'Auction notice',
@@ -137,22 +124,20 @@ test('warns about the other lots auctioned at the same time', async () => {
     ],
     'list.csv',
   );
-  const [first, second, third] = await ports.opportunities.forGroup(group.id);
-  if (first == null || second == null || third == null) {
-    return;
-  }
+  const lots = await ports.opportunities.forGroup(group.id);
+  const [first = '', second = '', third = ''] = lots.map((opportunity) => opportunity.id);
   const stage = {
     minimumPriceInCents: STAGE_PRICE_IN_CENTS,
     startsAt: '10:00',
     startsOn: '2026-12-30',
   };
-  await expect(showLot(ports, owner, first.id, null)).resolves.toMatchObject({ clashingLots: [] });
-  await saveSaleTerms(ports, owner, first.id, { ...emptySaleTerms(), stages: [stage] });
-  await saveSaleTerms(ports, owner, second.id, { ...emptySaleTerms(), stages: [stage] });
-  await saveSaleTerms(ports, owner, third.id, {
+  await expect(showLot(ports, owner, first, null)).resolves.toMatchObject({ clashingLots: [] });
+  await saveSaleTerms(ports, owner, first, { ...emptySaleTerms(), stages: [stage] });
+  await saveSaleTerms(ports, owner, second, { ...emptySaleTerms(), stages: [stage] });
+  await saveSaleTerms(ports, owner, third, {
     ...emptySaleTerms(),
     stages: [{ ...stage, startsAt: '14:00' }],
   });
-  const view = await showLot(ports, owner, first.id, null);
-  expect(view.clashingLots).toEqual([{ address: second.lot.address, opportunityId: second.id }]);
+  const view = await showLot(ports, owner, first, null);
+  expect(view.clashingLots).toEqual([{ address: otherStreetAddress, opportunityId: second }]);
 });

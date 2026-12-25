@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import type { CostLineRequest, LotPageView } from '#source/contract/api';
-import type { LotAnalysis, StoredCostLine } from '#source/contract/shared';
+import type { StoredCostLine } from '#source/contract/shared';
 import type { CostLine } from '#source/domain/cost-line';
 import { removeCostLine, saveCostLine } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
@@ -21,8 +21,9 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { EvidenceFields } from '#source/client/features/lot/evidence-fields';
+import { EvidenceFields, evidenceFrom } from '#source/client/features/lot/evidence-fields';
 import { basisPointsToField, centsToField, formatMoney } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
@@ -37,38 +38,30 @@ import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/c
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
-const groupOptions = Object.values(CostGroup).map((group) => ({
-  label: costGroupLabel(group),
-  value: group,
-}));
-const kindOptions = Object.values(CostLineKind).map((kind) => ({
-  label: costKindLabel(kind),
-  value: kind,
-}));
-const timingOptions = Object.values(CostTiming).map((timing) => ({
-  label: timingLabel(timing),
-  value: timing,
-}));
+const groupOptions = optionsOf(Object.values(CostGroup), costGroupLabel);
+const kindOptions = optionsOf(Object.values(CostLineKind), costKindLabel);
+const timingOptions = optionsOf(Object.values(CostTiming), timingLabel);
 
 export function CostSheet(props: CostSheetProps): ReactNode {
+  const { analysis, opportunity } = props.view;
   const amountAt = (index: number): number | null =>
-    props.analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
+    analysis.evaluation.result?.lineAmountsInCents[index] ?? null;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.cost.sheet}>
       <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
-        {props.analysis.scenario.costLines.map((line, index) => (
+        {analysis.scenario.costLines.map((line, index) => (
           <CostLineItem
             amountInCents={amountAt(index)}
-            itemizedInCents={props.analysis.evaluation.result?.itemizedInCents ?? null}
+            itemizedInCents={analysis.evaluation.result?.itemizedInCents ?? null}
             key={contentKey(line)}
             line={line}
             onView={props.onView}
-            opportunityId={props.opportunityId}
+            opportunityId={opportunity.id}
           />
         ))}
-        {props.analysis.debtLine ? <DebtCostLine line={props.analysis.debtLine} /> : null}
+        {analysis.debtLine ? <DebtCostLine line={analysis.debtLine} /> : null}
       </List.Root>
-      <CostLineDialog line={null} onView={props.onView} opportunityId={props.opportunityId} />
+      <CostLineDialog line={null} onView={props.onView} opportunityId={opportunity.id} />
     </Panel>
   );
 }
@@ -223,12 +216,7 @@ function costLineFrom(form: FormData): CostLineRequest {
     : optionalCents(form, 'parameter');
   return {
     amountInCents: rateKinds.includes(kind) ? null : parameter,
-    evidence: {
-      evidenceClass:
-        enumValue(Object.values(EvidenceClass), formText(form, 'evidence')) ??
-        EvidenceClass.HYPOTHESIS,
-      source: formText(form, 'source'),
-    },
+    evidence: evidenceFrom(form),
     group: enumValue(Object.values(CostGroup), formText(form, 'group')) ?? CostGroup.ACQUISITION,
     isItemized: formText(form, 'itemized') === 'yes',
     kind,
@@ -266,10 +254,6 @@ type CostLineItemProps = {
   opportunityId: string;
 };
 
-type CostSheetProps = {
-  analysis: LotAnalysis;
-  onView: (view: LotPageView) => void;
-  opportunityId: string;
-};
+type CostSheetProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type DebtCostLineProps = { line: CostLine };

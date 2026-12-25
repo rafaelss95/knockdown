@@ -1,6 +1,5 @@
 import type { FunnelColumn } from '#source/domain/funnel';
 import type { LotStatus } from '#source/domain/lot-status';
-import type { CaseSettings } from '#source/domain/scenario-cases';
 import type { Task } from '#source/domain/tasks';
 import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
@@ -38,10 +37,10 @@ import {
 } from '#source/domain/record-reading';
 import { Profession } from '#source/domain/review';
 import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
+import { caseSettings } from '#source/domain/scenario-cases';
 import { TaskKind } from '#source/domain/tasks';
 
 const CHOICE_SUMMARY_LENGTH = 26;
-const BASIS_POINTS_PER_PERCENT = 100;
 const stateNames: Readonly<Record<string, string>> = {
   AC: 'Acre',
   AL: 'Alagoas',
@@ -536,16 +535,12 @@ export function stageWaitText(
     : `${first} Na ${nextStage}, o lance mínimo passa ${gap} do lance máximo para a meta.`;
 }
 
-export function scenarioCasesNote(settings: CaseSettings): string {
-  return `Otimista: venda ${basisPointsText(settings.optimisticSaleRiseInBasisPoints)} maior e ${String(settings.optimisticFewerMonths)} meses a menos. Pessimista: venda ${basisPointsText(settings.pessimisticSaleDropInBasisPoints)} menor e ${String(settings.pessimisticExtraMonths)} meses a mais, como num atraso na desocupação. Um lote que vale a pena e perde dinheiro no pessimista vira risco a pesar.`;
+export function scenarioCasesNote(): string {
+  return `Otimista: venda ${formatWholePercent(caseSettings.optimisticSaleRiseInBasisPoints)} maior e ${String(caseSettings.optimisticFewerMonths)} meses a menos. Pessimista: venda ${formatWholePercent(caseSettings.pessimisticSaleDropInBasisPoints)} menor e ${String(caseSettings.pessimisticExtraMonths)} meses a mais, como num atraso na desocupação. Um lote que vale a pena e perde dinheiro no pessimista vira risco a pesar.`;
 }
 
-export function pessimisticLossText(loss: string, settings: CaseSettings): string {
-  return `Perde ${loss} no cenário pessimista (venda ${basisPointsText(settings.pessimisticSaleDropInBasisPoints)} menor e ${String(settings.pessimisticExtraMonths)} meses a mais).`;
-}
-
-function basisPointsText(basisPoints: number): string {
-  return `${String(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
+export function pessimisticLossText(loss: string): string {
+  return `Perde ${loss} no cenário pessimista (venda ${formatWholePercent(caseSettings.pessimisticSaleDropInBasisPoints)} menor e ${String(caseSettings.pessimisticExtraMonths)} meses a mais).`;
 }
 
 export function riskLevelReason(level: RiskLevel): string {
@@ -587,7 +582,7 @@ export function comparableSummaryText(
 }
 
 export function suggestedSaleNote(discountInBasisPoints: number): string {
-  return `Mediana por m² vezes a área do lote, menos ${basisPointsText(discountInBasisPoints)} de negociação sobre o preço pedido.`;
+  return `Mediana por m² vezes a área do lote, menos ${formatWholePercent(discountInBasisPoints)} de negociação sobre o preço pedido.`;
 }
 
 export function filterCountText(count: number): string {
@@ -621,30 +616,6 @@ export function registeredText(date: string): string {
 
 export function lotCountText(count: number): string {
   return countedText(count, 'lote', 'lotes');
-}
-
-export function bedroomCountText(count: number): string {
-  return countedText(count, 'quarto', 'quartos');
-}
-
-export function bathroomCountText(count: number): string {
-  return countedText(count, 'banheiro', 'banheiros');
-}
-
-export function parkingCountText(count: number): string {
-  return countedText(count, 'vaga', 'vagas');
-}
-
-export function floorWithElevatorText(floorNumber: number, hasElevator: boolean | null): string {
-  const floor = floorText(floorNumber);
-  if (hasElevator == null) {
-    return floor;
-  }
-  return hasElevator ? `${floor} · com elevador` : `${floor} · sem elevador`;
-}
-
-export function countAtLeastText(count: number): string {
-  return `${String(count)} ou mais`;
 }
 
 export function floorText(floorNumber: number): string {

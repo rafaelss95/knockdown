@@ -16,11 +16,9 @@
   background: transparent;
   border: 0.0625rem solid var(--color-control-border);
   border-radius: var(--radius-control);
-  box-sizing: border-box;
   color: var(--color-text);
   cursor: pointer;
   display: flex;
-  font-family: var(--font-text);
   font-size: var(--font-size-medium);
   gap: 0.5rem;
   height: 2.25rem;

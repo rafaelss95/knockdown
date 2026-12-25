@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
 import { enum_, number, object, string, union } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { PropertyKind } from '#source/domain/lot';
 
 export enum ListingField {
@@ -32,8 +33,8 @@ const CENTS_PER_REAL = 100;
 const SHORT_WORD_LENGTH = 2;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const MAXIMUM_QUOTE_LENGTH = 60;
-const MAXIMUM_TEXT_LENGTH = 200;
-const MAXIMUM_DESCRIPTION_LENGTH = 2000;
+const MAXIMUM_TEXT_LENGTH = textLimits[TextKind.LINE].maximumLength;
+const MAXIMUM_DESCRIPTION_LENGTH = textLimits[TextKind.DESCRIPTION].maximumLength;
 const money = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
 const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
 const kindWords: readonly KindWord[] = [

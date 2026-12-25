@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
 import ts from 'typescript';
-import { hasExtension } from '#source/checks/file-kinds';
-import { listFiles } from '#source/checks/files';
+import { isTsxFile, parsedScript } from '#source/checks/file-kinds';
+import { listFiles, relativePathOf } from '#source/checks/files';
 
-const FEATURES_FOLDER = `source${sep}client${sep}features${sep}`;
+const FEATURES_FOLDER = 'source/client/features/';
 const routedDialogTags = new Set(['Dialog', 'FormDialog', 'Sheet']);
-const eagerDialogMigration: readonly string[] = [
+export const eagerDialogMigration: readonly string[] = [
   'source/client/features/bids/bid-row-actions.tsx',
   'source/client/features/groups/groups-screen.tsx',
   'source/client/features/groups/join-dialog.tsx',
@@ -37,22 +37,21 @@ export function lazyDialogProblems(
   const problems: string[] = [];
   const eagerFiles = new Set<string>();
   for (const filePath of listFiles(root)) {
-    const relativePath = filePath.slice(root.length + 1);
-    if (!relativePath.startsWith(FEATURES_FOLDER) || !hasExtension(filePath, '.tsx')) {
+    const relativePath = relativePathOf(root, filePath);
+    if (!relativePath.startsWith(FEATURES_FOLDER) || !isTsxFile(filePath)) {
       continue;
     }
     const eager = eagerDialogs(filePath, readFileSync(filePath, 'utf8'));
     if (eager.length === 0) {
       continue;
     }
-    const listed = relativePath.replaceAll('\\', '/');
-    eagerFiles.add(listed);
-    if (migration.includes(listed)) {
+    eagerFiles.add(relativePath);
+    if (migration.includes(relativePath)) {
       continue;
     }
     for (const name of eager) {
       problems.push(
-        `${listed} renders the body of the routed dialog ${name} eagerly; pass a lazy() component as its only child`,
+        `${relativePath} renders the body of the routed dialog ${name} eagerly; pass a lazy() component as its only child`,
       );
     }
   }
@@ -66,23 +65,8 @@ export function lazyDialogProblems(
   return problems;
 }
 
-export function missingLazyDialogFiles(
-  root: string,
-  migration: readonly string[] = eagerDialogMigration,
-): readonly string[] {
-  return migration
-    .filter((listed) => !existsSync(join(root, listed)))
-    .map((listed) => `${listed} does not exist; take it off the lazy dialog migration list`);
-}
-
 function eagerDialogs(filePath: string, text: string): readonly string[] {
-  const source = ts.createSourceFile(
-    filePath,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
+  const source = parsedScript(filePath, text);
   const lazyNames = lazyComponents(source);
   const eager: string[] = [];
   const visit = (node: ts.Node): void => {

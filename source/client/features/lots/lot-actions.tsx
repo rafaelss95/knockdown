@@ -201,7 +201,7 @@ export function LotMenu(props: LotMenuProps): ReactNode {
       >
         {item.archive == null ? (
           <Menu.Action icon={KanbanIcon} onClick={actions.handleMove}>
-            {copy.funnel.move}
+            {copy.action.move}
           </Menu.Action>
         ) : null}
         {item.archive == null ? (

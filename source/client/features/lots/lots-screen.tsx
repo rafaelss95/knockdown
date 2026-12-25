@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list';
+import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
 import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
@@ -17,8 +18,7 @@ import { PageHeader } from '#source/client/design-system/page-header';
 import { SearchBox } from '#source/client/design-system/search-box';
 import {
   ListView,
-  saveListView,
-  storedListView,
+  useListView,
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
@@ -54,7 +54,6 @@ import {
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const listQueryNames = Object.values(ListQueryName);
-const FIRST_PAGE_NUMBER = 1;
 
 export function GroupLotsScreen(): ReactNode {
   const params = useParams();
@@ -109,7 +108,7 @@ function allChoiceFor(
   items: readonly OpportunityListItem[],
   chosenItems: readonly OpportunityListItem[],
   choose: (opportunityIds: ReadonlySet<string>) => void,
-): AllChoice | null {
+): CheckChoice | null {
   switch (view) {
     case ListView.CARDS:
       return {
@@ -177,11 +176,7 @@ function LotList(props: LotListProps): ReactNode {
 }
 
 function LotsContent(props: LotsContentProps): ReactNode {
-  const [listView, setListView] = useState(storedListView(ListScreen.LOTS));
-  const chooseView = (chosen: ListView): void => {
-    setListView(chosen);
-    saveListView(ListScreen.LOTS, chosen);
-  };
+  const { chooseView, listView } = useListView(ListScreen.LOTS);
   const listPath = (query: URLSearchParams): string => groupLotsPath(props.groupId, query);
   const location = useLocation();
   const addressFilter = listFilterFrom(
@@ -218,11 +213,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
           <>
             {isSmallScreen ? null : <ViewToggle onChoose={chooseView} view={listView} />}
             {props.view.list.totalCount === 0 ? null : (
-              <NewLotForm
-                groupId={props.groupId}
-                triggerLook={ButtonLook.SECONDARY}
-                triggerSize={ButtonSize.SMALL}
-              />
+              <NewLotForm groupId={props.groupId} triggerSize={ButtonSize.SMALL} />
             )}
             {props.view.isAdmin ? (
               <TargetForm
@@ -313,7 +304,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
       ) : (
         <EmptyState icon={FileUpIcon} text={copy.lot.empty} title={props.view.group.name}>
           <ButtonLink href={importPath(props.groupId)}>{copy.import.title}</ButtonLink>
-          <NewLotForm groupId={props.groupId} triggerLook={ButtonLook.SECONDARY} />
+          <NewLotForm groupId={props.groupId} />
         </EmptyState>
       )}
     </>
@@ -330,9 +321,7 @@ function SearchField(props: SearchFieldProps): ReactNode {
       maximumLength={textLimits[TextKind.LINE].maximumLength}
       name="search"
       onSearch={(searchText) => {
-        void navigate(
-          props.listPath(listQuery({ ...props.filter, searchText }, FIRST_PAGE_NUMBER)),
-        );
+        void navigate(props.listPath(listQuery({ ...props.filter, searchText })));
       }}
       submitLabel={screenCopy.filter.submit}
     />
@@ -353,13 +342,12 @@ function emptyResults(
   }
   return {
     clearLabel: screenCopy.filter.clearSearch,
-    clearPath: listPath(listQuery({ ...filter, searchText: '' }, FIRST_PAGE_NUMBER)),
+    clearPath: listPath(listQuery({ ...filter, searchText: '' })),
     text: screenCopy.filter.emptySearchHelp,
     title: emptySearchTitle(filter.searchText),
   };
 }
 
-type AllChoice = { isChecked: boolean; label: string; onChange: (isChecked: boolean) => void };
 type EmptyResults = { clearLabel: string; clearPath: string; text: string; title: string };
 
 type LotResultsProps = {

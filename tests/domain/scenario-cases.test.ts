@@ -27,7 +27,6 @@ test('shows the optimistic, likely, and pessimistic cases of the reference examp
       returnOnTotalCostInBasisPoints: 2641,
       salePriceInCents: 14_175_000,
       scenarioCase: ScenarioCase.OPTIMISTIC,
-      totalCostInCents: 11_213_089,
     },
     {
       annualizedReturnInBasisPoints: 2040,
@@ -36,7 +35,6 @@ test('shows the optimistic, likely, and pessimistic cases of the reference examp
       returnOnTotalCostInBasisPoints: 2040,
       salePriceInCents: 13_500_000,
       scenarioCase: ScenarioCase.LIKELY,
-      totalCostInCents: 11_213_089,
     },
     {
       annualizedReturnInBasisPoints: 550,
@@ -45,7 +43,6 @@ test('shows the optimistic, likely, and pessimistic cases of the reference examp
       returnOnTotalCostInBasisPoints: 836,
       salePriceInCents: 12_150_000,
       scenarioCase: ScenarioCase.PESSIMISTIC,
-      totalCostInCents: 11_213_089,
     },
   ]);
   expect(caseSettings).toEqual({

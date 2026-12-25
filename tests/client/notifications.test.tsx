@@ -7,7 +7,7 @@ import { activityLabel } from '#source/client/texts/group-labels';
 import { groupNamedText, notificationTitle } from '#source/client/texts/sentences';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { ActivityKind } from '#source/contract/shared';
-import { loadedDialog } from '#tests/client/controls';
+import { containing, loadedDialog } from '#tests/client/controls';
 import { liveSockets } from '#tests/client/live-socket';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { ReachedObserver } from '#tests/client/reached-observer';
@@ -39,7 +39,7 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
     activityLabel(ActivityKind.SETTINGS_CHANGED),
   );
   expect(within(sheet).getAllByText(title)).toHaveLength(CHANGE_COUNT);
-  expect(within(sheet).getAllByText(new RegExp(groupNamedText(group.name), 'u'))).toHaveLength(
+  expect(within(sheet).getAllByText(containing(groupNamedText(group.name)))).toHaveLength(
     CHANGE_COUNT,
   );
   expect(new URLSearchParams(window.location.search).get('dialog')).toBe('notifications');

@@ -1,23 +1,10 @@
 import { fieldOf, resultRows } from '#source/checks/deployment';
-import { stripJsonComments } from '#source/checks/oxlint-rules';
 
-const RESTORE_CHECK_DATABASE_NAME = 'knockdown-restore-check';
-const MAXIMUM_CHECKED_ROW_COUNT = 20_000;
+export const RESTORE_CHECK_DATABASE_NAME = 'knockdown-restore-check';
+export const MAXIMUM_CHECKED_ROW_COUNT = 20_000;
 const JSON_INDENT_IN_SPACES = 2;
-const TABLE_NAMES_QUERY =
+export const TABLE_NAMES_QUERY =
   "SELECT name FROM sqlite_master WHERE type = 'table' AND substr(name, 1, 7) != 'sqlite_' AND substr(name, 1, 4) != '_cf_' ORDER BY name";
-
-export function restoreCheckDatabaseName(): string {
-  return RESTORE_CHECK_DATABASE_NAME;
-}
-
-export function maximumCheckedRowCount(): number {
-  return MAXIMUM_CHECKED_ROW_COUNT;
-}
-
-export function tableNamesQuery(): string {
-  return TABLE_NAMES_QUERY;
-}
 
 export function tableNamesFrom(executeOutput: string): readonly string[] {
   const names: string[] = [];
@@ -81,7 +68,7 @@ export function restoreProblems(counts: RestoreCounts): readonly string[] {
 }
 
 export function restoreCheckConfiguration(baseText: string, databaseId: string): string {
-  const base: unknown = JSON.parse(stripJsonComments(baseText));
+  const base: unknown = JSON.parse(baseText);
   return `${JSON.stringify(
     {
       compatibility_date: fieldOf(base, 'compatibility_date'),

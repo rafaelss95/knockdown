@@ -8,13 +8,12 @@ const MAXIMUM_MONEY_LENGTH = 16;
 const moneyFormat: InputFormat = {
   clean: groupedDecimal,
   inputMode: 'decimal',
-  label: moneyLabel,
   maximumLength: MAXIMUM_MONEY_LENGTH,
   type: 'text',
 };
 
 export function MoneyField(props: FieldProps): ReactNode {
-  return <TextInput field={props} format={moneyFormat} />;
+  return <TextInput field={{ ...props, label: moneyLabel(props.label) }} format={moneyFormat} />;
 }
 
 function moneyLabel(label: string): string {

@@ -22,6 +22,7 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { enumValue } from '#source/client/enums';
+import { optionsOf, shareModeOptions } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { SimulationTool } from '#source/client/features/lot/simulation-tool';
 import {
@@ -31,19 +32,12 @@ import {
   formatPercent,
 } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
-import { groupProblemLabel, roleLabel, shareModeLabel } from '#source/client/texts/group-labels';
+import { groupProblemLabel, roleLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { editMemberText, memberTermsText } from '#source/client/texts/sentences';
 import { GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 
-const shareModeOptions = Object.values(ShareMode).map((mode) => ({
-  label: shareModeLabel(mode),
-  value: mode,
-}));
-const roleOptions = Object.values(MemberRole).map((role) => ({
-  label: roleLabel(role),
-  value: role,
-}));
+const roleOptions = optionsOf(Object.values(MemberRole), roleLabel);
 
 export function DealPanel(props: DealPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
@@ -82,7 +76,6 @@ export function DealPanel(props: DealPanelProps): ReactNode {
             key={member.personId}
             member={member}
             onView={props.onView}
-            opportunityId={opportunityId}
             view={props.view}
           />
         ))}
@@ -118,7 +111,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         triggerLook={ButtonLook.SECONDARY}
         triggerSize={ButtonSize.SMALL}
       >
-        {() => <SimulationTool lot={props.view} opportunityId={opportunityId} />}
+        {() => <SimulationTool lot={props.view} />}
       </Dialog>
     </Panel>
   );
@@ -131,7 +124,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
     props.view.analysis.groupPlan?.limitingMemberIndexes.includes(props.index) === true;
   const submit = async (form: FormData): Promise<boolean> =>
     action.run(async () =>
-      updateDealMember(props.opportunityId, props.member.personId, {
+      updateDealMember(props.view.opportunity.id, props.member.personId, {
         maximumContributionInCents: optionalCents(form, 'maximumContribution'),
         role: enumValue(Object.values(MemberRole), formText(form, 'role')) ?? MemberRole.MEMBER,
         typedShareInBasisPoints: optionalBasisPoints(form, 'typedShare'),
@@ -223,6 +216,5 @@ type MemberItemProps = {
   index: number;
   member: DealMember;
   onView: (view: LotPageView) => void;
-  opportunityId: string;
   view: LotPageView;
 };

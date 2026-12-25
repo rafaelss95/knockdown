@@ -2,6 +2,7 @@ import type { InferOutput } from 'valibot';
 import { enum_, nullable, number, object, string } from 'valibot';
 import { isCalendarDate } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
+import { NumberKind, numberLimits } from '#source/domain/field-limits';
 
 export enum DebtKind {
   CONDOMINIUM = 'condominium',
@@ -53,8 +54,7 @@ export enum DebtPaymentStatus {
   OPEN = 'open',
 }
 
-const MINIMUM_DEBT_YEAR = 1900;
-const MAXIMUM_DEBT_YEAR = 2100;
+const yearLimit = numberLimits[NumberKind.YEAR];
 
 export function debtTotalInCents(debt: Debt): number {
   return debt.principalInCents + debt.fineInCents + debt.interestInCents;
@@ -139,7 +139,7 @@ export function debtProblems(debt: Debt): DebtProblem[] {
   if (debt.source.trim().length === 0) {
     problems.push(DebtProblem.SOURCE);
   }
-  if (debt.year != null && (debt.year < MINIMUM_DEBT_YEAR || debt.year > MAXIMUM_DEBT_YEAR)) {
+  if (debt.year != null && (debt.year < yearLimit.minimum || debt.year > yearLimit.maximum)) {
     problems.push(DebtProblem.YEAR);
   }
   return problems;

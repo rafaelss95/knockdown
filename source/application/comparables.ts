@@ -1,3 +1,4 @@
+import type { DetailEntries } from '#source/application/audit';
 import type { Opportunity, Person, Ports, StoredComparable } from '#source/application/ports';
 import type { Comparable } from '#source/domain/comparable';
 import { requireOpportunity } from '#source/application/access';
@@ -13,6 +14,7 @@ import {
   ComparableProblem,
 } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
+import { areaOf } from '#source/domain/lot';
 
 export async function addComparable(
   ports: Ports,
@@ -81,10 +83,9 @@ export async function useComparablePrice(
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const comparables = await ports.comparables.forOpportunity(opportunity.id);
-  const { lot } = opportunity;
   const summary = comparableSummary(
     comparables.map((entry) => entry.comparable),
-    lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters,
+    areaOf(opportunity.lot),
   );
   const salePriceInCents = summary?.suggestedSalePriceInCents ?? null;
   if (summary == null || salePriceInCents == null) {
@@ -103,7 +104,7 @@ export async function useComparablePrice(
   });
 }
 
-function comparableEntries(comparable: Comparable): ComparableEntries {
+function comparableEntries(comparable: Comparable): DetailEntries {
   return {
     areaInSquareDecimeters: comparable.areaInSquareDecimeters,
     link: comparable.link,
@@ -111,5 +112,3 @@ function comparableEntries(comparable: Comparable): ComparableEntries {
     reach: comparable.reach,
   };
 }
-
-type ComparableEntries = Readonly<Record<string, number | string | null>>;

@@ -2,23 +2,20 @@ import { readFileSync } from 'node:fs';
 import { abbreviationProblems } from '#source/checks/abbreviation-rules';
 import { architectureProblems } from '#source/checks/architecture-rules';
 import {
-  blankLineAfterImportProblems,
+  blankLineBetweenMemberProblems,
   blankLineInsideFunctionProblems,
   formatterBlankLineProblems,
 } from '#source/checks/blank-line-rules';
+import { booleanPrefixProblems } from '#source/checks/boolean-prefix-rules';
 import { deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { classProblems } from '#source/checks/class-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
-import {
-  clientStyleEntryPath,
-  clientStyleText,
-  styleEntryProblems,
-} from '#source/checks/client-styles';
+import { clientStyleText, styleEntryProblems } from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { controlFlowProblems } from '#source/checks/control-flow-rules';
 import { copyNumberProblems } from '#source/checks/copy-number-rules';
-import { cssVariableProblems } from '#source/checks/css-variable-rules';
-import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rules';
+import { cssVariableProblems, customPropertyNameProblems } from '#source/checks/css-variable-rules';
+import { folderDepthProblems } from '#source/checks/depth-rules';
 import {
   designSystemProblems,
   isClientStylesheet,
@@ -27,14 +24,7 @@ import {
 } from '#source/checks/design-system-rules';
 import { endpointProblems } from '#source/checks/endpoint-rules';
 import { fileExtensionProblems } from '#source/checks/file-extension-rules';
-import {
-  isConventionScriptFile,
-  isCssFile,
-  isModuleImportFile,
-  isOxfmtConfigFile,
-  isPackageJsonFile,
-  isTypeScriptSourceFile,
-} from '#source/checks/file-kinds';
+import { isCssFile, isModuleImportFile, isTypeScriptSourceFile } from '#source/checks/file-kinds';
 import { fileSizeProblems } from '#source/checks/file-size-rules';
 import { filenameProblems } from '#source/checks/filename-rules';
 import { listFiles } from '#source/checks/files';
@@ -42,11 +32,7 @@ import { formatterCssProblems } from '#source/checks/formatter-rules';
 import { hoverTransformProblems } from '#source/checks/hover-transform-rules';
 import { hrefProblems } from '#source/checks/href-rules';
 import { identifierProblems } from '#source/checks/identifier-rules';
-import {
-  importCycleProblems,
-  importExtensionProblems,
-  relativeImportProblems,
-} from '#source/checks/import-rules';
+import { importExtensionProblems, relativeImportProblems } from '#source/checks/import-rules';
 import { missingKeyframeNames } from '#source/checks/keyframe-rules';
 import { labelProblems } from '#source/checks/label-rules';
 import { copyWordProblems, languageProblems } from '#source/checks/language-rules';
@@ -55,17 +41,11 @@ import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
 import { migrationProblems } from '#source/checks/migration-rules';
 import { nativeControlProblems } from '#source/checks/native-control-rules';
-import { nullComparisonProblems } from '#source/checks/null-comparison-rules';
 import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
-import { bracketAccessProblems } from '#source/checks/property-access-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
 import { referenceProblems } from '#source/checks/reference-rules';
-import {
-  scriptConventionProblems,
-  siteStylesheetConventionProblems,
-} from '#source/checks/script-conventions-pass';
 import { sqlAuditProblems } from '#source/checks/sql-audit-rules';
 import { statusNamingProblems } from '#source/checks/status-naming-rules';
 import { submitButtonProblems } from '#source/checks/submit-button-rules';
@@ -83,22 +63,15 @@ export function checkSourceRules(root: string): readonly string[] {
   problems.push(...clientDomainProblems(root));
   problems.push(...testTextProblems(root));
   problems.push(...lazyDialogProblems(root));
-  problems.push(...importCycleProblems(root));
-  problems.push(...nullComparisonProblems(root));
   problems.push(...fileExtensionProblems(root));
   problems.push(...filenameProblems(root));
   problems.push(...colorTokenProblems(root));
   problems.push(...cssVariableProblems(root));
-  problems.push(...siteStylesheetConventionProblems(root));
+  problems.push(...customPropertyNameProblems(root));
   problems.push(...identifierProblems(root));
   problems.push(...statusNamingProblems(root));
-  problems.push(...hoverTransformProblems(clientStyleEntryPath(), clientStyleText(root)));
-  problems.push(
-    ...styleEntryProblems(
-      root,
-      listFiles(root).filter((filePath) => isClientStylesheet(filePath)),
-    ),
-  );
+  problems.push(...hoverTransformProblems(clientStyleText(root)));
+  problems.push(...styleEntryProblems(root));
   problems.push(...folderDepthProblems(root));
   for (const filePath of listFiles(root)) {
     const text = readFileSync(filePath, 'utf8');
@@ -116,14 +89,10 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...fileSizeProblems(filePath, text));
     problems.push(...deviceWordProblems(filePath, text));
     problems.push(...lazyRouteProblems(filePath, text));
-    problems.push(...blankLineAfterImportProblems(filePath, text));
     problems.push(...blankLineInsideFunctionProblems(filePath, text));
-    problems.push(...bracketAccessProblems(filePath, text));
-    if (isConventionScriptFile(filePath)) {
-      problems.push(...scriptConventionProblems(filePath, text));
-    } else {
-      problems.push(...polarityProblems(filePath, text));
-    }
+    problems.push(...blankLineBetweenMemberProblems(filePath, text));
+    problems.push(...booleanPrefixProblems(filePath, text));
+    problems.push(...polarityProblems(filePath, text));
     problems.push(...controlFlowProblems(filePath, text));
     problems.push(...hrefProblems(filePath, text));
     problems.push(...labelProblems(filePath, text));
@@ -144,17 +113,12 @@ export function checkSourceRules(root: string): readonly string[] {
     problems.push(...quantityNameProblems(filePath, text));
     problems.push(...oxlintConfigProblems(filePath, text));
     problems.push(...referenceProblems(filePath, text));
-    if (!isCssFile(filePath)) {
-      problems.push(...cssDepthProblems(filePath, text));
-    }
     if (isTypeScriptSourceFile(filePath)) {
       problems.push(...typescriptProblems(filePath, text));
       continue;
     }
-    if (isOxfmtConfigFile(filePath) || isPackageJsonFile(filePath)) {
-      problems.push(...formatterCssProblems(filePath, text));
-      problems.push(...formatterBlankLineProblems(filePath, text));
-    }
+    problems.push(...formatterCssProblems(filePath, text));
+    problems.push(...formatterBlankLineProblems(filePath, text));
     if (isCssFile(filePath)) {
       css += text;
     }

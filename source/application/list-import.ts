@@ -28,26 +28,6 @@ enum LotOutcome {
   UNCHANGED = 'unchanged',
 }
 
-export async function importLots(
-  ports: Ports,
-  actor: Person,
-  groupId: string,
-  lots: readonly Lot[],
-  origin: string,
-  rejectedRowCount = 0,
-): Promise<ImportSummary> {
-  const group = await requireGroup(ports, actor.id, groupId);
-  const opportunities = await ports.opportunities.forGroup(groupId);
-  const work = await startImport(ports, actor, origin, opportunities);
-  readLots(work, group, lots);
-  const states = lots.map((lot) => lot.state);
-  const listed = new Set(lots.map((lot) => lot.sourceIdentifier));
-  delistLots(work, opportunities, new Set(states), listed);
-  work.activities.push(listActivity(work, groupId, { fileId: '', rejectedRowCount, states }));
-  await ports.imports.save(changesOf(work));
-  return summaryOf(work);
-}
-
 export async function importListPart(
   ports: Ports,
   actor: Person,

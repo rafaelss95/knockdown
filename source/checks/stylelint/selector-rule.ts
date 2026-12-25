@@ -1,7 +1,6 @@
 import type { Container } from 'postcss';
 import { isAtRule, styleRule } from '#source/checks/stylelint/style-rule';
 
-const RESET_SELECTOR = '*, *::before, *::after';
 const logicalPseudoNames = new Set(['has', 'is', 'not', 'where']);
 const statePseudoNames = new Set([
   'active',
@@ -33,9 +32,6 @@ export const selectorRule = styleRule('selector-anchor', (root, report) => {
 });
 
 export function selectorIsAnchored(selector: string): boolean {
-  if (selector.replaceAll(/\s+/gu, ' ').trim() === RESET_SELECTOR) {
-    return true;
-  }
   const complexes = splitTopLevel(selector);
   if (complexes.length === 0) {
     return false;

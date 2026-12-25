@@ -159,7 +159,7 @@ The session that started this plan could not install packages, so it built the A
 ### What the third lot step added
 
 - The lot screen has the open tasks, the deal with its members, shares, and pocket limits, the purchase structure and exit rule, the vote to enter the auction, the bids, the manual move, the version history, and every activity of the lot.
-- A placed bid first asks `GET /api/opportunities/:opportunityId?bid=` for the lot at that value and shows the bid, the profit, the pocket bid limit, and the ceiling. Only the confirmation sends `isConfirmed: true`. "Voltar sem registrar" goes back to the form.
+- A placed bid first asks `GET /api/opportunities/:opportunityId/simulation?bid=` for the analysis at that value and shows the bid, the profit, the pocket bid limit, and the ceiling. Only the confirmation sends `isConfirmed: true`. "Voltar sem registrar" goes back to the form.
 - The lot screen now has every section, so `lotPath` opens it in the app, from the lot list and from the feed. The dossier and the group simulation still open their HTML pages.
 
 ### What the funnel step added

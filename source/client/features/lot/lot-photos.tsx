@@ -20,9 +20,6 @@ export const galleryLabels = {
 
 export function LotPhotos(props: LotPhotosProps): ReactNode {
   const { lot } = props.view.opportunity;
-  if (props.view.photos.length === 0) {
-    return null;
-  }
   const galleryPhoto = (photo: LotPhoto): GalleryPhoto => ({
     alt: `${screenCopy.photo.caption} ${lotTitle(lot)}`,
     caption: photoCaptionText(photo.source, formatLocalDay(photo.readAt)),

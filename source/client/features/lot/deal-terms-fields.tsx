@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { purchaseStructureLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -8,10 +9,7 @@ import { PurchaseStructure } from '#source/domain/group';
 
 const structureOptions = [
   { label: '-', value: '' },
-  ...Object.values(PurchaseStructure).map((structure) => ({
-    label: purchaseStructureLabel(structure),
-    value: structure,
-  })),
+  ...optionsOf(Object.values(PurchaseStructure), purchaseStructureLabel),
 ];
 
 export function DealTermsFields(props: DealTermsFieldsProps): ReactNode {

@@ -30,14 +30,6 @@ export function dealRepository(database: Database): DealRepository {
         .all();
       return groupedByOpportunity(results, (row) => memberFrom(row));
     },
-    remove: async (opportunityId, personId, stamp) => {
-      await database
-        .prepare(
-          'UPDATE deal_members SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE opportunity_id = ? AND person_id = ?',
-        )
-        .bind(stamp.at, stamp.by, opportunityId, personId)
-        .run();
-    },
     save: async (opportunityId, members, stamp) => {
       await database.batch(
         members.map((member) =>

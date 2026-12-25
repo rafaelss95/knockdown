@@ -13,7 +13,14 @@ import {
 import { createdGroupSchema } from '#source/contract/api';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, keepEditing, openDialog, withAnyShortDate } from '#tests/client/controls';
+import {
+  dialogClosed,
+  keepEditing,
+  openDialog,
+  startingWith,
+  typeInto,
+  withAnyShortDate,
+} from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import {
@@ -58,7 +65,7 @@ test('lists the groups of the person with a link to each one', async () => {
   const group = await createGroup(ports, owner, CITY_GROUP_NAME);
   openApplication('/groups');
   const link = await within(screen.getByRole('main')).findByRole('link', {
-    name: (name: string) => name.startsWith(CITY_GROUP_NAME),
+    name: startingWith(CITY_GROUP_NAME),
   });
   expect(link).toHaveAttribute('href', `/groups/${group.id}`);
   expect(screen.getByText(groupsSubtitleText(1))).toBeVisible();
@@ -68,9 +75,7 @@ test('lists the groups of the person with a link to each one', async () => {
 test('creates a group and opens its page', async () => {
   const worker = serveLocalWorker();
   const dialog = await openedGroupCreation();
-  fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
-    target: { value: `  ${exampleGroupName}  ` },
-  });
+  typeInto(within(dialog).getByLabelText(copy.group.name), `  ${exampleGroupName}  `);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
     screen.findByRole('heading', { level: 1, name: exampleGroupName }),
@@ -93,7 +98,7 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   serveLocalWorker();
   const dialog = await openedGroupCreation();
   const field = within(dialog).getByLabelText(copy.group.name);
-  fireEvent.input(field, { target: { value: '   ' } });
+  typeInto(field, '   ');
   fireEvent.submit(field.closest('form') ?? field);
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
     problemTexts['group-name'] ?? '',
@@ -115,9 +120,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
   const again = await openDialog(document.body, copy.group.create);
-  fireEvent.input(within(again).getByLabelText(copy.group.name), {
-    target: { value: screenCopy.member.partners },
-  });
+  typeInto(within(again).getByLabelText(copy.group.name), screenCopy.member.partners);
   fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   expect(markupProblems(document.body.innerHTML)).toEqual([]);
@@ -153,9 +156,7 @@ test('asks before discarding a typed form and shows the save in progress', async
 test('discards a typed form after confirming', async () => {
   serveLocalWorker();
   const dialog = await openedGroupCreation();
-  fireEvent.input(within(dialog).getByLabelText(copy.group.name), {
-    target: { value: screenCopy.member.partners },
-  });
+  typeInto(within(dialog).getByLabelText(copy.group.name), screenCopy.member.partners);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
   fireEvent.click(within(ask).getByRole('button', { name: copy.action.confirm }));

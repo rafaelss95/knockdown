@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { useRef, useState } from 'react';
-import type { ButtonSize, ButtonLook } from '#source/client/design-system/button';
+import type { ButtonClasses, ButtonLook, ButtonSize } from '#source/client/design-system/button';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { ButtonContent, buttonClasses } from '#source/client/design-system/button';
@@ -52,16 +52,16 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     }
     changeOpen(isNowOpen);
   };
+  const triggerLabel = props.triggerLabel ?? '';
   const label =
     props.triggerRow == null ? (
-      <ButtonContent icon={props.triggerIcon}>{props.triggerLabel ?? ''}</ButtonContent>
+      <ButtonContent icon={props.triggerIcon}>{triggerLabel}</ButtonContent>
     ) : (
       <TriggerRowContent row={props.triggerRow} />
     );
   const popup = (
     <DialogPopup
       description={props.description}
-      headAction={props.headAction}
       isCloseShown={props.isCloseShown !== false}
       isSmallScreen={isSmallScreen}
       title={props.title}
@@ -77,18 +77,6 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     props.isTriggerIconOnly === true && props.triggerIcon != null
       ? { icon: props.triggerIcon }
       : null;
-  const { triggerLabel } = props;
-  if (triggerLabel == null) {
-    return isSmallScreen ? (
-      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
-        {popup}
-      </Drawer.Root>
-    ) : (
-      <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
-        {popup}
-      </BaseDialog.Root>
-    );
-  }
   if (isSmallScreen) {
     const trigger =
       triggerIcon == null ? (
@@ -104,7 +92,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
       );
     return (
       <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
-        {trigger}
+        {props.triggerLabel == null ? null : trigger}
         {popup}
       </Drawer.Root>
     );
@@ -123,7 +111,7 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     );
   return (
     <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
-      {trigger}
+      {props.triggerLabel == null ? null : trigger}
       {popup}
     </BaseDialog.Root>
   );
@@ -153,7 +141,6 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
           >
             <header className="dialog-head">
               <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
-              {props.headAction}
               {props.isCloseShown ? (
                 <Tooltip label={designText().close}>
                   <Drawer.Close aria-label={designText().close} className="dialog-close">
@@ -179,7 +166,6 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
         >
           <header className="dialog-head">
             <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
-            {props.headAction}
             {props.isCloseShown ? (
               <Tooltip label={designText().close}>
                 <BaseDialog.Close aria-label={designText().close} className="dialog-close">
@@ -195,7 +181,7 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
   );
 }
 
-function triggerLook(props: DialogFrameProps): TriggerLook {
+function triggerLook(props: DialogFrameProps): ButtonClasses {
   if (props.triggerRow != null) {
     return { className: 'row-trigger', size: null };
   }
@@ -205,7 +191,6 @@ function triggerLook(props: DialogFrameProps): TriggerLook {
 export type DialogFrameProps = {
   children: ReactNode | ((close: () => void) => ReactNode);
   description?: string | undefined;
-  headAction?: ReactNode;
   isCloseBlocked?: boolean | undefined;
   isCloseShown?: boolean | undefined;
   isOpen?: boolean | undefined;
@@ -213,7 +198,7 @@ export type DialogFrameProps = {
   onBlockedClose?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
-  route: string | null;
+  route: string;
   title: string;
   triggerIcon?: IconComponent | undefined;
   triggerLabel?: string | undefined;
@@ -225,10 +210,7 @@ export type DialogFrameProps = {
 type DialogPopupProps = {
   children: ReactNode;
   description?: string | undefined;
-  headAction?: ReactNode;
   isCloseShown: boolean;
   isSmallScreen: boolean;
   title: string;
 };
-
-type TriggerLook = { className: string; size: string | null };

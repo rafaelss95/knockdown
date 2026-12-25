@@ -61,7 +61,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
     BidProgressStatus.PLANNED,
     terms,
   );
-  expect(recorded.bid).toMatchObject(terms);
+  expect(recorded).toMatchObject(terms);
   await expect(ports.bids.forOpportunity(opportunity.id)).resolves.toMatchObject([terms]);
   await expect(
     recordBid(ports, first, opportunity.id, REFERENCE_BID_IN_CENTS, BidProgressStatus.PLANNED, {
@@ -74,7 +74,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
 
 test('lets the author edit the amount, the progress status, and the terms of a bid', async () => {
   const { first, opportunity, ports, second } = await referenceDeal();
-  const { bid } = await recordBid(
+  const bid = await recordBid(
     ports,
     first,
     opportunity.id,
@@ -87,7 +87,7 @@ test('lets the author edit the amount, the progress status, and the terms of a b
     progressStatus: BidProgressStatus.PLACED,
     terms,
   });
-  expect(edited.bid).toMatchObject({
+  expect(edited).toMatchObject({
     ...terms,
     amountInCents: REFERENCE_BID_IN_CENTS + DEPOSIT_IN_CENTS,
     progressStatus: BidProgressStatus.PLACED,

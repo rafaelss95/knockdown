@@ -20,7 +20,6 @@ import {
 } from '#source/application/cost-template';
 import { runDailyJob, settleTriage } from '#source/application/funnel-automation';
 import { undoAutomaticMove } from '#source/application/funnel-moves';
-import { importLots } from '#source/application/list-import';
 import { archiveLots } from '#source/application/lot-archive';
 import {
   createGroup,
@@ -41,29 +40,25 @@ import { PropertyKind } from '#source/domain/lot';
 import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 import {
+  COMMISSION_IN_BASIS_POINTS,
+  groupAssumptions,
+  MONTHS_TO_SALE,
+  RENOVATION_IN_CENTS,
+  TARGET_RETURN_IN_BASIS_POINTS,
+  WHOLE_APPRAISAL_IN_BASIS_POINTS,
+} from '#tests/support/assumption-setup';
+import {
   otherNeighborhood,
   sampleCity,
   sampleGroupName,
   sampleNeighborhood,
 } from '#tests/support/fake';
-import { ownerGroup } from '#tests/support/lot-setup';
-import { sampleLot } from '#tests/support/ports';
+import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 
 const FAILURE_MESSAGE = 'database unavailable';
 const OTHER_GROUP_NAME = 'Outro grupo';
 const OTHER_OWNER_EMAIL = 'other@example.test';
-const WHOLE_APPRAISAL_IN_BASIS_POINTS = 10_000;
 const LOSING_PRICE_IN_CENTS = 13_093_000;
-const COMMISSION_IN_BASIS_POINTS = 500;
-const TRANSFER_TAX_IN_BASIS_POINTS = 300;
-const DEED_IN_CENTS = 250_000;
-const RENOVATION_IN_CENTS = 1_000_000;
-const CONDOMINIUM_FEE_IN_CENTS = 40_000;
-const PROPERTY_TAX_IN_CENTS = 10_000;
-const MONTHS_TO_SALE = 12;
-const BROKERAGE_IN_BASIS_POINTS = 600;
-const INCOME_TAX_IN_BASIS_POINTS = 1500;
-const TARGET_RETURN_IN_BASIS_POINTS = 2000;
 const LOW_TARGET_IN_BASIS_POINTS = 1000;
 const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
 const LOSING_SHARE_IN_BASIS_POINTS = 5000;
@@ -80,30 +75,6 @@ const DOCUMENTS_IN_CENTS = 50_000;
 const EVICTION_IN_CENTS = 300_000;
 const EVICTION_FEES_IN_CENTS = 100_000;
 const OWN_DOCUMENTS_IN_CENTS = 80_000;
-
-function groupAssumptions(overrides: Partial<GroupAssumptions> = {}): GroupAssumptions {
-  return {
-    appraisalShareInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
-    auctioneerCommissionInBasisPoints: COMMISSION_IN_BASIS_POINTS,
-    brokerageInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
-    cityPrices: [],
-    condominiumFeePerMonthInCents: CONDOMINIUM_FEE_IN_CENTS,
-    deedAndRegistrationInCents: DEED_IN_CENTS,
-    documentsInCents: 0,
-    evictionFeesInCents: 0,
-    evictionInCents: 0,
-    incomeTaxInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
-    legalAdvisoryInBasisPoints: 0,
-    monthsToSale: MONTHS_TO_SALE,
-    municipalPropertyTaxPerMonthInCents: PROPERTY_TAX_IN_CENTS,
-    propertyTransferTaxInBasisPoints: TRANSFER_TAX_IN_BASIS_POINTS,
-    renovationInCents: RENOVATION_IN_CENTS,
-    renovationPerSquareMeterInCents: null,
-    targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
-    ...overrides,
-  };
-}
-
 const cityWidePrice = {
   city: sampleCity,
   neighborhood: '',
@@ -113,15 +84,11 @@ const cityWidePrice = {
 
 async function importedLot(
   assumptions: GroupAssumptions,
-  lot: Lot = sampleLot(),
+  overrides: Partial<Lot> = {},
 ): Promise<ImportedLot> {
   const { group, owner, ports } = await ownerGroup();
   await saveAssumptions(ports, owner, group.id, assumptions);
-  await importLots(ports, owner, group.id, [lot], 'list.csv');
-  const [opportunity] = await ports.opportunities.forGroup(group.id);
-  if (opportunity == null) {
-    throw new RangeError('the import creates one lot');
-  }
+  const opportunity = await importedSampleLot(ports, owner, group.id, overrides);
   return { groupId: group.id, opportunityId: opportunity.id, owner, ports };
 }
 
@@ -207,10 +174,10 @@ test('judges with the marked system defaults while the group has no assumptions'
 });
 
 test('skips the commission of a direct sale and the condominium of a house by default', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    emptyAssumptions(),
-    sampleLot({ kind: PropertyKind.HOUSE, saleType: SaleType.DIRECT_SALE }),
-  );
+  const { opportunityId, owner, ports } = await importedLot(emptyAssumptions(), {
+    kind: PropertyKind.HOUSE,
+    saleType: SaleType.DIRECT_SALE,
+  });
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   const lines = analysis.scenario.costLines;
   expect(lineOf(lines, TemplateItem.AUCTIONEER_COMMISSION)?.rateInBasisPoints).toBe(0);
@@ -218,10 +185,9 @@ test('skips the commission of a direct sale and the condominium of a house by de
 });
 
 test('keeps the cards still while the verdict rests on the default target', async () => {
-  const { groupId, opportunityId, owner, ports } = await importedLot(
-    emptyAssumptions(),
-    sampleLot({ priceInCents: LOSING_PRICE_IN_CENTS }),
-  );
+  const { groupId, opportunityId, owner, ports } = await importedLot(emptyAssumptions(), {
+    priceInCents: LOSING_PRICE_IN_CENTS,
+  });
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
   await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
@@ -231,20 +197,20 @@ test('keeps the cards still while the verdict rests on the default target', asyn
 });
 
 test('leaves the renovation of a plot at zero by default', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    emptyAssumptions(),
-    sampleLot({ kind: PropertyKind.LAND, privateAreaInSquareDecimeters: null }),
-  );
+  const { opportunityId, owner, ports } = await importedLot(emptyAssumptions(), {
+    kind: PropertyKind.LAND,
+    privateAreaInSquareDecimeters: null,
+  });
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(0);
   expect(analysis.judgment.verdict).not.toBe(Verdict.INCOMPLETE);
 });
 
 test('leaves a lot incomplete when not even the defaults can price it', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    emptyAssumptions(),
-    sampleLot({ appraisalValueInCents: null, privateAreaInSquareDecimeters: null }),
-  );
+  const { opportunityId, owner, ports } = await importedLot(emptyAssumptions(), {
+    appraisalValueInCents: null,
+    privateAreaInSquareDecimeters: null,
+  });
   const { analysis } = await showLot(ports, owner, opportunityId, null);
   expect(analysis.judgment.verdict).toBe(Verdict.INCOMPLETE);
   expect(analysis.judgment.missingInputs.length).toBeGreaterThan(0);
@@ -320,7 +286,7 @@ test('the daily job discards a lot that loses money and a member can undo it', a
   const { opportunityId, owner, ports } = await importedLot(
     groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
   );
-  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 1 });
+  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [] });
   await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.DISCARDED,
   });
@@ -331,7 +297,10 @@ test('the daily job discards a lot that loses money and a member can undo it', a
     funnelColumn: FunnelColumn.DISCOVERED,
     isHeld: true,
   });
-  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [], movedCount: 0 });
+  await runDailyJob(ports);
+  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
+    funnelColumn: FunnelColumn.DISCOVERED,
+  });
 });
 
 test('brings a lot the verdict discarded back and moves a worthwhile lot to analysis', async () => {
@@ -413,7 +382,7 @@ test('prices rural lots and parking spaces without the urban price per square me
         cityPrices: [cityWidePrice],
         renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
       }),
-      sampleLot({ kind }),
+      { kind },
     );
     const { analysis } = await showLot(ports, owner, opportunityId, null);
     expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(
@@ -509,17 +478,8 @@ test('the daily job goes on to the next group when one group fails', async () =>
 
 test('the daily job sends nothing when no lot is worth buying', async () => {
   const { groupId, ports } = await importedLot(emptyAssumptions());
-  const mails: DigestMail[] = [];
-  await runDailyJob({
-    ...ports,
-    notifier: {
-      ...ports.notifier,
-      sendDigest: async (mail) => {
-        mails.push(mail);
-        return 1;
-      },
-    },
-  });
+  const { mails, notifier } = recordingNotifier(ports);
+  await runDailyJob({ ...ports, notifier });
   expect(mails).toEqual([]);
   await expect(ports.activities.recent(groupId, 1)).resolves.toMatchObject([
     { detail: { emailed: 0, worthwhile: 0 } },

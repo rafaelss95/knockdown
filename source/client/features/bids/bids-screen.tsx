@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { DataColumn } from '#source/client/design-system/data-view';
 import type { BidsView } from '#source/contract/api';
@@ -14,8 +13,7 @@ import { HammerIcon } from '#source/client/design-system/icon';
 import { PageHeader } from '#source/client/design-system/page-header';
 import {
   ListView,
-  saveListView,
-  storedListView,
+  useListView,
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
@@ -110,11 +108,7 @@ function BidList(props: BidListProps): ReactNode {
 
 function BidsContent(props: BidsContentProps): ReactNode {
   const { bids } = props.view;
-  const [listView, setListView] = useState(storedListView(ListScreen.BIDS));
-  const chooseView = (chosen: ListView): void => {
-    setListView(chosen);
-    saveListView(ListScreen.BIDS, chosen);
-  };
+  const { chooseView, listView } = useListView(ListScreen.BIDS);
   const isSmallScreen = useSmallScreen();
   const shownView: ListView = isSmallScreen ? ListView.CARDS : listView;
   const aboveCount = bids.filter((item) => item.bid.isAboveCeiling).length;

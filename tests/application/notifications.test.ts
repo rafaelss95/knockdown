@@ -45,21 +45,16 @@ test('reads and unreads one notification at a time and clears every choice when 
   await saveSearch(ports, partner, group.id, openSearch());
   await saveSearch(ports, partner, group.id, openSearch());
   const listed = await notifications(ports, owner);
-  const [newest, older] = listed.entries;
-  if (newest == null || older == null) {
-    return;
-  }
-  const oneRead = await markNotification(ports, owner, newest.activityNumber, true);
+  const [newest = 0, older = 0] = listed.entries.map((entry) => entry.activityNumber);
+  const oneRead = await markNotification(ports, owner, newest, true);
   expect(oneRead.unreadCount).toBe(1);
   expect(oneRead.entries.map((entry) => entry.isUnread)).toEqual([false, true]);
   const allRead = await readNotifications(ports, owner);
   expect(allRead.unreadCount).toBe(0);
-  const oneUnread = await markNotification(ports, owner, older.activityNumber, false);
+  const oneUnread = await markNotification(ports, owner, older, false);
   expect(oneUnread.entries.map((entry) => entry.isUnread)).toEqual([false, true]);
   await expect(readNotifications(ports, owner)).resolves.toMatchObject({ unreadCount: 0 });
-  await expect(markNotification(ports, partner, newest.activityNumber, true)).rejects.toThrow(
-    AbsentResourceError,
-  );
+  await expect(markNotification(ports, partner, newest, true)).rejects.toThrow(AbsentResourceError);
 });
 
 test('keeps invitations and role changes for the admins of the group', async () => {

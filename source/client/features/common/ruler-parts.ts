@@ -1,7 +1,7 @@
 import type { BarMark, BarSegment } from '#source/client/design-system/segment-bar';
 import type { RulerGeometry } from '#source/client/ruler-geometry';
 import { Tone } from '#source/client/design-system/tone';
-import { hammerPosition, hammerWidth } from '#source/client/ruler-geometry';
+import { HAMMER_WIDTH_IN_PIXELS, hammerPosition } from '#source/client/ruler-geometry';
 
 export function rulerSegments(geometry: RulerGeometry): readonly BarSegment[] {
   return [
@@ -17,5 +17,5 @@ export function rulerSegments(geometry: RulerGeometry): readonly BarSegment[] {
 }
 
 export function hammerMark(geometry: RulerGeometry): BarMark {
-  return { isStrong: true, position: hammerPosition(geometry), width: hammerWidth() };
+  return { isStrong: true, position: hammerPosition(geometry), width: HAMMER_WIDTH_IN_PIXELS };
 }

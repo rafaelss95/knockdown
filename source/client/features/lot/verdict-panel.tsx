@@ -31,6 +31,7 @@ import {
   formatMoney,
   formatPercent,
   formatShortDate,
+  moneyOrDash,
 } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { stageLabel, verdictLabel } from '#source/client/texts/group-labels';
@@ -39,7 +40,7 @@ import { calculatedAtText } from '#source/client/texts/sentences';
 import { signedPercent, stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
 
 export function VerdictPanel(props: VerdictPanelProps): ReactNode {
-  const judgment = (): LotAnalysis['judgment'] => props.analysis.judgment;
+  const { judgment } = props.analysis;
   return (
     <Panel isTitleHidden look={PanelLook.FRAMED} title={screenCopy.verdict.title}>
       <Stack
@@ -55,38 +56,38 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
           <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
             {calculatedAtText(
               `${stageLabel(props.analysis.upcomingStage.stageNumber)}, ${formatShortDate(props.analysis.upcomingStage.startsOn)}`,
-              formatMoney(judgment().bidInCents),
+              formatMoney(judgment.bidInCents),
             )}
           </Text>
         ) : null}
       </Stack>
       <Paragraph
-        icon={verdictIcon(judgment().verdict)}
+        icon={verdictIcon(judgment.verdict)}
         size={TextSize.DISPLAY}
-        tone={verdictTextTone(judgment().verdict)}
+        tone={verdictTextTone(judgment.verdict)}
         weight={TextWeight.BOLD}
       >
-        {verdictLabel(judgment().verdict).toLocaleLowerCase('pt-BR')}
+        {verdictLabel(judgment.verdict).toLocaleLowerCase('pt-BR')}
       </Paragraph>
-      <Paragraph size={TextSize.MEDIUM}>{verdictReason(judgment())}</Paragraph>
+      <Paragraph size={TextSize.MEDIUM}>{verdictReason(judgment)}</Paragraph>
       <Divider />
       <FigureList
         figures={[
           {
             label: screenCopy.verdict.figureReturn,
-            value: formatPercent(judgment().returnOnTotalCostInBasisPoints) || '-',
+            value: formatPercent(judgment.returnOnTotalCostInBasisPoints) || '-',
           },
           {
             label: screenCopy.verdict.figureTarget,
-            value: formatPercent(judgment().targetReturnInBasisPoints) || '-',
+            value: formatPercent(judgment.targetReturnInBasisPoints) || '-',
           },
           {
             label: screenCopy.verdict.figureMaximumBid,
-            value: formatMoney(judgment().maximumBidInCents) || '-',
+            value: moneyOrDash(judgment.maximumBidInCents),
           },
           {
             label: screenCopy.verdict.figureTotalCost,
-            value: formatMoney(props.analysis.evaluation.result?.totalCostInCents ?? null) || '-',
+            value: moneyOrDash(props.analysis.evaluation.result?.totalCostInCents ?? null),
           },
         ]}
       />
@@ -96,13 +97,12 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
       {props.analysis.usesDefaultTarget ? (
         <Callout tone={Tone.WARNING}>{screenCopy.assumption.defaultsNotice}</Callout>
       ) : null}
-      {((maximumBidInCents) =>
-        maximumBidInCents != null && maximumBidInCents !== 0 ? (
-          <Paragraph size={TextSize.BODY}>
-            {screenCopy.verdict.maximumBid}:{' '}
-            <Text weight={TextWeight.SEMIBOLD}>{formatMoney(maximumBidInCents)}</Text>
-          </Paragraph>
-        ) : null)(judgment().maximumBidInCents)}
+      {judgment.maximumBidInCents != null && judgment.maximumBidInCents !== 0 ? (
+        <Paragraph size={TextSize.BODY}>
+          {screenCopy.verdict.maximumBid}:{' '}
+          <Text weight={TextWeight.SEMIBOLD}>{formatMoney(judgment.maximumBidInCents)}</Text>
+        </Paragraph>
+      ) : null}
       {props.analysis.neighborhoodComparison ? (
         <>
           <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>

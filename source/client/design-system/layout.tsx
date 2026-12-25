@@ -9,7 +9,6 @@ export enum Space {
   SMALL = 'small',
   XLARGE = 'xlarge',
   XSMALL = 'xsmall',
-  XXLARGE = 'xxlarge',
   XXSMALL = 'xxsmall',
 }
 
@@ -23,29 +22,18 @@ export enum Alignment {
   CENTER = 'center',
   END = 'end',
   START = 'start',
-  STRETCH = 'stretch',
 }
 
 export enum Justification {
   BETWEEN = 'between',
-  CENTER = 'center',
   END = 'end',
-  START = 'start',
 }
 
 export enum StackElement {
-  ARTICLE = 'article',
   ASIDE = 'aside',
   DIV = 'div',
-  FOOTER = 'footer',
   HEADER = 'header',
   SECTION = 'section',
-}
-
-export enum ColumnSize {
-  LARGE = 'large',
-  MEDIUM = 'medium',
-  SMALL = 'small',
 }
 
 export enum StackWidth {
@@ -62,7 +50,6 @@ export function Stack(props: StackProps): ReactNode {
     props.element ?? StackElement.DIV,
     {
       'aria-label': props.label,
-      'aria-labelledby': props.labelledBy,
       className: 'stack',
       'data-align': props.align,
       'data-direction': props.direction ?? Direction.COLUMN,
@@ -74,7 +61,6 @@ export function Stack(props: StackProps): ReactNode {
       'data-small-screen': props.smallScreenLayout,
       'data-width': props.width,
       'data-wrap': props.isWrapped === true ? 'true' : undefined,
-      role: props.isGroup === true ? 'group' : undefined,
     },
     props.children,
   );
@@ -90,11 +76,7 @@ export function Columns(props: ColumnsProps): ReactNode {
 }
 
 export function Grid(props: GridProps): ReactNode {
-  return (
-    <div className="grid" data-columns={props.columnSize} data-gap={props.gap ?? Space.MEDIUM}>
-      {props.children}
-    </div>
-  );
+  return <div className="grid">{props.children}</div>;
 }
 
 type StackProps = {
@@ -103,18 +85,16 @@ type StackProps = {
   direction?: Direction | undefined;
   element?: StackElement | undefined;
   gap?: Space | undefined;
-  isGroup?: boolean | undefined;
   isGrowing?: boolean | undefined;
   isPrintHidden?: boolean | undefined;
   isRaised?: boolean | undefined;
   isWrapped?: boolean | undefined;
   justify?: Justification | undefined;
   label?: string | undefined;
-  labelledBy?: string | undefined;
   smallScreenLayout?: SmallScreenLayout | undefined;
   width?: StackWidth | undefined;
 };
 
-type GridProps = { children: ReactNode; columnSize: ColumnSize; gap?: Space | undefined };
+type GridProps = { children: ReactNode };
 
 type ColumnsProps = { main: ReactNode; side: ReactNode };

@@ -25,7 +25,7 @@ import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { AccountProblem, GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
-import { isShareInBasisPoints } from '#source/domain/money';
+import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength;
@@ -117,29 +117,6 @@ export async function renameGroup(
       part: SettingsPart.NAME,
     }),
   );
-}
-
-export async function addGroupMember(
-  ports: Ports,
-  actor: Person,
-  groupId: string,
-  email: string,
-): Promise<Person> {
-  await requireAdmin(ports, actor.id, groupId);
-  const person = await signIn(ports, email);
-  const members = await ports.groups.members(groupId);
-  if (members.some((member) => member.id === person.id)) {
-    return person;
-  }
-  const stamp = auditStamp(ports, actor);
-  await ports.groups.addMember(groupId, person.id, GroupRole.PARTNER, stamp);
-  await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.MEMBER,
-      person: person.displayName,
-    }),
-  );
-  return person;
 }
 
 export async function changeMemberRole(
@@ -280,7 +257,10 @@ export async function ruleFor(
   groupId: string,
   subject: DecisionSubject,
 ): Promise<DecisionRule> {
-  const rules = await ports.groups.rules(groupId);
+  return ruleAmong(await ports.groups.rules(groupId), subject);
+}
+
+export function ruleAmong(rules: readonly GroupRule[], subject: DecisionSubject): DecisionRule {
   return rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
 }
 
@@ -329,8 +309,7 @@ export async function saveSearch(
   if (discount != null && !isShareInBasisPoints(discount)) {
     throw new ValidationError(['percentage']);
   }
-  const price = search.maximumPriceInCents;
-  if (price != null && !(Number.isSafeInteger(price) && price >= 0)) {
+  if (!isWholeOrNull(search.maximumPriceInCents)) {
     throw new ValidationError(['amount']);
   }
   const stamp = auditStamp(ports, actor);

@@ -1,15 +1,19 @@
+import ts from 'typescript';
 import { isOxlintConfigFile } from '#source/checks/file-kinds';
 import { formatList } from '#source/checks/format-list';
 
-const commentMarkerLength = 2;
 const recommendedCategories = ['correctness', 'pedantic', 'perf', 'style', 'suspicious'];
+const requiredMagicNumberOptions: ReadonlyMap<string, string> = new Map([
+  ['ignoreArrayIndexes', 'array indexes'],
+  ['ignoreEnums', 'enums'],
+  ['ignoreDefaultValues', 'default values'],
+  ['ignoreClassFieldInitialValues', 'class field initial values'],
+  ['ignoreNumericLiteralTypes', 'numeric literal types'],
+  ['ignoreReadonlyClassProperties', 'readonly class properties'],
+  ['ignoreTypeIndexes', 'type indexes'],
+]);
 const requiredPlugins = ['import', 'jest', 'oxc', 'typescript', 'unicorn', 'vitest'];
 const OXLINT_IGNORED_MAGIC_NUMBERS = [-1, 0, 1] as const;
-
-export function oxlintIgnoredMagicNumberListMessage(): string {
-  const labels = OXLINT_IGNORED_MAGIC_NUMBERS.map((value) => String(value));
-  return `no-magic-numbers ignore list must be ${formatList(labels)}`;
-}
 
 type JsonRecord = Record<string, unknown>;
 
@@ -17,8 +21,8 @@ export function oxlintConfigProblems(filePath: string, text: string): readonly s
   if (!isOxlintConfigFile(filePath)) {
     return [];
   }
-  const config = parsedConfig(text);
-  if (config == null) {
+  const config = jsonWithComments(filePath, text);
+  if (!isRecord(config)) {
     return [`${filePath} oxlint config is not valid JSON`];
   }
   const problems = [
@@ -30,69 +34,9 @@ export function oxlintConfigProblems(filePath: string, text: string): readonly s
   return problems.map((problem) => `${filePath} ${problem}`);
 }
 
-export function stripJsonComments(text: string): string {
-  let result = '';
-  let isInString = false;
-  let hasEscaped = false;
-  let index = 0;
-  while (index < text.length) {
-    const current = text[index] ?? '';
-    const next = text[index + 1] ?? '';
-    if (isInString) {
-      result += current;
-      if (hasEscaped) {
-        hasEscaped = false;
-        index += 1;
-        continue;
-      }
-      switch (current) {
-        case '\\':
-          hasEscaped = true;
-          break;
-        case '"':
-          isInString = false;
-          break;
-      }
-      index += 1;
-      continue;
-    }
-    if (current === '"') {
-      isInString = true;
-      result += current;
-      index += 1;
-      continue;
-    }
-    if (current === '/' && next === '/') {
-      index += commentMarkerLength;
-      while (index < text.length && text[index] !== '\n') {
-        index += 1;
-      }
-      continue;
-    }
-    if (current === '/' && next === '*') {
-      index += commentMarkerLength;
-      while (index < text.length && !(text[index] === '*' && text[index + 1] === '/')) {
-        index += 1;
-      }
-      index += commentMarkerLength;
-      continue;
-    }
-    result += current;
-    index += 1;
-  }
-  return result;
-}
-
-function parsedConfig(text: string): JsonRecord | null {
-  try {
-    const value: unknown = JSON.parse(stripJsonComments(text));
-    if (!isRecord(value)) {
-      return null;
-    }
-    return value;
-  } catch {
-    return null;
-  }
+export function jsonWithComments(filePath: string, text: string): unknown {
+  const parsed = ts.parseConfigFileTextToJson(filePath, text);
+  return parsed.error == null ? parsed.config : null;
 }
 
 function categoryProblems(categories: unknown): readonly string[] {
@@ -137,30 +81,16 @@ function magicNumberProblems(rules: unknown): readonly string[] {
   if (options.detectObjects !== false) {
     problems.push('no-magic-numbers must allow object values');
   }
-  if (options.ignoreArrayIndexes !== true) {
-    problems.push('no-magic-numbers does not ignore array indexes');
-  }
-  if (options.ignoreEnums !== true) {
-    problems.push('no-magic-numbers does not ignore enums');
-  }
-  if (options.ignoreDefaultValues !== true) {
-    problems.push('no-magic-numbers does not ignore default values');
-  }
-  if (options.ignoreClassFieldInitialValues !== true) {
-    problems.push('no-magic-numbers does not ignore class field initial values');
-  }
-  if (options.ignoreNumericLiteralTypes !== true) {
-    problems.push('no-magic-numbers does not ignore numeric literal types');
-  }
-  if (options.ignoreReadonlyClassProperties !== true) {
-    problems.push('no-magic-numbers does not ignore readonly class properties');
-  }
-  if (options.ignoreTypeIndexes !== true) {
-    problems.push('no-magic-numbers does not ignore type indexes');
+  for (const [option, words] of requiredMagicNumberOptions) {
+    if (options[option] !== true) {
+      problems.push(`no-magic-numbers does not ignore ${words}`);
+    }
   }
   const ignore = options.ignore;
   if (!Array.isArray(ignore) || !sameNumbers(ignore, [...OXLINT_IGNORED_MAGIC_NUMBERS])) {
-    problems.push(oxlintIgnoredMagicNumberListMessage());
+    problems.push(
+      `no-magic-numbers ignore list must be ${formatList(OXLINT_IGNORED_MAGIC_NUMBERS.map(String))}`,
+    );
   }
   for (const key of Object.keys(options)) {
     if (extraIgnore(key, options[key])) {
@@ -171,21 +101,12 @@ function magicNumberProblems(rules: unknown): readonly string[] {
 }
 
 function extraIgnore(key: string, value: unknown): boolean {
-  if (!key.startsWith('ignore') || key === 'ignore') {
-    return false;
-  }
-  if (
-    key === 'ignoreArrayIndexes' ||
-    key === 'ignoreEnums' ||
-    key === 'ignoreDefaultValues' ||
-    key === 'ignoreClassFieldInitialValues' ||
-    key === 'ignoreNumericLiteralTypes' ||
-    key === 'ignoreReadonlyClassProperties' ||
-    key === 'ignoreTypeIndexes'
-  ) {
-    return false;
-  }
-  return value === true;
+  return (
+    key.startsWith('ignore') &&
+    key !== 'ignore' &&
+    !requiredMagicNumberOptions.has(key) &&
+    value === true
+  );
 }
 
 function sameNumbers(values: readonly unknown[], expected: readonly number[]): boolean {

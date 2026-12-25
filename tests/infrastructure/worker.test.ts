@@ -52,9 +52,7 @@ test('reads only identified keys from the team key set', async () => {
   const fetchKeys = keyFetcher(async () =>
     Response.json({ keys: [{ kid: 'one', kty: 'RSA' }, { kty: 'RSA' }, null] }),
   );
-  await expect(
-    fetchKeys('https://team.cloudflareaccess.com/cdn-cgi/access/certs'),
-  ).resolves.toEqual([{ kid: 'one', kty: 'RSA' }]);
+  await expect(fetchKeys(KEYS_URL)).resolves.toEqual([{ kid: 'one', kty: 'RSA' }]);
 });
 
 test('reports the Access keys as unavailable when they cannot be read', async () => {
@@ -101,7 +99,7 @@ test('runs the daily job from the cron trigger', async () => {
       },
     },
   );
-  await expect(Promise.all(waited)).resolves.toEqual([{ failures: [], movedCount: 0 }]);
+  await expect(Promise.all(waited)).resolves.toEqual([{ failures: [] }]);
 });
 
 test('e-mails the summary only when the binding and the sender exist', async () => {

@@ -4,7 +4,6 @@ import type { Person, Ports } from '#source/application/ports';
 import type { Member, ShareMode } from '#source/domain/group';
 import { requireOpportunity } from '#source/application/access';
 import { opportunityScenario } from '#source/application/analysis';
-import { opportunitySchema } from '#source/application/ports';
 import { ValidationError } from '#source/application/validation-error';
 import {
   groupPlan,
@@ -38,7 +37,6 @@ export async function simulateGroup(
   const { bidInCents, scenario } = await opportunityScenario(ports, opportunity);
   return {
     bidInCents,
-    opportunity,
     plan: groupPlan(scenario, bidInCents, members, simulation.shareMode),
     problems: groupProblems(members, simulation.shareMode),
   };
@@ -46,12 +44,11 @@ export async function simulateGroup(
 
 export const simulatedGroupSchema = object({
   bidInCents: number(),
-  opportunity: opportunitySchema,
   plan: nullable(groupPlanSchema),
   problems: pipe(array(enum_(GroupProblem)), readonly()),
 });
 
-type GroupSimulation = {
+export type GroupSimulation = {
   contributionsInCents: readonly number[];
   shareMode: ShareMode;
   typedSharesInBasisPoints: readonly (number | null)[];

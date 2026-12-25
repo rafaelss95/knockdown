@@ -9,6 +9,7 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { LotNames } from '#source/client/features/common/moved-lots';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { funnelColumnLabel } from '#source/client/texts/group-labels';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -29,10 +30,7 @@ export function MoveForm(props: MoveFormProps): ReactNode {
       <SelectField
         label={copy.funnel.stage}
         name="to"
-        options={props.columns.map((column) => ({
-          label: funnelColumnLabel(column),
-          value: column,
-        }))}
+        options={optionsOf(props.columns, funnelColumnLabel)}
       />
       <TextField
         hint={copy.funnel.reasonHint}

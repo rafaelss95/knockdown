@@ -11,6 +11,7 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { enumValue } from '#source/client/enums';
+import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
@@ -19,10 +20,10 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { ChecklistAnswerStatus } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
-const answerStatusOptions = Object.values(ChecklistAnswerStatus).map((answerStatus) => ({
-  label: checklistAnswerStatusLabel(answerStatus),
-  value: answerStatus,
-}));
+const answerStatusOptions = optionsOf(
+  Object.values(ChecklistAnswerStatus),
+  checklistAnswerStatusLabel,
+);
 
 export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>

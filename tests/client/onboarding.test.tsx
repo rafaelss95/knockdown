@@ -81,11 +81,8 @@ test('offers to create a group when the person is in none', async () => {
   await expect(
     screen.findByRole('heading', { name: copy.group.firstGroupTitle }),
   ).resolves.toBeVisible();
-  expect(screen.getByRole('link', { name: copy.group.createShort })).toHaveAttribute(
-    'href',
-    '/groups',
-  );
-  expect(screen.getByRole('button', { name: screenCopy.invitation.joinShort })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: copy.group.create })).toHaveAttribute('href', '/groups');
+  expect(screen.getByRole('button', { name: screenCopy.invitation.join })).toHaveAttribute(
     'aria-disabled',
     'true',
   );

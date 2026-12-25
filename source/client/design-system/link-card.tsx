@@ -18,14 +18,13 @@ export function LinkCardList(props: LinkCardListProps): ReactNode {
 export function LinkCard(props: LinkCardProps): ReactNode {
   return (
     <List.Item>
-      <CardLink href={props.href} isCurrent={props.isCurrent}>
+      <CardLink href={props.href}>
         <props.icon />
         <Stack isGrowing>
           <Text size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
             {props.label}
           </Text>
         </Stack>
-        {props.badge}
         <Text isSingleLine size={TextSize.BODY} tone={Emphasis.SOFT} weight={TextWeight.SEMIBOLD}>
           {props.actionText}
         </Text>
@@ -37,11 +36,4 @@ export function LinkCard(props: LinkCardProps): ReactNode {
 
 type LinkCardListProps = { children: ReactNode };
 
-type LinkCardProps = {
-  actionText: string;
-  badge?: ReactNode;
-  href: string;
-  icon: IconComponent;
-  isCurrent: boolean;
-  label: string;
-};
+type LinkCardProps = { actionText: string; href: string; icon: IconComponent; label: string };

@@ -1,5 +1,4 @@
-import { relative } from 'node:path';
-import { listFiles } from '#source/checks/files';
+import { listFiles, relativePathOf } from '#source/checks/files';
 
 const DESIGN_SYSTEM_SOURCE_FOLDER = 'source/client/design-system/';
 const DESIGN_SYSTEM_TEST_FOLDER = 'tests/client/design-system/';
@@ -8,9 +7,7 @@ const sourceNamePattern = /^(?<stem>[\w-]+)\.tsx?$/u;
 const testNamePattern = /^(?<stem>[\w-]+)\.test\.tsx?$/u;
 
 export function filenameProblems(root: string): readonly string[] {
-  const relativePaths = listFiles(root).map((filePath) =>
-    relative(root, filePath).replaceAll('\\', '/'),
-  );
+  const relativePaths = listFiles(root).map((filePath) => relativePathOf(root, filePath));
   const problems: string[] = [];
   for (const relativePath of relativePaths) {
     if (portuguesePrepositionPattern.test(baseNameOf(relativePath))) {

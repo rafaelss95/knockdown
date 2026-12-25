@@ -1,3 +1,5 @@
+import { saveLocally } from '#source/client/design-system/save-locally';
+
 const ONBOARDING_STORAGE_KEY = 'onboarding';
 const FINISHED = 'finished';
 
@@ -10,12 +12,7 @@ export function hasFinishedOnboarding(): boolean {
 }
 
 export function finishOnboarding(): boolean {
-  try {
-    window.localStorage.setItem(ONBOARDING_STORAGE_KEY, FINISHED);
-    return true;
-  } catch {
-    return false;
-  }
+  return saveLocally(ONBOARDING_STORAGE_KEY, FINISHED);
 }
 
 export function restartOnboarding(): boolean {

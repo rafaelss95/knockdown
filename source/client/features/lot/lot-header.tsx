@@ -41,7 +41,7 @@ import {
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
-  const lot = (): LotPageView['opportunity']['lot'] => props.view.opportunity.lot;
+  const { lot } = props.view.opportunity;
   return (
     <PageHeader
       actions={
@@ -56,12 +56,12 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             {screenCopy.dossier.title}
           </ButtonLink>
           <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
-            {copy.bid.register}
+            {copy.bid.record}
           </Button>
         </>
       }
       breadcrumb={{
-        current: lotNumberText(lot().sourceIdentifier),
+        current: lotNumberText(lot.sourceIdentifier),
         steps: [{ href: groupLotsPath(props.view.opportunity.groupId), label: copy.lot.title }],
       }}
       details={
@@ -74,17 +74,17 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             )}
             <Pill>{funnelColumnLabel(props.view.opportunity.funnelColumn)}</Pill>
             <Pill look={PillLook.QUIET}>
-              {sourceText(lotSourceLabel(lot().source))}
-              {lot().link.length > 0 ? (
+              {sourceText(lotSourceLabel(lot.source))}
+              {lot.link.length > 0 ? (
                 <>
                   {' '}
-                  <TextLink href={lot().link} isExternal>
+                  <TextLink href={lot.link} isExternal>
                     {copy.lot.openOriginal} →
                   </TextLink>
                 </>
               ) : null}
             </Pill>
-            <SaleTypePill saleType={lot().saleType} />
+            <SaleTypePill saleType={lot.saleType} />
             <Pill>
               {confirmedFieldsText(
                 confirmedFieldCount(props.view.analysis),
@@ -93,8 +93,8 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             </Pill>
           </Stack>
           <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XLARGE} isWrapped>
-            <TextLink href={mapLink(lot())} icon={MapIcon} isExternal size={TextSize.SMALL}>
-              {lot().address}
+            <TextLink href={mapLink(lot)} icon={MapIcon} isExternal size={TextSize.SMALL}>
+              {lot.address}
             </TextLink>
             <TextLink
               href={costsCsvPath(props.view.opportunity.id)}
@@ -105,52 +105,47 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
             </TextLink>
           </Stack>
           {props.view.opportunity.isHeld ? (
-            <>
-              <Callout
-                action={
-                  <Button
-                    disabledReason={action.isSaving() ? copy.action.wait : undefined}
-                    look={ButtonLook.SECONDARY}
-                    onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
-                    size={ButtonSize.SMALL}
-                  >
-                    {copy.funnel.resumeMoves}
-                  </Button>
-                }
-                tone={Tone.WARNING}
-              >
-                {copy.funnel.heldNote}
-              </Callout>
-              <ProblemList problems={action.problems()} />
-            </>
+            <Callout
+              action={
+                <Button
+                  disabledReason={action.isSaving() ? copy.action.wait : undefined}
+                  look={ButtonLook.SECONDARY}
+                  onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
+                  size={ButtonSize.SMALL}
+                >
+                  {copy.funnel.resumeMoves}
+                </Button>
+              }
+              tone={Tone.WARNING}
+            >
+              {copy.funnel.heldNote}
+            </Callout>
           ) : null}
           {props.view.opportunity.archive == null ? null : (
-            <>
-              <Callout
-                action={
-                  <Button
-                    disabledReason={action.isSaving() ? copy.action.wait : undefined}
-                    look={ButtonLook.SECONDARY}
-                    onClick={() =>
-                      action.run(async () => {
-                        await restoreLots(props.view.opportunity.groupId, [
-                          props.view.opportunity.id,
-                        ]);
-                        return loadLot(props.view.opportunity.id);
-                      })
-                    }
-                    size={ButtonSize.SMALL}
-                  >
-                    {copy.action.restore}
-                  </Button>
-                }
-                tone={Tone.WARNING}
-              >
-                {archivedLotText(formatLocalDay(props.view.opportunity.archive.archivedAt))}
-              </Callout>
-              <ProblemList problems={action.problems()} />
-            </>
+            <Callout
+              action={
+                <Button
+                  disabledReason={action.isSaving() ? copy.action.wait : undefined}
+                  look={ButtonLook.SECONDARY}
+                  onClick={() =>
+                    action.run(async () => {
+                      await restoreLots(props.view.opportunity.groupId, [
+                        props.view.opportunity.id,
+                      ]);
+                      return loadLot(props.view.opportunity.id);
+                    })
+                  }
+                  size={ButtonSize.SMALL}
+                >
+                  {copy.action.restore}
+                </Button>
+              }
+              tone={Tone.WARNING}
+            >
+              {archivedLotText(formatLocalDay(props.view.opportunity.archive.archivedAt))}
+            </Callout>
           )}
+          <ProblemList problems={action.problems()} />
           {props.view.clashingLots.length > 0 ? (
             <Callout
               icon={AlertIcon}
@@ -169,7 +164,7 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
         </Stack>
       }
       isCompact
-      title={`${lotHeadline(lot())} · ${lotPlace(lot())}`}
+      title={`${lotHeadline(lot)} · ${lotPlace(lot)}`}
     />
   );
 }

@@ -96,7 +96,6 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  font-family: var(--font-text);
   font-size: var(--font-size-medium);
   font-weight: 500;
   height: 100%;
@@ -128,14 +127,12 @@
   text-decoration: none;
 }
 
-.navigation-link[aria-current="page"],
-.navigation-link[data-current="true"] {
+.navigation-link[aria-current="page"] {
   color: var(--color-text);
   font-weight: 600;
 }
 
-.navigation-link[aria-current="page"]::after,
-.navigation-link[data-current="true"]::after {
+.navigation-link[aria-current="page"]::after {
   background: var(--color-button);
   transform: scaleX(1);
 }
@@ -155,12 +152,6 @@
   font-weight: 500;
   gap: 0.5rem;
   padding: 0.625rem var(--space-gutter);
-}
-
-.offline-strip .icon {
-  flex: none;
-  height: 0.875rem;
-  width: 0.875rem;
 }
 
 .shell-scroll {
@@ -225,7 +216,6 @@
     color: var(--color-control);
     display: flex;
     flex: 1;
-    font: inherit;
     font-size: var(--font-size-tiny);
     height: 2.75rem;
     justify-content: center;

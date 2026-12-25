@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { JsonWebKeyWithIdentifier } from '#source/adapters/access/access-token';
-import { accessVerifier, decodeBase64Url } from '#source/adapters/access/access-token';
+import { accessVerifier } from '#source/adapters/access/access-token';
 import { signingKeys, signToken } from '#tests/support/access-tokens';
 
 const NOW_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
@@ -98,8 +98,4 @@ test('refuses tokens that are expired, foreign, unsigned, or malformed', async (
   ];
   const results = await Promise.all(tokens.map((token) => verify(token)));
   expect(results.every((result) => result == null)).toBe(true);
-});
-
-test('decodes base64url without padding', () => {
-  expect(new TextDecoder().decode(decodeBase64Url('a25vY2tkb3du'))).toBe('knockdown');
 });

@@ -74,7 +74,6 @@
 }
 
 .toast-content > .icon {
-  flex: none;
   height: 1rem;
   width: 1rem;
 }

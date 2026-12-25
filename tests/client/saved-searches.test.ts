@@ -1,14 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { useListSearches } from '#source/client/saved-searches';
 import { serveLocalWorker } from '#tests/client/local-worker';
-import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { workerGroup } from '#tests/client/worker-lots';
 import { anyText } from '#tests/support/matchers';
 
 test('keeps the searches of a person on the server and removes them', async () => {
-  const worker = serveLocalWorker();
-  const groupPath = await newGroupPath(apiClient(worker.ports));
-  const groupId = groupPath.replace('/api/groups/', '');
+  const { groupId } = await workerGroup();
   const hook = renderHook(() => useListSearches(groupId));
   await waitFor(() => {
     expect(hook.result.current.searches).toEqual([]);
@@ -38,5 +36,4 @@ test('reports a search it could not save or remove', async () => {
   await expect(hook.result.current.save({ name: 'Casas', query: '' })).resolves.toBe(false);
   await expect(hook.result.current.remove('missing')).resolves.toBe(false);
   expect(hook.result.current.searches).toEqual([]);
-  vi.restoreAllMocks();
 });
