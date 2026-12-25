@@ -72,6 +72,21 @@ test('keeps every lot when no filter is set', async () => {
   ]);
 });
 
+test('leaves the archived lots out when no filter is set', async () => {
+  const [apartment, house, land] = await listedLots();
+  const archived = {
+    ...house,
+    opportunity: {
+      ...house.opportunity,
+      archive: { archivedAt: '2026-12-20T12:00:00.000Z', archivedBy: 'owner' },
+    },
+  };
+  expect(identifiers(filterOpportunities([apartment, archived, land], emptyListFilter()))).toEqual([
+    'apartment',
+    'land',
+  ]);
+});
+
 test('filters the list by column, kind, cities, and the lots waiting for my vote', async () => {
   const items = await listedLots();
   const filtered = (filter: Partial<ListFilter>): string[] =>
