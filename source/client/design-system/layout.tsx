@@ -68,7 +68,7 @@ export function Stack(props: StackProps): ReactNode {
 
 export function Columns(props: ColumnsProps): ReactNode {
   return (
-    <div className="columns" data-main={props.isMainWide === true ? 'wide' : undefined}>
+    <div className="columns">
       {props.main}
       {props.side}
     </div>
@@ -97,4 +97,4 @@ type StackProps = {
 
 type GridProps = { children: ReactNode };
 
-type ColumnsProps = { isMainWide?: boolean | undefined; main: ReactNode; side: ReactNode };
+type ColumnsProps = { main: ReactNode; side: ReactNode };

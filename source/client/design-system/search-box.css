@@ -39,6 +39,7 @@
 }
 
 .search-submit:focus-visible {
+  outline-color: var(--color-on-button);
   outline-offset: -0.25rem;
 }
 

@@ -223,6 +223,8 @@
   .wizard-columns {
     align-items: stretch;
     flex-wrap: wrap;
+    margin-inline: auto;
+    max-width: 40rem;
   }
 
   .wizard-panel[data-look="card"] {

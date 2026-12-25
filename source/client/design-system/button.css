@@ -346,7 +346,9 @@
   }
 
   .button[data-size="small"] {
+    height: auto;
     min-height: 2rem;
+    padding-block: 0.25rem;
   }
 
   .card-handle {

@@ -9,6 +9,8 @@ import { HeldObserver, reachListEnd } from '#tests/client/held-observer';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 
+const ENTRIES_AFTER_JUMP_COUNT = 2;
+const LIST_HEIGHT_IN_PIXELS = 2000;
 const LIST_PLACE = 640;
 const LOT_PLACE = 90;
 const SEARCH_TEXT = 'casa';
@@ -32,8 +34,8 @@ async function openHouse(): Promise<void> {
   });
 }
 
-async function goBackToLots(): Promise<void> {
-  window.history.back();
+async function goBackToLots(entryCount = 1): Promise<void> {
+  window.history.go(-entryCount);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
 }
 
@@ -59,10 +61,13 @@ test('brings the place back while the list still loads, until the person scrolls
   scrollTo(scroller, 0);
   reachListEnd();
   expect(scroller.scrollTop).toBe(LIST_PLACE);
-  fireEvent.wheel(scroller);
-  scrollTo(scroller, 0);
+  Object.defineProperty(scroller, 'scrollHeight', {
+    configurable: true,
+    value: LIST_HEIGHT_IN_PIXELS,
+  });
+  scrollTo(scroller, LOT_PLACE);
   reachListEnd();
-  expect(scroller.scrollTop).toBe(0);
+  expect(scroller.scrollTop).toBe(LOT_PLACE);
 });
 
 test('goes back to the place the list had before its search changed', async () => {
@@ -85,10 +90,29 @@ test('still brings the place back when the address changes while the list loads'
   const scroller = await openScrolledLots();
   await openHouse();
   await goBackToLots();
-  fireEvent.click(screen.getByRole('button', { name: copy.lot.add }));
+  const addButton = screen.getByRole('button', { name: copy.lot.add });
+  fireEvent.pointerDown(addButton);
+  fireEvent.click(addButton);
   await screen.findByRole('dialog', { name: copy.lot.add });
   scrollTo(scroller, 0);
   reachListEnd();
+  expect(scroller.scrollTop).toBe(LIST_PLACE);
+});
+
+test('leaves the place to the browser when a link jumps to a part of the screen', async () => {
+  const scroller = await openScrolledLots();
+  await openHouse();
+  await waitFor(() => {
+    expect(scroller.scrollTop).toBe(0);
+  });
+  fireEvent.click(screen.getByRole('link', { name: copy.app.skipLink }));
+  await waitFor(() => {
+    expect(window.location.hash).toBe('#content');
+  });
+  fireEvent.popState(window);
+  expect(scroller.scrollTop).toBe(0);
+  scrollTo(scroller, LOT_PLACE);
+  await goBackToLots(ENTRIES_AFTER_JUMP_COUNT);
   expect(scroller.scrollTop).toBe(LIST_PLACE);
 });
 

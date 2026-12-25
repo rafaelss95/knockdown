@@ -2,69 +2,80 @@ import type { RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { noop } from '#source/client/design-system/noop';
 
-const takeoverEvents = ['keydown', 'pointerdown', 'touchstart', 'wheel'] as const;
+const TOLERANCE_IN_PIXELS = 1;
 const placeByVisit = new Map<string, number>();
 
+export enum Arrival {
+  JUMP = 'jump',
+  REPLACEMENT = 'replacement',
+  RETURN = 'return',
+  STEP = 'step',
+}
+
 export function useVisitPlace(visit: Visit): VisitPlace {
-  const { isReturning, key, page } = visit;
+  const { arrival, key, page } = visit;
   const scroller = useRef<HTMLDivElement>(null);
   const shownPage = useRef<string | null>(null);
-  const awaitedPlace = useRef<number | null>(null);
+  const awaited = useRef<AwaitedPlace | null>(null);
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element == null) {
       return noop;
     }
-    const usualPlace = shownPage.current === page ? awaitedPlace.current : 0;
-    const place = (isReturning ? placeByVisit.get(key) : null) ?? usualPlace;
+    const isSamePage = shownPage.current === page;
+    const isReturning = arrival === Arrival.RETURN || (arrival === Arrival.JUMP && !isSamePage);
+    const keptPlace = isSamePage && arrival === Arrival.REPLACEMENT ? awaited.current?.place : null;
+    const awaitedPlace = (isReturning ? placeByVisit.get(key) : keptPlace) ?? null;
+    const place = awaitedPlace ?? (isSamePage ? element.scrollTop : 0);
     shownPage.current = page;
-    awaitedPlace.current = place === 0 ? null : place;
-    element.scrollTop = place ?? element.scrollTop;
-    placeByVisit.set(key, place ?? element.scrollTop);
-    return awaitedPlace.current == null
-      ? noop
-      : keepPlace({
-          content: element.firstElementChild,
-          onTakeover: () => {
-            awaitedPlace.current = null;
-          },
-          restore: () => {
-            element.scrollTop = awaitedPlace.current ?? element.scrollTop;
-          },
-        });
-  }, [isReturning, key, page]);
+    awaited.current = awaitedPlace == null ? null : { place, shownPlace: place };
+    placeByVisit.set(key, place);
+    const bringBack = (): void => {
+      if (awaited.current != null) {
+        element.scrollTop = place;
+        awaited.current.shownPlace = element.scrollTop;
+      }
+    };
+    element.scrollTop = place;
+    bringBack();
+    return awaitedPlace == null ? noop : watchSize(element.firstElementChild, bringBack);
+  }, [arrival, key, page]);
   return {
     handleScroll: () => {
-      placeByVisit.set(key, awaitedPlace.current ?? scroller.current?.scrollTop ?? 0);
+      const element = scroller.current;
+      if (element == null) {
+        return;
+      }
+      if (awaited.current != null && hasLeft(element, awaited.current)) {
+        awaited.current = null;
+      }
+      placeByVisit.set(key, awaited.current?.place ?? element.scrollTop);
     },
     scroller,
   };
 }
 
-function keepPlace({ content, onTakeover, restore }: PlaceKeeping): () => void {
+function watchSize(content: Element | null, onChange: () => void): () => void {
   if (content == null || typeof ResizeObserver !== 'function') {
-    onTakeover();
     return noop;
   }
-  const observer = new ResizeObserver(restore);
-  const takeover = new AbortController();
-  const stop = (): void => {
-    observer.unobserve(content);
-    takeover.abort();
-  };
-  const handleTakeover = (): void => {
-    stop();
-    onTakeover();
-  };
-  for (const name of takeoverEvents) {
-    window.addEventListener(name, handleTakeover, { passive: true, signal: takeover.signal });
-  }
+  const observer = new ResizeObserver(onChange);
   observer.observe(content);
-  return stop;
+  return () => {
+    observer.unobserve(content);
+  };
 }
 
-export type Visit = { isReturning: boolean; key: string; page: string };
+function hasLeft(element: Element, { place, shownPlace }: AwaitedPlace): boolean {
+  const { clientHeight, scrollHeight, scrollTop } = element;
+  const lastPlace = scrollHeight - clientHeight;
+  const isHeldByShortContent =
+    scrollTop >= lastPlace - TOLERANCE_IN_PIXELS && scrollTop <= place + TOLERANCE_IN_PIXELS;
+  return Math.abs(scrollTop - shownPlace) > TOLERANCE_IN_PIXELS && !isHeldByShortContent;
+}
 
-type PlaceKeeping = { content: Element | null; onTakeover: () => void; restore: () => void };
+export type Visit = { arrival: Arrival; key: string; page: string };
+
+type AwaitedPlace = { place: number; shownPlace: number };
 
 type VisitPlace = { handleScroll: () => void; scroller: RefObject<HTMLDivElement | null> };

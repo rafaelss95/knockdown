@@ -4,7 +4,6 @@ import { Columns, Space, Stack, StackElement } from '#source/client/design-syste
 export function SplitLayout(props: SplitLayoutProps): ReactNode {
   return (
     <Columns
-      isMainWide={props.isMainWide}
       main={<Stack gap={Space.LARGE}>{props.main}</Stack>}
       side={
         <Stack element={StackElement.ASIDE} gap={Space.MEDIUM} label={props.sideLabel}>
@@ -15,9 +14,4 @@ export function SplitLayout(props: SplitLayoutProps): ReactNode {
   );
 }
 
-type SplitLayoutProps = {
-  isMainWide?: boolean | undefined;
-  main: ReactNode;
-  side: ReactNode;
-  sideLabel: string;
-};
+type SplitLayoutProps = { main: ReactNode; side: ReactNode; sideLabel: string };

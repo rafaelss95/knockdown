@@ -62,7 +62,6 @@ export function MembersScreen(): ReactNode {
             </Callout>
           ) : null}
           <SplitLayout
-            isMainWide
             main={
               <>
                 <MembersPanel groupId={groupId} onView={handleView} view={view} />

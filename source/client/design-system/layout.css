@@ -100,31 +100,22 @@
 
 @media (--medium-screen) {
   .columns {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-  }
-
-  .columns[data-main="wide"] {
-    align-items: stretch;
     display: flex;
     flex-wrap: wrap;
   }
 
-  .columns[data-main="wide"] > .stack:first-child {
-    flex: 1 1 32rem;
+  .columns > .stack:first-child {
+    flex: 999 1 32rem;
     min-width: 0;
   }
 
-  .columns[data-main="wide"] > .stack:last-child {
+  .columns > .stack:last-child {
     flex: 1 1 21rem;
     min-width: 0;
   }
 }
 
 @media (--small-screen) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .stack[data-small-screen="column"] {
     align-items: flex-start;
     flex-direction: column;

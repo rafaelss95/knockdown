@@ -7,14 +7,14 @@ import { developmentAuthentication } from '#source/adapters/access/authenticatio
 import { handleRequest } from '#source/adapters/http/application-handler';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { recordScreenData } from '#tests/screens/screen-data';
-import { testPorts } from '#tests/support/ports';
+import { screenPorts } from '#tests/screens/screen-ports';
 
 const API_PREFIX = '/api/';
 const DEFAULT_PORT = 4600;
 const HANDSHAKE_SUFFIX = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const methodsWithoutBody: readonly string[] = ['GET', 'HEAD'];
 const port = Number(process.argv.at(-1)) || DEFAULT_PORT;
-const ports = { ...testPorts(), clock: () => new Date().toISOString() };
+const ports = screenPorts();
 const { ownerEmail } = await recordScreenData(ports);
 const environment = { authenticate: developmentAuthentication(ownerEmail), ports };
 

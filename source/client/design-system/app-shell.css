@@ -191,6 +191,15 @@
 }
 
 @media (--small-screen) {
+  .app-bar-end,
+  .brand {
+    gap: 0.5rem;
+  }
+
+  .app-bar-start {
+    gap: 0.75rem;
+  }
+
   .app-navigation {
     display: none;
   }
