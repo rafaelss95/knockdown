@@ -2,6 +2,7 @@ export const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;
 const restorePointPattern = /^--(?:bookmark|timestamp)=\S+$/u;
 export const BACKUP_BUCKET = 'knockdown-backups';
+const BUILD_KEY = 'build';
 const WEEK_IN_MILLISECONDS = 604_800_000;
 const WEEKLY_BACKUP_COUNT = 8;
 const MONTH_DIGIT_COUNT = 2;
@@ -78,7 +79,9 @@ export function deployConfiguration(
   if (typeof base !== 'object' || base == null) {
     throw new TypeError('wrangler.json is not an object');
   }
-  const configuration: Record<string, unknown> = Object.fromEntries(Object.entries(base));
+  const configuration: Record<string, unknown> = Object.fromEntries(
+    Object.entries(base).filter(([key]) => key !== BUILD_KEY),
+  );
   configuration.d1_databases = [
     {
       binding: 'DATABASE',

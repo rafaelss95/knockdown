@@ -13,17 +13,26 @@ export function isWholeOrNull(value: number | null): boolean {
 }
 
 export function percentageOfAmount(amountInCents: number, rateInBasisPoints: number): number {
-  return roundedQuotient(
-    BigInt(amountInCents) * BigInt(rateInBasisPoints),
-    BigInt(WHOLE_IN_BASIS_POINTS),
-  );
+  return roundedProductQuotient(amountInCents, rateInBasisPoints, WHOLE_IN_BASIS_POINTS);
 }
 
 export function ratioInBasisPoints(numerator: number, denominator: number): number | null {
   if (denominator <= 0) {
     return null;
   }
-  return roundedQuotient(BigInt(numerator) * BigInt(WHOLE_IN_BASIS_POINTS), BigInt(denominator));
+  return roundedProductQuotient(numerator, WHOLE_IN_BASIS_POINTS, denominator);
+}
+
+function roundedProductQuotient(one: number, other: number, denominator: number): number {
+  const product = one * other;
+  if (!Number.isSafeInteger(product) || !Number.isSafeInteger(denominator)) {
+    return roundedQuotient(BigInt(one) * BigInt(other), BigInt(denominator));
+  }
+  const magnitude = Math.abs(product);
+  const quotient = Math.floor(magnitude / denominator);
+  const remainder = magnitude - quotient * denominator;
+  const rounded = remainder >= denominator - remainder ? quotient + 1 : quotient;
+  return product < 0 ? 0 - rounded : rounded;
 }
 
 export function roundedQuotient(numerator: bigint, denominator: bigint): number {

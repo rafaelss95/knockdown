@@ -149,8 +149,7 @@ async function bidCeiling(
   opportunity: Opportunity,
   analysis: LotAnalysis,
 ): Promise<number | null> {
-  const people = await ports.groups.members(opportunity.groupId);
-  const approved = await approvedCeiling(ports, opportunity, people);
+  const approved = await approvedCeiling(ports, opportunity);
   return approved?.amountInCents ?? analysis.ceilingInCents;
 }
 
@@ -172,10 +171,13 @@ export async function undoBid(
 
 export async function groupBids(ports: Ports, actor: Person, groupId: string): Promise<GroupBid[]> {
   await requireGroup(ports, actor.id, groupId);
-  const bidsByOpportunity = await ports.bids.forGroup(groupId);
-  const membersByOpportunity = await ports.deals.membersForGroup(groupId);
+  const [bidsByOpportunity, membersByOpportunity, opportunities] = await Promise.all([
+    ports.bids.forGroup(groupId),
+    ports.deals.membersForGroup(groupId),
+    ports.opportunities.forGroup(groupId),
+  ]);
   const bids: GroupBid[] = [];
-  for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+  for (const opportunity of opportunities) {
     const members = membersByOpportunity.get(opportunity.id) ?? [];
     const bidder = members.find((member) => member.role === MemberRole.BIDDER) ?? null;
     const isInDeal = members.some((member) => member.personId === actor.id);

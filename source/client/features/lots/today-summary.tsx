@@ -12,8 +12,7 @@ import { lotPath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function TodaySummary(props: TodaySummaryProps): ReactNode {
-  const laterCount = (): number =>
-    props.digest.worthwhile.filter((lot) => lot.laterStageNumber != null).length;
+  const { worthwhileCount, worthwhileLaterCount } = props.digest;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.today.summary}>
       <FigureList
@@ -21,9 +20,9 @@ export function TodaySummary(props: TodaySummaryProps): ReactNode {
           {
             label: screenCopy.today.worthwhileNow,
             tone: Tone.SUCCESS,
-            value: String(props.digest.worthwhile.length - laterCount()),
+            value: String(worthwhileCount - worthwhileLaterCount),
           },
-          { label: screenCopy.today.worthwhileLater, value: String(laterCount()) },
+          { label: screenCopy.today.worthwhileLater, value: String(worthwhileLaterCount) },
           { label: screenCopy.today.belowTarget, value: String(props.digest.belowTargetCount) },
         ]}
         isAlignedWithCards

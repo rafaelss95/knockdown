@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Digest, DigestAuction } from '#source/application/ports';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
@@ -80,6 +80,16 @@ test('writes the subject and the text of the daily summary', () => {
   expect(sparse).toContain('(só na praça 2)');
   expect(text).not.toContain('só na praça');
   expect(sparse).not.toContain(otherStreetAddress);
+});
+
+test('builds the number formats only when it writes a summary, not when the Worker starts', async () => {
+  vi.resetModules();
+  const format = vi.spyOn(Intl, 'NumberFormat');
+  const email = await import('#source/adapters/email/digest-email');
+  expect(format).not.toHaveBeenCalled();
+  email.digestText(digest(), APPLICATION_URL);
+  expect(format).toHaveBeenCalledWith('pt-BR', { currency: 'BRL', style: 'currency' });
+  format.mockRestore();
 });
 
 test('names every verdict of an auction in the text', () => {

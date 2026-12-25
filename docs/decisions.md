@@ -116,7 +116,7 @@ Why: the source changing a value is news the group must see, while a value a mem
 
 ### D-19 Every change names its author, and nothing removed is lost
 
-Each change a member makes to a lot, a deal, or the group settings adds an entry to the activity log with the author, the time, and the values it recorded or removed. The sale terms also keep every version. The lot page lists every entry of the lot, and the group feed keeps to the automatic work, the votes, the bids, the lot changes, and the group settings.
+Each change a member makes to a lot, a deal, or the group settings adds an entry to the activity log with the author, the time, and the values it recorded or removed. The sale terms also keep every version. The lot page lists every entry of the lot, and the notifications keep to the automatic work, the votes, the bids, the lot changes, and the group settings.
 
 Why: FR-27 asks that every change names who made it and when, and D-13 asks that a removed cost line or debt stays readable with its source and author.
 
@@ -570,13 +570,13 @@ Why: one place decides, so the phone, the laptop, and the daily job always agree
 
 ### D-96 Every dialog has an address
 
-Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`. A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before. When the session expires, every dialog closes and the routes leave the address.
+Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`. A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before. When the session expires, every dialog closes and the routes leave the address. Only one dialog on the page may hold a route at a time, because a closed dialog removes its route from the address. A list therefore has one set of action dialogs for all its rows, and the dialog receives the lots it acts on.
 
 Why: the owner wants every dialog reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
 
 ### D-97 Notifications in the header, live through a Durable Object
 
-A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed. The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. The hub sends only the word `changed`, and the data still comes from the API. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification. A person never sees their own changes, and only the admins of a group see its invitations and role changes. The sheet shows 30 notifications at a time and loads the next 30 when its end comes into view, asking for the ones older than the last shown, so new notifications arriving meanwhile do not repeat or skip any. The count of the bell covers the newest 30.
+A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed. The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. A request that changes nothing for them, such as marking a notification as read or simulating another group, tells nobody. The hub sends only the word `changed`, and the data still comes from the API. The bell answers the first signal at once and gathers the ones that follow within a few seconds into one request, so an import in parts does not make every other member ask once per part. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification. A person never sees their own changes, and only the admins of a group see its invitations and role changes. The sheet shows 30 notifications at a time and loads the next 30 when its end comes into view, asking for the ones older than the last shown, so new notifications arriving meanwhile do not repeat or skip any. The count of the bell covers the newest 30.
 
 Why: the owner wants to know what the others did without reloading a page. One hub per person lets a person in several groups keep a single socket, and sending only a signal keeps the rules and the permissions in the API (D-95).
 
@@ -614,13 +614,13 @@ Why: a member can share a link to a list with filters or to an open dialog, and 
 
 `npm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
 
-- The first script: 155 kB.
+- The first script, with the scripts the page preloads: 130 kB.
 - The first stylesheet: 10 kB.
 - Each chunk loaded on demand: 45 kB.
 - Each font file: 35 kB.
-- The first load, the first script and the stylesheets plus every font: 230 kB.
+- The first load, the first script and the stylesheets plus every font: 205 kB.
 
-Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, and the toasts, which load with the first one. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. The group menu and the account menu of the app bar load right after the first script, behind a look-alike trigger from the button primitive. A press on that trigger before the menu arrives opens the menu as soon as it loads. Lowering a budget needs no decision. Raising one needs the owner.
+Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. The chunk budget leaves more room, because a new shared control lands in a chunk several screens share. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, the toasts, which load with the first one, and the tooltip, which loads when a pointer rests on a control or the keyboard reaches it for the first time. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. The group menu and the account menu of the app bar load right after the first script, behind a look-alike trigger from the button primitive. A press on that trigger before the menu arrives opens the menu as soon as it loads. Lowering a budget needs no decision. Raising one needs the owner.
 
 Why: the first script had grown to 218.8 kB against a 220 kB budget, and nothing watched the stylesheet total, the fonts, or the sum. A budget per part names the part that grew.
 
@@ -641,14 +641,40 @@ Why: a field without a limit lets one request store any amount of text and break
 
 The API keeps the reads of a request and serves the same read again from memory until the request writes, and any write clears what it kept. The repository methods that only read are named in `source/application/read-cache.ts`, and every other method counts as a write. Moving up to 50 lots settles their cards in one pass over the group records instead of one lot at a time. Activity reads use indexes that keep the newest first, and a test fails when one of them scans or sorts the table.
 
-Why: a vote or a cost line read the same lot, the group, and the deal three times, once to change it, once to settle the card, and once to answer with the lot page, and passed the 50 D1 queries a Free plan request allows. A move of 50 lots needed close to 1,000. A test now sends the lot page, a vote, a cost line, and a move of 50 lots through the API and fails when any of them needs more than 50 queries, counting a `db.batch()` as one query, as D1 does.
+Why: a vote or a cost line read the same lot, the group, and the deal three times, once to change it, once to settle the card, and once to answer with the lot page, and passed the 50 D1 queries a Free plan request allows. A move of 50 lots needed close to 1,000. A test now sends the lot page, a vote, a cost line, and a move of 50 lots through the API and fails when any of them passes its limit of round trips, far below what the plan allows, counting a `db.batch()` as one query, as D1 does.
+
+### D-106 A list answers only what its screen shows
+
+The lot list, the funnel, and the daily summary each have a view of their own in the contract, with only the values their screen draws: `listedLot` and `funnelLot` in `source/application/listed-lots.ts`, and `todaySummary` in `source/application/digest.ts`. The lot page is the only answer that carries the whole analysis. A list judges its lots with `judgeRecords`, the same function the lot page uses, so a verdict never differs between the two, and it skips the tables that only the lot page reads, such as the checklist answers, the reviews, and the versions. The import screen has its own endpoint with the kept files and the latest imports, so it does not judge the lots of the group.
+
+Why: every row used to carry the whole analysis of its lot. With the lots of the performance requirement, the funnel answered over 6 megabytes, which a phone downloaded, parsed, and checked to draw a few lines per card, and the Worker spent most of its CPU on values no screen showed. A test compares each answer with its schema and fails when one grows past its size per lot.
+
+### D-107 A request asks for its records together
+
+A use case reads everything it needs in one `Promise.all`, and waits only when a read depends on the answer of another. The repositories go through `gatheredDatabase`, which collects the reads asked for in the same step and sends them to D1 as one `batch`. When a batch fails, each of its reads goes alone, so a read that fails refuses only itself. The verdict of a lot reads only what it compares: the prices and areas of the neighborhood come out of the stored lots inside the query, not as whole lots.
+
+Why: the Worker asked for one table at a time, so a lot page made over twenty trips to the database, one after the other, and the notifications made one per lot. Every trip costs the distance to D1. A test counts the trips of each screen and of each change and fails when one passes its limit, or when the number grows with the lots.
+
+### D-108 A visit downloads little and waits for nothing twice
+
+`index.html` paints the app bar and preloads the main font, so the page shows something before the first script arrives. `screen-start.ts` then asks for the script and the data of the screen in the address before React renders. The screen takes that answer once, through `startRead` in `api/transport.ts`. A failure, a change made in this page, or a few seconds without a taker discards it, and the screen asks again. The onboarding draws a bar of its own, so whoever opens its address sees the app bar first.
+
+Vite groups what several screens share into a few chunks, named in `vite.config.ts`, and keeps the libraries of the first script apart from the code of the app, so a release leaves them in the browser. The parts of the design system built on Base UI have a chunk of their own, so a screen of plain text, like the terms, does not download the dialogs and the menus. The build adds one rule per built file to `_headers`, and the browser keeps each of those files for a year without asking. The fonts live in `source/client/fonts`, so the build puts their content in their names too, and a changed font reaches the person at once. The rules never cover the whole assets folder, because a missing file answers the page, and the browser would keep that page under the name of the script. Cloudflare reads a hundred rules, so the largest files get theirs first.
+
+Why: a visit asked for more than seventy files, one group after the other, and the list of a screen started only after all its scripts had run. On a phone the page stayed blank until the first script ran, and a second visit asked again for every file.
+
+### D-109 A long list draws only what changed
+
+The drag, the open menu, and the move in progress of the funnel live in stores outside the state of the screen, and a card or a lane reads only the value it draws. The board and the discarded sheet each mount one move menu, which follows the card it was opened from to another lane, and a menu opened inside a dialog or a sheet sits right above it. A lane shows its first cards and more as its end comes near, and a card the person just moved always shows. Whoever goes back to the funnel from a lot finds each lane with the cards it had. When the board loads again, a lot with the same content keeps its earlier object, so its card is not drawn again. The place a person gave a card wins over the loaded one only while the move waits for its answer, and a refused move leaves the card where the last loaded board has it.
+
+Why: with a few hundred lots, each step of a drag, each menu, and each change of a filter drew every card again. On a phone the drag lagged behind the finger, and the screen did not answer while a page of lots was added.
 
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).
 2. Save the group target with "Alvo do grupo" on the lots page. Until then, the verdicts use the system defaults and the cards do not move on their own.
 3. To receive the daily summary by e-mail, follow [operations.md](operations.md#daily-summary-by-e-mail).
-4. After the first daily run, read the CAIXA list check in "What changed" and say whether the download worked, so the automatic import can be built or dropped. The CAIXA firewall refused the download from a data center during development, so a refusal is likely.
+4. After the first daily run, read the CAIXA list check on the import screen and say whether the download worked, so the automatic import can be built or dropped. The CAIXA firewall refused the download from a data center during development, so a refusal is likely.
 5. Open a CAIXA lot with many photos and say whether the gallery shows them all, so the address series of D-87 can be confirmed or changed.
 
 The purchase structure, the income tax rate, and the breakdown of the R$ 33,574.11 stay open as tasks and lines on each lot, where the group settles them with its lawyer and accountant.

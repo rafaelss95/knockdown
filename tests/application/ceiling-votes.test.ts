@@ -25,25 +25,25 @@ const LARGER_CONTRIBUTION_IN_CENTS = 6_000_000;
 const ABOVE_CEILING_IN_CENTS = 5_700_000;
 
 test('keeps an approved ceiling approved when the group changes the rule later', async () => {
-  const { first, opportunity, people, ports, second } = await referenceDeal();
+  const { first, opportunity, ports, second } = await referenceDeal();
   await saveDecisionRule(ports, first, opportunity.groupId, {
     rule: DecisionRule.MAJORITY_OF_PEOPLE,
     subject: DecisionSubject.SET_CEILING,
   });
   await castVote(ports, first, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   await castVote(ports, second, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
-  const approved = await approvedCeiling(ports, opportunity, people);
+  const approved = await approvedCeiling(ports, opportunity);
   expect(approved?.amountInCents).toBe(GROUP_CEILING_IN_CENTS);
   await saveDecisionRule(ports, first, opportunity.groupId, {
     rule: DecisionRule.EVERYONE,
     subject: DecisionSubject.SET_CEILING,
   });
-  await expect(approvedCeiling(ports, opportunity, people)).resolves.toEqual(approved);
+  await expect(approvedCeiling(ports, opportunity)).resolves.toEqual(approved);
   const view = await showLot(ports, first, opportunity.id, null);
   expect(
     view.decisions.find((decision) => decision.subject === DecisionSubject.SET_CEILING),
   ).toMatchObject({ outcome: DecisionOutcome.APPROVED, rule: DecisionRule.MAJORITY_OF_PEOPLE });
-  const decisions = await groupDecisions(ports, opportunity.groupId, people);
+  const decisions = await groupDecisions(ports, opportunity.groupId);
   expect(decisions.at(0)).toMatchObject({
     outcome: DecisionOutcome.APPROVED,
     rule: DecisionRule.MAJORITY_OF_PEOPLE,
@@ -51,12 +51,12 @@ test('keeps an approved ceiling approved when the group changes the rule later',
 });
 
 test('freezes the group ceiling the members approved and judges bids against it', async () => {
-  const { first, opportunity, people, ports, second, third } = await referenceDeal();
+  const { first, opportunity, ports, second, third } = await referenceDeal();
   await castVote(ports, first, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   await castVote(ports, second, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
-  await expect(approvedCeiling(ports, opportunity, people)).resolves.toBeNull();
+  await expect(approvedCeiling(ports, opportunity)).resolves.toBeNull();
   await castVote(ports, third, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
-  const frozen = await approvedCeiling(ports, opportunity, people);
+  const frozen = await approvedCeiling(ports, opportunity);
   expect(frozen?.amountInCents).toBe(GROUP_CEILING_IN_CENTS);
   const view = await showLot(ports, first, opportunity.id, null);
   expect(view.approvedCeiling).toEqual(frozen);
@@ -110,12 +110,12 @@ test('refuses a ceiling vote on a lot without a ceiling', async () => {
 
 test('lists the latest decisions of the group across its lots', async () => {
   const { first, opportunity, people, ports } = await referenceDeal();
-  await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
+  await expect(groupDecisions(ports, opportunity.groupId)).resolves.toEqual([]);
   await castVote(ports, first, opportunity.id, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
   for (const person of people) {
     await castVote(ports, person, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
   }
-  const decisions = await groupDecisions(ports, opportunity.groupId, people);
+  const decisions = await groupDecisions(ports, opportunity.groupId);
   expect(decisions).toMatchObject([
     {
       amountInCents: GROUP_CEILING_IN_CENTS,
@@ -134,5 +134,5 @@ test('lists the latest decisions of the group across its lots', async () => {
     },
   ]);
   await archiveLots(ports, first, opportunity.groupId, [opportunity.id]);
-  await expect(groupDecisions(ports, opportunity.groupId, people)).resolves.toEqual([]);
+  await expect(groupDecisions(ports, opportunity.groupId)).resolves.toEqual([]);
 });

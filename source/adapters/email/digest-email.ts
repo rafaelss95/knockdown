@@ -5,12 +5,6 @@ const LISTED_LOT_COUNT = 5;
 const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const FRACTION_DIGIT_COUNT = 2;
-const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
-const percentFormat = new Intl.NumberFormat('pt-BR', {
-  maximumFractionDigits: FRACTION_DIGIT_COUNT,
-  minimumFractionDigits: FRACTION_DIGIT_COUNT,
-});
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'UTC' });
 
 export function digestSubject(groupName: string, digest: Digest): string {
   const count = digest.worthwhile.length;
@@ -19,6 +13,18 @@ export function digestSubject(groupName: string, digest: Digest): string {
 }
 
 export function digestText(digest: Digest, applicationUrl: string): string {
+  const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
+  const percentFormat = new Intl.NumberFormat('pt-BR', {
+    maximumFractionDigits: FRACTION_DIGIT_COUNT,
+    minimumFractionDigits: FRACTION_DIGIT_COUNT,
+  });
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'UTC' });
+  const money = (amountInCents: number | null): string =>
+    amountInCents == null ? 'sem valor' : moneyFormat.format(amountInCents / CENTS_PER_REAL);
+  const percent = (basisPoints: number | null): string =>
+    basisPoints == null
+      ? 'sem valor'
+      : `${percentFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
   const lines = ['Resumo de hoje, pelas premissas do grupo.', ''];
   if (digest.worthwhile.length > 0) {
     lines.push('Valem a pena:');
@@ -44,16 +50,6 @@ export function digestText(digest: Digest, applicationUrl: string): string {
   }
   lines.push('É um cálculo sobre hipóteses, não uma recomendação.');
   return lines.join('\n');
-}
-
-function money(amountInCents: number | null): string {
-  return amountInCents == null ? 'sem valor' : moneyFormat.format(amountInCents / CENTS_PER_REAL);
-}
-
-function percent(basisPoints: number | null): string {
-  return basisPoints == null
-    ? 'sem valor'
-    : `${percentFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
 }
 
 function verdictText(verdict: Verdict): string {

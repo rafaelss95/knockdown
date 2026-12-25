@@ -1,19 +1,17 @@
 import { expect, test } from 'vitest';
 import type { Opportunity, Person, Ports } from '#source/application/ports';
-import {
-  AnalysisDepth,
-  analyzeOpportunity,
-  analyzeRecords,
-  groupRecords,
-} from '#source/application/analysis';
+import { analyzeOpportunity } from '#source/application/analysis';
 import { groupBids, recordBid } from '#source/application/bids';
 import { recordDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { recordLotField } from '#source/application/lot-fields';
+import { lotRecords, lotRecordsOfGroup } from '#source/application/lot-records';
 import { listOpportunities } from '#source/application/opportunities';
 import { showLot } from '#source/application/scenario-editing';
+import { settlingAnalysis } from '#source/application/settling-analysis';
 import { castVote } from '#source/application/votes';
+import { confirmedFieldCount } from '#source/client/lot-facts-text';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
@@ -72,7 +70,7 @@ async function groupQueryCounts(lotCount: number): Promise<GroupQueryCounts> {
   };
 }
 
-test('analyzes every lot of a group read at once exactly as it analyzes one lot', async () => {
+test('settles every lot of a group read at once exactly as its page analyzes it', async () => {
   const { first, opportunity, ports, second } = await referenceDeal();
   await addRecords(ports, first, opportunity);
   await importLots(
@@ -89,22 +87,61 @@ test('analyzes every lot of a group read at once exactly as it analyzes one lot'
     throw new RangeError('the import creates both lots');
   }
   await showLot(ports, second, opened.id, null);
-  const records = await groupRecords(ports, opportunity.groupId);
+  const group = await lotRecordsOfGroup(ports, opportunity.groupId);
   for (const each of opportunities) {
-    if (each.id === unopened.id) {
-      continue;
-    }
-    expect(analyzeRecords(each, records.recordsOf(each), null, AnalysisDepth.FULL)).toEqual(
-      await analyzeOpportunity(ports, each, null, null),
+    const records = group.recordsOf(each);
+    const alone = await lotRecords(ports, each, null);
+    expect(records).toEqual({
+      ...alone,
+      now: records.now,
+      stored: each.id === unopened.id ? records.stored : alone.stored,
+      versions: each.id === opportunity.id ? alone.versions : [],
+    });
+    expect(records.stored.costLines.map((line) => line.label)).toEqual(
+      alone.stored.costLines.map((line) => line.label),
     );
+    const page = await analyzeOpportunity(ports, each, null, null);
+    const settled = settlingAnalysis(each, records);
+    expect(settled).toEqual({
+      hasCeiling: page.ceilingInCents != null,
+      judgment: { ...page.judgment, maximumBidInCents: settled.judgment.maximumBidInCents },
+      stageJudgments: page.stageJudgments,
+      stageWait: page.stageWait,
+      tasks: page.tasks,
+      usesDefaultTarget: page.usesDefaultTarget,
+    });
+    expect(settled).toEqual(settlingAnalysis(each, alone));
   }
-  const fresh = analyzeRecords(unopened, records.recordsOf(unopened), null, AnalysisDepth.FULL);
-  const alone = await analyzeOpportunity(ports, unopened, null, null);
-  expect(fresh.scenario.costLines.map((line) => line.label)).toEqual(
-    alone.scenario.costLines.map((line) => line.label),
-  );
-  expect(fresh.tasks).toEqual(alone.tasks);
   await expect(ports.scenarios.find(unopened.id)).resolves.toBeNull();
+});
+
+test('lists every lot with the numbers its page shows', async () => {
+  const { first, opportunity, ports } = await referenceDeal();
+  await addRecords(ports, first, opportunity);
+  await importLots(
+    ports,
+    first,
+    opportunity.groupId,
+    [sampleLot({ sourceIdentifier: 'unopened' })],
+    'second.csv',
+  );
+  const items = await listOpportunities(ports, first, opportunity.groupId);
+  expect(items).toHaveLength(FEW_LOT_COUNT);
+  for (const item of items) {
+    const alone = await analyzeOpportunity(ports, item.opportunity, null, null);
+    expect(item.analysis).toMatchObject({
+      bidInCents: alone.bidInCents,
+      evaluation: alone.evaluation,
+      stageWait: alone.stageWait,
+      upcomingStage: alone.upcomingStage,
+    });
+    expect(item.analysis.judgment).toEqual({
+      ...alone.judgment,
+      maximumBidInCents: item.analysis.judgment.maximumBidInCents,
+    });
+    expect(item.confirmedFieldCount).toBe(confirmedFieldCount(alone));
+  }
+  expect(items.map((item) => item.confirmedFieldCount)).toEqual([1, 0]);
 });
 
 test('reads the latest vote of each person and every bid of each lot in a group', async () => {
@@ -142,23 +179,12 @@ type GroupQueryCounts = {
   listQueryCount: number;
 };
 
-test('leaves the sensitivity tables out of a summary for the lists', async () => {
+test('leaves the maximum bid of a lot below the target to its page', async () => {
   const { group, opportunity, ports } = await importedLot();
-  const records = await groupRecords(ports, group.id);
-  const summary = analyzeRecords(
-    opportunity,
-    records.recordsOf(opportunity),
-    null,
-    AnalysisDepth.SUMMARY,
-  );
-  const full = analyzeRecords(
-    opportunity,
-    records.recordsOf(opportunity),
-    null,
-    AnalysisDepth.FULL,
-  );
-  expect(summary.monthsRows).toEqual([]);
-  expect(summary.salePriceRows).toEqual([]);
-  expect(full.monthsRows.length).toBeGreaterThan(0);
-  expect(summary.judgment).toEqual({ ...full.judgment, maximumBidInCents: null });
+  const records = await lotRecordsOfGroup(ports, group.id);
+  const settled = settlingAnalysis(opportunity, records.recordsOf(opportunity));
+  const page = await analyzeOpportunity(ports, opportunity, null, null);
+  expect(page.monthsRows.length).toBeGreaterThan(0);
+  expect(page.judgment.maximumBidInCents).not.toBeNull();
+  expect(settled.judgment).toEqual({ ...page.judgment, maximumBidInCents: null });
 });

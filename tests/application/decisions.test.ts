@@ -222,18 +222,18 @@ test('lists who voted and who has not voted yet while a decision is open', async
     },
   ]);
   const [item] = await listOpportunities(ports, second, opportunity.groupId);
-  expect(item?.waitingNames).toEqual([second.displayName, third.displayName]);
+  expect(item?.triage.pendingPersonIds).toEqual([second.id, third.id]);
 });
 
 test('reads the rules of the group once for all the decisions of a lot', async () => {
-  const { first, opportunity, people, ports } = await referenceDeal();
+  const { first, opportunity, ports } = await referenceDeal();
   await saveDecisionRule(ports, first, opportunity.groupId, {
     rule: DecisionRule.MAJORITY_OF_SHARES,
     subject: DecisionSubject.ENTER_AUCTION,
   });
   const rules = vi.fn<typeof ports.groups.rules>(ports.groups.rules);
   const countedPorts = { ...ports, groups: { ...ports.groups, rules } };
-  const views = await decisionViews(countedPorts, opportunity, people);
+  const views = await decisionViews(countedPorts, opportunity);
   expect(views.map((view) => [view.subject, view.rule])).toEqual([
     [DecisionSubject.TRIAGE, defaultRule(DecisionSubject.TRIAGE)],
     [DecisionSubject.ENTER_AUCTION, DecisionRule.MAJORITY_OF_SHARES],

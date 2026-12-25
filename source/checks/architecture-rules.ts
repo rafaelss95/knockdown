@@ -72,13 +72,13 @@ export function architectureProblems(root: string): readonly string[] {
       );
       continue;
     }
-    problems.push(...importProblems(relativePath, layer, readFileSync(filePath, 'utf8')));
+    problems.push(...importProblems(filePath, relativePath, layer));
   }
   return problems;
 }
 
-function importProblems(relativePath: string, layer: Layer, text: string): readonly string[] {
-  const source = parsedScript(relativePath, text);
+function importProblems(filePath: string, relativePath: string, layer: Layer): readonly string[] {
+  const source = parsedScript(filePath, readFileSync(filePath, 'utf8'));
   const problems: string[] = [];
   for (const specifier of moduleSpecifiers(source)) {
     const problem = specifierProblem(relativePath, layer, specifier);

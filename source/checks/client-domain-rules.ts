@@ -20,7 +20,7 @@ export function clientDomainProblems(root: string): readonly string[] {
       continue;
     }
     for (const { moduleName, name } of domainValueImports(
-      relativePath,
+      filePath,
       readFileSync(filePath, 'utf8'),
     )) {
       const kinds = exportedKinds.get(moduleName) ?? domainExports(root, moduleName);

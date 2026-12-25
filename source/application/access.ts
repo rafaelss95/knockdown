@@ -21,11 +21,13 @@ export async function requireOpportunity(
   personId: string,
   opportunityId: string,
 ): Promise<Opportunity> {
-  const opportunity = await ports.opportunities.find(opportunityId);
-  if (opportunity == null) {
+  const [groups, opportunity] = await Promise.all([
+    ports.groups.forPerson(personId),
+    ports.opportunities.find(opportunityId),
+  ]);
+  if (opportunity == null || !groups.some((group) => group.id === opportunity.groupId)) {
     throw new AbsentResourceError(`opportunity ${opportunityId}`);
   }
-  await requireGroup(ports, personId, opportunity.groupId);
   return opportunity;
 }
 

@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { copy, problemText, problemTexts } from '#source/client/copy';
 import {
@@ -27,7 +27,10 @@ import { markupProblems } from '#tests/client/clean-markup';
 import {
   anyOf,
   chooseOption,
+  dialogClosed,
   loadedDialog,
+  shownToast,
+  shownTooltip,
   startingWith,
   toggleOptions,
   typeInto,
@@ -53,10 +56,14 @@ const streets = fakeAddresses(LOT_COUNT);
 
 async function groupWithThreeLots(): Promise<GroupSetup> {
   const lots = streets.map((address, index) =>
-    sampleLot({ address, sourceIdentifier: `30000000000${String(index)}` }),
+    sampleLot({ address, sourceIdentifier: identifierAt(index) }),
   );
   const { groupId, worker } = await workerGroupWithLots(lots);
   return { groupId, ports: worker.ports };
+}
+
+function identifierAt(index: number): string {
+  return `30000000000${String(index)}`;
 }
 
 async function startSelecting(): Promise<void> {
@@ -94,6 +101,18 @@ async function archivedDirectly(archived: DirectArchive): Promise<string> {
     stamp: { at: archived.archivedAt, by: lot?.createdBy ?? '' },
   });
   return lot?.id ?? '';
+}
+
+async function pressLotMenu(street: string, action: string): Promise<HTMLElement> {
+  const menu = await screen.findByRole('button', { name: lotActionsLabel(apartmentTitle(street)) });
+  menu.focus();
+  fireEvent.click(menu);
+  fireEvent.click(await screen.findByRole('menuitem', { name: action }));
+  return menu;
+}
+
+async function shownMoveDialog(): Promise<HTMLElement> {
+  return loadedDialog(await screen.findByRole('dialog', { name: moveLotsTitle(1) }));
 }
 
 function lotCheck(street: string): HTMLElement {
@@ -241,16 +260,97 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
     const blocked = within(selectionBar()).getByRole('button', { name });
     expect(blocked).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(blocked);
-    fireEvent.pointerEnter(blocked);
-    fireEvent.focus(blocked);
+    await shownTooltip(blocked, copy.lot.chooseFirst);
   }
-  await expect(screen.findAllByText(copy.lot.chooseFirst)).resolves.not.toHaveLength(0);
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(screen.queryByRole('menu')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(screen.queryByText(selectedLotsText(0))).toBeNull();
   });
+});
+
+test('keeps the move dialog of a lot in the address until it closes', async () => {
+  const { groupId } = await groupWithThreeLots();
+  const [, second = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  const menu = await pressLotMenu(second, copy.action.move);
+  const dialog = await shownMoveDialog();
+  expect(window.location.search).toBe('?dialog=move');
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await dialogClosed();
+  expect(window.location.search).toBe('');
+  await waitFor(() => {
+    expect(menu).toHaveFocus();
+  });
+});
+
+test('acts on the lot whose menu opened the dialog and gives the focus back to that menu', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [first = '', second = '', third = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  const firstMenu = await pressLotMenu(first, copy.action.move);
+  const dialog = await shownMoveDialog();
+  expect(within(dialog).getByRole('listitem')).toHaveTextContent(apartmentTitle(first));
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
+  await dialogClosed();
+  await waitFor(() => {
+    expect(firstMenu).toHaveFocus();
+  });
+  const thirdMenu = await pressLotMenu(third, copy.action.archive);
+  const dropped = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
+  expect(within(dropped).getByRole('listitem')).toHaveTextContent(apartmentTitle(third));
+  fireEvent.click(within(dropped).getByRole('button', { name: copy.action.cancel }));
+  await waitFor(() => {
+    expect(thirdMenu).toHaveFocus();
+  });
+  await pressLotMenu(second, copy.action.archive);
+  const confirmed = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
+  expect(within(confirmed).getByRole('listitem')).toHaveTextContent(apartmentTitle(second));
+  fireEvent.click(within(confirmed).getByRole('button', { name: copy.action.confirm }));
+  await expect(screen.findByText(archivedDoneText(1))).resolves.toBeVisible();
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  const archived = opportunities.filter((opportunity) => opportunity.archive != null);
+  expect(archived.map((opportunity) => opportunity.lot.address)).toEqual([second]);
+});
+
+test('closes the dialog of a lot when the person goes back to another list', async () => {
+  const { groupId } = await groupWithThreeLots();
+  const [first = '', second = ''] = streets;
+  openApplication(`/groups/${groupId}`);
+  await screen.findByRole('button', { name: lotActionsLabel(apartmentTitle(second)) });
+  window.history.pushState(null, '', `/groups/${groupId}?search=${identifierAt(0)}`);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  await waitFor(() => {
+    expect(
+      screen.queryByRole('button', { name: lotActionsLabel(apartmentTitle(second)) }),
+    ).toBeNull();
+  });
+  await pressLotMenu(first, copy.action.move);
+  await shownMoveDialog();
+  window.history.back();
+  await screen.findByRole('button', { name: lotActionsLabel(apartmentTitle(second)) });
+  await dialogClosed();
+  expect(window.location.search).not.toContain('dialog');
+});
+
+test('shows a restore that fails in a toast and not in the dialog of another lot', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [first = '', second = ''] = streets;
+  await archivedDirectly({ archivedAt: '2026-12-11T07:00:00.000Z', groupId, ports, street: first });
+  const workerFetch = globalThis.fetch;
+  const answer = Promise.withResolvers<Response>();
+  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) =>
+    input.endsWith('/restore') ? answer.promise : workerFetch(input, options),
+  );
+  openApplication(`/groups/${groupId}?status=active&status=archived`);
+  await pressLotMenu(first, copy.action.restore);
+  await pressLotMenu(second, copy.action.move);
+  const dialog = await shownMoveDialog();
+  answer.resolve(Response.json({ problems: ['archived'] }, { status: 400 }));
+  await expect(shownToast()).resolves.toHaveTextContent(problemTexts.archived ?? '');
+  expect(within(dialog).queryByText(problemTexts.archived ?? '')).toBeNull();
+  expect(dialog).toBeVisible();
 });
 
 test('opens the old address of the archived lots as the list with the archived filter', async () => {

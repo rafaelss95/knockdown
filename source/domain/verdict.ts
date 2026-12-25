@@ -2,8 +2,11 @@ import type { InferOutput } from 'valibot';
 import { array, boolean, enum_, nullable, number, object, pipe, readonly } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestAtLeast } from '#source/domain/bisection';
+import { WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario, missingInputSchema } from '#source/domain/scenario';
 import { pessimisticProfit } from '#source/domain/scenario-cases';
+
+const HALF_BASIS_POINT = 0.5;
 
 export enum Verdict {
   AT_RISK = 'at-risk',
@@ -36,14 +39,25 @@ export function judgeLot(
   bidInCents: number | null,
   targetReturnInBasisPoints: number | null,
 ): Judgment {
-  const judgment = quickJudgment(scenario, bidInCents, targetReturnInBasisPoints);
-  const { result } = evaluateScenario(scenario, bidInCents ?? 0);
-  if (bidInCents == null || result == null) {
+  return withMaximumBid(scenario, quickJudgment(scenario, bidInCents, targetReturnInBasisPoints));
+}
+
+export function withMaximumBid(scenario: Scenario, judgment: Judgment): Judgment {
+  const { salePriceInCents } = scenario;
+  if (
+    judgment.bidInCents == null ||
+    judgment.missingInputs.length > 0 ||
+    salePriceInCents == null
+  ) {
     return judgment;
   }
   return {
     ...judgment,
-    maximumBidInCents: maximumBidForTarget(scenario, result, targetReturnInBasisPoints),
+    maximumBidInCents: maximumBidForTarget(
+      scenario,
+      salePriceInCents,
+      judgment.targetReturnInBasisPoints,
+    ),
   };
 }
 
@@ -109,22 +123,33 @@ function verdictOf(result: ScenarioResult, targetReturnInBasisPoints: number | n
 
 function maximumBidForTarget(
   scenario: Scenario,
-  result: ScenarioResult,
+  salePriceInCents: number,
   targetReturnInBasisPoints: number | null,
 ): number | null {
   if (targetReturnInBasisPoints == null) {
     return null;
   }
-  return largestAtLeast(0, result.salePriceInCents, targetReturnInBasisPoints, (candidateInCents) =>
-    returnAt(scenario, candidateInCents),
+  return largestAtLeast(0, salePriceInCents, 0, (candidateInCents) =>
+    returnMargin(scenario, candidateInCents, targetReturnInBasisPoints),
   );
 }
 
-function returnAt(scenario: Scenario, bidInCents: number): number {
-  return (
-    evaluateScenario(scenario, bidInCents).result?.returnOnTotalCostInBasisPoints ??
-    Number.NEGATIVE_INFINITY
-  );
+function returnMargin(
+  scenario: Scenario,
+  bidInCents: number,
+  targetReturnInBasisPoints: number,
+): number {
+  const { result } = evaluateScenario(scenario, bidInCents);
+  const returnInBasisPoints = result?.returnOnTotalCostInBasisPoints ?? null;
+  if (result == null || returnInBasisPoints == null) {
+    return Number.NEGATIVE_INFINITY;
+  }
+  const lowestRoundedToTarget = targetReturnInBasisPoints - HALF_BASIS_POINT;
+  const margin =
+    result.profitInCents * WHOLE_IN_BASIS_POINTS - result.totalCostInCents * lowestRoundedToTarget;
+  return returnInBasisPoints >= targetReturnInBasisPoints
+    ? Math.max(margin, 0)
+    : Math.min(margin, -1);
 }
 
 export const judgmentSchema = object({

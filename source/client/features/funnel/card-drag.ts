@@ -1,17 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { enumValue } from '#source/client/enums';
+import { Store } from '#source/client/store';
 import { funnelColumns } from '#source/domain/funnel';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
-const restingOffset: DragOffset = { x: 0, y: 0 };
+const restingDrag: DragView = { draggedId: null, offset: { x: 0, y: 0 }, target: null };
 
 export function useCardDrag(
   onDrop: (opportunityId: string, column: FunnelColumn) => void,
 ): CardDrag {
-  const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [target, setTarget] = useState<FunnelColumn | null>(null);
-  const [offset, setOffset] = useState<DragOffset>(restingOffset);
   const drag = useRef<DragState>({
     column: null,
     hasJustDragged: false,
@@ -23,6 +21,7 @@ export function useCardDrag(
     latestDrop.current = onDrop;
   });
   const active = useMemo(() => {
+    const view = new Store(restingDrag);
     const created: DragListeners = {
       follow: (event: PointerEvent): void => {
         const state = drag.current;
@@ -34,10 +33,12 @@ export function useCardDrag(
           return;
         }
         state.isDragging = true;
-        setOffset({ x: event.clientX - state.start.x, y: event.clientY - state.start.y });
         state.column = columnAt(event.clientX, event.clientY, state.start.opportunityId);
-        setDraggedId(state.start.opportunityId);
-        setTarget(state.column);
+        view.change({
+          draggedId: state.start.opportunityId,
+          offset: { x: event.clientX - state.start.x, y: event.clientY - state.start.y },
+          target: state.column,
+        });
       },
       release: (): void => {
         const state = drag.current;
@@ -52,8 +53,7 @@ export function useCardDrag(
       },
       stop: (): void => {
         created.unlisten();
-        setDraggedId(null);
-        setTarget(null);
+        view.change(restingDrag);
       },
       unlisten: (): void => {
         const state = drag.current;
@@ -65,7 +65,23 @@ export function useCardDrag(
         window.removeEventListener('pointercancel', created.stop);
       },
     };
-    return created;
+    const press = (opportunityId: string, event: PointerLike): void => {
+      const state = drag.current;
+      if (event.button !== 0 || state.start != null) {
+        return;
+      }
+      state.start = { opportunityId, x: event.clientX, y: event.clientY };
+      state.hasJustDragged = false;
+      window.addEventListener('pointermove', created.follow);
+      window.addEventListener('pointerup', created.release);
+      window.addEventListener('pointercancel', created.stop);
+    };
+    const consumeDrag = (): boolean => {
+      const wasDragged = drag.current.hasJustDragged;
+      drag.current.hasJustDragged = false;
+      return wasDragged;
+    };
+    return { cancel: created.stop, consumeDrag, press, unlisten: created.unlisten, view };
   }, []);
   useEffect(
     () => () => {
@@ -73,30 +89,7 @@ export function useCardDrag(
     },
     [active],
   );
-  const press = (opportunityId: string, event: PointerLike): void => {
-    const state = drag.current;
-    if (event.button !== 0 || state.start != null) {
-      return;
-    }
-    state.start = { opportunityId, x: event.clientX, y: event.clientY };
-    state.hasJustDragged = false;
-    setOffset(restingOffset);
-    window.addEventListener('pointermove', active.follow);
-    window.addEventListener('pointerup', active.release);
-    window.addEventListener('pointercancel', active.stop);
-  };
-  const consumeDrag = (): boolean => {
-    const wasDragged = drag.current.hasJustDragged;
-    drag.current.hasJustDragged = false;
-    return wasDragged;
-  };
-  return {
-    consumeDrag,
-    draggedId: () => draggedId,
-    offset: () => offset,
-    press,
-    target: () => target,
-  };
+  return active;
 }
 
 function columnAt(x: number, y: number, opportunityId: string): FunnelColumn | null {
@@ -111,11 +104,16 @@ function columnAt(x: number, y: number, opportunityId: string): FunnelColumn | n
 }
 
 export type CardDrag = {
+  cancel: () => void;
   consumeDrag: () => boolean;
-  draggedId: () => string | null;
-  offset: () => DragOffset;
   press: (opportunityId: string, event: PointerLike) => void;
-  target: () => FunnelColumn | null;
+  view: Store<DragView>;
+};
+
+export type DragView = {
+  draggedId: string | null;
+  offset: DragOffset;
+  target: FunnelColumn | null;
 };
 
 type DragOffset = { x: number; y: number };

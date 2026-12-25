@@ -24,6 +24,10 @@
   transition: border-color var(--motion-quick) ease-out, background var(--motion-quick) ease-out;
 }
 
+.board-column:has(> .cards-end) {
+  grid-template-rows: auto auto 1fr;
+}
+
 .board-column[data-drop-target="true"] {
   background: var(--color-neutral-100);
   border-color: var(--color-button);

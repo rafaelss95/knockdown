@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { createElement } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TextColor } from '#source/client/design-system/tone';
+import '#source/client/design-system/typography.css';
 
 export enum TextSize {
   BODY = 'body',

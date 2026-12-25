@@ -1,10 +1,27 @@
 import type { Dependencies } from '#source/adapters/http/application-handler';
 import { AccessKeysFetchError } from '#source/adapters/access/access-keys-fetch-error';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
+import { matchRoute, route } from '#source/adapters/http/router';
 import { everyMember, groupMatesOf, personIdOf } from '#source/application/live';
-import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
+import { endpoints, HttpMethod, LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
+import { memberNamed } from '#source/domain/enum-member';
 
 const HUB_ORIGIN = 'https://live.knockdown';
+const quietRoutes = [
+  endpoints.readListing,
+  endpoints.readNotification,
+  endpoints.readNotifications,
+  endpoints.simulateGroup,
+  endpoints.unreadNotification,
+].map((endpoint) => route(endpoint, null));
+
+export function isAnnounced(request: Request): boolean {
+  const method = memberNamed(Object.values(HttpMethod), request.method);
+  return (
+    method === HttpMethod.POST &&
+    matchRoute(quietRoutes, HttpMethod.POST, new URL(request.url).pathname) == null
+  );
+}
 
 export function isLiveRequest(request: Request): boolean {
   return new URL(request.url).pathname === LIVE_NOTIFICATIONS_PATH;

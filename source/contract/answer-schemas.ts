@@ -1,4 +1,5 @@
 import { simulatedGroupSchema } from '#source/application/group-simulation';
+import { importHistorySchema } from '#source/application/import-history';
 import { acceptedInvitationSchema } from '#source/application/invitations';
 import { listingReadingSchema } from '#source/application/listing-readings';
 import { selectionResultSchema } from '#source/application/lot-archive';
@@ -38,6 +39,7 @@ export const answerSchemas = {
   funnelViewSchema,
   groupLotsViewSchema,
   groupsViewSchema,
+  importHistorySchema,
   importPartViewSchema,
   importResultViewSchema,
   invitationsViewSchema,

@@ -40,7 +40,6 @@ export function referenceScenario(overrides: Partial<Scenario> = {}): Scenario {
   return {
     costLines: [aggregateLine()],
     monthsToSale: REFERENCE_MONTHS_TO_SALE,
-    plannedBidInCents: REFERENCE_BID_IN_CENTS,
     salePriceInCents: REFERENCE_SALE_PRICE_IN_CENTS,
     targetProfitInCents: 0,
     ...overrides,

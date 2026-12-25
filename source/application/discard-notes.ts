@@ -2,7 +2,7 @@ import type { InferOutput } from 'valibot';
 import { enum_, nullable, object, string } from 'valibot';
 import type { Person, Ports } from '#source/application/ports';
 import { requireGroup } from '#source/application/access';
-import { namesFor } from '#source/application/names';
+import { namesAmong } from '#source/application/names';
 import { ActivityKind } from '#source/domain/activity';
 import { memberNamed } from '#source/domain/enum-member';
 import { FunnelColumn, MoveReason } from '#source/domain/funnel';
@@ -23,14 +23,18 @@ export async function discardNotes(
   groupId: string,
 ): Promise<readonly DiscardNote[]> {
   const group = await requireGroup(ports, actor.id, groupId);
-  const latestMoves = await ports.activities.latestForGroup(group.id, ActivityKind.CARD_MOVED);
-  const names = await namesFor(
+  const [everyone, latestMoves, opportunities] = await Promise.all([
+    ports.groups.everyone(group.id),
+    ports.activities.latestForGroup(group.id, ActivityKind.CARD_MOVED),
+    ports.opportunities.forGroup(group.id),
+  ]);
+  const names = await namesAmong(
     ports,
-    group.id,
+    everyone,
     [...latestMoves.values()].flatMap((move) => (move.createdBy == null ? [] : [move.createdBy])),
   );
   const notes: DiscardNote[] = [];
-  for (const opportunity of await ports.opportunities.forGroup(group.id)) {
+  for (const opportunity of opportunities) {
     const move = latestMoves.get(opportunity.id);
     if (
       opportunity.archive != null ||

@@ -209,7 +209,7 @@ Each new lot that matches a saved search enters the triage queue. Members vote "
 
 ### FR-21 Funnel
 
-The funnel has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the funnel a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. The list and the funnel show the same data.
+The funnel has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the funnel a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. A long column shows its first cards and more as it scrolls, its count is always the full number, and a card the member just moved always shows in its new column. The list and the funnel show the same data.
 
 | Column       | Entry rule                                                                      |
 | ------------ | ------------------------------------------------------------------------------- |
@@ -485,7 +485,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 
 ## 10. Screens
 
-1. Opportunities: the list with verdicts, mini rulers, the menu of each lot, filters, and the "What changed" feed.
+1. Opportunities: the list with verdicts, mini rulers, the menu of each lot, filters, and the daily summary.
 2. Funnel: the seven columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
 4. Group: members, assumptions, shares, contributions, pocket ceiling, rules, and votes.

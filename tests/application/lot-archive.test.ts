@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { activityFeed, moveLots, moveCard } from '#source/application/funnel-moves';
+import { moveLots, moveCard } from '#source/application/funnel-moves';
 import { archiveLots, restoreLots } from '#source/application/lot-archive';
 import { createOpportunity, listOpportunities } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
@@ -70,12 +70,12 @@ test('archives the chosen lots, hides them from the list, and restores one where
     archive: null,
     funnelColumn: FunnelColumn.DILIGENCE,
   });
-  const feed = await activityFeed(ports, owner, groupId, FEED_LENGTH);
-  expect(
-    feed
-      .map((entry) => entry.activity.kind)
-      .filter((kind) => kind === ActivityKind.LOT_ARCHIVED || kind === ActivityKind.LOT_RESTORED),
-  ).toEqual([
+  const feed = await ports.activities.feed(
+    groupId,
+    [ActivityKind.LOT_ARCHIVED, ActivityKind.LOT_RESTORED],
+    FEED_LENGTH,
+  );
+  expect(feed.map((activity) => activity.kind)).toEqual([
     ActivityKind.LOT_RESTORED,
     ActivityKind.LOT_RESTORED,
     ActivityKind.LOT_RESTORED,

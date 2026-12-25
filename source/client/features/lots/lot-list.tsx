@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
+import { memo, useMemo } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
-import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
-import type { ArchiveNote, OpportunityListItem } from '#source/contract/shared';
+import type { LotActionHandler } from '#source/client/features/lots/lot-actions';
+import type { ArchiveNote, ListedLot } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { CellMeter } from '#source/client/design-system/cell-meter';
@@ -13,6 +14,7 @@ import {
   toggled,
 } from '#source/client/design-system/data-view';
 import { FigureList } from '#source/client/design-system/figure-list';
+import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import {
   Alignment,
   Direction,
@@ -34,12 +36,7 @@ import {
 } from '#source/client/features/common/verdict-badge';
 import { LotMenu } from '#source/client/features/lots/lot-actions';
 import { formatLocalDay, moneyOrDash } from '#source/client/format';
-import {
-  confirmedFieldCount,
-  lotHeadline,
-  lotPlace,
-  stageLine,
-} from '#source/client/lot-facts-text';
+import { lotHeadline, lotPlace, stageLine } from '#source/client/lot-facts-text';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import {
@@ -56,12 +53,18 @@ import {
   selectLotText,
 } from '#source/client/texts/sentences';
 import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
+import { LotField } from '#source/domain/lot';
+
+const lotFields = Object.values(LotField);
+const LotCard = memo(LotCardContent);
 
 export function LotTable(props: LotListProps): ReactNode {
-  const { selection } = props;
+  const { onAction, selection } = props;
+  const isSelecting = selection != null;
+  const columns = useMemo(() => lotColumns(onAction, isSelecting), [isSelecting, onAction]);
   return (
     <DataView
-      columns={lotColumns(props.target, selection != null)}
+      columns={columns}
       isTableOnly
       look={DataViewLook.FRAMED}
       name="lots"
@@ -82,10 +85,10 @@ export function LotTable(props: LotListProps): ReactNode {
 }
 
 function lotColumns(
-  target: LotActionsTarget,
+  onAction: LotActionHandler,
   isSelecting: boolean,
-): readonly DataColumn<OpportunityListItem>[] {
-  const columns: DataColumn<OpportunityListItem>[] = [
+): readonly DataColumn<ListedLot>[] {
+  const columns: DataColumn<ListedLot>[] = [
     {
       label: copy.lot.description,
       value: (item) => <LotIdentity isSelecting={isSelecting} item={item} />,
@@ -140,7 +143,7 @@ function lotColumns(
         justify={Justification.END}
       >
         {item.archive == null ? null : <ArchivedLine archive={item.archive} />}
-        <LotMenu item={item} target={target} />
+        <LotMenu item={item} onAction={onAction} />
       </Stack>
     ),
     width: ColumnWidth.SMALL,
@@ -215,24 +218,29 @@ function StageCell(props: LotItemViewProps): ReactNode {
 }
 
 export function LotCards(props: LotListProps): ReactNode {
+  const { selection } = props;
+  const chooseLot = useLatestCallback((opportunityId: string, isChosen: boolean): void => {
+    selection?.onChange(toggled(selection.chosenIds, opportunityId, isChosen));
+  });
   return (
     <CardGrid>
       {props.items.map((item) => (
         <LotCard
+          isChecked={selection?.chosenIds.has(item.opportunity.id) === true}
+          isSelecting={selection != null}
           item={item}
           key={item.opportunity.id}
-          selection={props.selection}
-          target={props.target}
+          onAction={props.onAction}
+          onChoose={chooseLot}
         />
       ))}
     </CardGrid>
   );
 }
 
-function LotCard(props: LotCardProps): ReactNode {
+function LotCardContent(props: LotCardProps): ReactNode {
   const { analysis, opportunity } = props.item;
   const { lot } = opportunity;
-  const { selection } = props;
   return (
     <MediaCard
       chip={analysis.upcomingStage == null ? null : stageLabel(analysis.upcomingStage.stageNumber)}
@@ -244,15 +252,15 @@ function LotCard(props: LotCardProps): ReactNode {
         source: lot.photoLink,
       }}
       selection={
-        selection == null
-          ? null
-          : {
-              isChecked: selection.chosenIds.has(opportunity.id),
+        props.isSelecting
+          ? {
+              isChecked: props.isChecked,
               label: selectLotText(lotTitle(lot)),
               onChange: (isChecked) => {
-                selection.onChange(toggled(selection.chosenIds, opportunity.id, isChecked));
+                props.onChoose(opportunity.id, isChecked);
               },
             }
+          : null
       }
     >
       <LotCardHead
@@ -263,8 +271,7 @@ function LotCard(props: LotCardProps): ReactNode {
         {lotHeadline(lot)}
       </Paragraph>
       <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-        {lotPlace(lot)} ·{' '}
-        {confirmedCountText(confirmedFieldCount(analysis), analysis.fields.length)}
+        {lotPlace(lot)} · {confirmedCountText(props.item.confirmedFieldCount, lotFields.length)}
       </Paragraph>
       <FigureList
         figures={[
@@ -289,20 +296,20 @@ function LotCard(props: LotCardProps): ReactNode {
         <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
           {copy.common.notesPrefix} {notesText(props.item)}
         </Paragraph>
-        <CardAction item={props.item} selection={selection} target={props.target} />
+        <CardAction isSelecting={props.isSelecting} item={props.item} onAction={props.onAction} />
       </MediaCardFooter>
     </MediaCard>
   );
 }
 
-function CardAction(props: LotCardProps): ReactNode {
-  if (props.selection != null) {
+function CardAction(props: CardActionProps): ReactNode {
+  if (props.isSelecting) {
     return props.item.archive == null ? null : <ArchivedMark archive={props.item.archive} />;
   }
   return (
     <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL}>
       {props.item.archive == null ? null : <ArchivedMark archive={props.item.archive} />}
-      <LotMenu item={props.item} target={props.target} />
+      <LotMenu item={props.item} onAction={props.onAction} />
     </Stack>
   );
 }
@@ -325,42 +332,47 @@ function ArchivedLine(props: ArchivedMarkProps): ReactNode {
 }
 
 function Confidence(props: LotItemViewProps): ReactNode {
-  const confirmed = confirmedFieldCount(props.item.analysis);
+  const { confirmedFieldCount } = props.item;
   return (
     <CellMeter
-      cells={props.item.analysis.fields.map((entry) => entry.field)}
-      filledCount={confirmed}
-      label={confirmedCountText(confirmed, props.item.analysis.fields.length)}
+      cells={lotFields}
+      filledCount={confirmedFieldCount}
+      label={confirmedCountText(confirmedFieldCount, lotFields.length)}
     />
   );
 }
 
-function verdictWord(item: OpportunityListItem): string {
+function verdictWord(item: ListedLot): string {
   return verdictLabel(item.analysis.judgment.verdict).toLocaleLowerCase('pt-BR');
 }
 
-function notesText(item: OpportunityListItem): string {
+function notesText(item: ListedLot): string {
   return `${outcomeLabel(item.triage.outcome)} · ${funnelColumnLabel(item.opportunity.funnelColumn)}`;
 }
 
 type ArchivedMarkProps = { archive: ArchiveNote };
-type LotCardProps = LotItemProps & SelectionHolder;
 
-type LotIdentityProps = { isSelecting: boolean; item: OpportunityListItem };
+type CardActionProps = { isSelecting: boolean; item: ListedLot; onAction: LotActionHandler };
 
-type LotItemProps = { item: OpportunityListItem; target: LotActionsTarget };
+type LotCardProps = {
+  isChecked: boolean;
+  isSelecting: boolean;
+  item: ListedLot;
+  onAction: LotActionHandler;
+  onChoose: (opportunityId: string, isChosen: boolean) => void;
+};
 
-type LotItemViewProps = { item: OpportunityListItem };
+type LotIdentityProps = { isSelecting: boolean; item: ListedLot };
+
+type LotItemViewProps = { item: ListedLot };
 
 type LotListProps = {
-  items: readonly OpportunityListItem[];
+  items: readonly ListedLot[];
+  onAction: LotActionHandler;
   selection: LotSelection | null;
-  target: LotActionsTarget;
 };
 
 export type LotSelection = {
   chosenIds: ReadonlySet<string>;
   onChange: (chosenIds: ReadonlySet<string>) => void;
 };
-
-type SelectionHolder = { selection: LotSelection | null };

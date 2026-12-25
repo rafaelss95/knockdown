@@ -3,13 +3,23 @@ import { bundleProblems } from '#source/checks/bundle-budget';
 import { writeTree } from '#tests/temporary-files';
 
 const BYTES_PER_KILOBYTE = 1024;
+const HALF_FIRST_SCRIPT_CHARACTER_COUNT = 60_000;
+const HEADER_RULE_LIMIT = 100;
 const LARGE_IN_BYTES = 307_200;
 const OVER_BUDGET_COUNT = 5;
-const ENTRY_NEAR_BUDGET_CHARACTER_COUNT = 133_000;
+const ENTRY_NEAR_BUDGET_CHARACTER_COUNT = 111_500;
 const FONT_NEAR_BUDGET_CHARACTER_COUNT = 23_600;
 const STYLESHEET_NEAR_BUDGET_CHARACTER_COUNT = 8280;
 const RANDOM_BLOCK_IN_BYTES = 65_536;
 const SMALL_IN_BYTES = BYTES_PER_KILOBYTE;
+const HEADERS = [
+  '/assets/index-1.css',
+  '/assets/index-1.js',
+  '/assets/latin-extended.woff2',
+  '/assets/latin.woff2',
+]
+  .map((path) => `${path}\n  Cache-Control: immutable\n`)
+  .join('');
 const PAGE =
   '<script type="module" crossorigin src="/assets/index-1.js"></script><link rel="stylesheet" crossorigin href="/assets/index-1.css">';
 
@@ -26,19 +36,21 @@ function noise(byteCount: number): string {
 
 test('keeps the first script, the stylesheet, every chunk, and every font under their budgets', async () => {
   const light = writeTree({
+    _headers: HEADERS,
     'assets/index-1.css': noise(SMALL_IN_BYTES),
     'assets/index-1.js': noise(SMALL_IN_BYTES),
+    'assets/latin.woff2': noise(SMALL_IN_BYTES),
     'assets/logo.svg': noise(LARGE_IN_BYTES),
     'assets/lots-screen-1.js': noise(SMALL_IN_BYTES),
-    'fonts/latin.woff2': noise(SMALL_IN_BYTES),
     'index.html': PAGE,
   });
   await expect(bundleProblems(light)).resolves.toEqual([]);
   const heavy = writeTree({
+    _headers: HEADERS,
     'assets/index-1.css': noise(LARGE_IN_BYTES),
     'assets/index-1.js': noise(LARGE_IN_BYTES),
+    'assets/latin.woff2': noise(LARGE_IN_BYTES),
     'assets/lots-screen-1.js': noise(LARGE_IN_BYTES),
-    'fonts/latin.woff2': noise(LARGE_IN_BYTES),
     'index.html': PAGE,
   });
   const problems = await bundleProblems(heavy);
@@ -52,15 +64,16 @@ test('keeps the first script, the stylesheet, every chunk, and every font under 
 
 test('adds the first script, the stylesheet, and the fonts into one first load budget', async () => {
   const root = writeTree({
+    _headers: HEADERS,
     'assets/index-1.css': noise(STYLESHEET_NEAR_BUDGET_CHARACTER_COUNT),
     'assets/index-1.js': noise(ENTRY_NEAR_BUDGET_CHARACTER_COUNT),
-    'fonts/latin-extended.woff2': noise(FONT_NEAR_BUDGET_CHARACTER_COUNT),
-    'fonts/latin.woff2': noise(FONT_NEAR_BUDGET_CHARACTER_COUNT),
+    'assets/latin-extended.woff2': noise(FONT_NEAR_BUDGET_CHARACTER_COUNT),
+    'assets/latin.woff2': noise(FONT_NEAR_BUDGET_CHARACTER_COUNT),
     'index.html': PAGE,
   });
   const problems = await bundleProblems(root);
   expect(problems).toHaveLength(1);
-  expect(problems[0]).toMatch(/^the first load is \d+\.\d kB, over its 230 kB budget/u);
+  expect(problems[0]).toMatch(/^the first load is \d+\.\d kB, over its 205 kB budget/u);
 });
 
 test('needs the page to load its first script', async () => {
@@ -68,4 +81,45 @@ test('needs the page to load its first script', async () => {
   await expect(bundleProblems(root)).resolves.toEqual([
     `${root}/index.html loads no script from assets`,
   ]);
+});
+
+test('counts the scripts the page preloads as part of the first script', async () => {
+  const root = writeTree({
+    _headers: `${HEADERS}/assets/vendor-1.js\n  Cache-Control: immutable\n`,
+    'assets/index-1.css': noise(SMALL_IN_BYTES),
+    'assets/index-1.js': noise(HALF_FIRST_SCRIPT_CHARACTER_COUNT),
+    'assets/vendor-1.js': noise(HALF_FIRST_SCRIPT_CHARACTER_COUNT),
+    'index.html': `${PAGE}<link rel="modulepreload" crossorigin href="/assets/vendor-1.js">`,
+  });
+  const problems = await bundleProblems(root);
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toMatch(/^index-1\.js and vendor-1\.js is .+ the first script/u);
+});
+
+test('keeps a cache rule for each first file and none for a file that may be missing', async () => {
+  const files = {
+    'assets/index-1.css': noise(SMALL_IN_BYTES),
+    'assets/index-1.js': noise(SMALL_IN_BYTES),
+    'assets/latin.woff2': noise(SMALL_IN_BYTES),
+    'index.html': PAGE,
+  };
+  const uncached = await bundleProblems(writeTree(files));
+  expect(uncached.map((problem) => problem.split(' ').at(0))).toEqual([
+    'index-1.js',
+    'index-1.css',
+    'latin.woff2',
+  ]);
+  const careless = await bundleProblems(
+    writeTree({ ...files, _headers: `${HEADERS}/assets/*\n  Cache-Control: immutable\n` }),
+  );
+  expect(careless).toHaveLength(1);
+  expect(careless[0]).toMatch(/also a missing file/u);
+  const crowded = await bundleProblems(
+    writeTree({
+      ...files,
+      _headers: `${HEADERS}${Array.from({ length: HEADER_RULE_LIMIT }, (_, index) => `/page-${String(index)}\n`).join('')}`,
+    }),
+  );
+  expect(crowded).toHaveLength(1);
+  expect(crowded[0]).toMatch(/has 104 rules, and Cloudflare reads 100/u);
 });

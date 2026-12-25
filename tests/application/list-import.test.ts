@@ -282,7 +282,7 @@ test('reads only the lots of a part, never the whole group', async () => {
     opportunities: {
       ...ports.opportunities,
       forGroup: refuseGroupRead,
-      versionsForGroup: refuseGroupRead,
+      versionsOfRecordedLots: refuseGroupRead,
     },
   };
   const changed = Array.from({ length: FEW_LOT_COUNT }, (_, index) =>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LotAnalysis } from '#source/contract/shared';
+import type { RuledAnalysis } from '#source/client/ruler-geometry';
 import { SegmentBar, SegmentBarSize } from '#source/client/design-system/segment-bar';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
@@ -28,4 +28,4 @@ export function MiniRuler(props: MiniRulerProps): ReactNode {
   );
 }
 
-type MiniRulerProps = { analysis: LotAnalysis };
+type MiniRulerProps = { analysis: RuledAnalysis };

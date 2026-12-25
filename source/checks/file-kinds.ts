@@ -53,6 +53,7 @@ const abbreviationCheckExtensionSet = new Set<string>(ABBREVIATION_CHECK_EXTENSI
 const moduleImportExtensionSet = new Set<string>(MODULE_IMPORT_EXTENSIONS);
 const workflowExtensionSet = new Set<string>(WORKFLOW_EXTENSIONS);
 const typescriptExtensionSet = new Set<string>(TYPESCRIPT_EXTENSIONS);
+const parsedScripts = new Map<string, ts.SourceFile>();
 
 export function hasExtension(filePath: string, extension: string): boolean {
   return extname(filePath) === extension;
@@ -145,13 +146,19 @@ export function scriptKindForPath(filePath: string): ts.ScriptKind {
 }
 
 export function parsedScript(filePath: string, text: string): ts.SourceFile {
-  return ts.createSourceFile(
+  const known = parsedScripts.get(filePath);
+  if (known != null && known.text === text) {
+    return known;
+  }
+  const source = ts.createSourceFile(
     filePath,
     text,
     ts.ScriptTarget.Latest,
     true,
     scriptKindForPath(filePath),
   );
+  parsedScripts.set(filePath, source);
+  return source;
 }
 
 export function everyNodeProblems(

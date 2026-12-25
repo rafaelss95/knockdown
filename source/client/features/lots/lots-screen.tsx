@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { InfiniteList } from '#source/client/design-system/infinite-list';
 import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
-import type { LotActionsTarget } from '#source/client/features/lots/lot-actions';
+import type { LotAction, LotActionHandler } from '#source/client/features/lots/lot-actions';
 import type { LotSelection } from '#source/client/features/lots/lot-list';
 import type { GroupLotsView } from '#source/contract/api';
-import type { ListFilter, OpportunityListItem } from '#source/contract/shared';
+import type { ListFilter, ListedLot } from '#source/contract/shared';
 import { loadGroupLots } from '#source/client/api/groups';
 import { copy } from '#source/client/copy';
 import { Button, ButtonLink, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { EmptyState } from '#source/client/design-system/empty-state';
 import { FileUpIcon, PenIcon, SearchIcon } from '#source/client/design-system/icon';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
+import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { ListSentinel } from '#source/client/design-system/list-sentinel';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { SearchBox } from '#source/client/design-system/search-box';
@@ -29,6 +30,7 @@ import { NewLotForm } from '#source/client/features/common/new-lot-form';
 import { RouteListSkeleton } from '#source/client/features/common/route-skeleton';
 import { useShapeRecording } from '#source/client/features/common/shape-recording';
 import { TargetForm } from '#source/client/features/common/target-form';
+import { useLotActions } from '#source/client/features/lots/lot-actions';
 import { FilterBar } from '#source/client/features/lots/lot-filters';
 import { LotCards, LotTable } from '#source/client/features/lots/lot-list';
 import { SelectionActions } from '#source/client/features/lots/lot-selection';
@@ -54,6 +56,7 @@ import {
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
 const listQueryNames = Object.values(ListQueryName);
+const FIRST_SHOWN_COUNT = 12;
 
 export function GroupLotsScreen(): ReactNode {
   const params = useParams();
@@ -105,8 +108,8 @@ export function GroupLotsScreen(): ReactNode {
 
 function allChoiceFor(
   view: ListView,
-  items: readonly OpportunityListItem[],
-  chosenItems: readonly OpportunityListItem[],
+  items: readonly ListedLot[],
+  chosenItems: readonly ListedLot[],
   choose: (opportunityIds: ReadonlySet<string>) => void,
 ): CheckChoice | null {
   switch (view) {
@@ -133,7 +136,6 @@ function isSameQuery(one: URLSearchParams, other: URLSearchParams): boolean {
 }
 
 function LotResults(props: LotResultsProps): ReactNode {
-  const { list } = props;
   if (props.isRefreshing) {
     return <RouteListSkeleton view={props.view} />;
   }
@@ -148,30 +150,50 @@ function LotResults(props: LotResultsProps): ReactNode {
     );
   }
   return (
+    <LoadedLots
+      isSelecting={props.isSelecting}
+      list={props.list}
+      onAction={props.onAction}
+      selection={props.selection}
+      view={props.view}
+    />
+  );
+}
+
+function LoadedLots(props: LoadedLotsProps): ReactNode {
+  const { list } = props;
+  const shownItems = useDeferredValue(list.items, firstShown(list.items));
+  const isChoiceShown = useDeferredValue(props.isSelecting);
+  return (
     <>
       <LotList
-        items={list.items}
-        selection={props.selection}
-        target={props.target}
+        items={shownItems}
+        onAction={props.onAction}
+        selection={isChoiceShown ? props.selection : null}
         view={props.view}
       />
-      {list.hasMore ? (
+      {list.hasMore && shownItems === list.items ? (
         <ListSentinel
           isLoading={list.isLoading}
+          isWatching={list.isWatching}
           loadingText={copy.lot.loadingMore}
-          sentinel={list.sentinel}
+          onReached={list.handleReached}
         />
       ) : null}
     </>
   );
 }
 
+function firstShown(items: readonly ListedLot[]): readonly ListedLot[] {
+  return items.length > FIRST_SHOWN_COUNT ? items.slice(0, FIRST_SHOWN_COUNT) : items;
+}
+
 function LotList(props: LotListProps): ReactNode {
   switch (props.view) {
     case ListView.CARDS:
-      return <LotCards items={props.items} selection={props.selection} target={props.target} />;
+      return <LotCards items={props.items} onAction={props.onAction} selection={props.selection} />;
     case ListView.TABLE:
-      return <LotTable items={props.items} selection={props.selection} target={props.target} />;
+      return <LotTable items={props.items} onAction={props.onAction} selection={props.selection} />;
   }
 }
 
@@ -184,8 +206,8 @@ function LotsContent(props: LotsContentProps): ReactNode {
   );
   const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
-  const stopSelecting = (): void => {
-    setIsSelecting(false);
+  const changeSelecting = (isNowSelecting: boolean): void => {
+    setIsSelecting(isNowSelecting);
     setChosenIds(new Set());
   };
   const isPaused: boolean = props.view.group.assumptions.targetReturnInBasisPoints == null;
@@ -202,6 +224,10 @@ function LotsContent(props: LotsContentProps): ReactNode {
       return next.list.page.items;
     },
     pageCount: props.view.list.page.pageCount,
+  });
+  const actions = useLotActions(props.groupId, pageSearch(location.search));
+  const startOnLot = useLatestCallback((action: LotAction, item: ListedLot): void => {
+    actions.start({ action, items: [item], onDone: props.onRefresh });
   });
   const chosenItems = list.items.filter((item) => chosenIds.has(item.opportunity.id));
   const shownChoice: ReadonlySet<string> = new Set(chosenItems.map((item) => item.opportunity.id));
@@ -237,7 +263,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
         }
         subtitle={lotsSummaryText(
           props.view.list.totalCount,
-          props.view.digest.worthwhile.length,
+          props.view.digest.worthwhileCount,
           props.view.digest.belowTargetCount,
           props.view.digest.auctions.length,
         )}
@@ -264,11 +290,7 @@ function LotsContent(props: LotsContentProps): ReactNode {
               <Button
                 look={ButtonLook.SECONDARY}
                 onClick={() => {
-                  if (isSelecting) {
-                    stopSelecting();
-                  } else {
-                    setIsSelecting(true);
-                  }
+                  changeSelecting(!isSelecting);
                 }}
                 size={ButtonSize.SMALL}
               >
@@ -279,25 +301,33 @@ function LotsContent(props: LotsContentProps): ReactNode {
           <SelectionActions
             allChoice={allChoiceFor(shownView, list.items, chosenItems, setChosenIds)}
             chosenItems={chosenItems}
-            groupId={props.groupId}
+            isRestoring={actions.isRestoring}
             isShown={isSelecting}
+            onAction={(action) => {
+              actions.start({
+                action,
+                items: chosenItems,
+                onDone: () => {
+                  changeSelecting(false);
+                  props.onRefresh();
+                },
+              });
+            }}
             onClear={() => {
               setChosenIds(new Set());
             }}
-            onDone={() => {
-              stopSelecting();
-              props.onRefresh();
-            }}
             statuses={props.view.list.filter.statuses}
           />
+          {actions.feedback}
           <LotResults
             filter={props.view.list.filter}
             hasItems={props.view.list.page.items.length > 0}
             isRefreshing={props.isRefreshing}
+            isSelecting={isSelecting}
             list={list}
             listPath={listPath}
-            selection={isSelecting ? { chosenIds: shownChoice, onChange: setChosenIds } : null}
-            target={{ groupId: props.groupId, onDone: props.onRefresh }}
+            onAction={startOnLot}
+            selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
             view={shownView}
           />
         </>
@@ -350,14 +380,23 @@ function emptyResults(
 
 type EmptyResults = { clearLabel: string; clearPath: string; text: string; title: string };
 
+type LoadedLotsProps = {
+  isSelecting: boolean;
+  list: InfiniteList<ListedLot>;
+  onAction: LotActionHandler;
+  selection: LotSelection;
+  view: ListView;
+};
+
 type LotResultsProps = {
   filter: ListFilter;
   hasItems: boolean;
   isRefreshing: boolean;
-  list: InfiniteList<OpportunityListItem>;
+  isSelecting: boolean;
+  list: InfiniteList<ListedLot>;
   listPath: (query: URLSearchParams) => string;
-  selection: LotSelection | null;
-  target: LotActionsTarget;
+  onAction: LotActionHandler;
+  selection: LotSelection;
   view: ListView;
 };
 
@@ -373,7 +412,7 @@ type SearchFieldProps = { filter: ListFilter; listPath: (query: URLSearchParams)
 
 type LotListProps = {
   items: GroupLotsView['list']['page']['items'];
+  onAction: LotActionHandler;
   selection: LotSelection | null;
-  target: LotActionsTarget;
   view: ListView;
 };

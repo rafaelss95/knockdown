@@ -94,7 +94,7 @@ export function isFloorNumber(value: number): boolean {
   );
 }
 
-export function areaOf(lot: Lot): number | null {
+export function areaOf(lot: MeasuredLot): number | null {
   return lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
 }
 
@@ -245,6 +245,11 @@ export const savedSearchSchema = object({
   saleTypes: pipe(array(enum_(SaleType)), readonly()),
   states: pipe(array(string()), readonly()),
 });
+
+type MeasuredLot = {
+  privateAreaInSquareDecimeters: number | null;
+  totalAreaInSquareDecimeters: number | null;
+};
 
 export type LotFieldValue = number | SaleType | null;
 

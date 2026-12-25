@@ -17,6 +17,7 @@ const CHANGE_COUNT = 2;
 const FIRST_PAGE_COUNT = 30;
 const MANY_CHANGE_COUNT = 33;
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
+const REFRESH_SPACING_IN_MILLISECONDS = 3000;
 
 afterEach(() => {
   vi.useRealTimers();
@@ -124,6 +125,26 @@ test('looks again as soon as the live socket says something changed', async () =
   await saveSearch(worker.ports, partner, group.id, openSearch());
   socket?.receive('changed');
   await expect(screen.findByRole('button', { name: notificationsLabel(1) })).resolves.toBeVisible();
+});
+
+test('answers a burst of live messages with one request now and one after a pause', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const worker = serveLocalWorker();
+  const { group } = await partnerGroup(worker.ports);
+  openApplication(`/groups/${group.id}`);
+  await screen.findByRole('button', { name: notificationsLabel(0) });
+  const lookCount = (): number =>
+    worker.requests.filter((request) => request === 'GET /api/notifications').length;
+  const firstCount = lookCount();
+  const [socket] = liveSockets();
+  for (const message of ['first', 'second', 'third']) {
+    socket?.receive(message);
+  }
+  expect(lookCount()).toBe(firstCount + 1);
+  await vi.advanceTimersByTimeAsync(REFRESH_SPACING_IN_MILLISECONDS);
+  expect(lookCount()).toBe(firstCount + CHANGE_COUNT);
+  await vi.advanceTimersByTimeAsync(REFRESH_SPACING_IN_MILLISECONDS);
+  expect(lookCount()).toBe(firstCount + CHANGE_COUNT);
 });
 
 test('says when nothing is new and looks again every minute', async () => {

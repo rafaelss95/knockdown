@@ -22,9 +22,11 @@ import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source
 import type { ListSearch } from '#source/domain/list-search';
 import type { Lot, LotFieldValue, LotSource, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
+import type { PricedLot } from '#source/domain/neighborhood';
 import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
 import type { SaleTerms } from '#source/domain/sale-terms';
+import type { Verdict } from '#source/domain/verdict';
 import { ActivityKind } from '#source/domain/activity';
 import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
 import { costLineSchema } from '#source/domain/cost-line';
@@ -36,7 +38,6 @@ import { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/dom
 import { LotField, lotSchema, savedSearchSchema } from '#source/domain/lot';
 import { recordReadingSchema } from '#source/domain/record-reading';
 import { professionalReviewSchema } from '#source/domain/review';
-import { Verdict } from '#source/domain/verdict';
 
 export const activitySchema = object({
   createdAt: string(),
@@ -154,28 +155,6 @@ export const roleHolderSchema = object({ role: enum_(GroupRole) });
 export const groupRuleSchema = object({
   rule: enum_(DecisionRule),
   subject: enum_(DecisionSubject),
-});
-const digestAuctionSchema = object({
-  address: string(),
-  bidInCents: nullable(number()),
-  opportunityId: string(),
-  startsAt: nullable(string()),
-  startsOn: string(),
-  verdict: enum_(Verdict),
-});
-const digestLotSchema = object({
-  address: string(),
-  bidInCents: nullable(number()),
-  city: nullable(string()),
-  laterStageNumber: nullable(number()),
-  maximumBidInCents: nullable(number()),
-  opportunityId: string(),
-  returnOnTotalCostInBasisPoints: nullable(number()),
-});
-export const digestSchema = object({
-  auctions: pipe(array(digestAuctionSchema), readonly()),
-  belowTargetCount: number(),
-  worthwhile: pipe(array(digestLotSchema), readonly()),
 });
 
 type AccountRemoval = {
@@ -399,8 +378,10 @@ export type OpportunityRepository = {
     groupId: string,
     sourceIdentifiers: readonly string[],
   ) => Promise<readonly Opportunity[]>;
+  identified: (opportunityIds: readonly string[]) => Promise<readonly Opportunity[]>;
   latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
   moveCards: (cards: readonly MovedCard[], stamp: AuditStamp) => Promise<void>;
+  pricedLots: (groupId: string) => Promise<readonly PricedLot[]>;
   saveRecordReading: (
     opportunityId: string,
     reading: RecordReading,
@@ -409,7 +390,7 @@ export type OpportunityRepository = {
   settleCards: (cards: readonly SettledCard[]) => Promise<void>;
   update: (opportunity: Opportunity, stamp: AuditStamp) => Promise<void>;
   versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
-  versionsForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
+  versionsOfRecordedLots: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
 };
 
 export type PeopleRepository = {
@@ -558,11 +539,30 @@ export type CityPrice = InferOutput<typeof cityPriceSchema>;
 
 export type DealMember = InferOutput<typeof dealMemberSchema>;
 
-export type Digest = InferOutput<typeof digestSchema>;
+export type Digest = {
+  auctions: readonly DigestAuction[];
+  belowTargetCount: number;
+  worthwhile: readonly DigestLot[];
+};
 
-export type DigestAuction = InferOutput<typeof digestAuctionSchema>;
+export type DigestAuction = {
+  address: string;
+  bidInCents: number | null;
+  opportunityId: string;
+  startsAt: string | null;
+  startsOn: string;
+  verdict: Verdict;
+};
 
-export type DigestLot = InferOutput<typeof digestLotSchema>;
+export type DigestLot = {
+  address: string;
+  bidInCents: number | null;
+  city: string | null;
+  laterStageNumber: number | null;
+  maximumBidInCents: number | null;
+  opportunityId: string;
+  returnOnTotalCostInBasisPoints: number | null;
+};
 
 export type GroupAssumptions = InferOutput<typeof groupAssumptionsSchema>;
 

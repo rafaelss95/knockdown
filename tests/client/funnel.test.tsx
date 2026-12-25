@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import type { Person } from '#source/application/ports';
 import { copy, problemTexts } from '#source/client/copy';
 import { formatCalendarDate, formatShortDate } from '#source/client/format';
+import { lotTitle } from '#source/client/lot-summary';
 import {
   decisionRuleLabel,
   decisionSubjectLabel,
@@ -43,10 +44,11 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { otherCity, sampleCity } from '#tests/support/fake';
-import { sampleAddress } from '#tests/support/ports';
+import { fakeAddresses, otherCity, sampleCity } from '#tests/support/fake';
+import { sampleAddress, sampleLot } from '#tests/support/ports';
 
 const CARD_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
 const CARD_VERDICTS = anyOf(
@@ -61,6 +63,7 @@ const STAGE_DAY_COUNT = 2;
 const STAGE_TIME = '10:00';
 const FAR_IN_PIXELS = 120;
 const NEAR_IN_PIXELS = 2;
+const PAIR_COUNT = 2;
 
 test('drags a card forward to the column under the pointer', async () => {
   const { handle } = await openedFunnel();
@@ -230,6 +233,38 @@ test('moves a card without dragging and puts it back when the move fails', async
     ).toBeVisible();
   });
   await expect(shownToast()).resolves.toBeVisible();
+  expect(document.querySelectorAll('.toast')).toHaveLength(1);
+});
+
+test('moves the card whose menu opened last', async () => {
+  const [firstAddress = '', secondAddress = ''] = fakeAddresses(PAIR_COUNT);
+  const lots = [firstAddress, secondAddress].map((address) =>
+    sampleLot({ address, sourceIdentifier: address }),
+  );
+  const { groupId } = await workerGroupWithLots(lots);
+  openApplication(`/groups/${groupId}/funnel`);
+  const [firstHandle, secondHandle] = await Promise.all(
+    lots.map(async (lot) => screen.findByRole('button', { name: moveCardLabel(lotTitle(lot)) })),
+  );
+  fireEvent.click(firstHandle ?? document.body);
+  await screen.findByRole('menu', { name: copy.action.moveTo });
+  fireEvent.click(secondHandle ?? document.body);
+  await waitFor(() => {
+    expect(secondHandle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('menu')).toHaveLength(1);
+  });
+  expect(firstHandle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
+  await expect(
+    within(columnNamed(copy.funnel.laneAnalysis)).findByRole('link', {
+      name: containing(secondAddress),
+    }),
+  ).resolves.toBeVisible();
+  expect(
+    within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
+      name: containing(firstAddress),
+    }),
+  ).toBeVisible();
 });
 
 test('shows a partner the group vote rules without the way to change them', async () => {

@@ -3,6 +3,7 @@ import {
   everyNodeProblems,
   isPackageJsonFile,
   isScriptFile,
+  parsedScript,
   scriptKindForPath,
 } from '#source/checks/file-kinds';
 
@@ -12,7 +13,7 @@ export function blankLineInsideFunctionProblems(filePath: string, text: string):
   if (!isScriptFile(filePath)) {
     return [];
   }
-  return problemsInSource(filePath, text, scriptKindForPath(filePath));
+  return problemsInSource(filePath, parsedScript(filePath, text));
 }
 
 export function stripBlankLinesInsideFunctions(filePath: string, text: string): string {
@@ -98,22 +99,24 @@ export function formatterBlankLineProblems(filePath: string, text: string): read
   return [`${filePath} does not check blank lines inside functions`];
 }
 
-function problemsInSource(filePath: string, text: string, kind: ts.ScriptKind): readonly string[] {
-  return interiorBlankLines(text, kind).map(
+function problemsInSource(filePath: string, source: ts.SourceFile): readonly string[] {
+  return interiorBlankLines(source).map(
     (line) => `${filePath} has a blank line inside a function at line ${String(line + 1)}`,
   );
 }
 
 function stripSource(text: string, kind: ts.ScriptKind): string {
-  const blank = new Set(interiorBlankLines(text, kind));
+  const source = ts.createSourceFile('snippet.ts', text, ts.ScriptTarget.Latest, true, kind);
+  const blank = new Set(interiorBlankLines(source));
   return text
     .split('\n')
     .filter((_, index) => !blank.has(index))
     .join('\n');
 }
 
-function interiorBlankLines(text: string, kind: ts.ScriptKind): readonly number[] {
-  const source = ts.createSourceFile('snippet.ts', text, ts.ScriptTarget.Latest, true, kind);
+function interiorBlankLines(source: ts.SourceFile): readonly number[] {
+  const { text } = source;
+  const textLines = text.split('\n');
   const strings = stringSpans(source);
   const lines: number[] = [];
   const visit = (node: ts.Node): void => {
@@ -122,7 +125,7 @@ function interiorBlankLines(text: string, kind: ts.ScriptKind): readonly number[
       const start = source.getLineAndCharacterOfPosition(body.getStart(source)).line;
       const end = source.getLineAndCharacterOfPosition(body.getEnd() - 1).line;
       for (let line = start + 1; line < end; line += 1) {
-        if (isBlankLine(text, line) && !insideSpan(lineStart(text, line), strings)) {
+        if (isBlankLine(textLines[line]) && !insideSpan(lineStart(text, line), strings)) {
           lines.push(line);
         }
       }
@@ -172,9 +175,7 @@ function stringSpans(source: ts.SourceFile): readonly LineSpan[] {
   return spans;
 }
 
-function isBlankLine(text: string, line: number): boolean {
-  const lines = text.split('\n');
-  const content = lines[line];
+function isBlankLine(content: string | undefined): boolean {
   return content != null && content.trim().length === 0;
 }
 

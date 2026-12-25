@@ -7,6 +7,7 @@ import type {
   GroupLotsView,
   GroupsView,
   ImportFinishRequest,
+  ImportHistoryView,
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
@@ -27,13 +28,29 @@ import type {
   JoinedGroupView,
 } from '#source/contract/api';
 import type { GroupRole } from '#source/domain/group';
-import { callApi, linkOf } from '#source/client/api/transport';
+import { callApi, linkOf, startRead } from '#source/client/api/transport';
 import { noop } from '#source/client/design-system/noop';
 import { endpoints } from '#source/contract/endpoints';
 import { withActiveDefault } from '#source/contract/list-query';
 
 export async function loadGroups(): Promise<GroupsView> {
   return callApi(endpoints.groups, { body: null, parameters: {} });
+}
+
+export function startGroups(): void {
+  startRead(endpoints.groups, { body: null, parameters: {} });
+}
+
+export function startGroupLots(groupId: string, query: URLSearchParams): void {
+  startRead(endpoints.groupLots, {
+    body: null,
+    parameters: { groupId },
+    query: withActiveDefault(query),
+  });
+}
+
+export function startFunnel(groupId: string): void {
+  startRead(endpoints.funnel, { body: null, parameters: { groupId } });
 }
 
 export async function createGroup(request: NewGroupRequest): Promise<CreatedGroup> {
@@ -53,6 +70,10 @@ export async function loadGroupLots(
 
 export async function loadFunnel(groupId: string): Promise<FunnelView> {
   return callApi(endpoints.funnel, { body: null, parameters: { groupId } });
+}
+
+export async function loadImportHistory(groupId: string): Promise<ImportHistoryView> {
+  return callApi(endpoints.importHistory, { body: null, parameters: { groupId } });
 }
 
 export async function loadBids(groupId: string): Promise<BidsView> {

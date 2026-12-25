@@ -16,11 +16,14 @@
     }
   ],
   "durable_objects": { "bindings": [{ "class_name": "LiveHub", "name": "LIVE" }] },
+  "keep_names": false,
   "main": "source/infrastructure/worker.ts",
   "migrations": [{ "new_sqlite_classes": ["LiveHub"], "tag": "live-hub" }],
+  "minify": true,
   "name": "knockdown",
   "observability": { "enabled": true },
   "placement": { "region": "aws:us-east-1" },
   "triggers": { "crons": ["0 9 * * *"] },
+  "upload_source_maps": true,
   "vars": { "AUTHENTICATION_MODE": "access" }
 }

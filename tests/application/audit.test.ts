@@ -3,8 +3,8 @@ import { costTemplate } from '#source/application/cost-template';
 import { setDealTerms, setShareMode } from '#source/application/deal';
 import { recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem, recordReview } from '#source/application/diligence';
-import { activityFeed } from '#source/application/funnel-moves';
 import { acceptInvitation, inviteMember } from '#source/application/invitations';
+import { notifications } from '#source/application/notifications';
 import { saveDecisionRule, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
 import { DecisionRule, DecisionSubject } from '#source/domain/decision';
@@ -17,7 +17,7 @@ import { lawyerReview } from '#tests/support/sample-review';
 const FEED_LENGTH = 100;
 
 test('records who changed each part of a lot and keeps what a member removed', async () => {
-  const { first, opportunity, ports } = await referenceDeal();
+  const { first, opportunity, ports, third } = await referenceDeal();
   await answerChecklistItem(ports, first, opportunity.id, {
     answerStatus: ChecklistAnswerStatus.CONCERN,
     item: ChecklistItem.OCCUPANCY,
@@ -55,8 +55,8 @@ test('records who changed each part of a lot and keeps what a member removed', a
   expect(
     activities.find((activity) => activity.kind === ActivityKind.COST_LINE_REMOVED)?.detail,
   ).toMatchObject({ evidence: 'missing', label: costTemplate().at(-1)?.label });
-  const feed = await activityFeed(ports, first, opportunity.groupId, FEED_LENGTH);
-  expect(feed.map((entry) => entry.activity.kind)).not.toContain(ActivityKind.DEBT_REMOVED);
+  const { entries } = await notifications(ports, third);
+  expect(entries.map((entry) => entry.activity.kind)).not.toContain(ActivityKind.DEBT_REMOVED);
 });
 
 test('records each change of the group settings in the feed', async () => {
@@ -68,9 +68,12 @@ test('records each change of the group settings in the feed', async () => {
   const fourth = await signIn(ports, 'fourth@example.test');
   const invitation = await inviteMember(ports, first, opportunity.groupId, fourth.email);
   await acceptInvitation(ports, fourth, invitation.id);
-  const feed = await activityFeed(ports, first, opportunity.groupId, FEED_LENGTH);
-  const settings = feed.filter((entry) => entry.activity.kind === ActivityKind.SETTINGS_CHANGED);
-  expect(settings.map((entry) => entry.activity.detail)).toEqual([
+  const settings = await ports.activities.feed(
+    opportunity.groupId,
+    [ActivityKind.SETTINGS_CHANGED],
+    FEED_LENGTH,
+  );
+  expect(settings.map((activity) => activity.detail)).toEqual([
     { part: 'member', person: fourth.displayName },
     { part: 'invitation', person: fourth.email },
     { part: 'rule', rule: DecisionRule.EVERYONE, subject: DecisionSubject.TRIAGE },

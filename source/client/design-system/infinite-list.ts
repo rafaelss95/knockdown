@@ -1,40 +1,47 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 
 const RETRY_DELAY_IN_MILLISECONDS = 2000;
 
 export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
-  const [base, setBase] = useState(source.firstItems);
-  const [items, setItems] = useState<readonly T[]>(source.firstItems);
-  const [pageNumber, setPageNumber] = useState(source.firstPageNumber);
+  const [loaded, setLoaded] = useState(() => firstPage(source));
   const [isLoading, setIsLoading] = useState(false);
   const failure = useFailureRetry();
-  const latest = useRef(source);
-  useEffect(() => {
-    latest.current = source;
-  });
-  if (base !== source.firstItems) {
-    setBase(source.firstItems);
-    setItems(source.firstItems);
-    setPageNumber(source.firstPageNumber);
+  if (loaded.firstItems !== source.firstItems) {
+    setLoaded(firstPage(source));
   }
-  const hasMore = pageNumber < source.pageCount;
-  const loadMore = useCallback(async (): Promise<void> => {
-    const current = latest.current;
+  const loadMore = async (): Promise<void> => {
+    const pageNumber = loaded.pageNumber + 1;
     setIsLoading(true);
     try {
-      const next = await current.load(pageNumber + 1);
-      setItems((shown) => [...shown, ...next]);
-      setPageNumber(pageNumber + 1);
+      const next = await source.load(pageNumber);
+      startTransition(() => {
+        setLoaded((current) =>
+          current.firstItems === source.firstItems
+            ? { ...current, items: [...current.items, ...next], pageNumber }
+            : current,
+        );
+        setIsLoading(false);
+      });
     } catch {
       failure.fail();
-    } finally {
       setIsLoading(false);
     }
-  }, [failure, pageNumber]);
-  const sentinel = useSentinel(hasMore && !failure.hasFailed && !isLoading, () => {
-    void loadMore();
-  });
-  return { hasMore, isLoading, items, sentinel };
+  };
+  return {
+    handleReached: loadMore,
+    hasMore: loaded.pageNumber < source.pageCount,
+    isLoading,
+    isWatching: !failure.hasFailed && !isLoading,
+    items: loaded.items,
+  };
+}
+
+function firstPage<T>(source: InfiniteSource<T>): LoadedPages<T> {
+  return {
+    firstItems: source.firstItems,
+    items: source.firstItems,
+    pageNumber: source.firstPageNumber,
+  };
 }
 
 export function useFailureRetry(): FailureRetry {
@@ -58,40 +65,14 @@ export function useFailureRetry(): FailureRetry {
   };
 }
 
-export function useSentinel(
-  isWatching: boolean,
-  onReached: () => void,
-): (element: HTMLElement | null) => void {
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  const latest = useRef(onReached);
-  useEffect(() => {
-    latest.current = onReached;
-  });
-  useEffect(() => {
-    if (element == null || !isWatching || typeof IntersectionObserver !== 'function') {
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.unobserve(element);
-        latest.current();
-      }
-    });
-    observer.observe(element);
-    return () => {
-      observer.unobserve(element);
-    };
-  }, [element, isWatching]);
-  return setElement;
-}
-
 type FailureRetry = { fail: () => void; hasFailed: boolean };
 
 export type InfiniteList<T> = {
+  handleReached: () => Promise<void>;
   hasMore: boolean;
   isLoading: boolean;
+  isWatching: boolean;
   items: readonly T[];
-  sentinel: (element: HTMLElement | null) => void;
 };
 
 export type InfiniteSource<T> = {
@@ -100,3 +81,5 @@ export type InfiniteSource<T> = {
   load: (pageNumber: number) => Promise<readonly T[]>;
   pageCount: number;
 };
+
+type LoadedPages<T> = { firstItems: readonly T[]; items: readonly T[]; pageNumber: number };

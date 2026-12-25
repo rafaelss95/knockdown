@@ -12,6 +12,7 @@ import {
 } from '#source/client/design-system/toast';
 import { Tone } from '#source/client/design-system/tone';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { shownTooltip } from '#tests/client/controls';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -29,9 +30,7 @@ test('shows a done notice with the success tone and closes it from the named cor
   const close = toast?.querySelector('.toast-close') ?? notice;
   expect(close).toHaveAttribute('aria-label', designText().close);
   expect(close.querySelector('.toast-timer')).not.toBeNull();
-  fireEvent.pointerEnter(close);
-  fireEvent.focus(close);
-  await expect(screen.findByText(designText().close)).resolves.toHaveClass('tooltip');
+  await shownTooltip(close, designText().close);
   fireEvent.click(close);
   await waitFor(() => {
     expect(screen.queryByText(copy.funnel.rulesSaved)).toBeNull();

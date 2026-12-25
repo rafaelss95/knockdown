@@ -10,7 +10,6 @@ import type {
 } from '#source/application/ports';
 import type { Lot } from '#source/domain/lot';
 import type { AuctionStage } from '#source/domain/sale-terms';
-import { assumedLotCount } from '#source/application/analysis';
 import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions';
 import {
   assumptionSource,
@@ -21,6 +20,7 @@ import {
 import { runDailyJob, settleTriage } from '#source/application/funnel-automation';
 import { undoAutomaticMove } from '#source/application/funnel-moves';
 import { archiveLots } from '#source/application/lot-archive';
+import { assumedLotCount } from '#source/application/lot-records';
 import {
   createGroup,
   openSearch,

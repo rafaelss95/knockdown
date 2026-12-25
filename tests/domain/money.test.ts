@@ -6,6 +6,7 @@ import {
   ratioInBasisPoints,
   roundedQuotient,
   splitByWeights,
+  WHOLE_IN_BASIS_POINTS,
 } from '#source/domain/money';
 import {
   REFERENCE_AGGREGATE_COST_IN_CENTS,
@@ -32,6 +33,8 @@ const RANDOM_INCREMENT = 12_345;
 const RANDOM_MODULUS = 2_147_483_648;
 const MAXIMUM_RANDOM_WEIGHT = 9;
 const MAXIMUM_RANDOM_AMOUNT_IN_CENTS = 99_999_999;
+const AMOUNT_PAST_SAFE_PRODUCTS_IN_CENTS = 9_007_199_254_740_000;
+const EVEN_DENOMINATOR = 20_000;
 
 test('rounds a percentage of an amount half away from zero', () => {
   expect({
@@ -104,12 +107,37 @@ test('rejects weights that cannot split an amount', () => {
   expect(() => splitByWeights(1, [-1, 1, 1])).toThrow(RangeError);
 });
 
-test('keeps every split equal to its total', () => {
+function randomIntegers(): (limit: number) => number {
   let seed = RANDOM_SEED;
-  const next = (limit: number): number => {
+  return (limit) => {
     seed = (seed * RANDOM_MULTIPLIER + RANDOM_INCREMENT) % RANDOM_MODULUS;
     return seed % (limit + 1);
   };
+}
+
+test('rounds every percentage and ratio as the exact integer division does', () => {
+  const next = randomIntegers();
+  const amounts = [0, 1, -1, EVEN_DENOMINATOR, AMOUNT_PAST_SAFE_PRODUCTS_IN_CENTS];
+  for (let index = 0; index < RANDOM_CASE_COUNT; index += 1) {
+    amounts.push(next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS), -next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS));
+  }
+  const whole = BigInt(WHOLE_IN_BASIS_POINTS);
+  for (const amount of amounts) {
+    for (const rate of [0, 1, HALF_IN_BASIS_POINTS, next(WHOLE_IN_BASIS_POINTS)]) {
+      expect(percentageOfAmount(amount, rate)).toBe(
+        roundedQuotient(BigInt(amount) * BigInt(rate), whole),
+      );
+    }
+    for (const denominator of [1, EVEN_DENOMINATOR, next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS) + 1]) {
+      expect(ratioInBasisPoints(amount, denominator)).toBe(
+        roundedQuotient(BigInt(amount) * whole, BigInt(denominator)),
+      );
+    }
+  }
+});
+
+test('keeps every split equal to its total', () => {
+  const next = randomIntegers();
   for (let index = 0; index < RANDOM_CASE_COUNT; index += 1) {
     const amount = next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS) - next(MAXIMUM_RANDOM_AMOUNT_IN_CENTS);
     const weights = [

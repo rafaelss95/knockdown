@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import type { GroupLotsView } from '#source/contract/api';
-import { loadGroupLots } from '#source/client/api/groups';
+import type { ImportHistoryView } from '#source/contract/api';
+import { loadImportHistory } from '#source/client/api/groups';
 import { copy } from '#source/client/copy';
 import { DataView } from '#source/client/design-system/data-view';
 import { Dialog } from '#source/client/design-system/dialog';
@@ -26,15 +26,11 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { caixaHeadings } from '#source/client/texts/content';
 import { expectedFormatText, listDownloadPendingText } from '#source/client/texts/sentences';
-import { ActivityKind } from '#source/contract/shared';
 
 export function ImportScreen(): ReactNode {
   const params = useParams();
   const groupId = params.groupId ?? '';
-  const loaded = useLoadedView(
-    async () => loadGroupLots(groupId, new URLSearchParams()),
-    `imports-${groupId}`,
-  );
+  const loaded = useLoadedView(async () => loadImportHistory(groupId), groupId);
   const handleChanged = loaded.reload;
   usePageTitle(copy.import.title);
   return (
@@ -47,11 +43,7 @@ export function ImportScreen(): ReactNode {
 function ImportContent(props: ImportContentProps): ReactNode {
   const [isSending, setIsSending] = useState(false);
   const [isFormatShown, setIsFormatShown] = useState(false);
-  const runs = props.view.feed.filter(
-    (entry) => entry.activity.kind === ActivityKind.LIST_IMPORTED,
-  );
-  const check =
-    props.view.feed.find((entry) => entry.activity.kind === ActivityKind.LIST_CHECKED) ?? null;
+  const { lastCheck, runs } = props.view;
   const [latest] = runs;
   return (
     <>
@@ -71,10 +63,10 @@ function ImportContent(props: ImportContentProps): ReactNode {
       />
       <Panel look={PanelLook.PLAIN} title={copy.import.listDownload}>
         <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-          {check == null
-            ? listDownloadPendingText(props.view.group.savedSearch.states)
-            : `${formatShortMoment(check.activity.createdAt)} · ${textIn(check, 'state')} · ${
-                countIn(check, 'isAvailable') === 1
+          {lastCheck == null
+            ? listDownloadPendingText(props.view.states)
+            : `${formatShortMoment(lastCheck.createdAt)} · ${textIn(lastCheck, 'state')} · ${
+                countIn(lastCheck, 'isAvailable') === 1
                   ? copy.import.listAvailable
                   : copy.import.listRefused
               }`}
@@ -88,7 +80,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
         ) : (
           <>
             <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-              {formatShortMoment(latest.activity.createdAt)} · {textIn(latest, 'origin')}
+              {formatShortMoment(latest.createdAt)} · {textIn(latest, 'origin')}
             </Paragraph>
             <RunCounters entry={latest} />
           </>
@@ -100,9 +92,9 @@ function ImportContent(props: ImportContentProps): ReactNode {
             {copy.import.runFileNote}
           </Paragraph>
           <DataView
-            columns={runColumns(props.groupId, props.view.importFileIds)}
+            columns={runColumns(props.groupId, props.view.fileIds)}
             name="imports"
-            rowKey={(entry) => contentKey(entry.activity)}
+            rowKey={(entry) => contentKey(entry)}
             rows={runs}
           />
         </Panel>
@@ -137,4 +129,4 @@ function ImportContent(props: ImportContentProps): ReactNode {
   );
 }
 
-type ImportContentProps = { groupId: string; onChanged: () => void; view: GroupLotsView };
+type ImportContentProps = { groupId: string; onChanged: () => void; view: ImportHistoryView };

@@ -241,11 +241,16 @@ export async function showGroup(
   groupId: string,
 ): Promise<GroupDetails> {
   const group = await requireGroup(ports, actor.id, groupId);
-  const rules: GroupRule[] = [];
-  for (const subject of decisionSubjects()) {
-    rules.push({ rule: await ruleFor(ports, groupId, subject), subject });
-  }
-  return { group, members: await ports.groups.members(groupId), rules };
+  const [members, rules] = await Promise.all([
+    ports.groups.members(groupId),
+    Promise.all(
+      decisionSubjects().map(async (subject) => ({
+        rule: await ruleFor(ports, groupId, subject),
+        subject,
+      })),
+    ),
+  ]);
+  return { group, members, rules };
 }
 
 export async function groupsOf(ports: Ports, actor: Person): Promise<readonly PurchaseGroup[]> {

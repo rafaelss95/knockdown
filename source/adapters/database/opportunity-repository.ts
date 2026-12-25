@@ -8,13 +8,17 @@ import {
   GROUP_OPPORTUNITIES,
   groupedByOpportunity,
   nullableEnumColumn,
+  nullableIntegerColumn,
   nullableTextColumn,
   parseTextArray,
   textColumn,
 } from '#source/adapters/database/rows';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PurchaseStructure, ShareMode } from '#source/domain/group';
-import { LotField } from '#source/domain/lot';
+import { LotField, PropertyKind } from '#source/domain/lot';
+
+const PRICED_LOTS =
+  "SELECT json_extract(lot, '$.appraisalValueInCents') AS appraisal_value, json_extract(lot, '$.city') AS city, json_extract(lot, '$.kind') AS kind, COALESCE(json_extract(lot, '$.neighborhood'), json_extract(lot, '$.district')) AS neighborhood, json_extract(lot, '$.privateAreaInSquareDecimeters') AS private_area, json_extract(lot, '$.state') AS state, json_extract(lot, '$.totalAreaInSquareDecimeters') AS total_area FROM opportunities WHERE group_id = ?";
 
 export function opportunityRepository(database: Database): OpportunityRepository {
   return {
@@ -118,6 +122,15 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .all();
       return results.map((row) => opportunityFrom(row));
     },
+    identified: async (opportunityIds) => {
+      const { results } = await database
+        .prepare(
+          'SELECT * FROM opportunities WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id',
+        )
+        .bind(JSON.stringify(opportunityIds))
+        .all();
+      return results.map((row) => opportunityFrom(row));
+    },
     latestVersions: async (opportunityIds) => {
       const { results } = await database
         .prepare(
@@ -143,6 +156,18 @@ export function opportunityRepository(database: Database): OpportunityRepository
         return;
       }
       await database.batch(statements);
+    },
+    pricedLots: async (groupId) => {
+      const { results } = await database.prepare(PRICED_LOTS).bind(groupId).all();
+      return results.map((row) => ({
+        appraisalValueInCents: nullableIntegerColumn(row, 'appraisal_value'),
+        city: nullableTextColumn(row, 'city'),
+        kind: enumMember(Object.values(PropertyKind), textColumn(row, 'kind')),
+        neighborhood: textColumn(row, 'neighborhood'),
+        privateAreaInSquareDecimeters: nullableIntegerColumn(row, 'private_area'),
+        state: textColumn(row, 'state'),
+        totalAreaInSquareDecimeters: nullableIntegerColumn(row, 'total_area'),
+      }));
     },
     saveRecordReading: async (opportunityId, reading, stamp) => {
       await database
@@ -201,10 +226,10 @@ export function opportunityRepository(database: Database): OpportunityRepository
         .all();
       return results.map((row) => versionFrom(row));
     },
-    versionsForGroup: async (groupId) => {
+    versionsOfRecordedLots: async (groupId) => {
       const { results } = await database
         .prepare(
-          `SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY lot_versions.id`,
+          `SELECT lot_versions.*, people.display_name FROM lot_versions JOIN people ON people.id = lot_versions.created_by WHERE opportunity_id IN (SELECT opportunity_id FROM lot_field_records WHERE opportunity_id IN (${GROUP_OPPORTUNITIES})) ORDER BY lot_versions.id`,
         )
         .bind(groupId)
         .all();

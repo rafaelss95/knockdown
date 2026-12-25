@@ -15,6 +15,7 @@ import { checklistRepository } from '#source/adapters/database/checklist-reposit
 import { comparableRepository } from '#source/adapters/database/comparable-repository';
 import { dealRepository } from '#source/adapters/database/deal-repository';
 import { debtRepository } from '#source/adapters/database/debt-repository';
+import { gatheredDatabase } from '#source/adapters/database/gathered-database';
 import { groupRepository } from '#source/adapters/database/group-repository';
 import { importFileRepository } from '#source/adapters/database/import-file-repository';
 import { importRepository } from '#source/adapters/database/import-repository';
@@ -40,30 +41,31 @@ export function databasePorts(
   listingPages: ListingPages = unreachableListingPages(),
   places: PlaceLookup = unreachablePlaces(),
 ): Ports {
+  const gathered = gatheredDatabase(database);
   return {
-    activities: activityRepository(database),
-    bids: bidRepository(database),
-    checklists: checklistRepository(database),
+    activities: activityRepository(gathered),
+    bids: bidRepository(gathered),
+    checklists: checklistRepository(gathered),
     clock,
-    comparables: comparableRepository(database),
-    deals: dealRepository(database),
-    debts: debtRepository(database),
-    groups: groupRepository(database),
+    comparables: comparableRepository(gathered),
+    deals: dealRepository(gathered),
+    debts: debtRepository(gathered),
+    groups: groupRepository(gathered),
     identifiers,
-    importFiles: importFileRepository(database),
-    imports: importRepository(database),
-    invitations: invitationRepository(database),
+    importFiles: importFileRepository(gathered),
+    imports: importRepository(gathered),
+    invitations: invitationRepository(gathered),
     listProbe,
-    listSearches: listSearchRepository(database),
+    listSearches: listSearchRepository(gathered),
     listingPages,
-    lotFields: lotFieldRepository(database),
+    lotFields: lotFieldRepository(gathered),
     notifier,
-    opportunities: opportunityRepository(database),
-    people: peopleRepository(database),
+    opportunities: opportunityRepository(gathered),
+    people: peopleRepository(gathered),
     places,
-    reviews: reviewRepository(database),
-    saleTerms: saleTermsRepository(database),
-    scenarios: scenarioRepository(database),
-    votes: voteRepository(database),
+    reviews: reviewRepository(gathered),
+    saleTerms: saleTermsRepository(gathered),
+    scenarios: scenarioRepository(gathered),
+    votes: voteRepository(gathered),
   };
 }

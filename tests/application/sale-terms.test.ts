@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
-import { listOpportunities } from '#source/application/opportunities';
+import { lotRecordsOfGroup } from '#source/application/lot-records';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { showLot } from '#source/application/scenario-editing';
+import { settlingAnalysis } from '#source/application/settling-analysis';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
@@ -103,8 +104,13 @@ test('asks for a fresh check of the sale terms in the week of the auction', asyn
   await expect(recheckKinds()).resolves.toEqual([]);
   clock.now = '2026-12-09T12:00:00.000Z';
   await expect(recheckKinds()).resolves.toEqual([TaskKind.RECHECK_SALE_TERMS]);
-  const [listed] = await listOpportunities(ports, owner, group.id);
-  expect(listed?.analysis.tasks.map((task) => task.kind)).toContain(TaskKind.RECHECK_SALE_TERMS);
+  const [stored] = await ports.opportunities.forGroup(group.id);
+  if (stored == null) {
+    throw new RangeError('missing lot');
+  }
+  const records = await lotRecordsOfGroup(ports, group.id);
+  const settled = settlingAnalysis(stored, records.recordsOf(stored));
+  expect(settled.tasks.map((task) => task.kind)).toContain(TaskKind.RECHECK_SALE_TERMS);
   await saveSaleTerms(ports, owner, id, terms);
   await expect(recheckKinds()).resolves.toEqual([]);
   const [latest] = await ports.activities.forOpportunity(id);

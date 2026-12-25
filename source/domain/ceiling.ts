@@ -21,6 +21,10 @@ export function returnCeiling(scenario: Scenario): number | null {
   );
 }
 
+export function hasReturnCeiling(scenario: Scenario): boolean {
+  return profitAt(scenario, 0) >= scenario.targetProfitInCents;
+}
+
 export function bidLimit(scenario: Scenario): number | null {
   return returnCeiling({ ...scenario, targetProfitInCents: 0 });
 }

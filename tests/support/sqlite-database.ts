@@ -2,6 +2,7 @@ import type {
   BoundValue,
   Database,
   PreparedStatement,
+  QueryResult,
   Row,
 } from '#source/adapters/database/database';
 import { repositoryRoot } from '#tests/repository-root';
@@ -9,6 +10,7 @@ import { repositoryRoot } from '#tests/repository-root';
 const { readdirSync, readFileSync } = process.getBuiltinModule('node:fs');
 const nodePath = process.getBuiltinModule('node:path');
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+let schema: string | null = null;
 const openDatabases = new Set<InstanceType<typeof DatabaseSync>>();
 const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
 const automaticAuthors: Readonly<Record<string, string>> = {
@@ -78,15 +80,23 @@ export function sqliteDatabase(observe?: QueryObserver): Database {
   };
   return {
     batch: async (statements) => {
+      const answers: QueryResult[] = [];
       database.exec('BEGIN');
       try {
         for (const item of statements) {
           const source = queries.get(item);
           if (source != null) {
-            database.prepare(source.query).run(...source.values);
+            observe?.(database, source.query, source.values);
+            answers.push({
+              results: database
+                .prepare(source.query)
+                .all(...source.values)
+                .map((row) => toRow(row)),
+            });
           }
         }
         database.exec('COMMIT');
+        return answers;
       } catch (error) {
         database.exec('ROLLBACK');
         throw error;
@@ -126,11 +136,35 @@ function emptyCount(
 function migratedDatabase(): InstanceType<typeof DatabaseSync> {
   const database = new DatabaseSync(':memory:');
   database.exec('PRAGMA foreign_keys = ON');
+  schema ??= migratedSchema();
+  database.exec(schema);
+  return database;
+}
+
+function migratedSchema(): string {
+  const database = new DatabaseSync(':memory:');
+  database.exec('PRAGMA foreign_keys = ON');
   const folder = nodePath.join(repositoryRoot(), 'migrations');
   for (const name of readdirSync(folder).toSorted()) {
     database.exec(readFileSync(nodePath.join(folder, name), 'utf8'));
   }
-  return database;
+  const filled = tableNames(database).filter(
+    (table) => database.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get() != null,
+  );
+  if (filled.length > 0) {
+    throw new Error(`The test databases copy no rows, and a migration fills ${filled.join(', ')}.`);
+  }
+  return schemaOf(database);
+}
+
+function schemaOf(database: InstanceType<typeof DatabaseSync>): string {
+  return database
+    .prepare(
+      "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type <> 'table', rowid",
+    )
+    .all()
+    .map((row) => `${String(row.sql)};`)
+    .join('\n');
 }
 
 function tableNames(database: InstanceType<typeof DatabaseSync>): readonly string[] {

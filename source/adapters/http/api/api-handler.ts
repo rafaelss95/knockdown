@@ -45,7 +45,11 @@ export async function handleApiRequest(
   }
   try {
     const cachedPorts = readCachedPorts(ports);
-    const actor = await signIn(cachedPorts, email);
+    const { opportunityId } = match.parameters;
+    const [actor] = await Promise.all([
+      signIn(cachedPorts, email),
+      opportunityId == null ? null : cachedPorts.opportunities.find(opportunityId),
+    ]);
     await requireScope(cachedPorts, actor.id, match.parameters);
     return await match.handler({
       actor,

@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { useContext, useDeferredValue } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import {
@@ -9,6 +10,7 @@ import {
   ButtonLook,
   SelectorFace,
 } from '#source/client/design-system/button';
+import { DialogPopupContext } from '#source/client/design-system/dialog-route';
 import { CheckIcon, ChevronDownIcon, MoreIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/menu.css';
@@ -31,6 +33,7 @@ export enum MenuTriggerLook {
 }
 
 function MenuRoot(props: MenuProps): ReactNode {
+  const layer = useMenuLayer();
   return (
     <BaseMenu.Root
       defaultOpen={props.isOpenAtStart}
@@ -47,6 +50,7 @@ function MenuRoot(props: MenuProps): ReactNode {
         <BaseMenu.Positioner
           align={props.align ?? MenuAlignment.START}
           className="menu-positioner"
+          data-layer={layer}
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <BaseMenu.Popup className="menu-list menu-panel" data-size={menuSize(props.look)}>
@@ -59,6 +63,8 @@ function MenuRoot(props: MenuProps): ReactNode {
 }
 
 function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
+  const isMounted = useDeferredValue(true, false);
+  const layer = useMenuLayer();
   return (
     <BaseMenu.Root
       modal={false}
@@ -68,13 +74,14 @@ function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
         }
         props.onClose();
       }}
-      open={props.isOpen}
+      open={isMounted && props.isOpen}
     >
       <BaseMenu.Portal>
         <BaseMenu.Positioner
           align="end"
           anchor={props.anchor}
           className="menu-positioner"
+          data-layer={layer}
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <BaseMenu.Popup aria-label={props.label} className="menu-list menu-panel">
@@ -87,6 +94,10 @@ function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
       </BaseMenu.Portal>
     </BaseMenu.Root>
   );
+}
+
+function useMenuLayer(): string | undefined {
+  return useContext(DialogPopupContext) == null ? undefined : 'dialog';
 }
 
 function MenuLink(props: MenuLinkProps): ReactNode {

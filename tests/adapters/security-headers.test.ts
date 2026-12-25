@@ -6,8 +6,9 @@ import { repositoryRoot } from '#tests/repository-root';
 
 const headerLinePattern = /^\s+([A-Za-z-]+): (.+)$/u;
 
-function staticFileHeaders(): Map<string, string> {
-  const text = readFileSync(join(repositoryRoot(), 'source/client/public/_headers'), 'utf8');
+function staticFileHeaders(path: string): Map<string, string> {
+  const file = readFileSync(join(repositoryRoot(), 'source/client/public/_headers'), 'utf8');
+  const text = file.split(/^(?=\/)/mu).find((rule) => rule.startsWith(`${path}\n`)) ?? '';
   const headers = new Map<string, string>();
   for (const line of text.split('\n')) {
     const match = headerLinePattern.exec(line);
@@ -22,7 +23,7 @@ function staticFileHeaders(): Map<string, string> {
 
 test('sends the app with the same security headers as the API', () => {
   const apiHeaders = jsonResponse({}).headers;
-  const headers = staticFileHeaders();
+  const headers = staticFileHeaders('/*');
   expect([...headers.keys()]).toEqual([
     'content-security-policy',
     'referrer-policy',

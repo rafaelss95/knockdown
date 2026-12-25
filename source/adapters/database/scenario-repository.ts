@@ -44,35 +44,38 @@ export function scenarioRepository(database: Database): ScenarioRepository {
       ]);
     },
     find: async (opportunityId) => {
-      const row = await database
-        .prepare('SELECT * FROM scenarios WHERE opportunity_id = ?')
-        .bind(opportunityId)
-        .first();
-      if (row == null) {
-        return null;
-      }
-      const { results } = await database
-        .prepare(
-          'SELECT * FROM cost_lines WHERE opportunity_id = ? AND is_deleted = 0 ORDER BY position',
-        )
-        .bind(opportunityId)
-        .all();
-      return scenarioFrom(
-        row,
-        results.map((line) => costLineFrom(line)),
-      );
+      const [row, lines] = await Promise.all([
+        database
+          .prepare('SELECT * FROM scenarios WHERE opportunity_id = ?')
+          .bind(opportunityId)
+          .first(),
+        database
+          .prepare(
+            'SELECT * FROM cost_lines WHERE opportunity_id = ? AND is_deleted = 0 ORDER BY position',
+          )
+          .bind(opportunityId)
+          .all(),
+      ]);
+      return row == null
+        ? null
+        : scenarioFrom(
+            row,
+            lines.results.map((line) => costLineFrom(line)),
+          );
     },
     forGroup: async (groupId) => {
-      const scenarios = await database
-        .prepare(`SELECT * FROM scenarios WHERE opportunity_id IN (${GROUP_OPPORTUNITIES})`)
-        .bind(groupId)
-        .all();
-      const lines = await database
-        .prepare(
-          `SELECT * FROM cost_lines WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) AND is_deleted = 0 ORDER BY position`,
-        )
-        .bind(groupId)
-        .all();
+      const [scenarios, lines] = await Promise.all([
+        database
+          .prepare(`SELECT * FROM scenarios WHERE opportunity_id IN (${GROUP_OPPORTUNITIES})`)
+          .bind(groupId)
+          .all(),
+        database
+          .prepare(
+            `SELECT * FROM cost_lines WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) AND is_deleted = 0 ORDER BY position`,
+          )
+          .bind(groupId)
+          .all(),
+      ]);
       const linesByOpportunity = groupedByOpportunity(lines.results, (row) => costLineFrom(row));
       const found = new Map<string, StoredScenario>();
       for (const row of scenarios.results) {

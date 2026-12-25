@@ -1,9 +1,9 @@
-import type { Lot } from '#source/domain/lot';
+import type { Lot, PropertyKind } from '#source/domain/lot';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
 
 const MAP_SEARCH_URL = 'https://www.google.com/maps/search/?api=1&query=';
 
-export function lotTitle(lot: Lot): string {
+export function lotTitle(lot: TitledLot): string {
   return `${propertyKindLabel(lot.kind)} · ${lot.address}`;
 }
 
@@ -13,3 +13,5 @@ export function mapLink(lot: Lot): string {
     .join(', ');
   return `${MAP_SEARCH_URL}${encodeURIComponent(place)}`;
 }
+
+type TitledLot = { address: string; kind: PropertyKind };

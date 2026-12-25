@@ -21,14 +21,18 @@ export async function groupPilotMetrics(
   groupId: string,
 ): Promise<PilotMetrics> {
   await requireGroup(ports, actor.id, groupId);
-  const activities = await ports.activities.feed(
-    groupId,
-    [ActivityKind.CARD_MOVED, ActivityKind.LOT_CREATED],
-    PILOT_ACTIVITY_LIMIT,
-  );
-  const scenarios = await ports.scenarios.forGroup(groupId);
+  const [activities, bidsByOpportunity, opportunities, scenarios] = await Promise.all([
+    ports.activities.feed(
+      groupId,
+      [ActivityKind.CARD_MOVED, ActivityKind.LOT_CREATED],
+      PILOT_ACTIVITY_LIMIT,
+    ),
+    ports.bids.forGroup(groupId),
+    ports.opportunities.forGroup(groupId),
+    ports.scenarios.forGroup(groupId),
+  ]);
   const decidedEvidence: Evidence[] = [];
-  for (const opportunity of await ports.opportunities.forGroup(groupId)) {
+  for (const opportunity of opportunities) {
     const scenario = scenarios.get(opportunity.id);
     if (scenario == null || !decidedColumns.has(opportunity.funnelColumn)) {
       continue;
@@ -38,7 +42,6 @@ export async function groupPilotMetrics(
       decidedEvidence.push(line.evidence);
     }
   }
-  const bidsByOpportunity = await ports.bids.forGroup(groupId);
   const bids = [...bidsByOpportunity.values()].flat();
   return pilotMetrics({
     bids,

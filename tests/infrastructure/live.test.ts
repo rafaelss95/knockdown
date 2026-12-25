@@ -4,6 +4,7 @@ import type { Environment, HubSocket } from '#source/infrastructure/cloudflare';
 import {
   announceChange,
   announceToEveryone,
+  isAnnounced,
   openLiveSocket,
 } from '#source/adapters/http/live-socket';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
@@ -105,6 +106,15 @@ test('announces after a change that worked and not after a reading', async () =>
     context,
   );
   expect(socket.status).toBe(SWITCHING_STATUS);
+});
+
+test('announces no request that changes nothing for the other members', () => {
+  const isPostAnnounced = (path: string): boolean =>
+    isAnnounced(new Request(`http://localhost${path}`, { method: 'POST' }));
+  expect(isPostAnnounced('/api/opportunities/lot/group-simulation')).toBe(false);
+  expect(isPostAnnounced('/api/notifications/read')).toBe(false);
+  expect(isPostAnnounced('/api/notifications/1/read')).toBe(false);
+  expect(isPostAnnounced('/api/opportunities/lot/votes')).toBe(true);
 });
 
 test('sends a change to every socket of the hub', async () => {

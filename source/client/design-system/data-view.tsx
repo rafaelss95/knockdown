@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
+import { useMemo } from 'react';
 import type { Tone } from '#source/client/design-system/tone';
 import { designText } from '#source/client/design-system/design-text';
+import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { DefinitionList, DefinitionLook } from '#source/client/design-system/list';
 import { SelectCheck } from '#source/client/design-system/select-check';
 import '#source/client/design-system/data-view.css';
@@ -42,11 +44,14 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
   const isTableOnly = props.isTableOnly === true;
   const isCardsOnly = !isTableOnly && (isSmallScreen || props.isCardsOnly === true);
   const shown = shownView(isTableOnly, isCardsOnly, listView);
-  const [first, ...rest] = props.columns;
+  const { columns, selection } = props;
+  const chooseRow = useLatestCallback((key: string, isChosen: boolean): void => {
+    selection?.onChange(toggled(selection.chosenKeys, key, isChosen));
+  });
+  const [first, ...rest] = columns;
   if (first == null) {
     return null;
   }
-  const { selection } = props;
   const rowKeys = props.rows.map((row) => props.rowKey(row));
   const badges = badgeColumns(rest);
   const fields = fieldColumns(rest);
@@ -73,7 +78,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
                   />
                 </th>
               )}
-              {props.columns.map((column) => (
+              {columns.map((column) => (
                 <th
                   className="sheet-cell sheet-column-head"
                   data-align={alignmentOf(column)}
@@ -92,48 +97,16 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
           </thead>
           <tbody>
             {props.rows.map((row) => (
-              <tr
-                className="sheet-row"
-                data-selected={
-                  selection?.chosenKeys.has(props.rowKey(row)) === true ? 'true' : undefined
-                }
-                data-tone={props.rowTone?.(row) ?? undefined}
+              <SheetRow
+                checkLabel={selection?.rowLabel(row) ?? null}
+                columns={columns}
+                isChosen={selection?.chosenKeys.has(props.rowKey(row)) === true}
                 key={props.rowKey(row)}
-              >
-                {selection == null ? null : (
-                  <td className="sheet-cell" data-width="check">
-                    <StretchedCheckbox
-                      isChecked={selection.chosenKeys.has(props.rowKey(row))}
-                      label={selection.rowLabel(row)}
-                      look={StretchedCheckboxLook.ROW}
-                      onChange={(isChecked) => {
-                        selection.onChange(
-                          toggled(selection.chosenKeys, props.rowKey(row), isChecked),
-                        );
-                      }}
-                    />
-                  </td>
-                )}
-                <th
-                  className="sheet-cell sheet-row-head"
-                  data-emphasis={first.emphasis}
-                  data-width={first.width}
-                  scope="row"
-                >
-                  {cellValue(first, row)}
-                </th>
-                {rest.map((column) => (
-                  <td
-                    className="sheet-cell"
-                    data-align={alignmentOf(column)}
-                    data-emphasis={column.emphasis}
-                    data-width={column.width}
-                    key={column.label}
-                  >
-                    {cellValue(column, row)}
-                  </td>
-                ))}
-              </tr>
+                onChoose={chooseRow}
+                row={row}
+                rowKey={props.rowKey(row)}
+                tone={props.rowTone?.(row) ?? null}
+              />
             ))}
           </tbody>
         </SheetFrame>
@@ -180,6 +153,54 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
       )}
     </div>
   );
+}
+
+function SheetRow<T>(props: SheetRowProps<T>): ReactNode {
+  const { checkLabel, columns, isChosen, onChoose, row, rowKey, tone } = props;
+  return useMemo(() => {
+    const [first, ...rest] = columns;
+    return (
+      <tr
+        className="sheet-row"
+        data-selected={isChosen ? 'true' : undefined}
+        data-tone={tone ?? undefined}
+      >
+        {checkLabel == null ? null : (
+          <td className="sheet-cell" data-width="check">
+            <StretchedCheckbox
+              isChecked={isChosen}
+              label={checkLabel}
+              look={StretchedCheckboxLook.ROW}
+              onChange={(isChecked) => {
+                onChoose(rowKey, isChecked);
+              }}
+            />
+          </td>
+        )}
+        {first == null ? null : (
+          <th
+            className="sheet-cell sheet-row-head"
+            data-emphasis={first.emphasis}
+            data-width={first.width}
+            scope="row"
+          >
+            {cellValue(first, row)}
+          </th>
+        )}
+        {rest.map((column) => (
+          <td
+            className="sheet-cell"
+            data-align={alignmentOf(column)}
+            data-emphasis={column.emphasis}
+            data-width={column.width}
+            key={column.label}
+          >
+            {cellValue(column, row)}
+          </td>
+        ))}
+      </tr>
+    );
+  }, [checkLabel, columns, isChosen, onChoose, row, rowKey, tone]);
 }
 
 function shownView(isTableOnly: boolean, isCardsOnly: boolean, chosen: ListView): ListView {
@@ -279,6 +300,16 @@ type RowSelection<T> = {
   chosenKeys: ReadonlySet<string>;
   onChange: (keys: ReadonlySet<string>) => void;
   rowLabel: (row: T) => string;
+};
+
+type SheetRowProps<T> = {
+  checkLabel: string | null;
+  columns: readonly DataColumn<T>[];
+  isChosen: boolean;
+  onChoose: (rowKey: string, isChosen: boolean) => void;
+  row: T;
+  rowKey: string;
+  tone: Tone | null;
 };
 
 type SheetFrameProps = { children: ReactNode; look: DataViewLook };

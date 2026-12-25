@@ -3,11 +3,11 @@ import type { Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { runDailyJob } from '#source/application/funnel-automation';
 import {
-  activityFeed,
   moveCard,
   resumeAutomaticMoves,
   undoAutomaticMove,
 } from '#source/application/funnel-moves';
+import { notifications } from '#source/application/notifications';
 import { updateDocuments } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
@@ -16,17 +16,15 @@ import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { importedLot } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
-const FEED_LENGTH = 20;
-
 async function cardInDiligence(): Promise<CardSetup> {
-  const { group, opportunity: imported, owner, ports } = await importedLot();
+  const { opportunity: imported, owner, ports } = await importedLot();
   await moveCard(ports, owner, imported.id, FunnelColumn.IN_ANALYSIS, '');
   const opportunity = await updateDocuments(ports, owner, imported.id, {
     noticeLink: 'https://example.test/notice.pdf',
     propertyRecordLink: 'https://example.test/record.pdf',
     sourceLink: sampleLot().link,
   });
-  return { groupId: group.id, opportunity, owner, ports };
+  return { opportunity, owner, ports };
 }
 
 test('keeps a card a member moved back until a member resumes the automatic moves', async () => {
@@ -52,10 +50,10 @@ test('keeps a card a member moved back until a member resumes the automatic move
   });
 });
 
-test('undoes only the latest automatic move of a card from the feed', async () => {
-  const { groupId, opportunity, owner, ports } = await cardInDiligence();
-  const feed = await activityFeed(ports, owner, groupId, FEED_LENGTH);
-  expect(feed.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail)).toEqual([
+test('undoes only the latest automatic move of a card from its notification', async () => {
+  const { opportunity, owner, ports } = await cardInDiligence();
+  const { entries } = await notifications(ports, owner);
+  expect(entries.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail)).toEqual([
     {
       from: FunnelColumn.IN_ANALYSIS,
       reason: MoveReason.DOCUMENTS_RECORDED,
@@ -74,20 +72,20 @@ test('undoes only the latest automatic move of a card from the feed', async () =
     },
     isAutomatic: false,
   });
-  const after = await activityFeed(ports, owner, groupId, FEED_LENGTH);
-  expect(after.some((entry) => entry.canUndo)).toBe(false);
+  const after = await notifications(ports, owner);
+  expect(after.entries.some((entry) => entry.canUndo)).toBe(false);
   await expect(undoAutomaticMove(ports, owner, opportunity.id)).rejects.toThrow(ValidationError);
 });
 
-test('refuses to undo a card without an automatic move and hides the feed from strangers', async () => {
-  const { group, opportunity, owner, ports } = await importedLot();
+test('refuses to undo a card without an automatic move or outside the groups of the person', async () => {
+  const { opportunity, owner, ports } = await importedLot();
   await expect(undoAutomaticMove(ports, owner, opportunity?.id ?? '')).rejects.toThrow(
     ValidationError,
   );
   const stranger = await signIn(ports, 'stranger@example.test');
-  await expect(activityFeed(ports, stranger, group.id, FEED_LENGTH)).rejects.toThrow(
+  await expect(undoAutomaticMove(ports, stranger, opportunity?.id ?? '')).rejects.toThrow(
     AbsentResourceError,
   );
 });
 
-type CardSetup = { groupId: string; opportunity: Opportunity; owner: Person; ports: Ports };
+type CardSetup = { opportunity: Opportunity; owner: Person; ports: Ports };

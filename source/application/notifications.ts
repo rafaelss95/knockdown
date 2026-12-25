@@ -1,6 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { array, boolean, nullable, number, object, pipe, readonly, string } from 'valibot';
-import type { Activity, Opportunity, Person, Ports } from '#source/application/ports';
+import type { Activity, GroupMember, Opportunity, Person, Ports } from '#source/application/ports';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { auditStamp } from '#source/application/audit';
 import { isUndoableMove } from '#source/application/funnel-moves';
@@ -31,9 +31,12 @@ export async function notifications(
   actor: Person,
   beforeNumber: number | null = null,
 ): Promise<NotificationList> {
-  const groups = await ports.groups.forPerson(actor.id);
-  const readAt = await ports.people.notificationsReadAt(actor.id);
-  const states = await ports.people.notificationStates(actor.id);
+  const [groups, membersByGroup, readAt, states] = await Promise.all([
+    ports.groups.forPerson(actor.id),
+    ports.groups.fellowMembers(actor.id),
+    ports.people.notificationsReadAt(actor.id),
+    ports.people.notificationStates(actor.id),
+  ]);
   const fetched = await ports.activities.byOthers(
     groups.map((group) => group.id),
     notificationKinds,
@@ -42,13 +45,10 @@ export async function notifications(
   );
   const activities = fetched.slice(0, NOTIFICATION_LIMIT);
   const groupNames = new Map(groups.map((group) => [group.id, group.name]));
-  const roster = await rosterOf(
-    ports,
-    groups.map((group) => group.id),
-    activities,
-    actor.id,
-  );
-  const opportunities = await opportunitiesOf(ports, activities);
+  const [opportunities, roster] = await Promise.all([
+    opportunitiesOf(ports, activities),
+    rosterOf(ports, membersByGroup, activities, actor.id),
+  ]);
   const movedIds = new Set<string>();
   const entries: NotificationEntry[] = [];
   for (const activity of activities) {
@@ -131,27 +131,31 @@ function isAdminOnly(activity: Activity): boolean {
 
 async function rosterOf(
   ports: Ports,
-  groupIds: readonly string[],
+  membersByGroup: ReadonlyMap<string, readonly GroupMember[]>,
   activities: readonly Activity[],
   personId: string,
 ): Promise<Roster> {
   const names = new Map<string, string>();
   const adminGroupIds = new Set<string>();
-  for (const groupId of groupIds) {
-    for (const member of await ports.groups.members(groupId)) {
+  for (const [groupId, members] of membersByGroup) {
+    for (const member of members) {
       names.set(member.id, member.displayName);
       if (member.id === personId && member.role === GroupRole.ADMIN) {
         adminGroupIds.add(groupId);
       }
     }
   }
+  const missingIds = new Set<string>();
   for (const activity of activities) {
-    const activityPersonId = activity.createdBy;
-    if (activityPersonId == null || names.has(activityPersonId)) {
+    if (activity.createdBy == null || names.has(activity.createdBy)) {
       continue;
     }
-    const person = await ports.people.find(activityPersonId);
-    names.set(activityPersonId, person?.displayName ?? '');
+    missingIds.add(activity.createdBy);
+  }
+  if (missingIds.size > 0) {
+    for (const person of await ports.people.named([...missingIds])) {
+      names.set(person.id, person.displayName);
+    }
   }
   return { adminGroupIds, names };
 }
@@ -160,18 +164,14 @@ async function opportunitiesOf(
   ports: Ports,
   activities: readonly Activity[],
 ): Promise<ReadonlyMap<string, Opportunity>> {
-  const opportunities = new Map<string, Opportunity>();
+  const opportunityIds = new Set<string>();
   for (const activity of activities) {
-    const opportunityId = activity.opportunityId;
-    if (opportunityId == null || opportunities.has(opportunityId)) {
-      continue;
-    }
-    const opportunity = await ports.opportunities.find(opportunityId);
-    if (opportunity != null) {
-      opportunities.set(opportunityId, opportunity);
+    if (activity.opportunityId != null) {
+      opportunityIds.add(activity.opportunityId);
     }
   }
-  return opportunities;
+  const opportunities = await ports.opportunities.identified([...opportunityIds]);
+  return new Map(opportunities.map((opportunity) => [opportunity.id, opportunity]));
 }
 
 const notificationEntrySchema = object({

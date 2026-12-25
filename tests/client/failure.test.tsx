@@ -54,9 +54,10 @@ test('shows the navigation again once a call reaches the Worker with a session',
 });
 
 test('tells the person the session expired after a call had worked', async () => {
-  serveLocalWorker();
+  const worker = serveLocalWorker();
   openApplication('/groups');
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
+  await worker.answered();
   cleanup();
   endSession();
   openApplication('/groups');
@@ -68,7 +69,12 @@ test('tells the person the session expired after a call had worked', async () =>
 test('closes every open dialog when the session ends while the person works', async () => {
   serveLocalWorker();
   openApplication('/groups');
-  const dialog = await openDialog(await screen.findByRole('main'), copy.group.create);
+  await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
+  const dialog = await openDialog(
+    await screen.findByRole('main'),
+    copy.group.create,
+    copy.group.create,
+  );
   typeInto(within(dialog).getByLabelText(copy.group.name), 'Grupo da praia');
   endSession();
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));

@@ -1,5 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { array, enum_, intersect, nullable, number, object, pipe, readonly, string } from 'valibot';
+import type { LotAnalysis } from '#source/application/analysis';
 import type { DetailEntries } from '#source/application/audit';
 import type {
   Opportunity,
@@ -13,15 +14,12 @@ import type { CostLine } from '#source/domain/cost-line';
 import type { UpcomingStage } from '#source/domain/sale-terms';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireOpportunity } from '#source/application/access';
-import {
-  analyzeOpportunity,
-  lotAnalysisSchema,
-  storedScenario,
-} from '#source/application/analysis';
+import { analyzeOpportunity, lotAnalysisSchema } from '#source/application/analysis';
 import { memberActivity } from '#source/application/audit';
 import { bidVerdictSchema, bidView } from '#source/application/bids';
 import { debtGroups, debtGroupViewSchema } from '#source/application/debts';
 import { settleOpportunity } from '#source/application/funnel-automation';
+import { storedScenario } from '#source/application/lot-records';
 import {
   activitySchema,
   bidSchema,
@@ -64,15 +62,34 @@ export async function showLot(
   requestedBidInCents: number | null,
 ): Promise<LotView> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const saleTerms = (await ports.saleTerms.find(opportunity.id)) ?? emptySaleTerms();
-  const bids = await ports.bids.forOpportunity(opportunity.id);
+  const [
+    activities,
+    amountApproved,
+    analysis,
+    bids,
+    comparables,
+    decisions,
+    history,
+    people,
+    storedTerms,
+    versions,
+  ] = await Promise.all([
+    ports.activities.forOpportunity(opportunity.id),
+    approvedCeiling(ports, opportunity),
+    analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents),
+    ports.bids.forOpportunity(opportunity.id),
+    ports.comparables.forOpportunity(opportunity.id),
+    decisionViews(ports, opportunity),
+    ports.saleTerms.history(opportunity.id),
+    ports.groups.members(opportunity.groupId),
+    ports.saleTerms.find(opportunity.id),
+    ports.opportunities.versions(opportunity.id),
+  ]);
+  const saleTerms = storedTerms ?? emptySaleTerms();
   const won = bids.findLast((bid) => bid.progressStatus === BidProgressStatus.WON) ?? null;
-  const analysis = await analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
-  const people = await ports.groups.members(opportunity.groupId);
-  const comparables = await ports.comparables.forOpportunity(opportunity.id);
   const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {
-    activities: await ports.activities.forOpportunity(opportunity.id),
+    activities,
     afterAuction:
       won == null
         ? null
@@ -83,7 +100,7 @@ export async function showLot(
             wonAt: won.updatedAt,
           }),
     analysis,
-    approvedCeiling: await approvedCeiling(ports, opportunity, people),
+    approvedCeiling: amountApproved,
     bids: bids.map((bid) => bidView(bid)),
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     comparableSummary: comparableSummary(
@@ -96,17 +113,27 @@ export async function showLot(
       pricePerSquareMeterInCents: pricePerSquareMeter(entry.comparable),
     })),
     debtGroups: debtGroups(analysis.debts, acquisitionYear, opportunity.lot.saleType),
-    decisions: await decisionViews(ports, opportunity, people),
+    decisions,
     lock: lotLock(opportunity.lot),
     opportunity,
     people,
     photoCandidates: photoCandidates(opportunity.lot, opportunity.createdAt),
     photos: lotPhotos(opportunity.lot, opportunity.createdAt),
     saleTerms,
-    saleTermsHistory: changedVersions(await ports.saleTerms.history(opportunity.id)),
+    saleTermsHistory: changedVersions(history),
     today: auctionDateOf(ports.clock()),
-    versions: await ports.opportunities.versions(opportunity.id),
+    versions,
   };
+}
+
+export async function simulateBid(
+  ports: Ports,
+  actor: Person,
+  opportunityId: string,
+  requestedBidInCents: number | null,
+): Promise<LotAnalysis> {
+  const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
+  return analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
 }
 
 function changedVersions(history: readonly SaleTermsVersion[]): readonly SaleTermsChange[] {

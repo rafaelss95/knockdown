@@ -26,6 +26,7 @@ import type {
   GroupSimulationView,
   GroupsView,
   ImportFinishRequest,
+  ImportHistoryView,
   ImportPartRequest,
   ImportPartView,
   ImportResultView,
@@ -153,6 +154,9 @@ export const endpoints = {
   groupLots: get<GroupLotsView>((schemas) => schemas.groupLotsViewSchema)('/api/groups/:groupId'),
   groups: get<GroupsView>((schemas) => schemas.groupsViewSchema)('/api/groups'),
   importFile: get<FileAnswer>(null)('/api/groups/:groupId/import-files/:fileId'),
+  importHistory: get<ImportHistoryView>((schemas) => schemas.importHistorySchema)(
+    '/api/groups/:groupId/import',
+  ),
   inviteMember: post<MemberRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/invitations',
     (parsers) => parsers.parseMemberRequest,

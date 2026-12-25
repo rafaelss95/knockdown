@@ -1,6 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
-import type { Lot } from '#source/domain/lot';
+import type { Lot, PropertyKind } from '#source/domain/lot';
 import { areaOf, normalizedPlaceName } from '#source/domain/lot';
 import { medianInCents, ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
 
@@ -8,7 +8,7 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const MINIMUM_LOT_COUNT = 3;
 const WELL_ABOVE_IN_BASIS_POINTS = 2500;
 
-export function neighborhoodBenchmarks(lots: readonly Lot[]): NeighborhoodBenchmarks {
+export function neighborhoodBenchmarks(lots: readonly PricedLot[]): NeighborhoodBenchmarks {
   const pricesByNeighborhood = new Map<string, number[]>();
   for (const lot of lots) {
     const key = neighborhoodKey(lot);
@@ -55,7 +55,7 @@ export function isWellAboveNeighborhood(comparison: NeighborhoodComparison): boo
   return (comparison.differenceInBasisPoints ?? 0) >= WELL_ABOVE_IN_BASIS_POINTS;
 }
 
-export function appraisalPerSquareMeterInCents(lot: Lot): number | null {
+export function appraisalPerSquareMeterInCents(lot: PricedLot): number | null {
   const squareDecimeters = areaOf(lot);
   if (lot.appraisalValueInCents == null || squareDecimeters == null || squareDecimeters <= 0) {
     return null;
@@ -170,7 +170,7 @@ function accentCount(spelling: string): number {
   return spelling.normalize('NFD').length - spelling.length;
 }
 
-function neighborhoodKey(lot: Lot): string | null {
+function neighborhoodKey(lot: PricedLot): string | null {
   const city = normalizedPlaceName(lot.city ?? '');
   const neighborhood = normalizedPlaceName(lot.neighborhood);
   if (city.length === 0 || neighborhood.length === 0) {
@@ -208,3 +208,13 @@ export type NeighborhoodPlace = { city: string | null; neighborhood: string; sta
 export type KnownPlace = InferOutput<typeof knownPlaceSchema>;
 
 export type NeighborhoodComparison = InferOutput<typeof neighborhoodComparisonSchema>;
+
+export type PricedLot = {
+  appraisalValueInCents: number | null;
+  city: string | null;
+  kind: PropertyKind;
+  neighborhood: string;
+  privateAreaInSquareDecimeters: number | null;
+  state: string;
+  totalAreaInSquareDecimeters: number | null;
+};
