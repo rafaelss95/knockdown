@@ -79,6 +79,22 @@ test('keeps the first Escape for the tooltip and passes the next one on', async 
   document.removeEventListener('keydown', onKeyDown);
 });
 
+test('comes back to the page the way the person left it', async () => {
+  const button = await focusedButton();
+  leaveAndReturn(button);
+  await expect(screen.findByText(copy.action.remove)).resolves.toHaveClass('tooltip');
+  fireEvent.keyDown(button, { key: 'Escape' });
+  await tooltipClosed();
+  leaveAndReturn(button);
+  await vi.advanceTimersByTimeAsync(OPEN_DELAY_IN_MILLISECONDS);
+  expect(screen.queryByText(copy.action.remove)).toBeNull();
+  onKey(button, () => {
+    button.blur();
+    button.focus();
+  });
+  await expect(screen.findByText(copy.action.remove)).resolves.toHaveClass('tooltip');
+});
+
 test('shows one tooltip at a time and the next one without a delay', async () => {
   render(
     <>
@@ -126,6 +142,11 @@ test('shows nothing for a finger or for a pointer that only crosses the button',
 function onKey(button: HTMLElement, work: () => void): void {
   button.addEventListener('keydown', work, { once: true });
   fireEvent.keyDown(button, { key: 'Tab' });
+}
+
+function leaveAndReturn(button: HTMLElement): void {
+  fireEvent.blur(button);
+  fireEvent.focus(button);
 }
 
 async function focusedButton(): Promise<HTMLElement> {

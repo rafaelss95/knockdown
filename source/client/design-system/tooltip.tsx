@@ -35,7 +35,7 @@ export function Tooltip(props: TooltipProps): ReactNode {
       {cloneElement(props.children, {
         onBlur: (event) => {
           trigger.onBlur?.(event);
-          turn.close();
+          turn.leave(event.currentTarget);
         },
         onClick: (event) => {
           trigger.onClick?.(event);
@@ -43,7 +43,7 @@ export function Tooltip(props: TooltipProps): ReactNode {
         },
         onFocus: (event) => {
           trigger.onFocus?.(event);
-          if (event.target.matches(':focus-visible')) {
+          if (event.target.matches(':focus-visible') && !turn.isClosedAway) {
             void prepare(event.currentTarget);
             turn.open();
           }

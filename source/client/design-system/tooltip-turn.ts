@@ -4,6 +4,7 @@ const TURN_PAUSE_IN_MILLISECONDS = 400;
 const group: TooltipGroup = { closedAtInMilliseconds: 0, shown: null };
 
 export class TooltipTurn {
+  isClosedAway = false;
   private readonly onChange: (isOpen: boolean) => void;
   private timer: number | null = null;
 
@@ -31,6 +32,11 @@ export class TooltipTurn {
       window.clearTimeout(this.timer);
       this.timer = null;
     }
+  }
+
+  leave(trigger: Element): void {
+    this.isClosedAway = group.shown !== this && document.activeElement === trigger;
+    this.close();
   }
 
   open(): void {
