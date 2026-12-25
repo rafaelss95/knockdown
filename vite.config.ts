@@ -10,8 +10,11 @@ const ASSETS_FOLDER = 'assets/';
 const CACHED_FOR_A_YEAR = 'public, max-age=31536000, immutable';
 const HEADER_RULE_LIMIT = 100;
 const MINIMUM_SHARE_COUNT = 5;
+const controlsPattern = /node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/u;
+const designSystemPattern = /source[\\/]client[\\/]design-system[\\/]/u;
 const headersFile = fileURLToPath(new URL('dist/_headers', import.meta.url));
 const headerRulePattern = /^\//gmu;
+const importsByFile = new Map<string, readonly string[]>();
 
 export default defineConfig({
   base: '/',
@@ -24,34 +27,40 @@ export default defineConfig({
           groups: [
             {
               name: 'vendor',
-              priority: 7,
+              priority: 8,
               tags: ['$initial'],
               test: /node_modules[\\/](?:react|react-dom|react-router|scheduler)[\\/]/u,
             },
-            { name: 'initial', priority: 6, tags: ['$initial'] },
+            { name: 'initial', priority: 7, tags: ['$initial'] },
             {
               minShareCount: 2,
               name: 'rules',
-              priority: 5,
+              priority: 6,
               test: /source[\\/](?:application|contract|domain)[\\/]/u,
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'positioning',
-              priority: 4,
+              priority: 5,
               test: /node_modules[\\/]@(?:floating-ui[\\/]|base-ui[\\/]react[\\/](?:floating-ui-react|utils[\\/]popups|internals[\\/]useAnchorPositioning))/u,
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'controls',
-              priority: 3,
-              test: /node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/u,
+              priority: 4,
+              test: controlsPattern,
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'design-system',
+              priority: 3,
+              test: (file) => designSystemPattern.test(file) && !usesControls(file),
+            },
+            {
+              minShareCount: MINIMUM_SHARE_COUNT,
+              name: 'interactive',
               priority: 2,
-              test: /source[\\/]client[\\/]design-system[\\/]/u,
+              test: designSystemPattern,
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
@@ -65,7 +74,7 @@ export default defineConfig({
     },
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
-  plugins: [react(), assetCache()],
+  plugins: [react(), importGraph(), assetCache()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -74,6 +83,27 @@ export default defineConfig({
   root: fileURLToPath(new URL('source/client', import.meta.url)),
   server: { proxy: { [API_REQUEST_PATTERN]: { target: API_ADDRESS, ws: true } } },
 });
+
+function usesControls(file: string, visited: Set<string> = new Set<string>()): boolean {
+  if (visited.has(file)) {
+    return false;
+  }
+  visited.add(file);
+  return (
+    controlsPattern.test(file) ||
+    (importsByFile.get(file) ?? []).some((importedFile) => usesControls(importedFile, visited))
+  );
+}
+
+function importGraph(): Plugin {
+  return {
+    apply: 'build',
+    moduleParsed: (parsed) => {
+      importsByFile.set(parsed.id, parsed.importedIds);
+    },
+    name: 'import-graph',
+  };
+}
 
 function assetCache(): Plugin {
   return {
