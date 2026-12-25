@@ -47,7 +47,7 @@
   .page-bar-place {
     display: block;
     height: 0;
-    margin-bottom: -1rem;
+    margin-top: -1rem;
     position: sticky;
     top: 0;
     z-index: 10;
