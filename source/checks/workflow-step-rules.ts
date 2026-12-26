@@ -41,5 +41,6 @@ function leadingSteps(block: string): ReadonlyArray<string> {
 }
 
 function isInOrder(steps: ReadonlyArray<string>): boolean {
-  return steps.every((step, index) => index === 0 || (steps[index - 1] ?? '') <= step);
+  const sortedSteps = steps.toSorted();
+  return steps.every((step, index) => step === sortedSteps[index]);
 }

@@ -126,7 +126,10 @@ function isUnread(
   states: ReadonlyMap<number, boolean>,
 ): boolean {
   const isRead = states.get(activity.activityNumber);
-  return isRead == null ? readAt == null || activity.createdAt > readAt : !isRead;
+  if (isRead != null) {
+    return !isRead;
+  }
+  return readAt == null || Date.parse(activity.createdAt) > Date.parse(readAt);
 }
 
 async function rosterOf(

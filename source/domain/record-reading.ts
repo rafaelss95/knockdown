@@ -1,6 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { boolean, enum_, nullable, number, object, string } from 'valibot';
-import { auctionDateOf, isCalendarDate, shiftedDate } from '#source/domain/calendar';
+import { auctionDateOf, dayCountBetween, isCalendarDate } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
 import { listSchema } from '#source/domain/list-schema';
 import { ratioInBasisPoints } from '#source/domain/money';
@@ -259,7 +259,7 @@ function isStale(appraisalDate: string | null, now: string): boolean {
   if (appraisalDate == null) {
     return false;
   }
-  return appraisalDate < shiftedDate(auctionDateOf(now), -STALE_APPRAISAL_DAY_COUNT);
+  return dayCountBetween(appraisalDate, auctionDateOf(now)) > STALE_APPRAISAL_DAY_COUNT;
 }
 
 function isLowPrice(context: AlertContext): boolean {
