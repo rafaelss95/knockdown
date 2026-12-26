@@ -7,8 +7,8 @@ import { listFiles } from '#source/checks/files';
 const ENTRY_PATH = join('source', 'client', 'main.css');
 const GLOBAL_FOLDER = join('source', 'client', 'styles');
 const COMPONENT_FOLDER = join('source', 'client', 'design-system');
-const importPattern = /^@import "#source\/(?<path>[^"]+)";$/u;
-const scriptImportPattern = /^import '#source\/(?<path>[^']+\.css)';$/gmu;
+const IMPORT_PATTERN = /^@import "#source\/(?<path>[^"]+)";$/u;
+const SCRIPT_IMPORT_PATTERN = /^import '#source\/(?<path>[^']+\.css)';$/gmu;
 
 export function clientStyleText(root: string): string {
   const entry = join(root, ENTRY_PATH);
@@ -43,7 +43,7 @@ export function styleEntryProblems(root: string): ReadonlyArray<string> {
 function entryLineProblems(text: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const line of text.split('\n')) {
-    if (line.length === 0 || importPattern.test(line)) {
+    if (line.length === 0 || IMPORT_PATTERN.test(line)) {
       continue;
     }
     problems.push(`${ENTRY_PATH} holds ${line}; it only imports the global style sheets`);
@@ -86,7 +86,7 @@ function unloadedStyles(root: string, imported: ReadonlySet<string>): ReadonlyAr
 function importedStylePaths(text: string): ReadonlyArray<string> {
   const paths: string[] = [];
   for (const line of text.split('\n')) {
-    const path = importPattern.exec(line)?.groups?.path;
+    const path = IMPORT_PATTERN.exec(line)?.groups?.path;
     if (path == null) {
       continue;
     }
@@ -101,7 +101,7 @@ function scriptStyleImports(root: string): ReadonlyArray<string> {
     if (!isTsxFile(file)) {
       continue;
     }
-    for (const match of readFileSync(file, 'utf8').matchAll(scriptImportPattern)) {
+    for (const match of readFileSync(file, 'utf8').matchAll(SCRIPT_IMPORT_PATTERN)) {
       paths.push(join('source', match.groups?.path ?? ''));
     }
   }

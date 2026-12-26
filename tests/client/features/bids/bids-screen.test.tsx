@@ -12,7 +12,7 @@ import { chooseOption, containing, moneyLabel, openDialog, typeInto } from '#tes
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { sampleAddress } from '#tests/support/ports';
+import { SAMPLE_ADDRESS } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
 const COLUMN_COUNT = 4;
@@ -31,7 +31,7 @@ test('shows every lane of the triage with the lot in its own', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/funnel`);
-  const card = await screen.findByRole('link', { name: containing(sampleAddress) });
+  const card = await screen.findByRole('link', { name: containing(SAMPLE_ADDRESS) });
   expect(card).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
   const column = required(card.closest('section'));
@@ -54,7 +54,7 @@ test('lists no bid at first and then the bids of the group with my share', async
   await placeHighBid(ports, opportunity.id);
   cleanup();
   openApplication(`/groups/${opportunity.groupId}/bids`);
-  const link = await screen.findByRole('link', { name: containing(sampleAddress) });
+  const link = await screen.findByRole('link', { name: containing(SAMPLE_ADDRESS) });
   expect(screen.getByRole('columnheader', { name: copy.lot.name })).toBeVisible();
   const row = link.closest('tr');
   expect(row).toHaveTextContent('R$ 120.000,00');
@@ -69,7 +69,7 @@ test('edits the amount and the progress status of a bid from the list', async ()
   serveLocalWorker(ports, FIRST_EMAIL);
   await placeHighBid(ports, opportunity.id);
   openApplication(`/groups/${opportunity.groupId}/bids`);
-  const link = await screen.findByRole('link', { name: containing(sampleAddress) });
+  const link = await screen.findByRole('link', { name: containing(SAMPLE_ADDRESS) });
   const row = link.closest('tr');
   const edit = await openDialog(required(row), copy.action.edit, copy.bid.edit);
   typeInto(within(edit).getByLabelText(moneyLabel(copy.bid.amount)), '110.000,00');
@@ -80,12 +80,12 @@ test('edits the amount and the progress status of a bid from the list', async ()
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await waitFor(() => {
     expect(
-      screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr'),
+      screen.getByRole('link', { name: containing(SAMPLE_ADDRESS) }).closest('tr'),
     ).toHaveTextContent('R$ 110.000,00');
   });
   await waitFor(() => {
     expect(
-      screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr'),
+      screen.getByRole('link', { name: containing(SAMPLE_ADDRESS) }).closest('tr'),
     ).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.WON));
   });
 });
@@ -121,7 +121,7 @@ test('removes a withdrawn bid and then the last one', async () => {
   await waitFor(() => {
     expect(screen.queryByText(withdrawnLabel)).toBeNull();
   });
-  const current = screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr');
+  const current = screen.getByRole('link', { name: containing(SAMPLE_ADDRESS) }).closest('tr');
   fireEvent.click(within(required(current)).getByRole('button', { name: copy.action.remove }));
   const confirm = await screen.findByRole('alertdialog', { name: copy.bid.remove });
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
@@ -134,7 +134,7 @@ test('shows each bid as a lot card with its status beside the lot number', async
   await placeHighBid(ports, opportunity.id);
   openApplication(`/groups/${opportunity.groupId}/bids`);
   fireEvent.click(await screen.findByRole('button', { name: copy.view.cards }));
-  const link = await screen.findByRole('link', { name: containing(sampleAddress) });
+  const link = await screen.findByRole('link', { name: containing(SAMPLE_ADDRESS) });
   const card = required(link.closest('li'));
   expect(within(card).getByText(screenCopy.photo.missing)).toBeVisible();
   const progressStatus = within(card).getByText(bidProgressStatusLabel(BidProgressStatus.PLACED));

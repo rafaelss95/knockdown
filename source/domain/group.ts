@@ -10,7 +10,7 @@ import { flooredQuotient, splitByWeights, WHOLE_IN_BASIS_POINTS } from '#source/
 import { evaluateScenario } from '#source/domain/scenario';
 import { totalOf } from '#source/domain/total';
 
-export const maximumGroupNameLength = textLimits[TextKind.NAME].maximumLength;
+export const MAXIMUM_GROUP_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength;
 export const MINIMUM_MEMBER_COUNT = 2;
 const ZERO_WEIGHT = 0n;
 
@@ -71,7 +71,7 @@ export function isBidder(role: MemberRole): boolean {
 
 export function isGroupName(name: string): boolean {
   const trimmed = name.trim();
-  return trimmed.length > 0 && trimmed.length <= maximumGroupNameLength;
+  return trimmed.length > 0 && trimmed.length <= MAXIMUM_GROUP_NAME_LENGTH;
 }
 
 export function groupProblems(members: ReadonlyArray<Member>, mode: ShareMode): GroupProblem[] {
@@ -293,12 +293,12 @@ export const groupPlanSchema = object({
   sharesInBasisPoints: listSchema(number()),
 });
 
+export type GroupPlan = InferOutput<typeof groupPlanSchema>;
+
 export type Member = {
   maximumContributionInCents: number | null;
   role: MemberRole;
   typedShareInBasisPoints: number | null;
 };
-
-export type GroupPlan = InferOutput<typeof groupPlanSchema>;
 
 type MemberPlan = InferOutput<typeof memberPlanSchema>;

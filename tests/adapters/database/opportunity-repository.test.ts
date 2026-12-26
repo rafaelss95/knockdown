@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Lot } from '#source/domain/lot';
 import { neighborhoodBenchmarks } from '#source/domain/neighborhood';
-import { otherNeighborhood } from '#tests/support/fake';
+import { OTHER_NEIGHBORHOOD } from '#tests/support/fake';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
@@ -23,7 +23,7 @@ test('compares neighborhoods from the priced lots exactly as from the whole lots
       totalAreaInSquareDecimeters: 6000,
     }),
     sampleLot({ appraisalValueInCents: null, sourceIdentifier: 'no-appraisal' }),
-    sampleLot({ neighborhood: otherNeighborhood, sourceIdentifier: 'renamed' }),
+    sampleLot({ neighborhood: OTHER_NEIGHBORHOOD, sourceIdentifier: 'renamed' }),
   ] as const satisfies ReadonlyArray<Lot>;
   await importLots(ports, owner, group.id, { lots, origin: 'list.csv' });
   await database.prepare(RENAME_TO_OLD_KEY).bind('renamed').run();

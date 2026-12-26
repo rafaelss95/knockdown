@@ -182,6 +182,10 @@ function toRow(row: object): Row {
   return Object.fromEntries(Object.entries(row));
 }
 
+class FilledTableError extends Error {
+  override name = 'FilledTableError';
+}
+
 type PlannedDatabase = { database: Database; plans: ReadonlyArray<QueryPlan> };
 
 type QueryObserver = (
@@ -193,7 +197,3 @@ type QueryObserver = (
 type QueryPlan = { query: string; steps: ReadonlyArray<string> };
 
 type StatementSource = { query: string; values: ReadonlyArray<BoundValue> };
-
-class FilledTableError extends Error {
-  override name = 'FilledTableError';
-}

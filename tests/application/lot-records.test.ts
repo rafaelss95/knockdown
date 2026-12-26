@@ -178,12 +178,6 @@ test('reads a whole group in the same number of queries however many lots it has
   expect(many).toStrictEqual(few);
 });
 
-type GroupQueryCounts = {
-  bidsQueryCount: number;
-  dailyJobQueryCount: number;
-  listQueryCount: number;
-};
-
 test('leaves the maximum bid of a lot below the target to its page', async () => {
   const { group, opportunity, ports } = await importedLot();
   const records = await lotRecordsOfGroup(ports, group.id);
@@ -202,5 +196,11 @@ function groupVersionOf(alone: LotRecords, records: LotRecords, kept: KeptParts)
     versions: kept.hasVersions ? alone.versions : [],
   };
 }
+
+type GroupQueryCounts = {
+  bidsQueryCount: number;
+  dailyJobQueryCount: number;
+  listQueryCount: number;
+};
 
 type KeptParts = { hasStored: boolean; hasVersions: boolean };

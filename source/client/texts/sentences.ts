@@ -1,7 +1,7 @@
+import { countedText, countForm, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import type { LotStatus } from '#source/domain/lot-status';
 import { copy } from '#source/client/copy';
 import { formatWholePercent } from '#source/client/format';
-import { countedText, countForm, groupedNumber } from '#source/client/texts/counted-text';
 import { lotStatusLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { DAILY_RUN_CLOCK_TIME } from '#source/domain/calendar';

@@ -136,11 +136,9 @@ export const groupRuleSchema = object({
   subject: enum_(DecisionSubject),
 });
 
-export type ActivityDetail = Readonly<Record<string, number | string>>;
-
-export type StoredCostLine = CostLine & Identified;
-
 export type Activity = InferOutput<typeof activitySchema>;
+
+export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type Bid = InferOutput<typeof bidSchema>;
 
@@ -191,10 +189,12 @@ export type PurchaseGroup = InferOutput<typeof purchaseGroupSchema>;
 
 export type RoleHolder = InferOutput<typeof roleHolderSchema>;
 
+export type StoredCostLine = CostLine & Identified;
+
 export type StoredDebt = InferOutput<typeof storedDebtSchema>;
 
-export type StoredReview = InferOutput<typeof storedReviewSchema>;
-
 export type StoredInputs = Omit<StoredScenario, 'costLines'>;
+
+export type StoredReview = InferOutput<typeof storedReviewSchema>;
 
 export type StoredScenario = InferOutput<typeof storedScenarioSchema>;

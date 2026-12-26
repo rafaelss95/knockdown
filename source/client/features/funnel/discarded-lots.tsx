@@ -89,11 +89,11 @@ function discardText(note: DiscardNote): string | null {
 
 type DiscardNote = FunnelView['discards'][number];
 
-type DiscardedLotsProps = { moves: FunnelMoves; notes: ReadonlyArray<DiscardNote> };
-
 type DiscardedCardsProps = {
   board: FunnelBoard;
   cards: ReadonlyArray<LaneCard>;
   drag: CardDrag;
   notes: CardNotes;
 };
+
+type DiscardedLotsProps = { moves: FunnelMoves; notes: ReadonlyArray<DiscardNote> };

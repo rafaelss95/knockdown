@@ -98,11 +98,11 @@ export const afterAuctionEntrySchema = object({
   step: enum_(AfterAuctionStep),
 });
 
+export type AfterAuctionEntry = InferOutput<typeof afterAuctionEntrySchema>;
+
 export type AfterAuctionFacts = {
   hasLease: boolean;
   occupancy: Occupancy;
   saleType: SaleType | null;
   wonAt: string;
 };
-
-export type AfterAuctionEntry = InferOutput<typeof afterAuctionEntrySchema>;

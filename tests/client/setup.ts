@@ -9,7 +9,7 @@ import { FakeSocket } from '#tests/client/live-socket';
 
 const consoleMethods = ['error', 'warn'] as const;
 const consoleMessages: string[] = [];
-const jsdomSearchWarning = /unrecognized in this browser.*\bsearch$/su;
+const JSDOM_SEARCH_WARNING = /unrecognized in this browser.*\bsearch$/su;
 
 beforeAll(() => {
   configure({ asyncUtilTimeout: 3000 });
@@ -22,7 +22,7 @@ beforeEach(() => {
   for (const method of consoleMethods) {
     vi.spyOn(console, method).mockImplementation((...parts: ReadonlyArray<unknown>) => {
       const text = parts.map(String).join(' ');
-      if (!jsdomSearchWarning.test(text)) {
+      if (!JSDOM_SEARCH_WARNING.test(text)) {
         consoleMessages.push(text);
       }
     });

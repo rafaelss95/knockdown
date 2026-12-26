@@ -80,14 +80,14 @@ export type ImportedLot = LotOpportunity & OwnerGroup;
 
 type LotOpportunity = { opportunity: Opportunity };
 
-type Partner = { partner: Person };
-
-type Third = { third: Person };
-
 export type OwnerGroup = { group: PurchaseGroup; owner: Person; ports: Ports };
+
+type Partner = { partner: Person };
 
 export type PartnerGroup = OwnerGroup & Partner;
 
-export type TrioGroup = PartnerGroup & Third;
-
 type SampleImport = { lots: ReadonlyArray<Lot>; origin: string; rejectedRowCount?: number };
+
+type Third = { third: Person };
+
+export type TrioGroup = PartnerGroup & Third;

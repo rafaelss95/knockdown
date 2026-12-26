@@ -8,7 +8,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
-import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
+import { OTHER_STREET_ADDRESS, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
 import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { recentActivities, detailsOf } from '#tests/support/recent-activities';
@@ -119,8 +119,8 @@ test('warns about the other lots auctioned at the same time', async () => {
   const { group, owner, ports } = await ownerGroup();
   await importLots(ports, owner, group.id, {
     lots: [
-      sampleLot({ address: sampleStreetAddress, sourceIdentifier: 'lot-a' }),
-      sampleLot({ address: otherStreetAddress, sourceIdentifier: 'lot-b' }),
+      sampleLot({ address: SAMPLE_STREET_ADDRESS, sourceIdentifier: 'lot-a' }),
+      sampleLot({ address: OTHER_STREET_ADDRESS, sourceIdentifier: 'lot-b' }),
       sampleLot({ address: 'Rua C, 3', sourceIdentifier: 'lot-c' }),
     ],
     origin: 'list.csv',
@@ -140,7 +140,9 @@ test('warns about the other lots auctioned at the same time', async () => {
     stages: [{ ...stage, startsAt: '14:00' }],
   });
   const view = await showLot(ports, owner, first);
-  expect(view.clashingLots).toStrictEqual([{ address: otherStreetAddress, opportunityId: second }]);
+  expect(view.clashingLots).toStrictEqual([
+    { address: OTHER_STREET_ADDRESS, opportunityId: second },
+  ]);
 });
 
 function criticalRechecks(view: LotView): ReadonlyArray<TaskKind> {

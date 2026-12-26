@@ -19,7 +19,7 @@ import {
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection, savedChecklistNote } from '#tests/client/sections';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { sampleAddress } from '#tests/support/ports';
+import { SAMPLE_ADDRESS } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
 const CHECKLIST_NOTE = 'Tudo certo';
@@ -44,7 +44,7 @@ async function openReference(path: string): Promise<string> {
 test('prints the dossier of a lot with every number and its evidence', async () => {
   const groupId = await openReference('dossier');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    `${screenCopy.dossier.title} · ${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`,
+    `${screenCopy.dossier.title} · ${propertyKindLabel(PropertyKind.APARTMENT)} · ${SAMPLE_ADDRESS}`,
   );
   expect(document.body).toHaveTextContent(`${screenCopy.dossier.generatedBy} first`);
   expect(document.body).toHaveTextContent('R$ 101.425,89');

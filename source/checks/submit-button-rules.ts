@@ -1,27 +1,27 @@
 import { CLIENT_FOLDER, isTsxFile } from '#source/checks/file-kinds';
 
-const buttonStartPattern = /<Button\b/gu;
+const BUTTON_START_PATTERN = /<Button\b/gu;
 const depthChanges = new Map([
   ['{', 1],
   ['}', -1],
 ]);
-const submitPattern = /\bisSubmit\b/u;
-const disabledPattern = /\bdisabledReason\b/u;
-const submitSwitchPattern = /\bisSubmitDisabled\b/u;
+const SUBMIT_PATTERN = /\bisSubmit\b/u;
+const DISABLED_PATTERN = /\bdisabledReason\b/u;
+const SUBMIT_SWITCH_PATTERN = /\bisSubmitDisabled\b/u;
 
 export function submitButtonProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isTsxFile(filePath) || !filePath.includes(CLIENT_FOLDER)) {
     return [];
   }
   const problems: string[] = [];
-  if (submitSwitchPattern.test(text)) {
+  if (SUBMIT_SWITCH_PATTERN.test(text)) {
     problems.push(
       `${filePath} offers a way to disable a save button: keep it pressable and show the problems`,
     );
   }
-  for (const match of text.matchAll(buttonStartPattern)) {
+  for (const match of text.matchAll(BUTTON_START_PATTERN)) {
     const tag = openingTag(text, match.index);
-    if (submitPattern.test(tag) && disabledPattern.test(tag)) {
+    if (SUBMIT_PATTERN.test(tag) && DISABLED_PATTERN.test(tag)) {
       problems.push(
         `${filePath} disables a submit button: keep it pressable, show the problems, and use isBusy while saving`,
       );

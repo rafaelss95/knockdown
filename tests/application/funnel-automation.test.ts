@@ -16,7 +16,7 @@ import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
 import { LOW_TARGET_IN_BASIS_POINTS, importedLot, lotWithStages } from '#tests/support/assumed-lot';
 import { groupAssumptions } from '#tests/support/assumption-setup';
-import { sampleGroupName } from '#tests/support/fake';
+import { SAMPLE_GROUP_NAME } from '#tests/support/fake';
 import { recentActivities, detailsOf } from '#tests/support/recent-activities';
 
 const FAILURE_MESSAGE = 'database unavailable';
@@ -88,7 +88,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
         belowTargetCount: 0,
         worthwhile: [{ opportunityId }],
       },
-      groupName: sampleGroupName,
+      groupName: SAMPLE_GROUP_NAME,
       recipients: ['owner@example.test'],
     },
   ]);
@@ -159,8 +159,6 @@ function recordingNotifier(ports: Ports): RecordingNotifier {
   return { mails, notifier };
 }
 
-type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };
-
 function portsFailingFor(ports: Ports, groupId: string): Ports {
   return {
     ...ports,
@@ -175,3 +173,5 @@ function portsFailingFor(ports: Ports, groupId: string): Ports {
     },
   };
 }
+
+type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };

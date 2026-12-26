@@ -364,18 +364,18 @@ export type Endpoint<Body, Answer, Path extends string> = {
   request: RequestPick<Body> | null;
 };
 
-type PathStep<Body, Answer> = <T extends string>(path: T) => Endpoint<Body, Answer, T>;
-
-type RequestParser<T> = (value: unknown) => T;
-
-export type RequestPick<T> = (parsers: typeof requestParsers) => RequestParser<T>;
-
 export type FileAnswer = Blob;
-
-export type PathParameters<T extends string> = Readonly<Record<PathParameterName<T>, string>>;
 
 type PathParameterName<T extends string> = T extends `${string}:${infer Name}/${infer Rest}`
   ? Name | PathParameterName<`/${Rest}`>
   : T extends `${string}:${infer Name}`
     ? Name
     : never;
+
+export type PathParameters<T extends string> = Readonly<Record<PathParameterName<T>, string>>;
+
+type PathStep<Body, Answer> = <T extends string>(path: T) => Endpoint<Body, Answer, T>;
+
+type RequestParser<T> = (value: unknown) => T;
+
+export type RequestPick<T> = (parsers: typeof requestParsers) => RequestParser<T>;

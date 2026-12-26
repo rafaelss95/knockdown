@@ -1,6 +1,6 @@
 export const DATABASE_NAME = 'knockdown';
 const JSON_INDENT_IN_SPACES = 2;
-const restorePointPattern = /^--(?:bookmark|timestamp)=\S+$/u;
+const RESTORE_POINT_PATTERN = /^--(?:bookmark|timestamp)=\S+$/u;
 export const BACKUP_BUCKET = 'knockdown-backups';
 const BUILD_KEY = 'build';
 const WEEK_IN_MILLISECONDS = 604_800_000;
@@ -67,7 +67,7 @@ export function fieldOf(value: unknown, name: string): unknown {
 }
 
 export function restorePointFrom(commandArguments: ReadonlyArray<string>): string | null {
-  return commandArguments.find((argument) => restorePointPattern.test(argument)) ?? null;
+  return commandArguments.find((argument) => RESTORE_POINT_PATTERN.test(argument)) ?? null;
 }
 
 export function deployConfiguration(

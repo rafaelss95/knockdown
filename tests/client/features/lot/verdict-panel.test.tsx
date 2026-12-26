@@ -31,10 +31,10 @@ import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, jsonOf } from '#tests/support/api-client';
 import { groupAssumptions, WHOLE_APPRAISAL_IN_BASIS_POINTS } from '#tests/support/assumption-setup';
 import {
-  otherStreetAddress,
-  sampleCity,
-  sampleNeighborhood,
-  sampleStreetAddress,
+  OTHER_STREET_ADDRESS,
+  SAMPLE_CITY,
+  SAMPLE_NEIGHBORHOOD,
+  SAMPLE_STREET_ADDRESS,
 } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 import { required } from '#tests/support/required';
@@ -59,9 +59,9 @@ async function judgedLot(appraisalShareInBasisPoints: number): Promise<WorkerGro
   const created = await jsonOf(
     createdLotSchema,
     client.post(`/api/groups/${groupId}/opportunities`, {
-      address: sampleStreetAddress,
+      address: SAMPLE_STREET_ADDRESS,
       appraisalValueInCents: APPRAISAL_IN_CENTS,
-      city: sampleCity,
+      city: SAMPLE_CITY,
       kind: 'house',
       priceInCents: PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -129,9 +129,9 @@ test('sums up the lots worth buying at the top of the list', async () => {
   const created = await jsonOf(
     createdLotSchema,
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
-      address: otherStreetAddress,
+      address: OTHER_STREET_ADDRESS,
       appraisalValueInCents: APPRAISAL_IN_CENTS,
-      city: sampleCity,
+      city: SAMPLE_CITY,
       kind: 'house',
       priceInCents: SECOND_STAGE_PRICE_IN_CENTS,
       saleType: 'judicial',
@@ -157,7 +157,7 @@ test('sums up the lots worth buying at the top of the list', async () => {
   expect(within(digest).getByText(screenCopy.today.belowTarget).closest('div')).toHaveTextContent(
     `${screenCopy.today.belowTarget}1`,
   );
-  const [lotLink] = within(digest).getAllByRole('link', { name: otherStreetAddress });
+  const [lotLink] = within(digest).getAllByRole('link', { name: OTHER_STREET_ADDRESS });
   expect(lotLink).toHaveAttribute('href', `/opportunities/${created.opportunity.id}`);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
@@ -230,9 +230,9 @@ test('saves a sale price per square meter for a city', async () => {
     panelSection(screenCopy.assumption.title),
     screenCopy.assumption.edit,
   );
-  typeInto(within(panel).getByLabelText(screenCopy.address.city), sampleCity);
+  typeInto(within(panel).getByLabelText(screenCopy.address.city), SAMPLE_CITY);
   typeInto(within(panel).getByLabelText(screenCopy.address.state), 'to');
-  typeInto(within(panel).getByLabelText(screenCopy.address.neighborhood), sampleNeighborhood);
+  typeInto(within(panel).getByLabelText(screenCopy.address.neighborhood), SAMPLE_NEIGHBORHOOD);
   typeInto(within(panel).getByLabelText(copy.common.pricePerSquareMeter), '2.500,00');
   typeInto(within(panel).getByLabelText(screenCopy.assumption.renovationPerSquareMeter), '300');
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
@@ -245,7 +245,7 @@ test('saves a sale price per square meter for a city', async () => {
   const [state] = within(saved).getAllByLabelText(screenCopy.address.state);
   expect(state).toHaveValue('TO');
   const [neighborhood] = within(saved).getAllByLabelText(screenCopy.address.neighborhood);
-  expect(neighborhood).toHaveValue(sampleNeighborhood);
+  expect(neighborhood).toHaveValue(SAMPLE_NEIGHBORHOOD);
   const [price] = within(saved).getAllByLabelText(copy.common.pricePerSquareMeter);
   expect(price).toHaveValue('2.500,00');
   expect(within(saved).getByLabelText(screenCopy.assumption.renovationPerSquareMeter)).toHaveValue(

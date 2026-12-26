@@ -211,9 +211,9 @@ export const receivedInvitationSchema = object({
   memberCount: number(),
 });
 
-type GroupInvitation = { group: PurchaseGroup; invitation: Invitation };
-
 export type AcceptedInvitation = InferOutput<typeof acceptedInvitationSchema>;
+
+type GroupInvitation = { group: PurchaseGroup; invitation: Invitation };
 
 export type PendingInvitation = InferOutput<typeof pendingInvitationSchema>;
 

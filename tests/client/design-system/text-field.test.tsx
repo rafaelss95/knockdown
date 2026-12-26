@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { TextField } from '#source/client/design-system/text-field';
 import { shownTooltip } from '#tests/client/controls';
-import { fakeLabel, sampleCity, sampleStreetAddress } from '#tests/support/fake';
+import { fakeLabel, SAMPLE_CITY, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
 import { required } from '#tests/support/required';
 
 const FIELD_LENGTH = 60;
@@ -21,7 +21,7 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
         label={STREET_LABEL}
         maximumLength={FIELD_LENGTH}
         name="address"
-        value={sampleStreetAddress}
+        value={SAMPLE_STREET_ADDRESS}
       />
       <TextField
         disabledReason={LOCK_REASON}
@@ -30,7 +30,7 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
         name="neighborhood"
       />
       <TextField
-        defaultValue={sampleCity}
+        defaultValue={SAMPLE_CITY}
         disabledReason={LOCK_REASON}
         label={CITY_LABEL}
         maximumLength={FIELD_LENGTH}
@@ -43,9 +43,9 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
   expect(screen.queryByText(STREET_HINT)).toBeNull();
   const form = required(container.querySelector('form'));
   const sent = new FormData(form);
-  expect(sent.get('address')).toBe(sampleStreetAddress);
+  expect(sent.get('address')).toBe(SAMPLE_STREET_ADDRESS);
   expect(sent.get('neighborhood')).toBe('');
-  expect(sent.get('city')).toBe(sampleCity);
+  expect(sent.get('city')).toBe(SAMPLE_CITY);
   const street = screen.getByLabelText(STREET_LABEL);
   await shownTooltip(required(street.closest('.disabled-control')), LOCK_REASON);
 });

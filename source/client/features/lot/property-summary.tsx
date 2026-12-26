@@ -133,6 +133,6 @@ function propertyFacts(lot: Lot): ReadonlyArray<PropertyFact> {
 
 type PendingPanelProps = { onCheck: (anchor: LotAnchor) => void; view: LotPageView };
 
-type PropertySummaryProps = { view: LotPageView };
-
 type PropertyFact = { label: string; value: string | null };
+
+type PropertySummaryProps = { view: LotPageView };

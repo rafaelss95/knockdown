@@ -18,7 +18,7 @@ import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
-import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import { NEARBY_CITY, SAMPLE_CITY, SAMPLE_NEIGHBORHOOD } from '#tests/support/fake';
 import { importLots, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
@@ -37,8 +37,8 @@ async function listedLots(): Promise<ListedLots> {
   const { group, owner, ports } = await partnerGroup();
   await importLots(ports, owner, group.id, {
     lots: [
-      sampleLot({ city: sampleCity, kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
-      sampleLot({ city: nearbyCity, kind: PropertyKind.HOUSE, sourceIdentifier: 'house' }),
+      sampleLot({ city: SAMPLE_CITY, kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
+      sampleLot({ city: NEARBY_CITY, kind: PropertyKind.HOUSE, sourceIdentifier: 'house' }),
       sampleLot({ city: null, kind: PropertyKind.LAND, sourceIdentifier: 'land' }),
     ],
     origin: 'list.csv',
@@ -97,12 +97,12 @@ test('filters the list by column, kind, cities, and the lots waiting for my vote
     'house',
     'land',
   ]);
-  expect(filtered({ cities: [nearbyCity.toLowerCase()] })).toStrictEqual(['house']);
-  expect(filtered({ cities: [sampleCity.toUpperCase()] })).toStrictEqual(['apartment']);
-  expect(filtered({ cities: [nearbyCity, sampleCity] })).toStrictEqual(['apartment', 'house']);
-  expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toStrictEqual([]);
+  expect(filtered({ cities: [NEARBY_CITY.toLowerCase()] })).toStrictEqual(['house']);
+  expect(filtered({ cities: [SAMPLE_CITY.toUpperCase()] })).toStrictEqual(['apartment']);
+  expect(filtered({ cities: [NEARBY_CITY, SAMPLE_CITY] })).toStrictEqual(['apartment', 'house']);
+  expect(filtered({ cities: [SAMPLE_CITY.slice(0, -1)] })).toStrictEqual([]);
   expect(filtered({ isAwaitingMyVote: true })).toStrictEqual(['house', 'land']);
-  expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toStrictEqual([]);
+  expect(filtered({ cities: [NEARBY_CITY], kinds: [PropertyKind.LAND] })).toStrictEqual([]);
 });
 
 async function variedLots(): Promise<ReadonlyArray<OpportunityListItem>> {
@@ -110,7 +110,7 @@ async function variedLots(): Promise<ReadonlyArray<OpportunityListItem>> {
   return [
     withLot(judged(apartment, Verdict.WORTHWHILE), {
       bathroomCount: 2,
-      neighborhood: sampleNeighborhood,
+      neighborhood: SAMPLE_NEIGHBORHOOD,
     }),
     withLot(dated(judged(house, Verdict.LOSS), LATER_DAY_COUNT), {
       bathroomCount: 1,
@@ -139,14 +139,14 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
     'house',
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toStrictEqual(['house']);
-  expect(filtered({ neighborhoods: [sampleNeighborhood.toLowerCase()] })).toStrictEqual([
+  expect(filtered({ neighborhoods: [SAMPLE_NEIGHBORHOOD.toLowerCase()] })).toStrictEqual([
     'apartment',
   ]);
-  expect(filtered({ neighborhoods: ['centro', sampleNeighborhood] })).toStrictEqual([
+  expect(filtered({ neighborhoods: ['centro', SAMPLE_NEIGHBORHOOD] })).toStrictEqual([
     'apartment',
     'house',
   ]);
-  expect(filtered({ searchText: sampleNeighborhood.slice(0, -1) })).toStrictEqual(['apartment']);
+  expect(filtered({ searchText: SAMPLE_NEIGHBORHOOD.slice(0, -1) })).toStrictEqual(['apartment']);
   expect(filtered({ searchText: 'HOUS' })).toStrictEqual(['house']);
   expect(filtered({ searchText: '12.345' })).toStrictEqual(['land']);
   expect(filtered({ searchText: 'inexistente' })).toStrictEqual([]);
@@ -354,15 +354,17 @@ function dated(item: OpportunityListItem, dayCount: number): OpportunityListItem
 }
 
 test('sends the chosen places back in the spelling the lots use', () => {
-  const places = [{ city: sampleCity, neighborhoods: ['Centro', sampleNeighborhood], state: 'TO' }];
+  const places = [
+    { city: SAMPLE_CITY, neighborhoods: ['Centro', SAMPLE_NEIGHBORHOOD], state: 'TO' },
+  ];
   const emptyFilter = emptyListFilter();
   const filter = {
     ...emptyFilter,
-    cities: [sampleCity.toUpperCase(), sampleCity, nearbyCity],
+    cities: [SAMPLE_CITY.toUpperCase(), SAMPLE_CITY, NEARBY_CITY],
     neighborhoods: ['CENTRO'],
   };
   expect(withKnownSpellings(filter, places)).toMatchObject({
-    cities: [sampleCity, nearbyCity],
+    cities: [SAMPLE_CITY, NEARBY_CITY],
     neighborhoods: ['Centro'],
   });
 });

@@ -312,36 +312,18 @@ export function PendingAvatarTrigger(props: PendingAvatarTriggerProps): ReactNod
 
 export type ButtonClasses = { className: string; size: string | null };
 
-type PendingClick = { click: () => void; isPending: boolean };
-
-type RowButtonProps = {
-  icon: IconComponent;
-  label: string;
-  note?: string | undefined;
-  onClick: () => void;
-};
-
-type RowLinkProps = { href: string; icon: IconComponent; label: string };
-
-type RowContentProps = {
-  icon: IconComponent;
-  label: string;
-  note?: string | undefined;
-  trailingIcon: IconComponent;
-};
-
-type HandleButtonProps = {
-  isExpanded: boolean;
-  label: string;
-  onClick: () => void;
-  onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
-  tooltip: string;
-};
-
 type ButtonContentProps = {
   children: ReactNode;
   icon?: IconComponent | undefined;
   trailingIcon?: IconComponent | undefined;
+};
+
+type ButtonLinkProps = {
+  children: ReactNode;
+  href: string;
+  icon?: IconComponent | undefined;
+  look?: ButtonLook | undefined;
+  size?: ButtonSize | undefined;
 };
 
 type ButtonProps = {
@@ -360,7 +342,13 @@ type ButtonProps = {
   trailingIcon?: IconComponent | undefined;
 };
 
-type IconLinkProps = { href: string; icon: IconComponent; label: string };
+type HandleButtonProps = {
+  isExpanded: boolean;
+  label: string;
+  onClick: () => void;
+  onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
+  tooltip: string;
+};
 
 type IconButtonProps = {
   badge?: string | null | undefined;
@@ -371,18 +359,30 @@ type IconButtonProps = {
   tooltip?: string | undefined;
 };
 
-type ButtonLinkProps = {
-  children: ReactNode;
-  href: string;
-  icon?: IconComponent | undefined;
-  look?: ButtonLook | undefined;
-  size?: ButtonSize | undefined;
-};
-
-type ZoomButtonProps = { children: ReactNode; label: string; onClick: () => void };
+type IconLinkProps = { href: string; icon: IconComponent; label: string };
 
 type PendingAvatarTriggerProps = { avatarText: string; label: string; onPress: () => void };
 
+type PendingClick = { click: () => void; isPending: boolean };
+
 type PendingSelectorTriggerProps = { label: string; onPress: () => void };
 
+type RowButtonProps = {
+  icon: IconComponent;
+  label: string;
+  note?: string | undefined;
+  onClick: () => void;
+};
+
+type RowContentProps = {
+  icon: IconComponent;
+  label: string;
+  note?: string | undefined;
+  trailingIcon: IconComponent;
+};
+
+type RowLinkProps = { href: string; icon: IconComponent; label: string };
+
 type SelectorFaceProps = { label: string };
+
+type ZoomButtonProps = { children: ReactNode; label: string; onClick: () => void };

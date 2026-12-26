@@ -145,11 +145,11 @@ async function saveDealChange(
   );
 }
 
-export type DealTerms = { exitRule: string; purchaseStructure: PurchaseStructure | null };
-
 export type DealMemberUpdate = {
   maximumContributionInCents: number | null;
   personId: string;
   role: MemberRole;
   typedShareInBasisPoints: number | null;
 };
+
+export type DealTerms = { exitRule: string; purchaseStructure: PurchaseStructure | null };

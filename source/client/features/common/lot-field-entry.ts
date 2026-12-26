@@ -201,7 +201,7 @@ function factsOf(lot: Lot): LotFacts {
   };
 }
 
-type LotFacts = Readonly<Record<FactField, string>>;
+type ChangeText = (value: string) => void;
 
 type FactField = Exclude<
   ListingField,
@@ -214,7 +214,7 @@ type FieldEntrySource = {
   saved: Lot | null;
 };
 
-type ChangeText = (value: string) => void;
+type LotFacts = Readonly<Record<FactField, string>>;
 
 export type LotFieldEntry = {
   change: (part: PlacePart) => ChangeText;

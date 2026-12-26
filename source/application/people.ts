@@ -28,12 +28,12 @@ import { listSchema } from '#source/domain/list-schema';
 import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
 const SPACE_PATTERN = /\s+/gu;
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength;
 
 export function checkedEmail(email: string): string {
   const normalized = email.trim().toLowerCase();
-  if (!emailPattern.test(normalized)) {
+  if (!EMAIL_PATTERN.test(normalized)) {
     throw new ValidationError(['email']);
   }
   return normalized;
@@ -352,6 +352,6 @@ type DeletionPlan = {
   soloGroups: PurchaseGroup[];
 };
 
-export type RoleChange = { personId: string; role: GroupRole };
-
 export type GroupDetails = InferOutput<typeof groupDetailsSchema>;
+
+export type RoleChange = { personId: string; role: GroupRole };

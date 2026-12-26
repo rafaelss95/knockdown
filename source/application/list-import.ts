@@ -286,6 +286,8 @@ export const importSummarySchema = object({
   unchanged: number(),
 });
 
+export type ImportSummary = InferOutput<typeof importSummarySchema>;
+
 type ImportWork = {
   activities: Activity[];
   actor: Person;
@@ -301,7 +303,7 @@ type ImportWork = {
 
 type KnownLot = { confirmed: ReadonlyArray<LotField>; latestLot: Lot; opportunity: Opportunity };
 
-type ListRun = { fileId: string; rejectedRowCount: number; states: ReadonlyArray<string> };
+type ListPart = { lots: ReadonlyArray<Lot>; origin: string };
 
 export type ListReport = {
   fileId: string;
@@ -312,8 +314,6 @@ export type ListReport = {
   summary: ImportSummary;
 };
 
-export type ImportSummary = InferOutput<typeof importSummarySchema>;
+type ListRun = { fileId: string; rejectedRowCount: number; states: ReadonlyArray<string> };
 
 type ListedAgain = { latestLot: Lot; lot: Lot; updatedAt: string };
-
-type ListPart = { lots: ReadonlyArray<Lot>; origin: string };

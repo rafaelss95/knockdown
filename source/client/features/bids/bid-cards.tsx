@@ -89,8 +89,8 @@ function BidFigures({ item }: BidFiguresProps): ReactNode {
   );
 }
 
-type BidFiguresProps = { item: GroupBid };
-
 type BidCardProps = { item: GroupBid; onChanged: () => void };
 
 type BidCardsProps = { bids: ReadonlyArray<GroupBid>; onChanged: () => void };
+
+type BidFiguresProps = { item: GroupBid };

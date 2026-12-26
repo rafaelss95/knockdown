@@ -96,6 +96,6 @@ function ScenarioFields({ scenario }: ScenarioFieldsProps): ReactNode {
   );
 }
 
-type ScenarioFormProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
 type ScenarioFieldsProps = { scenario: LotPageView['analysis']['scenario'] };
+
+type ScenarioFormProps = { onView: (view: LotPageView) => void; view: LotPageView };

@@ -14,7 +14,7 @@ import { loadedDialog, moneyLabel, typeInto } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, jsonOf } from '#tests/support/api-client';
-import { sampleCity, sampleNeighborhood, sampleStreetAddress } from '#tests/support/fake';
+import { SAMPLE_CITY, SAMPLE_NEIGHBORHOOD, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
@@ -25,8 +25,8 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   const created = await jsonOf(
     createdLotSchema,
     apiClient(worker.ports).post(`/api/groups/${groupId}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
+      address: SAMPLE_STREET_ADDRESS,
+      city: SAMPLE_CITY,
       kind: 'apartment',
       neighborhood: 'Centro',
       priceInCents: 9_000_000,
@@ -48,10 +48,10 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(within(dialog).getByText(copy.lot.editNote)).toBeVisible();
   const modifiedAt = formatShortMoment(created.opportunity.updatedAt);
   expect(within(dialog).getByText(lastModifiedText(modifiedAt))).toBeVisible();
-  expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(sampleStreetAddress);
+  expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(SAMPLE_STREET_ADDRESS);
   expect(screen.getByLabelText(screenCopy.address.street)).toBeEnabled();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
-  typeInto(screen.getByLabelText(screenCopy.address.neighborhood), sampleNeighborhood);
+  typeInto(screen.getByLabelText(screenCopy.address.neighborhood), SAMPLE_NEIGHBORHOOD);
   typeInto(screen.getByLabelText(moneyLabel(screenCopy.auction.firstStagePrice)), '82.000,00');
   typeInto(screen.getByLabelText(screenCopy.property.floor), String(FLOOR_NUMBER));
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
@@ -63,9 +63,9 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   expect(document.title).toBe(pageTitle(lotTitle(created.opportunity.lot)));
   const saved = await worker.ports.opportunities.find(opportunityId);
   expect(saved?.lot).toMatchObject({
-    address: sampleStreetAddress,
+    address: SAMPLE_STREET_ADDRESS,
     floorNumber: FLOOR_NUMBER,
-    neighborhood: sampleNeighborhood,
+    neighborhood: SAMPLE_NEIGHBORHOOD,
     priceInCents: 8_200_000,
   });
 });

@@ -241,18 +241,12 @@ export const stageWaitSchema = object({
   worthwhileStartsAt: nullable(string()),
   worthwhileStartsOn: string(),
 });
+
 export type JudgingRecords = {
   assumptions: GroupAssumptions;
   debts: ReadonlyArray<StoredDebt>;
   now: string;
   saleTerms: CheckedSaleTerms | null;
-  stored: StoredScenario;
-};
-
-export type PricedRecords = {
-  bidInCents: number;
-  debtLine: CostLine | null;
-  scenario: Scenario;
   stored: StoredScenario;
 };
 
@@ -267,6 +261,13 @@ export type LotJudgment = {
   stageWait: StageWait | null;
   stored: StoredScenario;
   upcomingStage: UpcomingStage | null;
+};
+
+export type PricedRecords = {
+  bidInCents: number;
+  debtLine: CostLine | null;
+  scenario: Scenario;
+  stored: StoredScenario;
 };
 
 type StageJudgment = InferOutput<typeof stageJudgmentSchema>;

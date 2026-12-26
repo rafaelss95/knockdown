@@ -216,11 +216,11 @@ type DecisionItemProps = {
 
 type DecisionPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
-type VoteChipProps = { choice: VoteChoice | null; name: string };
-
 type VoteButtonsProps = {
   caption?: string | undefined;
   isBusy: boolean;
   label: string;
   onVote: (choice: VoteChoice) => Promise<boolean>;
 };
+
+type VoteChipProps = { choice: VoteChoice | null; name: string };

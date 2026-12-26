@@ -63,10 +63,10 @@ export function centsOrZero(form: FormData, name: string): number | null {
   return text.length === 0 ? 0 : parseCents(text);
 }
 
-export type FormSubmit = SubmitEvent<HTMLFormElement>;
-
-type SubmitLike = { currentTarget: EventTarget | null; preventDefault: () => void };
-
 export function formRequest<T extends FormSchema>(form: FormData, schema: T): FormValues<T> {
   return formValues(schema, (name) => formText(form, name));
 }
+
+export type FormSubmit = SubmitEvent<HTMLFormElement>;
+
+type SubmitLike = { currentTarget: EventTarget | null; preventDefault: () => void };

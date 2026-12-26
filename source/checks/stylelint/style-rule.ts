@@ -55,8 +55,8 @@ export function styleRuleName(plugin: stylelint.Plugin): string {
 
 export type StyleCheck = (root: Root, report: StyleReport) => void;
 
+export type StyleContainer = AtRule | Root | Rule;
+
 type StyleProblem = { fix?: () => void; message: string; node: Node };
 
 export type StyleReport = (problem: StyleProblem) => void;
-
-export type StyleContainer = AtRule | Root | Rule;

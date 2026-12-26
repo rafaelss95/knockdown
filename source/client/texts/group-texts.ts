@@ -1,4 +1,4 @@
-import { countedText } from '#source/client/texts/counted-text';
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function inviteDescription(groupName: string): string {

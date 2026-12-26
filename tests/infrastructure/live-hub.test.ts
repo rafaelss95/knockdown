@@ -12,13 +12,13 @@ import { noop } from '#source/client/design-system/noop';
 import { dependencies } from '#source/infrastructure/composition';
 import { LiveHub } from '#source/infrastructure/live-hub';
 import worker from '#source/infrastructure/worker';
-import { otherCity } from '#tests/support/fake';
+import { OTHER_CITY } from '#tests/support/fake';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const LIVE_URL = 'http://localhost/api/notifications/live';
 const OWNER_EMAIL = 'owner@example.test';
-const SOCKET_HEADERS = { Origin: 'http://localhost', Upgrade: 'websocket' };
+const socketHeaders = { Origin: 'http://localhost', Upgrade: 'websocket' };
 const SWITCHING_STATUS = 200;
 
 function recordingHubs(): RecordingHubs {
@@ -71,7 +71,7 @@ test('opens the live socket of the signed-in person only', async () => {
   const built = dependencies(environment);
   const plain = await openLiveSocket(new Request(LIVE_URL), hubs, built);
   expect(plain.status).toBe(HttpResponseStatus.MISSING);
-  const upgrade = { headers: SOCKET_HEADERS };
+  const upgrade = { headers: socketHeaders };
   const stranger = dependencies({ ...environment, DEVELOPMENT_EMAIL: 'stranger@example.test' });
   const refused = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, stranger);
   expect(refused.status).toBe(HttpResponseStatus.UNAUTHORIZED);
@@ -92,7 +92,7 @@ test('announces after a change that worked and not after a reading', async () =>
   expect(waited).toHaveLength(0);
   await worker.fetch(
     new Request('http://localhost/api/groups', {
-      body: JSON.stringify({ name: otherCity }),
+      body: JSON.stringify({ name: OTHER_CITY }),
       headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
       method: 'POST',
     }),
@@ -101,7 +101,7 @@ test('announces after a change that worked and not after a reading', async () =>
   );
   expect(waited).toHaveLength(1);
   const socket = await worker.fetch(
-    new Request(LIVE_URL, { headers: SOCKET_HEADERS }),
+    new Request(LIVE_URL, { headers: socketHeaders }),
     environment,
     context,
   );
@@ -164,7 +164,7 @@ test('refuses a live socket opened from another site', async () => {
   const { hubs, reached } = recordingHubs();
   const { environment } = await seededEnvironment(hubs);
   const answer = await openLiveSocket(
-    new Request(LIVE_URL, { headers: { ...SOCKET_HEADERS, Origin: 'https://other.example.test' } }),
+    new Request(LIVE_URL, { headers: { ...socketHeaders, Origin: 'https://other.example.test' } }),
     hubs,
     dependencies(environment),
   );

@@ -1,5 +1,6 @@
 {
   "copyFile": "source/client/copy.ts",
+  "copyFolders": ["source/client/texts"],
   "copyObjects": ["copy", "screenCopy"],
   "pages": [
     { "name": "account-deletion", "path": "/account/delete" },

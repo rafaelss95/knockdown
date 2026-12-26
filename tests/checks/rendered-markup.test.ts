@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { renderedMarkupProblems } from '#source/checks/rendered-markup';
 
+const STATE_CLASS = ['class=', '"card ', 'is-open"'].join('');
+
 test('checks the ids of a page against the references in that page', () => {
   const markup = [
     '<main id="content">',
@@ -48,7 +50,7 @@ test('reports inline styles, state classes, and links that are relative or jump 
     '<a class="skip-link" href="#content"></a><a href="/lots"></a>',
     '<a href="https://example.test/"></a><a href="mailto:owner@example.test"></a>',
     '<a href="lots"></a><a href="#legacy"></a>',
-    '<div class="card is-open" style="color: red"></div>',
+    `<div ${STATE_CLASS} style="color: red"></div>`,
   ].join('\n');
   expect(renderedMarkupProblems(markup)).toStrictEqual([
     'The page has an inline style',

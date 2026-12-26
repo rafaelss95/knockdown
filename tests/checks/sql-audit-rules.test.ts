@@ -3,7 +3,7 @@ import { softDeletedTables, sqlAuditProblems } from '#source/checks/sql-audit-ru
 import { migratedColumns } from '#tests/support/sqlite-database';
 
 const FILE_PATH = '/repository/source/adapters/database/sample-repository.ts';
-const fullInsert =
+const FULL_INSERT =
   "'INSERT INTO debts (id, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)'";
 
 function problemsOf(...queries: ReadonlyArray<string>): ReadonlyArray<string> {
@@ -13,7 +13,7 @@ function problemsOf(...queries: ReadonlyArray<string>): ReadonlyArray<string> {
 test('accepts stamped writes and reads that skip deleted rows', () => {
   expect(
     problemsOf(
-      fullInsert,
+      FULL_INSERT,
       `\`INSERT INTO \${table} (\${names}) SELECT 1\``,
       "'UPDATE debts SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE id = ?'",
       "'DELETE FROM notification_states WHERE person_id = ?'",

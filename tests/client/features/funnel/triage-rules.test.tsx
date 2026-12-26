@@ -23,7 +23,7 @@ import {
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { otherCity, sampleCity } from '#tests/support/fake';
+import { OTHER_CITY, SAMPLE_CITY } from '#tests/support/fake';
 import { required } from '#tests/support/required';
 
 const SECOND_EMAIL = 'second@example.test';
@@ -67,7 +67,7 @@ test('shows the rules of each column and edits the saved search', async () => {
   await waitFor(() => {
     expect(
       within(rules).getByRole('button', { name: startingWith(screenCopy.search.label) }),
-    ).toHaveTextContent(`TO, PI, ${sampleCity}, ${otherCity}`);
+    ).toHaveTextContent(`TO, PI, ${SAMPLE_CITY}, ${OTHER_CITY}`);
   });
   expect(screen.getByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeVisible();
 });
@@ -117,7 +117,7 @@ async function editSavedSearch(rules: HTMLElement): Promise<void> {
   typeInto(within(search).getByLabelText(screenCopy.address.states), 'to, pi');
   typeInto(
     within(search).getByLabelText(screenCopy.address.cities),
-    `${sampleCity}, , ${otherCity}`,
+    `${SAMPLE_CITY}, , ${OTHER_CITY}`,
   );
   fireEvent.click(
     within(search).getByRole('checkbox', { name: propertyKindLabel(PropertyKind.APARTMENT) }),

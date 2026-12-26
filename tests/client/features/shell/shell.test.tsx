@@ -13,15 +13,15 @@ import { appBar, openApplication as open, serveLocalWorker } from '#tests/client
 import { smallScreen } from '#tests/client/small-screen';
 import {
   fakePersonName,
-  familyGroupName,
-  partnersGroupName,
-  sampleCity,
+  FAMILY_GROUP_NAME,
+  PARTNERS_GROUP_NAME,
+  SAMPLE_CITY,
 } from '#tests/support/fake';
 import { importLots } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
-const CITY_GROUP_NAME = `${partnersGroupName} de ${sampleCity}`;
+const CITY_GROUP_NAME = `${PARTNERS_GROUP_NAME} de ${SAMPLE_CITY}`;
 const NEW_NAME = fakePersonName();
 const [, dataSection] = termsSections;
 
@@ -36,7 +36,7 @@ async function twoGroups(): Promise<TwoGroups> {
   const worker = serveLocalWorker();
   const owner = await signIn(worker.ports, 'owner@example.test');
   const first = await createGroup(worker.ports, owner, CITY_GROUP_NAME);
-  const second = await createGroup(worker.ports, owner, familyGroupName);
+  const second = await createGroup(worker.ports, owner, FAMILY_GROUP_NAME);
   return { first, owner, second, worker };
 }
 
@@ -250,11 +250,11 @@ test('switches the group from the selector beside the brand and keeps the screen
   const current = await screen.findByRole('menuitem', { name: CITY_GROUP_NAME });
   expect(current).toHaveAttribute('aria-current', 'true');
   expect(current).toHaveAttribute('href', `/groups/${first.id}/funnel`);
-  expect(screen.getByRole('menuitem', { name: familyGroupName })).toHaveAttribute(
+  expect(screen.getByRole('menuitem', { name: FAMILY_GROUP_NAME })).toHaveAttribute(
     'href',
     `/groups/${second.id}/funnel`,
   );
-  expect(screen.getByRole('menuitem', { name: familyGroupName })).not.toHaveAttribute(
+  expect(screen.getByRole('menuitem', { name: FAMILY_GROUP_NAME })).not.toHaveAttribute(
     'aria-current',
   );
   expect(screen.getByRole('menuitem', { name: copy.group.seeAll })).toHaveAttribute(
@@ -264,7 +264,7 @@ test('switches the group from the selector beside the brand and keeps the screen
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.keyDown(current, { key: 'Escape' });
   await waitFor(() => {
-    expect(screen.queryByRole('menuitem', { name: familyGroupName })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: FAMILY_GROUP_NAME })).toBeNull();
   });
 });
 
@@ -274,7 +274,7 @@ test('switches to the lots of another group from a lot page', async () => {
   const [opportunity] = await worker.ports.opportunities.forGroup(first.id);
   open(`/opportunities/${required(opportunity?.id)}`);
   fireEvent.click(await within(appBar()).findByRole('button', { name: CITY_GROUP_NAME }));
-  await expect(screen.findByRole('menuitem', { name: familyGroupName })).resolves.toHaveAttribute(
+  await expect(screen.findByRole('menuitem', { name: FAMILY_GROUP_NAME })).resolves.toHaveAttribute(
     'href',
     `/groups/${second.id}`,
   );

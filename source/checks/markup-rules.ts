@@ -4,7 +4,7 @@ import { CLIENT_FOLDER, isTsxFile, parsedScript } from '#source/checks/file-kind
 
 const DATA_VIEW_FILE = `${CLIENT_FOLDER}design-system${sep}data-view.tsx`;
 const BUTTON_FILE = `${CLIENT_FOLDER}design-system${sep}button.tsx`;
-const buttonClassPattern = /\bbutton\b|\bpill-button\b|\bicon-pill\b|\bicon-action\b/u;
+const BUTTON_CLASS_PATTERN = /\bbutton\b|\bpill-button\b|\bicon-pill\b|\bicon-action\b/u;
 
 export function markupProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isTsxFile(filePath) || !filePath.includes(CLIENT_FOLDER)) {
@@ -21,7 +21,7 @@ export function markupProblems(filePath: string, text: string): ReadonlyArray<st
       if (
         name === 'a' &&
         !filePath.endsWith(BUTTON_FILE) &&
-        buttonClassPattern.test(classNameOf(node, source) ?? '')
+        BUTTON_CLASS_PATTERN.test(classNameOf(node, source) ?? '')
       ) {
         problems.add(`${filePath} styles a link as a button instead of using ButtonLink`);
       }

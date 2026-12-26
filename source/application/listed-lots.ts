@@ -116,6 +116,6 @@ export const funnelLotSchema = object({
   }),
 });
 
-export type ListedLot = InferOutput<typeof listedLotSchema>;
-
 export type FunnelLot = InferOutput<typeof funnelLotSchema>;
+
+export type ListedLot = InferOutput<typeof listedLotSchema>;

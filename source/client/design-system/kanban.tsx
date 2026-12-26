@@ -26,7 +26,7 @@ enum MotionAxis {
 }
 
 const NEAR_END_IN_PIXELS = 400;
-const scrollingOverflow = /auto|scroll/u;
+const SCROLLING_OVERFLOW = /auto|scroll/u;
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
 const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;
 const restingPlace = { [MotionAxis.LEFT]: 0, [MotionAxis.TOP]: 0 } as const satisfies Record<
@@ -125,7 +125,7 @@ export function KanbanEnd(props: KanbanEndProps): ReactNode {
 
 function scrollerOf(element: HTMLElement): HTMLElement | null {
   let scroller = element.parentElement;
-  while (scroller != null && !scrollingOverflow.test(getComputedStyle(scroller).overflowY)) {
+  while (scroller != null && !SCROLLING_OVERFLOW.test(getComputedStyle(scroller).overflowY)) {
     scroller = scroller.parentElement;
   }
   return scroller;
@@ -188,7 +188,16 @@ function liftedTo(offset: KanbanOffset): LiftedCard {
   return { ...liftedCard, [MotionAxis.LEFT]: offset.left, [MotionAxis.TOP]: offset.top };
 }
 
-type KanbanProps = { children: ReactNode; isDragging: boolean };
+type KanbanCardProps = {
+  cardId: string;
+  children: ReactNode;
+  dragOffset: KanbanOffset | null;
+  isArriving: boolean;
+  isBusy: boolean;
+  isHighlighted: boolean;
+};
+
+type KanbanCardsProps = { children: ReactNode };
 
 type KanbanColumnProps = {
   children: ReactNode;
@@ -200,22 +209,13 @@ type KanbanColumnProps = {
   note: string;
 };
 
-type KanbanCardsProps = { children: ReactNode };
-
 type KanbanEndProps = { onReached: () => void };
 
-type KanbanSlotProps = { label: string };
-
-type KanbanCardProps = {
-  cardId: string;
-  children: ReactNode;
-  dragOffset: KanbanOffset | null;
-  isArriving: boolean;
-  isBusy: boolean;
-  isHighlighted: boolean;
-};
-
 type KanbanOffset = { left: number; top: number };
+
+type KanbanProps = { children: ReactNode; isDragging: boolean };
+
+type KanbanSlotProps = { label: string };
 
 type LiftedCard = {
   [MotionAxis.LEFT]: number;

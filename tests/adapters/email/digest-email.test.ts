@@ -6,17 +6,17 @@ import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
 import { Verdict } from '#source/domain/verdict';
 import {
-  otherStreetAddress,
-  sampleCity,
-  sampleFirstName,
-  sampleGroupName,
-  sampleStreetAddress,
+  OTHER_STREET_ADDRESS,
+  SAMPLE_CITY,
+  SAMPLE_FIRST_NAME,
+  SAMPLE_GROUP_NAME,
+  SAMPLE_STREET_ADDRESS,
 } from '#tests/support/fake';
 
 const BID_IN_CENTS = 7_855_678;
 const APPLICATION_URL = 'https://knockdown.example.test';
 const auction: DigestAuction = {
-  address: otherStreetAddress,
+  address: OTHER_STREET_ADDRESS,
   bidInCents: BID_IN_CENTS,
   opportunityId: 'lot-2',
   startsAt: '10:00',
@@ -30,9 +30,9 @@ function digest(overrides: Partial<Digest> = {}): Digest {
     belowTargetCount: 1,
     worthwhile: [
       {
-        address: sampleStreetAddress,
+        address: SAMPLE_STREET_ADDRESS,
         bidInCents: BID_IN_CENTS,
-        city: sampleCity,
+        city: SAMPLE_CITY,
         laterStageNumber: null,
         maximumBidInCents: 7_893_057,
         opportunityId: 'lot-1',
@@ -45,18 +45,18 @@ function digest(overrides: Partial<Digest> = {}): Digest {
 
 test('writes the subject and the text of the daily summary', () => {
   expect(
-    digestSubject(sampleGroupName, digest()).startsWith(`Knockdown · ${sampleGroupName}: 1 `),
+    digestSubject(SAMPLE_GROUP_NAME, digest()).startsWith(`Knockdown · ${SAMPLE_GROUP_NAME}: 1 `),
   ).toBe(true);
-  expect(digestSubject(sampleGroupName, digest({ worthwhile: [] }))).toMatch(/: 0 /u);
+  expect(digestSubject(SAMPLE_GROUP_NAME, digest({ worthwhile: [] }))).toMatch(/: 0 /u);
   const text = digestText(digest(), APPLICATION_URL);
-  expect(text).toContain(`${sampleStreetAddress}, ${sampleCity}`);
+  expect(text).toContain(`${SAMPLE_STREET_ADDRESS}, ${SAMPLE_CITY}`);
   expect(text).toContain('20,40%');
   expect(text).toMatch(/R\$\s78\.930,57/u);
   expect(text).toContain(`${APPLICATION_URL}/opportunities/lot-1`);
-  expect(text).toContain(`às 10:00: ${otherStreetAddress}`);
+  expect(text).toContain(`às 10:00: ${OTHER_STREET_ADDRESS}`);
   expect(
     digestText(digest({ auctions: [{ ...auction, startsAt: null }] }), APPLICATION_URL),
-  ).toContain(`2026: ${otherStreetAddress}`);
+  ).toContain(`2026: ${OTHER_STREET_ADDRESS}`);
   const sparse = digestText(
     digest({
       auctions: [],
@@ -78,7 +78,7 @@ test('writes the subject and the text of the daily summary', () => {
   expect(sparse).toContain('Rua C, 3:');
   expect(sparse).toContain('(só na praça 2)');
   expect(text).not.toContain('só na praça');
-  expect(sparse).not.toContain(otherStreetAddress);
+  expect(sparse).not.toContain(OTHER_STREET_ADDRESS);
 });
 
 test('builds the number formats only when it writes a summary, not when the Worker starts', async () => {
@@ -109,13 +109,13 @@ test('counts the e-mails the binding accepted and skips the refused ones', async
   await expect(
     notifier.sendDigest({
       digest: digest(),
-      groupName: sampleGroupName,
+      groupName: SAMPLE_GROUP_NAME,
       recipients: ['owner@example.test', 'refused@example.test'],
     }),
   ).resolves.toBe(1);
   expect(sent).toStrictEqual(['knockdown@example.test owner@example.test']);
   await expect(
-    silentNotifier().sendDigest({ digest: digest(), groupName: sampleGroupName, recipients: [] }),
+    silentNotifier().sendDigest({ digest: digest(), groupName: SAMPLE_GROUP_NAME, recipients: [] }),
   ).resolves.toBe(0);
 });
 
@@ -129,7 +129,7 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
   );
   const mail = {
     groupName: 'Exemplo',
-    inviterName: sampleFirstName,
+    inviterName: SAMPLE_FIRST_NAME,
     recipient: 'ana@example.test',
   };
   await expect(notifier.sendInvitation(mail)).resolves.toBe(InvitationDeliveryStatus.DELIVERED);
@@ -143,7 +143,7 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
     {
       subject: 'Knockdown · Convite para o grupo Exemplo',
       text: [
-        `${sampleFirstName} convidou você para o grupo Exemplo no Knockdown.`,
+        `${SAMPLE_FIRST_NAME} convidou você para o grupo Exemplo no Knockdown.`,
         '',
         `Entre com este e-mail em ${APPLICATION_URL}/groups?dialog=join-group para aceitar ou recusar.`,
         '',
@@ -153,8 +153,6 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
     },
   ]);
 });
-
-type EmailCopy = { subject: string; text: string; to: string };
 
 function refusingBinding(onSent: (message: SentMessage) => void): EmailBinding {
   return {
@@ -167,5 +165,7 @@ function refusingBinding(onSent: (message: SentMessage) => void): EmailBinding {
     },
   };
 }
+
+type EmailCopy = { subject: string; text: string; to: string };
 
 type SentMessage = Parameters<EmailBinding['send']>[0];

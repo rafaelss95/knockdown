@@ -14,14 +14,14 @@ const API_PREFIX = '/api/';
 const DEFAULT_PORT = 4600;
 const HANDSHAKE_SUFFIX = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const methodsWithoutBody = new Set(['GET', 'HEAD']);
-const port = Number(process.argv.at(-1)) || DEFAULT_PORT;
+const PORT = Number(process.argv.at(-1)) || DEFAULT_PORT;
 const ports = screenPorts();
 const { ownerEmail } = await recordScreenData(ports);
 const environment = { authenticate: developmentAuthentication(ownerEmail), ports };
 
 await preview({
   plugins: [{ configurePreviewServer: answerApi, name: 'screen-api' }],
-  preview: { port, strictPort: true },
+  preview: { port: PORT, strictPort: true },
 });
 
 function answerApi(server: PreviewServer): void {
@@ -58,7 +58,7 @@ async function webRequest(request: Connect.IncomingMessage): Promise<Request> {
     headers.set(name, String(value));
   }
   const method = request.method ?? 'GET';
-  return new Request(new URL(request.url ?? '/', `http://localhost:${String(port)}`), {
+  return new Request(new URL(request.url ?? '/', `http://localhost:${String(PORT)}`), {
     body: methodsWithoutBody.has(method) ? null : await bodyText(request),
     headers,
     method,

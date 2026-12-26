@@ -99,11 +99,11 @@ function LinkEntry({ isLocked, link, reading }: LinkEntryProps): ReactNode {
   );
 }
 
+type LinkEntryProps = { isLocked: boolean; link: string | undefined; reading: ListingReading };
+
 type NewLotFieldsProps = {
   groupId: string;
   lock?: LotLock | undefined;
   onLinkEntryChange?: ((isLinkEntry: boolean) => void) | undefined;
   saved?: Lot | null | undefined;
 };
-
-type LinkEntryProps = { isLocked: boolean; link: string | undefined; reading: ListingReading };

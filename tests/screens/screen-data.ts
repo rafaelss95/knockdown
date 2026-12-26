@@ -22,7 +22,7 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { Acceptance, Occupancy } from '#source/domain/sale-terms';
-import { fakeAddresses, fakeCompany, fakeSource, otherCity } from '#tests/support/fake';
+import { fakeAddresses, fakeCompany, fakeSource, OTHER_CITY } from '#tests/support/fake';
 import { importLots, trioGroup } from '#tests/support/lot-setup';
 import { groupWithPeople, sampleLot } from '#tests/support/ports';
 import {
@@ -86,7 +86,7 @@ function screenLots(): ReadonlyArray<Lot> {
   return fakeAddresses(LOT_COUNT).map((address, index) =>
     sampleLot({
       address,
-      city: index % propertyKinds.length === 0 ? otherCity : sampleLot().city,
+      city: index % propertyKinds.length === 0 ? OTHER_CITY : sampleLot().city,
       kind: propertyKinds[index % propertyKinds.length] ?? PropertyKind.HOUSE,
       priceInCents: FIRST_PRICE_IN_CENTS + index * PRICE_STEP_IN_CENTS,
       sourceIdentifier: String(FIRST_IDENTIFIER + index),

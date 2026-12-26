@@ -166,6 +166,8 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   }
 }
 
+type RowsShape = { columnCount: number; rowCount: number; variant: SkeletonVariant };
+
 type SkeletonColumnsProps = { columns: ReadonlyArray<number>; rows: ReadonlyArray<number> };
 
 type SkeletonHeadProps = { columns: ReadonlyArray<number>; variant: SkeletonVariant };
@@ -186,5 +188,3 @@ export type SkeletonShape = {
   sections?: ReadonlyArray<SkeletonSection> | undefined;
   variant: SkeletonVariant;
 };
-
-type RowsShape = { columnCount: number; rowCount: number; variant: SkeletonVariant };

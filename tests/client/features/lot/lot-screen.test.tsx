@@ -24,14 +24,14 @@ import { sectionNamed } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { sampleAddress } from '#tests/support/ports';
+import { SAMPLE_ADDRESS } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
-const CASE_NAMES = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC].map(
+const caseNames = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC].map(
   (scenarioCase) => scenarioCaseLabel(scenarioCase),
 );
 const COST_LINE = 'Reforma da cozinha';
-const LOT_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
+const LOT_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${SAMPLE_ADDRESS}`;
 const TICK_COUNT = 3;
 
 async function openReferenceLot(): Promise<ReferenceLot> {
@@ -70,7 +70,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   const sideCases = sectionNamed(screenCopy.scenario.cases);
   expect(within(sideCases).queryByRole('table')).toBeNull();
   expect(within(sideCases).queryByRole('button', { name: copy.view.table })).toBeNull();
-  for (const name of CASE_NAMES) {
+  for (const name of caseNames) {
     expect(within(sideCases).getByText(name)).toBeInTheDocument();
   }
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
@@ -83,7 +83,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   const casesHeading = screen.getByRole('heading', { level: 3, name: screenCopy.scenario.cases });
   const cases = required(casesHeading.parentElement?.querySelector<HTMLElement>('h3 + *'));
   expect(within(cases).queryByRole('table')).toBeNull();
-  for (const name of CASE_NAMES) {
+  for (const name of caseNames) {
     expect(within(cases).getByText(name)).toBeInTheDocument();
   }
   expect(screen.getAllByText(screenCopy.verdict.annualizedReturn).length).toBeGreaterThan(0);
@@ -198,9 +198,9 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
-type ReferenceLot = { groupId: string; opportunityId: string; requests: string[] };
-
 function figureValue(container: HTMLElement, label: string): Element | null {
   const term = [...container.querySelectorAll('dt')].find((each) => each.textContent === label);
   return term?.nextElementSibling ?? null;
 }
+
+type ReferenceLot = { groupId: string; opportunityId: string; requests: string[] };

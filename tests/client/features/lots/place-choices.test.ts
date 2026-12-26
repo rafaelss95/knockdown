@@ -8,17 +8,17 @@ import {
 } from '#source/client/features/lots/place-choices';
 import { stateNameOf } from '#source/client/texts/sentences';
 import {
-  coastCity,
-  nearbyCity,
-  otherNeighborhood,
-  sampleCity,
-  sampleNeighborhood,
+  COAST_CITY,
+  NEARBY_CITY,
+  OTHER_NEIGHBORHOOD,
+  SAMPLE_CITY,
+  SAMPLE_NEIGHBORHOOD,
 } from '#tests/support/fake';
 
 const places = [
-  { city: coastCity, neighborhoods: ['Centro'], state: 'AL' },
-  { city: sampleCity, neighborhoods: [otherNeighborhood, sampleNeighborhood], state: 'TO' },
-  { city: nearbyCity, neighborhoods: ['Centro'], state: 'TO' },
+  { city: COAST_CITY, neighborhoods: ['Centro'], state: 'AL' },
+  { city: SAMPLE_CITY, neighborhoods: [OTHER_NEIGHBORHOOD, SAMPLE_NEIGHBORHOOD], state: 'TO' },
+  { city: NEARBY_CITY, neighborhoods: ['Centro'], state: 'TO' },
 ] as const;
 
 function valuesOf(options: ReadonlyArray<SelectOption>): ReadonlyArray<string> {
@@ -40,24 +40,24 @@ test('offers the states of the known places and keeps a chosen state without lot
 
 test('offers the cities of the chosen state, or of every state, and keeps the chosen ones', () => {
   expect(valuesOf(cityChoices(places, 'TO', []))).toStrictEqual(
-    sortedNames([sampleCity, nearbyCity]),
+    sortedNames([SAMPLE_CITY, NEARBY_CITY]),
   );
   expect(valuesOf(cityChoices(places, '', []))).toStrictEqual(
-    sortedNames([coastCity, sampleCity, nearbyCity]),
+    sortedNames([COAST_CITY, SAMPLE_CITY, NEARBY_CITY]),
   );
-  expect(valuesOf(cityChoices(places, 'AL', [sampleCity]))).toStrictEqual(
-    sortedNames([coastCity, sampleCity]),
+  expect(valuesOf(cityChoices(places, 'AL', [SAMPLE_CITY]))).toStrictEqual(
+    sortedNames([COAST_CITY, SAMPLE_CITY]),
   );
 });
 
 test('offers the neighborhoods of the chosen cities once and drops the ones left behind', () => {
-  expect(valuesOf(neighborhoodChoices(places, 'TO', [sampleCity], []))).toStrictEqual(
-    sortedNames([otherNeighborhood, sampleNeighborhood]),
+  expect(valuesOf(neighborhoodChoices(places, 'TO', [SAMPLE_CITY], []))).toStrictEqual(
+    sortedNames([OTHER_NEIGHBORHOOD, SAMPLE_NEIGHBORHOOD]),
   );
   expect(valuesOf(neighborhoodChoices(places, '', [], []))).toStrictEqual(
-    sortedNames(['Centro', otherNeighborhood, sampleNeighborhood]),
+    sortedNames(['Centro', OTHER_NEIGHBORHOOD, SAMPLE_NEIGHBORHOOD]),
   );
   expect(
-    keptNeighborhoods(places, 'TO', [nearbyCity], ['Centro', sampleNeighborhood]),
+    keptNeighborhoods(places, 'TO', [NEARBY_CITY], ['Centro', SAMPLE_NEIGHBORHOOD]),
   ).toStrictEqual(['Centro']);
 });

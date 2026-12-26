@@ -66,10 +66,10 @@ const RATIO_DIGIT_COUNT = 2;
 const OPAQUE_HEX_LENGTH = 7;
 const ALPHA_DIGIT_POSITION = 7;
 const ICON_SELECTOR_PATTERN = /\.icon\b/u;
-const colorDeclarationPattern = /(--color-[a-z0-9-]+): ([^;]+);/gu;
-const colorTokenPattern = /^var\((--color-[a-z0-9-]+)\)$/u;
-const hexColorPattern = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/u;
-const lightDarkPattern = /^light-dark\((.+), (.+)\)$/u;
+const COLOR_DECLARATION_PATTERN = /(--color-[a-z0-9-]+): ([^;]+);/gu;
+const COLOR_TOKEN_PATTERN = /^var\((--color-[a-z0-9-]+)\)$/u;
+const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/u;
+const LIGHT_DARK_PATTERN = /^light-dark\((.+), (.+)\)$/u;
 const textTokens = [
   '--color-danger',
   '--color-emphasis',
@@ -104,17 +104,17 @@ function themeValues(): ThemeValues {
   const start = style.indexOf(':root {');
   const body = style.slice(start, style.indexOf('}', start));
   const raw = new Map<string, readonly [string, string]>();
-  for (const [, token = '', value = ''] of body.matchAll(colorDeclarationPattern)) {
-    const [, lightValue = value, darkValue = value] = lightDarkPattern.exec(value) ?? [];
+  for (const [, token = '', value = ''] of body.matchAll(COLOR_DECLARATION_PATTERN)) {
+    const [, lightValue = value, darkValue = value] = LIGHT_DARK_PATTERN.exec(value) ?? [];
     raw.set(token, [lightValue, darkValue]);
   }
   return raw;
 }
 
 function resolvedColor(raw: ThemeValues, theme: number, value: string): string | null {
-  const [, reference] = colorTokenPattern.exec(value) ?? [];
+  const [, reference] = COLOR_TOKEN_PATTERN.exec(value) ?? [];
   if (reference == null) {
-    return hexColorPattern.test(value) ? value : null;
+    return HEX_COLOR_PATTERN.test(value) ? value : null;
   }
   const referenced = raw.get(reference)?.[theme];
   return referenced == null ? null : resolvedColor(raw, theme, referenced);
@@ -153,7 +153,7 @@ function colorTokenOf(rule: Rule, properties: ReadonlyArray<string>): string | n
     if (node.type !== 'decl' || !properties.includes(node.prop)) {
       return;
     }
-    const [, name] = colorTokenPattern.exec(node.value) ?? [];
+    const [, name] = COLOR_TOKEN_PATTERN.exec(node.value) ?? [];
     token = name ?? null;
   });
   return token;
@@ -251,6 +251,8 @@ function ruleProblems(rule: Rule, themes: ReturnType<typeof themeBlocks>): Reado
   });
 }
 
+type ThemeValues = ReadonlyMap<string, readonly [string, string]>;
+
 type TokenPair = {
   background: string;
   foreground: string;
@@ -258,5 +260,3 @@ type TokenPair = {
   theme: string;
   tokens: ReadonlyMap<string, string>;
 };
-
-type ThemeValues = ReadonlyMap<string, readonly [string, string]>;

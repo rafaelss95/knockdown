@@ -241,7 +241,11 @@ function DealMembers(props: DealPanelProps): ReactNode {
   );
 }
 
+type DealNotesProps = { analysis: LotPageView['analysis'] };
+
 type DealPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type MemberFieldsProps = { member: DealMember };
 
 type MemberItemProps = {
   index: number;
@@ -250,10 +254,6 @@ type MemberItemProps = {
   view: LotPageView;
 };
 
-type OutsiderItemProps = { person: LotPageView['people'][number] };
-
-type DealNotesProps = { analysis: LotPageView['analysis'] };
-
 type MemberSummaryProps = { index: number; member: DealMember; view: LotPageView };
 
-type MemberFieldsProps = { member: DealMember };
+type OutsiderItemProps = { person: LotPageView['people'][number] };

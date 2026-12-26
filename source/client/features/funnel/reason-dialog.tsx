@@ -85,8 +85,8 @@ function problemsIn(view: BoardView, opportunityId: string | null): ReadonlyArra
   return view.problems?.opportunityId === opportunityId ? view.problems.problems : emptyProblems;
 }
 
+type MoveProblemsProps = { board: FunnelBoard };
+
 type PendingLotProps = { pending: PendingMove };
 
 type ReasonDialogProps = { board: FunnelBoard };
-
-type MoveProblemsProps = { board: FunnelBoard };

@@ -254,22 +254,6 @@ export function LotMenu(props: LotMenuProps): ReactNode {
   );
 }
 
-type AskedAction = { isOpen: boolean; request: LotActionRequest };
-
-export type LotActionHandler = (action: LotAction, item: ListedLot) => void;
-
-type LotActionRequest = { action: LotAction; items: ReadonlyArray<ListedLot>; onDone: () => void };
-
-type LotActions = {
-  feedback: ReactNode;
-  isRestoring: boolean;
-  start: (request: LotActionRequest) => void;
-};
-
-type LotMenuProps = { item: ListedLot; onAction: LotActionHandler };
-
-type Refusal = { problems: ReadonlyArray<string>; request: LotActionRequest };
-
 type ActionFeedbackProps = { flow: ActionFlow; groupId: string };
 
 type ActionFlow = {
@@ -289,6 +273,20 @@ type ActionWork = {
 
 type ArchiveDialogProps = { flow: ActionFlow; groupId: string; isOpen: boolean };
 
+type AskedAction = { isOpen: boolean; request: LotActionRequest };
+
+export type LotActionHandler = (action: LotAction, item: ListedLot) => void;
+
+type LotActionRequest = { action: LotAction; items: ReadonlyArray<ListedLot>; onDone: () => void };
+
+type LotActions = {
+  feedback: ReactNode;
+  isRestoring: boolean;
+  start: (request: LotActionRequest) => void;
+};
+
+type LotMenuProps = { item: ListedLot; onAction: LotActionHandler };
+
 type MoveDialogProps = {
   flow: ActionFlow;
   groupId: string;
@@ -297,3 +295,5 @@ type MoveDialogProps = {
 };
 
 type NamedLot = { id: string; title: string };
+
+type Refusal = { problems: ReadonlyArray<string>; request: LotActionRequest };

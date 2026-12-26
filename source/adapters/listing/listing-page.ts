@@ -11,13 +11,13 @@ const MAXIMUM_PAGE_LENGTH = 400_000;
 const FIRST_REDIRECT_STATUS = 300;
 const LAST_REDIRECT_STATUS = 399;
 const MAXIMUM_REDIRECT_COUNT = 5;
-const numericHostPattern = /^[\d.]+$|^0x/u;
+const NUMERIC_HOST_PATTERN = /^[\d.]+$|^0x/u;
 const pageTypes = ['application/xhtml+xml', 'text/html', 'text/plain'] as const;
 const privateSuffixes = ['internal', 'local', 'localhost'] as const;
-const blockTags =
+const BLOCK_TAGS =
   /<\/?(?:br|p|div|li|tr|td|th|h[1-6]|section|article|header|footer|dt|dd)\b[^>]*>/giu;
-const hiddenBlocks = /<(script|style|noscript|svg|template)\b[^>]*>[\s\S]*?<\/\1>/giu;
-const metaContent =
+const HIDDEN_BLOCKS = /<(script|style|noscript|svg|template)\b[^>]*>[\s\S]*?<\/\1>/giu;
+const META_CONTENT =
   /<meta\b[^>]*\b(?:property|name)=["'](?:og:title|og:description|description)["'][^>]*\bcontent=["']([^"']*)["'][^>]*>/giu;
 const entities: Readonly<Record<string, string>> = {
   amp: '&',
@@ -61,7 +61,7 @@ function isPublicHost(host: string): boolean {
   return (
     host.includes('.') &&
     !host.startsWith('[') &&
-    !numericHostPattern.test(host) &&
+    !NUMERIC_HOST_PATTERN.test(host) &&
     !privateSuffixes.some((suffix) => host === suffix || host.endsWith(`.${suffix}`))
   );
 }
@@ -115,10 +115,10 @@ async function boundedText(response: Response): Promise<string | null> {
 }
 
 export function pageText(html: string): string {
-  const meta = [...html.matchAll(metaContent)].map(([, content = '']) => content);
+  const meta = [...html.matchAll(META_CONTENT)].map(([, content = '']) => content);
   const body = html
-    .replaceAll(hiddenBlocks, ' ')
-    .replaceAll(blockTags, '\n')
+    .replaceAll(HIDDEN_BLOCKS, ' ')
+    .replaceAll(BLOCK_TAGS, '\n')
     .replaceAll(TAG_PATTERN, ' ');
   const lines: string[] = [];
   for (const text of decoded([...meta, body].join('\n')).split('\n')) {

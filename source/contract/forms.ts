@@ -3,7 +3,7 @@ import { email, maxLength, minLength, nullish, object, pipe, string, trim } from
 import { UnlimitedFieldError } from '#source/contract/unlimited-field-error';
 import { memberNamed } from '#source/domain/enum-member';
 import { TextKind, textLimits } from '#source/domain/field-limits';
-import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
+import { GroupSettingsProblem, MAXIMUM_GROUP_NAME_LENGTH } from '#source/domain/group';
 
 const EMAIL_PROBLEM = 'email';
 const EMPTY_TEXT = '';
@@ -26,7 +26,7 @@ export const groupNameForm = object({
     textSchema,
     trim(),
     minLength(MINIMUM_TEXT_LENGTH, GroupSettingsProblem.NAME),
-    maxLength(maximumGroupNameLength, GroupSettingsProblem.NAME),
+    maxLength(MAXIMUM_GROUP_NAME_LENGTH, GroupSettingsProblem.NAME),
   ),
 });
 export const memberForm = object({
@@ -96,6 +96,8 @@ function maximumLengthIn(name: string, checks: ReadonlyArray<Check>): number {
   throw new UnlimitedFieldError(`The form field ${name} has no maximum length.`);
 }
 
+type Check = { requirement: unknown; type: CheckType | null };
+
 export type FormField = {
   isRequired: boolean;
   kind: FieldKind;
@@ -106,5 +108,3 @@ export type FormField = {
 export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>;
 
 export type FormValues<T extends FormSchema> = InferOutput<T>;
-
-type Check = { requirement: unknown; type: CheckType | null };

@@ -156,6 +156,20 @@ export const Wizard = {
   Why: WizardWhy,
 } as const;
 
+type GridNote = { tag: string; text: string };
+
+type LegendEntry = { fill: FillLevel; name: string; note: string };
+
+type LegendListProps = { entries: ReadonlyArray<LegendEntry> };
+
+type NoteGridProps = { notes: ReadonlyArray<GridNote> };
+
+type NumberedStep = { name: string; note: string };
+
+type NumberedStepsProps = { firstNumber: number; steps: ReadonlyArray<NumberedStep> };
+
+type WizardAsideProps = { children: ReactNode; eyebrow?: string | undefined; title: string };
+
 type WizardCardProps = {
   actions: ReactNode;
   children: ReactNode;
@@ -164,20 +178,6 @@ type WizardCardProps = {
   title: string;
 };
 
-type WizardAsideProps = { children: ReactNode; eyebrow?: string | undefined; title: string };
-
 type WizardTextProps = { children: ReactNode };
 
 type WizardWhyProps = { children: ReactNode; title: string };
-
-type NoteGridProps = { notes: ReadonlyArray<GridNote> };
-
-type GridNote = { tag: string; text: string };
-
-type LegendListProps = { entries: ReadonlyArray<LegendEntry> };
-
-type LegendEntry = { fill: FillLevel; name: string; note: string };
-
-type NumberedStepsProps = { firstNumber: number; steps: ReadonlyArray<NumberedStep> };
-
-type NumberedStep = { name: string; note: string };

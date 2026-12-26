@@ -166,19 +166,19 @@ function defaultScenario(
   };
 }
 
-type GroupRecords<T> = { recordsOf: (opportunity: Opportunity) => T };
-
 type DiligenceRecords = {
   answers: ReadonlyArray<ChecklistAnswer>;
   reviews: ReadonlyArray<StoredReview>;
   versions: ReadonlyArray<LotVersion>;
 };
 
+type GroupRecords<T> = { recordsOf: (opportunity: Opportunity) => T };
+
 type ListedRecords = JudgingRecords & MemberRecords;
+
+export type LotRecords = DiligenceRecords & ListedRecords;
 
 type MemberRecords = {
   fieldRecords: ReadonlyArray<FieldVersion>;
   members: ReadonlyArray<DealMember>;
 };
-
-export type LotRecords = DiligenceRecords & ListedRecords;

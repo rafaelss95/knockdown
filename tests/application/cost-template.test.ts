@@ -7,14 +7,14 @@ import { CostGroup } from '#source/domain/cost-line';
 import { PropertyKind } from '#source/domain/lot';
 import { importedLot, lineOf } from '#tests/support/assumed-lot';
 import { groupAssumptions, RENOVATION_IN_CENTS } from '#tests/support/assumption-setup';
-import { otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import { OTHER_NEIGHBORHOOD, SAMPLE_CITY, SAMPLE_NEIGHBORHOOD } from '#tests/support/fake';
 import { ownerGroup } from '#tests/support/lot-setup';
 
 const PRICE_PER_SQUARE_METER_IN_CENTS = 250_000;
 const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
 const URBAN_SALE_PRICE_IN_CENTS = 11_062_500;
 const cityWidePrice = {
-  city: sampleCity,
+  city: SAMPLE_CITY,
   neighborhood: '',
   pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
   state: 'TO',
@@ -25,7 +25,7 @@ test('estimates the sale price and the renovation from the area of the lot', asy
     groupAssumptions({
       cityPrices: [
         {
-          city: ` ${sampleCity.toLowerCase()} `,
+          city: ` ${SAMPLE_CITY.toLowerCase()} `,
           neighborhood: '',
           pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
           state: 'to',
@@ -76,7 +76,12 @@ test('refuses a city price without a two-letter state', async () => {
       group.id,
       groupAssumptions({
         cityPrices: [
-          { city: sampleCity, neighborhood: '', pricePerSquareMeterInCents: 1, state: 'Tocantins' },
+          {
+            city: SAMPLE_CITY,
+            neighborhood: '',
+            pricePerSquareMeterInCents: 1,
+            state: 'Tocantins',
+          },
         ],
       }),
     ),
@@ -88,10 +93,10 @@ test('prefers the price of the neighborhood of the lot over the price of its cit
     groupAssumptions({
       cityPrices: [
         cityWidePrice,
-        { ...cityWidePrice, neighborhood: otherNeighborhood, pricePerSquareMeterInCents: 1 },
+        { ...cityWidePrice, neighborhood: OTHER_NEIGHBORHOOD, pricePerSquareMeterInCents: 1 },
         {
           ...cityWidePrice,
-          neighborhood: ` ${sampleNeighborhood.toLowerCase()} `,
+          neighborhood: ` ${SAMPLE_NEIGHBORHOOD.toLowerCase()} `,
           pricePerSquareMeterInCents: 200_000,
         },
       ],
@@ -106,8 +111,8 @@ test('falls back to the price of the city when the neighborhood has none', async
     groupAssumptions({
       cityPrices: [
         {
-          city: sampleCity,
-          neighborhood: otherNeighborhood,
+          city: SAMPLE_CITY,
+          neighborhood: OTHER_NEIGHBORHOOD,
           pricePerSquareMeterInCents: 1,
           state: 'TO',
         },

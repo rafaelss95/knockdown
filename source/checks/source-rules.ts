@@ -4,7 +4,6 @@ import { deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
 import { clientStyleText, styleEntryProblems } from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
-import { copyNumberProblems } from '#source/checks/copy-number-rules';
 import { customPropertyNameProblems } from '#source/checks/custom-property-rules';
 import {
   designSystemProblems,
@@ -27,7 +26,6 @@ import { testTextProblems } from '#source/checks/test-text-rules';
 import { workflowStepProblems } from '#source/checks/workflow-step-rules';
 
 const fileInspections = [
-  copyNumberProblems,
   designSystemProblems,
   deviceWordProblems,
   endpointProblems,

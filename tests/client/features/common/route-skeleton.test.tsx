@@ -8,14 +8,12 @@ import { RouteShapeContext, RouteSkeleton } from '#source/client/features/common
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
-import { sampleCity, sampleStreetAddress } from '#tests/support/fake';
+import { SAMPLE_CITY, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
 
 const FIRST_PRICE_IN_CENTS = 9_000_000;
 const SECOND_PRICE_IN_CENTS = 8_000_000;
-const LOT_PRICES_IN_CENTS = [FIRST_PRICE_IN_CENTS, SECOND_PRICE_IN_CENTS] as const;
+const lotPricesInCents = [FIRST_PRICE_IN_CENTS, SECOND_PRICE_IN_CENTS] as const;
 const STORED_ROW_COUNT = 2;
-
-type SkeletonShapes = { hasCards: boolean; hasTable: boolean };
 
 function watchSkeletons(): SkeletonShapes {
   const shapes = { hasCards: false, hasTable: false };
@@ -49,12 +47,12 @@ test('replays the rows the lots showed on the last visit', async () => {
   const worker = serveLocalWorker();
   const client = apiClient(worker.ports);
   const groupPath = await newGroupPath(client);
-  for (const priceInCents of LOT_PRICES_IN_CENTS) {
+  for (const priceInCents of lotPricesInCents) {
     await client.post(`${groupPath}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
+      address: SAMPLE_STREET_ADDRESS,
+      city: SAMPLE_CITY,
       kind: 'apartment',
-      neighborhood: sampleCity,
+      neighborhood: SAMPLE_CITY,
       priceInCents,
       saleType: 'judicial',
       state: 'to',
@@ -62,7 +60,7 @@ test('replays the rows the lots showed on the last visit', async () => {
   }
   saveListView(ListScreen.LOTS, ListView.TABLE);
   openApplication(groupPath.replace('/api', ''));
-  await expect(screen.findAllByRole('row')).resolves.toHaveLength(LOT_PRICES_IN_CENTS.length + 1);
+  await expect(screen.findAllByRole('row')).resolves.toHaveLength(lotPricesInCents.length + 1);
   cleanup();
   const rowCounts = new Set<number>();
   new MutationObserver(() => {
@@ -70,7 +68,7 @@ test('replays the rows the lots showed on the last visit', async () => {
   }).observe(document.body, { childList: true, subtree: true });
   openApplication(groupPath.replace('/api', ''));
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
-  expect([...rowCounts].find((count) => count > 0)).toBe(LOT_PRICES_IN_CENTS.length);
+  expect([...rowCounts].find((count) => count > 0)).toBe(lotPricesInCents.length);
 });
 
 test('keeps only the stored parts of a shape that make sense', () => {
@@ -99,3 +97,5 @@ test('keeps only the stored parts of a shape that make sense', () => {
     expect(draw()).toBe(route.shape.rowCount);
   }
 });
+
+type SkeletonShapes = { hasCards: boolean; hasTable: boolean };

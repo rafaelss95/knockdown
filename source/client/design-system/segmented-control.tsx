@@ -29,11 +29,11 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
   );
 }
 
+type SegmentOption<T extends string> = { label: string; value: T };
+
 type SegmentedControlProps<T extends string> = {
   label: string;
   onChange: (value: T) => void;
   options: ReadonlyArray<SegmentOption<T>>;
   value: T;
 };
-
-type SegmentOption<T extends string> = { label: string; value: T };

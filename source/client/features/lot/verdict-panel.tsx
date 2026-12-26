@@ -186,8 +186,8 @@ function StageVerdicts({ analysis }: VerdictPanelProps): ReactNode {
   );
 }
 
-type VerdictPanelProps = { analysis: LotAnalysis };
+type NeighborhoodComparison = Exclude<LotAnalysis['neighborhoodComparison'], null>;
 
 type NeighborhoodNoteProps = { comparison: NeighborhoodComparison; isWellAbove: boolean };
 
-type NeighborhoodComparison = Exclude<LotAnalysis['neighborhoodComparison'], null>;
+type VerdictPanelProps = { analysis: LotAnalysis };

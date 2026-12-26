@@ -19,7 +19,7 @@ const RETRY_WAIT_IN_MILLISECONDS = 5000;
 const LAST_REQUEST_COUNT = 2;
 const FAILURE_COUNT = 4;
 const FOREIGN_LIST = 'nome;idade\nAna;30\n';
-const SAVED_STATES = ['TO', 'PI'];
+const savedStates = ['TO', 'PI'];
 
 async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
   const { groupId, worker } = await workerGroup();
@@ -133,10 +133,10 @@ test('says when the daily check of the CAIXA list runs for the saved states', as
     maximumPriceInCents: null,
     minimumDiscountInBasisPoints: null,
     saleTypes: [],
-    states: SAVED_STATES,
+    states: savedStates,
   });
   openApplication(`/groups/${groupPath.replace('/api/groups/', '')}/import`);
-  await expect(screen.findByText(listDownloadPendingText(SAVED_STATES))).resolves.toBeVisible();
+  await expect(screen.findByText(listDownloadPendingText(savedStates))).resolves.toBeVisible();
 });
 
 test('shows the expected format and the last run of the group', async () => {

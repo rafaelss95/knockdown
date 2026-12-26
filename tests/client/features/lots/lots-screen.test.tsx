@@ -34,8 +34,8 @@ import { ReachedObserver } from '#tests/client/reached-observer';
 import { workerGroup, workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, joinGroup, newGroupPath, newHouse } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { sampleCity, sampleGroupName, sampleStreetAddress } from '#tests/support/fake';
-import { numberedLots, sampleAddress, sampleLot } from '#tests/support/ports';
+import { SAMPLE_CITY, SAMPLE_GROUP_NAME, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
+import { numberedLots, SAMPLE_ADDRESS, sampleLot } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
 const LONG_LIST_COUNT = 52;
@@ -73,7 +73,7 @@ test('starts an empty group with the way to add a lot', async () => {
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toHaveTextContent(
     copy.lot.title,
   );
-  expect(screen.getByRole('heading', { level: 2, name: sampleGroupName })).toBeVisible();
+  expect(screen.getByRole('heading', { level: 2, name: SAMPLE_GROUP_NAME })).toBeVisible();
   expect(screen.getByText(copy.lot.empty)).toBeVisible();
   expect(within(appBar()).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
     'href',
@@ -106,13 +106,13 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
   expect(screen.getByRole('columnheader', { name: copy.lot.description })).toBeVisible();
   const row = required(title.closest('tr'));
-  expect(row).toHaveTextContent(`${sampleCity} · TO`);
+  expect(row).toHaveTextContent(`${SAMPLE_CITY} · TO`);
   expect(row).toHaveTextContent('R$ 90.000,00');
   expect(row).toHaveTextContent(
     `${outcomeLabel(DecisionOutcome.OPEN)} · ${funnelColumnLabel(FunnelColumn.DISCOVERED)}`,
   );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
-  const lotName = `${propertyKindLabel(PropertyKind.HOUSE)} · ${sampleStreetAddress}`;
+  const lotName = `${propertyKindLabel(PropertyKind.HOUSE)} · ${SAMPLE_STREET_ADDRESS}`;
   const menuName = lotActionsLabel(lotName);
   fireEvent.click(within(row).getByRole('button', { name: menuName }));
   fireEvent.click(await screen.findByRole('menuitem', { name: moveLotsTitle(1) }));
@@ -297,9 +297,9 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   fireEvent.click(screen.getByRole('button', { name: copy.view.table }));
   const apartmentName = startingWith(propertyKindLabel(PropertyKind.APARTMENT));
   fireEvent.click(screen.getByRole('link', { name: apartmentName }));
-  const map = await screen.findByRole('link', { name: startingWith(sampleAddress) });
+  const map = await screen.findByRole('link', { name: startingWith(SAMPLE_ADDRESS) });
   expect(map.getAttribute('href')).toContain(
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sampleAddress)}`,
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SAMPLE_ADDRESS)}`,
   );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

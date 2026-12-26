@@ -189,12 +189,12 @@ function movedCard(
   };
 }
 
+type CardMove = { reason: string; to: FunnelColumn };
+
+type HeldMove = { isHeld: boolean; reason: string; to: FunnelColumn };
+
 type LotMoveRequest = RequestedMove & SelectionRequest;
 
 type RequestedMove = { reason: string; to: FunnelColumn };
 
 type SelectionRequest = { opportunityIds: ReadonlyArray<string> };
-
-type HeldMove = { isHeld: boolean; reason: string; to: FunnelColumn };
-
-type CardMove = { reason: string; to: FunnelColumn };

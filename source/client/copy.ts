@@ -1,4 +1,4 @@
-import { countedText, groupedNumber } from '#source/client/texts/counted-text';
+import { countedText, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import { problemTexts } from '#source/client/texts/problem-texts';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { IMPORT_FILE_RETENTION_DAY_COUNT } from '#source/domain/import-file';
@@ -48,6 +48,7 @@ export const copy = {
     failedHelp:
       'Seus lances e os dados do grupo estão salvos. Nada foi alterado no lote. Se o problema continuar, tente de novo ou volte para a lista de lotes.',
     failedTitle: 'Algo deu errado do nosso lado',
+    firstTitle: 'Knockdown',
     loading: 'Carregando…',
     missingPageHelp:
       'O endereço pode estar errado ou a página foi movida. Seus lotes, lances e dados do grupo continuam salvos.',

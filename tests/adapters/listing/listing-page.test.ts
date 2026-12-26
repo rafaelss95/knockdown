@@ -5,7 +5,7 @@ import { required } from '#tests/support/required';
 const HUGE_PAGE_LENGTH = 3_000_000;
 const MAXIMUM_PAGE_LENGTH = 400_000;
 const MOVED_STATUS = 302;
-const PRIVATE_ADDRESSES = [
+const privateAddresses = [
   'ftp://example.test/item',
   'http://10.0.0.1/admin',
   'http://127.1/admin',
@@ -53,7 +53,7 @@ test('follows a redirect only to a public address and reads only a page', async 
   await expect(listingPageSource(redirected).text('https://example.test/old')).resolves.toContain(
     'Cidade Exemplo/TO',
   );
-  for (const location of PRIVATE_ADDRESSES) {
+  for (const location of privateAddresses) {
     const inward = vi.fn<typeof fetch>(() =>
       Promise.resolve(
         new Response(null, { headers: { Location: location }, status: MOVED_STATUS }),

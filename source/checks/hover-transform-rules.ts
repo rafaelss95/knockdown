@@ -3,14 +3,14 @@ const UNTOUCHABLE_PATTERN = /\bpointer-events:\s*none\b/u;
 const TRANSFORM_PATTERN = /(?:^|;|\s)transform:/u;
 const HOVERED_CHILD_PATTERN = /:hover\s+(.+)$/u;
 const COMBINATOR_PATTERN = /\s+|>|\+|~/u;
-const rulePattern = /([^{}]+)\{([^{}]*)\}/gu;
+const RULE_PATTERN = /([^{}]+)\{([^{}]*)\}/gu;
 
 export function hoverTransformProblems(style: string): ReadonlyArray<string> {
   const pointerless = new Set<string>();
   const moved = new Set<string>();
   for (const [, prelude = '', body = ''] of style
     .replaceAll(COMMENT_PATTERN, ' ')
-    .matchAll(rulePattern)) {
+    .matchAll(RULE_PATTERN)) {
     const selectors = prelude.split(',').map((part) => part.trim());
     addAll(pointerless, UNTOUCHABLE_PATTERN.test(body) ? selectors : []);
     addAll(moved, TRANSFORM_PATTERN.test(body) ? hoverTargets(selectors) : []);

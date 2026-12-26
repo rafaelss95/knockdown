@@ -179,8 +179,6 @@ test('shows the problem when the lots cannot be archived', async () => {
   await expect(screen.findByText(required(problemTexts.archived))).resolves.toBeVisible();
 });
 
-type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };
-
 test('marks an archived lot on its page and restores it from there', async () => {
   const { groupId, ports } = await groupWithThreeLots();
   const [first = ''] = streets;
@@ -198,3 +196,5 @@ test('marks an archived lot on its page and restores it from there', async () =>
   });
   await expect(ports.opportunities.find(lotId)).resolves.toMatchObject({ archive: null });
 });
+
+type DirectArchive = { archivedAt: string; groupId: string; ports: Ports; street: string };

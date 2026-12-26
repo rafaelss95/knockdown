@@ -30,7 +30,7 @@ import { openApplication } from '#tests/client/local-worker';
 import { lotRows } from '#tests/client/lot-rows';
 import { workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
-import { coastCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import { COAST_CITY, SAMPLE_CITY, SAMPLE_NEIGHBORHOOD } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
 
 const MINIMUM_BEDROOM_COUNT = 2;
@@ -128,29 +128,29 @@ async function toggleKinds(kinds: HTMLElement): Promise<void> {
 
 test('filters by state, cities, neighborhoods, garage, and floor and clears the search', async () => {
   const { groupId } = await workerGroupWithLots([sampleLot()]);
-  openApplication(`/groups/${groupId}?city=${encoded(coastCity)}`);
+  openApplication(`/groups/${groupId}?city=${encoded(COAST_CITY)}`);
   fireEvent.click(await screen.findByRole('button', { name: filterCountText(1) }));
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: screenCopy.filter.title }),
   );
-  expect(within(sheet).getByLabelText(screenCopy.address.city)).toHaveTextContent(coastCity);
+  expect(within(sheet).getByLabelText(screenCopy.address.city)).toHaveTextContent(COAST_CITY);
   await chooseOption(within(sheet).getByLabelText(screenCopy.address.state), stateNameOf('TO'));
   expect(within(sheet).getByLabelText(screenCopy.address.city)).toHaveTextContent(
     screenCopy.filter.anyChoice,
   );
-  await toggleOptions(within(sheet).getByLabelText(screenCopy.address.city), [sampleCity]);
+  await toggleOptions(within(sheet).getByLabelText(screenCopy.address.city), [SAMPLE_CITY]);
   await toggleOptions(within(sheet).getByLabelText(screenCopy.address.neighborhood), [
-    sampleNeighborhood,
+    SAMPLE_NEIGHBORHOOD,
   ]);
   expect(within(sheet).getByLabelText(screenCopy.address.neighborhood)).toHaveTextContent(
-    sampleNeighborhood,
+    SAMPLE_NEIGHBORHOOD,
   );
   await chooseOption(within(sheet).getByLabelText(screenCopy.property.garage), atLeastText(1));
   typeInto(within(sheet).getByLabelText(screenCopy.property.floor), '2');
   fireEvent.click(within(sheet).getByRole('button', { name: screenCopy.filter.apply }));
   await waitFor(() => {
     expect(location.search).toBe(
-      `?state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&parking=1&floor=2`,
+      `?state=TO&city=${encoded(SAMPLE_CITY)}&neighborhood=${encoded(SAMPLE_NEIGHBORHOOD)}&parking=1&floor=2`,
     );
   });
   await waitFor(() => {
@@ -162,7 +162,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
   await waitFor(() => {
     expect(location.search).toBe(
-      `?state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&search=10000&parking=1&floor=2`,
+      `?state=TO&city=${encoded(SAMPLE_CITY)}&neighborhood=${encoded(SAMPLE_NEIGHBORHOOD)}&search=10000&parking=1&floor=2`,
     );
   });
   await waitFor(() => {
@@ -171,7 +171,7 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.clearSearch }));
   await waitFor(() => {
     expect(location.search).toBe(
-      `?state=TO&city=${encoded(sampleCity)}&neighborhood=${encoded(sampleNeighborhood)}&parking=1&floor=2`,
+      `?state=TO&city=${encoded(SAMPLE_CITY)}&neighborhood=${encoded(SAMPLE_NEIGHBORHOOD)}&parking=1&floor=2`,
     );
   });
   expect(screen.queryByRole('button', { name: screenCopy.filter.clearSearch })).toBeNull();

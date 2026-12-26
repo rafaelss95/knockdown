@@ -11,7 +11,7 @@ import {
   listingSuggestionSchema,
 } from '#source/domain/listing-reading';
 
-const privateHost =
+const PRIVATE_HOST =
   /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|\[?::1\]?$|0\.)/u;
 
 export async function readListing(
@@ -45,7 +45,7 @@ function publicLink(text: string): string | null {
   try {
     const url = new URL(text.trim());
     const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
-    return isWeb && !privateHost.test(url.hostname) ? String(url) : null;
+    return isWeb && !PRIVATE_HOST.test(url.hostname) ? String(url) : null;
   } catch {
     return null;
   }
@@ -56,6 +56,6 @@ export const listingReadingSchema = object({
   suggestions: listSchema(listingSuggestionSchema),
 });
 
-export type ListingRequest = { link: string; text: string };
-
 export type ListingReading = InferOutput<typeof listingReadingSchema>;
+
+export type ListingRequest = { link: string; text: string };

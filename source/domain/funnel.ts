@@ -216,8 +216,6 @@ function verdictMove(verdict: Verdict): FunnelMove | null {
   }
 }
 
-export type FunnelMove = { reason: MoveReason; to: FunnelColumn };
-
 export type CardFacts = {
   bidProgressStatus: BidProgressStatus | null;
   criticalTaskCount: number;
@@ -229,5 +227,7 @@ export type CardFacts = {
   triageOutcome: DecisionOutcome;
   verdict: Verdict;
 };
+
+export type FunnelMove = { reason: MoveReason; to: FunnelColumn };
 
 export type Settlement = { column: FunnelColumn; moves: ReadonlyArray<FunnelMove> };

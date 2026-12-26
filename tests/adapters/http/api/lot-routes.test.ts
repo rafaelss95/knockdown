@@ -15,7 +15,7 @@ import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
 import { totalOf } from '#source/domain/total';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, HOUSE_PRICE_IN_CENTS, jsonOf, newGroupPath } from '#tests/support/api-client';
-import { sampleCity } from '#tests/support/fake';
+import { SAMPLE_CITY } from '#tests/support/fake';
 import { lotClient, newLotPath, problemsOf } from '#tests/support/lot-client';
 import { testPorts } from '#tests/support/ports';
 import { required } from '#tests/support/required';
@@ -36,7 +36,7 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   const lotPath = await newLotPath(client, groupPath);
   const view = await jsonOf(lotViewSchema, client.get(lotPath));
   expect(view.opportunity.lot).toMatchObject({
-    city: sampleCity,
+    city: SAMPLE_CITY,
     priceInCents: HOUSE_PRICE_IN_CENTS,
     state: 'TO',
   });

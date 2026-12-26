@@ -37,8 +37,8 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const MAXIMUM_QUOTE_LENGTH = 60;
 const MAXIMUM_TEXT_LENGTH = textLimits[TextKind.LINE].maximumLength;
 const MAXIMUM_DESCRIPTION_LENGTH = textLimits[TextKind.DESCRIPTION].maximumLength;
-const money = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
-const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
+const MONEY = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
+const AREA = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
 const kindWords = [
   { kind: PropertyKind.APARTMENT, pattern: /\bapartamento\b/iu },
   { kind: PropertyKind.HOUSE, pattern: /\bcasa\b/iu },
@@ -59,12 +59,12 @@ const saleTypeWords = [
 const amountPatterns = [
   {
     field: ListingField.APPRAISAL,
-    pattern: new RegExp(String.raw`valor\s+de\s+avalia[çc][ãa]o\s*:?\s*${money}`, 'iu'),
+    pattern: new RegExp(String.raw`valor\s+de\s+avalia[çc][ãa]o\s*:?\s*${MONEY}`, 'iu'),
   },
   {
     field: ListingField.PRICE,
     pattern: new RegExp(
-      String.raw`(?:lance\s+(?:inicial|m[íi]nimo)|valor\s+m[íi]nimo|pre[çc]o\s+m[íi]nimo|venda\s+direta)\s*:?\s*${money}`,
+      String.raw`(?:lance\s+(?:inicial|m[íi]nimo)|valor\s+m[íi]nimo|pre[çc]o\s+m[íi]nimo|venda\s+direta)\s*:?\s*${MONEY}`,
       'iu',
     ),
   },
@@ -73,14 +73,14 @@ const areaPatterns = [
   {
     field: ListingField.PRIVATE_AREA,
     pattern: new RegExp(
-      String.raw`(?:[áa]rea\s+privativa\s*(?:de\s*)?:?\s*${area}|${area}\s*(?:de\s+)?[áa]rea\s+privativa)`,
+      String.raw`(?:[áa]rea\s+privativa\s*(?:de\s*)?:?\s*${AREA}|${AREA}\s*(?:de\s+)?[áa]rea\s+privativa)`,
       'iu',
     ),
   },
   {
     field: ListingField.TOTAL_AREA,
     pattern: new RegExp(
-      String.raw`(?:[áa]rea\s+(?:total|do\s+terreno|de)\s*:?\s*${area}|${area}\s*(?:de\s+)?[áa]rea\s+total)`,
+      String.raw`(?:[áa]rea\s+(?:total|do\s+terreno|de)\s*:?\s*${AREA}|${AREA}\s*(?:de\s+)?[áa]rea\s+total)`,
       'iu',
     ),
   },
@@ -102,8 +102,8 @@ const textPatterns = [
 const descriptionPatterns = [
   { field: ListingField.DESCRIPTION, pattern: /\bdescri[çc][ãa]o\s*:\s*([^\n]+)/iu },
 ] as const satisfies ReadonlyArray<FieldPattern>;
-const cityPattern = /\b[Cc]idade\s*:\s*([A-Za-zÀ-ÿ' ]+?)\s*[/-]\s*([A-Z]{2})\b/u;
-const headingCityPattern = /\b([A-ZÀ-Ý][A-ZÀ-Ý' ]{2,})\s*\/\s*([A-Z]{2})\b/u;
+const CITY_PATTERN = /\b[Cc]idade\s*:\s*([A-Za-zÀ-ÿ' ]+?)\s*[/-]\s*([A-Z]{2})\b/u;
+const HEADING_CITY_PATTERN = /\b([A-ZÀ-Ý][A-ZÀ-Ý' ]{2,})\s*\/\s*([A-Z]{2})\b/u;
 const groundFloorPatterns = [
   { field: ListingField.FLOOR, pattern: /\bt[ée]rreo\b/iu },
 ] as const satisfies ReadonlyArray<FieldPattern>;
@@ -186,7 +186,7 @@ function firstWord(field: ListingField, found: ReadonlyArray<FoundWord>): Listin
 }
 
 function citySuggestions(text: string): ListingSuggestion[] {
-  const city = cityPattern.exec(text) ?? headingCityPattern.exec(text);
+  const city = CITY_PATTERN.exec(text) ?? HEADING_CITY_PATTERN.exec(text);
   if (city == null) {
     return [];
   }
@@ -255,6 +255,6 @@ type FoundWord = { index: number; quote: string; value: PropertyKind | SaleType 
 
 type KindWord = { kind: PropertyKind; pattern: RegExp };
 
-type SaleTypeWord = { pattern: RegExp; saleType: SaleType };
-
 export type ListingSuggestion = InferOutput<typeof listingSuggestionSchema>;
+
+type SaleTypeWord = { pattern: RegExp; saleType: SaleType };

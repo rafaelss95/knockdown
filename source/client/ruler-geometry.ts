@@ -51,6 +51,6 @@ export function rulerGeometry(analysis: RuledAnalysis): RulerGeometry | null {
 
 export type RuledAnalysis = Pick<ListedLot['analysis'], 'evaluation'>;
 
-type Segment = { start: number; width: number };
-
 export type RulerGeometry = { bid: Segment; costs: Segment; isLoss: boolean; profit: Segment };
+
+type Segment = { start: number; width: number };

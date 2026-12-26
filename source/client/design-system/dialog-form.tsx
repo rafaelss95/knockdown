@@ -82,6 +82,8 @@ export const DialogForm = {
   Root: DialogFormRoot,
 } as const;
 
+type DialogActionsProps = { children: ReactNode };
+
 type DialogCancelProps = { onClick: () => void };
 
 type DialogFormProps = {
@@ -92,5 +94,3 @@ type DialogFormProps = {
   onEdit?: (() => void) | undefined;
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<unknown> | void;
 };
-
-type DialogActionsProps = { children: ReactNode };

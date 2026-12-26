@@ -47,7 +47,7 @@ import { panelSection } from '#tests/client/sections';
 import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
-import { exampleGroupName, sampleGroupName } from '#tests/support/fake';
+import { EXAMPLE_GROUP_NAME, SAMPLE_GROUP_NAME } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
@@ -59,12 +59,12 @@ const PAIR_COUNT = 2;
 const PARTNER_EMAIL = 'partner@example.test';
 const PENDING_TITLE = startingWith(screenCopy.invitation.pendingTitle);
 const TRIO_COUNT = 3;
-const VOTER_NAMES = ['first', 'second', 'third'] as const;
+const voterNames = ['first', 'second', 'third'] as const;
 
 async function openMembers(): Promise<string> {
   const { groupId } = await workerGroup();
   openApplication(`/groups/${groupId}/settings`);
-  await screen.findByRole('heading', { level: 1, name: sampleGroupName });
+  await screen.findByRole('heading', { level: 1, name: SAMPLE_GROUP_NAME });
   return groupId;
 }
 
@@ -75,7 +75,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   expect(location.pathname).toBe(`/groups/${groupId}/settings`);
   expect(screen.queryByRole('heading', { name: PENDING_TITLE })).toBeNull();
   const invite = await openDialog(document.body, screenCopy.invitation.byEmail);
-  expect(within(invite).getByText(inviteDescription(sampleGroupName))).toBeVisible();
+  expect(within(invite).getByText(inviteDescription(SAMPLE_GROUP_NAME))).toBeVisible();
   expect(within(invite).getByText(screenCopy.invitation.hint)).toBeVisible();
   const email = within(invite).getByLabelText(copy.account.email);
   expect(email).toHaveAttribute('placeholder', copy.account.emailPlaceholder);
@@ -148,18 +148,18 @@ test('lets the admin rename the group and shows the admin in the summary', async
   const edit = await openDialog(document.body, copy.group.edit);
   expect(within(edit).getByText(copy.group.editNote)).toBeVisible();
   const name = within(edit).getByLabelText(copy.group.nameLabel);
-  expect(name).toHaveValue(sampleGroupName);
+  expect(name).toHaveValue(SAMPLE_GROUP_NAME);
   expect(within(edit).getByText(copy.group.nameHint)).toBeVisible();
   typeInto(name, ' ');
   fireEvent.submit(required(name.closest('form')));
   await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(
     required(problemTexts['group-name']),
   );
-  typeInto(name, exampleGroupName);
+  typeInto(name, EXAMPLE_GROUP_NAME);
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await expect(
-    screen.findByRole('heading', { level: 1, name: exampleGroupName }),
+    screen.findByRole('heading', { level: 1, name: EXAMPLE_GROUP_NAME }),
   ).resolves.toBeVisible();
   await expect(screen.findByText(copy.group.renamed)).resolves.toBeVisible();
 });
@@ -171,7 +171,7 @@ test('shows a partner the group without the way to edit it', async () => {
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(
-    screen.findByRole('heading', { level: 1, name: sampleGroupName }),
+    screen.findByRole('heading', { level: 1, name: SAMPLE_GROUP_NAME }),
   ).resolves.toBeVisible();
   expect(screen.getByText(groupSummaryText(PAIR_COUNT, OWNER_NAME))).toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.edit })).toBeNull();
@@ -275,7 +275,7 @@ test('lists the decisions of the group with their rule, votes, and outcome', asy
     `/opportunities/${opportunity.id}`,
   );
   expect(panel).toHaveTextContent(decisionRuleText(decisionRuleLabel(DecisionRule.EVERYONE)));
-  expect(panel).toHaveTextContent(voteNamesText(VOTER_NAMES, [], []));
+  expect(panel).toHaveTextContent(voteNamesText(voterNames, [], []));
   expect(panel).toHaveTextContent(
     withAnyShortDate((date) =>
       decisionOutcomeText(DecisionOutcome.APPROVED, DecisionSubject.SET_CEILING, date, []),

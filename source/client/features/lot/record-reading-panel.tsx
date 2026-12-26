@@ -335,12 +335,6 @@ function RecordTextFields({ onRead }: RecordTextFieldsProps): ReactNode {
 
 type AlertListProps = { alerts: ReadonlyArray<AlertEntry> };
 
-type ReadingFieldsProps = { reading: RecordReadingRequest };
-
-type RecordReadingPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
-type RiskSummaryProps = { level: RiskLevel };
-
 type FlagFieldsProps = {
   flags: ReadonlyArray<RecordFlag>;
   onChange: (change: FlagsChange) => void;
@@ -348,4 +342,10 @@ type FlagFieldsProps = {
 
 type FlagsChange = (current: ReadonlyArray<RecordFlag>) => ReadonlyArray<RecordFlag>;
 
+type ReadingFieldsProps = { reading: RecordReadingRequest };
+
+type RecordReadingPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
 type RecordTextFieldsProps = { onRead: (text: string) => void };
+
+type RiskSummaryProps = { level: RiskLevel };

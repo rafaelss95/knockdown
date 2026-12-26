@@ -102,8 +102,6 @@ export const todaySummarySchema = object({
   worthwhileLaterCount: number(),
 });
 
-export type TodaySummary = InferOutput<typeof todaySummarySchema>;
-
 type DigestAnalysis = {
   judgment: LotJudgment['judgment'];
   stageJudgments: LotJudgment['stageJudgments'];
@@ -111,3 +109,5 @@ type DigestAnalysis = {
 };
 
 export type DigestEntry = { analysis: DigestAnalysis; opportunity: Opportunity };
+
+export type TodaySummary = InferOutput<typeof todaySummarySchema>;

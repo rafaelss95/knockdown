@@ -410,7 +410,18 @@ Why: the owner wanted to hear about good lots without opening the app. Cloudflar
 
 An assumption the group left empty uses a system default, and the lot shows the source "system default".
 
-The defaults are a target return of 20% on total cost, 90% of the appraisal value as the sale price, 12 months to the sale, an auctioneer commission of 5% (none in a CAIXA direct sale), a property transfer tax of 3%, R$ 3,000.00 for deed and registration, R$ 200.00 of renovation per square meter and none on a plot of land, R$ 300.00 of condominium fee a month for an apartment and none for other kinds, R$ 80.00 of municipal property tax a month, a brokerage of 6% on the sale, and income tax of 15% on the gain.
+The defaults are:
+
+- A target return of 20% on total cost
+- 90% of the appraisal value as the sale price, 12 months after the purchase
+- An auctioneer commission of 5%, and none in a CAIXA direct sale
+- A property transfer tax of 3%
+- R$ 3,000.00 for deed and registration
+- R$ 200.00 of renovation per square meter, and none on a plot of land
+- R$ 300.00 of condominium fee a month for an apartment, and none for other kinds
+- R$ 80.00 of municipal property tax a month
+- A brokerage of 6% on the sale
+- Income tax of 15% on the gain
 
 The verdict moves no card until the group saves its own target.
 

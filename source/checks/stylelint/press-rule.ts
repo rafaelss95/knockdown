@@ -1,7 +1,7 @@
 import { styleRule } from '#source/checks/stylelint/style-rule';
 
 const ACTIVE = ':active';
-const pseudoElementPattern = /::(?:after|before)$/u;
+const PSEUDO_ELEMENT_PATTERN = /::(?:after|before)$/u;
 export const pressRule = styleRule('press-feedback', (root, report) => {
   const pressed: string[] = [];
   root.walkRules((rule) => {
@@ -18,7 +18,7 @@ export const pressRule = styleRule('press-feedback', (root, report) => {
       if (selector.includes(ACTIVE)) {
         continue;
       }
-      const target = selector.replace(pseudoElementPattern, '');
+      const target = selector.replace(PSEUDO_ELEMENT_PATTERN, '');
       if (pressed.some((active) => active.startsWith(`${target}${ACTIVE}`))) {
         continue;
       }

@@ -202,15 +202,15 @@ type CitySpellings = {
 
 type CountedSpelling = readonly [string, number];
 
+export type KnownPlace = InferOutput<typeof knownPlaceSchema>;
+
 type NeighborhoodBenchmark = { lotCount: number; medianInCents: number };
 
 export type NeighborhoodBenchmarks = ReadonlyMap<string, NeighborhoodBenchmark>;
 
-export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };
-
-export type KnownPlace = InferOutput<typeof knownPlaceSchema>;
-
 export type NeighborhoodComparison = InferOutput<typeof neighborhoodComparisonSchema>;
+
+export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };
 
 export type PricedLot = {
   appraisalValueInCents: number | null;

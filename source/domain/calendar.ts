@@ -1,5 +1,5 @@
-const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/u;
-const clockTimePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
+const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
+const CLOCK_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const CALENDAR_DATE_LENGTH = 10;
 const AUCTION_TIME_ZONE = '-03:00';
 const AUCTION_CLOCK_SHIFT_IN_MILLISECONDS = -10_800_000;
@@ -7,7 +7,7 @@ export const DAY_IN_MILLISECONDS = 86_400_000;
 export const DAILY_RUN_CLOCK_TIME = '06:00';
 
 export function isCalendarDate(text: string): boolean {
-  if (!calendarDatePattern.test(text)) {
+  if (!CALENDAR_DATE_PATTERN.test(text)) {
     return false;
   }
   const date = new Date(`${text}T00:00:00.000Z`);
@@ -15,7 +15,7 @@ export function isCalendarDate(text: string): boolean {
 }
 
 export function isClockTime(text: string): boolean {
-  return clockTimePattern.test(text);
+  return CLOCK_TIME_PATTERN.test(text);
 }
 
 export function auctionDateOf(isoTime: string): string {

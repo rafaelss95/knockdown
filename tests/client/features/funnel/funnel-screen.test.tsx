@@ -41,10 +41,10 @@ import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { fakeAddresses } from '#tests/support/fake';
-import { addressedLots, sampleAddress } from '#tests/support/ports';
+import { addressedLots, SAMPLE_ADDRESS } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
-const CARD_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${sampleAddress}`;
+const CARD_TITLE = `${propertyKindLabel(PropertyKind.APARTMENT)} · ${SAMPLE_ADDRESS}`;
 const CARD_VERDICTS = anyOf(
   [Verdict.BELOW_TARGET, Verdict.INCOMPLETE, Verdict.LOSS, Verdict.WORTHWHILE].map((verdict) =>
     verdictLabel(verdict),
@@ -82,7 +82,7 @@ test('drags a card forward to the column under the pointer', async () => {
   await waitFor(() => {
     expect(
       within(columnNamed(copy.funnel.laneTriage)).queryByRole('link', {
-        name: containing(sampleAddress),
+        name: containing(SAMPLE_ADDRESS),
       }),
     ).toBeNull();
   });
@@ -116,7 +116,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   });
   expect(
     within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
-      name: containing(sampleAddress),
+      name: containing(SAMPLE_ADDRESS),
     }),
   ).toBeVisible();
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
@@ -152,14 +152,14 @@ test('asks why before a card is discarded and lists it with the discarded lots',
     await screen.findByRole('dialog', { name: copy.funnel.discardedLots }),
   );
   const discardedCard = within(sheet)
-    .getByRole('link', { name: containing(sampleAddress) })
+    .getByRole('link', { name: containing(SAMPLE_ADDRESS) })
     .closest('li');
   expect(discardedCard?.querySelector('.thumbnail')).not.toBeNull();
   const [owner] = people;
   await waitFor(() => {
     expect(
       within(sheet)
-        .getByRole('link', { name: containing(sampleAddress) })
+        .getByRole('link', { name: containing(SAMPLE_ADDRESS) })
         .closest('li'),
     ).toHaveTextContent(discardedByText(required(owner?.displayName), DISCARD_REASON));
   });
@@ -220,7 +220,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   await waitFor(() => {
     expect(
       within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
-        name: containing(sampleAddress),
+        name: containing(SAMPLE_ADDRESS),
       }),
     ).toBeVisible();
   });

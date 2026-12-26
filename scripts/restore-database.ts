@@ -2,8 +2,8 @@ import { interactiveWrangler, writtenDeployConfiguration } from '#scripts/cloudf
 import { DATABASE_NAME, deploySettings, restorePointFrom } from '#source/checks/deployment';
 
 const settings = deploySettings(process.env);
-const restorePoint = restorePointFrom(process.argv);
-if (settings == null || restorePoint == null) {
+const RESTORE_POINT = restorePointFrom(process.argv);
+if (settings == null || RESTORE_POINT == null) {
   process.stderr.write(
     'Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and pass --bookmark=<bookmark> or --timestamp=<time>.\n',
   );
@@ -15,7 +15,7 @@ if (settings == null || restorePoint == null) {
     'time-travel',
     'restore',
     DATABASE_NAME,
-    restorePoint,
+    RESTORE_POINT,
     '--config',
     configurationFile,
   ]);

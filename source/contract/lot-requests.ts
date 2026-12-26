@@ -45,7 +45,7 @@ const PROFESSION_PROBLEM = 'profession';
 const RECORD_READING_PROBLEM = 'record-reading';
 const SALE_TERMS_PROBLEM = 'sale-terms';
 const STATE_PROBLEM = 'state';
-const statePattern = /^[A-Z]{2}$/u;
+const STATE_PATTERN = /^[A-Z]{2}$/u;
 export const parseChecklistRequest: RequestReader<ChecklistRequest> = fieldsReader(
   object({
     answerStatus: enumField(ChecklistAnswerStatus, CHECKLIST_PROBLEM),
@@ -128,7 +128,7 @@ export const parseNewLotRequest: RequestReader<NewLotRequest> = requestReader(
   }),
   (fields) => {
     const state = fields.state.toUpperCase();
-    if (!statePattern.test(state)) {
+    if (!STATE_PATTERN.test(state)) {
       throw new ValidationError([STATE_PROBLEM]);
     }
     return { ...fields, state };

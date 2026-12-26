@@ -16,7 +16,7 @@ import { SaleType } from '#source/domain/diligence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
-import { otherCity, otherNeighborhood, sampleCity } from '#tests/support/fake';
+import { OTHER_CITY, OTHER_NEIGHBORHOOD, SAMPLE_CITY } from '#tests/support/fake';
 
 const AUCTION_DAY_COUNT = 7;
 const MINIMUM_AREA = 5000;
@@ -24,11 +24,10 @@ const MAXIMUM_PRICE = 30_000_000;
 const MINIMUM_DISCOUNT = 3000;
 const ROOM_COUNT = 2;
 const MANY = 2;
-
 const filter = {
   ...emptyListFilter(),
   auctionDayCount: AUCTION_DAY_COUNT,
-  cities: [sampleCity, otherCity],
+  cities: [SAMPLE_CITY, OTHER_CITY],
   columns: [FunnelColumn.DISCOVERED],
   floorNumber: 0,
   hasElevator: true,
@@ -41,7 +40,7 @@ const filter = {
   minimumBedroomCount: ROOM_COUNT,
   minimumDiscountInBasisPoints: MINIMUM_DISCOUNT,
   minimumParkingSpaceCount: 1,
-  neighborhoods: [otherNeighborhood],
+  neighborhoods: [OTHER_NEIGHBORHOOD],
   saleTypes: [SaleType.JUDICIAL],
   state: 'TO',
   verdicts: [Verdict.WORTHWHILE, Verdict.LOSS],
@@ -56,9 +55,9 @@ test('turns every active filter into a chip that removes only itself', () => {
     propertyKindLabel(PropertyKind.APARTMENT),
     expect.any(String),
     `${screenCopy.address.state}: ${stateNameOf('TO')}`,
-    `${screenCopy.address.city}: ${sampleCity}`,
-    `${screenCopy.address.city}: ${otherCity}`,
-    `${screenCopy.address.neighborhood}: ${otherNeighborhood}`,
+    `${screenCopy.address.city}: ${SAMPLE_CITY}`,
+    `${screenCopy.address.city}: ${OTHER_CITY}`,
+    `${screenCopy.address.neighborhood}: ${OTHER_NEIGHBORHOOD}`,
     auctionWithinText(AUCTION_DAY_COUNT),
     `${screenCopy.filter.price}: ${rangeText(null, formatWholeMoney(MAXIMUM_PRICE))}`,
     `${screenCopy.filter.area}: ${rangeText(formatArea(MINIMUM_AREA), null)}`,
@@ -72,9 +71,9 @@ test('turns every active filter into a chip that removes only itself', () => {
     screenCopy.filter.unknownKeptChip,
   ]);
   const [verdictChip] = chips;
-  const cityChip = chips.find((chip) => chip.label.includes(sampleCity));
+  const cityChip = chips.find((chip) => chip.label.includes(SAMPLE_CITY));
   expect(verdictChip?.remaining.verdicts).toStrictEqual([Verdict.LOSS]);
-  expect(cityChip?.remaining.cities).toStrictEqual([otherCity]);
+  expect(cityChip?.remaining.cities).toStrictEqual([OTHER_CITY]);
   expect(chips.at(-1)?.remaining).toStrictEqual({ ...filter, isUnknownKept: false });
   expect(filterChips(emptyListFilter())).toStrictEqual([]);
 });

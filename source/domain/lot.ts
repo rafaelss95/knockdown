@@ -258,13 +258,13 @@ export const savedSearchSchema = object({
   states: listSchema(string()),
 });
 
+export type Lot = InferOutput<typeof lotSchema>;
+
+export type LotFieldValue = number | SaleType | null;
+
 type MeasuredLot = {
   privateAreaInSquareDecimeters: number | null;
   totalAreaInSquareDecimeters: number | null;
 };
-
-export type LotFieldValue = number | SaleType | null;
-
-export type Lot = InferOutput<typeof lotSchema>;
 
 export type SavedSearch = InferOutput<typeof savedSearchSchema>;

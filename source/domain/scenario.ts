@@ -168,6 +168,15 @@ export const scenarioEvaluationSchema = object({
   result: nullable(scenarioResultSchema),
 });
 
+type AmountsBeforeTax = {
+  carryingInCents: number;
+  costBeforeTaxInCents: number;
+  itemizedInCents: number;
+  untaxedInCents: ReadonlyArray<number>;
+};
+
+export type MissingInput = InferOutput<typeof missingInputSchema>;
+
 export type Scenario = {
   costLines: ReadonlyArray<CostLine>;
   monthsToSale: number | null;
@@ -175,15 +184,6 @@ export type Scenario = {
   targetProfitInCents: number;
 };
 
-export type MissingInput = InferOutput<typeof missingInputSchema>;
-
 export type ScenarioEvaluation = InferOutput<typeof scenarioEvaluationSchema>;
 
 export type ScenarioResult = InferOutput<typeof scenarioResultSchema>;
-
-type AmountsBeforeTax = {
-  carryingInCents: number;
-  costBeforeTaxInCents: number;
-  itemizedInCents: number;
-  untaxedInCents: ReadonlyArray<number>;
-};

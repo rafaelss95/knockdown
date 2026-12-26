@@ -87,6 +87,8 @@ export const pilotMetricsSchema = object({
   weeklyTriageCounts: listSchema(weekCountSchema),
 });
 
+type PilotBid = { amountInCents: number; ceilingInCents: number | null };
+
 type PilotInput = {
   bids: ReadonlyArray<PilotBid>;
   creations: ReadonlyArray<TimedEvent>;
@@ -95,10 +97,8 @@ type PilotInput = {
   triageDecisions: ReadonlyArray<TimedEvent>;
 };
 
-type PilotBid = { amountInCents: number; ceilingInCents: number | null };
+export type PilotMetrics = InferOutput<typeof pilotMetricsSchema>;
 
 export type TimedEvent = { at: string; opportunityId: string };
-
-export type PilotMetrics = InferOutput<typeof pilotMetricsSchema>;
 
 type WeekCount = InferOutput<typeof weekCountSchema>;

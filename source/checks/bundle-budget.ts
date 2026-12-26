@@ -11,11 +11,11 @@ const FONT_BUDGET_IN_KILOBYTES = 35;
 const HEADER_RULE_LIMIT = 100;
 const HEADERS_FILE = '_headers';
 const STYLESHEET_BUDGET_IN_KILOBYTES = 10;
-const entryScriptPattern = /<script[^>]+src="\/assets\/(?<name>[^"]+\.js)"/u;
-const headerRulePattern = /^\/(?<path>.+)$/gmu;
-const preloadedScriptPattern =
+const ENTRY_SCRIPT_PATTERN = /<script[^>]+src="\/assets\/(?<name>[^"]+\.js)"/u;
+const HEADER_RULE_PATTERN = /^\/(?<path>.+)$/gmu;
+const PRELOADED_SCRIPT_PATTERN =
   /<link[^>]+rel="modulepreload"[^>]+href="\/assets\/(?<name>[^"]+\.js)"/gu;
-const stylesheetPattern = /<link[^>]+href="\/assets\/(?<name>[^"]+\.css)"/gu;
+const STYLESHEET_PATTERN = /<link[^>]+href="\/assets\/(?<name>[^"]+\.css)"/gu;
 
 enum BundlePart {
   CHUNK = 'a chunk loaded on demand',
@@ -26,12 +26,12 @@ enum BundlePart {
 
 export async function bundleProblems(distributionFolder: string): Promise<ReadonlyArray<string>> {
   const page = readFileSync(join(distributionFolder, 'index.html'), 'utf8');
-  const entry = entryScriptPattern.exec(page)?.groups?.name;
+  const entry = ENTRY_SCRIPT_PATTERN.exec(page)?.groups?.name;
   if (entry == null) {
     return [`${distributionFolder}/index.html loads no script from ${ASSETS_FOLDER}`];
   }
-  const firstScripts = new Set([entry, ...namesIn(page, preloadedScriptPattern)]);
-  const stylesheets = new Set(namesIn(page, stylesheetPattern));
+  const firstScripts = new Set([entry, ...namesIn(page, PRELOADED_SCRIPT_PATTERN)]);
+  const stylesheets = new Set(namesIn(page, STYLESHEET_PATTERN));
   const assetsFolder = join(distributionFolder, ASSETS_FOLDER);
   const files: BundleFile[] = [];
   for (const name of readdirSync(assetsFolder)) {
@@ -119,7 +119,7 @@ function headerProblems(
   const path = join(distributionFolder, HEADERS_FILE);
   const headers = existsSync(path) ? readFileSync(path, 'utf8') : '';
   const rules = new Set(
-    [...headers.matchAll(headerRulePattern)].map((match) => match.groups?.path),
+    [...headers.matchAll(HEADER_RULE_PATTERN)].map((match) => match.groups?.path),
   );
   const problems = firstFiles.flatMap((name) =>
     rules.has(`${ASSETS_FOLDER}/${name}`)

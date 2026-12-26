@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { lookUpPostalCode } from '#source/adapters/places/postal-codes';
-import { sampleCity } from '#tests/support/fake';
+import { SAMPLE_CITY } from '#tests/support/fake';
 import { required } from '#tests/support/required';
 
 const MISSING_STATUS = 404;
@@ -13,7 +13,12 @@ test('asks the next provider until one returns a whole address', async () => {
       throw new TypeError('Offline.');
     },
     (): Response =>
-      Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua Nova', uf: 'to' }),
+      Response.json({
+        bairro: 'Centro',
+        localidade: SAMPLE_CITY,
+        logradouro: 'Rua Nova',
+        uf: 'to',
+      }),
   ];
   const address = await lookUpPostalCode('49000000', (url) => {
     asked.push(new URL(url).host);
@@ -22,7 +27,7 @@ test('asks the next provider until one returns a whole address', async () => {
   });
   expect(asked).toStrictEqual(['viacep.com.br', 'brasilapi.com.br', 'opencep.com']);
   expect(address).toStrictEqual({
-    city: sampleCity,
+    city: SAMPLE_CITY,
     neighborhood: 'Centro',
     state: 'TO',
     street: 'Rua Nova',

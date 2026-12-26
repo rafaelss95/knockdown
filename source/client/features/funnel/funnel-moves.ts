@@ -233,14 +233,23 @@ export function cardOf(
   return cards.find((card) => card.item.opportunity.id === opportunityId) ?? null;
 }
 
-export type FunnelLane = {
-  columns: ReadonlyArray<FunnelColumn>;
-  label: string;
-  note: string;
-  target: FunnelColumn;
+type BoardContext = {
+  groupId: string;
+  onMoved: () => void;
+  setAnnouncement: (text: string) => void;
+  setPlacements: (change: (current: Placements) => Placements) => void;
+  view: Store<BoardView>;
 };
 
-export type LaneCard = { column: FunnelColumn; item: FunnelLot };
+export type BoardView = {
+  busyId: string | null;
+  chooserId: string | null;
+  movedId: string | null;
+  pending: PendingMove | null;
+  problems: CardProblems | null;
+};
+
+type CardProblems = { opportunityId: string; problems: ReadonlyArray<string> };
 
 export type FunnelBoard = {
   choose: (opportunityId: string) => void;
@@ -252,6 +261,13 @@ export type FunnelBoard = {
   view: Store<BoardView>;
 };
 
+export type FunnelLane = {
+  columns: ReadonlyArray<FunnelColumn>;
+  label: string;
+  note: string;
+  target: FunnelColumn;
+};
+
 export type FunnelMoves = {
   announcement: string;
   board: FunnelBoard;
@@ -259,30 +275,14 @@ export type FunnelMoves = {
   lanes: ReadonlyMap<FunnelColumn, ReadonlyArray<LaneCard>>;
 };
 
-export type BoardView = {
-  busyId: string | null;
-  chooserId: string | null;
-  movedId: string | null;
-  pending: PendingMove | null;
-  problems: CardProblems | null;
-};
+export type LaneCard = { column: FunnelColumn; item: FunnelLot };
 
 type LoadedLots = { lots: ReadonlyArray<FunnelLot>; source: ReadonlyArray<FunnelLot> };
+
+type MoveAnswer = { column: FunnelColumn; waiting: Placement };
+
+export type PendingMove = { card: LaneCard; to: FunnelColumn };
 
 type Placement = { column: FunnelColumn; isWaiting: boolean };
 
 type Placements = ReadonlyMap<string, ReadonlyArray<Placement>>;
-
-type MoveAnswer = { column: FunnelColumn; waiting: Placement };
-
-type CardProblems = { opportunityId: string; problems: ReadonlyArray<string> };
-
-export type PendingMove = { card: LaneCard; to: FunnelColumn };
-
-type BoardContext = {
-  groupId: string;
-  onMoved: () => void;
-  setAnnouncement: (text: string) => void;
-  setPlacements: (change: (current: Placements) => Placements) => void;
-  view: Store<BoardView>;
-};

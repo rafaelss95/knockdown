@@ -263,7 +263,21 @@ export const Menu = {
   Root: MenuRoot,
 } as const;
 
+type AnchoredMenuProps = {
+  anchor: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  isOpen: boolean;
+  label: string;
+  onClose: () => void;
+};
+
 type ButtonTriggerProps = { icon: IconComponent | undefined; label: string };
+
+type IconTriggerProps = {
+  icon: IconComponent | undefined;
+  label: string;
+  tooltip: string | undefined;
+};
 
 type IdentityCardProps = {
   action: ReactNode;
@@ -272,6 +286,24 @@ type IdentityCardProps = {
   name: string;
   note: string;
 };
+
+type MenuActionProps = {
+  children: ReactNode;
+  description?: string | undefined;
+  icon?: IconComponent | undefined;
+  onClick: () => void;
+};
+
+type MenuLinkProps = {
+  children: ReactNode;
+  href: string;
+  isCurrent?: boolean | undefined;
+  isQuiet?: boolean | undefined;
+  secondaryAction?: MenuSecondaryAction | undefined;
+  trailingIcon?: IconComponent | undefined;
+};
+
+type MenuNoteProps = { children: ReactNode };
 
 type MenuProps = {
   align?: MenuAlignment | undefined;
@@ -284,19 +316,7 @@ type MenuProps = {
   tooltip?: string | undefined;
 };
 
-type AnchoredMenuProps = {
-  anchor: RefObject<HTMLElement | null>;
-  children: ReactNode;
-  isOpen: boolean;
-  label: string;
-  onClose: () => void;
-};
-
-type IconTriggerProps = {
-  icon: IconComponent | undefined;
-  label: string;
-  tooltip: string | undefined;
-};
+type MenuSecondaryAction = { icon: IconComponent; label: string; onClick: () => void };
 
 type MenuTriggerProps = {
   icon?: IconComponent | undefined;
@@ -304,23 +324,3 @@ type MenuTriggerProps = {
   look: MenuTriggerLook;
   tooltip?: string | undefined;
 };
-
-type MenuLinkProps = {
-  children: ReactNode;
-  href: string;
-  isCurrent?: boolean | undefined;
-  isQuiet?: boolean | undefined;
-  secondaryAction?: MenuSecondaryAction | undefined;
-  trailingIcon?: IconComponent | undefined;
-};
-
-type MenuSecondaryAction = { icon: IconComponent; label: string; onClick: () => void };
-
-type MenuActionProps = {
-  children: ReactNode;
-  description?: string | undefined;
-  icon?: IconComponent | undefined;
-  onClick: () => void;
-};
-
-type MenuNoteProps = { children: ReactNode };

@@ -81,8 +81,8 @@ test('keeps the chosen lot tab in the address', async () => {
   });
 });
 
-const routePattern = /<Route\s+element=\{<(?<screen>\w+) \/>\}\s+path="(?<path>[^"*]+)"/gu;
-const redirectPattern = /Home|Redirect/u;
+const ROUTE_PATTERN = /<Route\s+element=\{<(?<screen>\w+) \/>\}\s+path="(?<path>[^"*]+)"/gu;
+const REDIRECT_PATTERN = /Home|Redirect/u;
 const pageSchema = object({ path: string() });
 const pagesSchema = object({ pages: array(pageSchema) });
 
@@ -100,7 +100,7 @@ test('every screen of the router has a page in the screen checks', async () => {
 });
 
 function routedPaths(router: string): ReadonlyArray<string> {
-  return [...router.matchAll(routePattern)].flatMap(({ groups }) =>
-    redirectPattern.test(required(groups?.screen)) ? [] : [required(groups?.path)],
+  return [...router.matchAll(ROUTE_PATTERN)].flatMap(({ groups }) =>
+    REDIRECT_PATTERN.test(required(groups?.screen)) ? [] : [required(groups?.path)],
   );
 }

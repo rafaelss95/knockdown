@@ -6,13 +6,6 @@ const parsedScripts = new Map<string, ts.SourceFile>();
 const scriptExtensions = new Set<string>(['.js', '.mjs', '.ts', '.tsx']);
 const typeScriptExtensions = new Set<string>(['.ts', '.tsx']);
 
-export function isCopyFile(filePath: string): boolean {
-  const normalized = filePath.replaceAll('\\', '/');
-  return (
-    normalized.endsWith('/source/client/copy.ts') || normalized.includes('/source/client/texts/')
-  );
-}
-
 export function isCssFile(filePath: string): boolean {
   return extname(filePath) === '.css';
 }

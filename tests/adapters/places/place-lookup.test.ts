@@ -6,25 +6,30 @@ import { createOpportunity } from '#source/application/opportunities';
 import { saveAssumptions, signIn } from '#source/application/people';
 import { groupNeighborhoods, postalAddress, stateCities } from '#source/application/places';
 import { ValidationError } from '#source/application/validation-error';
-import { coastCity, otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import {
+  COAST_CITY,
+  OTHER_NEIGHBORHOOD,
+  SAMPLE_CITY,
+  SAMPLE_NEIGHBORHOOD,
+} from '#tests/support/fake';
 import { ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
 test('looks up a CEP and the cities of a state through the providers', async () => {
   const answers = [
-    Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua A', uf: 'to' }),
-    Response.json([{ nome: sampleCity }]),
+    Response.json({ bairro: 'Centro', localidade: SAMPLE_CITY, logradouro: 'Rua A', uf: 'to' }),
+    Response.json([{ nome: SAMPLE_CITY }]),
   ];
   const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(required(answers.shift())));
   const places = placeLookup(fetcher);
   await expect(places.address('49000000')).resolves.toStrictEqual({
-    city: sampleCity,
+    city: SAMPLE_CITY,
     neighborhood: 'Centro',
     state: 'TO',
     street: 'Rua A',
   });
-  await expect(places.cities('TO')).resolves.toStrictEqual([sampleCity]);
+  await expect(places.cities('TO')).resolves.toStrictEqual([SAMPLE_CITY]);
 });
 
 test('checks the CEP and the state before asking the providers', async () => {
@@ -45,36 +50,36 @@ test('checks the CEP and the state before asking the providers', async () => {
 
 test('suggests the neighborhoods of a city from the lots and the prices of the group', async () => {
   const { group, owner, ports } = await ownerGroup();
-  await createOpportunity(ports, owner, group.id, sampleLot({ neighborhood: sampleNeighborhood }));
+  await createOpportunity(ports, owner, group.id, sampleLot({ neighborhood: SAMPLE_NEIGHBORHOOD }));
   await createOpportunity(
     ports,
     owner,
     group.id,
-    sampleLot({ city: coastCity, neighborhood: 'Centro', sourceIdentifier: 'other-city' }),
+    sampleLot({ city: COAST_CITY, neighborhood: 'Centro', sourceIdentifier: 'other-city' }),
   );
   await saveAssumptions(ports, owner, group.id, {
     ...emptyAssumptions(),
     cityPrices: [
       {
-        city: sampleCity,
-        neighborhood: otherNeighborhood,
+        city: SAMPLE_CITY,
+        neighborhood: OTHER_NEIGHBORHOOD,
         pricePerSquareMeterInCents: 250_000,
         state: 'TO',
       },
-      { city: sampleCity, neighborhood: '', pricePerSquareMeterInCents: 1, state: 'TO' },
+      { city: SAMPLE_CITY, neighborhood: '', pricePerSquareMeterInCents: 1, state: 'TO' },
     ],
   });
-  const place = { city: sampleCity, state: 'to' };
+  const place = { city: SAMPLE_CITY, state: 'to' };
   await expect(groupNeighborhoods(ports, owner, group.id, place)).resolves.toStrictEqual(
-    [otherNeighborhood, sampleNeighborhood].toSorted((one, other) =>
+    [OTHER_NEIGHBORHOOD, SAMPLE_NEIGHBORHOOD].toSorted((one, other) =>
       one.localeCompare(other, 'pt-BR'),
     ),
   );
   await expect(
-    groupNeighborhoods(ports, owner, group.id, { city: coastCity, state: 'TO' }),
+    groupNeighborhoods(ports, owner, group.id, { city: COAST_CITY, state: 'TO' }),
   ).resolves.toStrictEqual(['Centro']);
   await expect(
-    groupNeighborhoods(ports, owner, group.id, { city: sampleCity, state: 'XX' }),
+    groupNeighborhoods(ports, owner, group.id, { city: SAMPLE_CITY, state: 'XX' }),
   ).rejects.toStrictEqual(new ValidationError(['state']));
   await expect(
     groupNeighborhoods(ports, owner, group.id, { city: '  ', state: 'TO' }),

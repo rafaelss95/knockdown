@@ -1,8 +1,8 @@
+import { countedText, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import type { ReviewSubject } from '#source/domain/review';
 import type { MissingInput } from '#source/domain/scenario';
 import { copy } from '#source/client/copy';
 import { enumValue } from '#source/client/enums';
-import { countedText, groupedNumber } from '#source/client/texts/counted-text';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { LinkKind } from '#source/contract/shared';
 import {

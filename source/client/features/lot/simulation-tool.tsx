@@ -220,17 +220,17 @@ function PlanResult({ bidInCents, plan }: PlanResultProps): ReactNode {
   );
 }
 
-type SimulationResultProps = { simulated: GroupSimulationView };
-
 type MemberLine = { member: MemberPlan; number: number };
 
 type MemberPlan = GroupPlan['members'][number];
-
-type SimulationRow = { contribution: string; key: string; share: string };
-
-type SimulationToolProps = { lot: LotPageView };
 
 type PlanResultProps = {
   bidInCents: GroupSimulationView['bidInCents'];
   plan: GroupSimulationView['plan'];
 };
+
+type SimulationResultProps = { simulated: GroupSimulationView };
+
+type SimulationRow = { contribution: string; key: string; share: string };
+
+type SimulationToolProps = { lot: LotPageView };

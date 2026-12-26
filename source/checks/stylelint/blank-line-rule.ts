@@ -1,7 +1,7 @@
 import type { StyleContainer, StyleReport } from '#source/checks/stylelint/style-rule';
 import { styleContainers, styleRule } from '#source/checks/stylelint/style-rule';
 
-const extraBlankLinesPattern = /\n(?:[ \t]*\n){2,}/u;
+const EXTRA_BLANK_LINES_PATTERN = /\n(?:[ \t]*\n){2,}/u;
 const SINGLE_BLANK_LINE = '\n\n';
 export const blankLineRule = styleRule('blank-lines', (root, report) => {
   for (const container of styleContainers(root)) {
@@ -12,13 +12,13 @@ export const blankLineRule = styleRule('blank-lines', (root, report) => {
 
 function reportExtraBlankLines(container: StyleContainer, report: StyleReport): void {
   const closing = container.raws.after ?? '';
-  if (extraBlankLinesPattern.test(closing)) {
+  if (EXTRA_BLANK_LINES_PATTERN.test(closing)) {
     report({
       fix: () => {
         container.assign({
           raws: {
             ...container.raws,
-            after: closing.replace(extraBlankLinesPattern, SINGLE_BLANK_LINE),
+            after: closing.replace(EXTRA_BLANK_LINES_PATTERN, SINGLE_BLANK_LINE),
           },
         });
       },
@@ -28,13 +28,16 @@ function reportExtraBlankLines(container: StyleContainer, report: StyleReport): 
   }
   container.each((node) => {
     const before = node.raws.before ?? '';
-    if (!extraBlankLinesPattern.test(before)) {
+    if (!EXTRA_BLANK_LINES_PATTERN.test(before)) {
       return;
     }
     report({
       fix: () => {
         node.assign({
-          raws: { ...node.raws, before: before.replace(extraBlankLinesPattern, SINGLE_BLANK_LINE) },
+          raws: {
+            ...node.raws,
+            before: before.replace(EXTRA_BLANK_LINES_PATTERN, SINGLE_BLANK_LINE),
+          },
         });
       },
       message: 'Keep at most one blank line between style statements',

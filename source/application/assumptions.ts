@@ -56,7 +56,7 @@ const percentageAssumptions = [
   'targetReturnInBasisPoints',
 ] as const satisfies ReadonlyArray<keyof GroupAssumptions>;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
-const statePattern = /^[A-Z]{2}$/u;
+const STATE_PATTERN = /^[A-Z]{2}$/u;
 export const DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS = 500;
 const systemDefaults: GroupAssumptions = {
   appraisalShareInBasisPoints: 9000,
@@ -130,7 +130,7 @@ export function checkedAssumptions(assumptions: GroupAssumptions): GroupAssumpti
   const isEveryPriceValid = cleaned.every(
     (price) =>
       price.city.length > 0 &&
-      statePattern.test(price.state) &&
+      STATE_PATTERN.test(price.state) &&
       isWholeOrNull(price.pricePerSquareMeterInCents),
   );
   if (!isEveryPriceValid) {

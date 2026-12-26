@@ -14,11 +14,11 @@ const DESIGN_SYSTEM_FOLDER = `${CLIENT_FOLDER}design-system${sep}`;
 const FEATURES_FOLDER = `${CLIENT_FOLDER}features${sep}`;
 const COMMON_FEATURE = 'common';
 const INDEX_PAGE = `${CLIENT_FOLDER}index.html`;
-const stringLiteralPattern = /'[^'\n]*'|"[^"\n]*"|`[^`]*`/gu;
-const classTokenPattern = /[a-z][a-z0-9-]*/gu;
-const commentPattern = /\/\*[\s\S]*?\*\//gu;
-const declarationPattern = /\{[^{}]*\}/gu;
-const classSelectorPattern = /\.([a-z][a-z0-9-]*)/gu;
+const STRING_LITERAL_PATTERN = /'[^'\n]*'|"[^"\n]*"|`[^`]*`/gu;
+const CLASS_TOKEN_PATTERN = /[a-z][a-z0-9-]*/gu;
+const COMMENT_PATTERN = /\/\*[\s\S]*?\*\//gu;
+const DECLARATION_PATTERN = /\{[^{}]*\}/gu;
+const CLASS_SELECTOR_PATTERN = /\.([a-z][a-z0-9-]*)/gu;
 const FEATURE_IMPORT_PREFIX = '#source/client/features/';
 const DESIGN_SYSTEM_IMPORT_PREFIX = '#source/client/design-system/';
 const CLIENT_IMPORT_PREFIX = '#source/client/';
@@ -219,17 +219,17 @@ export function isDesignSystemMarkup(filePath: string): boolean {
 
 export function strayClassProblems(css: string, markup: string): ReadonlyArray<string> {
   const used = new Set<string>();
-  for (const literal of markup.match(stringLiteralPattern) ?? []) {
-    for (const token of literal.match(classTokenPattern) ?? []) {
+  for (const literal of markup.match(STRING_LITERAL_PATTERN) ?? []) {
+    for (const token of literal.match(CLASS_TOKEN_PATTERN) ?? []) {
       used.add(token);
     }
   }
   const defined = new Set<string>();
   const selectors = css
-    .replaceAll(commentPattern, '')
+    .replaceAll(COMMENT_PATTERN, '')
     .replaceAll(IMPORT_PATTERN, '')
-    .replaceAll(declarationPattern, '{}');
-  for (const match of selectors.matchAll(classSelectorPattern)) {
+    .replaceAll(DECLARATION_PATTERN, '{}');
+  for (const match of selectors.matchAll(CLASS_SELECTOR_PATTERN)) {
     const [, name = ''] = match;
     defined.add(name);
   }

@@ -378,11 +378,11 @@ export const lotViewSchema = object({
 
 type ClashingLot = InferOutput<typeof clashingLotSchema>;
 
+type CostLineSave = { costLineId: string | null; line: CostLine };
+
 export type LotView = InferOutput<typeof lotViewSchema>;
 
 export type SaleTermsChange = InferOutput<typeof saleTermsChangeSchema>;
-
-type CostLineSave = { costLineId: string | null; line: CostLine };
 
 type ViewedRecords = {
   activities: ReadonlyArray<Activity>;

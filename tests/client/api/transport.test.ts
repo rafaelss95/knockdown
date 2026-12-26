@@ -7,7 +7,7 @@ import { GroupSettingsProblem } from '#source/domain/group';
 import { required } from '#tests/support/required';
 
 const GZIP_FIRST_BYTE = 31;
-const CITIES_CALL = { body: null, parameters: { state: 'TO' } };
+const citiesCall = { body: null, parameters: { state: 'TO' } };
 const CITIES_PATH = '/api/states/TO/cities';
 const STARTED_READ_LIFETIME_IN_MILLISECONDS = 10_000;
 
@@ -139,7 +139,7 @@ test('refuses an answer whose shape the contract does not know', async () => {
 
 test('gives a read that started early to the first call for it and to no other', async () => {
   const sent = sentPaths();
-  startRead(endpoints.cities, CITIES_CALL);
+  startRead(endpoints.cities, citiesCall);
   expect(sent).toStrictEqual([CITIES_PATH]);
   await loadCities();
   expect(sent).toStrictEqual([CITIES_PATH]);
@@ -149,7 +149,7 @@ test('gives a read that started early to the first call for it and to no other',
 
 test('forgets a read that started early once the person changes something', async () => {
   const sent = sentPaths();
-  startRead(endpoints.cities, CITIES_CALL);
+  startRead(endpoints.cities, citiesCall);
   await callApi(endpoints.archiveLots, {
     body: { opportunityIds: ['lot-1'] },
     parameters: { groupId: 'group-1' },
@@ -161,7 +161,7 @@ test('forgets a read that started early once the person changes something', asyn
 test('forgets a read that started early when no screen takes it in time', async () => {
   vi.useFakeTimers();
   const sent = sentPaths();
-  startRead(endpoints.cities, CITIES_CALL);
+  startRead(endpoints.cities, citiesCall);
   vi.advanceTimersByTime(STARTED_READ_LIFETIME_IN_MILLISECONDS);
   await loadCities();
   expect(sent).toStrictEqual([CITIES_PATH, CITIES_PATH]);
@@ -175,7 +175,7 @@ test.each([
   ],
 ])('asks again when the read that started early %s', async (_outcome, firstAnswer) => {
   vi.stubGlobal('fetch', firstAnswer);
-  startRead(endpoints.cities, CITIES_CALL);
+  startRead(endpoints.cities, citiesCall);
   vi.useFakeTimers();
   await vi.advanceTimersByTimeAsync(0);
   const sent = sentPaths();
@@ -184,7 +184,7 @@ test.each([
 });
 
 function loadCities(): Promise<unknown> {
-  return callApi(endpoints.cities, CITIES_CALL);
+  return callApi(endpoints.cities, citiesCall);
 }
 
 function sentPaths(): ReadonlyArray<string> {

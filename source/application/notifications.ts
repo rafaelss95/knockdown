@@ -187,8 +187,8 @@ type EntryFacts = {
   roster: Roster;
 };
 
-type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };
-
 export type NotificationEntry = InferOutput<typeof notificationEntrySchema>;
 
 export type NotificationList = InferOutput<typeof notificationListSchema>;
+
+type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };

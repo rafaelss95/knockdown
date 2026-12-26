@@ -22,7 +22,7 @@ import { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 import { apiClient, joinGroup, jsonBody, jsonOf, newGroupPath } from '#tests/support/api-client';
-import { sampleCity, sampleGroupName, sampleNeighborhood } from '#tests/support/fake';
+import { SAMPLE_CITY, SAMPLE_GROUP_NAME, SAMPLE_NEIGHBORHOOD } from '#tests/support/fake';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { anyText } from '#tests/support/matchers';
 import { sampleLot, testPorts } from '#tests/support/ports';
@@ -66,10 +66,10 @@ test('answers every refused API request with JSON problems', async () => {
 
 test('creates a group and lists it with the person who asked', async () => {
   const client = apiClient(testPorts());
-  const created = await client.post('/api/groups', { name: ` ${sampleGroupName} ` });
+  const created = await client.post('/api/groups', { name: ` ${SAMPLE_GROUP_NAME} ` });
   expect(created.status).toBe(HttpResponseStatus.CREATED);
   const { group } = await jsonOf(createdGroupSchema, Promise.resolve(created));
-  expect(group.name).toBe(sampleGroupName);
+  expect(group.name).toBe(SAMPLE_GROUP_NAME);
   const listed = await jsonOf(groupsViewSchema, client.get('/api/groups'));
   expect(listed.groups.map((item) => item.id)).toStrictEqual([group.id]);
   expect(listed.person.email).toBe(OWNER_EMAIL);
@@ -159,12 +159,12 @@ test('saves the group assumptions and refuses a negative one', async () => {
       appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
       cityPrices: [
         {
-          city: sampleCity,
-          neighborhood: sampleNeighborhood,
+          city: SAMPLE_CITY,
+          neighborhood: SAMPLE_NEIGHBORHOOD,
           pricePerSquareMeterInCents: 1,
           state: 'TO',
         },
-        { city: sampleCity, pricePerSquareMeterInCents: 1, state: 'TO' },
+        { city: SAMPLE_CITY, pricePerSquareMeterInCents: 1, state: 'TO' },
       ],
       monthsToSale: ASSUMED_MONTHS_TO_SALE,
       targetReturnInBasisPoints: TARGET_RETURN_IN_BASIS_POINTS,
@@ -172,7 +172,7 @@ test('saves the group assumptions and refuses a negative one', async () => {
   );
   expect(
     saved.details.group.assumptions.cityPrices.map((price) => price.neighborhood),
-  ).toStrictEqual([sampleNeighborhood, '']);
+  ).toStrictEqual([SAMPLE_NEIGHBORHOOD, '']);
   expect(saved.details.group.assumptions).toMatchObject({
     appraisalShareInBasisPoints: APPRAISAL_SHARE_IN_BASIS_POINTS,
     brokerageInBasisPoints: null,
@@ -212,7 +212,7 @@ test('changes the saved search and refuses one it cannot read', async () => {
   const searched = await jsonOf(
     settingsViewSchema,
     client.post(`${groupPath}/search`, {
-      cities: [sampleCity, ' '],
+      cities: [SAMPLE_CITY, ' '],
       kinds: [PropertyKind.APARTMENT],
       maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
       minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
@@ -221,7 +221,7 @@ test('changes the saved search and refuses one it cannot read', async () => {
     }),
   );
   expect(searched.details.group.savedSearch).toStrictEqual({
-    cities: [sampleCity],
+    cities: [SAMPLE_CITY],
     kinds: [PropertyKind.APARTMENT],
     maximumPriceInCents: MAXIMUM_PRICE_IN_CENTS,
     minimumDiscountInBasisPoints: MINIMUM_DISCOUNT_IN_BASIS_POINTS,
@@ -232,7 +232,7 @@ test('changes the saved search and refuses one it cannot read', async () => {
   await expect(badKind.json()).resolves.toStrictEqual({ problems: ['request-body'] });
   const badPrice = await client.post(`${groupPath}/search`, { maximumPriceInCents: 1.5 });
   await expect(badPrice.json()).resolves.toStrictEqual({ problems: ['request-body'] });
-  const badCities = await client.post(`${groupPath}/search`, { cities: sampleCity });
+  const badCities = await client.post(`${groupPath}/search`, { cities: SAMPLE_CITY });
   await expect(badCities.json()).resolves.toStrictEqual({ problems: ['request-body'] });
   const badCity = await client.post(`${groupPath}/search`, { cities: [1] });
   await expect(badCity.json()).resolves.toStrictEqual({ problems: ['request-body'] });

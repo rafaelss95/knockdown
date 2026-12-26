@@ -84,6 +84,6 @@ function DealTermsFigures({ opportunity }: DealTermsFiguresProps): ReactNode {
   );
 }
 
-type DealTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
 type DealTermsFiguresProps = { opportunity: LotPageView['opportunity'] };
+
+type DealTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };

@@ -1,7 +1,7 @@
 import type { Container, Declaration } from 'postcss';
 import { styleContainers, styleRule } from '#source/checks/stylelint/style-rule';
 
-const maximumOrderPasses = 8;
+const MAXIMUM_ORDER_PASSES = 8;
 const shorthandLonghands: Readonly<Record<string, ReadonlyArray<string>>> = {
   animation: ['animation-delay', 'animation-name', 'animation-play-state'],
   background: ['background-color'],
@@ -59,7 +59,7 @@ export const propertyOrderRule = styleRule('property-order', (root, report) => {
 
 function orderedDeclarations(declarations: ReadonlyArray<Declaration>): ReadonlyArray<Declaration> {
   let current = declarations;
-  for (let pass = 0; pass < maximumOrderPasses; pass += 1) {
+  for (let pass = 0; pass < MAXIMUM_ORDER_PASSES; pass += 1) {
     const next = withSafeOrder(withSortedCustomProperties(current));
     if (isSameOrder(next, current)) {
       return next;

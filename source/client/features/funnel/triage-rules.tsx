@@ -319,6 +319,19 @@ function membersOf<T extends string>(members: ReadonlyArray<T>, texts: ReadonlyA
   return found;
 }
 
+type ColumnRuleProps = {
+  column: FunnelColumn;
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  search: SavedSearch;
+};
+
+type ColumnRulesProps = {
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  view: SettingsView;
+};
+
 type RulesContentProps = {
   groupId: string;
   onCancel: () => void;
@@ -335,27 +348,14 @@ type RulesSectionsProps = {
   view: SettingsView;
 };
 
-type ColumnRuleProps = {
-  column: FunnelColumn;
-  groupId: string;
-  onView: (view: SettingsView) => void;
-  search: SavedSearch;
-};
-
 type SearchDialogProps = {
   groupId: string;
   onView: (view: SettingsView) => void;
   search: SavedSearch;
 };
 
+type SearchFieldsProps = { search: SavedSearch };
+
 type TriageRulesProps = { groupId: string };
 
-type ColumnRulesProps = {
-  groupId: string;
-  onView: (view: SettingsView) => void;
-  view: SettingsView;
-};
-
 type VoteRulesProps = { view: SettingsView };
-
-type SearchFieldsProps = { search: SavedSearch };

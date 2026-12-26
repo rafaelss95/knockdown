@@ -131,11 +131,11 @@ type Claims = Readonly<Record<string, unknown>>;
 
 export type JsonWebKeyWithIdentifier = JsonWebKey & KeyIdentity;
 
-type KeyIdentity = { kid: string };
-
 export type KeyFetcher = (url: string) => Promise<ReadonlyArray<JsonWebKeyWithIdentifier>>;
 
 type KeyFinder = (keyIdentifier: unknown) => Promise<JsonWebKeyWithIdentifier | null>;
+
+type KeyIdentity = { kid: string };
 
 type TokenParts = {
   keyIdentifier: unknown;

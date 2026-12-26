@@ -163,10 +163,6 @@ function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   return name.endsWith('ByRole') || name.endsWith('AllByRole');
 }
 
-type CopySections = Readonly<Record<string, Readonly<Record<string, string>>>>;
-
-type CopyText = { path: string; text: string };
-
 function knownTexts(path: string, texts: ReadonlySet<string>): ReadonlyArray<string> {
   const source = ts.createSourceFile(
     path,
@@ -188,3 +184,7 @@ function knownTexts(path: string, texts: ReadonlySet<string>): ReadonlyArray<str
   visit(source);
   return found;
 }
+
+type CopySections = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+type CopyText = { path: string; text: string };

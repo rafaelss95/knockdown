@@ -110,6 +110,8 @@ function useControlledRoute(router: DialogRouter | null, options: DialogOpenOpti
   }, [changeOpen, isOpen, route, router]);
 }
 
+type DialogBodyProps = { children: ReactNode };
+
 export type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
 
 type DialogOpenOptions = {
@@ -117,8 +119,6 @@ type DialogOpenOptions = {
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   route: string;
 };
-
-type DialogBodyProps = { children: ReactNode };
 
 export type DialogRouter = {
   close: (route: string) => void;

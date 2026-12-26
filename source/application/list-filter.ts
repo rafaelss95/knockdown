@@ -373,9 +373,9 @@ export const listRangesSchema = object({
   priceInCents: numberRangeSchema,
 });
 
-export type ListPage<T> = { items: ReadonlyArray<T>; pageCount: number; pageNumber: number };
-
 export type ListFilter = InferOutput<typeof listFilterSchema>;
+
+export type ListPage<T> = { items: ReadonlyArray<T>; pageCount: number; pageNumber: number };
 
 export type ListRanges = InferOutput<typeof listRangesSchema>;
 

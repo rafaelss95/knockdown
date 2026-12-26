@@ -320,24 +320,6 @@ function InvitationActions({ action, groupId, invitation }: InvitationActionsPro
 
 type GroupMember = SettingsView['details']['members'][number];
 
-type MemberNameProps = { name: string };
-
-type RoleBadgeProps = { role: GroupRole };
-
-export type SettingsPartProps = {
-  groupId: string;
-  onView: (view: SettingsView) => void;
-  view: SettingsView;
-};
-
-type MemberActionsProps = { handlers: MemberHandlers; member: GroupMember };
-
-type MemberHandlers = {
-  isBusy: boolean;
-  remove: (member: GroupMember) => Promise<boolean>;
-  setRole: (member: GroupMember, role: GroupRole) => void;
-};
-
 type InvitationActionsProps = {
   action: ViewAction<SettingsView>;
   groupId: string;
@@ -349,4 +331,22 @@ type InvitationItemProps = {
   groupId: string;
   invitation: SettingsView['invitations'][number];
   isAdmin: boolean;
+};
+
+type MemberActionsProps = { handlers: MemberHandlers; member: GroupMember };
+
+type MemberHandlers = {
+  isBusy: boolean;
+  remove: (member: GroupMember) => Promise<boolean>;
+  setRole: (member: GroupMember, role: GroupRole) => void;
+};
+
+type MemberNameProps = { name: string };
+
+type RoleBadgeProps = { role: GroupRole };
+
+export type SettingsPartProps = {
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  view: SettingsView;
 };

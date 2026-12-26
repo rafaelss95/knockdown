@@ -25,15 +25,15 @@ import {
 import { holdCalls, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import {
-  coastCity,
-  exampleGroupName,
-  partnersGroupName,
-  sampleCity,
-  sampleGroupName,
+  COAST_CITY,
+  EXAMPLE_GROUP_NAME,
+  PARTNERS_GROUP_NAME,
+  SAMPLE_CITY,
+  SAMPLE_GROUP_NAME,
 } from '#tests/support/fake';
 import { required } from '#tests/support/required';
 
-const CITY_GROUP_NAME = `${partnersGroupName} de ${sampleCity}`;
+const CITY_GROUP_NAME = `${PARTNERS_GROUP_NAME} de ${SAMPLE_CITY}`;
 const INVITEE_EMAIL = 'invitee@example.test';
 const INVITATION_COUNT = 2;
 const OWNER_EMAIL = 'owner@example.test';
@@ -78,10 +78,10 @@ test('lists the groups of the person with a link to each one', async () => {
 test('creates a group and opens its page', async () => {
   const worker = serveLocalWorker();
   const dialog = await openedGroupCreation();
-  typeInto(within(dialog).getByLabelText(copy.group.name), `  ${exampleGroupName}  `);
+  typeInto(within(dialog).getByLabelText(copy.group.name), `  ${EXAMPLE_GROUP_NAME}  `);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByRole('heading', { level: 1, name: exampleGroupName }),
+    screen.findByRole('heading', { level: 1, name: EXAMPLE_GROUP_NAME }),
   ).resolves.toBeVisible();
   await expect(screen.findByText(copy.group.created)).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
@@ -166,7 +166,7 @@ test('joins a group with an invitation and declines another', async () => {
   const owner = apiClient(worker.ports);
   const firstGroupPath = await newGroupPath(owner);
   await owner.post(`${firstGroupPath}/invitations`, { email: INVITEE_EMAIL });
-  const created = await jsonOf(createdGroupSchema, owner.post('/api/groups', { name: coastCity }));
+  const created = await jsonOf(createdGroupSchema, owner.post('/api/groups', { name: COAST_CITY }));
   await owner.post(`/api/groups/${created.group.id}/invitations`, { email: INVITEE_EMAIL });
   openApplication('/groups');
   const join = await openDialog(document.body, screenCopy.invitation.join);
@@ -179,16 +179,16 @@ test('joins a group with an invitation and declines another', async () => {
     ),
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
-  const lagarto = required(within(join).getByText(coastCity).closest('li'));
+  const lagarto = required(within(join).getByText(COAST_CITY).closest('li'));
   fireEvent.click(within(lagarto).getByRole('button', { name: screenCopy.invitation.decline }));
   await expect(screen.findByText(screenCopy.invitation.declined)).resolves.toBeVisible();
   await waitFor(() => {
-    expect(within(join).queryByText(coastCity)).toBeNull();
+    expect(within(join).queryByText(COAST_CITY)).toBeNull();
   });
   fireEvent.click(within(join).getByRole('button', { name: screenCopy.invitation.accept }));
-  await expect(screen.findByText(joinedToastText(sampleGroupName))).resolves.toBeVisible();
+  await expect(screen.findByText(joinedToastText(SAMPLE_GROUP_NAME))).resolves.toBeVisible();
   await expect(
-    screen.findByRole('heading', { level: 1, name: sampleGroupName }),
+    screen.findByRole('heading', { level: 1, name: SAMPLE_GROUP_NAME }),
   ).resolves.toBeVisible();
   expect(location.pathname).toBe(`${firstGroupPath.replace('/api', '')}/settings`);
 });

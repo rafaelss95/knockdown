@@ -2,11 +2,11 @@ import { expect, test } from 'vitest';
 import { statusNamingProblemsIn } from '#source/checks/status-naming-rules';
 
 const FILE_PATH = 'source/domain/sample.ts';
-const lifecycleEnum = "export enum LotStatus { ACTIVE = 'active', ARCHIVED = 'archived' }";
+const LIFECYCLE_ENUM = "export enum LotStatus { ACTIVE = 'active', ARCHIVED = 'archived' }";
 
 test('accepts a lifecycle status and qualified status enums', () => {
   const text = [
-    lifecycleEnum,
+    LIFECYCLE_ENUM,
     "export enum BidProgressStatus { LOST = 'lost', PLACED = 'placed' }",
     'export type Lot = { status: LotStatus; statuses: readonly LotStatus[] };',
     'export type Bid = { progressStatus: BidProgressStatus };',
@@ -29,7 +29,7 @@ test('asks a status enum with other members for its aspect', () => {
 test('keeps a plain status name for the lifecycle enum of another file', () => {
   const other = 'source/client/sample.ts';
   const files = [
-    { filePath: FILE_PATH, text: lifecycleEnum },
+    { filePath: FILE_PATH, text: LIFECYCLE_ENUM },
     {
       filePath: other,
       text: [

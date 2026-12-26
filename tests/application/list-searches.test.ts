@@ -6,7 +6,7 @@ import {
 } from '#source/application/list-searches';
 import { ValidationError } from '#source/application/validation-error';
 import { ListSearchProblem } from '#source/domain/list-search';
-import { sampleCity } from '#tests/support/fake';
+import { SAMPLE_CITY } from '#tests/support/fake';
 import { ownerGroup, partnerGroup } from '#tests/support/lot-setup';
 import { required } from '#tests/support/required';
 
@@ -18,10 +18,10 @@ test('keeps each person searches apart and replaces one saved again with the sam
   await saveListSearch(ports, owner, group.id, { name: 'Terrenos', query: 'kind=land' });
   const replaced = await saveListSearch(ports, owner, group.id, {
     name: 'Casas',
-    query: `kind=house&city=${sampleCity}`,
+    query: `kind=house&city=${SAMPLE_CITY}`,
   });
   expect(replaced.map((stored) => [stored.search.name, stored.search.query])).toStrictEqual([
-    ['Casas', `kind=house&city=${sampleCity}`],
+    ['Casas', `kind=house&city=${SAMPLE_CITY}`],
     ['Terrenos', 'kind=land'],
   ]);
   await expect(listSearchesOf(ports, partner, group.id)).resolves.toStrictEqual([]);

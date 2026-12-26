@@ -151,12 +151,12 @@ function FormatDialog({ isOpen, onOpenChange }: FormatDialogProps): ReactNode {
   );
 }
 
+type FormatDialogProps = { isOpen: boolean; onOpenChange: (isOpen: boolean) => void };
+
+type ImportContentProps = { groupId: string; onChanged: () => void; view: ImportHistoryView };
+
 type LastCheckPanelProps = { view: ImportHistoryView };
 
 type LastRunPanelProps = { latest: ImportHistoryView['runs'][number] | null };
 
 type RunHistoryPanelProps = { groupId: string; view: ImportHistoryView };
-
-type ImportContentProps = { groupId: string; onChanged: () => void; view: ImportHistoryView };
-
-type FormatDialogProps = { isOpen: boolean; onOpenChange: (isOpen: boolean) => void };

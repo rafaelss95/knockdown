@@ -7,7 +7,7 @@ const CAPITALIZED_WORD_PATTERN = /[A-Z][a-z\d]*/gu;
 const lifecycleMembers = ['ACTIVE', 'ARCHIVED'] as const;
 const statusNames = ['status', 'statuses'] as const;
 const STATUS_SUFFIX = 'Status';
-const minimumQualifiedWordCount = 3;
+const MINIMUM_QUALIFIED_WORD_COUNT = 3;
 
 export function statusNamingProblems(root: string): ReadonlyArray<string> {
   return statusNamingProblemsIn(
@@ -51,7 +51,7 @@ function isLifecycle(declaration: ts.EnumDeclaration): boolean {
 }
 
 function isQualified(name: string): boolean {
-  return (name.match(CAPITALIZED_WORD_PATTERN) ?? []).length >= minimumQualifiedWordCount;
+  return (name.match(CAPITALIZED_WORD_PATTERN) ?? []).length >= MINIMUM_QUALIFIED_WORD_COUNT;
 }
 
 function isStatusName(name: ts.Node): name is ts.Identifier {

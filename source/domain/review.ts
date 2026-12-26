@@ -132,6 +132,8 @@ export const professionalReviewSchema = object({
   subjects: listSchema(reviewSubjectSchema),
 });
 
+export type ProfessionalReview = InferOutput<typeof professionalReviewSchema>;
+
 export type ReviewFacts = {
   hasDebts: boolean;
   hasGroupStructure: boolean;
@@ -139,8 +141,6 @@ export type ReviewFacts = {
   saleType: SaleType | null;
 };
 
-export type ReviewSubject = ChecklistItem | DealAssumption;
-
-export type ProfessionalReview = InferOutput<typeof professionalReviewSchema>;
-
 export type ReviewOption = InferOutput<typeof reviewOptionSchema>;
+
+export type ReviewSubject = ChecklistItem | DealAssumption;

@@ -242,11 +242,7 @@ export const groupDecisionPlaceSchema = object({
   opportunityId: string(),
 });
 
-export type GroupDecision = DecisionView & GroupDecisionPlace;
-
-export type DecisionView = InferOutput<typeof decisionViewSchema>;
-
-type GroupDecisionPlace = InferOutput<typeof groupDecisionPlaceSchema>;
+type CastVote = { choice: VoteChoice; subject: DecisionSubject };
 
 type CountedDecision = {
   currentRule: DecisionRule;
@@ -256,6 +252,10 @@ type CountedDecision = {
   votes: ReadonlyArray<StoredVote>;
 };
 
-type CastVote = { choice: VoteChoice; subject: DecisionSubject };
-
 type DecisionPeople = { names: ReadonlyMap<string, string>; voters: ReadonlyArray<Voter> };
+
+export type DecisionView = InferOutput<typeof decisionViewSchema>;
+
+export type GroupDecision = DecisionView & GroupDecisionPlace;
+
+type GroupDecisionPlace = InferOutput<typeof groupDecisionPlaceSchema>;

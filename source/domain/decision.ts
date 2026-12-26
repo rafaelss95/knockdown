@@ -209,6 +209,8 @@ export const tallySchema = object({
   pendingPersonIds: listSchema(string()),
 });
 
+export type ApprovedAmount = InferOutput<typeof approvedAmountSchema>;
+
 type Counts = {
   againstCount: number;
   againstWeight: number;
@@ -217,18 +219,16 @@ type Counts = {
   totalWeight: number;
 };
 
+type PriceAndTime = { amountInCents: number | null; createdAt: string };
+
 type PricedVote = Vote & PriceAndTime;
 
-type PriceAndTime = { amountInCents: number | null; createdAt: string };
+type RuleOfVote = { rule: DecisionRule };
 
 type RuledVote = PricedVote & RuleOfVote;
 
-type RuleOfVote = { rule: DecisionRule };
+export type Tally = InferOutput<typeof tallySchema>;
 
 export type Vote = { choice: VoteChoice; personId: string };
 
 export type Voter = { personId: string; weight: number };
-
-export type ApprovedAmount = InferOutput<typeof approvedAmountSchema>;
-
-export type Tally = InferOutput<typeof tallySchema>;

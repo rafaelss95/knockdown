@@ -8,7 +8,7 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
 const ISO_DATE_LENGTH = 10;
 const JOINING_SPACE = '\u{A0}';
-const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
+const GROUPED_BRAZILIAN_AMOUNT = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
 const wholeMoneyFormat = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
@@ -116,7 +116,7 @@ export function basisPointsToField(basisPoints: number | null): string {
 
 export function parseCents(text: string): number | null {
   const compact = text.trim().replaceAll(' ', '');
-  const ungrouped = groupedBrazilianAmount.test(compact)
+  const ungrouped = GROUPED_BRAZILIAN_AMOUNT.test(compact)
     ? compact.replaceAll('.', '').replace(',', '.')
     : compact;
   const match = TYPED_AMOUNT_PATTERN.exec(ungrouped);

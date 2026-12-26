@@ -105,8 +105,8 @@ function hasLeft(element: Element, { shownPlace }: AwaitedPlace): boolean {
   return Math.abs(element.scrollTop - Math.min(shownPlace, lastPlace)) > TOLERANCE_IN_PIXELS;
 }
 
-export type Visit = { arrival: Arrival; key: string; page: string };
-
 type AwaitedPlace = { place: number; shownPlace: number };
+
+export type Visit = { arrival: Arrival; key: string; page: string };
 
 type VisitPlace = { handleScroll: () => void; scroller: RefObject<HTMLDivElement | null> };

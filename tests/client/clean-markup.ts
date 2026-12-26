@@ -1,15 +1,15 @@
 import { renderedMarkupProblems } from '#source/checks/rendered-markup';
 
-const openingTag = /<[a-z][^<>]*>/gu;
-const libraryMarker =
+const OPENING_TAG = /<[a-z][^<>]*>/gu;
+const LIBRARY_MARKER =
   /\s(?:data-base-ui-[a-z-]+|data-side|data-orientation|aria-orientation|aria-owns|class="toast(?:-viewport)?")=?/u;
-const libraryAttribute = /\s(?:id|style)="[^"]*"/gu;
-const libraryIdentifier = /\sid="base-ui-[^"]*"/gu;
-const motionStyle =
+const LIBRARY_ATTRIBUTE = /\s(?:id|style)="[^"]*"/gu;
+const LIBRARY_IDENTIFIER = /\sid="base-ui-[^"]*"/gu;
+const MOTION_STYLE =
   /\sstyle="(?:\s*(?:opacity|transform|transform-origin|will-change|--accordion-panel-height|--accordion-panel-width|--collapsible-panel-height|--collapsible-panel-width):[^;"]*;?)+\s*"/gu;
-const hiddenLibraryInput =
+const HIDDEN_LIBRARY_INPUT =
   /<input\b(?=[^<>]*\saria-hidden="true")(?=[^<>]*\stabindex="-1")[^<>]*>/gu;
-const libraryCloseButton =
+const LIBRARY_CLOSE_BUTTON =
   /<span role="button" aria-label="Dismiss" style="clip-path: inset\(50%\);[^"]*">(?=<\/span>)/gu;
 
 export function markupProblems(markup: string): ReadonlyArray<string> {
@@ -18,11 +18,11 @@ export function markupProblems(markup: string): ReadonlyArray<string> {
 
 function authoredMarkup(markup: string): string {
   return markup
-    .replaceAll(hiddenLibraryInput, '')
-    .replaceAll(libraryCloseButton, '<span>')
-    .replaceAll(openingTag, (tag) =>
-      libraryMarker.test(tag) ? tag.replaceAll(libraryAttribute, '') : tag,
+    .replaceAll(HIDDEN_LIBRARY_INPUT, '')
+    .replaceAll(LIBRARY_CLOSE_BUTTON, '<span>')
+    .replaceAll(OPENING_TAG, (tag) =>
+      LIBRARY_MARKER.test(tag) ? tag.replaceAll(LIBRARY_ATTRIBUTE, '') : tag,
     )
-    .replaceAll(libraryIdentifier, '')
-    .replaceAll(motionStyle, '');
+    .replaceAll(LIBRARY_IDENTIFIER, '')
+    .replaceAll(MOTION_STYLE, '');
 }

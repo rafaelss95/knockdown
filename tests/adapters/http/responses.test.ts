@@ -4,14 +4,14 @@ import { expect, test } from 'vitest';
 import { jsonResponse } from '#source/adapters/http/responses';
 import { repositoryRoot } from '#tests/repository-root';
 
-const headerLinePattern = /^\s+([A-Za-z-]+): (.+)$/u;
+const HEADER_LINE_PATTERN = /^\s+([A-Za-z-]+): (.+)$/u;
 
 function staticFileHeaders(path: string): Map<string, string> {
   const file = readFileSync(join(repositoryRoot(), 'source/client/public/_headers'), 'utf8');
   const text = file.split(/^(?=\/)/mu).find((rule) => rule.startsWith(`${path}\n`)) ?? '';
   const headers = new Map<string, string>();
   for (const line of text.split('\n')) {
-    const match = headerLinePattern.exec(line);
+    const match = HEADER_LINE_PATTERN.exec(line);
     if (match == null) {
       continue;
     }

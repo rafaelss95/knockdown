@@ -11,12 +11,12 @@ import { required } from '#tests/support/required';
 
 const DISCARDED_COUNT = 2;
 const ARCHIVED_COUNT = 2;
-const SOURCE_IDENTIFIERS = ['2000000000001', '2000000000002', '2000000000003'] as const;
+const sourceIdentifiers = ['2000000000001', '2000000000002', '2000000000003'] as const;
 
 test('says why each lot in the discarded column is there and leaves the others out', async () => {
   const { group, owner, ports } = await ownerGroup();
   await importLots(ports, owner, group.id, {
-    lots: SOURCE_IDENTIFIERS.map((sourceIdentifier) => sampleLot({ sourceIdentifier })),
+    lots: sourceIdentifiers.map((sourceIdentifier) => sampleLot({ sourceIdentifier })),
     origin: 'list.csv',
   });
   const opportunities = await ports.opportunities.forGroup(group.id);

@@ -214,10 +214,6 @@ function RulerFigures(props: RulerPartProps): ReactNode {
   ) : null;
 }
 
-type DealRulerProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
-type RulerPartProps = { analysis: LotAnalysis };
-
 type BidScrubberProps = {
   bidInReais: number;
   onChange: (reais: number) => void;
@@ -227,5 +223,9 @@ type BidScrubberProps = {
 };
 
 type BidSimulation = { bidInReais: number; schedule: (reais: number) => void; shown: LotAnalysis };
+
+type DealRulerProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type RulerPartProps = { analysis: LotAnalysis };
 
 type ScenarioNoteProps = { analysis: LotAnalysis; salePriceInCents: number };

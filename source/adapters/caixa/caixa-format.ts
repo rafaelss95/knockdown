@@ -17,16 +17,16 @@ export enum CaixaColumn {
   STATE = 'uf',
 }
 
-const listUrlPrefix = 'https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_';
-const photoUrlPrefix = 'https://venda-imoveis.caixa.gov.br/fotos/F';
-const photoUrlSuffix = '21.jpg';
+const LIST_URL_PREFIX = 'https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_';
+const PHOTO_URL_PREFIX = 'https://venda-imoveis.caixa.gov.br/fotos/F';
+const PHOTO_URL_SUFFIX = '21.jpg';
 
 export function caixaPhotoUrl(identifier: string): string {
-  return `${photoUrlPrefix}${identifier}${photoUrlSuffix}`;
+  return `${PHOTO_URL_PREFIX}${identifier}${PHOTO_URL_SUFFIX}`;
 }
 
 export function caixaListUrl(state: string): string {
-  return `${listUrlPrefix}${state}.csv`;
+  return `${LIST_URL_PREFIX}${state}.csv`;
 }
 
 const kindWords = [
@@ -45,7 +45,7 @@ const kindWords = [
   { kind: PropertyKind.RURAL, word: 'sitio' },
   { kind: PropertyKind.RURAL, word: 'fazenda' },
 ] as const satisfies ReadonlyArray<KindWord>;
-const ruralPattern = /\brural\b/u;
+const RURAL_PATTERN = /\brural\b/u;
 const saleTypeWords = [
   { saleType: SaleType.OPEN_BIDDING, word: 'licitacao' },
   { saleType: SaleType.EXTRAJUDICIAL, word: 'leilao' },
@@ -70,7 +70,7 @@ export function kindFromDescription(normalizedDescription: string): PropertyKind
   if (found != null) {
     return found;
   }
-  return ruralPattern.test(normalizedDescription) ? PropertyKind.RURAL : PropertyKind.UNIDENTIFIED;
+  return RURAL_PATTERN.test(normalizedDescription) ? PropertyKind.RURAL : PropertyKind.UNIDENTIFIED;
 }
 
 export function saleTypeFromText(normalizedText: string): SaleType | null {

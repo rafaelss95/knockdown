@@ -10,7 +10,7 @@ import { SaleType } from '#source/domain/diligence';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 import { lockedLotFields, LotEditProblem } from '#source/domain/lot-edit';
-import { thirdNeighborhood } from '#tests/support/fake';
+import { THIRD_NEIGHBORHOOD } from '#tests/support/fake';
 import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
@@ -56,7 +56,7 @@ test('edits every part of a lot registered by hand and records who changed what'
     city: '',
     kind: PropertyKind.APARTMENT,
     link: 'https://example.test/lote/0231',
-    neighborhood: thirdNeighborhood,
+    neighborhood: THIRD_NEIGHBORHOOD,
     priceInCents: NEW_PRICE_IN_CENTS,
     saleType: SaleType.JUDICIAL,
   });

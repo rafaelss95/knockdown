@@ -168,6 +168,6 @@ type CostRow = {
   label: string;
 };
 
-type DossierPartProps = { view: LotPageView };
-
 type DossierContentProps = { onLot: (lot: LotPageView) => void; view: DossierView };
+
+type DossierPartProps = { view: LotPageView };

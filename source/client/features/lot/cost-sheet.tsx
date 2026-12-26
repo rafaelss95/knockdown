@@ -262,6 +262,18 @@ type CostLineDialogProps = {
   row?: TriggerRow | undefined;
 };
 
+type CostLineDraft = {
+  evidence: StoredCostLine['evidence'];
+  group: CostGroup;
+  isItemized: boolean;
+  kind: CostLineKind;
+  label: string;
+  parameter: string;
+  timing: CostTiming;
+};
+
+type CostLineFieldsProps = { line: CostLineDraft };
+
 type CostLineItemProps = {
   amountInCents: number | null;
   itemizedInCents: number | null;
@@ -273,15 +285,3 @@ type CostLineItemProps = {
 type CostSheetProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type DebtCostLineProps = { line: CostLine };
-
-type CostLineFieldsProps = { line: CostLineDraft };
-
-type CostLineDraft = {
-  evidence: StoredCostLine['evidence'];
-  group: CostGroup;
-  isItemized: boolean;
-  kind: CostLineKind;
-  label: string;
-  parameter: string;
-  timing: CostTiming;
-};

@@ -290,6 +290,8 @@ function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
   return isEmpty ? designText().emptyCell : value;
 }
 
+type DataCardProps<T> = { columns: ReadonlyArray<DataColumn<T>>; row: T; tone: Tone | null };
+
 export type DataColumn<T> = {
   emphasis?: ColumnEmphasis | undefined;
   isAction?: boolean | undefined;
@@ -299,8 +301,6 @@ export type DataColumn<T> = {
   value: (row: T) => ReactNode;
   width?: ColumnWidth | undefined;
 };
-
-type DataCardProps<T> = { columns: ReadonlyArray<DataColumn<T>>; row: T; tone: Tone | null };
 
 type DataSheetProps<T> = {
   onChoose: (rowKey: string, isChosen: boolean) => void;
@@ -326,6 +326,8 @@ type RowSelection<T> = {
   rowLabel: (row: T) => string;
 };
 
+type SheetFrameProps = { children: ReactNode; look: DataViewLook };
+
 type SheetHeadProps<T> = {
   columns: ReadonlyArray<DataColumn<T>>;
   rowKeys: ReadonlyArray<string>;
@@ -341,5 +343,3 @@ type SheetRowProps<T> = {
   rowKey: string;
   tone: Tone | null;
 };
-
-type SheetFrameProps = { children: ReactNode; look: DataViewLook };

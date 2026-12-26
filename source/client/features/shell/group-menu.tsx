@@ -6,7 +6,7 @@ import { ArrowRightIcon } from '#source/client/design-system/icon';
 import { Menu, MenuTriggerLook } from '#source/client/design-system/menu';
 import { groupLotsPath, groupsPath } from '#source/client/paths';
 
-const groupPathPattern = /^\/groups\/[^/]+(\/.*)?$/u;
+const GROUP_PATH_PATTERN = /^\/groups\/[^/]+(\/.*)?$/u;
 
 export function GroupMenu(props: GroupMenuProps): ReactNode {
   const account = useAccount();
@@ -45,7 +45,7 @@ export function GroupMenu(props: GroupMenuProps): ReactNode {
 }
 
 function switchedGroupPath(pathname: string, groupId: string): string {
-  const match = groupPathPattern.exec(pathname);
+  const match = GROUP_PATH_PATTERN.exec(pathname);
   if (match == null) {
     return groupLotsPath(groupId);
   }

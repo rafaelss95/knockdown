@@ -210,10 +210,6 @@ type FilterBarProps = {
   selectToggle?: ReactNode;
 };
 
-type LotSortProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };
-
-type QuickFiltersProps = { filter: ListFilter; onChange: (filter: ListFilter) => void };
-
 type FilterSheetProps = {
   filter: ListFilter;
   isOpen: boolean;
@@ -222,3 +218,7 @@ type FilterSheetProps = {
   places: ReadonlyArray<KnownPlace>;
   ranges: ListRanges;
 };
+
+type LotSortProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };
+
+type QuickFiltersProps = { filter: ListFilter; onChange: (filter: ListFilter) => void };

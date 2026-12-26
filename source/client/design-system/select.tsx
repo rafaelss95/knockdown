@@ -176,8 +176,6 @@ function textsOf(values: ReadonlyArray<unknown>): ReadonlyArray<string> {
   return values.filter((value) => typeof value === 'string');
 }
 
-export type SelectOption = { label: string; value: string };
-
 export type MultipleChoiceProps = {
   defaultValues?: ReadonlyArray<string> | undefined;
   name: string;
@@ -198,6 +196,8 @@ type MultipleTriggerProps = {
 };
 
 type SelectListProps = { isMultiple?: boolean | undefined; options: ReadonlyArray<SelectOption> };
+
+export type SelectOption = { label: string; value: string };
 
 type SelectProps = {
   defaultValue?: string | undefined;

@@ -3,8 +3,8 @@ import type { StyleReport } from '#source/checks/stylelint/style-rule';
 import { styleRule } from '#source/checks/stylelint/style-rule';
 
 const SINGLE_QUOTED = String.raw`'(?:[^'"\\]|\\.)*'`;
-const singleQuotedPattern = new RegExp(SINGLE_QUOTED, 'u');
-const everySingleQuotedPattern = new RegExp(SINGLE_QUOTED, 'gu');
+const SINGLE_QUOTED_PATTERN = new RegExp(SINGLE_QUOTED, 'u');
+const EVERY_SINGLE_QUOTED_PATTERN = new RegExp(SINGLE_QUOTED, 'gu');
 export const quoteRule = styleRule('string-quotes', (root, report) => {
   root.walkAtRules((atRule) => {
     reportSingleQuotes(atRule, atRule.params, report, (fixed) => {
@@ -29,12 +29,12 @@ function reportSingleQuotes(
   report: StyleReport,
   write: (fixed: string) => void,
 ): void {
-  if (!singleQuotedPattern.test(text)) {
+  if (!SINGLE_QUOTED_PATTERN.test(text)) {
     return;
   }
   report({
     fix: () => {
-      write(text.replaceAll(everySingleQuotedPattern, (quoted) => `"${quoted.slice(1, -1)}"`));
+      write(text.replaceAll(EVERY_SINGLE_QUOTED_PATTERN, (quoted) => `"${quoted.slice(1, -1)}"`));
     },
     message: 'Write strings in style sheets with double quotes',
     node,

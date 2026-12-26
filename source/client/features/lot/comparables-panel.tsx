@@ -199,7 +199,12 @@ function ComparableFields({ today }: ComparableFieldsProps): ReactNode {
   );
 }
 
-type ComparablesPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+type ComparableFieldsProps = { today: string };
+
+type ComparableItemProps = {
+  entry: LotPageView['comparables'][number];
+  onRemove: () => Promise<boolean>;
+};
 
 type ComparableSummaryProps = {
   isSaving: boolean;
@@ -207,17 +212,12 @@ type ComparableSummaryProps = {
   summary: LotPageView['comparableSummary'];
 };
 
+type ComparablesPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type SaleSummary = Exclude<LotPageView['comparableSummary'], null>;
+
 type SuggestedSaleProps = {
   isSaving: boolean;
   onAdopt: () => Promise<boolean>;
   summary: SaleSummary;
 };
-
-type SaleSummary = Exclude<LotPageView['comparableSummary'], null>;
-
-type ComparableItemProps = {
-  entry: LotPageView['comparables'][number];
-  onRemove: () => Promise<boolean>;
-};
-
-type ComparableFieldsProps = { today: string };

@@ -9,20 +9,20 @@ const buttonFiles = [
   'tabs.tsx',
   'toggle-button.tsx',
 ] as const;
-const fieldPattern = /<(?:input|select|textarea)\b/u;
-const buttonPattern = /<button\b/u;
+const FIELD_PATTERN = /<(?:input|select|textarea)\b/u;
+const BUTTON_PATTERN = /<button\b/u;
 
 export function nativeControlProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isTsxFile(filePath) || !filePath.includes(CLIENT_FOLDER)) {
     return [];
   }
   const problems: string[] = [];
-  if (!isComponentFile(filePath, fieldPrimitiveFiles) && fieldPattern.test(text)) {
+  if (!isComponentFile(filePath, fieldPrimitiveFiles) && FIELD_PATTERN.test(text)) {
     problems.push(
       `${filePath} uses a native input, select, or textarea instead of the field components`,
     );
   }
-  if (!isComponentFile(filePath, buttonFiles) && buttonPattern.test(text)) {
+  if (!isComponentFile(filePath, buttonFiles) && BUTTON_PATTERN.test(text)) {
     problems.push(`${filePath} uses a native button instead of the button components`);
   }
   return problems;

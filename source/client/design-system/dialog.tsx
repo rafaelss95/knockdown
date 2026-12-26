@@ -171,6 +171,16 @@ function triggerLook(props: DialogProps): ButtonClasses {
   return buttonClasses(props.triggerLook, props.triggerSize);
 }
 
+type DialogHeadProps = { isCloseShown: boolean; isSmallScreen: boolean; title: string };
+
+type DialogPopupProps = {
+  children: ReactNode;
+  description?: string | undefined;
+  isCloseShown: boolean;
+  isSmallScreen: boolean;
+  title: string;
+};
+
 export type DialogProps = {
   children: ReactNode | ((close: () => void) => ReactNode);
   description?: string | undefined;
@@ -190,16 +200,6 @@ export type DialogProps = {
   triggerSize?: ButtonSize | undefined;
 };
 
-type DialogHeadProps = { isCloseShown: boolean; isSmallScreen: boolean; title: string };
-
 type FrameActions = { close: () => void; requestOpen: (isOpen: boolean) => void };
 
 type FrameTriggerProps = { frame: DialogProps; isSmallScreen: boolean; label: string };
-
-type DialogPopupProps = {
-  children: ReactNode;
-  description?: string | undefined;
-  isCloseShown: boolean;
-  isSmallScreen: boolean;
-  title: string;
-};

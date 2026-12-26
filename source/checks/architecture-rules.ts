@@ -47,6 +47,7 @@ const allowedPackagesByLayer: PackageRules = {
     '@base-ui/react/slider',
     '@base-ui/react/toast',
     '@base-ui/react/tooltip',
+    '@rafaelss95/toolkit/counted-text',
     'motion/react',
     'react',
     'react-dom/client',

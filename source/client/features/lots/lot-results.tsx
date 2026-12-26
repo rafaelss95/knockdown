@@ -111,6 +111,13 @@ type LoadedLotsProps = {
   view: ListView;
 };
 
+type LotListProps = {
+  items: GroupLotsView['list']['page']['items'];
+  onAction: LotActionHandler;
+  selection: LotSelection | null;
+  view: ListView;
+};
+
 type LotResultsProps = {
   filter: ListFilter;
   hasItems: boolean;
@@ -120,12 +127,5 @@ type LotResultsProps = {
   listPath: (query: URLSearchParams) => string;
   onAction: LotActionHandler;
   selection: LotSelection;
-  view: ListView;
-};
-
-type LotListProps = {
-  items: GroupLotsView['list']['page']['items'];
-  onAction: LotActionHandler;
-  selection: LotSelection | null;
   view: ListView;
 };

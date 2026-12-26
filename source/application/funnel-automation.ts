@@ -333,6 +333,14 @@ export function automaticActivity(
   };
 }
 
+type CardRecords = {
+  auctionVotes: ReadonlyArray<StoredVote>;
+  bids: ReadonlyArray<Bid>;
+  dealMembers: ReadonlyArray<DealMember>;
+  discardReason: MoveReason | null;
+  triageVotes: ReadonlyArray<StoredVote>;
+};
+
 type DailyFailure = { groupId: string; message: string };
 
 type DailyRun = { failures: ReadonlyArray<DailyFailure> };
@@ -341,14 +349,6 @@ type FunnelContext = {
   auctionRule: DecisionRule;
   people: ReadonlyArray<Person>;
   triageRule: DecisionRule;
-};
-
-type CardRecords = {
-  auctionVotes: ReadonlyArray<StoredVote>;
-  bids: ReadonlyArray<Bid>;
-  dealMembers: ReadonlyArray<DealMember>;
-  discardReason: MoveReason | null;
-  triageVotes: ReadonlyArray<StoredVote>;
 };
 
 type GroupRun = {

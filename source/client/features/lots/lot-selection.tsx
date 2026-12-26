@@ -149,16 +149,6 @@ function RestoreAction(props: RestoreActionProps): ReactNode {
   );
 }
 
-type SelectionActionsProps = {
-  allChoice: CheckChoice | null;
-  chosenItems: ReadonlyArray<ListedLot>;
-  isRestoring: boolean;
-  isShown: boolean;
-  onAction: (action: LotAction) => void;
-  onClear: () => void;
-  statuses: ReadonlyArray<LotStatus>;
-};
-
 type ActiveLotActionsProps = {
   chosenCount: number;
   disabledReason: string | undefined;
@@ -176,4 +166,14 @@ type RestoreActionProps = {
   disabledReason: string | undefined;
   isRestoring: boolean;
   onAction: (action: LotAction) => void;
+};
+
+type SelectionActionsProps = {
+  allChoice: CheckChoice | null;
+  chosenItems: ReadonlyArray<ListedLot>;
+  isRestoring: boolean;
+  isShown: boolean;
+  onAction: (action: LotAction) => void;
+  onClear: () => void;
+  statuses: ReadonlyArray<LotStatus>;
 };

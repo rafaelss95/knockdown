@@ -135,6 +135,6 @@ export const costLineSchema = object({
   timing: enum_(CostTiming),
 });
 
-export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };
-
 export type CostLine = InferOutput<typeof costLineSchema>;
+
+export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };

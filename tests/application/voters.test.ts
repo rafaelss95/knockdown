@@ -30,7 +30,7 @@ const POCKET_LIMIT_IN_CENTS = 5_642_589;
 const RECENT_ACTIVITY_COUNT = 50;
 const BIDDER_SHARE_IN_BASIS_POINTS = 7000;
 const MEMBER_SHARE_IN_BASIS_POINTS = 1500;
-const TYPED_SHARES_IN_BASIS_POINTS = [
+const typedSharesInBasisPoints = [
   BIDDER_SHARE_IN_BASIS_POINTS,
   MEMBER_SHARE_IN_BASIS_POINTS,
   MEMBER_SHARE_IN_BASIS_POINTS,
@@ -179,7 +179,7 @@ test('weighs a majority of shares by the shares of the deal, not by heads', asyn
       maximumContributionInCents: null,
       personId: person.id,
       role: roleAt(index),
-      typedShareInBasisPoints: required(TYPED_SHARES_IN_BASIS_POINTS[index]),
+      typedShareInBasisPoints: required(typedSharesInBasisPoints[index]),
     });
   }
   await saveDecisionRule(ports, first, opportunity.groupId, {

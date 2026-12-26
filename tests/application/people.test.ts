@@ -21,7 +21,7 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { AccountProblem, GroupRole, GroupSettingsProblem } from '#source/domain/group';
-import { sampleCity, sampleFirstName, sampleGroupName } from '#tests/support/fake';
+import { SAMPLE_CITY, SAMPLE_FIRST_NAME, SAMPLE_GROUP_NAME } from '#tests/support/fake';
 import { ownerGroup, partnerGroup, trioGroup } from '#tests/support/lot-setup';
 import { testPorts } from '#tests/support/ports';
 
@@ -41,8 +41,8 @@ test('creates a person on the first sign-in and finds the same person later', as
 test('renames a person and keeps the new name for the next sign-in', async () => {
   const ports = testPorts();
   const person = await signIn(ports, 'teresa@example.test');
-  const renamed = await renamePerson(ports, person, `  ${sampleFirstName}   S. `);
-  expect(renamed).toStrictEqual({ ...person, displayName: `${sampleFirstName} S.` });
+  const renamed = await renamePerson(ports, person, `  ${SAMPLE_FIRST_NAME}   S. `);
+  expect(renamed).toStrictEqual({ ...person, displayName: `${SAMPLE_FIRST_NAME} S.` });
   await expect(signIn(ports, 'teresa@example.test')).resolves.toStrictEqual(renamed);
   await expect(renamePerson(ports, person, '   ')).rejects.toThrow(ValidationError);
   await expect(renamePerson(ports, person, 'R'.repeat(TOO_LONG_NAME_LENGTH))).rejects.toThrow(
@@ -53,8 +53,8 @@ test('renames a person and keeps the new name for the next sign-in', async () =>
 test('creates a group with its creator and refuses a blank name', async () => {
   const ports = testPorts();
   const owner = await signIn(ports, 'owner@example.test');
-  const group = await createGroup(ports, owner, ` ${sampleGroupName} `);
-  expect(group.name).toBe(sampleGroupName);
+  const group = await createGroup(ports, owner, ` ${SAMPLE_GROUP_NAME} `);
+  expect(group.name).toBe(SAMPLE_GROUP_NAME);
   const members = await ports.groups.members(group.id);
   expect(members.map((person) => person.email)).toStrictEqual(['owner@example.test']);
   await expect(createGroup(ports, owner, ' ')).rejects.toThrow(ValidationError);
@@ -73,7 +73,7 @@ test('keeps groups private to their members', async () => {
 
 test('saves the group search', async () => {
   const { group, owner, ports } = await ownerGroup();
-  const search = { ...openSearch(), cities: [sampleCity], states: ['TO'] };
+  const search = { ...openSearch(), cities: [SAMPLE_CITY], states: ['TO'] };
   await saveSearch(ports, owner, group.id, search);
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({ savedSearch: search });
   await expect(ports.groups.find('missing')).resolves.toBeNull();

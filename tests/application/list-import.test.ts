@@ -10,7 +10,7 @@ import { openSearch, saveSearch, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
 import { LotField } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
-import { coastCity, sampleCity } from '#tests/support/fake';
+import { COAST_CITY, SAMPLE_CITY } from '#tests/support/fake';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { numberedLots, sampleLot, testPorts } from '#tests/support/ports';
 import { recentActivities } from '#tests/support/recent-activities';
@@ -117,9 +117,9 @@ async function firstListed(): Promise<FirstListed> {
 
 test('imports a list, skips lots outside the search, and records changes as versions', async () => {
   const { group, owner, ports } = await ownerGroup();
-  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
+  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [SAMPLE_CITY] });
   const inside = sampleLot();
-  const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000001' });
+  const outside = sampleLot({ city: COAST_CITY, sourceIdentifier: '2000000000001' });
   const first = await importLots(ports, owner, group.id, {
     lots: [inside, outside],
     origin: 'list-to.csv',
@@ -225,12 +225,12 @@ test('imports a list in parts with the same result as one import', async () => {
   const whole = await ownerGroup();
   const parted = await ownerGroup();
   for (const { group, owner, ports } of [whole, parted]) {
-    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
+    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [SAMPLE_CITY] });
   }
   const repriced = sampleLot({ sourceIdentifier: '2000000000001' });
   const kept = sampleLot({ sourceIdentifier: '2000000000002' });
   const dropped = sampleLot({ sourceIdentifier: '2000000000003' });
-  const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000004' });
+  const outside = sampleLot({ city: COAST_CITY, sourceIdentifier: '2000000000004' });
   const otherState = sampleLot({ sourceIdentifier: '2000000000005', state: 'PI' });
   const added = sampleLot({ sourceIdentifier: '2000000000006' });
   const firstList = [repriced, kept, dropped, outside, otherState];
@@ -353,17 +353,17 @@ type GroupRecords = {
   lots: ReadonlyArray<ImportedLot>;
 };
 
-type ImportedLot = {
-  changedFields: ReadonlyArray<ReadonlyArray<LotField>>;
-  isInLatestList: boolean;
-  lot: Lot;
-};
-
 type ImportQueryCounts = {
   changedQueryCount: number;
   createdQueryCount: number;
   delistedQueryCount: number;
   unchangedQueryCount: number;
+};
+
+type ImportedLot = {
+  changedFields: ReadonlyArray<ReadonlyArray<LotField>>;
+  isInLatestList: boolean;
+  lot: Lot;
 };
 
 type ListedPair = { lot: Lot; other: Lot };

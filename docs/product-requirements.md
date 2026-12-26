@@ -288,7 +288,16 @@ Each opportunity has a printable dossier page with the lot, sale type, evidence,
 
 ### FR-34 Reading of the property record and the notice
 
-A member records what the property record and the notice say: what goes to auction (full ownership, the rights of a debtor or buyer, an ideal fraction, or bare ownership), the balance of the contract when rights go to auction, the kind of notice by who pays the debts the bid does not cover, the count of attachments, the other entries (mortgage, fiduciary lien, unavailability, inalienability, usufruct, adverse possession, settlement in kind, a recorded lease, a parking space with its own record), whether the mortgage creditor was notified, the date of the appraisal report, and the source (D-68).
+A member records what the property record and the notice say (D-68):
+
+- What goes to auction: full ownership, the rights of a debtor or buyer, an ideal fraction, or bare ownership
+- The balance of the contract when rights go to auction
+- The kind of notice by who pays the debts the bid does not cover
+- The count of attachments
+- The other entries: adverse possession, fiduciary lien, inalienability, mortgage, a parking space with its own record, a recorded lease, settlement in kind, unavailability, or usufruct
+- Whether the mortgage creditor was notified
+- The date of the appraisal report
+- The source
 
 A member may paste the text of the record, and the browser marks the entries it finds and counts the attachments that were not canceled, as a suggestion to check before saving.
 

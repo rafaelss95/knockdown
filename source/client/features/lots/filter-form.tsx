@@ -331,13 +331,6 @@ function DiscountFilter({ filter, ranges }: RangeFiltersProps): ReactNode {
   );
 }
 
-type PlaceFieldsProps = {
-  cities: ReadonlyArray<string>;
-  neighborhoods: ReadonlyArray<string>;
-  places: ReadonlyArray<KnownPlace>;
-  state: string;
-};
-
 type FilterFormProps = {
   filter: ListFilter;
   listPath: (query: URLSearchParams) => string;
@@ -346,6 +339,13 @@ type FilterFormProps = {
   ranges: ListRanges;
 };
 
-type RangeFiltersProps = { filter: ListFilter; ranges: ListRanges };
-
 type FilterPartProps = { filter: ListFilter };
+
+type PlaceFieldsProps = {
+  cities: ReadonlyArray<string>;
+  neighborhoods: ReadonlyArray<string>;
+  places: ReadonlyArray<KnownPlace>;
+  state: string;
+};
+
+type RangeFiltersProps = { filter: ListFilter; ranges: ListRanges };

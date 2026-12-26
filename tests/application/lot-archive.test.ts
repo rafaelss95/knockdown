@@ -179,14 +179,6 @@ test('refuses an empty or repeated selection and lots outside the group', async 
   await expect(listedIds(setup)).resolves.toStrictEqual([lotId]);
 });
 
-type LotsSetup = {
-  groupId: string;
-  opportunityIds: ReadonlyArray<string>;
-  owner: Person;
-  partner: Person;
-  ports: Ports;
-};
-
 test('moves every chosen lot in one write, so a failure moves none of them', async () => {
   const { groupId, opportunityIds, owner, ports } = await groupWithLots(LOT_COUNT);
   const [first = '', second = ''] = opportunityIds;
@@ -207,3 +199,11 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
   const [movedCards] = required(moveCards.mock.lastCall);
   expect(movedCards).toHaveLength(request.opportunityIds.length);
 });
+
+type LotsSetup = {
+  groupId: string;
+  opportunityIds: ReadonlyArray<string>;
+  owner: Person;
+  partner: Person;
+  ports: Ports;
+};

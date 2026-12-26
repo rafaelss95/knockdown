@@ -10,7 +10,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { selectLotText } from '#source/client/texts/selection-texts';
 import { markupProblems } from '#tests/client/clean-markup';
 import { smallScreen } from '#tests/client/small-screen';
-import { coastCity, fakeLabel, sampleCity } from '#tests/support/fake';
+import { COAST_CITY, fakeLabel, SAMPLE_CITY } from '#tests/support/fake';
 
 const ALL_LABEL = fakeLabel();
 const SHORT_NAME_LENGTH = 4;
@@ -31,8 +31,8 @@ test('shows records as a table or as cards and only as cards on a small screen',
       columns={columns}
       name="parts"
       rowKey={(row) => row}
+      rows={[SAMPLE_CITY, 'Bom']}
       rowTone={toneOfName}
-      rows={[sampleCity, 'Bom']}
     />,
   );
   expect(screen.getAllByRole('row')).toHaveLength(TABLE_ROW_COUNT);
@@ -43,7 +43,7 @@ test('shows records as a table or as cards and only as cards on a small screen',
   smallScreen();
   render(<DataView columns={[]} name="empty" rowKey={(row: string) => row} rows={[]} />);
   render(
-    <DataView columns={columns} name="small-screen" rowKey={(row) => row} rows={[sampleCity]} />,
+    <DataView columns={columns} name="small-screen" rowKey={(row) => row} rows={[SAMPLE_CITY]} />,
   );
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByRole('button', { name: copy.view.cards })).toBeNull();
@@ -74,20 +74,20 @@ function ChoosableTable(props: ChoosableTableProps): ReactNode {
 
 test('chooses rows one by one or all at once and marks the chosen rows', () => {
   const onChange = vi.fn<(keys: ReadonlySet<string>) => void>();
-  render(<ChoosableTable onChange={onChange} rows={[sampleCity, coastCity]} />);
+  render(<ChoosableTable onChange={onChange} rows={[SAMPLE_CITY, COAST_CITY]} />);
   const all = screen.getByRole('checkbox', { name: ALL_LABEL });
   expect(all).not.toBeChecked();
-  fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(coastCity) }));
-  expect(onChange).toHaveBeenLastCalledWith(new Set([coastCity]));
-  expect(screen.getByRole('checkbox', { name: selectLotText(coastCity) })).toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set([COAST_CITY]));
+  expect(screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) })).toBeChecked();
   expect(
-    screen.getByRole('checkbox', { name: selectLotText(coastCity) }).closest('tr'),
+    screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) }).closest('tr'),
   ).toHaveAttribute('data-selected', 'true');
   fireEvent.click(all);
-  expect(onChange).toHaveBeenLastCalledWith(new Set([sampleCity, coastCity]));
+  expect(onChange).toHaveBeenLastCalledWith(new Set([SAMPLE_CITY, COAST_CITY]));
   expect(screen.getByRole('checkbox', { name: ALL_LABEL })).toBeChecked();
-  fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(sampleCity) }));
-  expect(onChange).toHaveBeenLastCalledWith(new Set([coastCity]));
+  fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(SAMPLE_CITY) }));
+  expect(onChange).toHaveBeenLastCalledWith(new Set([COAST_CITY]));
   fireEvent.click(screen.getByRole('checkbox', { name: ALL_LABEL }));
   fireEvent.click(screen.getByRole('checkbox', { name: ALL_LABEL }));
   expect(onChange).toHaveBeenLastCalledWith(new Set());
@@ -99,11 +99,11 @@ test('leaves the choice of all rows off when there are no rows', () => {
   expect(screen.getByRole('checkbox', { name: ALL_LABEL })).not.toBeChecked();
 });
 
+function toneOfName(name: string): Tone | null {
+  return name.length > SHORT_NAME_LENGTH ? Tone.DANGER : null;
+}
+
 type ChoosableTableProps = {
   onChange: (keys: ReadonlySet<string>) => void;
   rows: ReadonlyArray<string>;
 };
-
-function toneOfName(name: string): Tone | null {
-  return name.length > SHORT_NAME_LENGTH ? Tone.DANGER : null;
-}

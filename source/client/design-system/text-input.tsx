@@ -75,10 +75,10 @@ export type InputFormat = {
   type: string;
 };
 
-export type LimitedFieldProps = FieldProps & LengthLimit;
+type InputMode = Exclude<HTMLAttributes<HTMLInputElement>['inputMode'], undefined>;
 
 type LengthLimit = { maximumLength: number };
 
-type InputMode = Exclude<HTMLAttributes<HTMLInputElement>['inputMode'], undefined>;
+export type LimitedFieldProps = FieldProps & LengthLimit;
 
 type TextInputProps = { field: FieldProps; format: InputFormat };

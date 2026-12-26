@@ -1,18 +1,12 @@
 # Coding standards
 
-These rules apply to every change in this repository.
+These rules apply to every change in this repository, on top of the [coding standards of the toolkit](https://github.com/rafaelss95/toolkit/blob/main/docs/coding-standards.md). [What each check enforces](https://github.com/rafaelss95/toolkit/blob/main/docs/testing.md#what-each-check-enforces) lists the rules that the toolkit checks here.
 
 ## Language
 
 Write code, docs, tests, commits, and logs in American English. The interface text is in Brazilian Portuguese (D-61).
 
-Use `color`, not `colour`. Use `center`, not `centre`. Use `gray`, not `grey`. Use `-ize`, not `-ise`. Use `behavior`, not `behaviour`. Use `canceled`, not `cancelled`. Use `catalog`, not `catalogue`. Use `favorite`, not `favourite`. Use `license`, not `licence`.
-
-Do not abbreviate names. Write `configuration`, not `config`. The allowed abbreviations are `alt`, `css`, `faq`, `href`, `html`, `id`, `json`, `og`, `src`, and `url`.
-
 A plain `status` means only whether a record is active or archived, as in `LotStatus`. Every other state takes the name of its entity and aspect, as in `BidProgressStatus`, `DebtPaymentStatus`, and `InvitationResponseStatus`. Its fields, parameters, and columns follow the aspect too, as in `progressStatus` and `progress_status`.
-
-Do not use an em dash in prose. Do not use a semicolon in prose. Use a period or a comma and start a new sentence when you need a break.
 
 Brazilian terms get an English name in code. The mapping lives in `docs/glossary.md`, which is the only document that may spell the original Portuguese terms. The CAIXA listing format is an external contract, so its column names live in `source/adapters/caixa/caixa-format.ts`. Test fixtures that copy that format live in `tests/fixtures`.
 
@@ -28,7 +22,7 @@ A check reads the words of the copy and flags any literal in those tests that ho
 
 The only exception is the jsdom warning about the `search` element, which jsdom does not know. The design-system Select, MultipleSelect, and CheckboxField hold their own value from the default they mount with and pass it to Base UI as a controlled value, so a save that changes the default of an open form does not warn, and a slider whose range has no width gets one step. The language check allows Portuguese only in these places.
 
-A number in the copy comes from the constant or limit it describes, as in `textLimits[TextKind.NAME].maximumLength` or `IMPORT_FILE_RETENTION_DAY_COUNT`, and `countedText` in `source/client/texts/counted-text.ts` picks the singular or the plural for it. A check flags any digit written in a copy literal, except an ordinal such as 1ª, a legal reference after art., CPC, CTN, Lei, or §, an example after Ex.:, and a code such as A4.
+A number in the copy comes from the constant or limit it describes, as in `textLimits[TextKind.NAME].maximumLength` or `IMPORT_FILE_RETENTION_DAY_COUNT`, and `countedText` of `@rafaelss95/toolkit/counted-text` picks the singular or the plural for it.
 
 ## Architecture
 
@@ -206,23 +200,21 @@ The owner set these rules for the screens. They hold on every screen, along with
 
 ## Sorting
 
-Sort JSON keys, enum members, `type` fields, the attributes of each JSX element (a spread starts a new run), the class names of a `className`, `.gitignore` entries, and the marked lists in `README.md`.
+Sort JSON keys, enum members, `type` fields, the attributes of each JSX element, the class names of a `className`, `.gitignore` entries, and the marked lists in `README.md`.
 
-`package-lock.json` is generated and is not sorted by hand.
-
-`npm run check:sorted` enforces that order. Oxfmt sorts imports.
+`npm run check:sorted` enforces that order, and Oxfmt sorts imports. `package-lock.json` is generated and is not sorted by hand.
 
 ## Checks
 
-`npm run check` runs oxlint, oxfmt, Stylelint, the TypeScript compiler, the bundle budgets, the sort check, the line ending check, the source rules, the dead code check, the duplicate code check, the domain diagram check, and the tests.
+`npm run check` runs the checks of the [toolkit](https://github.com/rafaelss95/toolkit) for dead code, duplicate code, format, lint, order, and types. It also runs the checks of this repository: the bundle budgets, the domain diagram, the source rules, the style sheets, and the tests.
 
 CI runs them in parallel jobs: one job runs every static check as its own step, other jobs check the screens in a browser, and others share the test files by size with `npm run test:shard`, where a screen test counts for more because it takes longer, and a last job merges their reports with `npm run test:merge` and checks the coverage minimum on the whole suite, since one shard alone falls below it.
 
-A pull request also gets the commit subject check. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge. Every job reuses `node_modules` while the lockfile and the Node version stay the same. The duplicate code check is jscpd with no clone allowed in the scripts, the source, or the tests, counting blocks of 50 tokens and 5 lines and leaving import lists out.
+The title of a pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge. Every job reuses `node_modules` while the lockfile and the Node version stay the same. The duplicate code check allows no clone of 50 tokens and 5 lines in the scripts, the source, or the tests, and leaves import lists out.
 
 A repeated block becomes a shared function, component, constant, or test helper. The dead code check is knip, and it also reports an export of an entry file that nothing imports, such as a contract type no client or worker reads. Only the exports of `source/infrastructure/worker.ts` are left out, since Cloudflare loads them from the Worker module.
 
-`npm run check:screens` builds the client, opens every screen in a real browser with the sample data of `tests/screens`, and runs the page checks of the [toolkit](https://github.com/rafaelss95/toolkit) on it: text that is cut or pushes the page sideways, neighbors with different heights, contrast, focus, dialogs, the place after going back, and movement.
+`npm run check:screens` builds the client, opens every screen in a real browser with the sample data of `tests/screens`, and runs the page checks of the toolkit on it: text that is cut or pushes the page sideways, neighbors with different heights, contrast, focus, dialogs, the place after going back, and movement.
 
 Name a screen or a check to run only that, as in `npm run check:screens -- funnel text-fit`. It takes minutes, so it stays out of `npm run check`, and CI splits the screens among several jobs. `toolkit.config.json` lists the screens and says why each check that does not fit the app is left out. A new screen needs a line there, and a test fails when the router has a screen the list lacks.
 
@@ -234,7 +226,7 @@ Run `npm run check` before handing off a change. For a reported regression, add 
 
 GitHub Actions skips a draft pull request. A workflow that listens to `pull_request` uses `opened`, `ready_for_review`, `reopened`, and `synchronize`. Each job checks `github.event.pull_request.draft == false`, so the run starts when the pull request leaves draft. A push to `main` still runs. Concurrency cancels the older run for that pull request.
 
-`.oxlintrc.json` extends the lint of the [toolkit](https://github.com/rafaelss95/toolkit), and `docs/lint-exceptions.md` says why this repository turns a rule off. A new rule, or a change to one, goes to the toolkit. `npm run lint` runs with `--type-aware`, so the rules that need types check every file.
+`.oxlintrc.json` extends the lint of the toolkit, and `docs/lint-exceptions.md` says why this repository turns a rule off. A new rule, or a change to one, goes to the toolkit.
 
 The toolkit keeps [one way to write each thing](https://github.com/rafaelss95/toolkit/blob/main/docs/testing.md#one-way-to-write-each-thing). These choices shape most of the code:
 
@@ -251,27 +243,11 @@ Use `test`, not `it`, for a test case. A component has its own test file, in a f
 
 Vitest fails when coverage of `source` is under 90%. Every calculation in `docs/product-requirements.md` has a regression test that reproduces its numbers to the cent.
 
-Keep nesting at most 3 levels. That covers JavaScript blocks, nested callbacks, CSS selectors, and folders below a root such as `source`.
-
-Name variables, functions, methods, properties, and classes in the positive. Invert the condition instead of using a negative name.
-
 CSS keeps one blank line between sibling rules and at-rules. The first rule in a block has none before it, consecutive statements such as `@import` sit on consecutive lines, and every block starts on its own line. Two blank lines in a row are not allowed. Oxfmt ignores `*.css`.
 
-Object keys are alphabetical. Oxlint `sort-keys` fails when they are not. Custom properties in a style rule are alphabetical by name. A later duplicate keeps its place because it wins the cascade. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
+Custom properties in a style rule are alphabetical by name. A later duplicate keeps its place because it wins the cascade. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
 
 A chain of `===` tests on one value is a `switch` with a `case` for every value and no `default`. Any `if` or ternary that compares a value with an enum member is a `switch` too, usually in a small named function such as `isPending(status)`, so a new member of the enum forces a decision everywhere.
-
-A `case` has no braces unless it declares a binding, and Oxlint `unicorn/switch-case-braces` enforces it. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
-
-A numeric constant is named for what it measures. A duration or a size includes the unit, such as `IN_BASIS_POINTS`, `IN_CENTS`, `IN_MILLISECONDS`, or `IN_SECONDS`. Two concepts that share a value still get two constants. A name such as `numberThree`, `three`, or `value3` fails the check.
-
-A function, method, arrow, callback, and test body has no blank line inside it. A blank line between top-level functions stays. `npm run format` strips those inner lines after Oxfmt, and `format:check` fails if they come back.
-
-A function returns `null` for an absent value. It does not return or assign `undefined`. Object types are named `type` aliases, not inline `{ ... }` and not `interface`. Consecutive `const` declarations have no blank line between them.
-
-An internal `href` starts with `/`. External links stay absolute.
-
-An element has an `id` only when a `aria-controls`, `aria-describedby`, `aria-errormessage`, `aria-labelledby`, or `for` attribute points at it, or when it is the skip link target `content`. Every other hook is `data-part`. Scripts find it with `querySelector`.
 
 `Tone`, in `design-system/tone.ts`, is the meaning of a color, and every component that takes a color takes this one enum:
 
@@ -283,52 +259,35 @@ An element has an `id` only when a `aria-controls`, `aria-describedby`, `aria-er
 
 `Emphasis` sets how strong a text or an icon without a meaning is: `DEFAULT` for the main text, `SOFT` for secondary text, and `FAINT` for metadata. Text and icons take either one, typed as `TextColor`. A `*Look` enum names a visual variant of one component that carries no meaning, such as `ButtonLook.SECONDARY`, `DividerLook.MENU`, or `PillLook.QUIET`, and its values are names, never class names.
 
-Represent interactive state with data attributes, such as `data-open` or `data-tone`, not an `is-` or `has-` class. Base and variant classes may be combined when that improves component styling.
-
 ## Automated conventions
 
 These checks complement the prose rules above. They run in `npm run check:source`, `npm run check:styles`, `npm run lint`, or more than one of them.
 
 | Convention                                                                                                                  | Tool                                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Allowed abbreviations in identifiers and markup                                                                             | `source/checks/abbreviation-rules.ts` and `id-denylist` in the lint of the toolkit    |
-| Boolean names start with `can`, `has`, `is`, or `should`                                                                    | `source/checks/boolean-prefix-rules.ts`                                               |
 | Semantic `--color-*` tokens and control borders through `var(--color-control-border)`                                       | `source/checks/color-token-rules.ts`                                                  |
 | Breakpoints use `--large-screen`, `--medium-screen`, and `--small-screen`                                                   | Stylelint `knockdown/breakpoint-definitions` and `media-feature-name-disallowed-list` |
 | Each layer imports only the layers it may depend on                                                                         | `source/checks/architecture-rules.ts`                                                 |
 | The client takes enums, types, and literal constants from the domain, never its functions (D-95)                            | `source/checks/client-domain-rules.ts`                                                |
-| The copy writes no number, only the constant or limit it describes                                                          | `source/checks/copy-number-rules.ts`                                                  |
-| A property with a literal name is read with a dot, never with brackets                                                      | Oxlint `typescript/dot-notation`                                                      |
 | A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect          | `source/checks/status-naming-rules.ts`                                                |
 | SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                            | `source/checks/sql-audit-rules.ts`                                                    |
 | A new migration never renames or drops a column or a table, and a recorded migration never changes                          | `source/checks/migration-rules.ts`                                                    |
 | `main.css` imports only the global sheets, each component imports its own, and breakpoints live in `styles/breakpoints.css` | `source/checks/client-styles.ts` and Stylelint `at-rule-disallowed-list`              |
-| No file passes 1000 lines, except the copy and the lock file                                                                | `source/checks/file-size-rules.ts`                                                    |
-| Decision and requirement references such as D-95 or FR-12 appear only in the docs, never in code, text, or messages         | `source/checks/reference-rules.ts`                                                    |
 | Element selectors only in `styles/base.css`, and no colon inside a declaration value                                        | Stylelint `selector-max-type` and its CSS parser                                      |
 
 ## Guardrails
 
-| Rule                                                                                                                                                                                                   | Check                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Custom properties in each style rule are alphabetical                                                                                                                                                  | Stylelint `knockdown/property-order`                                                                                                 |
-| Properties are alphabetical only where the order does not change the computed style                                                                                                                    | Stylelint `knockdown/property-order`                                                                                                 |
-| Equality on one value is a switch without default, and exclusive tests use else if                                                                                                                     | `source/checks/control-flow-rules.ts`                                                                                                |
-| A numeric constant names its concept and, for a duration or size, its unit                                                                                                                             | `source/checks/quantity-rules.ts`                                                                                                    |
-| A function body has no blank line inside it, and the formatter does not put one back                                                                                                                   | `source/checks/blank-line-rules.ts`                                                                                                  |
-| A number other than 0, 1, -1, an array index, an enum value, or a named const initializer is a named constant                                                                                          | `no-magic-numbers` in the lint of the toolkit                                                                                        |
-| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                                                                     | Stylelint `at-rule-empty-line-before`, `knockdown/blank-lines`, and `rule-empty-line-before`, and `source/checks/formatter-rules.ts` |
-| Absent values are `null`, object types are named, and consecutive `const` declarations stay together                                                                                                   | `source/checks/value-rules.ts`                                                                                                       |
-| Internal hrefs are root-relative                                                                                                                                                                       | `source/checks/href-rules.ts`                                                                                                        |
-| Every form field has a label, sits inside one, or names itself with an aria attribute                                                                                                                  | `source/checks/label-rules.ts`                                                                                                       |
-| An id is the target of a label or aria reference, and scripts use querySelector                                                                                                                        | `source/checks/identifier-rules.ts`                                                                                                  |
-| A state is a data attribute instead of an is- or has- class                                                                                                                                            | `source/checks/class-rules.ts`                                                                                                       |
-| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                                                          | `source/checks/architecture-rules.ts`                                                                                                |
-| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints                                                    | `source/checks/endpoint-rules.ts`                                                                                                    |
-| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                                                           | `source/checks/native-control-rules.ts`                                                                                              |
-| Tables live only in DataView, and a link that looks like a button is a ButtonLink                                                                                                                      | `source/checks/markup-rules.ts`                                                                                                      |
-| Features compose only design-system parts and their own folder or `features/common`, the design system knows nothing of the app, keeps text tags in its primitives, and every stylesheet class is used | `source/checks/design-system-rules.ts`                                                                                               |
-| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label                                           | `tests/client/clean-markup.ts`                                                                                                       |
+| Rule                                                                                                                                                                                                   | Check                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Custom properties in each style rule are alphabetical                                                                                                                                                  | Stylelint `knockdown/property-order`                                                         |
+| Properties are alphabetical only where the order does not change the computed style                                                                                                                    | Stylelint `knockdown/property-order`                                                         |
+| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                                                                     | Stylelint `at-rule-empty-line-before`, `knockdown/blank-lines`, and `rule-empty-line-before` |
+| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                                                          | `source/checks/architecture-rules.ts`                                                        |
+| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints                                                    | `source/checks/endpoint-rules.ts`                                                            |
+| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                                                           | `source/checks/native-control-rules.ts`                                                      |
+| Tables live only in DataView, and a link that looks like a button is a ButtonLink                                                                                                                      | `source/checks/markup-rules.ts`                                                              |
+| Features compose only design-system parts and their own folder or `features/common`, the design system knows nothing of the app, keeps text tags in its primitives, and every stylesheet class is used | `source/checks/design-system-rules.ts`                                                       |
+| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label                                           | `tests/client/clean-markup.ts`                                                               |
 
 ## Dependencies and commits
 

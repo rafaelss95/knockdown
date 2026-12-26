@@ -101,8 +101,8 @@ function CasesTable(props: CasesTableProps): ReactNode {
         isCardsOnly
         name="cases"
         rowKey={(line) => line.scenarioCase}
-        rowTone={caseTone}
         rows={props.analysis.scenarioCases}
+        rowTone={caseTone}
       />
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {scenarioCasesNote()}
@@ -267,6 +267,8 @@ type CaseLine = LotAnalysis['scenarioCases'][number];
 
 type CasesTableProps = { analysis: LotAnalysis; columns: ReadonlyArray<DataColumn<CaseLine>> };
 
+type DealResult = Exclude<LotAnalysis['evaluation']['result'], null>;
+
 type ProfitLine = { profitInCents: number | null };
 
 type ResultLine = { formula: string | null; metric: string; value: string };
@@ -278,5 +280,3 @@ type SensitivityLine = {
   profitInCents: number;
   returnInBasisPoints: number | null;
 };
-
-type DealResult = Exclude<LotAnalysis['evaluation']['result'], null>;

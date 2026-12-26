@@ -305,22 +305,6 @@ type BidConfirmationProps = {
   problems: ReadonlyArray<string>;
 };
 
-type BidItemProps = {
-  bid: BidView;
-  isBusy: boolean;
-  onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
-  onUndo: () => Promise<boolean>;
-};
-
-type BidsPanelProps = {
-  isRecording: boolean;
-  onRecordingChange: (isRecording: boolean) => void;
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
-
-type PendingBid = RequestedBid & SimulationView;
-
 type BidEntry = {
   clear: () => void;
   confirm: (bid: PendingBid) => Promise<boolean>;
@@ -337,3 +321,19 @@ type BidFormProps = {
   problems: ReadonlyArray<string>;
   view: LotPageView;
 };
+
+type BidItemProps = {
+  bid: BidView;
+  isBusy: boolean;
+  onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
+  onUndo: () => Promise<boolean>;
+};
+
+type BidsPanelProps = {
+  isRecording: boolean;
+  onRecordingChange: (isRecording: boolean) => void;
+  onView: (view: LotPageView) => void;
+  view: LotPageView;
+};
+
+type PendingBid = RequestedBid & SimulationView;

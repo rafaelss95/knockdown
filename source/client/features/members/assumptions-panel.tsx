@@ -297,6 +297,10 @@ function AssumptionsForm(props: SettingsPartProps): ReactNode {
   );
 }
 
+type AssumptionField = { label: string; name: NumericAssumption; unit: AssumptionUnit };
+
+type AssumptionFieldsProps = { saved: AssumptionsRequest };
+
 type AssumptionInputProps = {
   defaultValue: string;
   label: string;
@@ -305,10 +309,6 @@ type AssumptionInputProps = {
   unit: AssumptionUnit;
 };
 
-type AssumptionField = { label: string; name: NumericAssumption; unit: AssumptionUnit };
+type CityPriceFieldsProps = { cityPrices: ReadonlyArray<CityPrice> };
 
 type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
-
-type AssumptionFieldsProps = { saved: AssumptionsRequest };
-
-type CityPriceFieldsProps = { cityPrices: ReadonlyArray<CityPrice> };

@@ -41,10 +41,6 @@ type AccountRemoval = {
   removedGroupIds: ReadonlyArray<string>;
 };
 
-export type AuditStamp = { at: string; by: string | null };
-
-export type LoggedActivity = Activity & ActivityNumber;
-
 type ActivityNumber = { activityNumber: number };
 
 type ActivityPage = { beforeNumber: number | null; limit: number };
@@ -74,6 +70,8 @@ type ArchiveChange = {
   stamp: AuditStamp;
 };
 
+export type AuditStamp = { at: string; by: string | null };
+
 export type BidRepository = {
   add: (opportunityId: string, bid: Bid) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<Bid>>>;
@@ -99,6 +97,12 @@ export type ChecklistRepository = {
 
 export type Clock = () => string;
 
+export type ComparableRepository = {
+  add: (opportunityId: string, comparable: StoredComparable, stamp: AuditStamp) => Promise<void>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<StoredComparable>>;
+  remove: (opportunityId: string, comparableId: string, stamp: AuditStamp) => Promise<void>;
+};
+
 export type DealRepository = {
   members: (opportunityId: string) => Promise<ReadonlyArray<DealMember>>;
   membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<DealMember>>>;
@@ -107,12 +111,6 @@ export type DealRepository = {
     members: ReadonlyArray<DealMember>,
     stamp: AuditStamp,
   ) => Promise<void>;
-};
-
-export type ComparableRepository = {
-  add: (opportunityId: string, comparable: StoredComparable, stamp: AuditStamp) => Promise<void>;
-  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<StoredComparable>>;
-  remove: (opportunityId: string, comparableId: string, stamp: AuditStamp) => Promise<void>;
 };
 
 export type DebtRepository = {
@@ -204,17 +202,7 @@ export type InvitationRepository = {
 
 export type ListCheck = { httpStatus: number; isAvailable: boolean };
 
-export type ListingChange = {
-  id: string;
-  isInLatestList: boolean;
-  lot: Lot;
-  updatedAt: string;
-  updatedBy: string | null;
-};
-
 export type ListProbe = { check: (state: string) => Promise<ListCheck> };
-
-export type ListingPages = { text: (link: string) => Promise<string | null> };
 
 export type ListSearchRepository = {
   forPerson: (groupId: string, personId: string) => Promise<ReadonlyArray<StoredListSearch>>;
@@ -227,6 +215,18 @@ export type ListSearchRepository = {
   ) => Promise<void>;
 };
 
+export type ListingChange = {
+  id: string;
+  isInLatestList: boolean;
+  lot: Lot;
+  updatedAt: string;
+  updatedBy: string | null;
+};
+
+export type ListingPages = { text: (link: string) => Promise<string | null> };
+
+export type LoggedActivity = Activity & ActivityNumber;
+
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
   forGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<FieldVersion>>>;
@@ -234,6 +234,13 @@ export type LotFieldRepository = {
     opportunityIds: ReadonlyArray<string>,
   ) => Promise<ReadonlyMap<string, ReadonlyArray<FieldVersion>>>;
   forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<FieldVersion>>;
+};
+
+export type MovedCard = {
+  activity: Activity;
+  funnelColumn: FunnelColumn;
+  id: string;
+  isHeld: boolean;
 };
 
 export type Notifier = {
@@ -341,13 +348,6 @@ export type ScenarioRepository = {
   removeCostLine: (opportunityId: string, costLineId: string, stamp: AuditStamp) => Promise<void>;
   saveCostLine: (opportunityId: string, line: StoredCostLine, stamp: AuditStamp) => Promise<void>;
   saveInputs: (opportunityId: string, inputs: StoredInputs, stamp: AuditStamp) => Promise<void>;
-};
-
-export type MovedCard = {
-  activity: Activity;
-  funnelColumn: FunnelColumn;
-  id: string;
-  isHeld: boolean;
 };
 
 export type SettledCard = {

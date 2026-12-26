@@ -224,8 +224,6 @@ function changedLinks(previous: Opportunity, next: Opportunity): LinkKind[] {
   return changed;
 }
 
-export type LinkUpdate = { noticeLink: string; propertyRecordLink: string; sourceLink: string };
-
 export function statusOf(opportunity: Opportunity): LotStatus {
   return opportunity.archive == null ? LotStatus.ACTIVE : LotStatus.ARCHIVED;
 }
@@ -233,6 +231,8 @@ export function statusOf(opportunity: Opportunity): LotStatus {
 export const archiveNoteSchema = object({ archivedAt: string(), archivedByName: string() });
 
 export type ArchiveNote = InferOutput<typeof archiveNoteSchema>;
+
+export type LinkUpdate = { noticeLink: string; propertyRecordLink: string; sourceLink: string };
 
 export type OpportunityListItem = {
   analysis: LotJudgment;

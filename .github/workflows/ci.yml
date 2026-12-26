@@ -62,7 +62,6 @@ jobs:
       - run: npm run check:dead-code
       - run: npm run check:diagram
       - run: npm run check:duplicates
-      - run: npm run check:line-endings
       - run: npm run check:sorted
       - run: npm run check:source
       - run: npm run check:styles

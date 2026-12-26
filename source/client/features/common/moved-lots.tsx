@@ -32,8 +32,8 @@ export function LotNames(props: LotNamesProps): ReactNode {
   );
 }
 
-type MovedLotsProps = { column: FunnelColumn; lots: ReadonlyArray<NamedLot> };
-
 type LotNamesProps = { lots: ReadonlyArray<NamedLot> };
+
+type MovedLotsProps = { column: FunnelColumn; lots: ReadonlyArray<NamedLot> };
 
 export type NamedLot = { id: string; title: string };
