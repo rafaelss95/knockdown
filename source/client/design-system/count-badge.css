@@ -1,16 +1,16 @@
 .count-badge {
   align-items: center;
-  background: var(--color-button);
-  border-radius: 999rem;
+  background-color: var(--color-button);
+  border-radius: var(--radius-pill);
   box-sizing: border-box;
   color: var(--color-on-button);
   display: inline-flex;
-  font-size: var(--font-size-tiny);
+  font-size: var(--font-size-9);
   font-weight: 700;
   height: 1rem;
   justify-content: center;
   min-width: 1rem;
-  padding: 0 0.25rem;
+  padding: 0 var(--space-4);
   pointer-events: none;
   position: absolute;
   right: -0.25rem;

@@ -9,10 +9,10 @@
   width: 0.875rem;
 }
 
-.icon[data-tone="warning"] {
-  color: var(--color-amber);
+.icon[data-tone='soft'] {
+  color: var(--color-text-soft);
 }
 
-.icon[data-tone="soft"] {
-  color: var(--color-text-soft);
+.icon[data-tone='warning'] {
+  color: var(--color-amber);
 }

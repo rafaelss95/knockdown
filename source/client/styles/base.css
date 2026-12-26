@@ -1,34 +1,35 @@
-h1,
-h2,
-h3,
-p,
-ul,
-ol,
-dl,
-dd,
-figure {
-  margin: 0;
+:disabled,
+[aria-disabled='true'],
+[data-disabled] {
+  cursor: not-allowed;
 }
 
-fieldset {
-  border: 0;
-  margin: 0;
-  min-width: 0;
-  padding: 0;
+:focus-visible {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: 0.125rem;
 }
 
-ul,
-ol {
-  padding: 0;
+[data-example='true'] {
+  text-decoration: underline dotted var(--color-control);
+  text-underline-offset: 0.1875rem;
 }
 
 a {
   color: var(--color-emphasis);
-  text-decoration: none;
 }
 
 a:hover {
-  text-decoration: underline;
+  @media (hover: hover) {
+    text-decoration: underline;
+  }
+
+  @media (hover: none) {
+    text-decoration: none;
+  }
+}
+
+a:not(:hover) {
+  text-decoration: none;
 }
 
 button,
@@ -40,18 +41,13 @@ textarea {
   font: inherit;
 }
 
-:disabled,
-[aria-disabled="true"],
-[data-disabled] {
-  cursor: not-allowed;
+fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
 }
 
-:focus-visible {
-  outline: 0.125rem solid var(--color-focus);
-  outline-offset: 0.125rem;
-}
-
-[data-example="true"] {
-  text-decoration: underline dotted var(--color-control);
-  text-underline-offset: 0.1875rem;
+ol,
+ul {
+  padding: 0;
 }

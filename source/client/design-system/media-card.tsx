@@ -56,24 +56,22 @@ export function MediaCard(props: MediaCardProps): ReactNode {
         )}
         {props.chip == null ? null : <span className="media-card-chip">{props.chip}</span>}
       </div>
-      <div className="media-card-body">{props.children}</div>
+      <div className="media-card-body">
+        <div className="media-card-text">{props.children}</div>
+        <div className="media-card-footer">{props.footer}</div>
+      </div>
     </li>
   );
 }
 
-export function MediaCardFooter(props: MediaCardFooterProps): ReactNode {
-  return <div className="media-card-footer">{props.children}</div>;
-}
-
 type CardGridProps = { children: ReactNode };
-
-type MediaCardFooterProps = { children: ReactNode };
 
 type MediaCardPhoto = { alt: string; missingText: string; source: string | null };
 
 type MediaCardProps = {
   children: ReactNode;
   chip?: string | null | undefined;
+  footer: ReactNode;
   href: string;
   label: string;
   photo: MediaCardPhoto;

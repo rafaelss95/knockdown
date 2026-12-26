@@ -4,19 +4,16 @@
   width: 0.875rem;
 }
 
-.vector [data-motion="strike"] {
-  animation: vector-strike var(--motion-quick) ease-out var(--motion-strike-delay) 1 backwards;
+.vector [data-motion='strike'] {
   transform-box: view-box;
   transform-origin: 90% 88%;
-}
 
-.vector [data-motion="swing"] {
-  transform-box: view-box;
-  transform-origin: 90% 88%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vector [data-motion="strike"] {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: vector-strike var(--duration-150) ease-out var(--duration-240) 1 backwards;
   }
+}
+
+.vector [data-motion='swing'] {
+  transform-box: view-box;
+  transform-origin: 90% 88%;
 }

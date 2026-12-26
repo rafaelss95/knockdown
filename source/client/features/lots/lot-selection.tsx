@@ -4,6 +4,7 @@ import type { ListedLot } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { KanbanIcon } from '#source/client/design-system/icon';
+import { Space, Stack } from '#source/client/design-system/layout';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { LotAction } from '#source/client/features/lots/lot-actions';
 import {
@@ -16,29 +17,32 @@ import { LotStatus } from '#source/domain/lot-status';
 export function SelectionActions(props: SelectionActionsProps): ReactNode {
   const chosenCount = props.chosenItems.length;
   return (
-    <SelectionBar
-      allChoice={props.allChoice}
-      count={selectedLotsText(chosenCount)}
-      isShown={props.isShown}
-    >
-      <ChoiceActions
-        choice={choiceOf(props.chosenItems, props.statuses)}
-        chosenCount={chosenCount}
-        isRestoring={props.isRestoring}
-        onAction={props.onAction}
-      />
-      {chosenCount === 0 ? null : (
-        <Button
-          look={ButtonLook.SECONDARY}
-          onClick={() => {
-            props.onClear();
-          }}
-          size={ButtonSize.SMALL}
-        >
-          {copy.action.clearSelection}
-        </Button>
-      )}
-    </SelectionBar>
+    <Stack gap={Space.NONE}>
+      <SelectionBar
+        allChoice={props.allChoice}
+        count={selectedLotsText(chosenCount)}
+        isShown={props.isShown}
+      >
+        <ChoiceActions
+          choice={choiceOf(props.chosenItems, props.statuses)}
+          chosenCount={chosenCount}
+          isRestoring={props.isRestoring}
+          onAction={props.onAction}
+        />
+        {chosenCount === 0 ? null : (
+          <Button
+            look={ButtonLook.SECONDARY}
+            onClick={() => {
+              props.onClear();
+            }}
+            size={ButtonSize.SMALL}
+          >
+            {copy.action.clearSelection}
+          </Button>
+        )}
+      </SelectionBar>
+      <Stack gap={Space.XLARGE}>{props.children}</Stack>
+    </Stack>
   );
 }
 
@@ -170,6 +174,7 @@ type RestoreActionProps = {
 
 type SelectionActionsProps = {
   allChoice: CheckChoice | null;
+  children: ReactNode;
   chosenItems: ReadonlyArray<ListedLot>;
   isRestoring: boolean;
   isShown: boolean;

@@ -9,7 +9,7 @@ const BUTTON_SHEET = join('source', 'client', 'design-system', 'button.css');
 test('reads the global sheets of the index and then the component sheets', () => {
   const root = writeTree({
     'source/client/design-system/button.css': '.button {\n}\n',
-    'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
+    'source/client/main.css': "@import '#source/client/styles/tokens.css';\n",
     'source/client/styles/tokens.css': ':root {\n}\n',
   });
   expect(clientStyleText(root)).toBe(':root {\n}\n\n.button {\n}\n');
@@ -22,10 +22,10 @@ test('keeps the index to global sheets and has each component import its own', (
     'source/client/design-system/button.tsx': "import '#source/client/design-system/button.css';\n",
     'source/client/design-system/menu.css': '.menu {\n}\n',
     'source/client/main.css': [
-      '@import "#source/client/styles/tokens.css";',
-      '@import "#source/client/styles/tokens.css";',
-      '@import "#source/client/styles/gone.css";',
-      '@import "#source/client/design-system/button.css";',
+      "@import '#source/client/styles/tokens.css';",
+      "@import '#source/client/styles/tokens.css';",
+      "@import '#source/client/styles/gone.css';",
+      "@import '#source/client/design-system/button.css';",
       '.stray {',
       '',
     ].join('\n'),

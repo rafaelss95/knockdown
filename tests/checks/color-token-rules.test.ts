@@ -1,4 +1,4 @@
-import type { Rule } from 'postcss';
+import type { AtRule, Rule } from 'postcss';
 import { parse } from 'postcss';
 import { expect, test } from 'vitest';
 import { clientStyleText } from '#source/checks/client-styles';
@@ -20,7 +20,7 @@ test('checks source hex colors outside stylesheets', () => {
 
 test('reports missing palette contract and missing main stylesheet', () => {
   const root = writeTree({
-    'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
+    'source/client/main.css': "@import '#source/client/styles/tokens.css';\n",
     'source/client/styles/tokens.css': '.sample { color: red; }\n',
   });
   expect(colorTokenProblems(root)).toStrictEqual([
@@ -34,17 +34,17 @@ test('reports missing palette contract and missing main stylesheet', () => {
 test('keeps the tooltip color off actions and paints the current tab with the action color', () => {
   expect(
     actionColorProblems(
-      '.tooltip { background: var(--color-tooltip); }\n.media-card-chip { color: var(--color-on-tooltip); }\n@media (width < 40rem) { .tab[aria-current="page"] { background: var(--color-button); } }',
+      ".tooltip { background-color: var(--color-tooltip); }\n.media-card-chip { color: var(--color-on-tooltip); }\n.tab[aria-current='page'] { @media (width < 40rem) { background-color: var(--color-button); } }",
     ),
   ).toStrictEqual([]);
   expect(
     actionColorProblems(
-      '.button[data-tone="primary"], .tooltip { background: var(--color-tooltip); }\n@media (width < 40rem) { .tab[aria-current="page"] { background: var(--color-tooltip); } }',
+      ".button[data-tone='primary'], .tooltip { background-color: var(--color-tooltip); }\n.tab[aria-current='page'] { @media (width < 40rem) { background-color: var(--color-tooltip); } }",
     ),
   ).toStrictEqual([
-    'The style sheets give .button[data-tone="primary"], .tooltip the tooltip color: actions and the current tab use --color-button',
-    'The style sheets give .tab[aria-current="page"] the tooltip color: actions and the current tab use --color-button',
-    'The style sheets must paint .tab[aria-current="page"] with var(--color-button)',
+    "The style sheets give .button[data-tone='primary'], .tooltip the tooltip color: actions and the current tab use --color-button",
+    "The style sheets give .tab[aria-current='page'] the tooltip color: actions and the current tab use --color-button",
+    "The style sheets must paint .tab[aria-current='page'] with var(--color-button)",
   ]);
 });
 
@@ -69,6 +69,7 @@ const ICON_SELECTOR_PATTERN = /\.icon\b/u;
 const COLOR_DECLARATION_PATTERN = /(--color-[a-z0-9-]+): ([^;]+);/gu;
 const COLOR_TOKEN_PATTERN = /^var\((--color-[a-z0-9-]+)\)$/u;
 const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/u;
+const SHORT_HEX_COLOR_PATTERN = /^#(?<red>[0-9a-f])(?<green>[0-9a-f])(?<blue>[0-9a-f])$/u;
 const LIGHT_DARK_PATTERN = /^light-dark\((.+), (.+)\)$/u;
 const textTokens = [
   '--color-danger',
@@ -106,9 +107,13 @@ function themeValues(): ThemeValues {
   const raw = new Map<string, readonly [string, string]>();
   for (const [, token = '', value = ''] of body.matchAll(COLOR_DECLARATION_PATTERN)) {
     const [, lightValue = value, darkValue = value] = LIGHT_DARK_PATTERN.exec(value) ?? [];
-    raw.set(token, [lightValue, darkValue]);
+    raw.set(token, [longHex(lightValue), longHex(darkValue)]);
   }
   return raw;
+}
+
+function longHex(value: string): string {
+  return value.replace(SHORT_HEX_COLOR_PATTERN, '#$<red>$<red>$<green>$<green>$<blue>$<blue>');
 }
 
 function resolvedColor(raw: ThemeValues, theme: number, value: string): string | null {
@@ -147,10 +152,10 @@ function opaque(hex: string, ground: string): string {
   return `#${mixed.join('')}`;
 }
 
-function colorTokenOf(rule: Rule, properties: ReadonlyArray<string>): string | null {
+function colorTokenOf(block: AtRule | Rule, property: string): string | null {
   let token: string | null = null;
-  rule.each((node) => {
-    if (node.type !== 'decl' || !properties.includes(node.prop)) {
+  block.each((node) => {
+    if (node.type !== 'decl' || node.prop !== property) {
       return;
     }
     const [, name] = COLOR_TOKEN_PATTERN.exec(node.value) ?? [];
@@ -189,6 +194,7 @@ test('keeps every text color, the focus ring, and field borders readable in both
       check('--color-control-border', ground, GRAPHIC_CONTRAST);
       check('--color-focus', ground, GRAPHIC_CONTRAST);
     }
+    check('--color-amber', '--color-surface', GRAPHIC_CONTRAST);
     check('--color-on-button', '--color-button', TEXT_CONTRAST);
     check('--color-on-tooltip', '--color-tooltip', TEXT_CONTRAST);
     check('--color-on-brand', '--color-brand', TEXT_CONTRAST);
@@ -230,26 +236,44 @@ function tokenProblems(pair: TokenPair): ReadonlyArray<string> {
 }
 
 function ruleProblems(rule: Rule, themes: ReturnType<typeof themeBlocks>): ReadonlyArray<string> {
-  const color = colorTokenOf(rule, ['color']);
-  const background = colorTokenOf(rule, ['background', 'background-color']);
-  if (color == null || background == null) {
-    return [];
-  }
+  const blocks: (AtRule | Rule)[] = [rule];
+  rule.walkAtRules((atRule) => {
+    blocks.push(atRule);
+  });
+  return blocks.flatMap((block) => {
+    const color = colorTokenOf(block, 'color') ?? colorTokenOf(rule, 'color');
+    const background =
+      colorTokenOf(block, 'background-color') ?? colorTokenOf(rule, 'background-color');
+    return color == null || background == null
+      ? []
+      : pairProblems({ background, color, selector: rule.selector, themes });
+  });
+}
+
+function pairProblems(pair: RulePair): ReadonlyArray<string> {
+  const { background, color, selector, themes } = pair;
   return [...themes].flatMap(([theme, tokens]) => {
     const foreground = tokens.get(color);
     const backdrop = tokens.get(background);
     const surface = tokens.get('--color-surface');
     if (foreground == null || backdrop == null || surface == null) {
-      return [`${theme} ${rule.selector} has no color for ${color} or ${background}`];
+      return [`${theme} ${selector} has no color for ${color} or ${background}`];
     }
     const ground = opaque(backdrop, surface);
     const ratio = contrast(opaque(foreground, ground), ground);
-    const minimum = ICON_SELECTOR_PATTERN.test(rule.selector) ? GRAPHIC_CONTRAST : TEXT_CONTRAST;
+    const minimum = ICON_SELECTOR_PATTERN.test(selector) ? GRAPHIC_CONTRAST : TEXT_CONTRAST;
     return ratio < minimum
-      ? [`${theme} ${rule.selector}: ${color} on ${background} ${ratio.toFixed(RATIO_DIGIT_COUNT)}`]
+      ? [`${theme} ${selector}: ${color} on ${background} ${ratio.toFixed(RATIO_DIGIT_COUNT)}`]
       : [];
   });
 }
+
+type RulePair = {
+  background: string;
+  color: string;
+  selector: string;
+  themes: ReturnType<typeof themeBlocks>;
+};
 
 type ThemeValues = ReadonlyMap<string, readonly [string, string]>;
 

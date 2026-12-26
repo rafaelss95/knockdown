@@ -59,19 +59,20 @@ export function LotsBoard(props: LotsBoardProps): ReactNode {
         }}
         onClear={clearChoice}
         statuses={filter.statuses}
-      />
-      {actions.feedback}
-      <LotResults
-        filter={filter}
-        hasItems={page.items.length > 0}
-        isRefreshing={props.isRefreshing}
-        isSelecting={isSelecting}
-        list={list}
-        listPath={(query) => groupLotsPath(groupId, query)}
-        onAction={startOnLot}
-        selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
-        view={shownView}
-      />
+      >
+        {actions.feedback}
+        <LotResults
+          filter={filter}
+          hasItems={page.items.length > 0}
+          isRefreshing={props.isRefreshing}
+          isSelecting={isSelecting}
+          list={list}
+          listPath={(query) => groupLotsPath(groupId, query)}
+          onAction={startOnLot}
+          selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
+          view={shownView}
+        />
+      </SelectionActions>
     </>
   );
 }

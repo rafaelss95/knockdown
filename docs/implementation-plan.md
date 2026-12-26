@@ -4,13 +4,13 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 ## M0 Foundation
 
-| Task                                                             | Acceptance                                                   | Status |
-| ---------------------------------------------------------------- | ------------------------------------------------------------ | ------ |
-| Port the atelier guardrails with tests                           | `npm run check:source`, `check:sorted`, and their tests pass | Done   |
-| Add the layer dependency check                                   | `tests/checks/architecture-rules.test.ts` passes             | Done   |
-| CI on pull requests and on `main`                                | The CI workflow runs every check                             | Done   |
-| Pin the development dependencies with a lockfile                 | `npm ci` succeeds in CI                                      | Done   |
-| Record decisions, requirements, architecture, plan, and glossary | The documents exist and pass the language check              | Done   |
+| Task                                                             | Acceptance                                                     | Status |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- | ------ |
+| Port the atelier guardrails with tests                           | `npm run check:source`, `toolkit sorted`, and their tests pass | Done   |
+| Add the layer dependency check                                   | `tests/checks/architecture-rules.test.ts` passes               | Done   |
+| CI on pull requests and on `main`                                | The CI workflow runs every check                               | Done   |
+| Pin the development dependencies with a lockfile                 | `npm ci` succeeds in CI                                        | Done   |
+| Record decisions, requirements, architecture, plan, and glossary | The documents exist and pass the language check                | Done   |
 
 ## M1 Domain
 

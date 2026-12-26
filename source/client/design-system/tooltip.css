@@ -1,31 +1,30 @@
-.tooltip-positioner {
-  z-index: 60;
-}
-
 .tooltip {
-  background: var(--color-tooltip);
-  border-radius: 0.375rem;
+  background-color: var(--color-tooltip);
+  border-radius: var(--radius-6);
   box-shadow: 0 0.25rem 0.75rem var(--color-shadow);
   color: var(--color-on-tooltip);
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-11);
   font-weight: 500;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-4) var(--space-8);
   transform-origin: var(--transform-origin);
-  transition: opacity var(--motion-quick) ease-out, transform var(--motion-quick) ease-out;
 }
 
-.tooltip[data-starting-style],
-.tooltip[data-ending-style] {
+.tooltip-positioner {
+  z-index: var(--layer-tooltip-positioner);
+}
+
+.tooltip:not([data-instant]) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-150) ease-out, transform var(--duration-150) ease-out;
+  }
+}
+
+.tooltip[data-ending-style],
+.tooltip[data-starting-style] {
   opacity: 0;
   transform: scale(0.96);
 }
 
 .tooltip[data-instant] {
   transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tooltip {
-    transition: none;
-  }
 }

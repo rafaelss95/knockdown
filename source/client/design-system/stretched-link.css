@@ -1,3 +1,10 @@
+.data-card:has(.stretched-link) :is(.button, .card-handle, .checkbox, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle):not(.stretched-link),
+.media-card:has(.stretched-link) :is(.button, .card-handle, .checkbox, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle):not(.stretched-link),
+.sheet-row:has(.stretched-link) :is(.button, .card-handle, .checkbox, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle):not(.stretched-link) {
+  position: relative;
+  z-index: var(--layer-raised);
+}
+
 .stretched-link {
   border-radius: inherit;
   inset: 0;
@@ -7,11 +14,4 @@
 .stretched-link:focus-visible {
   outline: 0.125rem solid var(--color-focus);
   outline-offset: -0.125rem;
-}
-
-.data-card:has(.stretched-link) :is(.button, .card-handle, .checkbox, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle),
-.media-card:has(.stretched-link) :is(.button, .card-handle, .checkbox, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle),
-.sheet-row:has(.stretched-link) :is(.button, .card-handle, .checkbox, .filter-button, .icon-action, .icon-pill, .inline-link, .row-button, .select-check, .select-trigger, .text-link, .toggle) {
-  position: relative;
-  z-index: 1;
 }
