@@ -10,6 +10,7 @@ import {
 } from '#source/adapters/caixa/caixa-format';
 import { ListProblem, RowProblem } from '#source/contract/list-import';
 import { digitsOf } from '#source/domain/digits';
+import { exactOrNull } from '#source/domain/exact-number';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { isApartment, isLand, LotSource, normalizedPlaceName } from '#source/domain/lot';
 
@@ -151,7 +152,8 @@ export function brazilianAmount(text: string): number | null {
     return null;
   }
   const [, whole, cents] = match;
-  return numberFrom(whole?.replaceAll('.', '')) * CENTS_PER_REAL + numberFrom(cents);
+  const reais = numberOrNull(whole?.replaceAll('.', ''));
+  return reais == null ? null : exactOrNull(reais * CENTS_PER_REAL + numberFrom(cents));
 }
 
 function percentage(text: string): number | null {
@@ -169,7 +171,9 @@ function percentage(text: string): number | null {
 function area(description: string, pattern: RegExp): number | null {
   const [, value] = pattern.exec(description) ?? [];
   const squareMeters = numberOrNull(value) ?? 0;
-  return squareMeters > 0 ? Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER) : null;
+  return squareMeters > 0
+    ? exactOrNull(Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER))
+    : null;
 }
 
 function floorOf(address: string): number | null {
@@ -191,7 +195,7 @@ function floorOf(address: string): number | null {
 
 function wholeNumber(description: string, pattern: RegExp): number | null {
   const [, digits] = pattern.exec(description) ?? [];
-  return numberOrNull(digits);
+  return exactOrNull(numberOrNull(digits));
 }
 
 export type CaixaList = {

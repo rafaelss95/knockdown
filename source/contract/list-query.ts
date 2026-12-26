@@ -3,6 +3,7 @@ import type { ListFilter } from '#source/application/list-filter';
 import { isActiveOnly } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
 import { memberNamed } from '#source/domain/enum-member';
+import { exactOrNull } from '#source/domain/exact-number';
 import { MAXIMUM_LIST_LENGTH, textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
@@ -214,7 +215,7 @@ function percentNumber(query: URLSearchParams, name: ListQueryName): number | nu
 function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {
   const text = (query.get(name) ?? '').trim();
   const number = DIGITS_PATTERN.test(text) ? numberOrNull(text) : null;
-  return number == null ? null : number * unit;
+  return number == null ? null : exactOrNull(number * unit);
 }
 
 function membersNamed<T extends string>(

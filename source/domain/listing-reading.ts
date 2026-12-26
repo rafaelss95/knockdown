@@ -2,6 +2,7 @@ import type { InferOutput } from 'valibot';
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { enum_, number, object, string, union } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
+import { exactOrNull } from '#source/domain/exact-number';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { PropertyKind } from '#source/domain/lot';
 
@@ -211,12 +212,12 @@ function squareDecimetersOf(text: string): number | null {
   const squareMeters = decimalOf(text);
   return squareMeters == null
     ? null
-    : Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER);
+    : exactOrNull(Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER));
 }
 
 function centsOf(text: string): number | null {
   const amount = decimalOf(text);
-  return amount == null ? null : Math.round(amount * CENTS_PER_REAL);
+  return amount == null ? null : exactOrNull(Math.round(amount * CENTS_PER_REAL));
 }
 
 function decimalOf(text: string): number | null {

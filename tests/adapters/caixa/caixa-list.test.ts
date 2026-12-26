@@ -15,6 +15,7 @@ import { required } from '#tests/support/required';
 
 const HEAD_LINE_COUNT = 20;
 const PART_LINE_COUNT = 2;
+const LARGE_DIGIT_COUNT = 400;
 const LATER_LINE_NUMBER = 40;
 const HOUSE_AREA_IN_SQUARE_DECIMETERS = 12_000;
 
@@ -111,6 +112,23 @@ test('reads Brazilian amounts', () => {
     plain: brazilianAmount('1234,50'),
     wrong: brazilianAmount('12.34'),
   }).toStrictEqual({ large: 123_456_789, plain: 123_450, wrong: null });
+});
+
+test('leaves out the numbers that are too large to hold and keeps the row', () => {
+  const digits = '9'.repeat(LARGE_DIGIT_COUNT);
+  const description = `Apartamento, ${digits}.00 de área total, ${digits} vaga(s) de garagem.`;
+  const row = `1000000000001;TO;;;;${digits},00;99999999999999999,00;;${description};;`;
+  expect(readCaixaList(`${caixaHeadings.join(';')}\n${row}\n`)).toMatchObject({
+    lots: [
+      {
+        appraisalValueInCents: null,
+        parkingSpaceCount: null,
+        priceInCents: null,
+        totalAreaInSquareDecimeters: null,
+      },
+    ],
+    rejectedRows: [],
+  });
 });
 
 test('reads rural lots and parking spaces and leaves the rest unidentified', () => {
