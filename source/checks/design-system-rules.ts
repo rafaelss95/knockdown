@@ -8,6 +8,8 @@ import {
   parsedScript,
 } from '#source/checks/file-kinds';
 
+const NATIVE_TAG_PATTERN = /^[a-z]/u;
+const IMPORT_PATTERN = /^@import [^;]+;$/gmu;
 const DESIGN_SYSTEM_FOLDER = `${CLIENT_FOLDER}design-system${sep}`;
 const FEATURES_FOLDER = `${CLIENT_FOLDER}features${sep}`;
 const COMMON_FEATURE = 'common';
@@ -158,9 +160,10 @@ function featureProblems(filePath: string, text: string): ReadonlyArray<string> 
       problems.add(`${filePath} renders a native <${name}>; compose design-system components`);
     }
     for (const attribute of attributes) {
-      if (styleAttributes.some((style) => style === attribute)) {
-        problems.add(`${filePath} passes ${attribute}; use design-system props instead`);
+      if (!styleAttributes.some((style) => style === attribute)) {
+        continue;
       }
+      problems.add(`${filePath} passes ${attribute}; use design-system props instead`);
     }
   });
   return [...problems];
@@ -205,7 +208,7 @@ function partProblems(filePath: string, text: string): ReadonlyArray<string> {
 }
 
 function isNativeTag(name: string): boolean {
-  return /^[a-z]/u.test(name) && !name.startsWith(PROPS_PREFIX);
+  return NATIVE_TAG_PATTERN.test(name) && !name.startsWith(PROPS_PREFIX);
 }
 
 export function isClientStylesheet(filePath: string): boolean {
@@ -226,7 +229,7 @@ export function strayClassProblems(css: string, markup: string): ReadonlyArray<s
   const defined = new Set<string>();
   const selectors = css
     .replaceAll(commentPattern, '')
-    .replaceAll(/^@import [^;]+;$/gmu, '')
+    .replaceAll(IMPORT_PATTERN, '')
     .replaceAll(declarationPattern, '{}');
   for (const match of selectors.matchAll(classSelectorPattern)) {
     const [, name = ''] = match;
@@ -250,9 +253,10 @@ function visitJsx(source: ts.SourceFile, onElement: JsxVisitor): void {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const attributes: string[] = [];
       for (const attribute of node.attributes.properties) {
-        if (ts.isJsxAttribute(attribute)) {
-          attributes.push(attribute.name.getText(source));
+        if (!ts.isJsxAttribute(attribute)) {
+          continue;
         }
+        attributes.push(attribute.name.getText(source));
       }
       onElement(node.tagName.getText(source), attributes);
     }

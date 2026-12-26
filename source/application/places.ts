@@ -7,8 +7,10 @@ import { normalizedPlaceName } from '#source/domain/lot';
 import { neighborhoodNames } from '#source/domain/neighborhood';
 import { isPostalCode, isStateCode } from '#source/domain/place';
 
+const NON_DIGIT_PATTERN = /\D/gu;
+
 export function postalAddress(ports: Ports, postalCode: string): Promise<PostalAddress | null> {
-  const digits = postalCode.replaceAll(/\D/gu, '');
+  const digits = postalCode.replaceAll(NON_DIGIT_PATTERN, '');
   if (!isPostalCode(digits)) {
     return Promise.reject(new ValidationError(['postal-code']));
   }

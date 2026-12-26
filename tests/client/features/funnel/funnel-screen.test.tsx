@@ -212,7 +212,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   await dialogClosed();
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => Promise.reject(new TypeError('offline'))),
+    vi.fn(() => Promise.reject(new TypeError('Offline.'))),
   );
   fireEvent.click(handle);
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));

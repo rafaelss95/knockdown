@@ -37,6 +37,6 @@ afterEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   if (consoleMessages.length > 0) {
-    throw new Error(`The test wrote to the console:\n${consoleMessages.join('\n')}`);
+    throw new Error(`The test wrote to the console:\n${consoleMessages.join('\n')}.`);
   }
 });

@@ -159,7 +159,7 @@ test('sums up the alerts in one risk level', () => {
 });
 
 function blocking(reading: Partial<ReturnType<typeof emptyRecordReading>>): RecordAlert[] {
-  return recordAlerts({ ...emptyRecordReading(), ...reading }, judicial)
-    .filter((entry) => entry.weight === AlertWeight.BLOCKING)
-    .map((entry) => entry.alert);
+  return recordAlerts({ ...emptyRecordReading(), ...reading }, judicial).flatMap((entry) =>
+    entry.weight === AlertWeight.BLOCKING ? [entry.alert] : [],
+  );
 }

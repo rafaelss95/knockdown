@@ -26,7 +26,7 @@ import { submitButtonProblems } from '#source/checks/submit-button-rules';
 import { testTextProblems } from '#source/checks/test-text-rules';
 import { workflowStepProblems } from '#source/checks/workflow-step-rules';
 
-const fileInspections: ReadonlyArray<FileInspection> = [
+const fileInspections = [
   copyNumberProblems,
   designSystemProblems,
   deviceWordProblems,
@@ -37,8 +37,8 @@ const fileInspections: ReadonlyArray<FileInspection> = [
   nativeControlProblems,
   sqlAuditProblems,
   submitButtonProblems,
-];
-const rootInspections: ReadonlyArray<(root: string) => ReadonlyArray<string>> = [
+] as const satisfies ReadonlyArray<FileInspection>;
+const rootInspections = [
   architectureProblems,
   clientDomainProblems,
   colorTokenProblems,
@@ -48,7 +48,7 @@ const rootInspections: ReadonlyArray<(root: string) => ReadonlyArray<string>> = 
   styleEntryProblems,
   testTextProblems,
   workflowStepProblems,
-];
+] as const satisfies ReadonlyArray<(root: string) => ReadonlyArray<string>>;
 
 export function checkSourceRules(root: string): ReadonlyArray<string> {
   const files = listFiles(root).map((filePath) => ({

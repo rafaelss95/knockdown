@@ -6,9 +6,10 @@ export function evidenceFill(evidenceClass: EvidenceClass): FillLevel {
     case EvidenceClass.CONFIRMED:
       return FillLevel.FULL;
     case EvidenceClass.HYPOTHESIS:
-    case EvidenceClass.REPORTED:
       return FillLevel.HALF;
     case EvidenceClass.MISSING:
       return FillLevel.EMPTY;
+    case EvidenceClass.REPORTED:
+      return FillLevel.HALF;
   }
 }

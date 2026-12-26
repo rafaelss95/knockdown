@@ -218,10 +218,11 @@ function menuSize(look: MenuTriggerLook): string | null {
   switch (look) {
     case MenuTriggerLook.BUTTON:
     case MenuTriggerLook.CHIP:
-    case MenuTriggerLook.SELECTOR:
       return null;
     case MenuTriggerLook.ICON:
       return 'compact';
+    case MenuTriggerLook.SELECTOR:
+      return null;
   }
 }
 
@@ -240,10 +241,10 @@ function MenuTrigger(props: MenuTriggerProps): ReactNode {
   switch (props.look) {
     case MenuTriggerLook.BUTTON:
       return <ButtonTrigger icon={props.icon} label={props.label} />;
-    case MenuTriggerLook.ICON:
-      return <IconTrigger icon={props.icon} label={props.label} tooltip={props.tooltip} />;
     case MenuTriggerLook.CHIP:
       return <BaseMenu.Trigger className="filter-button">{props.label}</BaseMenu.Trigger>;
+    case MenuTriggerLook.ICON:
+      return <IconTrigger icon={props.icon} label={props.label} tooltip={props.tooltip} />;
     case MenuTriggerLook.SELECTOR:
       return (
         <BaseMenu.Trigger className="menu-selector">

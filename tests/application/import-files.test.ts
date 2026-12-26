@@ -99,8 +99,8 @@ test('names the kept file in the import record and drops an unknown one', async 
   await finishListImport(ports, owner, group.id, { ...report, fileId });
   await finishListImport(ports, owner, group.id, { ...report, fileId: 'unknown' });
   const activities = await recentActivities(ports, group.id, RECENT_COUNT);
-  const runs = activities
-    .filter((activity) => activity.kind === ActivityKind.LIST_IMPORTED)
-    .map((activity) => activity.detail.fileId);
+  const runs = activities.flatMap((activity) =>
+    activity.kind === ActivityKind.LIST_IMPORTED ? [activity.detail.fileId] : [],
+  );
   expect(new Set(runs)).toStrictEqual(new Set([undefined, fileId]));
 });

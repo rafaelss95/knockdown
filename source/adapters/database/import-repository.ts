@@ -14,7 +14,6 @@ const ACTIVITY_COLUMNS = {
   updatedAt: 'updated_at',
   updatedBy: 'updated_by',
 } as const;
-
 const OPPORTUNITY_COLUMNS = {
   createdAt: 'created_at',
   createdBy: 'created_by',
@@ -34,7 +33,6 @@ const OPPORTUNITY_COLUMNS = {
   updatedAt: 'updated_at',
   updatedBy: 'updated_by',
 } as const;
-
 const VERSION_COLUMNS = {
   changedFields: 'changed_fields',
   createdAt: 'created_at',
@@ -45,7 +43,6 @@ const VERSION_COLUMNS = {
   updatedAt: 'updated_at',
   updatedBy: 'updated_by',
 } as const;
-
 const UPDATE_LISTINGS =
   "UPDATE opportunities SET is_in_latest_list = json_extract(changes.value, '$.isInLatestList'), lot = json_extract(changes.value, '$.lot'), updated_at = json_extract(changes.value, '$.updatedAt'), updated_by = json_extract(changes.value, '$.updatedBy') FROM json_each(?) AS changes WHERE opportunities.id = json_extract(changes.value, '$.id')";
 

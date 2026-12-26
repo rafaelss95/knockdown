@@ -3,7 +3,7 @@ import type { Row } from '#source/adapters/database/database';
 export function textColumn(row: Row, column: string): string {
   const value = row[column];
   if (typeof value !== 'string') {
-    throw new TypeError(`${column} is not text`);
+    throw new TypeError(`${column} is not text.`);
   }
   return value;
 }
@@ -11,7 +11,7 @@ export function textColumn(row: Row, column: string): string {
 export function integerColumn(row: Row, column: string): number {
   const value = row[column];
   if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
-    throw new TypeError(`${column} is not an integer`);
+    throw new TypeError(`${column} is not an integer.`);
   }
   return value;
 }
@@ -48,7 +48,7 @@ export function booleanColumn(row: Row, column: string): boolean {
 export function enumMember<T extends string>(members: ReadonlyArray<T>, raw: string): T {
   const member = members.find((item) => item === raw) ?? null;
   if (member == null) {
-    throw new TypeError(`${raw} is not one of ${members.join(', ')}`);
+    throw new TypeError(`${raw} is not one of ${members.join(', ')}.`);
   }
   return member;
 }
@@ -72,7 +72,7 @@ export function nullableEnumColumn<T extends string>(
 export function parseObject(text: string): Row {
   const parsed: unknown = JSON.parse(text);
   if (!isRow(parsed)) {
-    throw new TypeError('the stored value is not an object');
+    throw new TypeError('The stored value is not an object.');
   }
   return parsed;
 }
@@ -84,11 +84,11 @@ function isRow(value: unknown): value is Row {
 export function textArray(row: Row, column: string): string[] {
   const value = row[column];
   if (!Array.isArray(value)) {
-    throw new TypeError(`${column} is not a list`);
+    throw new TypeError(`${column} is not a list.`);
   }
   return value.map((item: unknown) => {
     if (typeof item !== 'string') {
-      throw new TypeError(`${column} holds a value that is not text`);
+      throw new TypeError(`${column} holds a value that is not text.`);
     }
     return item;
   });

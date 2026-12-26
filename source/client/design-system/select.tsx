@@ -164,9 +164,10 @@ export function labelsOf(
 ): ReadonlyArray<string> {
   const labels: string[] = [];
   for (const option of options) {
-    if (values.includes(option.value)) {
-      labels.push(option.label);
+    if (!values.includes(option.value)) {
+      continue;
     }
+    labels.push(option.label);
   }
   return labels;
 }

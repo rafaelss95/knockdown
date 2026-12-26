@@ -57,7 +57,7 @@ import { LotField } from '#source/domain/lot';
 
 const lotFields = Object.values(LotField);
 const LotCard = memo(LotCardContent);
-const lotFactColumns: ReadonlyArray<DataColumn<ListedLot>> = [
+const lotFactColumns = [
   {
     label: screenCopy.verdict.column,
     value: (item) => <LotVerdict item={item} />,
@@ -92,7 +92,7 @@ const lotFactColumns: ReadonlyArray<DataColumn<ListedLot>> = [
     value: (item) => <MiniRuler analysis={item.analysis} />,
     width: ColumnWidth.MEDIUM,
   },
-];
+] as const satisfies ReadonlyArray<DataColumn<ListedLot>>;
 
 export function LotTable(props: LotListProps): ReactNode {
   const { onAction, selection } = props;

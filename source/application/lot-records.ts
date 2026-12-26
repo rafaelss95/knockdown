@@ -166,7 +166,7 @@ function defaultScenario(
   };
 }
 
-type GroupRecords<Records> = { recordsOf: (opportunity: Opportunity) => Records };
+type GroupRecords<T> = { recordsOf: (opportunity: Opportunity) => T };
 
 type DiligenceRecords = {
   answers: ReadonlyArray<ChecklistAnswer>;

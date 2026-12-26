@@ -163,7 +163,7 @@ test(
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const groupId = await longListGroup();
     const workerFetch = fetch;
-    const refused = vi.fn<() => Promise<Response>>(() => Promise.reject(new TypeError('offline')));
+    const refused = vi.fn<() => Promise<Response>>(() => Promise.reject(new TypeError('Offline.')));
     answerCalls({ method: HttpMethod.GET, path: 'page=2' }, refused);
     vi.stubGlobal('IntersectionObserver', ReachedObserver);
     openApplication(`/groups/${groupId}`);

@@ -22,7 +22,7 @@ const debtLineLabel = 'Dívidas que o comprador paga';
 const contractLineLabel = 'Saldo do contrato (leilão de direitos)';
 const contractLineSource = 'Leitura da matrícula e do edital';
 const debtLineSource = 'Dívidas registradas';
-const templateLines: ReadonlyArray<TemplateLine> = [
+const templateLines = [
   {
     group: CostGroup.ACQUISITION,
     item: TemplateItem.AUCTIONEER_COMMISSION,
@@ -107,7 +107,7 @@ const templateLines: ReadonlyArray<TemplateLine> = [
     label: 'Imposto de renda sobre o ganho',
     timing: CostTiming.AT_SALE,
   },
-];
+] as const satisfies ReadonlyArray<TemplateLine>;
 
 export function costTemplate(): ReadonlyArray<TemplateLine> {
   return templateLines;

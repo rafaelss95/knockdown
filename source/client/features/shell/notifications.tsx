@@ -121,7 +121,7 @@ function keptConnection(onMessage: () => void): () => void {
 function liveAddress(): string {
   const address = new URL(LIVE_NOTIFICATIONS_PATH, location.href);
   address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:';
-  return address.toString();
+  return String(address);
 }
 
 type LiveNotifications = readonly [NotificationsView | null, (view: NotificationsView) => void];

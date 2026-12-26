@@ -1,3 +1,4 @@
+const UNSAFE_NAME_PATTERN = /[^\w .-]/gu;
 export enum HttpResponseStatus {
   BAD_REQUEST = 400,
   CREATED = 201,
@@ -38,7 +39,7 @@ export function fileResponse(body: ReadableStream, fileName: string): Response {
 }
 
 function asciiFileName(fileName: string): string {
-  return fileName.normalize('NFD').replaceAll(/[^\w .-]/gu, '_');
+  return fileName.normalize('NFD').replaceAll(UNSAFE_NAME_PATTERN, '_');
 }
 
 export function csvResponse(text: string, fileName: string): Response {

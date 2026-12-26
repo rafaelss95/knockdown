@@ -32,12 +32,13 @@ function needsConfirmation(progressStatus: BidProgressStatus): boolean {
   switch (progressStatus) {
     case BidProgressStatus.LOST:
     case BidProgressStatus.OUTBID:
+      return false;
+    case BidProgressStatus.PLACED:
+      return true;
     case BidProgressStatus.PLANNED:
     case BidProgressStatus.WITHDRAWN:
     case BidProgressStatus.WON:
       return false;
-    case BidProgressStatus.PLACED:
-      return true;
   }
 }
 

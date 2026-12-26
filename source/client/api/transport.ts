@@ -24,9 +24,9 @@ export class ApiCallError extends Error {
   }
 }
 
-export function startRead<Path extends string>(
-  endpoint: Endpoint<null, unknown, Path>,
-  call: ApiCall<null, Path>,
+export function startRead<T extends string>(
+  endpoint: Endpoint<null, unknown, T>,
+  call: ApiCall<null, T>,
 ): void {
   const target = targetOf(endpoint, call);
   const sent = send(target, { method: 'GET' });
@@ -123,9 +123,9 @@ async function checkBody<Body, Answer, Path extends string>(
   }
 }
 
-export function linkOf<Path extends string>(
-  endpoint: Endpoint<null, unknown, Path>,
-  parameters: PathParameters<Path>,
+export function linkOf<T extends string>(
+  endpoint: Endpoint<null, unknown, T>,
+  parameters: PathParameters<T>,
 ): string {
   return pathOf(endpoint, parameters);
 }

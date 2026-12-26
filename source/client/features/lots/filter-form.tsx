@@ -55,13 +55,13 @@ const BASIS_POINTS_PER_PERCENT = 100;
 const PRICE_STEP_IN_CENTS = 500_000;
 const AREA_STEP_IN_SQUARE_DECIMETERS = 500;
 const CHECKED_VALUE = 'true';
-const countOptions: ReadonlyArray<SelectOption> = [
+const countOptions = [
   { label: screenCopy.filter.anyCount, value: ANY_VALUE },
   ...Array.from({ length: 4 }, (_item, index) => ({
     label: atLeastText(index + 1),
     value: String(index + 1),
   })),
-];
+] as const satisfies ReadonlyArray<SelectOption>;
 
 function PlaceFields(props: PlaceFieldsProps): ReactNode {
   const [state, setState] = useState(props.state);

@@ -112,11 +112,16 @@ function assetCache(): Plugin {
     writeBundle: (_options, bundle): void => {
       const ruleCount = readFileSync(headersFile, 'utf8').match(headerRulePattern)?.length ?? 0;
       const files = Object.values(bundle)
-        .filter((file) => file.fileName.startsWith(ASSETS_FOLDER))
-        .map((file) => ({
-          length: file.type === 'chunk' ? file.code.length : file.source.length,
-          name: file.fileName,
-        }))
+        .flatMap((file) =>
+          file.fileName.startsWith(ASSETS_FOLDER)
+            ? [
+                {
+                  length: file.type === 'chunk' ? file.code.length : file.source.length,
+                  name: file.fileName,
+                },
+              ]
+            : [],
+        )
         .toSorted((one, other) => other.length - one.length)
         .slice(0, HEADER_RULE_LIMIT - ruleCount);
       const rules = files.map((file) => `/${file.name}\n  Cache-Control: ${CACHED_FOR_A_YEAR}\n`);

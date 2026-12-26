@@ -37,18 +37,20 @@ export function CardMenu(props: CardMenuProps): ReactNode {
         board.closeChooser(opportunityId);
       }}
     >
-      {funnelColumns
-        .filter((column) => column !== shown.column)
-        .map((column) => (
-          <Menu.Action
-            key={column}
-            onClick={() => {
-              board.request(shown, column);
-            }}
-          >
-            {funnelColumnLabel(column)}
-          </Menu.Action>
-        ))}
+      {funnelColumns.flatMap((column) =>
+        column !== shown.column
+          ? [
+              <Menu.Action
+                key={column}
+                onClick={() => {
+                  board.request(shown, column);
+                }}
+              >
+                {funnelColumnLabel(column)}
+              </Menu.Action>,
+            ]
+          : [],
+      )}
     </Menu.Anchored>
   );
 }

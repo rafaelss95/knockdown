@@ -11,9 +11,9 @@ export const kindOptions = optionsOf(Object.values(PropertyKind), propertyKindLa
 export const saleTypeOptions = optionsOf(Object.values(SaleType), saleTypeLabel);
 export const shareModeOptions = optionsOf(Object.values(ShareMode), shareModeLabel);
 
-export function optionsOf<Value extends string>(
-  values: ReadonlyArray<Value>,
-  labelOf: (value: Value) => string,
+export function optionsOf<T extends string>(
+  values: ReadonlyArray<T>,
+  labelOf: (value: T) => string,
 ): ReadonlyArray<SelectOption> {
   return values.map((value) => ({ label: labelOf(value), value }));
 }

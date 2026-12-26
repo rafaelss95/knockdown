@@ -27,6 +27,7 @@ import { AccountProblem, GroupRole, GroupSettingsProblem, isGroupName } from '#s
 import { listSchema } from '#source/domain/list-schema';
 import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
+const SPACE_PATTERN = /\s+/gu;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength;
 
@@ -55,7 +56,7 @@ export async function signIn(ports: Ports, email: string): Promise<Person> {
 }
 
 export async function renamePerson(ports: Ports, actor: Person, name: string): Promise<Person> {
-  const displayName = name.trim().replaceAll(/\s+/gu, ' ');
+  const displayName = name.trim().replaceAll(SPACE_PATTERN, ' ');
   if (displayName.length === 0 || displayName.length > MAXIMUM_DISPLAY_NAME_LENGTH) {
     throw new ValidationError(['display-name']);
   }

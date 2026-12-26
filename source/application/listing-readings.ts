@@ -45,7 +45,7 @@ function publicLink(text: string): string | null {
   try {
     const url = new URL(text.trim());
     const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
-    return isWeb && !privateHost.test(url.hostname) ? url.toString() : null;
+    return isWeb && !privateHost.test(url.hostname) ? String(url) : null;
   } catch {
     return null;
   }

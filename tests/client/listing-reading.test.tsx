@@ -176,7 +176,7 @@ test('says the link could not be read when the request fails', async () => {
   const { groupId } = await workerGroup();
   openApplication(`/groups/${groupId}?dialog=new-lot`);
   await screen.findByLabelText(copy.lot.link);
-  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Offline.')));
   type(copy.lot.link, 'https://leiloes.example.test/lote/8');
   await expect(screen.findByText(screenCopy.reading.failed)).resolves.toBeVisible();
   expect(screen.getByRole('button', { name: copy.import.manualEntry })).toBeVisible();

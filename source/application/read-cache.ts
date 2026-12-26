@@ -32,7 +32,7 @@ const readMethods = {
 
 export function readCachedPorts(ports: Ports): Ports {
   const cache = new Map<string, Promise<unknown>>();
-  const cached = <Name extends RepositoryName>(name: Name): Ports[Name] =>
+  const cached = <T extends RepositoryName>(name: T): Ports[T] =>
     cachedRepository(name, ports[name], readMethods[name], cache);
   return {
     ...ports,

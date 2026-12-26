@@ -8,7 +8,7 @@ const viaCepKeys: AddressKeys = {
   state: 'uf',
   street: 'logradouro',
 };
-const postalCodeProviders: ReadonlyArray<PostalCodeProvider> = [
+const postalCodeProviders = [
   { keys: viaCepKeys, url: (digits) => `https://viacep.com.br/ws/${digits}/json/` },
   {
     keys: { city: 'city', neighborhood: 'neighborhood', state: 'state', street: 'street' },
@@ -19,7 +19,7 @@ const postalCodeProviders: ReadonlyArray<PostalCodeProvider> = [
     keys: { city: 'city', neighborhood: 'district', state: 'state', street: 'address' },
     url: (digits) => `https://cep.awesomeapi.com.br/json/${digits}`,
   },
-];
+] as const satisfies ReadonlyArray<PostalCodeProvider>;
 
 export async function lookUpPostalCode(
   digits: string,

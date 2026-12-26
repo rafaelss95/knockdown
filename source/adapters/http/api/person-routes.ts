@@ -26,7 +26,7 @@ import { endpoints } from '#source/contract/endpoints';
 import { beforeNumberFrom } from '#source/contract/notification-query';
 import { parseAccountDeletionRequest, parseDisplayNameRequest } from '#source/contract/requests';
 
-export const personRoutes: ReadonlyArray<Route<ApiHandler>> = [
+export const personRoutes = [
   route(endpoints.acceptInvitation, accept),
   route(endpoints.accountDeletion, deletion),
   route(endpoints.declineInvitation, decline),
@@ -37,7 +37,7 @@ export const personRoutes: ReadonlyArray<Route<ApiHandler>> = [
   route(endpoints.readNotifications, read),
   route(endpoints.renameMe, rename),
   route(endpoints.unreadNotification, unreadOne),
-];
+] as const satisfies ReadonlyArray<Route<ApiHandler>>;
 
 async function deletion(context: ApiContext): Promise<Response> {
   const view: AccountDeletionView = await accountDeletion(context.ports, context.actor);

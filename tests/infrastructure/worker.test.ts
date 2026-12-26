@@ -61,7 +61,7 @@ test('reports the Access keys as unavailable when they cannot be read', async ()
     keyFetcher(() =>
       Promise.resolve(new Response('busy', { status: HttpResponseStatus.OUT_OF_SERVICE })),
     ),
-    keyFetcher(() => Promise.reject(new TypeError('network down'))),
+    keyFetcher(() => Promise.reject(new TypeError('Network down.'))),
   ];
   for (const fetchKeys of failures) {
     await expect(fetchKeys(KEYS_URL)).rejects.toThrow(AccessKeysFetchError);

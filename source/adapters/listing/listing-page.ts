@@ -1,5 +1,8 @@
 import type { ListingPages } from '#source/application/ports';
 
+const TAG_PATTERN = /<[^>]+>/gu;
+const INLINE_SPACE_PATTERN = /[ \t\r\f\v]+/gu;
+const ENTITY_PATTERN = /&(#\d+|#x[\da-f]+|[a-z]+);/giu;
 const READ_TIMEOUT_IN_MILLISECONDS = 8000;
 const HEX_PREFIX_LENGTH = 2;
 const HEX_BASE = 16;
@@ -77,7 +80,7 @@ async function publicResponse(fetcher: typeof fetch, link: string): Promise<Resp
       return response;
     }
     await response.body?.cancel();
-    address = new URL(location, address).toString();
+    address = String(new URL(location, address));
   }
   return null;
 }
@@ -112,16 +115,16 @@ export function pageText(html: string): string {
   const body = html
     .replaceAll(hiddenBlocks, ' ')
     .replaceAll(blockTags, '\n')
-    .replaceAll(/<[^>]+>/gu, ' ');
+    .replaceAll(TAG_PATTERN, ' ');
   return decoded([...meta, body].join('\n'))
     .split('\n')
-    .map((line) => line.replaceAll(/[ \t\r\f\v]+/gu, ' ').trim())
+    .map((line) => line.replaceAll(INLINE_SPACE_PATTERN, ' ').trim())
     .filter((line) => line.length > 0)
     .join('\n');
 }
 
 function decoded(text: string): string {
-  return text.replaceAll(/&(#\d+|#x[\da-f]+|[a-z]+);/giu, (entity, name: string) => {
+  return text.replaceAll(ENTITY_PATTERN, (entity, name: string) => {
     if (name.startsWith('#x') || name.startsWith('#X')) {
       return String.fromCodePoint(Number.parseInt(name.slice(HEX_PREFIX_LENGTH), HEX_BASE));
     }

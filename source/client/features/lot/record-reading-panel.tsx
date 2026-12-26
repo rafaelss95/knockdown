@@ -189,10 +189,11 @@ function AlertList(props: AlertListProps): ReactNode {
 function alertTextTone(weight: AlertWeight): TextColor {
   switch (weight) {
     case AlertWeight.BLOCKING:
-    case AlertWeight.WARNING:
       return Emphasis.DEFAULT;
     case AlertWeight.NOTE:
       return Emphasis.SOFT;
+    case AlertWeight.WARNING:
+      return Emphasis.DEFAULT;
   }
 }
 

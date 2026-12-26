@@ -130,7 +130,7 @@ async function refusedAsInvited(address: string): Promise<void> {
 test('says no invitation went out when the request to invite fails', async () => {
   await openMembers();
   answerCalls({ method: HttpMethod.POST, path: '/invitations' }, () =>
-    Promise.reject(new TypeError('offline')),
+    Promise.reject(new TypeError('Offline.')),
   );
   const invite = await openDialog(document.body, screenCopy.invitation.byEmail);
   typeInto(within(invite).getByLabelText(copy.account.email), 'partner@example.test');

@@ -65,7 +65,7 @@ export async function recordScreenData(ports: Ports): Promise<ScreenData> {
     fifth == null ||
     sixth == null
   ) {
-    throw new RangeError('the screens need six lots');
+    throw new RangeError('The screens need six lots.');
   }
   for (const opportunity of [first, second, third]) {
     await saveNumbers(ports, owner, opportunity);

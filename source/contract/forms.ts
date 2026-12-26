@@ -28,7 +28,6 @@ export const groupNameForm = object({
     maxLength(maximumGroupNameLength, GroupSettingsProblem.NAME),
   ),
 });
-
 export const memberForm = object({
   email: pipe(
     textSchema,
@@ -58,10 +57,10 @@ export function formFields(form: FormSchema): ReadonlyArray<FormField> {
   });
 }
 
-export function formValues<Form extends FormSchema>(
-  form: Form,
+export function formValues<T extends FormSchema>(
+  form: T,
   textOf: (name: string) => string,
-): FormValues<Form> {
+): FormValues<T> {
   const values: Record<string, string> = {};
   for (const field of formFields(form)) {
     values[field.name] = textOf(field.name);
@@ -93,7 +92,7 @@ function maximumLengthIn(name: string, checks: ReadonlyArray<Check>): number {
       return check.requirement;
     }
   }
-  throw new Error(`The form field ${name} has no maximum length`);
+  throw new Error(`The form field ${name} has no maximum length.`);
 }
 
 export type FormField = {
@@ -105,6 +104,6 @@ export type FormField = {
 
 export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>;
 
-export type FormValues<Form extends FormSchema> = InferOutput<Form>;
+export type FormValues<T extends FormSchema> = InferOutput<T>;
 
 type Check = { requirement: unknown; type: CheckType | null };

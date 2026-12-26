@@ -1,6 +1,9 @@
 import type { Container } from 'postcss';
 import { isAtRule, styleRule } from '#source/checks/stylelint/style-rule';
 
+const COMBINATOR_PATTERN = /[\s+>~]/u;
+const LETTER_PATTERN = /[a-z]/iu;
+const NAME_CHARACTER_PATTERN = /[\w-]/u;
 const logicalPseudoNames = new Set(['has', 'is', 'not', 'where']);
 const statePseudoNames = new Set([
   'active',
@@ -82,15 +85,19 @@ function splitCompounds(selector: string): string[] {
   for (const character of selector) {
     switch (character) {
       case '(':
-      case '[':
         depth += 1;
         break;
       case ')':
+        depth -= 1;
+        break;
+      case '[':
+        depth += 1;
+        break;
       case ']':
         depth -= 1;
         break;
     }
-    const isSeparator = /[\s+>~]/u.test(character);
+    const isSeparator = COMBINATOR_PATTERN.test(character);
     if (depth === 0 && isSeparator) {
       parts.push(buffer);
       buffer = '';
@@ -120,10 +127,11 @@ function readStep(compound: string, index: number, hasAnchor: boolean): Step | n
   const character = compound.charAt(index);
   switch (character) {
     case '#':
-    case '*':
       return null;
     case '&':
       return { hasAnchor: true, index: index + 1 };
+    case '*':
+      return null;
     case '.':
       return readNamedStep(compound, index + 1);
     case ':':
@@ -133,7 +141,7 @@ function readStep(compound: string, index: number, hasAnchor: boolean): Step | n
       return end === -1 ? null : { hasAnchor: true, index: end + 1 };
     }
   }
-  if (/[a-z]/iu.test(character)) {
+  if (LETTER_PATTERN.test(character)) {
     return readNamedStep(compound, index);
   }
   return null;
@@ -193,7 +201,7 @@ function readPseudo(text: string, start: number): Pseudo | null {
 
 function readIdentifier(text: string, start: number): number {
   let index = start;
-  while (index < text.length && /[\w-]/u.test(text.charAt(index))) {
+  while (index < text.length && NAME_CHARACTER_PATTERN.test(text.charAt(index))) {
     index += 1;
   }
   return index;

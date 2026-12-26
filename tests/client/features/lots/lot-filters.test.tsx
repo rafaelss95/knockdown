@@ -277,5 +277,5 @@ test('filters the lots by a price range and shows the chosen values', async () =
 });
 
 function encoded(text: string): string {
-  return new URLSearchParams({ text }).toString().slice('text='.length);
+  return String(new URLSearchParams({ text })).slice('text='.length);
 }

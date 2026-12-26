@@ -28,7 +28,7 @@ const lotsShape: SkeletonShape = {
 };
 const funnelShape: SkeletonShape = { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE };
 const readingShape: SkeletonShape = { columnCount: 1, rowCount: 6, variant: SkeletonVariant.FORM };
-const routeShapes: ReadonlyArray<RouteShape> = [
+const routeShapes = [
   { path: '/', shape: { columnCount: 4, rowCount: 5, variant: SkeletonVariant.TABLE } },
   { path: '/groups', shape: { columnCount: 1, rowCount: 3, variant: SkeletonVariant.TABLE } },
   { listScreen: ListScreen.LOTS, path: '/groups/:groupId', shape: lotsShape },
@@ -55,7 +55,7 @@ const routeShapes: ReadonlyArray<RouteShape> = [
   { path: '/account/delete', shape: readingShape },
   { path: '/terms', shape: readingShape },
   { path: '/vocabulary', shape: readingShape },
-];
+] as const satisfies ReadonlyArray<RouteShape>;
 const ArchivedRedirect = lazy(async () => {
   const { ArchivedRedirect: shown } =
     await import('#source/client/features/lots/archived-redirect');

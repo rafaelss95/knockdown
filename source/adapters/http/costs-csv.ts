@@ -3,6 +3,7 @@ import type { CostLine } from '#source/domain/cost-line';
 import { csvResponse } from '#source/adapters/http/responses';
 import { centsToInput } from '#source/contract/money-text';
 
+const QUOTED_CELL_PATTERN = /[",\n]/u;
 const formulaStarts = ['\t', '\r', '+', '-', '=', '@'] as const;
 
 export function costsCsvResponse(view: LotView): Response {
@@ -37,5 +38,5 @@ function inertText(text: string): string {
 }
 
 function csvCell(text: string): string {
-  return /[",\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return QUOTED_CELL_PATTERN.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }

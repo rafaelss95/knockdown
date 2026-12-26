@@ -4,6 +4,8 @@ import { SaleType } from '#source/domain/diligence';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { PropertyKind } from '#source/domain/lot';
 
+const SPACE_PATTERN = /\s+/gu;
+
 export enum ListingField {
   ADDRESS = 'address',
   APPRAISAL = 'appraisal',
@@ -37,7 +39,7 @@ const MAXIMUM_TEXT_LENGTH = textLimits[TextKind.LINE].maximumLength;
 const MAXIMUM_DESCRIPTION_LENGTH = textLimits[TextKind.DESCRIPTION].maximumLength;
 const money = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
 const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
-const kindWords: ReadonlyArray<KindWord> = [
+const kindWords = [
   { kind: PropertyKind.APARTMENT, pattern: /\bapartamento\b/iu },
   { kind: PropertyKind.HOUSE, pattern: /\bcasa\b/iu },
   { kind: PropertyKind.RURAL, pattern: /\b(?:im[óo]vel\s+rural|ch[áa]cara|s[íi]tio|fazenda)\b/iu },
@@ -48,13 +50,13 @@ const kindWords: ReadonlyArray<KindWord> = [
     pattern:
       /\b(?:vaga\s+(?:de\s+)?garagem|box\s+(?:de\s+)?garagem|vaga\s+de\s+estacionamento)\b/iu,
   },
-];
-const saleTypeWords: ReadonlyArray<SaleTypeWord> = [
+] as const satisfies ReadonlyArray<KindWord>;
+const saleTypeWords = [
   { pattern: /\bleil[ãa]o\s+extrajudicial\b/iu, saleType: SaleType.EXTRAJUDICIAL },
   { pattern: /\b(?:leil[ãa]o\s+judicial|hasta\s+p[úu]blica)\b/iu, saleType: SaleType.JUDICIAL },
   { pattern: /\bvenda\s+direta\b/iu, saleType: SaleType.DIRECT_SALE },
-];
-const amountPatterns: ReadonlyArray<FieldPattern> = [
+] as const satisfies ReadonlyArray<SaleTypeWord>;
+const amountPatterns = [
   {
     field: ListingField.APPRAISAL,
     pattern: new RegExp(String.raw`valor\s+de\s+avalia[çc][ãa]o\s*:?\s*${money}`, 'iu'),
@@ -66,8 +68,8 @@ const amountPatterns: ReadonlyArray<FieldPattern> = [
       'iu',
     ),
   },
-];
-const areaPatterns: ReadonlyArray<FieldPattern> = [
+] as const satisfies ReadonlyArray<FieldPattern>;
+const areaPatterns = [
   {
     field: ListingField.PRIVATE_AREA,
     pattern: new RegExp(
@@ -82,29 +84,29 @@ const areaPatterns: ReadonlyArray<FieldPattern> = [
       'iu',
     ),
   },
-];
-const countPatterns: ReadonlyArray<FieldPattern> = [
+] as const satisfies ReadonlyArray<FieldPattern>;
+const countPatterns = [
   { field: ListingField.BEDROOMS, pattern: /\b(\d{1,2})\s*(?:quartos?|dormit[óo]rios?)\b/iu },
   { field: ListingField.BATHROOMS, pattern: /\b(\d{1,2})\s*banheiros?\b/iu },
   { field: ListingField.PARKING, pattern: /\b(\d{1,2})\s*vagas?\b/iu },
   { field: ListingField.FLOOR, pattern: /\b(\d{1,2})\s*[º°o]\s*andar\b/iu },
-];
-const textPatterns: ReadonlyArray<FieldPattern> = [
+] as const satisfies ReadonlyArray<FieldPattern>;
+const textPatterns = [
   { field: ListingField.ADDRESS, pattern: /\bendere[çc]o\s*:\s*([^\n]+)/iu },
   { field: ListingField.NEIGHBORHOOD, pattern: /\bbairro\s*:\s*([^\n,]+)/iu },
   {
     field: ListingField.RECORD_NUMBER,
     pattern: /\bmatr[íi]cula\s*(?:n[º°o.]*)?\s*:?\s*([\d.]+[^\n]*)/iu,
   },
-];
-const descriptionPatterns: ReadonlyArray<FieldPattern> = [
+] as const satisfies ReadonlyArray<FieldPattern>;
+const descriptionPatterns = [
   { field: ListingField.DESCRIPTION, pattern: /\bdescri[çc][ãa]o\s*:\s*([^\n]+)/iu },
-];
+] as const satisfies ReadonlyArray<FieldPattern>;
 const cityPattern = /\b[Cc]idade\s*:\s*([A-Za-zÀ-ÿ' ]+?)\s*[/-]\s*([A-Z]{2})\b/u;
 const headingCityPattern = /\b([A-ZÀ-Ý][A-ZÀ-Ý' ]{2,})\s*\/\s*([A-Z]{2})\b/u;
-const groundFloorPatterns: ReadonlyArray<FieldPattern> = [
+const groundFloorPatterns = [
   { field: ListingField.FLOOR, pattern: /\bt[ée]rreo\b/iu },
-];
+] as const satisfies ReadonlyArray<FieldPattern>;
 
 export function listingSuggestions(text: string): ListingSuggestion[] {
   const amounts = [
@@ -225,7 +227,7 @@ function decimalOf(text: string): number | null {
 }
 
 function quoteOf(text: string): string {
-  const quote = text.replaceAll(/\s+/gu, ' ').trim();
+  const quote = text.replaceAll(SPACE_PATTERN, ' ').trim();
   return quote.length <= MAXIMUM_QUOTE_LENGTH
     ? quote
     : `${quote.slice(0, MAXIMUM_QUOTE_LENGTH - 1).trimEnd()}…`;

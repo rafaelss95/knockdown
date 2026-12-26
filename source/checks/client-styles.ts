@@ -21,9 +21,9 @@ export function clientStyleText(root: string): string {
   const componentSheets = listFiles(root).filter(
     (path) => isCssFile(path) && relative(root, dirname(path)) === COMPONENT_FOLDER,
   );
-  return [...globalSheets, ...componentSheets]
-    .filter((path) => existsSync(path))
-    .map((path) => readFileSync(path, 'utf8'))
+  return [globalSheets, componentSheets]
+    .flat()
+    .flatMap((path) => (existsSync(path) ? [readFileSync(path, 'utf8')] : []))
     .join('\n');
 }
 
@@ -35,13 +35,13 @@ export function styleEntryProblems(root: string): ReadonlyArray<string> {
   const text = readFileSync(entry, 'utf8');
   const imported = importedStylePaths(text);
   return [
-    ...entryLineProblems(text),
-    ...imported.flatMap((path, index) => {
+    entryLineProblems(text),
+    imported.flatMap((path, index) => {
       const isRepeated = imported.indexOf(path) < index;
       return importedPathProblems(root, path, isRepeated);
     }),
-    ...unloadedStyles(root, new Set(imported)),
-  ];
+    unloadedStyles(root, new Set(imported)),
+  ].flat();
 }
 
 function entryLineProblems(text: string): ReadonlyArray<string> {
@@ -74,7 +74,7 @@ function importedPathProblems(
 }
 
 function unloadedStyles(root: string, imported: ReadonlySet<string>): ReadonlyArray<string> {
-  const loaded = new Set([ENTRY_PATH, ...imported, ...scriptStyleImports(root)]);
+  const loaded = new Set([[ENTRY_PATH], [...imported], scriptStyleImports(root)].flat());
   const problems: string[] = [];
   for (const stylesheet of listFiles(root).filter((filePath) => isClientStylesheet(filePath))) {
     const path = relative(root, stylesheet);
@@ -99,14 +99,14 @@ function importedStylePaths(text: string): ReadonlyArray<string> {
   return paths;
 }
 
-function scriptStyleImports(root: string): ReadonlySet<string> {
-  const paths = new Set<string>();
+function scriptStyleImports(root: string): ReadonlyArray<string> {
+  const paths: string[] = [];
   for (const file of listFiles(root)) {
     if (!isTsxFile(file)) {
       continue;
     }
     for (const match of readFileSync(file, 'utf8').matchAll(scriptImportPattern)) {
-      paths.add(join('source', match.groups?.path ?? ''));
+      paths.push(join('source', match.groups?.path ?? ''));
     }
   }
   return paths;

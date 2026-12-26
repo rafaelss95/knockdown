@@ -175,13 +175,13 @@ function RulerDrawing(props: RulerPartProps): ReactNode {
     <SegmentBar
       height={RULER_HEIGHT_IN_PIXELS}
       marks={[
-        ...(geometry == null ? [] : [hammerMark(geometry)]),
-        ...tickPositions(props.analysis).map((position) => ({
+        geometry == null ? [] : [hammerMark(geometry)],
+        tickPositions(props.analysis).map((position) => ({
           isStrong: false,
           position,
           width: TICK_WIDTH_IN_PIXELS,
         })),
-      ]}
+      ].flat()}
       segments={geometry == null ? [] : rulerSegments(geometry)}
       size={SegmentBarSize.LARGE}
       width={RULER_WIDTH_IN_PIXELS}

@@ -49,9 +49,9 @@ test('records the sale terms of a lot and shows the next auction stage', async (
   await saveSaleTerms(ports, owner, id, saved);
   const activities = await recentActivities(ports, group.id, FEED_LENGTH);
   expect(
-    activities
-      .filter((activity) => activity.kind === ActivityKind.SALE_TERMS_CHANGED)
-      .map((activity) => activity.detail),
+    activities.flatMap((activity) =>
+      activity.kind === ActivityKind.SALE_TERMS_CHANGED ? [activity.detail] : [],
+    ),
   ).toStrictEqual([{ parts: 'auctioneer financing-acceptance source stages' }]);
 });
 
@@ -142,7 +142,7 @@ test('warns about the other lots auctioned at the same time', async () => {
 });
 
 function criticalRechecks(view: LotView): ReadonlyArray<TaskKind> {
-  return view.analysis.tasks
-    .filter((task) => task.kind === TaskKind.RECHECK_SALE_TERMS && task.isCritical)
-    .map((task) => task.kind);
+  return view.analysis.tasks.flatMap((task) =>
+    task.kind === TaskKind.RECHECK_SALE_TERMS && task.isCritical ? [task.kind] : [],
+  );
 }

@@ -170,17 +170,17 @@ function memberColumns(shares: ReadonlyArray<number>): ReadonlyArray<DataColumn<
 
 function simulationRows(lot: LotPageView): ReadonlyArray<SimulationRow> {
   return [
-    ...lot.analysis.members.map((member) => ({
+    lot.analysis.members.map((member) => ({
       contribution: centsToField(member.maximumContributionInCents),
       key: member.personId,
       share: basisPointsToField(member.typedShareInBasisPoints),
     })),
-    ...Array.from({ length: 2 }, (_item, index) => ({
+    Array.from({ length: 2 }, (_item, index) => ({
       contribution: '',
       key: `extra-${String(index)}`,
       share: '',
     })),
-  ];
+  ].flat();
 }
 
 function PlanResult({ bidInCents, plan }: PlanResultProps): ReactNode {

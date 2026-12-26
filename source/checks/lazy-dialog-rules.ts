@@ -6,7 +6,7 @@ import { listFiles, relativePathOf } from '#source/checks/files';
 
 const FEATURES_FOLDER = 'source/client/features/';
 const routedDialogTags = new Set(['Dialog', 'FormDialog', 'Sheet']);
-export const eagerDialogMigration: ReadonlyArray<string> = [
+export const eagerDialogMigration = [
   'source/client/features/bids/bid-row-actions.tsx',
   'source/client/features/groups/groups-screen.tsx',
   'source/client/features/groups/join-dialog.tsx',
@@ -30,7 +30,7 @@ export const eagerDialogMigration: ReadonlyArray<string> = [
   'source/client/features/funnel/discarded-lots.tsx',
   'source/client/features/funnel/reason-dialog.tsx',
   'source/client/features/funnel/triage-rules.tsx',
-];
+] as const satisfies ReadonlyArray<string>;
 
 export function lazyDialogProblems(
   root: string,

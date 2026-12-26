@@ -157,7 +157,7 @@ export function shownToast(): Promise<HTMLElement> {
   return waitFor(() => {
     const toast = document.querySelector<HTMLElement>('.toast');
     if (toast == null) {
-      throw new Error('no toast is shown');
+      throw new Error('No toast is shown.');
     }
     return toast;
   });

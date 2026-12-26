@@ -45,8 +45,6 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
   const votesOf = (decision: DecisionView): ReactNode => {
     switch (decision.subject) {
       case DecisionSubject.ACCEPT_OFFER:
-      case DecisionSubject.RENOVATION_OVER_BUDGET:
-      case DecisionSubject.TRIAGE:
         return null;
       case DecisionSubject.ENTER_AUCTION:
         return (
@@ -56,6 +54,8 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
             onVote={(choice) => vote(DecisionSubject.ENTER_AUCTION, choice)}
           />
         );
+      case DecisionSubject.RENOVATION_OVER_BUDGET:
+        return null;
       case DecisionSubject.SET_CEILING:
         return ceilingInCents == null ? null : (
           <VoteButtons
@@ -65,6 +65,8 @@ export function DecisionPanel(props: DecisionPanelProps): ReactNode {
             onVote={(choice) => vote(DecisionSubject.SET_CEILING, choice)}
           />
         );
+      case DecisionSubject.TRIAGE:
+        return null;
     }
   };
   return (

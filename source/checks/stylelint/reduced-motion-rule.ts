@@ -2,6 +2,7 @@ import type { Container, Rule } from 'postcss';
 import { memberNamed } from '#source/checks/enum-member';
 import { isAtRule, styleRule } from '#source/checks/stylelint/style-rule';
 
+const SPACE_PATTERN = /\s+/gu;
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const STILL_VALUE = 'none';
 
@@ -44,7 +45,7 @@ export const reducedMotionRule = styleRule('reduced-motion', (root, report) => {
 function coverages(rule: Rule, motions: ReadonlySet<Motion>): ReadonlyArray<Coverage> {
   return [...motions].flatMap((motion) =>
     rule.selectors.map((selector) => ({
-      key: `${motion} ${selector.replaceAll(/\s+/gu, ' ').trim()}`,
+      key: `${motion} ${selector.replaceAll(SPACE_PATTERN, ' ').trim()}`,
       motion,
       selector,
     })),

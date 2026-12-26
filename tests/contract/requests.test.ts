@@ -35,7 +35,7 @@ function problemsOf(read: () => unknown): ReadonlyArray<string> | null {
 
 test('gives every JSON endpoint the parser the Worker and the client share', () => {
   const posted = Object.values(endpoints).filter((endpoint) => endpoint.method === HttpMethod.POST);
-  const unparsed = posted.filter((endpoint) => endpoint.request == null).map((each) => each.path);
+  const unparsed = posted.flatMap((each) => (each.request == null ? [each.path] : []));
   expect(unparsed.toSorted()).toStrictEqual([
     endpoints.finishImport.path,
     endpoints.sendListPart.path,
@@ -84,7 +84,7 @@ test('refuses bodies of the wrong shape with the problems the API answers', () =
     DebtProblem.AMOUNTS,
   ]);
   expect(problemsOf(() => parseDebtRequest(debt))).toStrictEqual([DebtProblem.AMOUNTS]);
-  expect(carriedProblems(new Error('x'))).toBeNull();
+  expect(carriedProblems(new Error('X.'))).toBeNull();
   expect(carriedProblems(new ValidationError([DebtProblem.AMOUNTS]))).toStrictEqual([
     DebtProblem.AMOUNTS,
   ]);

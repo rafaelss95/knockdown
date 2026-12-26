@@ -46,10 +46,11 @@ export function isCeilingSubject(subject: DecisionSubject): boolean {
     case DecisionSubject.ACCEPT_OFFER:
     case DecisionSubject.ENTER_AUCTION:
     case DecisionSubject.RENOVATION_OVER_BUDGET:
-    case DecisionSubject.TRIAGE:
       return false;
     case DecisionSubject.SET_CEILING:
       return true;
+    case DecisionSubject.TRIAGE:
+      return false;
   }
 }
 
@@ -60,9 +61,11 @@ export function decisionSubjects(): ReadonlyArray<DecisionSubject> {
 export function defaultRule(subject: DecisionSubject): DecisionRule {
   switch (subject) {
     case DecisionSubject.ACCEPT_OFFER:
-    case DecisionSubject.RENOVATION_OVER_BUDGET:
       return DecisionRule.MAJORITY_OF_SHARES;
     case DecisionSubject.ENTER_AUCTION:
+      return DecisionRule.EVERYONE;
+    case DecisionSubject.RENOVATION_OVER_BUDGET:
+      return DecisionRule.MAJORITY_OF_SHARES;
     case DecisionSubject.SET_CEILING:
       return DecisionRule.EVERYONE;
     case DecisionSubject.TRIAGE:

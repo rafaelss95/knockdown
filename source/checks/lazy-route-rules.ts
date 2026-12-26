@@ -10,13 +10,13 @@ export function lazyRouteProblems(filePath: string, text: string): ReadonlyArray
     return [];
   }
   return [
-    ...eagerScreenNames(text).map(
+    eagerScreenNames(text).map(
       (name) => `${filePath} renders ${name} without lazy(); load every screen on demand`,
     ),
-    ...pathsWithoutShape(text).map(
+    pathsWithoutShape(text).map(
       (path) => `${filePath} loads ${path} with no skeleton of its own, so add it to routeShapes`,
     ),
-  ];
+  ].flat();
 }
 
 function eagerScreenNames(text: string): ReadonlyArray<string> {

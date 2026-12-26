@@ -2,6 +2,8 @@ import { sep } from 'node:path';
 import ts from 'typescript';
 import { isTypeScriptSourceFile, parsedScript } from '#source/checks/file-kinds';
 
+const STATEMENT_START_PATTERN = /^(?:DELETE|INSERT|SELECT|UPDATE)\b/u;
+const STATEMENT_PATTERN = /^(DELETE FROM|INSERT INTO|SELECT|UPDATE) ?(\w*)/u;
 const DATABASE_FOLDER = `${sep}source${sep}adapters${sep}database${sep}`;
 export const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'] as const;
 const updateColumns = ['updated_at', 'updated_by'] as const;
@@ -43,12 +45,11 @@ function queriesIn(filePath: string, text: string): ReadonlyArray<string> {
     ts.forEachChild(node, visit);
   };
   visit(tree);
-  return queries.filter((query) => /^(?:DELETE|INSERT|SELECT|UPDATE)\b/u.test(query));
+  return queries.filter((query) => STATEMENT_START_PATTERN.test(query));
 }
 
 function queryProblems(filePath: string, query: string): ReadonlyArray<string> {
-  const [, statement = '', table = ''] =
-    /^(DELETE FROM|INSERT INTO|SELECT|UPDATE) ?(\w*)/u.exec(query) ?? [];
+  const [, statement = '', table = ''] = STATEMENT_PATTERN.exec(query) ?? [];
   const problem = problemOf(statement, table, query);
   return problem == null ? unfilteredReads(filePath, statement, query) : [`${filePath} ${problem}`];
 }

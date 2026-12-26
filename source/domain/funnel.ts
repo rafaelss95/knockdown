@@ -40,7 +40,6 @@ export const funnelColumns = [
   FunnelColumn.WON,
   FunnelColumn.DISCARDED,
 ] as const;
-
 export const movesAskingReason: Readonly<Record<FunnelColumn, ReadonlyArray<FunnelColumn>>> = {
   [FunnelColumn.BID_PLACED]: [
     FunnelColumn.DILIGENCE,
@@ -95,10 +94,11 @@ function wonBidMove(progressStatus: BidProgressStatus | null): FunnelMove | null
     case BidProgressStatus.PLACED:
     case BidProgressStatus.PLANNED:
     case BidProgressStatus.WITHDRAWN:
-    case null:
       return null;
     case BidProgressStatus.WON:
       return { reason: MoveReason.BID_WON, to: FunnelColumn.WON };
+    case null:
+      return null;
   }
 }
 
@@ -106,13 +106,14 @@ function placedBidMove(progressStatus: BidProgressStatus | null): FunnelMove | n
   switch (progressStatus) {
     case BidProgressStatus.LOST:
     case BidProgressStatus.OUTBID:
+      return null;
+    case BidProgressStatus.PLACED:
+      return { reason: MoveReason.BID_PLACED, to: FunnelColumn.BID_PLACED };
     case BidProgressStatus.PLANNED:
     case BidProgressStatus.WITHDRAWN:
     case BidProgressStatus.WON:
     case null:
       return null;
-    case BidProgressStatus.PLACED:
-      return { reason: MoveReason.BID_PLACED, to: FunnelColumn.BID_PLACED };
   }
 }
 

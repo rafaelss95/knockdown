@@ -13,8 +13,7 @@ export function verdictReason(judgment: Judgment, isTargetShown = true): string 
       return judgment.isPessimisticLoss
         ? pessimisticLossText(formatMoney(-(judgment.pessimisticProfitInCents ?? 0)))
         : screenCopy.verdict.riskReason;
-    case Verdict.BELOW_TARGET:
-    case Verdict.WORTHWHILE: {
+    case Verdict.BELOW_TARGET: {
       const reason = `${screenCopy.verdict.return} ${formatPercent(judgment.returnOnTotalCostInBasisPoints)} ${screenCopy.verdict.atBid} ${formatMoney(judgment.bidInCents)}`;
       return isTargetShown
         ? `${reason} · ${screenCopy.verdict.target} ${formatPercent(judgment.targetReturnInBasisPoints)}`
@@ -24,6 +23,12 @@ export function verdictReason(judgment: Judgment, isTargetShown = true): string 
       return incompleteReason(judgment);
     case Verdict.LOSS:
       return screenCopy.verdict.lossReason;
+    case Verdict.WORTHWHILE: {
+      const reason = `${screenCopy.verdict.return} ${formatPercent(judgment.returnOnTotalCostInBasisPoints)} ${screenCopy.verdict.atBid} ${formatMoney(judgment.bidInCents)}`;
+      return isTargetShown
+        ? `${reason} · ${screenCopy.verdict.target} ${formatPercent(judgment.targetReturnInBasisPoints)}`
+        : reason;
+    }
   }
 }
 

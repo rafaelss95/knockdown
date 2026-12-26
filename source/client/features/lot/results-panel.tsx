@@ -12,11 +12,11 @@ import { missingInputLabel, scenarioCaseLabel } from '#source/client/texts/lot-l
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
 
-const resultColumns: ReadonlyArray<DataColumn<ResultLine>> = [
+const resultColumns = [
   { label: screenCopy.scenario.metric, value: (line) => line.metric },
   { label: screenCopy.scenario.formula, value: (line) => line.formula },
   { isNumeric: true, label: copy.common.result, value: (line) => line.value },
-];
+] as const satisfies ReadonlyArray<DataColumn<ResultLine>>;
 const caseNameColumn: DataColumn<CaseLine> = {
   label: screenCopy.scenario.case,
   value: (line) => scenarioCaseLabel(line.scenarioCase),
@@ -26,7 +26,7 @@ const profitColumn: DataColumn<ProfitLine> = {
   label: screenCopy.verdict.profit,
   value: (line) => formatMoney(line.profitInCents),
 };
-const caseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
+const caseColumns = [
   caseNameColumn,
   {
     isNumeric: true,
@@ -38,16 +38,16 @@ const caseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
     saleLabel: copy.lot.salePrice,
     yearLabel: screenCopy.verdict.annualizedReturn,
   }),
-];
-const shortCaseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
+] as const satisfies ReadonlyArray<DataColumn<CaseLine>>;
+const shortCaseColumns = [
   caseNameColumn,
   ...caseFigureColumns({
     returnLabel: screenCopy.scenario.caseReturn,
     saleLabel: screenCopy.scenario.caseSale,
     yearLabel: screenCopy.scenario.caseYear,
   }),
-];
-const sensitivityColumns: ReadonlyArray<DataColumn<SensitivityLine>> = [
+] as const satisfies ReadonlyArray<DataColumn<CaseLine>>;
+const sensitivityColumns = [
   { label: copy.lot.salePrice, value: (line) => line.heading },
   profitColumn,
   {
@@ -55,7 +55,7 @@ const sensitivityColumns: ReadonlyArray<DataColumn<SensitivityLine>> = [
     label: screenCopy.verdict.returnOnTotalCost,
     value: (line) => formatPercent(line.returnInBasisPoints),
   },
-];
+] as const satisfies ReadonlyArray<DataColumn<SensitivityLine>>;
 
 export function ResultsPanel(props: ResultsPanelProps): ReactNode {
   const { result } = props.analysis.evaluation;

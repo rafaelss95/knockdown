@@ -80,23 +80,23 @@ export function defaultNumberField(
   return nullish(numberField(kind, BODY_PROBLEM, problem), defaultValue);
 }
 
-export function enumField<Members extends EnumMembers>(
-  members: Members,
+export function enumField<T extends EnumMembers>(
+  members: T,
   problem: string,
-): EnumSchema<Members, string> {
+): EnumSchema<T, string> {
   return enum_(members, problem);
 }
 
-export function optionalEnumField<Members extends EnumMembers>(
-  members: Members,
-): SchemaWithFallback<NullishSchema<EnumSchema<Members, undefined>, null>, null> {
+export function optionalEnumField<T extends EnumMembers>(
+  members: T,
+): SchemaWithFallback<NullishSchema<EnumSchema<T, undefined>, null>, null> {
   return fallback(nullish(enum_(members), null), null);
 }
 
-export function defaultEnumField<Members extends EnumMembers>(
-  members: Members,
-  defaultValue: EnumValues<Members>,
-): DefaultEnumField<Members> {
+export function defaultEnumField<T extends EnumMembers>(
+  members: T,
+  defaultValue: EnumValues<T>,
+): DefaultEnumField<T> {
   return fallback(nullish(enum_(members), defaultValue), defaultValue);
 }
 
@@ -104,10 +104,10 @@ export function checkField(): NullishSchema<BooleanSchema<typeof BODY_PROBLEM>, 
   return nullish(boolean(BODY_PROBLEM), false);
 }
 
-export function listField<Item extends GenericSchema>(
-  item: Item,
+export function listField<T extends GenericSchema>(
+  item: T,
   problem: string = LimitProblem.LIST,
-): ListField<Item> {
+): ListField<T> {
   const list = nullish(array(item, BODY_PROBLEM), []);
   return pipe(list, maxLength(MAXIMUM_LIST_LENGTH, problem));
 }
@@ -120,16 +120,11 @@ export function requestReader<Schema extends GenericSchema, Request>(
   return Object.assign(read, { schema });
 }
 
-export function fieldsReader<Schema extends GenericSchema>(
-  schema: Schema,
-): RequestReader<InferOutput<Schema>> {
+export function fieldsReader<T extends GenericSchema>(schema: T): RequestReader<InferOutput<T>> {
   return requestReader(schema, (fields) => fields);
 }
 
-function fieldsFrom<Schema extends GenericSchema>(
-  schema: Schema,
-  value: unknown,
-): InferOutput<Schema> {
+function fieldsFrom<T extends GenericSchema>(schema: T, value: unknown): InferOutput<T> {
   if (typeof value !== 'object' || value == null || Array.isArray(value)) {
     throw new ValidationError([BODY_PROBLEM]);
   }
@@ -151,9 +146,9 @@ function absentFields(schema: GenericSchema): Readonly<Record<string, null>> {
   return Object.fromEntries(Object.keys(schema.entries).map((name) => [name, null]));
 }
 
-export type DefaultEnumField<Members extends EnumMembers> = SchemaWithFallback<
-  NullishSchema<EnumSchema<Members, undefined>, EnumValues<Members>>,
-  EnumValues<Members>
+export type DefaultEnumField<T extends EnumMembers> = SchemaWithFallback<
+  NullishSchema<EnumSchema<T, undefined>, EnumValues<T>>,
+  EnumValues<T>
 >;
 
 type EnumMembers = Readonly<Record<string, string>>;
@@ -174,7 +169,7 @@ type NumberField = SchemaWithPipe<
   ]
 >;
 
-export type RequestReader<Request> = ((value: unknown) => Request) & SchemaCarrier;
+export type RequestReader<T> = ((value: unknown) => T) & SchemaCarrier;
 
 type SchemaCarrier = { schema: GenericSchema };
 

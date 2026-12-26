@@ -51,7 +51,7 @@ async function listedLots(): Promise<ListedLots> {
   await moveCard(ports, owner, land?.id ?? '', { reason: '', to: FunnelColumn.IN_ANALYSIS });
   const [first, second, third] = await listOpportunities(ports, owner, group.id);
   if (first == null || second == null || third == null) {
-    throw new RangeError('the import creates three lots');
+    throw new RangeError('The import creates three lots.');
   }
   return [first, second, third];
 }

@@ -54,10 +54,11 @@ function isPasteShown(resultStatus: ListingReadingResultStatus | null): boolean 
   switch (resultStatus) {
     case ListingReadingResultStatus.EMPTY:
     case ListingReadingResultStatus.FAILED:
-    case null:
       return true;
     case ListingReadingResultStatus.READ:
       return false;
+    case null:
+      return true;
   }
 }
 

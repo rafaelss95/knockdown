@@ -191,7 +191,7 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
   const [first = '', second = ''] = opportunityIds;
   const moveCards = vi
     .spyOn(ports.opportunities, 'moveCards')
-    .mockRejectedValueOnce(new Error('database unavailable'));
+    .mockRejectedValueOnce(new Error('Database unavailable.'));
   const request = { opportunityIds: [first, second], reason: '', to: FunnelColumn.IN_ANALYSIS };
   await expect(moveLots(ports, owner, groupId, request)).rejects.toThrow('database unavailable');
   const untouched = await Promise.all(

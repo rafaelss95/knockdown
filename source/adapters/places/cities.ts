@@ -1,10 +1,10 @@
 const LOOKUP_TIMEOUT_IN_MILLISECONDS = 6000;
 const lowerWords = new Set(['d', 'da', 'das', 'de', 'do', 'dos', 'e']);
-const cityProviders: ReadonlyArray<(stateCode: string) => string> = [
+const cityProviders = [
   (stateCode): string =>
     `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${stateCode}/municipios?orderBy=nome`,
   (stateCode): string => `https://brasilapi.com.br/api/ibge/municipios/v1/${stateCode}`,
-];
+] as const satisfies ReadonlyArray<(stateCode: string) => string>;
 
 export async function loadCities(
   stateCode: string,

@@ -23,10 +23,11 @@ enum LotEntry {
 function isLinkShown(entry: LotEntry): boolean {
   switch (entry) {
     case LotEntry.LINK:
-    case LotEntry.READ:
       return true;
     case LotEntry.MANUAL:
       return false;
+    case LotEntry.READ:
+      return true;
   }
 }
 

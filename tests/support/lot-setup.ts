@@ -31,7 +31,7 @@ export async function importedSampleLot(
   await importLots(ports, person, groupId, { lots: [sampleLot(overrides)], origin: 'list.csv' });
   const [opportunity] = await ports.opportunities.forGroup(groupId);
   if (opportunity == null) {
-    throw new RangeError('the import creates one lot');
+    throw new RangeError('The import creates one lot.');
   }
   return opportunity;
 }
@@ -40,7 +40,7 @@ export async function ownerGroup(ports: Ports = testPorts()): Promise<OwnerGroup
   const { group, people } = await groupWithPeople(ports, ['owner@example.test']);
   const [owner] = people;
   if (owner == null) {
-    throw new RangeError('missing owner');
+    throw new RangeError('Missing owner.');
   }
   return { group, owner, ports };
 }
@@ -52,7 +52,7 @@ export async function partnerGroup(ports: Ports = testPorts()): Promise<PartnerG
   ]);
   const [owner, partner] = people;
   if (owner == null || partner == null) {
-    throw new RangeError('the group needs two people');
+    throw new RangeError('The group needs two people.');
   }
   return { group, owner, partner, ports };
 }
@@ -65,7 +65,7 @@ export async function trioGroup(ports: Ports = testPorts()): Promise<TrioGroup> 
   ]);
   const [owner, partner, third] = people;
   if (owner == null || partner == null || third == null) {
-    throw new RangeError('the group needs three people');
+    throw new RangeError('The group needs three people.');
   }
   return { group, owner, partner, ports, third };
 }

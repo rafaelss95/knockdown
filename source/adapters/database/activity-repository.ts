@@ -147,9 +147,10 @@ function activityFrom(row: Row): Activity {
 function detailFrom(text: string): ActivityDetail {
   const detail: Record<string, number | string> = {};
   for (const [key, item] of Object.entries(parseObject(text))) {
-    if (typeof item === 'number' || typeof item === 'string') {
-      detail[key] = item;
+    if (typeof item !== 'number' && typeof item !== 'string') {
+      continue;
     }
+    detail[key] = item;
   }
   return detail;
 }

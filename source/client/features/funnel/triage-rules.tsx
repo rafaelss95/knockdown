@@ -203,6 +203,13 @@ function ColumnRule(props: ColumnRuleProps): ReactNode {
     case FunnelColumn.BID_PLACED:
     case FunnelColumn.DILIGENCE:
     case FunnelColumn.DISCARDED:
+      return (
+        <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
+          {funnelRuleLabel(props.column)}
+        </Paragraph>
+      );
+    case FunnelColumn.DISCOVERED:
+      return <SearchDialog groupId={props.groupId} onView={props.onView} search={props.search} />;
     case FunnelColumn.IN_ANALYSIS:
     case FunnelColumn.READY_TO_BID:
     case FunnelColumn.WON:
@@ -211,15 +218,13 @@ function ColumnRule(props: ColumnRuleProps): ReactNode {
           {funnelRuleLabel(props.column)}
         </Paragraph>
       );
-    case FunnelColumn.DISCOVERED:
-      return <SearchDialog groupId={props.groupId} onView={props.onView} search={props.search} />;
   }
 }
 
 function SearchDialog(props: SearchDialogProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
   const { search } = props;
-  const places = [...search.states, ...search.cities];
+  const places = [search.states, search.cities].flat();
   const submit = (form: FormData): Promise<boolean> =>
     action.run(() => saveSearch(props.groupId, searchRequest(form)));
   return (

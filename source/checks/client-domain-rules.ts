@@ -114,9 +114,10 @@ function isLogic(kind: ExportKind | undefined): boolean {
 function variableKinds(statement: ts.VariableStatement): ReadonlyMap<string, ExportKind> {
   const kinds = new Map<string, ExportKind>();
   for (const declaration of statement.declarationList.declarations) {
-    if (ts.isIdentifier(declaration.name)) {
-      kinds.set(declaration.name.text, kindOfValue(declaration.initializer));
+    if (!ts.isIdentifier(declaration.name)) {
+      continue;
     }
+    kinds.set(declaration.name.text, kindOfValue(declaration.initializer));
   }
   return kinds;
 }
@@ -125,13 +126,24 @@ function kindOfValue(initializer: ts.Expression | undefined): ExportKind {
   if (initializer == null) {
     return ExportKind.LOGIC;
   }
-  const value = ts.isAsExpression(initializer) ? initializer.expression : initializer;
-  return ts.isArrayLiteralExpression(value) ||
-    ts.isObjectLiteralExpression(value) ||
-    ts.isStringLiteral(value) ||
-    ts.isNumericLiteral(value)
-    ? ExportKind.VALUE
-    : ExportKind.LOGIC;
+  return isFixedValue(withoutAssertions(initializer)) ? ExportKind.VALUE : ExportKind.LOGIC;
+}
+
+function isFixedValue(value: ts.Expression): boolean {
+  switch (value.kind) {
+    case ts.SyntaxKind.ArrayLiteralExpression:
+    case ts.SyntaxKind.NumericLiteral:
+    case ts.SyntaxKind.ObjectLiteralExpression:
+    case ts.SyntaxKind.StringLiteral:
+      return true;
+  }
+  return ts.isNewExpression(value) && value.expression.getText() === 'Set';
+}
+
+function withoutAssertions(value: ts.Expression): ts.Expression {
+  return ts.isAsExpression(value) || ts.isSatisfiesExpression(value)
+    ? withoutAssertions(value.expression)
+    : value;
 }
 
 function domainExports(root: string, moduleName: string): ReadonlyMap<string, ExportKind> {

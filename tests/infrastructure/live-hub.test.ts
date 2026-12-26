@@ -26,7 +26,7 @@ function recordingHubs(): RecordingHubs {
   const hubs: HubNamespace = {
     get: (identifier) => ({
       fetch: (): Promise<Response> => {
-        reached.push(identifier.toString());
+        reached.push(String(identifier));
         return Promise.resolve(new Response(null, { status: SWITCHING_STATUS }));
       },
     }),
@@ -142,7 +142,7 @@ test('goes on to the next socket when one cannot take the change', async () => {
   const sockets: HubSocket[] = [
     {
       send: (): void => {
-        throw new TypeError('closed');
+        throw new TypeError('Closed.');
       },
     },
     {

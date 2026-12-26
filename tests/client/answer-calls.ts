@@ -10,7 +10,7 @@ export function answerCalls(call: ChosenCall, answer: () => Promise<Response>): 
 
 function isChosen(call: ChosenCall, input: string, options?: RequestInit): boolean {
   const { method = HttpMethod.GET } = options ?? {};
-  return call.method.toString() === method && input.includes(call.path);
+  return String(call.method) === method && input.includes(call.path);
 }
 
 type ChosenCall = { method: HttpMethod; path: string };

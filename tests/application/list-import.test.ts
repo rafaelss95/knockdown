@@ -29,7 +29,7 @@ const PART_QUERY_COUNT = 5;
 const FINISH_QUERY_COUNT = 3;
 
 function refuseGroupRead(): Promise<never> {
-  return Promise.reject(new Error('a part read the whole group'));
+  return Promise.reject(new Error('A part read the whole group.'));
 }
 
 function addedSummaries(one: ImportSummary, other: ImportSummary): ImportSummary {

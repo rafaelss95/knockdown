@@ -18,7 +18,7 @@ test('shows the failure and tries the call again when the person asks', async ()
   const worker = serveLocalWorker();
   const reported = reportedErrors();
   const working = fetch;
-  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Offline.')));
   openApplication('/groups');
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.app.failedTitle);
   await waitFor(() => {

@@ -6,6 +6,8 @@ import { TextInput } from '#source/client/design-system/text-input';
 import '#source/client/design-system/field.css';
 import '#source/client/design-system/select.css';
 
+const ACCENT_MARK_PATTERN = /\p{M}/gu;
+
 export function SuggestionField(props: SuggestionFieldProps): ReactNode {
   const { suggestions, suggestionsLabel, ...field } = props;
   if (field.disabledReason != null) {
@@ -53,7 +55,7 @@ function isSuggested(suggestion: string, typed: string): boolean {
 }
 
 function searchableText(text: string): string {
-  return text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase().trim();
+  return text.normalize('NFD').replaceAll(ACCENT_MARK_PATTERN, '').toLowerCase().trim();
 }
 
 type SuggestionFieldProps = {

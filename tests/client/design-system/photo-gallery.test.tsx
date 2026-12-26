@@ -15,7 +15,6 @@ const photos = ['living-room', 'kitchen', 'bedroom'].map((room) => ({
   caption: captionOf(room),
   source: `https://example.test/${room}.jpg`,
 }));
-
 const PLAIN_ROUTE = 'plain';
 
 test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {

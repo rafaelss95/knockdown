@@ -5,7 +5,7 @@ import { Tile } from '#source/client/design-system/tile';
 import { Vector, VectorMotion } from '#source/client/design-system/vector';
 
 const HAMMER_VIEW_BOX = '0 0 32 32';
-const hammerLayers: ReadonlyArray<VectorLayer> = [
+const hammerLayers = [
   {
     motions: [],
     paths: [
@@ -21,7 +21,7 @@ const hammerLayers: ReadonlyArray<VectorLayer> = [
       'M14.2 1.4l1.2-0.4 1.1 0.6 6.2 7.4 0.4 1.2-0.6 1.1 0.3-0.2-1.1 0.4-1.2-0.6-6.2-7.5-0.4-1.2 0.6-1.1z',
     ],
   },
-];
+] as const satisfies ReadonlyArray<VectorLayer>;
 
 export function BrandMark(props: BrandMarkProps): ReactNode {
   return (

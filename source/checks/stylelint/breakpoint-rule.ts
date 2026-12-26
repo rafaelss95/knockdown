@@ -1,5 +1,6 @@
 import { styleRule } from '#source/checks/stylelint/style-rule';
 
+const SPACE_PATTERN = /\s+/gu;
 const customMediaDefinitions = [
   '--large-screen (min-width: 80rem)',
   '--medium-screen (max-width: 79.9375rem)',
@@ -8,7 +9,7 @@ const customMediaDefinitions = [
 export const breakpointRule = styleRule('breakpoint-definitions', (root, report) => {
   const defined = new Set<string>();
   root.walkAtRules('custom-media', (atRule) => {
-    defined.add(atRule.params.replaceAll(/\s+/gu, ' ').trim());
+    defined.add(atRule.params.replaceAll(SPACE_PATTERN, ' ').trim());
   });
   for (const definition of customMediaDefinitions) {
     if (defined.has(definition)) {

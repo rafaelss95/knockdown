@@ -54,7 +54,6 @@ export const parseChecklistRequest: RequestReader<ChecklistRequest> = fieldsRead
     source: textField(TextKind.DESCRIPTION),
   }),
 );
-
 export const parseComparableRequest: RequestReader<ComparableRequest> = fieldsReader(
   object({
     areaInSquareDecimeters: defaultNumberField(NumberKind.AREA, 0, ComparableProblem.AREA),
@@ -64,7 +63,6 @@ export const parseComparableRequest: RequestReader<ComparableRequest> = fieldsRe
     reach: enumField(ComparableReach, COMPARABLE_PROBLEM),
   }),
 );
-
 export const parseDebtRequest: RequestReader<DebtRequest> = fieldsReader(
   object({
     description: textField(TextKind.DESCRIPTION),
@@ -79,7 +77,6 @@ export const parseDebtRequest: RequestReader<DebtRequest> = fieldsReader(
     year: optionalNumberField(NumberKind.YEAR, DebtProblem.YEAR),
   }),
 );
-
 export const parseDocumentsRequest: RequestReader<DocumentsRequest> = fieldsReader(
   object({
     noticeLink: textField(TextKind.LINK),
@@ -87,7 +84,6 @@ export const parseDocumentsRequest: RequestReader<DocumentsRequest> = fieldsRead
     sourceLink: textField(TextKind.LINK),
   }),
 );
-
 const evidenceFields = object(
   {
     evidenceClass: enumField(EvidenceClass, FIELD_PROBLEM),
@@ -110,7 +106,6 @@ export const parseFieldRequest: RequestReader<FieldRequest> = requestReader(
   }),
   (fields) => ({ ...fields, value: fieldValueOf(fields.field, fields.value) }),
 );
-
 export const parseNewLotRequest: RequestReader<NewLotRequest> = requestReader(
   object({
     address: textField(TextKind.LINE),
@@ -139,7 +134,6 @@ export const parseNewLotRequest: RequestReader<NewLotRequest> = requestReader(
     return { ...fields, state };
   },
 );
-
 const recordFlag = enumField(RecordFlag, BODY_PROBLEM);
 const readingAnswer = nullish(boolean(RECORD_READING_PROBLEM), null);
 export const parseRecordReadingRequest: RequestReader<RecordReadingRequest> = requestReader(
@@ -160,7 +154,6 @@ export const parseRecordReadingRequest: RequestReader<RecordReadingRequest> = re
     appraisalDate: fields.appraisalDate.length === 0 ? null : fields.appraisalDate,
   }),
 );
-
 const reviewSubject = picklist(allReviewSubjects(), BODY_PROBLEM);
 export const parseReviewRequest: RequestReader<ReviewRequest> = fieldsReader(
   object({
@@ -172,7 +165,6 @@ export const parseReviewRequest: RequestReader<ReviewRequest> = fieldsReader(
     subjects: listField(reviewSubject),
   }),
 );
-
 const saleStage = object({
   minimumPriceInCents: optionalNumberField(NumberKind.AMOUNT, SaleTermsProblem.STAGE_PRICE),
   startsAt: textField(TextKind.TIME, SaleTermsProblem.STAGE_TIME),

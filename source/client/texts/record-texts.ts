@@ -7,6 +7,17 @@ import {
   SaleObject,
 } from '#source/domain/record-reading';
 
+const MORTGAGE_PATTERN = /\bhipoteca/u;
+const FIDUCIARY_SALE_PATTERN = /alienacao fiduciaria/u;
+const UNAVAILABILITY_PATTERN = /\bindisponibilidade/u;
+const INALIENABILITY_PATTERN = /\binalienabilidade/u;
+const USUFRUCT_PATTERN = /\busufruto/u;
+const ADVERSE_POSSESSION_PATTERN = /\busucapiao/u;
+const GIVEN_IN_PAYMENT_PATTERN = /dacao em pagamento/u;
+const LEASE_PATTERN = /\blocacao\b/u;
+const LAND_FEE_PATTERN = /\bforeir|\baforamento|\benfiteuse|terreno de marinha|\blaudemio/u;
+const CANCELED_LIEN_PATTERN = /cancelamento d[ae] penhora|penhora[^.]{0,60}cancelad/gu;
+const LIEN_PATTERN = /\bpenhora\b/gu;
 const recordAlertTexts: Readonly<Record<RecordAlert, string>> = {
   [RecordAlert.ADVERSE_POSSESSION]: 'Usucapião na matrícula: o curso desaconselha participar.',
   [RecordAlert.ATTACHMENTS]:
@@ -57,26 +68,20 @@ export function recordAlertText(alert: RecordAlert): string {
 
 export function recordFlagPatterns(): ReadonlyArray<RecordFlagPattern> {
   return [
-    { flag: RecordFlag.MORTGAGE, pattern: /\bhipoteca/u },
-    { flag: RecordFlag.FIDUCIARY_LIEN, pattern: /alienacao fiduciaria/u },
-    { flag: RecordFlag.UNAVAILABILITY, pattern: /\bindisponibilidade/u },
-    { flag: RecordFlag.INALIENABILITY, pattern: /\binalienabilidade/u },
-    { flag: RecordFlag.USUFRUCT, pattern: /\busufruto/u },
-    { flag: RecordFlag.ADVERSE_POSSESSION, pattern: /\busucapiao/u },
-    { flag: RecordFlag.SETTLEMENT_IN_KIND, pattern: /dacao em pagamento/u },
-    { flag: RecordFlag.LEASE, pattern: /\blocacao\b/u },
-    {
-      flag: RecordFlag.FOREIRO,
-      pattern: /\bforeir|\baforamento|\benfiteuse|terreno de marinha|\blaudemio/u,
-    },
+    { flag: RecordFlag.MORTGAGE, pattern: MORTGAGE_PATTERN },
+    { flag: RecordFlag.FIDUCIARY_LIEN, pattern: FIDUCIARY_SALE_PATTERN },
+    { flag: RecordFlag.UNAVAILABILITY, pattern: UNAVAILABILITY_PATTERN },
+    { flag: RecordFlag.INALIENABILITY, pattern: INALIENABILITY_PATTERN },
+    { flag: RecordFlag.USUFRUCT, pattern: USUFRUCT_PATTERN },
+    { flag: RecordFlag.ADVERSE_POSSESSION, pattern: ADVERSE_POSSESSION_PATTERN },
+    { flag: RecordFlag.SETTLEMENT_IN_KIND, pattern: GIVEN_IN_PAYMENT_PATTERN },
+    { flag: RecordFlag.LEASE, pattern: LEASE_PATTERN },
+    { flag: RecordFlag.FOREIRO, pattern: LAND_FEE_PATTERN },
   ];
 }
 
 export function attachmentPatterns(): AttachmentPatterns {
-  return {
-    canceled: /cancelamento d[ae] penhora|penhora[^.]{0,60}cancelad/gu,
-    mentioned: /\bpenhora\b/gu,
-  };
+  return { canceled: CANCELED_LIEN_PATTERN, mentioned: LIEN_PATTERN };
 }
 
 const saleObjectLabels: Readonly<Record<SaleObject, string>> = {

@@ -63,7 +63,7 @@ export function medianInCents(amounts: ReadonlyArray<number>): number {
 export function splitByWeights(amountInCents: number, weights: ReadonlyArray<number>): number[] {
   const total = wholeTotal(weights.map(BigInt));
   if (weights.length === 0 || total <= ZERO_CENTS || weights.some((weight) => weight < 0)) {
-    throw new RangeError('weights must be non-negative and add up to more than zero');
+    throw new RangeError('Weights must be non-negative and add up to more than zero.');
   }
   const amount = BigInt(amountInCents);
   const parts: SplitPart[] = weights.map((weight, index) => {

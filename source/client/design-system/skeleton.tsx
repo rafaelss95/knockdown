@@ -90,10 +90,10 @@ function ShapedRows(props: RowsShape): ReactNode {
 
 function SkeletonRows(props: SkeletonRowsProps): ReactNode {
   switch (props.variant) {
-    case SkeletonVariant.COLUMNS:
-      return <SkeletonColumns columns={props.columns} rows={props.rows} />;
     case SkeletonVariant.CARDS:
       return <SkeletonCards columns={props.columns} rows={props.rows} />;
+    case SkeletonVariant.COLUMNS:
+      return <SkeletonColumns columns={props.columns} rows={props.rows} />;
     case SkeletonVariant.FORM:
     case SkeletonVariant.TABLE:
       return <SkeletonList columns={props.columns} rows={props.rows} variant={props.variant} />;

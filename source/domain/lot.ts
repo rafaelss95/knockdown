@@ -3,6 +3,8 @@ import { boolean, enum_, nullable, number, object, string } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
 import { listSchema } from '#source/domain/list-schema';
 
+const ACCENT_MARK_PATTERN = /\p{M}/gu;
+const SPACE_PATTERN = /\s+/gu;
 export const GROUND_FLOOR_NUMBER = 0;
 export const MAXIMUM_FLOOR_NUMBER = 99;
 export const FLOOR_DIGIT_COUNT = 2;
@@ -55,13 +57,14 @@ export function isLand(kind: PropertyKind): boolean {
     case PropertyKind.APARTMENT:
     case PropertyKind.COMMERCIAL:
     case PropertyKind.HOUSE:
+      return false;
+    case PropertyKind.LAND:
+      return true;
     case PropertyKind.OTHER:
     case PropertyKind.PARKING_SPACE:
     case PropertyKind.RURAL:
     case PropertyKind.UNIDENTIFIED:
       return false;
-    case PropertyKind.LAND:
-      return true;
   }
 }
 
@@ -79,13 +82,16 @@ export function usesUrbanAreaPrices(kind: PropertyKind): boolean {
     case PropertyKind.APARTMENT:
     case PropertyKind.COMMERCIAL:
     case PropertyKind.HOUSE:
-    case PropertyKind.OTHER:
-    case PropertyKind.UNIDENTIFIED:
       return true;
     case PropertyKind.LAND:
+      return false;
+    case PropertyKind.OTHER:
+      return true;
     case PropertyKind.PARKING_SPACE:
     case PropertyKind.RURAL:
       return false;
+    case PropertyKind.UNIDENTIFIED:
+      return true;
   }
 }
 
@@ -102,9 +108,9 @@ export function areaOf(lot: MeasuredLot): number | null {
 export function normalizedPlaceName(text: string): string {
   return text
     .normalize('NFD')
-    .replaceAll(/\p{M}/gu, '')
+    .replaceAll(ACCENT_MARK_PATTERN, '')
     .toLowerCase()
-    .replaceAll(/\s+/gu, ' ')
+    .replaceAll(SPACE_PATTERN, ' ')
     .trim();
 }
 

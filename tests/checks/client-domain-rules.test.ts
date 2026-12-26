@@ -27,6 +27,8 @@ test('tells the kind of each export of a domain module', () => {
     [
       "export enum Color { RED = 'red' }",
       "export const colors = ['red'] as const;",
+      "export const names = ['red'] as const satisfies ReadonlyArray<string>;",
+      "export const warmColors: ReadonlySet<string> = new Set(['red']);",
       'export const pick = (): string => "red";',
       'export function mix(): string { return "red"; }',
       'const hidden = 1;',
@@ -35,6 +37,8 @@ test('tells the kind of each export of a domain module', () => {
   expect([...kinds]).toStrictEqual([
     ['Color', ExportKind.VALUE],
     ['colors', ExportKind.VALUE],
+    ['names', ExportKind.VALUE],
+    ['warmColors', ExportKind.VALUE],
     ['pick', ExportKind.LOGIC],
     ['mix', ExportKind.LOGIC],
   ]);

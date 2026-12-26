@@ -4,7 +4,7 @@ import { startLot } from '#source/client/api/lots';
 import { noop } from '#source/client/design-system/noop';
 import { pageSearch } from '#source/client/dialog-routing';
 
-const screens: ReadonlyArray<StartedScreen> = [
+const screens = [
   {
     load: () =>
       Promise.all([
@@ -31,7 +31,7 @@ const screens: ReadonlyArray<StartedScreen> = [
     path: '/opportunities/:opportunityId',
     read: startLot,
   },
-];
+] as const satisfies ReadonlyArray<StartedScreen>;
 
 export function startScreen(pathname: string, search: string): void {
   startGroups();

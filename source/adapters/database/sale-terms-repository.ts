@@ -90,7 +90,7 @@ function termsFrom(row: Row): SaleTerms {
 function stagesFrom(text: string): AuctionStage[] {
   const parsed: unknown = JSON.parse(text);
   if (!Array.isArray(parsed)) {
-    throw new TypeError('the stored stages are not a list');
+    throw new TypeError('The stored stages are not a list.');
   }
   return parsed.map((item: unknown) => {
     const stage = parseObject(JSON.stringify(item));

@@ -11,6 +11,12 @@ import { ListProblem, RowProblem } from '#source/contract/list-import';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { isApartment, isLand, LotSource, normalizedPlaceName } from '#source/domain/lot';
 
+const LINE_BREAK_PATTERN = /\r?\n/u;
+const PUNCTUATION_PATTERN = /[^a-z ]/gu;
+const STATE_CODE_PATTERN = /^[A-Z]{2}$/u;
+const NON_DIGIT_PATTERN = /\D/gu;
+const AMOUNT_PATTERN = /^(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})$/u;
+const DISCOUNT_PATTERN = /^(\d{1,3})(?:[.,](\d{1,2}))?$/u;
 const CENTS_PER_REAL = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
@@ -22,7 +28,7 @@ const UNITS_PER_FLOOR = 100;
 const requiredColumns = Object.values(CaixaColumn);
 
 export function hasCaixaHeader(text: string): boolean {
-  return text.split(/\r?\n/u).some((line) => isHeader(line));
+  return text.split(LINE_BREAK_PATTERN).some((line) => isHeader(line));
 }
 
 export function readCaixaRows(
@@ -63,9 +69,7 @@ function isHeader(line: string): boolean {
 
 function columnNames(line: string): string[] {
   return cells(line).map((cell) =>
-    normalizedPlaceName(cell)
-      .replaceAll(/[^a-z ]/gu, '')
-      .trim(),
+    normalizedPlaceName(cell).replaceAll(PUNCTUATION_PATTERN, '').trim(),
   );
 }
 
@@ -80,14 +84,14 @@ function rowProblem(
   if (identifierOf(row, columns).length === 0) {
     return RowProblem.MISSING_IDENTIFIER;
   }
-  if (!/^[A-Z]{2}$/u.test(stateOf(row, columns))) {
+  if (!STATE_CODE_PATTERN.test(stateOf(row, columns))) {
     return RowProblem.INVALID_STATE;
   }
   return null;
 }
 
 function identifierOf(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): string {
-  return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(/\D/gu, '');
+  return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(NON_DIGIT_PATTERN, '');
 }
 
 function stateOf(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): string {
@@ -141,7 +145,7 @@ function limited(text: string, kind: TextKind): string {
 }
 
 export function brazilianAmount(text: string): number | null {
-  const match = /^(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})$/u.exec(text.trim());
+  const match = AMOUNT_PATTERN.exec(text.trim());
   if (match == null) {
     return null;
   }
@@ -150,7 +154,7 @@ export function brazilianAmount(text: string): number | null {
 }
 
 function percentage(text: string): number | null {
-  const match = /^(\d{1,3})(?:[.,](\d{1,2}))?$/u.exec(text.trim());
+  const match = DISCOUNT_PATTERN.exec(text.trim());
   if (match == null) {
     return null;
   }

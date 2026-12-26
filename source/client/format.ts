@@ -1,5 +1,7 @@
 import { centsToInput } from '#source/contract/money-text';
 
+const TYPED_AMOUNT_PATTERN = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u;
+const TYPED_COUNT_PATTERN = /^\d{1,6}$/u;
 const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
@@ -120,7 +122,7 @@ export function parseCents(text: string): number | null {
   const ungrouped = groupedBrazilianAmount.test(compact)
     ? compact.replaceAll('.', '').replace(',', '.')
     : compact;
-  const match = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u.exec(ungrouped);
+  const match = TYPED_AMOUNT_PATTERN.exec(ungrouped);
   if (match == null) {
     return null;
   }
@@ -135,5 +137,5 @@ export function parseBasisPoints(text: string): number | null {
 }
 
 export function parseWholeNumber(text: string): number | null {
-  return /^\d{1,6}$/u.test(text.trim()) ? Number(text.trim()) : null;
+  return TYPED_COUNT_PATTERN.test(text.trim()) ? Number(text.trim()) : null;
 }

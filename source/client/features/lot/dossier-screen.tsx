@@ -30,13 +30,13 @@ import { costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/text
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 
-const costColumns: ReadonlyArray<DataColumn<CostRow>> = [
+const costColumns = [
   { label: screenCopy.scenario.metric, value: (line) => line.label },
   { label: screenCopy.scenario.formula, value: (line) => costKindLabel(line.kind) },
   { label: screenCopy.review.evidence, value: (line) => evidenceLabel(line.evidence) },
   { isNumeric: true, label: copy.common.result, value: (line) => formatMoney(line.amountInCents) },
-];
-const factColumns: ReadonlyArray<DataColumn<FieldView>> = [
+] as const satisfies ReadonlyArray<DataColumn<CostRow>>;
+const factColumns = [
   { label: copy.common.label, value: (entry) => lotFieldLabel(entry.field) },
   {
     label: copy.common.value,
@@ -47,8 +47,7 @@ const factColumns: ReadonlyArray<DataColumn<FieldView>> = [
     value: (entry) => evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING),
   },
   { label: copy.lot.source, value: (entry) => entry.current?.evidence.source ?? '' },
-];
-
+] as const satisfies ReadonlyArray<DataColumn<FieldView>>;
 const allParts: PrintedParts = { isCostSheetPrinted: true, isHistoryPrinted: true };
 
 export function DossierScreen(): ReactNode {

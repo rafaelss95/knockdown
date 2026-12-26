@@ -33,9 +33,10 @@ export function missingInputs(scenario: Scenario): ReadonlyArray<MissingInput> {
     missing.push({ input: ScenarioInput.MONTHS_TO_SALE, label: '' });
   }
   for (const line of scenario.costLines) {
-    if (lineParameter(line) == null) {
-      missing.push({ input: ScenarioInput.COST_LINE, label: line.label });
+    if (lineParameter(line) != null) {
+      continue;
     }
+    missing.push({ input: ScenarioInput.COST_LINE, label: line.label });
   }
   return missing;
 }

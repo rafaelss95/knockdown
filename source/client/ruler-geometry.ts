@@ -19,9 +19,10 @@ export function tickPositions(analysis: LotAnalysis): ReadonlyArray<number> {
   ];
   const positions: number[] = [];
   for (const amount of amounts) {
-    if (amount != null) {
-      positions.push(Math.round((amount / scale) * RULER_WIDTH_IN_PIXELS));
+    if (amount == null) {
+      continue;
     }
+    positions.push(Math.round((amount / scale) * RULER_WIDTH_IN_PIXELS));
   }
   return positions;
 }

@@ -163,10 +163,11 @@ function invitationProblem(problem: string): string {
 function hasBounced(delivery: InvitationDeliveryStatus): boolean {
   switch (delivery) {
     case InvitationDeliveryStatus.DELIVERED:
-    case InvitationDeliveryStatus.UNSENT:
       return false;
     case InvitationDeliveryStatus.FAILED:
       return true;
+    case InvitationDeliveryStatus.UNSENT:
+      return false;
   }
 }
 

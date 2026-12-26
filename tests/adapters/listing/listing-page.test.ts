@@ -40,7 +40,7 @@ test('reads a page through fetch and gives up on errors and refusals', async () 
   );
   const refused = vi.fn<typeof fetch>(() => Promise.resolve(new Response('', { status: 403 })));
   await expect(listingPageSource(refused).text('https://example.test/item')).resolves.toBeNull();
-  const broken = vi.fn<typeof fetch>(() => Promise.reject(new TypeError('offline')));
+  const broken = vi.fn<typeof fetch>(() => Promise.reject(new TypeError('Offline.')));
   await expect(listingPageSource(broken).text('https://example.test/item')).resolves.toBeNull();
 });
 

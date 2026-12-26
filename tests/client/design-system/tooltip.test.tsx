@@ -117,7 +117,7 @@ test('opens for a pen, which has no other way to read the name', async () => {
 
 test('keeps the page when the file of the tooltip fails to load', async () => {
   vi.doMock(import('#source/client/design-system/tooltip-popup'), () =>
-    Promise.reject(new TypeError('offline')),
+    Promise.reject(new TypeError('Offline.')),
   );
   const button = shownButton();
   onKey(button, () => {

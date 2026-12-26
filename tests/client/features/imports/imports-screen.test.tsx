@@ -107,7 +107,7 @@ test('names the expected headings when the file is not a CAIXA list', async () =
 
 test('stops after four failed parts in a row and says what happened', async () => {
   await openImport();
-  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Offline.')));
   vi.useFakeTimers({ toFake: ['setTimeout'] });
   choose(fixture());
   for (let attempt = 0; attempt < FAILURE_COUNT; attempt += 1) {

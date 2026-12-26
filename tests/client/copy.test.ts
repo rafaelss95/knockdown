@@ -27,14 +27,11 @@ function sourceNames(folder: string): ReadonlyArray<string> {
 }
 
 function copyTexts(): ReadonlyArray<CopyText> {
-  const objects: ReadonlyArray<CopyObject> = [
-    { name: 'copy', sections: copy },
-    { name: 'screenCopy', sections: screenCopy },
-  ];
-  return objects.flatMap((object) =>
-    Object.entries(object.sections).flatMap(([group, texts]) =>
+  const objects: Readonly<Record<string, CopySections>> = { copy, screenCopy };
+  return Object.entries(objects).flatMap(([objectName, sections]) =>
+    Object.entries(sections).flatMap(([group, texts]) =>
       Object.entries(texts).map(([name, text]) => ({
-        path: `${object.name}.${group}.${name}`,
+        path: `${objectName}.${group}.${name}`,
         text,
       })),
     ),
@@ -105,9 +102,10 @@ async function enumMembers(): Promise<ReadonlyArray<string>> {
       continue;
     }
     for (const value of Object.values(domainModule)) {
-      if (isEnumObject(value)) {
-        members.push(...Object.values(value));
+      if (!isEnumObject(value)) {
+        continue;
       }
+      members.push(...Object.values(value));
     }
   }
   return members;
@@ -161,8 +159,6 @@ function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : callee.getText();
   return name.endsWith('ByRole') || name.endsWith('AllByRole');
 }
-
-type CopyObject = { name: string; sections: CopySections };
 
 type CopySections = Readonly<Record<string, Readonly<Record<string, string>>>>;
 

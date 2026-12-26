@@ -90,7 +90,6 @@ export const recordFlags = [
   RecordFlag.SEPARATE_PARKING,
   RecordFlag.FOREIRO,
 ] as const;
-
 const flagAlertEntries: Readonly<Record<RecordFlag, AlertEntry | null>> = {
   [RecordFlag.ADVERSE_POSSESSION]: null,
   [RecordFlag.FIDUCIARY_LIEN]: { alert: RecordAlert.FIDUCIARY_LIEN, weight: AlertWeight.WARNING },
@@ -185,21 +184,21 @@ function noticeAlerts(noticeKind: NoticeKind | null): AlertEntry[] {
 function saleTypeAlerts(reading: RecordReading, context: AlertContext): ReadonlyArray<AlertEntry> {
   switch (context.saleType) {
     case SaleType.DIRECT_SALE:
-    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
-    case SaleType.OPEN_BIDDING:
-    case null:
       return [];
     case SaleType.EXTRAJUDICIAL:
       return debtorNoticeAlerts(reading);
+    case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+      return [];
     case SaleType.JUDICIAL:
       return [
-        ...(isStale(reading.appraisalDate, context.now)
+        isStale(reading.appraisalDate, context.now)
           ? [{ alert: RecordAlert.STALE_APPRAISAL, weight: AlertWeight.WARNING }]
-          : []),
-        ...(isLowPrice(context)
-          ? [{ alert: RecordAlert.LOW_PRICE, weight: AlertWeight.WARNING }]
-          : []),
-      ];
+          : [],
+        isLowPrice(context) ? [{ alert: RecordAlert.LOW_PRICE, weight: AlertWeight.WARNING }] : [],
+      ].flat();
+    case SaleType.OPEN_BIDDING:
+    case null:
+      return [];
   }
 }
 

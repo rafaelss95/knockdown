@@ -10,7 +10,7 @@ test('asks the next provider until one returns a whole address', async () => {
   const answers: (() => Response)[] = [
     (): Response => Response.json({ erro: 'true' }),
     (): Response => {
-      throw new TypeError('offline');
+      throw new TypeError('Offline.');
     },
     (): Response =>
       Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua Nova', uf: 'to' }),

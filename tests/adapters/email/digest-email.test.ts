@@ -160,7 +160,7 @@ function refusingBinding(onSent: (message: SentMessage) => void): EmailBinding {
   return {
     send: (message): Promise<null> => {
       if (message.to === 'refused@example.test') {
-        return Promise.reject(new Error('E_RECIPIENT_NOT_ALLOWED'));
+        return Promise.reject(new Error('E_RECIPIENT_NOT_ALLOWED.'));
       }
       onSent(message);
       return Promise.resolve(null);

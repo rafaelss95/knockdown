@@ -49,7 +49,7 @@ test('writes every filter and the page into the query and reads them back', () =
   };
   const query = listQuery(filter, THIRD_PAGE_NUMBER);
   const neighborhoodQuery = encoded(sampleNeighborhood);
-  expect(query.toString()).toBe(
+  expect(String(query)).toBe(
     `verdict=worthwhile&column=in-analysis&column=diligence&kind=house&saleType=judicial&status=active&status=archived&state=TO&city=${encoded(sampleCity)}&city=${encoded(otherCity)}&neighborhood=${neighborhoodQuery}&search=0231&minimumPrice=100000&maximumPrice=250000&minimumArea=40&maximumArea=120&minimumDiscount=30&bedrooms=3&bathrooms=2&parking=1&floor=0&auctionDays=7&elevator=true&keepUnknown=true&awaitingMyVote=true&order=auction&page=3`,
   );
   expect(listFilterFrom(query)).toStrictEqual(filter);
@@ -58,12 +58,10 @@ test('writes every filter and the page into the query and reads them back', () =
 
 test('lists every status unless the query names some, and the app asks for active lots', () => {
   expect(listFilterFrom(new URLSearchParams('')).statuses).toStrictEqual([]);
-  expect(withActiveDefault(new URLSearchParams('kind=house')).toString()).toBe(
+  expect(String(withActiveDefault(new URLSearchParams('kind=house')))).toBe(
     'kind=house&status=active',
   );
-  expect(withActiveDefault(new URLSearchParams('status=archived')).toString()).toBe(
-    'status=archived',
-  );
+  expect(String(withActiveDefault(new URLSearchParams('status=archived')))).toBe('status=archived');
   expect(listFilterFrom(new URLSearchParams('standing=archived')).statuses).toStrictEqual([
     LotStatus.ARCHIVED,
   ]);
@@ -73,8 +71,8 @@ test('lists every status unless the query names some, and the app asks for activ
   ).toStrictEqual([LotStatus.ACTIVE, LotStatus.ARCHIVED]);
   const archived = listFilterFrom(new URLSearchParams('status=archived&status=archived'));
   expect(archived.statuses).toStrictEqual([LotStatus.ARCHIVED]);
-  expect(listQuery(archived, 1).toString()).toBe('status=archived');
-  expect(listQuery(emptyListFilter(), 1).toString()).toBe('');
+  expect(String(listQuery(archived, 1))).toBe('status=archived');
+  expect(String(listQuery(emptyListFilter(), 1))).toBe('');
 });
 
 test('trims the search text and leaves a blank one out of the query', () => {
@@ -82,10 +80,8 @@ test('trims the search text and leaves a blank one out of the query', () => {
   expect(listFilterFrom(new URLSearchParams(`search=%20${neighborhoodQuery}%20`)).searchText).toBe(
     sampleNeighborhood,
   );
-  expect(listQuery({ ...emptyListFilter(), searchText: ' 0231 ' }, 1).toString()).toBe(
-    'search=0231',
-  );
-  expect(listQuery({ ...emptyListFilter(), searchText: '   ' }, 1).toString()).toBe('');
+  expect(String(listQuery({ ...emptyListFilter(), searchText: ' 0231 ' }, 1))).toBe('search=0231');
+  expect(String(listQuery({ ...emptyListFilter(), searchText: '   ' }, 1))).toBe('');
 });
 
 test('ignores a floor outside zero to ninety-nine', () => {
@@ -117,7 +113,7 @@ test('reads the old district parameter as the neighborhood', () => {
     listFilterFrom(new URLSearchParams(`neighborhood=${otherNeighborhood}&district=Centro`))
       .neighborhoods,
   ).toStrictEqual([otherNeighborhood]);
-  expect(listQuery({ ...emptyListFilter(), neighborhoods: ['Centro'] }, 1).toString()).toBe(
+  expect(String(listQuery({ ...emptyListFilter(), neighborhoods: ['Centro'] }, 1))).toBe(
     'neighborhood=Centro',
   );
 });
@@ -133,7 +129,7 @@ test('reads each place once, without blanks or extra spaces', () => {
 });
 
 test('leaves the empty filter and the first page out of the query', () => {
-  expect(listQuery(emptyListFilter(), 1).toString()).toBe('');
+  expect(String(listQuery(emptyListFilter(), 1))).toBe('');
   const unknown = new URLSearchParams(
     'column=nowhere&kind=castle&order=random&page=none&bedrooms=many&minimumPrice=-5',
   );
@@ -142,7 +138,7 @@ test('leaves the empty filter and the first page out of the query', () => {
 });
 
 function encoded(text: string): string {
-  return new URLSearchParams({ text }).toString().slice('text='.length);
+  return String(new URLSearchParams({ text })).slice('text='.length);
 }
 
 test('keeps the texts and lists of the address within their limits', () => {

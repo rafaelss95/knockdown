@@ -3,6 +3,7 @@ import ts from 'typescript';
 import { isScriptFile, parsedScript } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 
+const CAPITALIZED_WORD_PATTERN = /[A-Z][a-z\d]*/gu;
 const lifecycleMembers = ['ACTIVE', 'ARCHIVED'] as const;
 const statusNames = ['status', 'statuses'] as const;
 const STATUS_SUFFIX = 'Status';
@@ -10,9 +11,9 @@ const minimumQualifiedWordCount = 3;
 
 export function statusNamingProblems(root: string): ReadonlyArray<string> {
   return statusNamingProblemsIn(
-    listFiles(root)
-      .filter((filePath) => isScriptFile(filePath))
-      .map((filePath) => ({ filePath, text: readFileSync(filePath, 'utf8') })),
+    listFiles(root).flatMap((filePath) =>
+      isScriptFile(filePath) ? [{ filePath, text: readFileSync(filePath, 'utf8') }] : [],
+    ),
   );
 }
 
@@ -21,9 +22,10 @@ export function statusNamingProblemsIn(files: ReadonlyArray<SourceText>): Readon
   const enums = trees.flatMap((tree) => statusEnums(tree));
   const lifecycleNames = new Set<string>();
   for (const declaration of enums) {
-    if (isLifecycle(declaration)) {
-      lifecycleNames.add(declaration.name.text);
+    if (!isLifecycle(declaration)) {
+      continue;
     }
+    lifecycleNames.add(declaration.name.text);
   }
   const problems: string[] = [];
   for (const declaration of enums) {
@@ -49,7 +51,7 @@ function isLifecycle(declaration: ts.EnumDeclaration): boolean {
 }
 
 function isQualified(name: string): boolean {
-  return (name.match(/[A-Z][a-z\d]*/gu) ?? []).length >= minimumQualifiedWordCount;
+  return (name.match(CAPITALIZED_WORD_PATTERN) ?? []).length >= minimumQualifiedWordCount;
 }
 
 function isStatusName(name: ts.Node): name is ts.Identifier {

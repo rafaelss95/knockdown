@@ -62,7 +62,7 @@ import {
   parseVoteRequest,
 } from '#source/contract/requests';
 
-export const lotRoutes: ReadonlyArray<Route<ApiHandler>> = [
+export const lotRoutes = [
   route(endpoints.lot, lot),
   route(endpoints.simulateBid, simulation),
   route(endpoints.dossier, dossier),
@@ -96,7 +96,7 @@ export const lotRoutes: ReadonlyArray<Route<ApiHandler>> = [
   route(endpoints.changeBidProgressStatus, bidProgressStatus),
   route(endpoints.undoBid, bidUndo),
   route(endpoints.editBid, bidEdit),
-];
+] as const satisfies ReadonlyArray<Route<ApiHandler>>;
 
 async function lot(context: ApiContext): Promise<Response> {
   return jsonResponse(await lotView(context));

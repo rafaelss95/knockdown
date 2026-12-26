@@ -106,7 +106,7 @@ function useSearchEntry(props: MySearchesProps): SearchEntry {
       return;
     }
     setIsBusy(true);
-    const query = listQuery(props.filter).toString();
+    const query = String(listQuery(props.filter));
     const isSaved = await listSearches.save({ name, query });
     setIsBusy(false);
     if (isSaved) {

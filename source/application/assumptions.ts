@@ -208,9 +208,10 @@ function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedV
   }
   let lowest: AssumedValue | null = null;
   for (const estimate of estimates) {
-    if (lowest == null || estimate.value < lowest.value) {
-      lowest = estimate;
+    if (lowest != null && estimate.value >= lowest.value) {
+      continue;
     }
+    lowest = estimate;
   }
   return lowest;
 }

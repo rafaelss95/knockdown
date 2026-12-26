@@ -47,11 +47,12 @@ function shownCount(count: number): number {
 function isListVariant(variant: SkeletonVariant): boolean {
   switch (variant) {
     case SkeletonVariant.CARDS:
-    case SkeletonVariant.TABLE:
       return true;
     case SkeletonVariant.COLUMNS:
     case SkeletonVariant.FORM:
       return false;
+    case SkeletonVariant.TABLE:
+      return true;
   }
 }
 

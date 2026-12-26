@@ -65,9 +65,9 @@ test('brings a lot the verdict discarded back and moves a worthwhile lot to anal
   });
   const moves = await ports.activities.forOpportunity(opportunityId);
   expect(
-    moves
-      .filter((activity) => activity.kind === ActivityKind.CARD_MOVED)
-      .map((activity) => activity.detail.reason),
+    moves.flatMap((activity) =>
+      activity.kind === ActivityKind.CARD_MOVED ? [activity.detail.reason] : [],
+    ),
   ).toStrictEqual([
     MoveReason.VERDICT_WORTHWHILE,
     MoveReason.VERDICT_RECOVERED,

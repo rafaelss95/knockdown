@@ -3,6 +3,7 @@ import { clientStyleText } from '#source/checks/client-styles';
 import { isTypeScriptSourceFile } from '#source/checks/file-kinds';
 import { listFiles, relativePathOf } from '#source/checks/files';
 
+const ALIASED_BORDER_PATTERN = /--color-control-border:\s*var\(--color-/u;
 const RULE_PATTERN = /([^{}]+)\{([^{}]*)\}/gu;
 const TOOLTIP_TOKEN_PATTERN = /var\(--color-(?:on-)?tooltip\)/u;
 const TOOLTIP_SELECTOR_PATTERN = /^\.(?:media-card-chip|tooltip)\b/u;
@@ -12,11 +13,7 @@ const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b/u;
 
 export function colorTokenProblems(root: string): ReadonlyArray<string> {
   const style = clientStyleText(root);
-  return [
-    ...actionColorProblems(style),
-    ...paletteProblems(style),
-    ...sourceHexColorProblems(root),
-  ];
+  return [actionColorProblems(style), paletteProblems(style), sourceHexColorProblems(root)].flat();
 }
 
 export function actionColorProblems(style: string): ReadonlyArray<string> {
@@ -46,7 +43,7 @@ function paletteProblems(style: string): ReadonlyArray<string> {
   if (!style.includes('--color-neutral-100:') || !style.includes('--color-text:')) {
     problems.push('The style sheets must expose the semantic --color-* palette and role tokens');
   }
-  if (!/--color-control-border:\s*var\(--color-/u.test(style)) {
+  if (!ALIASED_BORDER_PATTERN.test(style)) {
     problems.push(
       'The style sheets must define --color-control-border with a semantic --color-* token',
     );

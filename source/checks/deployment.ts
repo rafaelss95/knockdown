@@ -77,7 +77,7 @@ export function deployConfiguration(
 ): string {
   const base: unknown = JSON.parse(baseText);
   if (typeof base !== 'object' || base == null) {
-    throw new TypeError('wrangler.json is not an object');
+    throw new TypeError('The file wrangler.json is not an object.');
   }
   const configuration: Record<string, unknown> = Object.fromEntries(
     Object.entries(base).filter(([key]) => key !== BUILD_KEY),

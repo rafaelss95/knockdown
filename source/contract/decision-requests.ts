@@ -40,7 +40,6 @@ const selectionField = listField(textField(TextKind.CODE), SelectionProblem.SELE
 export const parseBidProgressStatusRequest: RequestReader<BidProgressStatusRequest> = fieldsReader(
   object({ progressStatus: enumField(BidProgressStatus, BidProblem.PROGRESS_STATUS) }),
 );
-
 const bidTermsFields = object(
   {
     depositInCents: optionalNumberField(NumberKind.AMOUNT, BidProblem.DEPOSIT),
@@ -63,7 +62,6 @@ export const parseBidRequest: RequestReader<BidRequest> = requestReader(
     return fields;
   },
 );
-
 export const parseLotMoveRequest: RequestReader<LotMoveRequest> = requestReader(
   object({
     opportunityIds: selectionField,
@@ -72,27 +70,22 @@ export const parseLotMoveRequest: RequestReader<LotMoveRequest> = requestReader(
   }),
   (fields) => ({ ...fields, opportunityIds: checkedSelection(fields.opportunityIds) }),
 );
-
 export const parseLotSelectionRequest: RequestReader<LotSelectionRequest> = requestReader(
   object({ opportunityIds: selectionField }),
   (fields) => ({ opportunityIds: checkedSelection(fields.opportunityIds) }),
 );
-
 export const parseMoveRequest: RequestReader<MoveRequest> = fieldsReader(
   object({ reason: textField(TextKind.LINE), to: enumField(FunnelColumn, COLUMN_PROBLEM) }),
 );
-
 export const parseRuleRequest: RequestReader<RuleRequest> = fieldsReader(
   object({
     rule: enumField(DecisionRule, RULE_PROBLEM),
     subject: enumField(DecisionSubject, RULE_PROBLEM),
   }),
 );
-
 export const parseShareModeRequest: RequestReader<ShareModeRequest> = fieldsReader(
   object({ shareMode: enumField(ShareMode, SHARE_MODE_PROBLEM) }),
 );
-
 export const parseVoteRequest: RequestReader<VoteRequest> = fieldsReader(
   object({
     choice: enumField(VoteChoice, VOTE_PROBLEM),

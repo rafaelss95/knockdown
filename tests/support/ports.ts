@@ -91,7 +91,7 @@ export async function groupWithPeople(
   }
   const [owner] = people;
   if (owner == null) {
-    throw new RangeError('a group needs an owner');
+    throw new RangeError('A group needs an owner.');
   }
   const group = await createGroup(ports, owner, sampleGroupName);
   for (const person of people.slice(1)) {

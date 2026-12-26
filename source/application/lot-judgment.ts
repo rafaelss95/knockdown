@@ -192,11 +192,12 @@ function headlineStage(stageJudgments: ReadonlyArray<StageJudgment>): StageJudgm
   let cheapest: StageJudgment | null = null;
   for (const stage of stageJudgments) {
     if (
-      cheapest == null ||
-      (stage.judgment.bidInCents ?? 0) < (cheapest.judgment.bidInCents ?? 0)
+      cheapest != null &&
+      (stage.judgment.bidInCents ?? 0) >= (cheapest.judgment.bidInCents ?? 0)
     ) {
-      cheapest = stage;
+      continue;
     }
+    cheapest = stage;
   }
   return cheapest;
 }

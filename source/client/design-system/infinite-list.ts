@@ -17,7 +17,7 @@ export function useInfiniteList<T>(source: InfiniteSource<T>): InfiniteList<T> {
       startTransition(() => {
         setLoaded((current) =>
           current.firstItems === source.firstItems
-            ? { ...current, items: [...current.items, ...next], pageNumber }
+            ? { ...current, items: [current.items, next].flat(), pageNumber }
             : current,
         );
         setIsLoading(false);

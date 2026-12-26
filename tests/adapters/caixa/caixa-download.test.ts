@@ -33,7 +33,7 @@ test('reports a refusal, a page that is not the list, and a network failure', as
     Promise.resolve(new Response('', { status: REFUSED_STATUS })),
   );
   const challenge = caixaListProbe(() => Promise.resolve(new Response('<html>captcha</html>')));
-  const offline = caixaListProbe(() => Promise.reject(new TypeError('network')));
+  const offline = caixaListProbe(() => Promise.reject(new TypeError('Network.')));
   await expect(refused.check('TO')).resolves.toStrictEqual({
     httpStatus: REFUSED_STATUS,
     isAvailable: false,

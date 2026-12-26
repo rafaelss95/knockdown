@@ -14,7 +14,7 @@ test('compares neighborhoods from the priced lots exactly as from the whole lots
   const database = sqliteDatabase();
   const ports = testPorts(database);
   const { group, owner } = await ownerGroup(ports);
-  const lots: ReadonlyArray<Lot> = [
+  const lots = [
     sampleLot({ sourceIdentifier: 'full' }),
     sampleLot({ appraisalValueInCents: 9_000_000, sourceIdentifier: 'lower' }),
     sampleLot({
@@ -24,7 +24,7 @@ test('compares neighborhoods from the priced lots exactly as from the whole lots
     }),
     sampleLot({ appraisalValueInCents: null, sourceIdentifier: 'no-appraisal' }),
     sampleLot({ neighborhood: otherNeighborhood, sourceIdentifier: 'renamed' }),
-  ];
+  ] as const satisfies ReadonlyArray<Lot>;
   await importLots(ports, owner, group.id, { lots, origin: 'list.csv' });
   await database.prepare(RENAME_TO_OLD_KEY).bind('renamed').run();
   const opportunities = await ports.opportunities.forGroup(group.id);

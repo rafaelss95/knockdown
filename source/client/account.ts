@@ -5,6 +5,7 @@ import { loadGroups } from '#source/client/api/groups';
 import { noop } from '#source/client/design-system/noop';
 import { useLoadedView } from '#source/client/loaded-view';
 
+const SPACE_PATTERN = /\s+/u;
 const INITIAL_COUNT = 2;
 const ACCOUNT_KEY = 'account';
 const AccountContext = createContext<LoadedView<GroupsView>>({
@@ -16,7 +17,6 @@ const AccountContext = createContext<LoadedView<GroupsView>>({
   show: noop,
   view: null,
 });
-
 export const AccountProvider = AccountContext.Provider;
 
 export function useAccountState(): LoadedView<GroupsView> {
@@ -30,7 +30,7 @@ export function useAccount(): LoadedView<GroupsView> {
 export function initialsOf(displayName: string): string {
   const words = displayName
     .trim()
-    .split(/\s+/u)
+    .split(SPACE_PATTERN)
     .filter((word) => word.length > 0);
   const first = words[0] ?? '';
   const last = words.length > 1 ? (words.at(-1) ?? '') : '';

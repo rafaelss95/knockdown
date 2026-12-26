@@ -13,6 +13,7 @@ import { ListingField } from '#source/domain/listing-reading';
 import { PropertyKind } from '#source/domain/lot';
 import { POSTAL_CODE_LENGTH } from '#source/domain/place';
 
+const NON_DIGIT_PATTERN = /\D/gu;
 const centsFields: ReadonlySet<ListingField> = new Set([
   ListingField.APPRAISAL,
   ListingField.PRICE,
@@ -141,7 +142,7 @@ function usePlaceEntry(saved: Lot | null, forget: SourceEntry['forget']): PlaceE
       setPlace((current) => changedPlace(current, part, value));
     },
     choosePostalCode: (typed): void => {
-      const digits = typed.replaceAll(/\D/gu, '');
+      const digits = typed.replaceAll(NON_DIGIT_PATTERN, '');
       if (digits === asked.current) {
         return;
       }

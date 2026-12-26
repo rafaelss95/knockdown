@@ -38,22 +38,22 @@ export async function bundleProblems(distributionFolder: string): Promise<Readon
     const part = partOf(name, firstScripts, stylesheets);
     files.push({ name, part, size: await gzippedKilobytes(join(assetsFolder, name)) });
   }
-  const fonts = readdirSync(assetsFolder)
-    .filter((name) => isFontFile(name))
-    .map((name) => ({ name, size: kilobytes(join(assetsFolder, name)) }));
-  const firstFiles = [...firstScripts, ...stylesheets, ...fonts.map((font) => font.name)];
+  const fonts = readdirSync(assetsFolder).flatMap((name) =>
+    isFontFile(name) ? [{ name, size: kilobytes(join(assetsFolder, name)) }] : [],
+  );
+  const firstFiles = [[...firstScripts], [...stylesheets], fonts.map((font) => font.name)].flat();
   return [
-    ...headerProblems(distributionFolder, firstFiles),
-    ...files.flatMap((file) => partProblems(file)),
-    ...sizeProblems(
+    headerProblems(distributionFolder, firstFiles),
+    files.flatMap((file) => partProblems(file)),
+    sizeProblems(
       [...firstScripts].join(' and '),
       sizeOf(files, BundlePart.FIRST_SCRIPT),
       FIRST_SCRIPT_BUDGET_IN_KILOBYTES,
       BundlePart.FIRST_SCRIPT,
     ),
-    ...fontProblems(fonts),
-    ...firstLoadProblems(files, fonts),
-  ];
+    fontProblems(fonts),
+    firstLoadProblems(files, fonts),
+  ].flat();
 }
 
 function partProblems({ name, part, size }: BundleFile): ReadonlyArray<string> {
@@ -121,11 +121,11 @@ function headerProblems(
   const rules = new Set(
     [...headers.matchAll(headerRulePattern)].map((match) => match.groups?.path),
   );
-  const problems = firstFiles
-    .filter((name) => !rules.has(`${ASSETS_FOLDER}/${name}`))
-    .map(
-      (name) => `${name} has no cache rule in ${HEADERS_FILE}, so every visit asks for it again`,
-    );
+  const problems = firstFiles.flatMap((name) =>
+    !rules.has(`${ASSETS_FOLDER}/${name}`)
+      ? [`${name} has no cache rule in ${HEADERS_FILE}, so every visit asks for it again`]
+      : [],
+  );
   if (rules.has(`${ASSETS_FOLDER}/*`)) {
     problems.push(
       `${HEADERS_FILE} caches every address under ${ASSETS_FOLDER}, also a missing file, which answers the page; name each file`,

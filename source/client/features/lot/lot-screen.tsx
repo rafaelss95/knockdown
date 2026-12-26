@@ -99,7 +99,7 @@ function tabSearch(search: string, tab: LotTab): string {
       parameters.delete(LOT_TAB_PARAMETER);
       break;
   }
-  const text = parameters.toString();
+  const text = String(parameters);
   return text.length === 0 ? '' : `?${text}`;
 }
 

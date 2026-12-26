@@ -66,7 +66,7 @@ test('turns refused calls into the problems the Worker named', async () => {
   await expect(loadGroups()).rejects.toStrictEqual(new ApiCallError(['failed']));
   answer(Response.json({ problems: [1] }, { status: 400 }));
   await expect(loadGroups()).rejects.toStrictEqual(new ApiCallError(['failed']));
-  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Offline.')));
   await expect(loadGroups()).rejects.toStrictEqual(new ApiCallError(['failed']));
 });
 
@@ -96,7 +96,7 @@ test('reloads for Access without showing the end of the session, once in a while
 
 test('names a failure that did not come from the Worker', () => {
   expect(problemsOf(new ApiCallError(['missing']))).toStrictEqual(['missing']);
-  expect(problemsOf(new Error('boom'))).toStrictEqual(['failed']);
+  expect(problemsOf(new Error('Boom.'))).toStrictEqual(['failed']);
 });
 
 test('fills the path, adds the query, and sends bytes as gzip', async () => {
@@ -167,7 +167,7 @@ test('forgets a read that started early when no screen takes it in time', async 
 });
 
 test.each([
-  ['fails', (): Promise<Response> => Promise.reject(new TypeError('offline'))],
+  ['fails', (): Promise<Response> => Promise.reject(new TypeError('Offline.'))],
   [
     'is refused',
     (): Promise<Response> => Promise.resolve(Response.json({ problems: [] }, { status: 503 })),

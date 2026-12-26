@@ -12,7 +12,7 @@ import { funnelRuleLabel } from '#source/client/texts/group-labels';
 import { movedText } from '#source/client/texts/selection-texts';
 import { movesAskingReason, FunnelColumn } from '#source/domain/funnel';
 
-export const funnelLanes: ReadonlyArray<FunnelLane> = [
+export const funnelLanes = [
   {
     columns: [FunnelColumn.DISCOVERED],
     label: copy.funnel.laneTriage,
@@ -37,7 +37,7 @@ export const funnelLanes: ReadonlyArray<FunnelLane> = [
     note: copy.funnel.laneBidNote,
     target: FunnelColumn.BID_PLACED,
   },
-];
+] as const satisfies ReadonlyArray<FunnelLane>;
 const restingBoard: BoardView = {
   busyId: null,
   chooserId: null,
@@ -47,7 +47,8 @@ const restingBoard: BoardView = {
 };
 
 function laneTargetOf(column: FunnelColumn): FunnelColumn {
-  return funnelLanes.find((lane) => lane.columns.includes(column))?.target ?? column;
+  const lane = funnelLanes.find(({ columns }) => columns.some((each) => each === column));
+  return lane?.target ?? column;
 }
 
 export function useFunnelMoves(
