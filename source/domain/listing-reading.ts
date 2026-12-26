@@ -1,6 +1,8 @@
 import type { InferOutput } from 'valibot';
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { enum_, number, object, string, union } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
+import { exactOrNull } from '#source/domain/exact-number';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { PropertyKind } from '#source/domain/lot';
 
@@ -112,7 +114,7 @@ export function listingSuggestions(text: string): ListingSuggestion[] {
   const amounts = [
     patternSuggestions(amountPatterns, text, centsOf),
     patternSuggestions(areaPatterns, text, squareDecimetersOf),
-    patternSuggestions(countPatterns, text, Number),
+    patternSuggestions(countPatterns, text, numberOrNull),
   ].flat();
   const hasFloor = amounts.some((entry) => entry.field === ListingField.FLOOR);
   return [
@@ -210,20 +212,16 @@ function squareDecimetersOf(text: string): number | null {
   const squareMeters = decimalOf(text);
   return squareMeters == null
     ? null
-    : Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER);
+    : exactOrNull(Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER));
 }
 
 function centsOf(text: string): number | null {
   const amount = decimalOf(text);
-  return amount == null ? null : Math.round(amount * CENTS_PER_REAL);
+  return amount == null ? null : exactOrNull(Math.round(amount * CENTS_PER_REAL));
 }
 
 function decimalOf(text: string): number | null {
-  if (text.length === 0) {
-    return null;
-  }
-  const amount = Number(text.replaceAll('.', '').replace(',', '.'));
-  return Number.isFinite(amount) ? amount : null;
+  return numberOrNull(text.replaceAll('.', '').replace(',', '.'));
 }
 
 function quoteOf(text: string): string {

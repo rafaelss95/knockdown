@@ -1,4 +1,5 @@
 import type { InferOutput } from 'valibot';
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { enum_, intersect, nullable, number, object, string } from 'valibot';
 import type { LotAnalysis } from '#source/application/analysis';
 import type { DetailEntries } from '#source/application/audit';
@@ -80,7 +81,7 @@ export async function showLot(
   );
   const saleTerms = checkedTerms?.terms ?? emptySaleTerms();
   const won = bids.findLast((bid) => bid.progressStatus === BidProgressStatus.WON) ?? null;
-  const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
+  const acquisitionYear = won == null ? null : instantFrom(won.updatedAt).getUTCFullYear();
   return {
     ...shown,
     afterAuction: won == null ? null : stepsAfter(won, opportunity, saleTerms.occupancy),

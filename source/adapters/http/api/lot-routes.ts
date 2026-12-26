@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
 import type { Route } from '#source/adapters/http/router';
 import type {
@@ -363,8 +364,8 @@ function requestedBid(context: ApiContext): number | null {
   if (text == null) {
     return null;
   }
-  const bidInCents = Number(text);
-  if (!Number.isSafeInteger(bidInCents) || bidInCents < 0) {
+  const bidInCents = numberOrNull(text);
+  if (bidInCents == null || !Number.isSafeInteger(bidInCents) || bidInCents < 0) {
     throw new ValidationError(['bid']);
   }
   return bidInCents;

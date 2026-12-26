@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -86,8 +87,8 @@ function columnsOf(database: DatabaseSync, table: string): ReadonlyArray<TableCo
     .prepare(`SELECT name, type, "notnull" AS required, pk FROM pragma_table_info(?)`)
     .all(table)
     .map((row) => ({
-      isPrimaryKey: Number(row.pk) > 0,
-      isRequired: Number(row.required) === 1,
+      isPrimaryKey: numberFrom(String(row.pk)) > 0,
+      isRequired: numberFrom(String(row.required)) === 1,
       name: String(row.name),
       type: String(row.type),
     }));
@@ -162,7 +163,7 @@ function isUniqueColumn(database: DatabaseSync, table: string, column: string): 
   for (const index of database
     .prepare('SELECT name, "unique" AS is_unique FROM pragma_index_list(?)')
     .all(table)) {
-    if (Number(index.is_unique) !== 1) {
+    if (numberFrom(String(index.is_unique)) !== 1) {
       continue;
     }
     const [name, ...otherNames] = database

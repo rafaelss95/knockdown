@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { useState } from 'react';
 import type { NoteTone } from '#source/client/design-system/note';
 import type { TextColor } from '#source/client/design-system/tone';
@@ -221,8 +222,8 @@ function toneOf(weight: AlertWeight): NoteTone {
 function readingFrom(form: FormData): RecordReadingRequest {
   const saleObject = enumValue(Object.values(SaleObject), formText(form, 'saleObject'));
   const attachmentText = formText(form, 'attachmentCount');
-  const attachmentCount = attachmentText.length === 0 ? 0 : Number(attachmentText);
-  if (saleObject == null || !Number.isSafeInteger(attachmentCount)) {
+  const attachmentCount = attachmentText.length === 0 ? 0 : numberOrNull(attachmentText);
+  if (saleObject == null || attachmentCount == null || !Number.isSafeInteger(attachmentCount)) {
     throw new FormError(['record-reading']);
   }
   const flags: RecordFlag[] = [];

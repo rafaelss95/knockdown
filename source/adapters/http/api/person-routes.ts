@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { ApiContext, ApiHandler } from '#source/adapters/http/api/api-context';
 import type { Route } from '#source/adapters/http/router';
 import type {
@@ -85,7 +86,7 @@ function unreadOne(context: ApiContext): Promise<Response> {
 }
 
 async function markOne(context: ApiContext, isRead: boolean): Promise<Response> {
-  const activityNumber = Number(parameter(context, 'activityNumber'));
+  const activityNumber = numberOrNull(parameter(context, 'activityNumber')) ?? -1;
   const view: NotificationsView = await markNotification(
     context.ports,
     context.actor,

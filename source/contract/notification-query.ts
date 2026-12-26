@@ -1,3 +1,5 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
+
 const BEFORE_PARAMETER = 'before';
 
 export function notificationQuery(beforeNumber: number): URLSearchParams {
@@ -5,6 +7,6 @@ export function notificationQuery(beforeNumber: number): URLSearchParams {
 }
 
 export function beforeNumberFrom(query: URLSearchParams): number | null {
-  const beforeNumber = Number(query.get(BEFORE_PARAMETER));
+  const beforeNumber = numberOrNull(query.get(BEFORE_PARAMETER)) ?? 0;
   return Number.isSafeInteger(beforeNumber) && beforeNumber > 0 ? beforeNumber : null;
 }

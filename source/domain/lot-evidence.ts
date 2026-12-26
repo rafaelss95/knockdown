@@ -1,4 +1,5 @@
 import type { InferOutput } from 'valibot';
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { boolean, enum_, literal, nullable, number, object, string, union } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import type { Lot, LotFieldValue } from '#source/domain/lot';
@@ -74,7 +75,7 @@ export function fieldViews(
         history.some(
           (entry) =>
             entry.isFromList &&
-            Date.parse(entry.createdAt) > Date.parse(confirmation.createdAt) &&
+            instantFrom(entry.createdAt) > instantFrom(confirmation.createdAt) &&
             entry.value !== confirmation.value,
         ),
       history,

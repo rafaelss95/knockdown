@@ -1,3 +1,5 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
+
 const DIGIT_GAP_PATTERN = /\D/gu;
 const DECIMAL_GAP_PATTERN = /[^\d,]/gu;
 const LEADING_ZERO_PATTERN = /^0+(?=\d)/u;
@@ -28,7 +30,7 @@ export function groupedDecimal(text: string): string {
 export function percentText(text: string): string {
   const grouped = groupedDecimal(text);
   const [whole = '', decimals = ''] = grouped.replaceAll('.', '').split(',');
-  const wholeNumber = Number(whole);
+  const wholeNumber = numberOrNull(whole) ?? 0;
   const isOverWhole = wholeNumber === MAXIMUM_PERCENT && SIGNIFICANT_DIGIT_PATTERN.test(decimals);
   return wholeNumber > MAXIMUM_PERCENT || isOverWhole ? String(MAXIMUM_PERCENT) : grouped;
 }

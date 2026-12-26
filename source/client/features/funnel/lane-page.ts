@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { startTransition, useCallback, useEffect, useState } from 'react';
 import { NavigationType, useNavigationType } from 'react-router';
 import type { FunnelBoard, LaneCard } from '#source/client/features/funnel/funnel-moves';
@@ -51,7 +52,7 @@ export function useLanePage(
 
 function storedCount(key: string): number {
   try {
-    const count = Number(sessionStorage.getItem(key));
+    const count = numberOrNull(sessionStorage.getItem(key)) ?? FIRST_CARD_COUNT;
     return Number.isInteger(count) ? Math.max(count, FIRST_CARD_COUNT) : FIRST_CARD_COUNT;
   } catch {
     return FIRST_CARD_COUNT;

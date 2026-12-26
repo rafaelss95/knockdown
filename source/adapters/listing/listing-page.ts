@@ -1,3 +1,4 @@
+import { hexadecimalOrNull, numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { ListingPages } from '#source/application/ports';
 
 const TAG_PATTERN = /<[^>]+>/gu;
@@ -5,7 +6,7 @@ const INLINE_SPACE_PATTERN = /[ \t\r\f\v]+/gu;
 const ENTITY_PATTERN = /&(#\d+|#x[\da-f]+|[a-z]+);/giu;
 const READ_TIMEOUT_IN_MILLISECONDS = 8000;
 const HEX_PREFIX_LENGTH = 2;
-const HEX_BASE = 16;
+const LAST_CODE_POINT_NUMBER = 1_114_111;
 const MAXIMUM_PAGE_BYTE_COUNT = 1_600_000;
 const MAXIMUM_PAGE_LENGTH = 400_000;
 const FIRST_REDIRECT_STATUS = 300;
@@ -132,12 +133,15 @@ export function pageText(html: string): string {
 
 function decoded(text: string): string {
   return text.replaceAll(ENTITY_PATTERN, (entity, name: string) => {
-    if (name.startsWith('#x') || name.startsWith('#X')) {
-      return String.fromCodePoint(Number.parseInt(name.slice(HEX_PREFIX_LENGTH), HEX_BASE));
+    if (!name.startsWith('#')) {
+      return entities[name.toLowerCase()] ?? entity;
     }
-    if (name.startsWith('#')) {
-      return String.fromCodePoint(Number(name.slice(1)));
-    }
-    return entities[name.toLowerCase()] ?? entity;
+    const isHexadecimal = name.startsWith('#x') || name.startsWith('#X');
+    const codePoint = isHexadecimal
+      ? hexadecimalOrNull(name.slice(HEX_PREFIX_LENGTH))
+      : numberOrNull(name.slice(1));
+    return codePoint == null || codePoint > LAST_CODE_POINT_NUMBER
+      ? entity
+      : String.fromCodePoint(codePoint);
   });
 }

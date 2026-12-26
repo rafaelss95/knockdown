@@ -1,7 +1,9 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { ListFilter } from '#source/application/list-filter';
 import { isActiveOnly } from '#source/application/list-filter';
 import { SaleType } from '#source/domain/diligence';
 import { memberNamed } from '#source/domain/enum-member';
+import { exactOrNull } from '#source/domain/exact-number';
 import { MAXIMUM_LIST_LENGTH, textLimits, TextKind } from '#source/domain/field-limits';
 import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
@@ -160,7 +162,8 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
 }
 
 export function pageNumberFrom(query: URLSearchParams): number {
-  return Number(query.get(ListQueryName.PAGE) ?? FIRST_PAGE_NUMBER) || FIRST_PAGE_NUMBER;
+  const pageNumber = numberOrNull(query.get(ListQueryName.PAGE)) ?? FIRST_PAGE_NUMBER;
+  return pageNumber === 0 ? FIRST_PAGE_NUMBER : pageNumber;
 }
 
 function appendAll(
@@ -211,7 +214,8 @@ function percentNumber(query: URLSearchParams, name: ListQueryName): number | nu
 
 function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {
   const text = (query.get(name) ?? '').trim();
-  return DIGITS_PATTERN.test(text) ? Number(text) * unit : null;
+  const number = DIGITS_PATTERN.test(text) ? numberOrNull(text) : null;
+  return number == null ? null : exactOrNull(number * unit);
 }
 
 function membersNamed<T extends string>(

@@ -1,4 +1,5 @@
 import type { InferOutput } from 'valibot';
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { enum_, nullable, number, object, string } from 'valibot';
 import {
   auctionDateOf,
@@ -84,9 +85,11 @@ export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
 
 function hasStageOutOfOrder(stages: ReadonlyArray<AuctionStage>): boolean {
   const [, ...laterStages] = stages;
-  return laterStages.some(
-    (stage, index) => dayCountBetween(stages[index]?.startsOn ?? '', stage.startsOn) <= 0,
-  );
+  return laterStages.some(({ startsOn }, index) => {
+    const previousDate = stages[index]?.startsOn ?? '';
+    const areDates = isCalendarDate(previousDate) && isCalendarDate(startsOn);
+    return areDates && dayCountBetween(previousDate, startsOn) <= 0;
+  });
 }
 
 export function saleTermsChanges(previous: SaleTerms, next: SaleTerms): SaleTermsPart[] {
@@ -134,7 +137,7 @@ export function nextStage(terms: SaleTerms, today: string): AuctionStage | null 
 }
 
 export function upcomingStages(stages: ReadonlyArray<AuctionStage>, now: string): UpcomingStage[] {
-  const nowInstant = Date.parse(now);
+  const nowInstant = instantFrom(now);
   const today = auctionDateOf(now);
   const upcoming: UpcomingStage[] = [];
   for (const [index, stage] of stages.entries()) {

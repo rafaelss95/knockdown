@@ -1,6 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { enum_, nullable, object, string } from 'valibot';
-import { auctionDateOf, shiftedDate } from '#source/domain/calendar';
+import { auctionDateOf, shiftedDate, weekDayOf } from '#source/domain/calendar';
 import { chargesCommission, SaleType } from '#source/domain/diligence';
 import { Occupancy } from '#source/domain/sale-terms';
 
@@ -84,7 +84,7 @@ export function businessDayAfter(date: string, businessDayCount: number): string
   let counted = 0;
   while (counted < businessDayCount) {
     current = shiftedDate(current, 1);
-    const weekDay = new Date(`${current}T12:00:00.000Z`).getUTCDay();
+    const weekDay = weekDayOf(current);
     if (weekDay === SATURDAY || weekDay === SUNDAY) {
       continue;
     }

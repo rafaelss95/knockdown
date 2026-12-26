@@ -5,6 +5,7 @@ import { ListingField, listingSuggestions } from '#source/domain/listing-reading
 import { PropertyKind } from '#source/domain/lot';
 import { required } from '#tests/support/required';
 
+const LARGE_GROUP_COUNT = 200;
 const QUOTE_LENGTH = 60;
 const LANCESE_PRICE_IN_CENTS = 72_000_000;
 const LANCESE_AREA_IN_SQUARE_DECIMETERS = 109_000;
@@ -92,3 +93,10 @@ function kindOf(text: string): unknown {
     ListingField.KIND,
   );
 }
+
+test('leaves out an amount and an area that are too large to hold', () => {
+  const thousands = '.999'.repeat(LARGE_GROUP_COUNT);
+  expect(
+    listingSuggestions(`Lance mínimo: R$ 1${thousands},00. Área total: 1${thousands},00 m²`),
+  ).toStrictEqual([]);
+});

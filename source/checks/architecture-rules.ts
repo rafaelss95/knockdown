@@ -27,9 +27,13 @@ const allowedLayersByLayer: LayerRules = {
   [Layer.DOMAIN]: [Layer.DOMAIN],
   [Layer.INFRASTRUCTURE]: [Layer.ADAPTERS, Layer.APPLICATION, Layer.DOMAIN, Layer.INFRASTRUCTURE],
 };
+const readerPackages = [
+  '@rafaelss95/toolkit/parsed-date',
+  '@rafaelss95/toolkit/parsed-number',
+] as const;
 const allowedPackagesByLayer: PackageRules = {
-  [Layer.ADAPTERS]: [],
-  [Layer.APPLICATION]: ['valibot'],
+  [Layer.ADAPTERS]: readerPackages,
+  [Layer.APPLICATION]: [...readerPackages, 'valibot'],
   [Layer.CHECKS]: [],
   [Layer.CLIENT]: [
     '@base-ui/react/accordion',
@@ -48,14 +52,15 @@ const allowedPackagesByLayer: PackageRules = {
     '@base-ui/react/toast',
     '@base-ui/react/tooltip',
     '@rafaelss95/toolkit/counted-text',
+    ...readerPackages,
     'motion/react',
     'react',
     'react-dom/client',
     'react-router',
   ],
-  [Layer.CONTRACT]: ['valibot'],
-  [Layer.DOMAIN]: ['valibot'],
-  [Layer.INFRASTRUCTURE]: [],
+  [Layer.CONTRACT]: [...readerPackages, 'valibot'],
+  [Layer.DOMAIN]: [...readerPackages, 'valibot'],
+  [Layer.INFRASTRUCTURE]: readerPackages,
 };
 
 export function architectureProblems(root: string): ReadonlyArray<string> {
@@ -114,10 +119,7 @@ function specifierProblem(relativePath: string, layer: Layer, specifier: string)
   if (specifier.startsWith(BUILTIN_IMPORT_PREFIX)) {
     return `${relativePath} imports ${specifier}, but only the checks layer may use Node built-ins`;
   }
-  if (allowedPackagesByLayer[layer].length > 0) {
-    return `${relativePath} imports ${specifier}, but the ${layer} layer may only use ${formatList(allowedPackagesByLayer[layer])}`;
-  }
-  return `${relativePath} imports ${specifier}, but only the checks layer may use packages or other import roots`;
+  return `${relativePath} imports ${specifier}, but the ${layer} layer may only use ${formatList(allowedPackagesByLayer[layer])}`;
 }
 
 export function moduleSpecifiers(source: ts.SourceFile): ReadonlyArray<string> {

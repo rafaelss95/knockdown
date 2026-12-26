@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { appliedMigrationFingerprints } from '#source/checks/applied-migrations';
 
 const LAST_MIGRATION_BEFORE_THE_RULE_NUMBER = 31;
@@ -13,7 +14,7 @@ export function migrationProblems(filePath: string, text: string): ReadonlyArray
   if (match == null) {
     return [];
   }
-  const [, fileName = '', number = ''] = match;
+  const [, fileName = '', number] = match;
   const problems: string[] = [];
   const fingerprint = fingerprintOf(text);
   const recordedFingerprint = appliedMigrationFingerprints[fileName];
@@ -27,7 +28,7 @@ export function migrationProblems(filePath: string, text: string): ReadonlyArray
     );
   }
   if (
-    Number(number) > LAST_MIGRATION_BEFORE_THE_RULE_NUMBER &&
+    numberFrom(number) > LAST_MIGRATION_BEFORE_THE_RULE_NUMBER &&
     BREAKING_CHANGE_PATTERN.test(text)
   ) {
     problems.push(

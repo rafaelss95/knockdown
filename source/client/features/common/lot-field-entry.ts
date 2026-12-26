@@ -61,8 +61,7 @@ export function useLotFieldEntry(source: FieldEntrySource): LotFieldEntry {
       places.put(part, String(value));
       return;
     }
-    const text = centsFields.has(field) ? centsToField(Number(value)) : String(value);
-    setFacts((current) => ({ ...current, [field]: text }));
+    setFacts((current) => ({ ...current, [field]: suggestedText(field, value) }));
   };
   return {
     change: places.change,
@@ -93,6 +92,10 @@ export function useLotFieldEntry(source: FieldEntrySource): LotFieldEntry {
     neighborhoodNames: useNeighborhoodNames(source.groupId, place.state, place.city),
     place,
   };
+}
+
+function suggestedText(field: ListingField, value: ListingSuggestion['value']): string {
+  return centsFields.has(field) && typeof value === 'number' ? centsToField(value) : String(value);
 }
 
 function originName(isFromText: boolean): string {

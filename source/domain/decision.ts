@@ -1,4 +1,5 @@
 import type { InferOutput } from 'valibot';
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { enum_, number, object, string } from 'valibot';
 import { listSchema } from '#source/domain/list-schema';
 import { totalOf } from '#source/domain/total';
@@ -187,7 +188,7 @@ export function proposalRule(
 ): DecisionRule {
   let earliest: RuledVote | null = null;
   for (const vote of votes) {
-    if (earliest != null && Date.parse(earliest.createdAt) <= Date.parse(vote.createdAt)) {
+    if (earliest != null && instantFrom(earliest.createdAt) <= instantFrom(vote.createdAt)) {
       continue;
     }
     earliest = vote;

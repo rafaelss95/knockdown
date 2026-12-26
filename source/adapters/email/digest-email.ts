@@ -1,4 +1,5 @@
 import type { Digest } from '#source/application/stored-records';
+import { midnightOf } from '#source/domain/calendar';
 import { Verdict } from '#source/domain/verdict';
 
 const LISTED_LOT_COUNT = 5;
@@ -43,7 +44,7 @@ export function digestText(digest: Digest, applicationUrl: string): string {
     lines.push('Praças nos próximos 7 dias:');
     for (const auction of digest.auctions) {
       lines.push(
-        `- ${dateFormat.format(new Date(`${auction.startsOn}T00:00:00.000Z`))}${auction.startsAt == null ? '' : ` às ${auction.startsAt}`}: ${auction.address}, lance mínimo ${money(auction.bidInCents)} (${verdictText(auction.verdict)})`,
+        `- ${dateFormat.format(midnightOf(auction.startsOn))}${auction.startsAt == null ? '' : ` às ${auction.startsAt}`}: ${auction.address}, lance mínimo ${money(auction.bidInCents)} (${verdictText(auction.verdict)})`,
       );
     }
     lines.push('');

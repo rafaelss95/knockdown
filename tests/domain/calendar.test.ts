@@ -6,8 +6,10 @@ import {
   isCalendarDate,
   isClockTime,
   shiftedDate,
+  weekDayOf,
 } from '#source/domain/calendar';
 
+const SATURDAY = 6;
 const WEEK_DAY_COUNT = 7;
 
 test('reads calendar dates and moves them by whole days across months', () => {
@@ -17,6 +19,12 @@ test('reads calendar dates and moves them by whole days across months', () => {
   expect(calendarDateOf('2026-12-09T23:59:59.000Z')).toBe('2026-12-09');
   expect(shiftedDate('2026-12-03', -WEEK_DAY_COUNT)).toBe('2026-11-26');
   expect(shiftedDate('2026-12-28', WEEK_DAY_COUNT)).toBe('2027-01-04');
+  expect(weekDayOf('2026-12-26')).toBe(SATURDAY);
+});
+
+test('refuses a day that does not exist in place of moving it', () => {
+  expect(() => shiftedDate('2026-02-30', 1)).toThrow(RangeError);
+  expect(() => dayCountBetween('', '2026-12-26')).toThrow(RangeError);
 });
 
 test('reads auction times and days in Brazilian official time', () => {

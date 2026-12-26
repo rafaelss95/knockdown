@@ -22,14 +22,14 @@ const PAGE = [
   '<html><head><meta property="og:title" content="Lance Inicial R$720.000,00">',
   '<style>.x{}</style><script>var a = "Valor de Avaliação: R$1,00";</script></head>',
   '<body><h1>LOTE 001</h1><h6>Valor de Avaliação:</h6> R&#36;1.200.000,00',
-  '<p>Cidade: <b>Cidade Exemplo/TO</b>&nbsp;&amp; arredores &#x41;&unknown;</p></body></html>',
+  '<p>Cidade: <b>Cidade Exemplo/TO</b>&nbsp;&amp; arredores &#x41;&unknown;&#99999999;</p></body></html>',
 ].join('');
 
 test('turns a page into lines of text, with its meta tags and without scripts', () => {
   const text = pageText(PAGE);
   expect(text).toContain('Lance Inicial R$720.000,00');
   expect(text).toContain('Valor de Avaliação:\nR$1.200.000,00');
-  expect(text).toContain('Cidade: Cidade Exemplo/TO & arredores A&unknown;');
+  expect(text).toContain('Cidade: Cidade Exemplo/TO & arredores A&unknown;&#99999999;');
   expect(text).not.toContain('R$1,00');
 });
 
