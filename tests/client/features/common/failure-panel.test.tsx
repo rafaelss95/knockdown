@@ -49,6 +49,7 @@ test.each(['/', '/groups'])(
 
 test('shows the navigation again once a call reaches the Worker with a session', async () => {
   serveLocalWorker();
+  const reported = reportedErrors();
   const working = fetch;
   endSession();
   openApplication('/groups');
@@ -59,6 +60,7 @@ test('shows the navigation again once a call reaches the Worker with a session',
   openApplication('/groups');
   await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   expect(within(appBar()).getByRole('navigation')).toBeVisible();
+  expect(reported.every((error) => error instanceof ApiCallError)).toBe(true);
 });
 
 test('tells the person the session expired after a call had worked', async () => {
@@ -78,6 +80,7 @@ test('tells the person the session expired after a call had worked', async () =>
 
 test('closes every open dialog when the session ends while the person works', async () => {
   serveLocalWorker();
+  const reported = reportedErrors();
   openApplication('/groups');
   await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
   const dialog = await openDialog(await screen.findByRole('main'), copy.group.create);
@@ -87,4 +90,5 @@ test('closes every open dialog when the session ends while the person works', as
   await expect(screen.findByText(copy.account.sessionExpiredTitle)).resolves.toBeVisible();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByRole('navigation')).toBeNull();
+  expect(reported.every((error) => error instanceof ApiCallError)).toBe(true);
 });
