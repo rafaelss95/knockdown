@@ -19,50 +19,36 @@ import {
 } from '#source/client/design-system/icon';
 import { ActivityKind } from '#source/contract/shared';
 
+const activityIcons: Readonly<Record<ActivityKind, IconComponent>> = {
+  [ActivityKind.BID_EDITED]: HammerIcon,
+  [ActivityKind.BID_RECORDED]: HammerIcon,
+  [ActivityKind.BID_UNDONE]: HammerIcon,
+  [ActivityKind.CARD_MOVED]: ArrowRightIcon,
+  [ActivityKind.CHECKLIST_ANSWERED]: ListChecksIcon,
+  [ActivityKind.COMPARABLE_ADDED]: MapIcon,
+  [ActivityKind.COMPARABLE_REMOVED]: MapIcon,
+  [ActivityKind.COST_LINE_REMOVED]: NumberIcon,
+  [ActivityKind.COST_LINE_SAVED]: NumberIcon,
+  [ActivityKind.DAILY_RUN]: FileUpIcon,
+  [ActivityKind.DEAL_CHANGED]: UsersIcon,
+  [ActivityKind.DEBT_RECORDED]: AlertIcon,
+  [ActivityKind.DEBT_REMOVED]: AlertIcon,
+  [ActivityKind.DOCUMENTS_CHANGED]: FileIcon,
+  [ActivityKind.LIST_CHECKED]: FileUpIcon,
+  [ActivityKind.LIST_IMPORTED]: FileUpIcon,
+  [ActivityKind.LOT_ARCHIVED]: DownloadIcon,
+  [ActivityKind.LOT_CHANGED]: PenIcon,
+  [ActivityKind.LOT_CREATED]: PlusIcon,
+  [ActivityKind.LOT_RESTORED]: ResetIcon,
+  [ActivityKind.RECORD_READ]: FileIcon,
+  [ActivityKind.REVIEW_RECORDED]: CheckIcon,
+  [ActivityKind.SALE_TERMS_CHANGED]: HistoryIcon,
+  [ActivityKind.SALE_TERMS_CHECKED]: HistoryIcon,
+  [ActivityKind.SCENARIO_CHANGED]: DiscountIcon,
+  [ActivityKind.SETTINGS_CHANGED]: UsersIcon,
+  [ActivityKind.VOTE_CAST]: CheckIcon,
+};
+
 export function activityIcon(kind: ActivityKind): IconComponent {
-  switch (kind) {
-    case ActivityKind.BID_EDITED:
-    case ActivityKind.BID_RECORDED:
-    case ActivityKind.BID_UNDONE:
-      return HammerIcon;
-    case ActivityKind.CARD_MOVED:
-      return ArrowRightIcon;
-    case ActivityKind.CHECKLIST_ANSWERED:
-      return ListChecksIcon;
-    case ActivityKind.COMPARABLE_ADDED:
-    case ActivityKind.COMPARABLE_REMOVED:
-      return MapIcon;
-    case ActivityKind.COST_LINE_REMOVED:
-    case ActivityKind.COST_LINE_SAVED:
-      return NumberIcon;
-    case ActivityKind.DAILY_RUN:
-    case ActivityKind.LIST_CHECKED:
-    case ActivityKind.LIST_IMPORTED:
-      return FileUpIcon;
-    case ActivityKind.DEAL_CHANGED:
-    case ActivityKind.SETTINGS_CHANGED:
-      return UsersIcon;
-    case ActivityKind.DEBT_RECORDED:
-    case ActivityKind.DEBT_REMOVED:
-      return AlertIcon;
-    case ActivityKind.DOCUMENTS_CHANGED:
-    case ActivityKind.RECORD_READ:
-      return FileIcon;
-    case ActivityKind.LOT_ARCHIVED:
-      return DownloadIcon;
-    case ActivityKind.LOT_CHANGED:
-      return PenIcon;
-    case ActivityKind.LOT_CREATED:
-      return PlusIcon;
-    case ActivityKind.LOT_RESTORED:
-      return ResetIcon;
-    case ActivityKind.REVIEW_RECORDED:
-    case ActivityKind.VOTE_CAST:
-      return CheckIcon;
-    case ActivityKind.SALE_TERMS_CHANGED:
-    case ActivityKind.SALE_TERMS_CHECKED:
-      return HistoryIcon;
-    case ActivityKind.SCENARIO_CHANGED:
-      return DiscountIcon;
-  }
+  return activityIcons[kind];
 }

@@ -23,7 +23,7 @@ test('skips the deploy until both Cloudflare secrets exist', () => {
       CLOUDFLARE_ACCOUNT_ID: 'account',
       CLOUDFLARE_API_TOKEN: 'token',
     }),
-  ).toEqual({ accessAudience: 'audience', accessTeamDomain: '' });
+  ).toStrictEqual({ accessAudience: 'audience', accessTeamDomain: '' });
 });
 
 test('finds the knockdown database in the wrangler list', () => {
@@ -49,7 +49,7 @@ test('writes the deploy configuration with the database and the Access variables
       { accessAudience: 'audience', accessTeamDomain: 'https://team.cloudflareaccess.com' },
     ),
   );
-  expect(configuration).toEqual({
+  expect(configuration).toStrictEqual({
     d1_databases: [
       {
         binding: 'DATABASE',
@@ -85,9 +85,8 @@ test('reads the restore point the restore script takes', () => {
 });
 
 test('runs the daily job at the time the interface names', () => {
-  const configuration: unknown = JSON.parse(
-    readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8'),
-  );
+  const configurationPath = join(repositoryRoot(), 'wrangler.json');
+  const configuration: unknown = JSON.parse(readFileSync(configurationPath, 'utf8'));
   const runTime = new Date(auctionInstant(SAMPLE_DATE, DAILY_RUN_CLOCK_TIME));
   expect(configuration).toMatchObject({
     triggers: { crons: [`0 ${String(runTime.getUTCHours())} * * *`] },
@@ -95,11 +94,11 @@ test('runs the daily job at the time the interface names', () => {
 });
 
 test('keeps eight weekly backups and one for each month', () => {
-  expect(backupKeys(new Date('2026-12-13T06:00:00Z'))).toEqual([
+  expect(backupKeys(new Date('2026-12-13T06:00:00Z'))).toStrictEqual([
     'weekly/week-3.sql.gz',
     'monthly/month-12.sql.gz',
   ]);
-  expect(backupKeys(new Date('2026-12-20T06:00:00Z'))).toEqual([
+  expect(backupKeys(new Date('2026-12-20T06:00:00Z'))).toStrictEqual([
     'weekly/week-4.sql.gz',
     'monthly/month-12.sql.gz',
   ]);

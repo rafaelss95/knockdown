@@ -21,6 +21,11 @@ import '#source/client/design-system/photo-gallery.css';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 
+enum PhotoFit {
+  CONTAIN = 'contain',
+  COVER = 'cover',
+}
+
 const FIRST_INDEX = 0;
 const BROWSABLE_COUNT = 2;
 const keyOffsets: ReadonlyMap<string, number> = new Map([
@@ -29,47 +34,68 @@ const keyOffsets: ReadonlyMap<string, number> = new Map([
 ]);
 
 export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
-  const [brokenSources, setBrokenSources] = useState<ReadonlySet<string>>(new Set());
-  const [shownIndex, setShownIndex] = useState(FIRST_INDEX);
+  const { labels } = props;
   const [isOpen, setIsOpen] = useState(false);
-  const [foundCount, setFoundCount] = useState(0);
-  const [isSearchOver, setIsSearchOver] = useState(false);
-  const probed = isSearchOver ? null : (props.candidates[foundCount] ?? null);
-  const photos = [props.photos, props.candidates.slice(0, foundCount)]
-    .flat()
-    .filter((photo) => !brokenSources.has(photo.source));
-  const index = Math.min(shownIndex, Math.max(photos.length - 1, FIRST_INDEX));
+  const { forget, photos, probe } = useLoadedPhotos(props);
+  const { index, setShownIndex, step } = useShownIndex(isOpen, photos.length);
   const shown = photos[index] ?? null;
-  const step = (offset: number): void => {
-    setShownIndex((photos.length + index + offset) % Math.max(photos.length, 1));
-  };
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const move = (event: KeyboardEvent): void => {
-      const offset = keyOffsets.get(event.key) ?? 0;
-      if (offset === 0) {
-        return;
-      }
-      setShownIndex((current) => (photos.length + current + offset) % Math.max(photos.length, 1));
-    };
-    document.addEventListener('keydown', move);
-    return () => {
-      document.removeEventListener('keydown', move);
-    };
-  }, [isOpen, photos.length]);
   if (shown == null) {
     return null;
   }
-  const forget = (source: string): void => {
-    setBrokenSources((current) => new Set([...current, source]));
-  };
-  const counter = props.labels.counter(index + 1, photos.length);
+  const counter = labels.counter(index + 1, photos.length);
   const isBrowsable = photos.length >= BROWSABLE_COUNT;
   return (
     <div className="photo-gallery">
-      {probed == null ? null : (
+      {probe}
+      <ZoomButton
+        label={labels.open(photos.length)}
+        onClick={() => {
+          setIsOpen(true);
+        }}
+      >
+        <PhotoImage fit={PhotoFit.COVER} onError={forget} photo={shown} />
+        <span className="photo-badge" data-side="start">
+          <Text icon={ZoomInIcon} size={TextSize.CAPTION}>
+            {labels.zoom}
+          </Text>
+        </span>
+        <PhotoCounter text={counter} />
+      </ZoomButton>
+      <Dialog isOpen={isOpen} onOpenChange={setIsOpen} route={props.route} title={labels.title}>
+        <Stack gap={Space.MEDIUM}>
+          <figure className="photo-viewer">
+            <PhotoImage fit={PhotoFit.CONTAIN} onError={forget} photo={shown} />
+            {isBrowsable ? <PhotoSteps labels={labels} onStep={step} /> : null}
+            <PhotoCounter text={counter} />
+          </figure>
+          <PhotoCaption
+            caption={shown.caption}
+            label={labels.original}
+            originalHref={props.originalHref}
+          />
+          {isBrowsable ? (
+            <PhotoNumbers index={index} labels={labels} onChoose={setShownIndex} photos={photos} />
+          ) : null}
+        </Stack>
+      </Dialog>
+    </div>
+  );
+}
+
+function useLoadedPhotos({ candidates, photos }: PhotoGalleryProps): LoadedPhotos {
+  const [brokenSources, setBrokenSources] = useState<ReadonlySet<string>>(new Set());
+  const [foundCount, setFoundCount] = useState(0);
+  const [isSearchOver, setIsSearchOver] = useState(false);
+  const probed = isSearchOver ? null : (candidates[foundCount] ?? null);
+  return {
+    forget: (source): void => {
+      setBrokenSources((current) => new Set([...current, source]));
+    },
+    photos: [photos, candidates.slice(0, foundCount)]
+      .flat()
+      .filter((photo) => !brokenSources.has(photo.source)),
+    probe:
+      probed == null ? null : (
         <img
           alt=""
           hidden
@@ -83,120 +109,133 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
           referrerPolicy="no-referrer"
           src={probed.source}
         />
-      )}
-      <ZoomButton
-        label={props.labels.open(photos.length)}
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        <img
-          alt={shown.alt}
-          className="photo-image"
-          data-fit="cover"
-          onError={() => {
-            forget(shown.source);
+      ),
+  };
+}
+
+function useShownIndex(isOpen: boolean, photoCount: number): ShownIndex {
+  const [shownIndex, setShownIndex] = useState(FIRST_INDEX);
+  const index = Math.min(shownIndex, Math.max(photoCount - 1, FIRST_INDEX));
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const move = (event: KeyboardEvent): void => {
+      const offset = keyOffsets.get(event.key) ?? 0;
+      if (offset === 0) {
+        return;
+      }
+      setShownIndex((current) => (photoCount + current + offset) % Math.max(photoCount, 1));
+    };
+    document.addEventListener('keydown', move);
+    return (): void => {
+      document.removeEventListener('keydown', move);
+    };
+  }, [isOpen, photoCount]);
+  return {
+    index,
+    setShownIndex,
+    step: (offset): void => {
+      setShownIndex((photoCount + index + offset) % Math.max(photoCount, 1));
+    },
+  };
+}
+
+function PhotoImage(props: PhotoImageProps): ReactNode {
+  const { alt, source } = props.photo;
+  return (
+    <img
+      alt={alt}
+      className="photo-image"
+      data-fit={props.fit}
+      onError={() => {
+        props.onError(source);
+      }}
+      referrerPolicy="no-referrer"
+      src={source}
+    />
+  );
+}
+
+function PhotoCounter(props: PhotoCounterProps): ReactNode {
+  return (
+    <span className="photo-badge" data-side="end">
+      <Text size={TextSize.CAPTION}>{props.text}</Text>
+    </span>
+  );
+}
+
+function PhotoSteps(props: PhotoStepsProps): ReactNode {
+  return (
+    <>
+      <span className="photo-step" data-side="start">
+        <IconButton
+          icon={ArrowLeftIcon}
+          label={props.labels.previous}
+          onClick={() => {
+            props.onStep(-1);
           }}
-          referrerPolicy="no-referrer"
-          src={shown.source}
+          shape={IconButtonShape.PILL}
         />
-        <span className="photo-badge" data-side="start">
-          <Text icon={ZoomInIcon} size={TextSize.CAPTION}>
-            {props.labels.zoom}
-          </Text>
-        </span>
-        <span className="photo-badge" data-side="end">
-          <Text size={TextSize.CAPTION}>{counter}</Text>
-        </span>
-      </ZoomButton>
-      <Dialog
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        route={props.route}
-        title={props.labels.title}
-      >
-        <Stack gap={Space.MEDIUM}>
-          <figure className="photo-viewer">
-            <img
-              alt={shown.alt}
-              className="photo-image"
-              data-fit="contain"
-              onError={() => {
-                forget(shown.source);
-              }}
-              referrerPolicy="no-referrer"
-              src={shown.source}
-            />
-            {isBrowsable ? (
-              <span className="photo-step" data-side="start">
-                <IconButton
-                  icon={ArrowLeftIcon}
-                  label={props.labels.previous}
-                  onClick={() => {
-                    step(-1);
-                  }}
-                  shape={IconButtonShape.PILL}
-                />
-              </span>
-            ) : null}
-            {isBrowsable ? (
-              <span className="photo-step" data-side="end">
-                <IconButton
-                  icon={ArrowRightIcon}
-                  label={props.labels.next}
-                  onClick={() => {
-                    step(1);
-                  }}
-                  shape={IconButtonShape.PILL}
-                />
-              </span>
-            ) : null}
-            <span className="photo-badge" data-side="end">
-              <Text size={TextSize.CAPTION}>{counter}</Text>
-            </span>
-          </figure>
-          <Stack
-            align={Alignment.BASELINE}
-            direction={Direction.ROW}
-            gap={Space.SMALL}
-            isWrapped
-            justify={Justification.BETWEEN}
-          >
-            <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
-              {shown.caption}
-            </Paragraph>
-            {props.originalHref.length === 0 ? null : (
-              <TextLink
-                href={props.originalHref}
-                isExternal
-                size={TextSize.SMALL}
-                tone={Tone.ACCENT}
-                weight={TextWeight.SEMIBOLD}
-              >
-                {props.labels.original} →
-              </TextLink>
-            )}
-          </Stack>
-          {isBrowsable ? (
-            <Stack direction={Direction.ROW} gap={Space.SMALL} isWrapped>
-              {photos.map((photo, photoIndex) => (
-                <Button
-                  isPressed={photoIndex === index}
-                  key={photo.source}
-                  label={props.labels.counter(photoIndex + 1, photos.length)}
-                  look={ButtonLook.SECONDARY}
-                  onClick={() => {
-                    setShownIndex(photoIndex);
-                  }}
-                >
-                  {String(photoIndex + 1)}
-                </Button>
-              ))}
-            </Stack>
-          ) : null}
-        </Stack>
-      </Dialog>
-    </div>
+      </span>
+      <span className="photo-step" data-side="end">
+        <IconButton
+          icon={ArrowRightIcon}
+          label={props.labels.next}
+          onClick={() => {
+            props.onStep(1);
+          }}
+          shape={IconButtonShape.PILL}
+        />
+      </span>
+    </>
+  );
+}
+
+function PhotoCaption(props: PhotoCaptionProps): ReactNode {
+  return (
+    <Stack
+      align={Alignment.BASELINE}
+      direction={Direction.ROW}
+      gap={Space.SMALL}
+      isWrapped
+      justify={Justification.BETWEEN}
+    >
+      <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
+        {props.caption}
+      </Paragraph>
+      {props.originalHref.length === 0 ? null : (
+        <TextLink
+          href={props.originalHref}
+          isExternal
+          size={TextSize.SMALL}
+          tone={Tone.ACCENT}
+          weight={TextWeight.SEMIBOLD}
+        >
+          {props.label} →
+        </TextLink>
+      )}
+    </Stack>
+  );
+}
+
+function PhotoNumbers(props: PhotoNumbersProps): ReactNode {
+  return (
+    <Stack direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+      {props.photos.map((photo, photoIndex) => (
+        <Button
+          isPressed={photoIndex === props.index}
+          key={photo.source}
+          label={props.labels.counter(photoIndex + 1, props.photos.length)}
+          look={ButtonLook.SECONDARY}
+          onClick={() => {
+            props.onChoose(photoIndex);
+          }}
+        >
+          {String(photoIndex + 1)}
+        </Button>
+      ))}
+    </Stack>
   );
 }
 
@@ -212,10 +251,37 @@ type GalleryLabels = {
   zoom: string;
 };
 
+type LoadedPhotos = {
+  forget: (source: string) => void;
+  photos: ReadonlyArray<GalleryPhoto>;
+  probe: ReactNode;
+};
+
+type PhotoCaptionProps = { caption: string; label: string; originalHref: string };
+
+type PhotoCounterProps = { text: string };
+
+type PhotoImageProps = { fit: PhotoFit; onError: (source: string) => void; photo: GalleryPhoto };
+
+type PhotoNumbersProps = {
+  index: number;
+  labels: GalleryLabels;
+  onChoose: (index: number) => void;
+  photos: ReadonlyArray<GalleryPhoto>;
+};
+
+type PhotoStepsProps = { labels: GalleryLabels; onStep: (offset: number) => void };
+
+type ShownIndex = {
+  index: number;
+  setShownIndex: (index: number) => void;
+  step: (offset: number) => void;
+};
+
 type PhotoGalleryProps = {
-  candidates: readonly GalleryPhoto[];
+  candidates: ReadonlyArray<GalleryPhoto>;
   labels: GalleryLabels;
   originalHref: string;
-  photos: readonly GalleryPhoto[];
+  photos: ReadonlyArray<GalleryPhoto>;
   route: string;
 };

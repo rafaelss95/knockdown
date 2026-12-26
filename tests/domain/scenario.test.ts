@@ -9,6 +9,7 @@ import {
   REFERENCE_BID_IN_CENTS,
   referenceScenario,
 } from '#tests/support/reference-example';
+import { required } from '#tests/support/required';
 
 const FIXED_COST_IN_CENTS = 1_000_000;
 const INCOME_TAX_IN_BASIS_POINTS = 1500;
@@ -22,7 +23,7 @@ const OVERSIZED_ITEMIZED_IN_CENTS = 4_000_000;
 const CARRYING_TAX_IN_CENTS = 150_000;
 
 test('reproduces the reference example to the cent', () => {
-  expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual({
+  expect(evaluateScenario(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual({
     missingInputs: [],
     result: {
       bidInCents: 7_855_678,
@@ -69,28 +70,15 @@ test('taxes the gain and keeps costs paid at the sale out of the cash', () => {
 });
 
 test('taxes the gain without deducting the carrying costs', () => {
-  const taxed = (group: CostGroup): number | null =>
-    evaluateScenario(
-      referenceScenario({
-        costLines: [
-          costLine({ amountInCents: FIXED_COST_IN_CENTS, group }),
-          costLine({
-            kind: CostLineKind.INCOME_TAX,
-            rateInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
-            timing: CostTiming.AT_SALE,
-          }),
-        ],
-      }),
-      REFERENCE_BID_IN_CENTS,
-    ).result?.incomeTaxInCents ?? null;
-  const deducted = taxed(CostGroup.RENOVATION) ?? 0;
+  const deducted = required(taxed(CostGroup.RENOVATION));
   expect(taxed(CostGroup.CARRYING)).toBe(deducted + CARRYING_TAX_IN_CENTS);
 });
 
 test('names every missing input instead of using zero', () => {
+  const aggregate = aggregateLine();
   const scenario = referenceScenario({
     costLines: [
-      aggregateLine(),
+      aggregate,
       costLine({ amountInCents: MONTHLY_COST_IN_CENTS, kind: CostLineKind.MONTHLY }),
       costLine({
         evidence: { evidenceClass: EvidenceClass.MISSING, source: '' },
@@ -100,7 +88,7 @@ test('names every missing input instead of using zero', () => {
     monthsToSale: null,
     salePriceInCents: null,
   });
-  expect(missingInputs(scenario)).toEqual([
+  expect(missingInputs(scenario)).toStrictEqual([
     { input: ScenarioInput.SALE_PRICE, label: '' },
     { input: ScenarioInput.MONTHS_TO_SALE, label: '' },
     { input: ScenarioInput.COST_LINE, label: 'Renovation' },
@@ -121,9 +109,10 @@ test('lowers the amount left to itemize by each itemized line and keeps the tota
     isItemized: true,
     label: 'Deed and registry',
   });
+  const aggregate = aggregateLine();
   expect(
     evaluateScenario(
-      referenceScenario({ costLines: [aggregateLine(), itemized] }),
+      referenceScenario({ costLines: [aggregate, itemized] }),
       REFERENCE_BID_IN_CENTS,
     ).result,
   ).toMatchObject({
@@ -135,7 +124,7 @@ test('lowers the amount left to itemize by each itemized line and keeps the tota
   expect(
     evaluateScenario(
       referenceScenario({
-        costLines: [aggregateLine(), { ...itemized, amountInCents: OVERSIZED_ITEMIZED_IN_CENTS }],
+        costLines: [aggregate, { ...itemized, amountInCents: OVERSIZED_ITEMIZED_IN_CENTS }],
       }),
       REFERENCE_BID_IN_CENTS,
     ).result,
@@ -144,3 +133,17 @@ test('lowers the amount left to itemize by each itemized line and keeps the tota
     totalCostInCents: 11_855_678,
   });
 });
+
+function taxed(group: CostGroup): number | null {
+  const scenario = referenceScenario({
+    costLines: [
+      costLine({ amountInCents: FIXED_COST_IN_CENTS, group }),
+      costLine({
+        kind: CostLineKind.INCOME_TAX,
+        rateInBasisPoints: INCOME_TAX_IN_BASIS_POINTS,
+        timing: CostTiming.AT_SALE,
+      }),
+    ],
+  });
+  return required(evaluateScenario(scenario, REFERENCE_BID_IN_CENTS).result?.incomeTaxInCents);
+}

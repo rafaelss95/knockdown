@@ -16,7 +16,7 @@ test('compares neighborhoods from the priced lots exactly as from the whole lots
   const database = sqliteDatabase();
   const ports = testPorts(database);
   const { group, owner } = await ownerGroup(ports);
-  const lots: readonly Lot[] = [
+  const lots: ReadonlyArray<Lot> = [
     sampleLot({ sourceIdentifier: 'full' }),
     sampleLot({ appraisalValueInCents: LOWER_APPRAISAL_IN_CENTS, sourceIdentifier: 'lower' }),
     sampleLot({
@@ -27,11 +27,11 @@ test('compares neighborhoods from the priced lots exactly as from the whole lots
     sampleLot({ appraisalValueInCents: null, sourceIdentifier: 'no-appraisal' }),
     sampleLot({ neighborhood: otherNeighborhood, sourceIdentifier: 'renamed' }),
   ];
-  await importLots(ports, owner, group.id, lots, 'list.csv');
+  await importLots(ports, owner, group.id, { lots, origin: 'list.csv' });
   await database.prepare(RENAME_TO_OLD_KEY).bind('renamed').run();
   const opportunities = await ports.opportunities.forGroup(group.id);
   const whole = neighborhoodBenchmarks(opportunities.map((opportunity) => opportunity.lot));
   const priced = neighborhoodBenchmarks(await ports.opportunities.pricedLots(group.id));
-  expect(priced).toEqual(whole);
+  expect(priced).toStrictEqual(whole);
   expect([...priced.values()].map((benchmark) => benchmark.lotCount)).toContain(COMPARED_LOT_COUNT);
 });

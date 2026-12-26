@@ -3,7 +3,7 @@ import type { RulerGeometry } from '#source/client/ruler-geometry';
 import { Tone } from '#source/client/design-system/tone';
 import { HAMMER_WIDTH_IN_PIXELS, hammerPosition } from '#source/client/ruler-geometry';
 
-export function rulerSegments(geometry: RulerGeometry): readonly BarSegment[] {
+export function rulerSegments(geometry: RulerGeometry): ReadonlyArray<BarSegment> {
   return [
     { name: 'bid', start: geometry.bid.start, tone: Tone.ACCENT, width: geometry.bid.width },
     { name: 'costs', start: geometry.costs.start, tone: Tone.NEUTRAL, width: geometry.costs.width },

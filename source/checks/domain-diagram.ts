@@ -37,7 +37,7 @@ export function domainDiagram(root: string): string {
     .join('\n');
 }
 
-export function diagramProblems(root: string): readonly string[] {
+export function diagramProblems(root: string): ReadonlyArray<string> {
   const expected = domainDiagram(root);
   const path = join(root, DIAGRAM_PATH);
   const written = existsSync(path) ? readFileSync(path, 'utf8') : '';
@@ -51,7 +51,7 @@ export function diagramPath(root: string): string {
   return join(root, DIAGRAM_PATH);
 }
 
-function unknownStoredTypes(root: string): readonly string[] {
+function unknownStoredTypes(root: string): ReadonlyArray<string> {
   const database = migratedDatabase(root);
   const problems: string[] = [];
   for (const key of storedTypes.keys()) {
@@ -72,7 +72,7 @@ function migratedDatabase(root: string): DatabaseSync {
   return database;
 }
 
-function tableNames(database: DatabaseSync): readonly string[] {
+function tableNames(database: DatabaseSync): ReadonlyArray<string> {
   return database
     .prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name <> 'd1_migrations' ORDER BY name",
@@ -81,7 +81,7 @@ function tableNames(database: DatabaseSync): readonly string[] {
     .map((row) => String(row.name));
 }
 
-function columnsOf(database: DatabaseSync, table: string): readonly TableColumn[] {
+function columnsOf(database: DatabaseSync, table: string): ReadonlyArray<TableColumn> {
   return database
     .prepare(`SELECT name, type, "notnull" AS required, pk FROM pragma_table_info(?)`)
     .all(table)
@@ -93,7 +93,7 @@ function columnsOf(database: DatabaseSync, table: string): readonly TableColumn[
     }));
 }
 
-function foreignKeysOf(database: DatabaseSync, table: string): readonly ForeignKey[] {
+function foreignKeysOf(database: DatabaseSync, table: string): ReadonlyArray<ForeignKey> {
   const keys: ForeignKey[] = [];
   for (const row of database
     .prepare('SELECT "table" AS parent, "from" AS child_column FROM pragma_foreign_key_list(?)')
@@ -107,7 +107,7 @@ function foreignKeysOf(database: DatabaseSync, table: string): readonly ForeignK
   return keys;
 }
 
-function entityText(database: DatabaseSync, table: string): readonly string[] {
+function entityText(database: DatabaseSync, table: string): ReadonlyArray<string> {
   const foreignColumns = new Set(foreignKeysOf(database, table).map((key) => key.column));
   const lines: string[] = [];
   for (const column of columnsOf(database, table)) {
@@ -146,7 +146,7 @@ function typeText(type: string): string {
   return type.length === 0 ? 'ANY' : type.toUpperCase();
 }
 
-function relationLines(database: DatabaseSync, table: string): readonly string[] {
+function relationLines(database: DatabaseSync, table: string): ReadonlyArray<string> {
   const columns = columnsOf(database, table);
   const primaryKeys = columns.filter((column) => column.isPrimaryKey);
   return foreignKeysOf(database, table).map((key) => {

@@ -2,7 +2,7 @@ import { isMarkdownFile } from '#source/checks/file-kinds';
 
 const referencePattern = /\b(?:FR|NFR|D)-\d+\b|§\d/u;
 
-export function referenceProblems(filePath: string, text: string): readonly string[] {
+export function referenceProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (isMarkdownFile(filePath)) {
     return [];
   }

@@ -57,7 +57,7 @@ const allowedPackagesByLayer: PackageRules = {
   [Layer.INFRASTRUCTURE]: [],
 };
 
-export function architectureProblems(root: string): readonly string[] {
+export function architectureProblems(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
     const relativePath = relativePathOf(root, filePath);
@@ -77,7 +77,11 @@ export function architectureProblems(root: string): readonly string[] {
   return problems;
 }
 
-function importProblems(filePath: string, relativePath: string, layer: Layer): readonly string[] {
+function importProblems(
+  filePath: string,
+  relativePath: string,
+  layer: Layer,
+): ReadonlyArray<string> {
   const source = parsedScript(filePath, readFileSync(filePath, 'utf8'));
   const problems: string[] = [];
   for (const specifier of moduleSpecifiers(source)) {
@@ -114,7 +118,7 @@ function specifierProblem(relativePath: string, layer: Layer, specifier: string)
   return `${relativePath} imports ${specifier}, but only the checks layer may use packages or other import roots`;
 }
 
-export function moduleSpecifiers(source: ts.SourceFile): readonly string[] {
+export function moduleSpecifiers(source: ts.SourceFile): ReadonlyArray<string> {
   const specifiers: string[] = [];
   for (const statement of source.statements) {
     if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) {
@@ -128,6 +132,6 @@ export function moduleSpecifiers(source: ts.SourceFile): readonly string[] {
   return specifiers;
 }
 
-type LayerRules = Readonly<Record<Layer, readonly Layer[]>>;
+type LayerRules = Readonly<Record<Layer, ReadonlyArray<Layer>>>;
 
-type PackageRules = Readonly<Record<Layer, readonly string[]>>;
+type PackageRules = Readonly<Record<Layer, ReadonlyArray<string>>>;

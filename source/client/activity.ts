@@ -41,127 +41,157 @@ import { LotField } from '#source/domain/lot';
 import { Profession } from '#source/domain/review';
 import { SaleTermsPart } from '#source/domain/sale-terms';
 
+const partsByKind: Readonly<Record<ActivityKind, (activity: Activity) => string[]>> = {
+  [ActivityKind.BID_EDITED]: changeParts,
+  [ActivityKind.BID_RECORDED]: changeParts,
+  [ActivityKind.BID_UNDONE]: changeParts,
+  [ActivityKind.CARD_MOVED]: changeParts,
+  [ActivityKind.CHECKLIST_ANSWERED]: checklistParts,
+  [ActivityKind.COMPARABLE_ADDED]: comparableParts,
+  [ActivityKind.COMPARABLE_REMOVED]: comparableParts,
+  [ActivityKind.COST_LINE_REMOVED]: costLineParts,
+  [ActivityKind.COST_LINE_SAVED]: costLineParts,
+  [ActivityKind.DAILY_RUN]: dailyRunParts,
+  [ActivityKind.DEAL_CHANGED]: dealParts,
+  [ActivityKind.DEBT_RECORDED]: debtParts,
+  [ActivityKind.DEBT_REMOVED]: debtParts,
+  [ActivityKind.DOCUMENTS_CHANGED]: changeParts,
+  [ActivityKind.LIST_CHECKED]: listCheckParts,
+  [ActivityKind.LIST_IMPORTED]: listImportParts,
+  [ActivityKind.LOT_ARCHIVED]: changeParts,
+  [ActivityKind.LOT_CHANGED]: changeParts,
+  [ActivityKind.LOT_CREATED]: changeParts,
+  [ActivityKind.LOT_RESTORED]: changeParts,
+  [ActivityKind.RECORD_READ]: changeParts,
+  [ActivityKind.REVIEW_RECORDED]: reviewParts,
+  [ActivityKind.SALE_TERMS_CHANGED]: changeParts,
+  [ActivityKind.SALE_TERMS_CHECKED]: changeParts,
+  [ActivityKind.SCENARIO_CHANGED]: scenarioParts,
+  [ActivityKind.SETTINGS_CHANGED]: settingsParts,
+  [ActivityKind.VOTE_CAST]: changeParts,
+};
+
 export function activityDetail(activity: Activity): string {
-  return detailParts(activity)
+  return partsByKind[activity.kind](activity)
     .filter((part) => part.length > 0)
     .join(' · ');
 }
 
-function detailParts(activity: Activity): string[] {
-  switch (activity.kind) {
-    case ActivityKind.BID_EDITED:
-    case ActivityKind.BID_RECORDED:
-    case ActivityKind.BID_UNDONE:
-    case ActivityKind.CARD_MOVED:
-    case ActivityKind.DOCUMENTS_CHANGED:
-    case ActivityKind.LOT_ARCHIVED:
-    case ActivityKind.LOT_CHANGED:
-    case ActivityKind.LOT_CREATED:
-    case ActivityKind.LOT_RESTORED:
-    case ActivityKind.RECORD_READ:
-    case ActivityKind.SALE_TERMS_CHANGED:
-    case ActivityKind.SALE_TERMS_CHECKED:
-    case ActivityKind.VOTE_CAST:
-      return changeParts(activity);
-    case ActivityKind.CHECKLIST_ANSWERED:
-      return [
-        labelOf(activity, 'item', Object.values(ChecklistItem), checklistLabel),
-        labelOf(
-          activity,
-          'answerStatus',
-          Object.values(ChecklistAnswerStatus),
-          checklistAnswerStatusLabel,
-        ),
-        textOf(activity, 'source'),
-      ];
-    case ActivityKind.COMPARABLE_ADDED:
-    case ActivityKind.COMPARABLE_REMOVED:
-      return [
-        labelOf(activity, 'reach', Object.values(ComparableReach), comparableReachLabel),
-        formatMoney(amountOf(activity, 'priceInCents')),
-        formatArea(amountOf(activity, 'areaInSquareDecimeters')),
-        textOf(activity, 'link'),
-      ];
-    case ActivityKind.COST_LINE_REMOVED:
-    case ActivityKind.COST_LINE_SAVED:
-      return [
-        textOf(activity, 'label'),
-        costText(activity),
-        labelOf(activity, 'evidence', Object.values(EvidenceClass), evidenceLabel),
-        textOf(activity, 'source'),
-      ];
-    case ActivityKind.DAILY_RUN:
-      return [
-        `${copy.import.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
-        `${copy.funnel.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
-        `${screenCopy.task.criticalOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
-        `${screenCopy.today.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
-        `${copy.notification.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
-      ];
-    case ActivityKind.DEAL_CHANGED:
-      return [
-        labelOf(activity, 'change', Object.values(DealChange), dealChangeLabel),
-        textOf(activity, 'person'),
-        labelOf(activity, 'role', Object.values(MemberRole), roleLabel),
-        labeledMoney(activity, 'maximumContributionInCents', screenCopy.deal.maximumContribution),
-        labelOf(activity, 'shareMode', Object.values(ShareMode), shareModeLabel),
-        labelOf(
-          activity,
-          'purchaseStructure',
-          Object.values(PurchaseStructure),
-          purchaseStructureLabel,
-        ),
-        textOf(activity, 'exitRule'),
-      ];
-    case ActivityKind.DEBT_RECORDED:
-    case ActivityKind.DEBT_REMOVED:
-      return [
-        labelOf(activity, 'kind', Object.values(DebtKind), debtKindLabel),
-        textOf(activity, 'year'),
-        formatMoney(amountOf(activity, 'totalInCents')),
-        labelOf(activity, 'payer', Object.values(DebtPayer), debtPayerLabel),
-        textOf(activity, 'source'),
-      ];
-    case ActivityKind.LIST_CHECKED:
-      return [
-        textOf(activity, 'state'),
-        countOf(activity, 'isAvailable') === 1
-          ? copy.import.listAvailable
-          : `${copy.import.listRefused} (${String(countOf(activity, 'httpStatus'))})`,
-      ];
-    case ActivityKind.LIST_IMPORTED:
-      return [
-        `${copy.import.lotsCreated}: ${String(countOf(activity, 'created'))}`,
-        `${copy.import.lotsChanged}: ${String(countOf(activity, 'changed'))}`,
-        `${copy.import.lotsUnchanged}: ${String(countOf(activity, 'unchanged'))}`,
-        `${copy.import.lotsDelisted}: ${String(countOf(activity, 'delisted'))}`,
-        `${copy.import.lotsSkipped}: ${String(countOf(activity, 'skipped'))}`,
-        `${copy.import.rejectedRows}: ${String(countOf(activity, 'rejected'))}`,
-        textOf(activity, 'states'),
-        textOf(activity, 'origin'),
-      ];
-    case ActivityKind.REVIEW_RECORDED:
-      return [
-        labelOf(activity, 'profession', Object.values(Profession), professionLabel),
-        textOf(activity, 'professionalName'),
-        formatCalendarDate(textOf(activity, 'reviewedOn')),
-      ];
-    case ActivityKind.SCENARIO_CHANGED:
-      return [
-        labeledMoney(activity, 'salePriceInCents', copy.lot.salePrice),
-        labelOf(activity, 'salePriceEvidence', Object.values(EvidenceClass), evidenceLabel),
-        textOf(activity, 'salePriceSource'),
-        labeledCount(activity, 'monthsToSale', screenCopy.scenario.monthsToSale),
-        labeledMoney(activity, 'plannedBidInCents', copy.bid.planned),
-      ];
-    case ActivityKind.SETTINGS_CHANGED:
-      return [
-        labelOf(activity, 'part', Object.values(SettingsPart), settingsPartLabel),
-        labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
-        labelOf(activity, 'rule', Object.values(DecisionRule), decisionRuleLabel),
-        textOf(activity, 'person'),
-      ];
-  }
+function checklistParts(activity: Activity): string[] {
+  return [
+    labelOf(activity, 'item', Object.values(ChecklistItem), checklistLabel),
+    labelOf(
+      activity,
+      'answerStatus',
+      Object.values(ChecklistAnswerStatus),
+      checklistAnswerStatusLabel,
+    ),
+    textOf(activity, 'source'),
+  ];
+}
+
+function comparableParts(activity: Activity): string[] {
+  return [
+    labelOf(activity, 'reach', Object.values(ComparableReach), comparableReachLabel),
+    formatMoney(amountOf(activity, 'priceInCents')),
+    formatArea(amountOf(activity, 'areaInSquareDecimeters')),
+    textOf(activity, 'link'),
+  ];
+}
+
+function costLineParts(activity: Activity): string[] {
+  return [
+    textOf(activity, 'label'),
+    costText(activity),
+    labelOf(activity, 'evidence', Object.values(EvidenceClass), evidenceLabel),
+    textOf(activity, 'source'),
+  ];
+}
+
+function dailyRunParts(activity: Activity): string[] {
+  return [
+    `${copy.import.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
+    `${copy.funnel.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
+    `${screenCopy.task.criticalOpen}: ${String(countOf(activity, 'criticalTasks'))}`,
+    `${screenCopy.today.lotsWorthwhile}: ${String(countOf(activity, 'worthwhile'))}`,
+    `${copy.notification.digestsEmailed}: ${String(countOf(activity, 'emailed'))}`,
+  ];
+}
+
+function dealParts(activity: Activity): string[] {
+  return [
+    labelOf(activity, 'change', Object.values(DealChange), dealChangeLabel),
+    textOf(activity, 'person'),
+    labelOf(activity, 'role', Object.values(MemberRole), roleLabel),
+    labeledMoney(activity, 'maximumContributionInCents', screenCopy.deal.maximumContribution),
+    labelOf(activity, 'shareMode', Object.values(ShareMode), shareModeLabel),
+    labelOf(
+      activity,
+      'purchaseStructure',
+      Object.values(PurchaseStructure),
+      purchaseStructureLabel,
+    ),
+    textOf(activity, 'exitRule'),
+  ];
+}
+
+function debtParts(activity: Activity): string[] {
+  return [
+    labelOf(activity, 'kind', Object.values(DebtKind), debtKindLabel),
+    textOf(activity, 'year'),
+    formatMoney(amountOf(activity, 'totalInCents')),
+    labelOf(activity, 'payer', Object.values(DebtPayer), debtPayerLabel),
+    textOf(activity, 'source'),
+  ];
+}
+
+function listCheckParts(activity: Activity): string[] {
+  return [
+    textOf(activity, 'state'),
+    countOf(activity, 'isAvailable') === 1
+      ? copy.import.listAvailable
+      : `${copy.import.listRefused} (${String(countOf(activity, 'httpStatus'))})`,
+  ];
+}
+
+function listImportParts(activity: Activity): string[] {
+  return [
+    `${copy.import.lotsCreated}: ${String(countOf(activity, 'created'))}`,
+    `${copy.import.lotsChanged}: ${String(countOf(activity, 'changed'))}`,
+    `${copy.import.lotsUnchanged}: ${String(countOf(activity, 'unchanged'))}`,
+    `${copy.import.lotsDelisted}: ${String(countOf(activity, 'delisted'))}`,
+    `${copy.import.lotsSkipped}: ${String(countOf(activity, 'skipped'))}`,
+    `${copy.import.rejectedRows}: ${String(countOf(activity, 'rejected'))}`,
+    textOf(activity, 'states'),
+    textOf(activity, 'origin'),
+  ];
+}
+
+function reviewParts(activity: Activity): string[] {
+  return [
+    labelOf(activity, 'profession', Object.values(Profession), professionLabel),
+    textOf(activity, 'professionalName'),
+    formatCalendarDate(textOf(activity, 'reviewedOn')),
+  ];
+}
+
+function scenarioParts(activity: Activity): string[] {
+  return [
+    labeledMoney(activity, 'salePriceInCents', copy.lot.salePrice),
+    labelOf(activity, 'salePriceEvidence', Object.values(EvidenceClass), evidenceLabel),
+    textOf(activity, 'salePriceSource'),
+    labeledCount(activity, 'monthsToSale', screenCopy.scenario.monthsToSale),
+    labeledMoney(activity, 'plannedBidInCents', copy.bid.planned),
+  ];
+}
+
+function settingsParts(activity: Activity): string[] {
+  return [
+    labelOf(activity, 'part', Object.values(SettingsPart), settingsPartLabel),
+    labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
+    labelOf(activity, 'rule', Object.values(DecisionRule), decisionRuleLabel),
+    textOf(activity, 'person'),
+  ];
 }
 
 function changeParts(activity: Activity): string[] {
@@ -200,7 +230,7 @@ function labeledCount(activity: Activity, key: string, label: string): string {
 function labelOf<T extends string>(
   activity: Activity,
   key: string,
-  members: readonly T[],
+  members: ReadonlyArray<T>,
   label: (member: T) => string,
 ): string {
   const member = enumValue(members, textOf(activity, key));
@@ -209,7 +239,7 @@ function labelOf<T extends string>(
 
 function listedLabels<T extends string>(
   text: string,
-  members: readonly T[],
+  members: ReadonlyArray<T>,
   label: (member: T) => string,
 ): string {
   const names: string[] = [];

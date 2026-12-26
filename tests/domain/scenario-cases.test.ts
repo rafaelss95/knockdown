@@ -19,7 +19,7 @@ const RISKY_BID_IN_CENTS = 9_000_000;
 const PESSIMISTIC_LOSS_IN_CENTS = -207_411;
 
 test('shows the optimistic, likely, and pessimistic cases of the reference example', () => {
-  expect(scenarioCases(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual([
+  expect(scenarioCases(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual([
     {
       annualizedReturnInBasisPoints: 3668,
       monthsToSale: 9,
@@ -45,7 +45,7 @@ test('shows the optimistic, likely, and pessimistic cases of the reference examp
       scenarioCase: ScenarioCase.PESSIMISTIC,
     },
   ]);
-  expect(caseSettings).toEqual({
+  expect(caseSettings).toStrictEqual({
     optimisticFewerMonths: 3,
     optimisticSaleRiseInBasisPoints: 500,
     pessimisticExtraMonths: 6,
@@ -61,7 +61,7 @@ test('keeps missing values missing and never goes below one month', () => {
     monthsToSale: null,
     salePriceInCents: null,
   });
-  expect(scenarioCases(unknown, REFERENCE_BID_IN_CENTS)).toEqual([]);
+  expect(scenarioCases(unknown, REFERENCE_BID_IN_CENTS)).toStrictEqual([]);
   expect(pessimisticProfit(unknown, REFERENCE_BID_IN_CENTS)).toBeNull();
 });
 

@@ -8,7 +8,7 @@ const statusNames = ['status', 'statuses'] as const;
 const STATUS_SUFFIX = 'Status';
 const minimumQualifiedWordCount = 3;
 
-export function statusNamingProblems(root: string): readonly string[] {
+export function statusNamingProblems(root: string): ReadonlyArray<string> {
   return statusNamingProblemsIn(
     listFiles(root)
       .filter((filePath) => isScriptFile(filePath))
@@ -16,7 +16,7 @@ export function statusNamingProblems(root: string): readonly string[] {
   );
 }
 
-export function statusNamingProblemsIn(files: readonly SourceText[]): readonly string[] {
+export function statusNamingProblemsIn(files: ReadonlyArray<SourceText>): ReadonlyArray<string> {
   const trees = files.map(({ filePath, text }) => parsedScript(filePath, text));
   const enums = trees.flatMap((tree) => statusEnums(tree));
   const lifecycleNames = new Set<string>();
@@ -71,7 +71,7 @@ function mentionsLifecycle(type: ts.TypeNode, lifecycleNames: ReadonlySet<string
 function statusDeclarationProblems(
   tree: ts.SourceFile,
   lifecycleNames: ReadonlySet<string>,
-): readonly string[] {
+): ReadonlyArray<string> {
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isBindingElement(node) && isStatusName(node.name)) {
@@ -94,7 +94,7 @@ function statusDeclarationProblems(
   return problems;
 }
 
-function statusEnums(tree: ts.SourceFile): readonly ts.EnumDeclaration[] {
+function statusEnums(tree: ts.SourceFile): ReadonlyArray<ts.EnumDeclaration> {
   const enums: ts.EnumDeclaration[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isEnumDeclaration(node) && node.name.text.endsWith(STATUS_SUFFIX)) {

@@ -60,11 +60,11 @@ export function readCachedPorts(ports: Ports): Ports {
 function cachedRepository<T extends object>(
   name: string,
   repository: T,
-  reads: readonly PropertyKey[],
+  reads: ReadonlyArray<PropertyKey>,
   cache: Map<string, Promise<unknown>>,
 ): T {
   return new Proxy(repository, {
-    get: (target, property, receiver) => {
+    get: (target, property, receiver): unknown => {
       const value: unknown = Reflect.get(target, property, receiver);
       if (typeof value !== 'function') {
         return value;
@@ -79,7 +79,7 @@ function cachedRepository<T extends object>(
           }
         };
       }
-      return async (...parameters: unknown[]): Promise<unknown> => {
+      return (...parameters: unknown[]): Promise<unknown> => {
         const key = `${name}.${String(property)}:${JSON.stringify(parameters)}`;
         const known = cache.get(key);
         if (known != null) {
@@ -87,13 +87,15 @@ function cachedRepository<T extends object>(
         }
         const read: Promise<unknown> = Promise.resolve(Reflect.apply(value, target, parameters));
         cache.set(key, read);
-        read.catch(() => cache.delete(key));
+        read.catch(() => {
+          cache.delete(key);
+        });
         return read;
       };
     },
   });
 }
 
-type ReadMethods = { [Name in keyof Ports]?: readonly (keyof Ports[Name])[] };
+type ReadMethods = { [Name in keyof Ports]?: ReadonlyArray<keyof Ports[Name]> };
 
 type RepositoryName = keyof typeof readMethods;

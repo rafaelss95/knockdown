@@ -18,7 +18,7 @@ test('allows only the status changes of a real auction', () => {
       progressStatus,
       nextProgressStatuses(progressStatus),
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     [BidProgressStatus.LOST, []],
     [BidProgressStatus.OUTBID, [BidProgressStatus.LOST, BidProgressStatus.PLACED]],
     [
@@ -43,16 +43,15 @@ test('alerts a bid above the group ceiling', () => {
     above: isAboveCeiling(CEILING_IN_CENTS + 1, CEILING_IN_CENTS),
     at: isAboveCeiling(CEILING_IN_CENTS, CEILING_IN_CENTS),
     unknown: isAboveCeiling(CEILING_IN_CENTS, null),
-  }).toEqual({ above: true, at: false, unknown: false });
+  }).toStrictEqual({ above: true, at: false, unknown: false });
 });
 
 test('accepts open bid terms and refuses a negative deposit or a stage below one', () => {
-  expect(bidTermsProblems(openBidTerms())).toEqual([]);
+  expect(bidTermsProblems(openBidTerms())).toStrictEqual([]);
   expect(
     bidTermsProblems({ depositInCents: 0, paymentMethod: PaymentMethod.CASH, stageNumber: 1 }),
-  ).toEqual([]);
-  expect(bidTermsProblems({ depositInCents: -1, paymentMethod: null, stageNumber: 0 })).toEqual([
-    BidProblem.DEPOSIT,
-    BidProblem.STAGE,
-  ]);
+  ).toStrictEqual([]);
+  expect(
+    bidTermsProblems({ depositInCents: -1, paymentMethod: null, stageNumber: 0 }),
+  ).toStrictEqual([BidProblem.DEPOSIT, BidProblem.STAGE]);
 });

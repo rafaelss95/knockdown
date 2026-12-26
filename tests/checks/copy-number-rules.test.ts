@@ -22,9 +22,9 @@ test('lets ordinals, legal references, examples, and codes through', () => {
     `const limit = \`Até \${String(limit)} caracteres.\`;`,
     "import { copy } from '#source/client/copy2';",
   ]) {
-    expect(copyNumberProblems(COPY_FILE, text)).toEqual([]);
+    expect(copyNumberProblems(COPY_FILE, text)).toStrictEqual([]);
   }
-  expect(copyNumberProblems('/project/source/client/format.ts', "const a = '40 dias';")).toEqual(
-    [],
-  );
+  expect(
+    copyNumberProblems('/project/source/client/format.ts', "const a = '40 dias';"),
+  ).toStrictEqual([]);
 });

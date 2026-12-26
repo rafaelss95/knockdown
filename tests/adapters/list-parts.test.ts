@@ -29,29 +29,23 @@ function partBody(overrides: Readonly<Record<string, unknown>> = {}): string {
 }
 
 async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Promise<JsonBody> {
-  return bodyOf(
-    await jsonValue(
-      new Request('http://localhost', {
-        body: JSON.stringify({
-          changed: 1,
-          created: CREATED_COUNT,
-          fileId: 'id-7',
-          listedIdentifiers: ['1000000000001', '1000000000002'],
-          origin: 'list.csv',
-          rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
-          skipped: 0,
-          states: ['TO'],
-          unchanged: UNCHANGED_COUNT,
-          ...overrides,
-        }),
-        method: 'POST',
-      }),
-    ),
-  );
+  const body = JSON.stringify({
+    changed: 1,
+    created: CREATED_COUNT,
+    fileId: 'id-7',
+    listedIdentifiers: ['1000000000001', '1000000000002'],
+    origin: 'list.csv',
+    rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' }],
+    skipped: 0,
+    states: ['TO'],
+    unchanged: UNCHANGED_COUNT,
+    ...overrides,
+  });
+  return bodyOf(await jsonValue(new Request('http://localhost', { body, method: 'POST' })));
 }
 
 test('reads a part sent by the browser module', () => {
-  expect(listPartFrom(partBody())).toEqual({
+  expect(listPartFrom(partBody())).toStrictEqual({
     firstLineNumber: LATER_LINE_NUMBER,
     head: ['header'],
     lines: ['row'],
@@ -95,7 +89,7 @@ test('answers a part with its counts, identifiers, states, and rejected rows', (
     rejectedRows,
   };
   const summary = { changed: 0, created: CREATED_COUNT, delisted: 0, skipped: 0, unchanged: 0 };
-  expect(partResult(list, summary)).toEqual({
+  expect(partResult(list, summary)).toStrictEqual({
     changed: 0,
     created: CREATED_COUNT,
     listedIdentifiers: ['1000000000001', '2000000000002', '2000000000003'],
@@ -124,7 +118,7 @@ test('refuses an end of import with more states or lines than a list can have', 
 });
 
 test('reads the summary the app sends at the end of an import', async () => {
-  expect(finishedListFromJson(await finishBody())).toEqual({
+  expect(finishedListFromJson(await finishBody())).toStrictEqual({
     rejectedRows: [{ lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER }],
     report: {
       fileId: 'id-7',

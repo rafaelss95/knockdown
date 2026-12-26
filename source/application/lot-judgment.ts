@@ -1,12 +1,12 @@
 import type { InferOutput } from 'valibot';
 import { nullable, number, object, string } from 'valibot';
+import type { CheckedSaleTerms } from '#source/application/ports';
 import type {
-  CheckedSaleTerms,
   GroupAssumptions,
   Opportunity,
   StoredDebt,
   StoredScenario,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import type { CostLine } from '#source/domain/cost-line';
 import type { AlertEntry, RecordReading } from '#source/domain/record-reading';
 import type { UpcomingStage } from '#source/domain/sale-terms';
@@ -96,7 +96,7 @@ export function pricedRecords(
   };
 }
 
-function toScenario(stored: StoredScenario, extraLines: readonly (CostLine | null)[]): Scenario {
+function toScenario(stored: StoredScenario, extraLines: ReadonlyArray<CostLine | null>): Scenario {
   const isPriceKnown = stored.salePriceEvidence.evidenceClass !== EvidenceClass.MISSING;
   const costLines: CostLine[] = [...stored.costLines];
   for (const line of extraLines) {
@@ -113,7 +113,7 @@ function toScenario(stored: StoredScenario, extraLines: readonly (CostLine | nul
   };
 }
 
-function buyerDebtLine(debts: readonly StoredDebt[]): CostLine | null {
+function buyerDebtLine(debts: ReadonlyArray<StoredDebt>): CostLine | null {
   const amountInCents = buyerDebtInCents(debts.map((entry) => entry.debt));
   if (amountInCents === 0) {
     return null;
@@ -169,7 +169,7 @@ function judgmentAt(
 
 function judgedStages(
   scenario: Scenario,
-  stages: readonly UpcomingStage[],
+  stages: ReadonlyArray<UpcomingStage>,
   target: number | null,
   depth: AnalysisDepth,
 ): StageJudgment[] {
@@ -188,7 +188,7 @@ function judgedStages(
   return judged;
 }
 
-function headlineStage(stageJudgments: readonly StageJudgment[]): StageJudgment | null {
+function headlineStage(stageJudgments: ReadonlyArray<StageJudgment>): StageJudgment | null {
   let cheapest: StageJudgment | null = null;
   for (const stage of stageJudgments) {
     if (
@@ -202,7 +202,7 @@ function headlineStage(stageJudgments: readonly StageJudgment[]): StageJudgment 
 }
 
 function stageWaitOf(
-  stageJudgments: readonly StageJudgment[],
+  stageJudgments: ReadonlyArray<StageJudgment>,
   headline: StageJudgment | null,
 ): StageWait | null {
   const [next] = stageJudgments;
@@ -241,7 +241,7 @@ export const stageWaitSchema = object({
 });
 export type JudgingRecords = {
   assumptions: GroupAssumptions;
-  debts: readonly StoredDebt[];
+  debts: ReadonlyArray<StoredDebt>;
   now: string;
   saleTerms: CheckedSaleTerms | null;
   stored: StoredScenario;
@@ -259,9 +259,9 @@ export type LotJudgment = {
   debtLine: CostLine | null;
   evaluation: ScenarioEvaluation;
   judgment: Judgment;
-  recordAlerts: readonly AlertEntry[];
+  recordAlerts: ReadonlyArray<AlertEntry>;
   scenario: Scenario;
-  stageJudgments: readonly StageJudgment[];
+  stageJudgments: ReadonlyArray<StageJudgment>;
   stageWait: StageWait | null;
   stored: StoredScenario;
   upcomingStage: UpcomingStage | null;

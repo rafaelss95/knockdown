@@ -24,6 +24,6 @@ export function Glossary(props: GlossaryProps): ReactNode {
   );
 }
 
-type GlossaryProps = { entries: readonly GlossaryEntry[] };
+type GlossaryProps = { entries: ReadonlyArray<GlossaryEntry> };
 
 type GlossaryEntry = { definition: string; term: string };

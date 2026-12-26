@@ -1,9 +1,10 @@
 import type { InferOutput } from 'valibot';
-import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { nullable, number, object, string } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import { isAboveCeiling } from '#source/domain/bid';
 import { calendarDateOf, DAY_IN_MILLISECONDS, shiftedDate } from '#source/domain/calendar';
 import { EvidenceClass } from '#source/domain/evidence';
+import { listSchema } from '#source/domain/list-schema';
 import { ratioInBasisPoints } from '#source/domain/money';
 
 const MILLISECONDS_PER_HOUR = 3_600_000;
@@ -44,7 +45,7 @@ export function pilotMetrics(input: PilotInput): PilotMetrics {
   };
 }
 
-function medianHours(durationsInMilliseconds: readonly number[]): number | null {
+function medianHours(durationsInMilliseconds: ReadonlyArray<number>): number | null {
   if (durationsInMilliseconds.length === 0) {
     return null;
   }
@@ -57,7 +58,7 @@ function medianHours(durationsInMilliseconds: readonly number[]): number | null 
   return Math.round(median / MILLISECONDS_PER_HOUR);
 }
 
-function weeklyCounts(decisions: readonly TimedEvent[], today: string): WeekCount[] {
+function weeklyCounts(decisions: ReadonlyArray<TimedEvent>, today: string): WeekCount[] {
   const currentWeekStart = weekStartOf(today);
   const weeks: WeekCount[] = [];
   for (let index = SHOWN_WEEK_COUNT - 1; index >= 0; index -= 1) {
@@ -83,15 +84,15 @@ export const pilotMetricsSchema = object({
   confirmedInputShareInBasisPoints: nullable(number()),
   medianDecisionHours: nullable(number()),
   quickTriageShareInBasisPoints: nullable(number()),
-  weeklyTriageCounts: pipe(array(weekCountSchema), readonly()),
+  weeklyTriageCounts: listSchema(weekCountSchema),
 });
 
 type PilotInput = {
-  bids: readonly PilotBid[];
-  creations: readonly TimedEvent[];
-  decidedEvidence: readonly Evidence[];
+  bids: ReadonlyArray<PilotBid>;
+  creations: ReadonlyArray<TimedEvent>;
+  decidedEvidence: ReadonlyArray<Evidence>;
   now: string;
-  triageDecisions: readonly TimedEvent[];
+  triageDecisions: ReadonlyArray<TimedEvent>;
 };
 
 type PilotBid = { amountInCents: number; ceilingInCents: number | null };

@@ -8,12 +8,13 @@ test('asks the API for the postal code and the cities and gives up quietly when 
   serveLocalWorker({
     ...testPorts(),
     places: {
-      address: async () => ({ city: sampleCity, neighborhood: '', state: 'TO', street: 'Rua A' }),
-      cities: async () => [sampleCity],
+      address: () =>
+        Promise.resolve({ city: sampleCity, neighborhood: '', state: 'TO', street: 'Rua A' }),
+      cities: () => Promise.resolve([sampleCity]),
     },
   });
   await expect(lookUpPostalCode('49000000')).resolves.toMatchObject({ city: sampleCity });
-  await expect(loadCities('TO')).resolves.toEqual([sampleCity]);
+  await expect(loadCities('TO')).resolves.toStrictEqual([sampleCity]);
   await expect(lookUpPostalCode('4900')).resolves.toBeNull();
-  await expect(loadCities('XX')).resolves.toEqual([]);
+  await expect(loadCities('XX')).resolves.toStrictEqual([]);
 });

@@ -122,10 +122,6 @@ export function isTypeScriptSourceFile(filePath: string): boolean {
   return typescriptExtensionSet.has(extname(filePath));
 }
 
-export function isOxlintConfigFile(filePath: string): boolean {
-  return filePath.endsWith('.oxlintrc.json');
-}
-
 export function isOxfmtConfigFile(filePath: string): boolean {
   return filePath.endsWith('.oxfmtrc.json');
 }
@@ -164,8 +160,8 @@ export function parsedScript(filePath: string, text: string): ts.SourceFile {
 export function everyNodeProblems(
   filePath: string,
   text: string,
-  inspect: (node: ts.Node, source: ts.SourceFile) => readonly string[],
-): readonly string[] {
+  inspect: (node: ts.Node, source: ts.SourceFile) => ReadonlyArray<string>,
+): ReadonlyArray<string> {
   if (!isScriptFile(filePath)) {
     return [];
   }

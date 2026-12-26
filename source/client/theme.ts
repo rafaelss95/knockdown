@@ -14,7 +14,7 @@ const chosenTheme = new Store(Theme.SYSTEM);
 
 export function storedTheme(): Theme {
   try {
-    return themeFrom(window.localStorage.getItem(THEME_STORAGE_KEY));
+    return themeFrom(localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
     return Theme.SYSTEM;
   }
@@ -30,7 +30,7 @@ function themeFrom(text: string | null): Theme {
 
 export function showTheme(theme: Theme): void {
   chosenTheme.change(theme);
-  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.dataset.theme = theme;
 }
 
 export function saveTheme(theme: Theme): boolean {

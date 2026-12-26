@@ -1,7 +1,8 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, enum_, nullable, number, object, pipe, readonly } from 'valibot';
+import { boolean, enum_, nullable, number, object } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestAtLeast } from '#source/domain/bisection';
+import { listSchema } from '#source/domain/list-schema';
 import { WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario, missingInputSchema } from '#source/domain/scenario';
 import { pessimisticProfit } from '#source/domain/scenario-cases';
@@ -156,7 +157,7 @@ export const judgmentSchema = object({
   bidInCents: nullable(number()),
   isPessimisticLoss: boolean(),
   maximumBidInCents: nullable(number()),
-  missingInputs: pipe(array(missingInputSchema), readonly()),
+  missingInputs: listSchema(missingInputSchema),
   pessimisticProfitInCents: nullable(number()),
   returnOnTotalCostInBasisPoints: nullable(number()),
   targetReturnInBasisPoints: nullable(number()),

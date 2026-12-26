@@ -8,14 +8,14 @@ import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize } from '#source/client/design-system/typography';
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { lotPath } from '#source/client/paths';
-import { decisionRuleLabel } from '#source/client/texts/group-labels';
-import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   decisionOutcomeText,
   decisionRuleText,
   groupDecisionTitle,
   voteNamesText,
-} from '#source/client/texts/sentences';
+} from '#source/client/texts/decision-texts';
+import { decisionRuleLabel } from '#source/client/texts/group-labels';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function DecisionsPanel(props: DecisionsPanelProps): ReactNode {
   const { decisions } = props.view;

@@ -9,7 +9,7 @@ test('gives every table who created and who last changed each row, and when', ()
   const columns = migratedColumns();
   expect(columns.size).toBeGreaterThan(0);
   for (const [table, names] of columns) {
-    expect({ missing: auditColumns.filter((name) => !names.includes(name)), table }).toEqual({
+    expect({ missing: auditColumns.filter((name) => !names.includes(name)), table }).toStrictEqual({
       missing: [],
       table,
     });
@@ -20,5 +20,5 @@ test('marks deleted rows instead of removing them in the tables people delete fr
   const marked = [...migratedColumns()]
     .filter(([, names]) => names.includes(DELETED_COLUMN))
     .map(([table]) => table);
-  expect(marked).toEqual(softDeletedTables);
+  expect(marked).toStrictEqual(softDeletedTables);
 });

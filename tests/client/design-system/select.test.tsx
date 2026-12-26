@@ -13,7 +13,7 @@ const options = [
 
 test('reports the chosen options of a select and a multiple select', async () => {
   const chosen = vi.fn<(value: string) => void>();
-  const toggled = vi.fn<(values: readonly string[]) => void>();
+  const toggled = vi.fn<(values: ReadonlyArray<string>) => void>();
   render(
     <>
       <Select
@@ -41,5 +41,5 @@ test('reports the chosen options of a select and a multiple select', async () =>
   await toggleOptions(multiple, [screenCopy.address.city, screenCopy.address.neighborhood]);
   expect(toggled).toHaveBeenLastCalledWith(['house', 'land']);
   expect(multiple).toHaveTextContent('house|land');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

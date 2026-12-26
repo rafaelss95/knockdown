@@ -4,12 +4,12 @@ import type { WorkerGroupWithHouse } from '#tests/client/worker-lots';
 import { copy } from '#source/client/copy';
 import { formatCalendarDate } from '#source/client/format';
 import { stageLabel, verdictLabel } from '#source/client/texts/group-labels';
+import { groupTargetChipText } from '#source/client/texts/group-texts';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   assumedLotText,
   defaultPlaceholder,
-  groupTargetChipText,
   momentText,
   stageWaitText,
 } from '#source/client/texts/sentences';
@@ -37,6 +37,7 @@ import {
   sampleStreetAddress,
 } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const PAUSED_NOTICE = `${copy.funnel.pausedText}. ${screenCopy.assumption.defaultsNotice}`;
 const PRICE_IN_CENTS = 9_000_000;
@@ -83,7 +84,7 @@ test('shows the verdict of a lot with the group assumptions and the bid for the 
   expect(verdict).toHaveTextContent(`${screenCopy.verdict.target} 20,00%`);
   expect(verdict).toHaveTextContent(screenCopy.verdict.maximumBid);
   expect(verdict).toHaveTextContent(screenCopy.verdict.note);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
   await expect(
     screen.findByText(screenCopy.assumption.incomeTaxNote, {
@@ -121,7 +122,7 @@ test('lists the verdict of each upcoming auction stage', async () => {
     ),
   );
   expect(within(verdict).getAllByRole('listitem')).toHaveLength(STAGE_COUNT);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('sums up the lots worth buying at the top of the list', async () => {
@@ -161,7 +162,7 @@ test('sums up the lots worth buying at the top of the list', async () => {
     'href',
     `/opportunities/${created.opportunity.id}`,
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('tells how many active lots the group assumptions reach', async () => {
@@ -175,7 +176,7 @@ test('marks a lot that loses money in the list', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
-  const row = title.closest('tr') ?? document.body;
+  const row = required(title.closest('tr'));
   expect(row).toHaveTextContent(verdictLabel(Verdict.LOSS).toLocaleLowerCase('pt-BR'));
   expect(row).toHaveTextContent(screenCopy.verdict.lossReason);
 });
@@ -201,7 +202,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   typeInto(target, '20');
   typeInto(within(panel).getByLabelText(screenCopy.assumption.renovation), '15.000,00');
   typeInto(within(panel).getByLabelText(screenCopy.scenario.monthsToSale), '12');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
@@ -218,7 +219,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(within(saved).getByLabelText(screenCopy.assumption.renovation)).toHaveValue('5');
   fireEvent.click(within(saved).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(ask).getByRole('button', { name: copy.action.confirm }));
   await dialogClosed();
   expect(panelSection(screenCopy.assumption.title)).toHaveTextContent('20,00');
@@ -255,7 +256,7 @@ test('saves a sale price per square meter for a city', async () => {
   expect(within(saved).getByLabelText(screenCopy.assumption.renovationPerSquareMeter)).toHaveValue(
     '300,00',
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('compares the appraisal of a lot with its neighborhood', async () => {
@@ -266,7 +267,7 @@ test('compares the appraisal of a lot with its neighborhood', async () => {
   ]);
   const lots = await worker.ports.opportunities.forGroup(groupId);
   const expensive = lots.find((item) => item.lot.sourceIdentifier === 'three');
-  openApplication(`/opportunities/${expensive?.id ?? ''}`);
+  openApplication(`/opportunities/${required(expensive?.id)}`);
   await screen.findByRole('heading', { level: 2, name: screenCopy.verdict.title });
   const verdict = panelSection(screenCopy.verdict.title);
   expect(verdict).toHaveTextContent(screenCopy.neighborhood.appraisal);
@@ -275,14 +276,14 @@ test('compares the appraisal of a lot with its neighborhood', async () => {
   );
   expect(verdict).toHaveTextContent('(+100,00%)');
   expect(verdict).toHaveTextContent(screenCopy.neighborhood.aboveWarning);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('warns that the verdicts use the system defaults until the group sets its target', async () => {
   const { groupId } = await workerGroupWithLots([sampleLot()]);
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByText(PAUSED_NOTICE)).resolves.toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   const dialog = await openDialog(document.body, copy.group.target);
   const target = within(dialog).getByLabelText(screenCopy.verdict.targetReturn);
   fireEvent.change(target, { target: { value: '-5' } });

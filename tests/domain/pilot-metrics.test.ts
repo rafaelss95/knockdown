@@ -37,7 +37,7 @@ test('measures triage speed, decision time, confirmed inputs, and bids above the
       { at: '2026-12-05T09:00:00.000Z', opportunityId: 'slow' },
     ],
   });
-  expect(metrics).toEqual({
+  expect(metrics).toStrictEqual({
     bidsAboveCeilingCount: 1,
     confirmedInputShareInBasisPoints: HALF_IN_BASIS_POINTS,
     medianDecisionHours: MEDIAN_HOURS,

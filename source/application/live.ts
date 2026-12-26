@@ -1,6 +1,6 @@
 import type { Ports } from '#source/application/ports';
 
-export async function groupMatesOf(ports: Ports, email: string): Promise<readonly string[]> {
+export async function groupMatesOf(ports: Ports, email: string): Promise<ReadonlyArray<string>> {
   const person = await ports.people.findByEmail(email);
   if (person == null) {
     return [];
@@ -11,9 +11,9 @@ export async function groupMatesOf(ports: Ports, email: string): Promise<readonl
   return [...mates];
 }
 
-export async function everyMember(ports: Ports): Promise<readonly string[]> {
+export async function everyMember(ports: Ports): Promise<ReadonlyArray<string>> {
   const groups = await ports.groups.all();
-  const members = await Promise.all(groups.map(async (group) => ports.groups.members(group.id)));
+  const members = await Promise.all(groups.map((group) => ports.groups.members(group.id)));
   return [...new Set(members.flat().map((member) => member.id))];
 }
 

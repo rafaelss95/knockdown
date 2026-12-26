@@ -1,10 +1,11 @@
-import type { Duplex } from 'node:stream';
+import type { ServerResponse } from 'node:http';
 import type { Connect, PreviewServer } from 'vite';
 import { createHash } from 'node:crypto';
-import { text } from 'node:stream/consumers';
 import { preview } from 'vite';
 import { developmentAuthentication } from '#source/adapters/access/authentication';
+import { logFailure } from '#source/adapters/failure-log';
 import { handleRequest } from '#source/adapters/http/application-handler';
+import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { recordScreenData } from '#tests/screens/screen-data';
 import { screenPorts } from '#tests/screens/screen-ports';
@@ -12,7 +13,7 @@ import { screenPorts } from '#tests/screens/screen-ports';
 const API_PREFIX = '/api/';
 const DEFAULT_PORT = 4600;
 const HANDSHAKE_SUFFIX = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
-const methodsWithoutBody: readonly string[] = ['GET', 'HEAD'];
+const methodsWithoutBody = new Set(['GET', 'HEAD']);
 const port = Number(process.argv.at(-1)) || DEFAULT_PORT;
 const ports = screenPorts();
 const { ownerEmail } = await recordScreenData(ports);
@@ -29,19 +30,26 @@ function answerApi(server: PreviewServer): void {
       next();
       return;
     }
-    void webRequest(request)
-      .then(async (webCall) => handleRequest(webCall, environment))
-      .then(async (answer) => {
-        response.writeHead(answer.status, Object.fromEntries(answer.headers));
-        response.end(await answer.text());
-      })
-      .catch(next);
+    const refuse = (reason: unknown): void => {
+      logFailure(reason);
+      response.writeHead(HttpResponseStatus.SERVER_ERROR).end();
+    };
+    sendAnswer(request, response).catch(refuse);
   });
-  server.httpServer.on('upgrade', (request: Connect.IncomingMessage, socket: Duplex) => {
+  server.httpServer.on('upgrade', (request: Connect.IncomingMessage, socket: UpgradeSocket) => {
     if (request.url === LIVE_NOTIFICATIONS_PATH) {
       acceptSocket(request.headers['sec-websocket-key'] ?? '', socket);
     }
   });
+}
+
+async function sendAnswer(
+  request: Connect.IncomingMessage,
+  response: ServerResponse,
+): Promise<void> {
+  const answer = await handleRequest(await webRequest(request), environment);
+  response.writeHead(answer.status, Object.fromEntries(answer.headers));
+  response.end(await answer.text());
 }
 
 async function webRequest(request: Connect.IncomingMessage): Promise<Request> {
@@ -51,13 +59,13 @@ async function webRequest(request: Connect.IncomingMessage): Promise<Request> {
   }
   const method = request.method ?? 'GET';
   return new Request(new URL(request.url ?? '/', `http://localhost:${String(port)}`), {
-    body: methodsWithoutBody.includes(method) ? null : await text(request),
+    body: methodsWithoutBody.has(method) ? null : await bodyText(request),
     headers,
     method,
   });
 }
 
-function acceptSocket(key: string, socket: Duplex): void {
+function acceptSocket(key: string, socket: UpgradeSocket): void {
   const answer = createHash('sha1').update(`${key}${HANDSHAKE_SUFFIX}`).digest('base64');
   socket.on('error', () => {
     socket.end();
@@ -72,3 +80,17 @@ function acceptSocket(key: string, socket: Duplex): void {
     ].join('\r\n'),
   );
 }
+
+async function bodyText(request: AsyncIterable<Uint8Array>): Promise<string> {
+  const parts: Uint8Array[] = [];
+  for await (const part of request) {
+    parts.push(part);
+  }
+  return Buffer.concat(parts).toString('utf8');
+}
+
+type UpgradeSocket = {
+  end: () => unknown;
+  on: (event: 'error', listener: () => void) => unknown;
+  write: (text: string) => unknown;
+};

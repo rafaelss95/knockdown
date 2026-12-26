@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { lazy, useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { ButtonSize } from '#source/client/design-system/button';
 import { createLot } from '#source/client/api/groups';
 import { problemsOf } from '#source/client/api/transport';
@@ -9,17 +8,17 @@ import { ButtonLook } from '#source/client/design-system/button';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PlusIcon } from '#source/client/design-system/icon';
 import { linkEntryProblems, newLotFrom } from '#source/client/features/common/new-lot-request';
+import { useNavigate } from '#source/client/navigate';
 import { lotPath } from '#source/client/paths';
 
-const NewLotFields = lazy(async () =>
-  import('#source/client/features/common/new-lot-fields').then((module) => ({
-    default: module.NewLotFields,
-  })),
-);
+const NewLotFields = lazy(async () => {
+  const { NewLotFields: shown } = await import('#source/client/features/common/new-lot-fields');
+  return { default: shown };
+});
 
 export function NewLotForm(props: NewLotFormProps): ReactNode {
   const navigate = useNavigate();
-  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [problems, setProblems] = useState<ReadonlyArray<string>>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isLinkEntry, setIsLinkEntry] = useState(true);
   const submit = async (form: FormData): Promise<boolean> => {
@@ -30,7 +29,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
     setIsSaving(true);
     try {
       const created = await createLot(props.groupId, newLotFrom(form));
-      void navigate(lotPath(created.opportunity.id));
+      navigate(lotPath(created.opportunity.id));
       return true;
     } catch (error) {
       setProblems(problemsOf(error));

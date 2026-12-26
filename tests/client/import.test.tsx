@@ -11,6 +11,7 @@ import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroup } from '#tests/client/worker-lots';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
+import { required } from '#tests/support/required';
 
 const { readFileSync } = process.getBuiltinModule('node:fs');
 const nodePath = process.getBuiltinModule('node:path');
@@ -51,7 +52,7 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
   );
   expect(worker.requests.filter((request) => request.endsWith('/import/parts'))).toHaveLength(1);
   const finish = worker.requests.findIndex((request) => request.endsWith('/import/finish'));
-  expect(worker.requests.slice(finish, finish + LAST_REQUEST_COUNT)).toEqual([
+  expect(worker.requests.slice(finish, finish + LAST_REQUEST_COUNT)).toStrictEqual([
     expect.stringMatching(/\/import\/finish$/u),
     expect.stringMatching(/\/settle$/u),
   ]);
@@ -59,7 +60,7 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
     expect(document.body).toHaveTextContent('list-to.csv');
   });
   expect(document.querySelector('progress')).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(screen.queryByRole('button', { name: copy.action.close })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: copy.action.close }));
   await waitFor(() => {
@@ -74,16 +75,16 @@ test('keeps the sent file and downloads it from the history of imports', async (
   fireEvent.click(screen.getByRole('button', { name: copy.action.close }));
   const download = await screen.findByRole('link', { name: copy.action.downloadFile });
   expect(screen.getByText(copy.import.runFileNote)).toBeVisible();
-  const path = download.getAttribute('href') ?? '';
+  const path = required(download.getAttribute('href'));
   expect(path).toMatch(/^\/api\/groups\/[\w-]+\/import-files\/[\w-]+$/u);
   const response = await fetch(path);
   expect(response.headers.get('Content-Disposition')).toContain('filename="list-to.csv"');
   const sent = new Uint8Array(await fixture().arrayBuffer());
-  expect(new Uint8Array(await response.arrayBuffer())).toEqual(sent);
+  expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(sent);
   expect(
     worker.requests.some((request) => request.includes('/import-files?name=list-to.csv')),
   ).toBe(true);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('closes the CSV upload with the cancel button and no close button', async () => {
@@ -101,14 +102,12 @@ test('names the expected headings when the file is not a CAIXA list', async () =
   choose(new File([FOREIGN_LIST], 'people.csv', { type: 'text/csv' }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.import.foreignListTitle);
   expect(screen.getByRole('alert')).toHaveTextContent(caixaHeadings.join(', '));
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('stops after four failed parts in a row and says what happened', async () => {
   await openImport();
-  vi.stubGlobal('fetch', async () => {
-    throw new TypeError('offline');
-  });
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
   vi.useFakeTimers({ toFake: ['setTimeout'] });
   choose(fixture());
   for (let attempt = 0; attempt < FAILURE_COUNT; attempt += 1) {
@@ -153,5 +152,5 @@ test('shows the expected format and the last run of the group', async () => {
     await screen.findByRole('dialog', { name: startingWith(copy.import.expectedFormat) }),
   );
   expect(format).toHaveTextContent(caixaHeadings.join(''));
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

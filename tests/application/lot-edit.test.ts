@@ -16,6 +16,12 @@ import { sampleLot } from '#tests/support/ports';
 
 const NEW_PRICE_IN_CENTS = 8_200_000;
 const NEW_AREA_IN_SQUARE_DECIMETERS = 4425;
+const manual = sampleLot({
+  bathroomCount: null,
+  kind: PropertyKind.UNIDENTIFIED,
+  source: LotSource.MANUAL,
+  sourceIdentifier: 'manual-1',
+});
 
 function editOf(lot: Lot): LotEdit {
   return {
@@ -41,14 +47,8 @@ function editOf(lot: Lot): LotEdit {
 
 test('edits every part of a lot registered by hand and records who changed what', async () => {
   const { group, owner, ports } = await ownerGroup();
-  const manual = sampleLot({
-    bathroomCount: null,
-    kind: PropertyKind.UNIDENTIFIED,
-    source: LotSource.MANUAL,
-    sourceIdentifier: 'manual-1',
-  });
   const created = await createOpportunity(ports, owner, group.id, manual);
-  expect(lockedLotFields(created.lot)).toEqual([]);
+  expect(lockedLotFields(created.lot)).toStrictEqual([]);
   const edited = await editLot(ports, owner, created.id, {
     ...editOf(manual),
     address: 'Rua Fictícia, 10',
@@ -92,6 +92,17 @@ test('edits every part of a lot registered by hand and records who changed what'
     },
     isAutomatic: false,
   });
+});
+
+test('stores no version when an edit changes nothing', async () => {
+  const { group, owner, ports } = await ownerGroup();
+  const created = await createOpportunity(ports, owner, group.id, manual);
+  const edited = await editLot(ports, owner, created.id, {
+    ...editOf(manual),
+    kind: PropertyKind.APARTMENT,
+    priceInCents: NEW_PRICE_IN_CENTS,
+  });
+  const versions = await ports.opportunities.versions(created.id);
   const unchanged = await editLot(ports, owner, created.id, { ...editOf(edited.lot), kind: null });
   expect(unchanged.updatedAt).toBe(edited.updatedAt);
   await expect(ports.opportunities.versions(created.id)).resolves.toHaveLength(versions.length);
@@ -111,10 +122,10 @@ test('keeps what came from the CAIXA list and lets a member fill what it left em
   const lockedError = new ValidationError([LotEditProblem.LOCKED]);
   await expect(
     editLot(ports, owner, imported.id, { ...edit, priceInCents: NEW_PRICE_IN_CENTS }),
-  ).rejects.toEqual(lockedError);
+  ).rejects.toStrictEqual(lockedError);
   await expect(
     editLot(ports, owner, imported.id, { ...edit, link: 'https://example.test/other' }),
-  ).rejects.toEqual(lockedError);
+  ).rejects.toStrictEqual(lockedError);
   const filled = await editLot(ports, owner, imported.id, {
     ...edit,
     bathroomCount: 1,

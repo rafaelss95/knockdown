@@ -1,4 +1,5 @@
-import type { Opportunity, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, PurchaseGroup } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { ValidationError } from '#source/application/validation-error';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';

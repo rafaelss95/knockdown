@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
-import { array, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { nullable, number, object, string } from 'valibot';
 import type { Lot, PropertyKind } from '#source/domain/lot';
+import { listSchema } from '#source/domain/list-schema';
 import { areaOf, normalizedPlaceName } from '#source/domain/lot';
 import { medianInCents, ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
 
@@ -8,7 +9,7 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const MINIMUM_LOT_COUNT = 3;
 const WELL_ABOVE_IN_BASIS_POINTS = 2500;
 
-export function neighborhoodBenchmarks(lots: readonly PricedLot[]): NeighborhoodBenchmarks {
+export function neighborhoodBenchmarks(lots: ReadonlyArray<PricedLot>): NeighborhoodBenchmarks {
   const pricesByNeighborhood = new Map<string, number[]>();
   for (const lot of lots) {
     const key = neighborhoodKey(lot);
@@ -67,10 +68,10 @@ export function appraisalPerSquareMeterInCents(lot: PricedLot): number | null {
 }
 
 export function neighborhoodNames(
-  places: readonly NeighborhoodPlace[],
+  places: ReadonlyArray<NeighborhoodPlace>,
   state: string,
   city: string,
-): readonly string[] {
+): ReadonlyArray<string> {
   const cityName = normalizedPlaceName(city);
   const stateCode = state.toUpperCase();
   const known = knownPlaces(places).find(
@@ -79,7 +80,7 @@ export function neighborhoodNames(
   return known?.neighborhoods ?? [];
 }
 
-export function knownPlaces(places: readonly NeighborhoodPlace[]): readonly KnownPlace[] {
+export function knownPlaces(places: ReadonlyArray<NeighborhoodPlace>): ReadonlyArray<KnownPlace> {
   const citiesByKey = new Map<string, CitySpellings>();
   for (const place of places) {
     const city = spacedName(place.city ?? '');
@@ -181,7 +182,7 @@ function neighborhoodKey(lot: PricedLot): string | null {
 
 export const knownPlaceSchema = object({
   city: string(),
-  neighborhoods: pipe(array(string()), readonly()),
+  neighborhoods: listSchema(string()),
   state: string(),
 });
 export const neighborhoodComparisonSchema = object({

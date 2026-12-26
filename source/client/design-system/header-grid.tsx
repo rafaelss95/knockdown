@@ -43,7 +43,7 @@ function useIsAway(target: RefObject<HTMLElement | null>, isWatching: boolean): 
       setIsAway(entries.at(-1)?.isIntersecting === false);
     });
     observer.observe(element);
-    return () => {
+    return (): void => {
       observer.unobserve(element);
     };
   }, [isWatching, target]);

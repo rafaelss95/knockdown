@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import type { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import type { LotPageView } from '#source/contract/api';
 import { loadLot } from '#source/client/api/lots';
@@ -37,6 +37,7 @@ import { TasksPanel } from '#source/client/features/lot/tasks-panel';
 import { VerdictPanel } from '#source/client/features/lot/verdict-panel';
 import { useLoadedView } from '#source/client/loaded-view';
 import { lotTitle } from '#source/client/lot-summary';
+import { useNavigate } from '#source/client/navigate';
 import { usePageTitle } from '#source/client/page-title';
 import { LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
 
@@ -54,7 +55,7 @@ const lotTabParameters = [LOT_TAB_PARAMETER] as const;
 export function LotScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params.opportunityId ?? '';
-  const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
+  const loaded = useLoadedView(() => loadLot(opportunityId), opportunityId);
   const handleView = loaded.show;
   usePageTitle(loaded.view == null ? null : lotTitle(loaded.view.opportunity.lot));
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
@@ -66,111 +67,24 @@ export function LotScreen(): ReactNode {
 }
 
 function LotContent(props: LotContentProps): ReactNode {
-  const location = useLocation();
-  const navigate = useNavigate();
-  useAcceptedParameters(lotTabParameters);
-  const tab =
-    enumValue(
-      Object.values(LotTab),
-      new URLSearchParams(location.search).get(LOT_TAB_PARAMETER) ?? '',
-    ) ?? LotTab.DECIDE;
-  const setTab = (next: LotTab): void => {
-    void navigate(
-      {
-        hash: location.hash,
-        pathname: location.pathname,
-        search: tabSearch(location.search, next),
-      },
-      { replace: true },
-    );
-  };
+  const { check, setTab, tab } = useLotTab();
   const [isRecordingBid, setIsRecordingBid] = useState(false);
   const registerBid = (): void => {
     setTab(LotTab.DECIDE);
     setIsRecordingBid(true);
   };
-  const awaitedAnchor = useRef<LotAnchor | null>(null);
-  const check = (anchor: LotAnchor): void => {
-    awaitedAnchor.current = anchor;
-    setTab(LotTab.CHECK);
-  };
-  useEffect(() => {
-    if (awaitedAnchor.current == null || tab !== LotTab.CHECK) {
-      return;
-    }
-    document
-      .querySelector(`#${awaitedAnchor.current}`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    awaitedAnchor.current = null;
-  }, [tab]);
-  const content = (): ReactNode => {
-    switch (tab) {
-      case LotTab.CHECK:
-        return (
-          <SplitLayout
-            main={
-              <>
-                <LotFacts onView={props.onView} view={props.view} />
-                <DocumentsPanel onView={props.onView} view={props.view} />
-                <RecordReadingPanel onView={props.onView} view={props.view} />
-                <SaleTermsPanel onView={props.onView} view={props.view} />
-                <DebtsPanel onView={props.onView} view={props.view} />
-                <ChecklistPanel onView={props.onView} view={props.view} />
-                <ReviewsPanel onView={props.onView} view={props.view} />
-                <ComparablesPanel onView={props.onView} view={props.view} />
-                <ResultsPanel analysis={props.view.analysis} />
-                <CostSheet onView={props.onView} view={props.view} />
-                <DealTermsPanel onView={props.onView} view={props.view} />
-                <MovePanel onView={props.onView} view={props.view} />
-              </>
-            }
-            side={
-              <>
-                <HistoryPanel view={props.view} />
-                <LotActivityPanel view={props.view} />
-              </>
-            }
-            sideLabel={copy.lot.tabCheck}
-          />
-        );
-      case LotTab.DECIDE:
-        return (
-          <SplitLayout
-            main={
-              <>
-                <VerdictPanel analysis={props.view.analysis} />
-                <DealRuler onView={props.onView} view={props.view} />
-                <CeilingPanel view={props.view} />
-                <DecisionPanel onView={props.onView} view={props.view} />
-                <DealPanel onView={props.onView} view={props.view} />
-                <TasksPanel view={props.view} />
-                <BidsPanel
-                  isRecording={isRecordingBid}
-                  onRecordingChange={setIsRecordingBid}
-                  onView={props.onView}
-                  view={props.view}
-                />
-              </>
-            }
-            side={
-              <>
-                <PropertySummary view={props.view} />
-                <PendingPanel onCheck={check} view={props.view} />
-                <ScenarioCasesPanel analysis={props.view.analysis} />
-                <ScenarioForm onView={props.onView} view={props.view} />
-                <AfterAuctionPanel view={props.view} />
-              </>
-            }
-            sideLabel={copy.lot.tabDecide}
-          />
-        );
-    }
-  };
   return (
     <>
       <LotHeader onRegisterBid={registerBid} onView={props.onView} view={props.view} />
       <Tabs label={copy.lot.title} onChoose={setTab} tabs={lotTabs} value={tab} />
-      {content()}
+      <TabContent
+        isRecording={isRecordingBid}
+        onCheck={check}
+        onRecordingChange={setIsRecordingBid}
+        onView={props.onView}
+        tab={tab}
+        view={props.view}
+      />
     </>
   );
 }
@@ -189,4 +103,143 @@ function tabSearch(search: string, tab: LotTab): string {
   return text.length === 0 ? '' : `?${text}`;
 }
 
+function TabContent(props: TabContentProps): ReactNode {
+  switch (props.tab) {
+    case LotTab.CHECK:
+      return <CheckContent onView={props.onView} view={props.view} />;
+    case LotTab.DECIDE:
+      return (
+        <DecideContent
+          isRecording={props.isRecording}
+          onCheck={props.onCheck}
+          onRecordingChange={props.onRecordingChange}
+          onView={props.onView}
+          view={props.view}
+        />
+      );
+  }
+}
+
+function CheckContent(props: LotContentProps): ReactNode {
+  return (
+    <SplitLayout
+      main={
+        <>
+          <LotFacts onView={props.onView} view={props.view} />
+          <DocumentsPanel onView={props.onView} view={props.view} />
+          <RecordReadingPanel onView={props.onView} view={props.view} />
+          <SaleTermsPanel onView={props.onView} view={props.view} />
+          <DebtsPanel onView={props.onView} view={props.view} />
+          <ChecklistPanel onView={props.onView} view={props.view} />
+          <ReviewsPanel onView={props.onView} view={props.view} />
+          <ComparablesPanel onView={props.onView} view={props.view} />
+          <ResultsPanel analysis={props.view.analysis} />
+          <CostSheet onView={props.onView} view={props.view} />
+          <DealTermsPanel onView={props.onView} view={props.view} />
+          <MovePanel onView={props.onView} view={props.view} />
+        </>
+      }
+      side={
+        <>
+          <HistoryPanel view={props.view} />
+          <LotActivityPanel view={props.view} />
+        </>
+      }
+      sideLabel={copy.lot.tabCheck}
+    />
+  );
+}
+
+function DecideContent(props: DecideContentProps): ReactNode {
+  return (
+    <SplitLayout
+      main={
+        <>
+          <VerdictPanel analysis={props.view.analysis} />
+          <DealRuler onView={props.onView} view={props.view} />
+          <CeilingPanel view={props.view} />
+          <DecisionPanel onView={props.onView} view={props.view} />
+          <DealPanel onView={props.onView} view={props.view} />
+          <TasksPanel view={props.view} />
+          <BidsPanel
+            isRecording={props.isRecording}
+            onRecordingChange={props.onRecordingChange}
+            onView={props.onView}
+            view={props.view}
+          />
+        </>
+      }
+      side={
+        <>
+          <PropertySummary view={props.view} />
+          <PendingPanel onCheck={props.onCheck} view={props.view} />
+          <ScenarioCasesPanel analysis={props.view.analysis} />
+          <ScenarioForm onView={props.onView} view={props.view} />
+          <AfterAuctionPanel view={props.view} />
+        </>
+      }
+      sideLabel={copy.lot.tabDecide}
+    />
+  );
+}
+
+function useLotTab(): LotTabState {
+  const location = useLocation();
+  const navigate = useNavigate();
+  useAcceptedParameters(lotTabParameters);
+  const tab =
+    enumValue(
+      Object.values(LotTab),
+      new URLSearchParams(location.search).get(LOT_TAB_PARAMETER) ?? '',
+    ) ?? LotTab.DECIDE;
+  const setTab = (next: LotTab): void => {
+    navigate(
+      {
+        hash: location.hash,
+        pathname: location.pathname,
+        search: tabSearch(location.search, next),
+      },
+      { replace: true },
+    );
+  };
+  const awaitedAnchor = useRef<LotAnchor | null>(null);
+  const check = (anchor: LotAnchor): void => {
+    awaitedAnchor.current = anchor;
+    setTab(LotTab.CHECK);
+  };
+  useEffect(() => {
+    if (awaitedAnchor.current == null || tab !== LotTab.CHECK) {
+      return;
+    }
+    document
+      .querySelector(`#${awaitedAnchor.current}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    awaitedAnchor.current = null;
+  }, [tab]);
+  return { check, setTab, tab };
+}
+
 type LotContentProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type DecideContentProps = {
+  isRecording: boolean;
+  onCheck: (anchor: LotAnchor) => void;
+  onRecordingChange: (isRecording: boolean) => void;
+  onView: (view: LotPageView) => void;
+  view: LotPageView;
+};
+
+type LotTabState = {
+  check: (anchor: LotAnchor) => void;
+  setTab: (tab: LotTab) => void;
+  tab: LotTab;
+};
+
+type TabContentProps = {
+  isRecording: boolean;
+  onCheck: (anchor: LotAnchor) => void;
+  onRecordingChange: (isRecording: boolean) => void;
+  onView: (view: LotPageView) => void;
+  tab: LotTab;
+  view: LotPageView;
+};

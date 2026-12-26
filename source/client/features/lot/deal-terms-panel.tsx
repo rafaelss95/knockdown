@@ -17,11 +17,10 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { PurchaseStructure } from '#source/domain/group';
 import { DealAssumption } from '#source/domain/review';
 
-const DealTermsFields = lazy(async () =>
-  import('#source/client/features/lot/deal-terms-fields').then((module) => ({
-    default: module.DealTermsFields,
-  })),
-);
+const DealTermsFields = lazy(async () => {
+  const { DealTermsFields: shown } = await import('#source/client/features/lot/deal-terms-fields');
+  return { default: shown };
+});
 
 export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
@@ -29,8 +28,8 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
   const isReviewed: boolean = props.view.analysis.reviews.some((entry) =>
     entry.review.subjects.includes(DealAssumption.PURCHASE_STRUCTURE),
   );
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () =>
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() =>
       saveDealTerms(opportunity.id, {
         exitRule: formText(form, 'exitRule'),
         purchaseStructure: enumValue(
@@ -41,21 +40,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
     );
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.deal.terms}>
-      <FigureList
-        figures={[
-          {
-            label: screenCopy.deal.purchaseStructure,
-            value:
-              opportunity.purchaseStructure == null
-                ? '-'
-                : purchaseStructureLabel(opportunity.purchaseStructure),
-          },
-          {
-            label: screenCopy.deal.exitRule,
-            value: opportunity.exitRule.length === 0 ? '-' : opportunity.exitRule,
-          },
-        ]}
-      />
+      <DealTermsFigures opportunity={opportunity} />
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {isReviewed ? screenCopy.review.reviewedByLawyer : screenCopy.deal.purchaseStructurePending}
       </Paragraph>
@@ -79,4 +64,26 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
   );
 }
 
+function DealTermsFigures({ opportunity }: DealTermsFiguresProps): ReactNode {
+  return (
+    <FigureList
+      figures={[
+        {
+          label: screenCopy.deal.purchaseStructure,
+          value:
+            opportunity.purchaseStructure == null
+              ? '-'
+              : purchaseStructureLabel(opportunity.purchaseStructure),
+        },
+        {
+          label: screenCopy.deal.exitRule,
+          value: opportunity.exitRule.length === 0 ? '-' : opportunity.exitRule,
+        },
+      ]}
+    />
+  );
+}
+
 type DealTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type DealTermsFiguresProps = { opportunity: LotPageView['opportunity'] };

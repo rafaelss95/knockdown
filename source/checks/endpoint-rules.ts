@@ -10,7 +10,7 @@ const apiPathPattern = /['"`]\/api\/[a-z]/u;
 const fetchPattern = /\bfetch\(/u;
 const routePatternPattern = /\bpattern:\s*['"`]/u;
 
-export function endpointProblems(filePath: string, text: string): readonly string[] {
+export function endpointProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (
     !isTypeScriptSourceFile(filePath) ||
     !filePath.includes(SOURCE_FOLDER) ||
@@ -22,15 +22,15 @@ export function endpointProblems(filePath: string, text: string): readonly strin
   if (!filePath.endsWith(ENDPOINTS_FILE) && apiPathPattern.test(text)) {
     problems.push(`${filePath} writes an API path, which belongs in source/contract/endpoints.ts`);
   }
-  if (
-    filePath.includes(CLIENT_FOLDER) &&
-    !filePath.endsWith(TRANSPORT_FILE) &&
-    fetchPattern.test(text)
-  ) {
+  if (isClientCaller(filePath) && fetchPattern.test(text)) {
     problems.push(`${filePath} calls fetch instead of callApi`);
   }
   if (filePath.includes(HTTP_FOLDER) && routePatternPattern.test(text)) {
     problems.push(`${filePath} writes a route pattern instead of building it from an endpoint`);
   }
   return problems;
+}
+
+function isClientCaller(filePath: string): boolean {
+  return filePath.includes(CLIENT_FOLDER) && !filePath.endsWith(TRANSPORT_FILE);
 }

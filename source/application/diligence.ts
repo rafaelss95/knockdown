@@ -1,4 +1,5 @@
-import type { Opportunity, Person, Ports, StoredReview } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person, StoredReview } from '#source/application/stored-records';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { ProfessionalReview } from '#source/domain/review';
 import { requireOpportunity } from '#source/application/access';
@@ -24,11 +25,15 @@ export async function answerChecklistItem(
   const now = ports.clock();
   await ports.checklists.save(opportunity.id, cleaned, { at: now, by: actor.id });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.CHECKLIST_ANSWERED, now, {
-      answerStatus: cleaned.answerStatus,
-      item: cleaned.item,
-      note: cleaned.note,
-      source: cleaned.source,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: {
+        answerStatus: cleaned.answerStatus,
+        item: cleaned.item,
+        note: cleaned.note,
+        source: cleaned.source,
+      },
+      kind: ActivityKind.CHECKLIST_ANSWERED,
     }),
   );
   return settleOpportunity(ports, opportunity);
@@ -57,10 +62,14 @@ export async function recordReview(
   const stored = { authorName: actor.displayName, id: ports.identifiers(), review: cleaned };
   await ports.reviews.add(opportunity.id, stored, stamp);
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.REVIEW_RECORDED, stamp.at, {
-      profession: cleaned.profession,
-      professionalName: cleaned.professionalName,
-      reviewedOn: cleaned.reviewedOn,
+    memberActivity(actor, opportunity, {
+      createdAt: stamp.at,
+      entries: {
+        profession: cleaned.profession,
+        professionalName: cleaned.professionalName,
+        reviewedOn: cleaned.reviewedOn,
+      },
+      kind: ActivityKind.REVIEW_RECORDED,
     }),
   );
   return stored;

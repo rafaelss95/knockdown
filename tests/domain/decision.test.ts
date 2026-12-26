@@ -8,6 +8,7 @@ import {
   tallyVotes,
   VoteChoice,
 } from '#source/domain/decision';
+import { required } from '#tests/support/required';
 
 const HALF_SHARE_IN_BASIS_POINTS = 5000;
 const LARGER_SHARE_IN_BASIS_POINTS = 3000;
@@ -24,7 +25,9 @@ const shareholders = [
 ];
 
 test('uses the default rules of the decisions record', () => {
-  expect(Object.values(DecisionSubject).map((subject) => [subject, defaultRule(subject)])).toEqual([
+  expect(
+    Object.values(DecisionSubject).map((subject) => [subject, defaultRule(subject)]),
+  ).toStrictEqual([
     [DecisionSubject.ACCEPT_OFFER, DecisionRule.MAJORITY_OF_SHARES],
     [DecisionSubject.ENTER_AUCTION, DecisionRule.EVERYONE],
     [DecisionSubject.RENOVATION_OVER_BUDGET, DecisionRule.MAJORITY_OF_SHARES],
@@ -41,18 +44,18 @@ test('needs every member for a decision that needs everyone', () => {
       { choice: VoteChoice.FOR, personId: 'first' },
       { choice: VoteChoice.AGAINST, personId: 'second' },
     ]),
-  ).toEqual({ outcome: DecisionOutcome.REJECTED, pendingPersonIds: ['third'] });
+  ).toStrictEqual({ outcome: DecisionOutcome.REJECTED, pendingPersonIds: ['third'] });
   expect(
     tallyVotes(DecisionRule.EVERYONE, people, [
       { choice: VoteChoice.FOR, personId: 'first' },
       { choice: VoteChoice.FOR, personId: 'second' },
     ]),
-  ).toEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ['third'] });
+  ).toStrictEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ['third'] });
 });
 
 test('decides by a majority of people and leaves a tie open', () => {
-  const votes = (choices: readonly VoteChoice[]) =>
-    choices.map((choice, index) => ({ choice, personId: people[index]?.personId ?? '' }));
+  const votes = (choices: ReadonlyArray<VoteChoice>): Vote[] =>
+    choices.map((choice, index) => ({ choice, personId: required(people[index]?.personId) }));
   expect(
     tallyVotes(DecisionRule.MAJORITY_OF_PEOPLE, people, votes([VoteChoice.FOR, VoteChoice.FOR]))
       .outcome,
@@ -70,22 +73,16 @@ test('decides by a majority of people and leaves a tie open', () => {
       people.slice(0, -1),
       votes([VoteChoice.FOR, VoteChoice.AGAINST]),
     ),
-  ).toEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: [] });
+  ).toStrictEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: [] });
 });
 
 test('decides by a majority of shares', () => {
-  const tally = (choices: readonly VoteChoice[]) =>
-    tallyVotes(
-      DecisionRule.MAJORITY_OF_SHARES,
-      shareholders,
-      choices.map((choice, index) => ({ choice, personId: shareholders[index]?.personId ?? '' })),
-    ).outcome;
   expect({
     half: tally([VoteChoice.FOR]),
     halfAgainst: tally([VoteChoice.AGAINST]),
     majority: tally([VoteChoice.FOR, VoteChoice.FOR]),
     rejected: tally([VoteChoice.AGAINST, VoteChoice.AGAINST]),
-  }).toEqual({
+  }).toStrictEqual({
     half: DecisionOutcome.OPEN,
     halfAgainst: DecisionOutcome.OPEN,
     majority: DecisionOutcome.APPROVED,
@@ -99,16 +96,26 @@ test('ignores votes from people outside the group', () => {
       { choice: VoteChoice.FOR, personId: 'stranger' },
       { choice: VoteChoice.FOR, personId: 'first' },
     ]),
-  ).toEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ['second', 'third'] });
+  ).toStrictEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ['second', 'third'] });
 });
 
 test('lists the decision subjects in the order a lot meets them', () => {
-  expect(decisionSubjects()).toEqual([
+  expect(decisionSubjects()).toStrictEqual([
     DecisionSubject.TRIAGE,
     DecisionSubject.SET_CEILING,
     DecisionSubject.ENTER_AUCTION,
     DecisionSubject.RENOVATION_OVER_BUDGET,
     DecisionSubject.ACCEPT_OFFER,
   ]);
-  expect(decisionSubjects().toSorted()).toEqual(Object.values(DecisionSubject).toSorted());
+  expect(decisionSubjects().toSorted()).toStrictEqual(Object.values(DecisionSubject).toSorted());
 });
+
+function tally(choices: ReadonlyArray<VoteChoice>): DecisionOutcome {
+  return tallyVotes(
+    DecisionRule.MAJORITY_OF_SHARES,
+    shareholders,
+    choices.map((choice, index) => ({ choice, personId: required(shareholders[index]?.personId) })),
+  ).outcome;
+}
+
+type Vote = { choice: VoteChoice; personId: string };

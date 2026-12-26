@@ -1,11 +1,6 @@
 import type { BoundValue, Database, PreparedStatement } from '#source/adapters/database/database';
-import type {
-  Activity,
-  ImportRepository,
-  ListingChange,
-  Opportunity,
-  VersionRecord,
-} from '#source/application/ports';
+import type { ImportRepository, ListingChange, VersionRecord } from '#source/application/ports';
+import type { Activity, Opportunity } from '#source/application/stored-records';
 import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows';
 
 const ACTIVITY_COLUMNS = {
@@ -56,7 +51,7 @@ const UPDATE_LISTINGS =
 
 export function importRepository(database: Database): ImportRepository {
   return {
-    save: async (changes) => {
+    save: async (changes): Promise<void> => {
       const statements = [
         chunkStatements(
           database,
@@ -95,7 +90,7 @@ function insertQuery(table: string, columns: ColumnNames): string {
 function chunkStatements(
   database: Database,
   query: string,
-  rows: readonly JsonRow[],
+  rows: ReadonlyArray<JsonRow>,
 ): PreparedStatement[] {
   return jsonChunks(rows).map((chunk) => database.prepare(query).bind(chunk));
 }

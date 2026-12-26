@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import type { GroupsView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Button, ButtonLink, ButtonLook } from '#source/client/design-system/button';
@@ -14,11 +13,13 @@ import { Tone } from '#source/client/design-system/tone';
 import { Text } from '#source/client/design-system/typography';
 import { LegendList, NoteGrid, NumberedSteps, Wizard } from '#source/client/design-system/wizard';
 import { BrandMark } from '#source/client/features/common/brand-mark';
+import { useNavigate } from '#source/client/navigate';
 import { finishOnboarding } from '#source/client/onboarding';
 import { groupLotsPath, groupsPath, membersPath, signOutPath } from '#source/client/paths';
 import { onboardingStepLabel } from '#source/client/texts/group-labels';
+import { joinedGroupText } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { joinedGroupText, numberedText, onboardingWhyText } from '#source/client/texts/sentences';
+import { numberedText, onboardingWhyText } from '#source/client/texts/sentences';
 
 const STEP_COUNT = 4;
 const FIRST_NEXT_STEP_NUMBER = 2;
@@ -88,7 +89,7 @@ function StepCard(props: StepCardProps): ReactNode {
   const navigate = useNavigate();
   const leave = (path: string): void => {
     finishOnboarding();
-    void navigate(path);
+    navigate(path);
   };
   const advance = (): void => {
     if (props.stepNumber >= STEP_COUNT) {
@@ -97,8 +98,7 @@ function StepCard(props: StepCardProps): ReactNode {
     }
     props.onStep(props.stepNumber + 1);
   };
-  const next = nextSteps[props.stepNumber - FIRST_NEXT_STEP_NUMBER];
-  const isFirst = props.stepNumber === 1;
+  const step = stepTexts(props.group.name, props.stepNumber);
   return (
     <Wizard.Card
       actions={
@@ -118,25 +118,11 @@ function StepCard(props: StepCardProps): ReactNode {
           </Button>
         </>
       }
-      eyebrow={onboardingStepLabel(
-        props.stepNumber,
-        STEP_COUNT,
-        isFirst ? screenCopy.onboarding.identity : (stepNames[props.stepNumber - 1] ?? ''),
-      )}
-      text={isFirst ? screenCopy.onboarding.access : (next?.[1] ?? '')}
-      title={isFirst ? joinedGroupText(props.group.name) : (next?.[0] ?? '')}
+      eyebrow={onboardingStepLabel(props.stepNumber, STEP_COUNT, step.name)}
+      text={step.text}
+      title={step.title}
     >
-      {isFirst ? (
-        <>
-          <NoteGrid notes={limits.map(([tag, text]) => ({ tag, text }))} />
-          <Wizard.Source>{copy.common.exampleShort}</Wizard.Source>
-        </>
-      ) : null}
-      {props.stepNumber === STEP_COUNT ? (
-        <Callout title={onboardingWhyText(STEP_COUNT)} tone={Tone.WARNING}>
-          {screenCopy.onboarding.whyText}
-        </Callout>
-      ) : null}
+      <StepNotes stepNumber={props.stepNumber} />
     </Wizard.Card>
   );
 }
@@ -189,6 +175,34 @@ function stepState(stepNumber: number, currentNumber: number): StepState {
   return stepNumber < currentNumber ? StepState.DONE : StepState.NEXT;
 }
 
+function stepTexts(groupName: string, stepNumber: number): StepTexts {
+  if (stepNumber === 1) {
+    return {
+      name: screenCopy.onboarding.identity,
+      text: screenCopy.onboarding.access,
+      title: joinedGroupText(groupName),
+    };
+  }
+  const [title, text] = nextSteps[stepNumber - FIRST_NEXT_STEP_NUMBER] ?? ['', ''];
+  return { name: stepNames[stepNumber - 1] ?? '', text, title };
+}
+
+function StepNotes({ stepNumber }: StepNotesProps): ReactNode {
+  if (stepNumber === 1) {
+    return (
+      <>
+        <NoteGrid notes={limits.map(([tag, text]) => ({ tag, text }))} />
+        <Wizard.Source>{copy.common.exampleShort}</Wizard.Source>
+      </>
+    );
+  }
+  return stepNumber === STEP_COUNT ? (
+    <Callout title={onboardingWhyText(STEP_COUNT)} tone={Tone.WARNING}>
+      {screenCopy.onboarding.whyText}
+    </Callout>
+  ) : null;
+}
+
 type GroupItem = GroupsView['groups'][number];
 
 type OnboardingFlowProps = {
@@ -198,3 +212,7 @@ type OnboardingFlowProps = {
 };
 
 type StepCardProps = { group: GroupItem; onStep: (stepNumber: number) => void; stepNumber: number };
+
+type StepTexts = { name: string; text: string; title: string };
+
+type StepNotesProps = { stepNumber: number };

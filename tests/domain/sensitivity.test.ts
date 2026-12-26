@@ -11,7 +11,7 @@ import {
 const MONTHLY_COST_IN_CENTS = 100_000;
 
 test('shows the reference result at four sale prices', () => {
-  expect(salePriceSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual([
+  expect(salePriceSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual([
     {
       monthsToSale: 12,
       profitInCents: -413_089,
@@ -55,16 +55,16 @@ test('shows months only when a line is monthly', () => {
     { monthsToSale: 12, profitInCents: 1_086_911 },
     { monthsToSale: 18, profitInCents: 486_911 },
   ]);
-  expect(monthsSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toEqual([]);
+  expect(monthsSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual([]);
 });
 
 test('shows nothing when the scenario is incomplete', () => {
   expect(
     salePriceSensitivity(referenceScenario({ salePriceInCents: null }), REFERENCE_BID_IN_CENTS),
-  ).toEqual([]);
+  ).toStrictEqual([]);
   const missingMonths = referenceScenario({
     costLines: [costLine({ amountInCents: MONTHLY_COST_IN_CENTS, kind: CostLineKind.MONTHLY })],
     salePriceInCents: null,
   });
-  expect(monthsSensitivity(missingMonths, REFERENCE_BID_IN_CENTS)).toEqual([]);
+  expect(monthsSensitivity(missingMonths, REFERENCE_BID_IN_CENTS)).toStrictEqual([]);
 });

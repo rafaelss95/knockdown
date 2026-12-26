@@ -1,119 +1,57 @@
 import { expect, test } from 'vitest';
-import type {
-  DigestMail,
-  GroupAssumptions,
-  ListProbe,
-  Notifier,
-  Person,
-  Ports,
-  StoredCostLine,
-} from '#source/application/ports';
-import type { Lot } from '#source/domain/lot';
-import type { AuctionStage } from '#source/domain/sale-terms';
+import type { GroupAssumptions, StoredCostLine } from '#source/application/stored-records';
 import { defaultAssumptions, emptyAssumptions } from '#source/application/assumptions';
-import {
-  assumptionSource,
-  costTemplate,
-  defaultSource,
-  TemplateItem,
-} from '#source/application/cost-template';
-import { runDailyJob, settleTriage } from '#source/application/funnel-automation';
-import { undoAutomaticMove } from '#source/application/funnel-moves';
+import { assumptionSource, defaultSource, TemplateItem } from '#source/application/cost-template';
+import { settleTriage } from '#source/application/funnel-automation';
 import { archiveLots } from '#source/application/lot-archive';
 import { assumedLotCount } from '#source/application/lot-records';
-import {
-  createGroup,
-  openSearch,
-  saveAssumptions,
-  saveSearch,
-  signIn,
-} from '#source/application/people';
+import { openSearch, saveAssumptions, saveSearch } from '#source/application/people';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import { saveScenarioInputs, showLot } from '#source/application/scenario-editing';
 import { ValidationError } from '#source/application/validation-error';
-import { ActivityKind } from '#source/domain/activity';
-import { CostGroup } from '#source/domain/cost-line';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
-import { FunnelColumn, MoveReason } from '#source/domain/funnel';
+import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { emptySaleTerms, Occupancy } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 import {
+  LOW_TARGET_IN_BASIS_POINTS,
+  importedLot,
+  lotWithStages,
+  lineOf,
+} from '#tests/support/assumed-lot';
+import {
   COMMISSION_IN_BASIS_POINTS,
   groupAssumptions,
   MONTHS_TO_SALE,
-  RENOVATION_IN_CENTS,
   TARGET_RETURN_IN_BASIS_POINTS,
   WHOLE_APPRAISAL_IN_BASIS_POINTS,
 } from '#tests/support/assumption-setup';
-import {
-  otherNeighborhood,
-  sampleCity,
-  sampleGroupName,
-  sampleNeighborhood,
-} from '#tests/support/fake';
-import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
+import { ownerGroup } from '#tests/support/lot-setup';
 import { recentActivities } from '#tests/support/recent-activities';
+import { required } from '#tests/support/required';
 
-const FAILURE_MESSAGE = 'database unavailable';
-const OTHER_GROUP_NAME = 'Outro grupo';
-const OTHER_OWNER_EMAIL = 'other@example.test';
 const LOSING_PRICE_IN_CENTS = 13_093_000;
-const LOW_TARGET_IN_BASIS_POINTS = 1000;
 const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
 const LOSING_SHARE_IN_BASIS_POINTS = 5000;
 const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
-const PRICE_PER_SQUARE_METER_IN_CENTS = 250_000;
-const NEIGHBORHOOD_PRICE_IN_CENTS = 200_000;
-const RENOVATION_PER_SQUARE_METER_IN_CENTS = 30_000;
-const URBAN_SALE_PRICE_IN_CENTS = 11_062_500;
-const LIST_CHECK_COUNT = 2;
-const OK_STATUS = 200;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
 const LEGAL_ADVISORY_IN_BASIS_POINTS = 500;
 const DOCUMENTS_IN_CENTS = 50_000;
 const EVICTION_IN_CENTS = 300_000;
 const EVICTION_FEES_IN_CENTS = 100_000;
 const OWN_DOCUMENTS_IN_CENTS = 80_000;
-const cityWidePrice = {
-  city: sampleCity,
-  neighborhood: '',
-  pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-  state: 'TO',
-};
 
-async function importedLot(
-  assumptions: GroupAssumptions,
-  overrides: Partial<Lot> = {},
-): Promise<ImportedLot> {
-  const { group, owner, ports } = await ownerGroup();
-  await saveAssumptions(ports, owner, group.id, assumptions);
-  const opportunity = await importedSampleLot(ports, owner, group.id, overrides);
-  return { groupId: group.id, opportunityId: opportunity.id, owner, ports };
-}
-
-async function lotWithStages(stages: readonly AuctionStage[]): Promise<ImportedLot> {
-  const lot = await importedLot(
-    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
-  );
-  await saveSaleTerms(lot.ports, lot.owner, lot.opportunityId, {
-    ...emptySaleTerms(),
-    source: 'Auction notice',
-    stages,
-  });
-  return lot;
-}
 test('fills every missing input of a new lot from the group assumptions', async () => {
   const { opportunityId, owner, ports } = await importedLot(groupAssumptions());
   const { analysis } = await showLot(ports, owner, opportunityId);
-  expect(
-    analysis.scenario.costLines.every(
-      (line) =>
-        line.evidence.evidenceClass === EvidenceClass.HYPOTHESIS &&
-        line.evidence.source === assumptionSource(),
-    ),
-  ).toBe(true);
+  for (const line of analysis.scenario.costLines) {
+    expect(line.evidence).toMatchObject({
+      evidenceClass: EvidenceClass.HYPOTHESIS,
+      source: assumptionSource(),
+    });
+  }
   expect(analysis.scenario).toMatchObject({
     monthsToSale: MONTHS_TO_SALE,
     salePriceEvidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: assumptionSource() },
@@ -276,58 +214,6 @@ test('refuses a saved search with a discount above 100 percent or a negative pri
   });
 });
 
-function lineOf(lines: readonly StoredCostLine[], item: TemplateItem): StoredCostLine | null {
-  const index = costTemplate().findIndex((line) => line.item === item);
-  return lines[index] ?? null;
-}
-
-type ImportedLot = { groupId: string; opportunityId: string; owner: Person; ports: Ports };
-
-test('the daily job discards a lot that loses money and a member can undo it', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
-  );
-  await expect(runDailyJob(ports)).resolves.toEqual({ failures: [] });
-  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
-    funnelColumn: FunnelColumn.DISCARDED,
-  });
-  await expect(
-    ports.activities.latest(opportunityId, ActivityKind.CARD_MOVED),
-  ).resolves.toMatchObject({ detail: { reason: MoveReason.VERDICT_LOSS } });
-  await expect(undoAutomaticMove(ports, owner, opportunityId)).resolves.toMatchObject({
-    funnelColumn: FunnelColumn.DISCOVERED,
-    isHeld: true,
-  });
-  await runDailyJob(ports);
-  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
-    funnelColumn: FunnelColumn.DISCOVERED,
-  });
-});
-
-test('brings a lot the verdict discarded back and moves a worthwhile lot to analysis', async () => {
-  const { groupId, opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
-  );
-  await runDailyJob(ports);
-  await saveAssumptions(
-    ports,
-    owner,
-    groupId,
-    groupAssumptions({ targetReturnInBasisPoints: LOW_TARGET_IN_BASIS_POINTS }),
-  );
-  await expect(settleTriage(ports, owner, groupId)).resolves.toBe(1);
-  await expect(ports.opportunities.find(opportunityId)).resolves.toMatchObject({
-    funnelColumn: FunnelColumn.IN_ANALYSIS,
-  });
-  const moves = await ports.activities.forOpportunity(opportunityId);
-  expect(
-    moves
-      .filter((activity) => activity.kind === ActivityKind.CARD_MOVED)
-      .map((activity) => activity.detail.reason),
-  ).toEqual([MoveReason.VERDICT_WORTHWHILE, MoveReason.VERDICT_RECOVERED, MoveReason.VERDICT_LOSS]);
-  await expect(settleTriage(ports, owner, groupId)).resolves.toBe(0);
-});
-
 test('judges every upcoming auction stage and heads with the cheapest one', async () => {
   const { opportunityId, owner, ports } = await lotWithStages([
     { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-11-30' },
@@ -336,7 +222,9 @@ test('judges every upcoming auction stage and heads with the cheapest one', asyn
     { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2027-01-05' },
   ]);
   const { analysis } = await showLot(ports, owner, opportunityId);
-  expect(analysis.stageJudgments.map((stage) => [stage.startsOn, stage.judgment.verdict])).toEqual([
+  expect(
+    analysis.stageJudgments.map((stage) => [stage.startsOn, stage.judgment.verdict]),
+  ).toStrictEqual([
     ['2026-12-20', Verdict.LOSS],
     ['2027-01-05', Verdict.WORTHWHILE],
   ]);
@@ -344,202 +232,14 @@ test('judges every upcoming auction stage and heads with the cheapest one', asyn
     bidInCents: SECOND_STAGE_PRICE_IN_CENTS,
     verdict: Verdict.WORTHWHILE,
   });
-  expect(analysis.stageWait).toEqual({
-    gapInCents: FIRST_STAGE_PRICE_IN_CENTS - (analysis.judgment.maximumBidInCents ?? 0),
+  expect(analysis.stageWait).toStrictEqual({
+    gapInCents: FIRST_STAGE_PRICE_IN_CENTS - required(analysis.judgment.maximumBidInCents),
     nextStageNumber: analysis.stageJudgments[0]?.stageNumber,
     worthwhileStageNumber: analysis.stageJudgments[1]?.stageNumber,
     worthwhileStartsAt: null,
     worthwhileStartsOn: '2027-01-05',
   });
   expect(analysis.stageWait?.gapInCents).toBeGreaterThan(0);
-});
-
-test('estimates the sale price and the renovation from the area of the lot', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({
-      cityPrices: [
-        {
-          city: ` ${sampleCity.toLowerCase()} `,
-          neighborhood: '',
-          pricePerSquareMeterInCents: PRICE_PER_SQUARE_METER_IN_CENTS,
-          state: 'to',
-        },
-      ],
-      renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
-    }),
-  );
-  const { analysis } = await showLot(ports, owner, opportunityId);
-  expect({
-    renovation: analysis.scenario.costLines.find((line) => line.group === CostGroup.RENOVATION)
-      ?.amountInCents,
-    salePrice: analysis.scenario.salePriceInCents,
-  }).toEqual({ renovation: 1_327_500, salePrice: URBAN_SALE_PRICE_IN_CENTS });
-});
-
-test('prices rural lots and parking spaces without the urban price per square meter', async () => {
-  for (const kind of [PropertyKind.PARKING_SPACE, PropertyKind.RURAL]) {
-    const { opportunityId, owner, ports } = await importedLot(
-      groupAssumptions({
-        cityPrices: [cityWidePrice],
-        renovationPerSquareMeterInCents: RENOVATION_PER_SQUARE_METER_IN_CENTS,
-      }),
-      { kind },
-    );
-    const { analysis } = await showLot(ports, owner, opportunityId);
-    expect(lineOf(analysis.scenario.costLines, TemplateItem.RENOVATION)?.amountInCents).toBe(
-      RENOVATION_IN_CENTS,
-    );
-    expect(analysis.scenario.salePriceInCents).not.toBe(URBAN_SALE_PRICE_IN_CENTS);
-  }
-});
-
-test('keeps the appraisal estimate when it is lower or the lot has no area', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({
-      appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS,
-      cityPrices: [cityWidePrice],
-    }),
-  );
-  const { analysis } = await showLot(ports, owner, opportunityId);
-  expect(analysis.scenario).toMatchObject({ salePriceInCents: 6_546_500 });
-});
-
-test('refuses a city price without a two-letter state', async () => {
-  const { group, owner, ports } = await ownerGroup();
-  await expect(
-    saveAssumptions(
-      ports,
-      owner,
-      group.id,
-      groupAssumptions({
-        cityPrices: [
-          { city: sampleCity, neighborhood: '', pricePerSquareMeterInCents: 1, state: 'Tocantins' },
-        ],
-      }),
-    ),
-  ).rejects.toThrow(ValidationError);
-});
-
-test('the daily job counts the worthwhile lots and e-mails the summary to every member', async () => {
-  const { groupId, opportunityId, ports } = await lotWithStages([
-    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
-  ]);
-  const { mails, notifier } = recordingNotifier(ports);
-  await runDailyJob({ ...ports, notifier });
-  await expect(recentActivities(ports, groupId, 1)).resolves.toMatchObject([
-    { detail: { emailed: 1, worthwhile: 1 }, kind: ActivityKind.DAILY_RUN },
-  ]);
-  expect(mails).toMatchObject([
-    {
-      digest: {
-        auctions: [{ opportunityId, startsOn: '2026-12-12', verdict: Verdict.WORTHWHILE }],
-        belowTargetCount: 0,
-        worthwhile: [{ opportunityId }],
-      },
-      groupName: sampleGroupName,
-      recipients: ['owner@example.test'],
-    },
-  ]);
-});
-
-test('the daily job sends the summary once a day, even when it runs again', async () => {
-  const { ports } = await lotWithStages([
-    { minimumPriceInCents: SECOND_STAGE_PRICE_IN_CENTS, startsAt: null, startsOn: '2026-12-12' },
-  ]);
-  const { mails, notifier } = recordingNotifier(ports);
-  await runDailyJob({ ...ports, notifier });
-  await runDailyJob({ ...ports, notifier });
-  expect(mails).toHaveLength(1);
-});
-
-test('the daily job goes on to the next group when one group fails', async () => {
-  const { groupId, ports } = await importedLot(emptyAssumptions());
-  const failing = await createGroup(
-    ports,
-    await signIn(ports, OTHER_OWNER_EMAIL),
-    OTHER_GROUP_NAME,
-  );
-  const result = await runDailyJob({
-    ...ports,
-    opportunities: {
-      ...ports.opportunities,
-      forGroup: async (id) => {
-        if (id === failing.id) {
-          throw new Error(FAILURE_MESSAGE);
-        }
-        return ports.opportunities.forGroup(id);
-      },
-    },
-  });
-  expect(result.failures).toEqual([{ groupId: failing.id, message: FAILURE_MESSAGE }]);
-  await expect(recentActivities(ports, groupId, 1)).resolves.toMatchObject([
-    { kind: ActivityKind.DAILY_RUN },
-  ]);
-});
-
-test('the daily job sends nothing when no lot is worth buying', async () => {
-  const { groupId, ports } = await importedLot(emptyAssumptions());
-  const { mails, notifier } = recordingNotifier(ports);
-  await runDailyJob({ ...ports, notifier });
-  expect(mails).toEqual([]);
-  await expect(recentActivities(ports, groupId, 1)).resolves.toMatchObject([
-    { detail: { emailed: 0, worthwhile: 0 } },
-  ]);
-});
-
-test('the daily job checks the CAIXA list of every state in the saved search', async () => {
-  const { groupId, owner, ports } = await importedLot(emptyAssumptions());
-  await saveSearch(ports, owner, groupId, { ...openSearch(), states: ['TO', 'PI'] });
-  const checked: string[] = [];
-  const listProbe: ListProbe = {
-    check: async (state) => {
-      checked.push(state);
-      return { httpStatus: OK_STATUS, isAvailable: state === 'TO' };
-    },
-  };
-  await runDailyJob({ ...ports, listProbe });
-  expect(checked).toEqual(['TO', 'PI']);
-  const feed = await ports.activities.feed(groupId, [ActivityKind.LIST_CHECKED], LIST_CHECK_COUNT);
-  expect(feed.map((activity) => activity.detail)).toEqual([
-    { httpStatus: OK_STATUS, isAvailable: 0, state: 'PI' },
-    { httpStatus: OK_STATUS, isAvailable: 1, state: 'TO' },
-  ]);
-});
-
-test('prefers the price of the neighborhood of the lot over the price of its city', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({
-      cityPrices: [
-        cityWidePrice,
-        { ...cityWidePrice, neighborhood: otherNeighborhood, pricePerSquareMeterInCents: 1 },
-        {
-          ...cityWidePrice,
-          neighborhood: ` ${sampleNeighborhood.toLowerCase()} `,
-          pricePerSquareMeterInCents: NEIGHBORHOOD_PRICE_IN_CENTS,
-        },
-      ],
-    }),
-  );
-  const { analysis } = await showLot(ports, owner, opportunityId);
-  expect(analysis.scenario).toMatchObject({ salePriceInCents: 8_850_000 });
-});
-
-test('falls back to the price of the city when the neighborhood has none', async () => {
-  const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({
-      cityPrices: [
-        {
-          city: sampleCity,
-          neighborhood: otherNeighborhood,
-          pricePerSquareMeterInCents: 1,
-          state: 'TO',
-        },
-        cityWidePrice,
-      ],
-    }),
-  );
-  const { analysis } = await showLot(ports, owner, opportunityId);
-  expect(analysis.scenario).toMatchObject({ salePriceInCents: 11_062_500 });
 });
 
 test('counts the active lots that take a value from the group assumptions', async () => {
@@ -599,7 +299,7 @@ test('adds the legal advisor, the documents, and the eviction to every new lot',
     const { analysis } = await showLot(ports, owner, opportunityId);
     const amounts: Record<string, number | null> = {};
     for (const line of analysis.scenario.costLines) {
-      amounts[line.label] = line.rateInBasisPoints ?? line.amountInCents;
+      amounts[line.label] = lineValue(line);
     }
     return amounts;
   };
@@ -618,7 +318,7 @@ test('adds the legal advisor, the documents, and the eviction to every new lot',
     'Custas e notificações da desocupação': 0,
     'Desocupação (acordo ou advogado)': 0,
   });
-  const { groupId } = (await ports.opportunities.find(opportunityId)) ?? { groupId: '' };
+  const { groupId } = required(await ports.opportunities.find(opportunityId));
   await saveAssumptions(ports, owner, groupId, {
     ...emptyAssumptions(),
     documentsInCents: OWN_DOCUMENTS_IN_CENTS,
@@ -630,16 +330,6 @@ test('adds the legal advisor, the documents, and the eviction to every new lot',
   });
 });
 
-function recordingNotifier(ports: Ports): RecordingNotifier {
-  const mails: DigestMail[] = [];
-  const notifier: Notifier = {
-    ...ports.notifier,
-    sendDigest: async (mail) => {
-      mails.push(mail);
-      return mail.recipients.length;
-    },
-  };
-  return { mails, notifier };
+function lineValue(line: StoredCostLine): number | null {
+  return line.rateInBasisPoints ?? line.amountInCents;
 }
-
-type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };

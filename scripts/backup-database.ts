@@ -95,7 +95,7 @@ function restoredProblems(
   objectPath: string,
   countQuery: string,
   production: ProductionCounts,
-): readonly string[] {
+): ReadonlyArray<string> {
   wrangler(['r2', 'object', 'get', objectPath, '--file', DOWNLOADED_FILE, '--remote']);
   execFileSync('gzip', ['--decompress', '--force', DOWNLOADED_FILE]);
   const name = RESTORE_CHECK_DATABASE_NAME;

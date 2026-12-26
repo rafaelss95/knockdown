@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ToggleButton, ToggleLook } from '#source/client/design-system/button';
 import { Group, GroupLook } from '#source/client/design-system/form';
+import { ToggleButton, ToggleLook } from '#source/client/design-system/toggle-button';
 import '#source/client/design-system/segmented-control.css';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize } from '#source/client/design-system/typography';
@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
 type SegmentedControlProps<T extends string> = {
   label: string;
   onChange: (value: T) => void;
-  options: readonly SegmentOption<T>[];
+  options: ReadonlyArray<SegmentOption<T>>;
   value: T;
 };
 

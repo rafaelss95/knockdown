@@ -16,7 +16,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 export function GroupSimulationScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params.opportunityId ?? '';
-  const loaded = useLoadedView(async () => loadLot(opportunityId), opportunityId);
+  const loaded = useLoadedView(() => loadLot(opportunityId), opportunityId);
   usePageTitle(screenCopy.scenario.simulateGroup);
   useCurrentGroup(loaded.view?.opportunity.groupId ?? null);
   return (

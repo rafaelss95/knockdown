@@ -1,12 +1,12 @@
 import type { InferOutput } from 'valibot';
 import type { LotJudgment } from '#source/application/lot-judgment';
 import type { LotRecords } from '#source/application/lot-records';
-import type { DealMember, Opportunity, StoredDebt } from '#source/application/ports';
+import type { DealMember, Opportunity, StoredDebt } from '#source/application/stored-records';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { GroupProblem, Member } from '#source/domain/group';
 import type { FieldView } from '#source/domain/lot-evidence';
 import type { ReviewSubject } from '#source/domain/review';
-import type { analyzedTaskSchema } from '#source/domain/tasks';
+import type { analyzedTaskSchema, OpportunityFacts } from '#source/domain/tasks';
 import { calendarDateOf } from '#source/domain/calendar';
 import { CostLineKind } from '#source/domain/cost-line';
 import { hasPropertyTaxDebt } from '#source/domain/debt';
@@ -27,9 +27,9 @@ export function openWork(
   opportunity: Opportunity,
   records: LotRecords,
   judged: LotJudgment,
-  fields: readonly FieldView[],
+  fields: ReadonlyArray<FieldView>,
 ): OpenWork {
-  const { debts, members, reviews, saleTerms } = records;
+  const { debts, members, reviews } = records;
   const answers = applicableAnswers(records.answers, opportunity.lot.saleType);
   const problems =
     members.length > 0 ? groupProblems(domainMembers(members), opportunity.shareMode) : [];
@@ -46,25 +46,12 @@ export function openWork(
     reviews.map((entry) => entry.review),
   );
   const tasks = derivedTasks({
-    bidderId: members.find((member) => member.role === MemberRole.BIDDER)?.personId ?? null,
+    ...opportunityFacts(opportunity, records),
     concerns: concernsOf(answers),
     conflictingFields: conflictingFields(fields),
     groupProblems: problems,
-    hasAuctionDates: (saleTerms?.terms.stages ?? []).length > 0,
-    hasNoticeLink: opportunity.noticeLink.length > 0,
-    hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
-    hasSourceLink: opportunity.lot.link.length > 0,
-    lotOwnerId: opportunity.createdBy,
     missingInputs: missingInputs(judged.scenario),
     needsPropertyTaxCheck: !isPropertyTaxChecked(debts, answers),
-    needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
-    needsSaleTermsCheck:
-      saleTerms != null &&
-      needsFreshCheck(
-        saleTerms.terms,
-        calendarDateOf(saleTerms.checkedAt),
-        calendarDateOf(records.now),
-      ),
     professionsToAsk: professionsToAsk(uncovered),
   });
   return {
@@ -82,7 +69,26 @@ export function openWork(
   };
 }
 
-export function domainMembers(members: readonly DealMember[]): Member[] {
+function opportunityFacts(
+  opportunity: Opportunity,
+  { members, now, saleTerms }: LotRecords,
+): OpportunityFacts {
+  const bidder = members.find((member) => member.role === MemberRole.BIDDER);
+  return {
+    bidderId: bidder?.personId ?? null,
+    hasAuctionDates: (saleTerms?.terms.stages ?? []).length > 0,
+    hasNoticeLink: opportunity.noticeLink.length > 0,
+    hasPropertyRecordLink: opportunity.propertyRecordLink.length > 0,
+    hasSourceLink: opportunity.lot.link.length > 0,
+    lotOwnerId: opportunity.createdBy,
+    needsPurchaseStructure: members.length > 1 && opportunity.purchaseStructure == null,
+    needsSaleTermsCheck:
+      saleTerms != null &&
+      needsFreshCheck(saleTerms.terms, calendarDateOf(saleTerms.checkedAt), calendarDateOf(now)),
+  };
+}
+
+export function domainMembers(members: ReadonlyArray<DealMember>): Member[] {
   return members.map((member) => ({
     maximumContributionInCents: member.maximumContributionInCents,
     role: member.role,
@@ -91,8 +97,8 @@ export function domainMembers(members: readonly DealMember[]): Member[] {
 }
 
 function isPropertyTaxChecked(
-  debts: readonly StoredDebt[],
-  answers: readonly ChecklistAnswer[],
+  debts: ReadonlyArray<StoredDebt>,
+  answers: ReadonlyArray<ChecklistAnswer>,
 ): boolean {
   return (
     hasPropertyTaxDebt(debts.map((entry) => entry.debt)) ||
@@ -105,9 +111,9 @@ function isPropertyTaxChecked(
 }
 
 type OpenWork = {
-  answers: readonly ChecklistAnswer[];
-  groupProblems: readonly GroupProblem[];
-  neededReviews: readonly ReviewSubject[];
-  tasks: readonly InferOutput<typeof analyzedTaskSchema>[];
-  uncoveredReviews: readonly ReviewSubject[];
+  answers: ReadonlyArray<ChecklistAnswer>;
+  groupProblems: ReadonlyArray<GroupProblem>;
+  neededReviews: ReadonlyArray<ReviewSubject>;
+  tasks: ReadonlyArray<InferOutput<typeof analyzedTaskSchema>>;
+  uncoveredReviews: ReadonlyArray<ReviewSubject>;
 };

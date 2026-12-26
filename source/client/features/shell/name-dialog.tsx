@@ -8,11 +8,10 @@ import { PenIcon } from '#source/client/design-system/icon';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 
-const NameFields = lazy(async () =>
-  import('#source/client/features/shell/name-fields').then((module) => ({
-    default: module.NameFields,
-  })),
-);
+const NameFields = lazy(async () => {
+  const { NameFields: shown } = await import('#source/client/features/shell/name-fields');
+  return { default: shown };
+});
 
 export function NameDialog(props: NameDialogProps): ReactNode {
   const action = useViewAction(props.onRenamed);
@@ -22,7 +21,7 @@ export function NameDialog(props: NameDialogProps): ReactNode {
       isSaving={action.isSaving()}
       isTriggerIconOnly
       onClose={props.onClosed}
-      onSubmit={async (form) =>
+      onSubmit={(form) =>
         action.run(async () => {
           const view = await renameMe({ displayName: formText(form, 'displayName') });
           return view.person;

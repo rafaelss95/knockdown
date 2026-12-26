@@ -28,15 +28,15 @@ const WHOLE_IN_BASIS_POINTS = 10_000;
 test('measures the pilot from the triage moves, the scenarios, and the bids', async () => {
   const { first, opportunity, people, ports } = await referenceDeal();
   for (const person of people) {
-    await castVote(ports, person, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+    await castVote(ports, person, opportunity.id, {
+      choice: VoteChoice.FOR,
+      subject: DecisionSubject.TRIAGE,
+    });
   }
-  await recordBid(
-    ports,
-    first,
-    opportunity.id,
-    POCKET_LIMIT_IN_CENTS * DOUBLE,
-    BidProgressStatus.PLANNED,
-  );
+  await recordBid(ports, first, opportunity.id, {
+    amountInCents: POCKET_LIMIT_IN_CENTS * DOUBLE,
+    progressStatus: BidProgressStatus.PLANNED,
+  });
   const metrics = await groupPilotMetrics(ports, first, opportunity.groupId);
   expect(metrics).toMatchObject({
     bidsAboveCeilingCount: 1,
@@ -55,13 +55,19 @@ test('counts the inputs of the decided lots and only the first triage of each lo
     targetProfitInCents: 0,
   });
   for (const person of people) {
-    await castVote(ports, person, opportunity.id, DecisionSubject.TRIAGE, VoteChoice.FOR);
+    await castVote(ports, person, opportunity.id, {
+      choice: VoteChoice.FOR,
+      subject: DecisionSubject.TRIAGE,
+    });
   }
   await undoAutomaticMove(ports, first, opportunity.id);
   await resumeAutomaticMoves(ports, first, opportunity.id);
   const inAnalysis = await groupPilotMetrics(ports, first, opportunity.groupId);
   expect(inAnalysis.confirmedInputShareInBasisPoints).toBeNull();
-  expect(inAnalysis.weeklyTriageCounts.at(-1)).toEqual({ count: 1, weekStart: CURRENT_WEEK_START });
+  expect(inAnalysis.weeklyTriageCounts.at(-1)).toStrictEqual({
+    count: 1,
+    weekStart: CURRENT_WEEK_START,
+  });
   await updateDocuments(ports, first, opportunity.id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,

@@ -1,4 +1,5 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import { joinDeal, updateDealMember } from '#source/application/deal';
 import { saveSaleTerms } from '#source/application/sale-terms';
 import {
@@ -48,7 +49,7 @@ export async function referenceDeal(): Promise<ReferenceDeal> {
   for (const line of stored?.costLines ?? []) {
     await removeCostLine(ports, first, opportunity.id, line.id);
   }
-  await saveCostLine(ports, first, opportunity.id, aggregateLine(), null);
+  await saveCostLine(ports, first, opportunity.id, { costLineId: null, line: aggregateLine() });
   const contributions = [
     FIRST_CONTRIBUTION_IN_CENTS,
     SECOND_CONTRIBUTION_IN_CENTS,
@@ -76,27 +77,24 @@ export async function voteToEnterAuction(entry: AuctionEntry): Promise<void> {
     stages: [{ minimumPriceInCents: null, startsAt: '10:00', startsOn: entry.auctionDate }],
   });
   for (const person of entry.people) {
-    await castVote(
-      entry.ports,
-      person,
-      entry.opportunity.id,
-      DecisionSubject.ENTER_AUCTION,
-      VoteChoice.FOR,
-    );
+    await castVote(entry.ports, person, entry.opportunity.id, {
+      choice: VoteChoice.FOR,
+      subject: DecisionSubject.ENTER_AUCTION,
+    });
   }
 }
 
 type AuctionEntry = {
   auctionDate: string;
   opportunity: Opportunity;
-  people: readonly Person[];
+  people: ReadonlyArray<Person>;
   ports: Ports;
 };
 
 export type ReferenceDeal = {
   first: Person;
   opportunity: Opportunity;
-  people: readonly Person[];
+  people: ReadonlyArray<Person>;
   ports: Ports;
   second: Person;
   third: Person;

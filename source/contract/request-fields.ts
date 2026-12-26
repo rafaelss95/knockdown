@@ -1,4 +1,21 @@
-import type { EnumValues, GenericSchema, InferOutput } from 'valibot';
+import type {
+  ArraySchema,
+  BooleanSchema,
+  EnumSchema,
+  EnumValues,
+  GenericSchema,
+  InferOutput,
+  MaxLengthAction,
+  MaxValueAction,
+  MinValueAction,
+  NullishSchema,
+  NumberSchema,
+  SafeIntegerAction,
+  SchemaWithFallback,
+  SchemaWithPipe,
+  StringSchema,
+  TrimAction,
+} from 'valibot';
 import {
   array,
   boolean,
@@ -26,7 +43,7 @@ import {
 
 export const BODY_PROBLEM = 'request-body';
 
-export function textField(kind: TextKind, problem: string = textLimits[kind].problem) {
+export function textField(kind: TextKind, problem: string = textLimits[kind].problem): TextField {
   return pipe(
     nullish(string(BODY_PROBLEM), ''),
     trim(),
@@ -38,7 +55,7 @@ export function numberField(
   kind: NumberKind,
   missing: string,
   problem: string = numberLimits[kind].problem,
-) {
+): NumberField {
   const range = numberLimits[kind];
   return pipe(
     number(missing),
@@ -51,7 +68,7 @@ export function numberField(
 export function optionalNumberField(
   kind: NumberKind,
   problem: string = numberLimits[kind].problem,
-) {
+): NullishSchema<NumberField, null> {
   return nullish(numberField(kind, BODY_PROBLEM, problem), null);
 }
 
@@ -59,34 +76,40 @@ export function defaultNumberField(
   kind: NumberKind,
   defaultValue: number,
   problem: string = numberLimits[kind].problem,
-) {
+): NullishSchema<NumberField, number> {
   return nullish(numberField(kind, BODY_PROBLEM, problem), defaultValue);
 }
 
-export function enumField<Members extends EnumMembers>(members: Members, problem: string) {
+export function enumField<Members extends EnumMembers>(
+  members: Members,
+  problem: string,
+): EnumSchema<Members, string> {
   return enum_(members, problem);
 }
 
-export function optionalEnumField<Members extends EnumMembers>(members: Members) {
+export function optionalEnumField<Members extends EnumMembers>(
+  members: Members,
+): SchemaWithFallback<NullishSchema<EnumSchema<Members, undefined>, null>, null> {
   return fallback(nullish(enum_(members), null), null);
 }
 
 export function defaultEnumField<Members extends EnumMembers>(
   members: Members,
   defaultValue: EnumValues<Members>,
-) {
+): DefaultEnumField<Members> {
   return fallback(nullish(enum_(members), defaultValue), defaultValue);
 }
 
-export function checkField() {
+export function checkField(): NullishSchema<BooleanSchema<typeof BODY_PROBLEM>, false> {
   return nullish(boolean(BODY_PROBLEM), false);
 }
 
 export function listField<Item extends GenericSchema>(
   item: Item,
   problem: string = LimitProblem.LIST,
-) {
-  return pipe(nullish(array(item, BODY_PROBLEM), []), maxLength(MAXIMUM_LIST_LENGTH, problem));
+): ListField<Item> {
+  const list = nullish(array(item, BODY_PROBLEM), []);
+  return pipe(list, maxLength(MAXIMUM_LIST_LENGTH, problem));
 }
 
 export function requestReader<Schema extends GenericSchema, Request>(
@@ -128,8 +151,37 @@ function absentFields(schema: GenericSchema): Readonly<Record<string, null>> {
   return Object.fromEntries(Object.keys(schema.entries).map((name) => [name, null]));
 }
 
+export type DefaultEnumField<Members extends EnumMembers> = SchemaWithFallback<
+  NullishSchema<EnumSchema<Members, undefined>, EnumValues<Members>>,
+  EnumValues<Members>
+>;
+
 type EnumMembers = Readonly<Record<string, string>>;
+
+type ListField<T extends GenericSchema> = SchemaWithPipe<
+  readonly [
+    NullishSchema<ArraySchema<T, typeof BODY_PROBLEM>, readonly []>,
+    MaxLengthAction<InferOutput<T>[], typeof MAXIMUM_LIST_LENGTH, string>,
+  ]
+>;
+
+type NumberField = SchemaWithPipe<
+  readonly [
+    NumberSchema<string>,
+    SafeIntegerAction<number, typeof BODY_PROBLEM>,
+    MinValueAction<number, number, string>,
+    MaxValueAction<number, number, string>,
+  ]
+>;
 
 export type RequestReader<Request> = ((value: unknown) => Request) & SchemaCarrier;
 
 type SchemaCarrier = { schema: GenericSchema };
+
+export type TextField = SchemaWithPipe<
+  readonly [
+    NullishSchema<StringSchema<typeof BODY_PROBLEM>, ''>,
+    TrimAction,
+    MaxLengthAction<string, number, string>,
+  ]
+>;

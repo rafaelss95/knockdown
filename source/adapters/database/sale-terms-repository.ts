@@ -1,5 +1,10 @@
 import type { Database, Row } from '#source/adapters/database/database';
-import type { AuditStamp, CheckedSaleTerms, SaleTermsRepository } from '#source/application/ports';
+import type {
+  AuditStamp,
+  CheckedSaleTerms,
+  SaleTermsRepository,
+  SaleTermsVersion,
+} from '#source/application/ports';
 import type { AuctionStage, SaleTerms } from '#source/domain/sale-terms';
 import {
   enumColumn,
@@ -16,14 +21,14 @@ const CHECKED_TERMS =
 
 export function saleTermsRepository(database: Database): SaleTermsRepository {
   return {
-    checked: async (opportunityId) => {
+    checked: async (opportunityId): Promise<CheckedSaleTerms | null> => {
       const row = await database
         .prepare(`${CHECKED_TERMS} WHERE opportunity_id = ?`)
         .bind(opportunityId)
         .first();
       return row == null ? null : checkedFrom(row);
     },
-    checkedForGroup: async (groupId) => {
+    checkedForGroup: async (groupId): Promise<ReadonlyMap<string, CheckedSaleTerms>> => {
       const { results } = await database
         .prepare(`${CHECKED_TERMS} WHERE opportunity_id IN (${GROUP_OPPORTUNITIES})`)
         .bind(groupId)
@@ -32,7 +37,7 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
         results.map((row) => [textColumn(row, 'opportunity_id'), checkedFrom(row)] as const),
       );
     },
-    history: async (opportunityId) => {
+    history: async (opportunityId): Promise<ReadonlyArray<SaleTermsVersion>> => {
       const { results } = await database
         .prepare(
           'SELECT sale_terms_versions.*, people.display_name FROM sale_terms_versions JOIN people ON people.id = sale_terms_versions.created_by WHERE opportunity_id = ? ORDER BY sale_terms_versions.id',
@@ -45,7 +50,7 @@ export function saleTermsRepository(database: Database): SaleTermsRepository {
         terms: termsFrom(row),
       }));
     },
-    save: async (opportunityId, terms, stamp) => {
+    save: async (opportunityId, terms, stamp): Promise<void> => {
       const current = database
         .prepare(
           'INSERT INTO sale_terms (opportunity_id, auctioneer, stages, commission_rule, payment_rules, financing_acceptance, fgts_acceptance, occupancy, declared_debts, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id) DO UPDATE SET auctioneer = excluded.auctioneer, stages = excluded.stages, commission_rule = excluded.commission_rule, payment_rules = excluded.payment_rules, financing_acceptance = excluded.financing_acceptance, fgts_acceptance = excluded.fgts_acceptance, occupancy = excluded.occupancy, declared_debts = excluded.declared_debts, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',
@@ -101,7 +106,7 @@ function termsRow(
   opportunityId: string,
   terms: SaleTerms,
   stamp: AuditStamp,
-): readonly (number | string | null)[] {
+): ReadonlyArray<number | string | null> {
   return [
     opportunityId,
     terms.auctioneer,

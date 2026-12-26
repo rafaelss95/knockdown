@@ -17,7 +17,7 @@ const TEST_PATH = 'tests/client/lots.test.tsx';
 
 test('learns the words of the copy and leaves out its keys and the shared words', () => {
   const vocabulary = copyVocabulary([COPY_SOURCE]);
-  expect([...vocabulary].toSorted()).toEqual(['diga', 'edital', 'lote', 'motivo', 'salvar']);
+  expect([...vocabulary].toSorted()).toStrictEqual(['diga', 'edital', 'lote', 'motivo', 'salvar']);
 });
 
 test('flags a query, an assertion, a pattern, or a title that names the copy', () => {
@@ -34,7 +34,7 @@ test('flags a query, an assertion, a pattern, or a title that names the copy', (
     ].join('\n'),
     vocabulary,
   );
-  expect(problems).toEqual([
+  expect(problems).toStrictEqual([
     'tests/client/lots.test.tsx:1 names the visible text "clicks Salvar" in place of the copy; take it from the copy or name the test data in a constant',
     'tests/client/lots.test.tsx:2 names the visible text "Salvar lote" in place of the copy; take it from the copy or name the test data in a constant',
     'tests/client/lots.test.tsx:3 names the visible text "Diga o motivo." in place of the copy; take it from the copy or name the test data in a constant',
@@ -62,7 +62,7 @@ test('lets test data, links, module paths, keys, and shared words through', () =
     ].join('\n'),
     vocabulary,
   );
-  expect(problems).toEqual([]);
+  expect(problems).toStrictEqual([]);
 });
 
 test('reads the copy and the client tests of the repository', () => {
@@ -72,7 +72,7 @@ test('reads the copy and the client tests of the repository', () => {
     'tests/checks/lots.test.ts': "screen.getByText('Venda direta');",
     'tests/client/lots.test.tsx': "screen.getByText('Venda direta');",
   });
-  expect(testTextProblems(root)).toEqual([
+  expect(testTextProblems(root)).toStrictEqual([
     'tests/client/lots.test.tsx:1 names the visible text "Venda direta" in place of the copy; take it from the copy or name the test data in a constant',
   ]);
 });

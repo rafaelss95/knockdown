@@ -1,15 +1,5 @@
 import type { InferOutput } from 'valibot';
-import {
-  array,
-  boolean,
-  intersect,
-  nullable,
-  number,
-  object,
-  pipe,
-  readonly,
-  string,
-} from 'valibot';
+import { boolean, intersect, nullable, number, object, string } from 'valibot';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
 import type { GroupSimulation, SimulatedGroup } from '#source/application/group-simulation';
 import type { ImportHistory } from '#source/application/import-history';
@@ -18,8 +8,8 @@ import type { ListingReading, ListingRequest } from '#source/application/listing
 import type { SelectionResult } from '#source/application/lot-archive';
 import type { NotificationList } from '#source/application/notifications';
 import type { LinkUpdate } from '#source/application/opportunities';
-import type { GroupAssumptions, GroupRule, StoredInputs } from '#source/application/ports';
 import type { LotView } from '#source/application/scenario-editing';
+import type { GroupAssumptions, GroupRule, StoredInputs } from '#source/application/stored-records';
 import type { groupNameForm, memberForm } from '#source/contract/forms';
 import type { BidProgressStatus, BidTerms } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
@@ -45,33 +35,36 @@ import { listFilterSchema, listRangesSchema } from '#source/application/list-fil
 import { importSummarySchema } from '#source/application/list-import';
 import { funnelLotSchema, listedLotSchema } from '#source/application/listed-lots';
 import { groupDetailsSchema } from '#source/application/people';
-import { opportunitySchema, personSchema, purchaseGroupSchema } from '#source/application/ports';
 import { lotViewSchema } from '#source/application/scenario-editing';
+import {
+  opportunitySchema,
+  personSchema,
+  purchaseGroupSchema,
+} from '#source/application/stored-records';
 import { decisionViewSchema, groupDecisionPlaceSchema } from '#source/application/votes';
+import { listSchema } from '#source/domain/list-schema';
 import { knownPlaceSchema } from '#source/domain/neighborhood';
 import { pilotMetricsSchema } from '#source/domain/pilot-metrics';
 import { postalAddressSchema } from '#source/domain/place';
 
 export const accountDeletionViewSchema = object({
-  blockingGroupNames: pipe(array(string()), readonly()),
-  soloGroupNames: pipe(array(string()), readonly()),
+  blockingGroupNames: listSchema(string()),
+  soloGroupNames: listSchema(string()),
 });
-export const apiErrorSchema = object({ problems: pipe(array(string()), readonly()) });
-export const bidsViewSchema = object({ bids: pipe(array(groupBidSchema), readonly()) });
+export const apiErrorSchema = object({ problems: listSchema(string()) });
+export const bidsViewSchema = object({ bids: listSchema(groupBidSchema) });
 export const settingsViewSchema = object({
   assumedLotCount: number(),
-  decisions: pipe(array(intersect([decisionViewSchema, groupDecisionPlaceSchema])), readonly()),
+  decisions: listSchema(intersect([decisionViewSchema, groupDecisionPlaceSchema])),
   details: groupDetailsSchema,
-  invitations: pipe(array(pendingInvitationSchema), readonly()),
+  invitations: listSchema(pendingInvitationSchema),
   isAdmin: boolean(),
   metrics: pilotMetricsSchema,
 });
-export const citiesViewSchema = object({ cities: pipe(array(string()), readonly()) });
+export const citiesViewSchema = object({ cities: listSchema(string()) });
 export const createdGroupSchema = object({ group: purchaseGroupSchema });
 export const createdLotSchema = object({ opportunity: opportunitySchema });
-export const invitationsViewSchema = object({
-  invitations: pipe(array(receivedInvitationSchema), readonly()),
-});
+export const invitationsViewSchema = object({ invitations: listSchema(receivedInvitationSchema) });
 export const dossierViewSchema = object({
   generatedAt: string(),
   generatedBy: string(),
@@ -79,23 +72,19 @@ export const dossierViewSchema = object({
 });
 const rejectedLineSchema = object({ lineNumber: number(), problem: string() });
 export const importResultViewSchema = object({
-  rejectedRows: pipe(array(rejectedLineSchema), readonly()),
+  rejectedRows: listSchema(rejectedLineSchema),
   summary: importSummarySchema,
 });
 export const funnelViewSchema = object({
-  discards: pipe(array(discardNoteSchema), readonly()),
+  discards: listSchema(discardNoteSchema),
   group: purchaseGroupSchema,
   isAdmin: boolean(),
-  items: pipe(array(funnelLotSchema), readonly()),
+  items: listSchema(funnelLotSchema),
 });
 const lotListViewSchema = object({
   filter: listFilterSchema,
-  page: object({
-    items: pipe(array(listedLotSchema), readonly()),
-    pageCount: number(),
-    pageNumber: number(),
-  }),
-  places: pipe(array(knownPlaceSchema), readonly()),
+  page: object({ items: listSchema(listedLotSchema), pageCount: number(), pageNumber: number() }),
+  places: listSchema(knownPlaceSchema),
   ranges: listRangesSchema,
   totalCount: number(),
 });
@@ -107,26 +96,24 @@ export const groupLotsViewSchema = object({
   list: lotListViewSchema,
 });
 export const groupsViewSchema = object({
-  groups: pipe(array(purchaseGroupSchema), readonly()),
+  groups: listSchema(purchaseGroupSchema),
   pendingInvitationCount: number(),
   person: personSchema,
 });
 export const keptImportFileViewSchema = object({ fileId: string() });
 const listSearchViewSchema = object({ id: string(), name: string(), query: string() });
-export const listSearchesViewSchema = object({
-  searches: pipe(array(listSearchViewSchema), readonly()),
-});
-export const neighborhoodsViewSchema = object({ neighborhoods: pipe(array(string()), readonly()) });
+export const listSearchesViewSchema = object({ searches: listSchema(listSearchViewSchema) });
+export const neighborhoodsViewSchema = object({ neighborhoods: listSchema(string()) });
 export const postalAddressViewSchema = object({ address: nullable(postalAddressSchema) });
 export const personViewSchema = object({ person: personSchema });
 export const importPartViewSchema = object({
   changed: number(),
   created: number(),
-  listedIdentifiers: pipe(array(string()), readonly()),
+  listedIdentifiers: listSchema(string()),
   problem: nullable(string()),
-  rejectedRows: pipe(array(rejectedLineSchema), readonly()),
+  rejectedRows: listSchema(rejectedLineSchema),
   skipped: number(),
-  states: pipe(array(string()), readonly()),
+  states: listSchema(string()),
   unchanged: number(),
 });
 export const settleViewSchema = object({ moved: number() });
@@ -175,18 +162,18 @@ export type ImportFinishRequest = {
   changed: number;
   created: number;
   fileId: string;
-  listedIdentifiers: readonly string[];
+  listedIdentifiers: ReadonlyArray<string>;
   origin: string;
-  rejectedRows: readonly RejectedLine[];
+  rejectedRows: ReadonlyArray<RejectedLine>;
   skipped: number;
-  states: readonly string[];
+  states: ReadonlyArray<string>;
   unchanged: number;
 };
 
 export type ImportPartRequest = {
   firstLineNumber: number;
-  head: readonly string[];
-  lines: readonly string[];
+  head: ReadonlyArray<string>;
+  lines: ReadonlyArray<string>;
   origin: string;
 };
 
@@ -206,7 +193,7 @@ export type DisplayNameRequest = { displayName: string };
 
 export type NotificationsView = NotificationList;
 
-export type LotSelectionRequest = { opportunityIds: readonly string[] };
+export type LotSelectionRequest = { opportunityIds: ReadonlyArray<string> };
 
 export type MoveRequest = { reason: string; to: FunnelColumn };
 

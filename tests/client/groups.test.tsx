@@ -1,15 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { createGroup, groupsOf, signIn } from '#source/application/people';
-import { copy, pageTitle, problemTexts } from '#source/client/copy';
+import { copy, pageTitle } from '#source/client/copy';
 import { homePath } from '#source/client/paths';
-import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   groupsSubtitleText,
   joinedToastText,
   pendingInvitationsText,
   receivedInvitationText,
-} from '#source/client/texts/sentences';
+} from '#source/client/texts/group-texts';
+import { problemTexts } from '#source/client/texts/problem-texts';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { createdGroupSchema } from '#source/contract/api';
 import { invitationsAddress } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
@@ -30,6 +31,7 @@ import {
   sampleCity,
   sampleGroupName,
 } from '#tests/support/fake';
+import { required } from '#tests/support/required';
 
 const CITY_GROUP_NAME = `${partnersGroupName} de ${sampleCity}`;
 const INVITEE_EMAIL = 'invitee@example.test';
@@ -43,6 +45,7 @@ async function openedGroupCreation(): Promise<HTMLElement> {
   await screen.findByText(copy.group.empty);
   return openDialog(document.body, copy.group.create);
 }
+
 test('lists no group at first and explains how to start', async () => {
   serveLocalWorker();
   openApplication('/groups');
@@ -56,7 +59,7 @@ test('lists no group at first and explains how to start', async () => {
   );
   expect(within(dialog).getByText(copy.group.createHelp)).toBeVisible();
   expect(document.title).toBe(pageTitle(copy.group.title));
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('lists the groups of the person with a link to each one', async () => {
@@ -83,14 +86,14 @@ test('creates a group and opens its page', async () => {
   await expect(screen.findByText(copy.group.created)).resolves.toBeVisible();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   const [group] = await groupsOf(worker.ports, owner);
-  expect(window.location.pathname).toBe(`/groups/${group?.id ?? ''}/settings`);
+  expect(location.pathname).toBe(`/groups/${required(group?.id)}/settings`);
   const pageRequests = worker.requests.filter((request) => request !== 'GET /api/notifications');
-  expect(pageRequests.slice(0, FIRST_REQUEST_COUNT)).toEqual([
+  expect(pageRequests.slice(0, FIRST_REQUEST_COUNT)).toStrictEqual([
     'GET /api/groups',
     'POST /api/groups',
   ]);
-  expect(pageRequests.slice(FIRST_REQUEST_COUNT).toSorted()).toEqual(
-    ['GET /api/groups', `GET /api/groups/${group?.id ?? ''}/settings`].toSorted(),
+  expect(pageRequests.slice(FIRST_REQUEST_COUNT).toSorted()).toStrictEqual(
+    ['GET /api/groups', `GET /api/groups/${required(group?.id)}/settings`].toSorted(),
   );
 });
 
@@ -99,19 +102,19 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   const dialog = await openedGroupCreation();
   const field = within(dialog).getByLabelText(copy.group.name);
   typeInto(field, '   ');
-  fireEvent.submit(field.closest('form') ?? field);
+  fireEvent.submit(required(field.closest('form')));
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['group-name'] ?? '',
+    required(problemTexts['group-name']),
   );
   expect(within(dialog).getByRole('button', { name: copy.action.save })).toBeEnabled();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('opens the groups from the start page when the person has none', async () => {
   serveLocalWorker();
   openApplication('/');
   await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
-  expect(window.location.pathname).toBe('/groups');
+  expect(location.pathname).toBe('/groups');
 });
 
 test('asks before discarding a typed form and shows the save in progress', async () => {
@@ -123,7 +126,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   typeInto(within(again).getByLabelText(copy.group.name), screenCopy.member.partners);
   fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
   const ask = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   await keepEditing(ask);
   expect(within(again).getByLabelText(copy.group.name)).toHaveValue(screenCopy.member.partners);
   fireEvent.keyDown(within(again).getByLabelText(copy.group.name), { key: 'Escape' });
@@ -175,8 +178,8 @@ test('joins a group with an invitation and declines another', async () => {
       withAnyShortDate((date) => receivedInvitationText(OWNER_NAME, 1, date)),
     ),
   ).toHaveLength(INVITATION_COUNT);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const lagarto = within(join).getByText(coastCity).closest('li') ?? join;
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
+  const lagarto = required(within(join).getByText(coastCity).closest('li'));
   fireEvent.click(within(lagarto).getByRole('button', { name: screenCopy.invitation.decline }));
   await expect(screen.findByText(screenCopy.invitation.declined)).resolves.toBeVisible();
   await waitFor(() => {
@@ -187,7 +190,7 @@ test('joins a group with an invitation and declines another', async () => {
   await expect(
     screen.findByRole('heading', { level: 1, name: sampleGroupName }),
   ).resolves.toBeVisible();
-  expect(window.location.pathname).toBe(`${firstGroupPath.replace('/api', '')}/settings`);
+  expect(location.pathname).toBe(`${firstGroupPath.replace('/api', '')}/settings`);
 });
 
 test('opens the pending invitations as soon as the invited person enters', async () => {
@@ -198,7 +201,7 @@ test('opens the pending invitations as soon as the invited person enters', async
   await expect(
     screen.findByRole('dialog', { name: screenCopy.invitation.join }),
   ).resolves.toBeVisible();
-  expect(`${window.location.pathname}${window.location.search}`).toBe(invitationsAddress());
+  expect(`${location.pathname}${location.search}`).toBe(invitationsAddress());
 });
 
 test('says when the account has no invitation', async () => {

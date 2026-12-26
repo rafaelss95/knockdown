@@ -46,8 +46,10 @@ export function Select(props: SelectProps): ReactNode {
 
 export function MultipleSelect(props: MultipleSelectProps): ReactNode {
   const markEdited = useFormEdit();
-  const [draft, setDraft] = useState<readonly string[] | null>(null);
-  const [chosenValues, setChosenValues] = useState<readonly string[]>(props.defaultValues ?? []);
+  const [draft, setDraft] = useState<ReadonlyArray<string> | null>(null);
+  const [chosenValues, setChosenValues] = useState<ReadonlyArray<string>>(
+    props.defaultValues ?? [],
+  );
   return (
     <BaseSelect.Root
       items={props.options}
@@ -150,7 +152,7 @@ function SelectList(props: SelectListProps): ReactNode {
   );
 }
 
-function shownText(props: SelectProps, values: readonly string[]): string {
+function shownText(props: SelectProps, values: ReadonlyArray<string>): string {
   if (props.summary != null) {
     return props.summary(values);
   }
@@ -159,9 +161,9 @@ function shownText(props: SelectProps, values: readonly string[]): string {
 }
 
 export function labelsOf(
-  options: readonly SelectOption[],
-  values: readonly string[],
-): readonly string[] {
+  options: ReadonlyArray<SelectOption>,
+  values: ReadonlyArray<string>,
+): ReadonlyArray<string> {
   const labels: string[] = [];
   for (const option of options) {
     if (values.includes(option.value)) {
@@ -171,32 +173,32 @@ export function labelsOf(
   return labels;
 }
 
-function textsOf(values: readonly unknown[]): readonly string[] {
+function textsOf(values: ReadonlyArray<unknown>): ReadonlyArray<string> {
   return values.filter((value) => typeof value === 'string');
 }
 
 export type SelectOption = { label: string; value: string };
 
 export type MultipleChoiceProps = {
-  defaultValues?: readonly string[] | undefined;
+  defaultValues?: ReadonlyArray<string> | undefined;
   name: string;
-  onChange?: ((values: readonly string[]) => void) | undefined;
-  options: readonly SelectOption[];
-  summary: (values: readonly string[]) => string;
-  values?: readonly string[] | undefined;
+  onChange?: ((values: ReadonlyArray<string>) => void) | undefined;
+  options: ReadonlyArray<SelectOption>;
+  summary: (values: ReadonlyArray<string>) => string;
+  values?: ReadonlyArray<string> | undefined;
 };
 
 type MultipleSelectProps = MultipleChoiceProps & MultipleTriggerProps;
 
 type MultipleTriggerProps = {
-  badge?: ((values: readonly string[]) => string | null) | undefined;
+  badge?: ((values: ReadonlyArray<string>) => string | null) | undefined;
   id?: string | undefined;
   isActive?: boolean | undefined;
   label?: string | undefined;
   look?: SelectLook | undefined;
 };
 
-type SelectListProps = { isMultiple?: boolean | undefined; options: readonly SelectOption[] };
+type SelectListProps = { isMultiple?: boolean | undefined; options: ReadonlyArray<SelectOption> };
 
 type SelectProps = {
   defaultValue?: string | undefined;
@@ -207,9 +209,9 @@ type SelectProps = {
   look?: SelectLook | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
-  options: readonly SelectOption[];
+  options: ReadonlyArray<SelectOption>;
   placeholder?: string | undefined;
-  summary?: ((values: readonly string[]) => string) | undefined;
+  summary?: ((values: ReadonlyArray<string>) => string) | undefined;
   value?: string | undefined;
 };
 

@@ -108,7 +108,11 @@ type BrandLinkProps = {
   name: string;
 };
 
-type NavigationProps = { label: string; links: readonly NavigationLink[]; look: NavigationLook };
+type NavigationProps = {
+  label: string;
+  links: ReadonlyArray<NavigationLink>;
+  look: NavigationLook;
+};
 
 type OfflineBannerProps = { children: ReactNode };
 

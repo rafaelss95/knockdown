@@ -1,6 +1,6 @@
 import { commitTypeTokens, isConventionalCommitSubject } from '#source/checks/commit-type';
 
-export function commitMessageProblems(text: string): readonly string[] {
+export function commitMessageProblems(text: string): ReadonlyArray<string> {
   let firstLine = '';
   for (const line of text.split('\n')) {
     firstLine = line;

@@ -30,7 +30,7 @@ import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { bidsSummaryText } from '#source/client/texts/sentences';
 
-function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
+function bidColumns(onChanged: () => void): ReadonlyArray<DataColumn<GroupBid>> {
   return [
     { label: copy.lot.name, value: (item) => <BidLot item={item} /> },
     {
@@ -69,7 +69,7 @@ function bidColumns(onChanged: () => void): readonly DataColumn<GroupBid>[] {
 export function BidsScreen(): ReactNode {
   const params = useParams();
   const groupId = params.groupId ?? '';
-  const loaded = useLoadedView(async () => loadBids(groupId), groupId);
+  const loaded = useLoadedView(() => loadBids(groupId), groupId);
   usePageTitle(copy.bid.title);
   return (
     <LoadedScreen loaded={loaded}>
@@ -132,6 +132,6 @@ function BidsContent(props: BidsContentProps): ReactNode {
   );
 }
 
-type BidListProps = { bids: readonly GroupBid[]; onChanged: () => void; view: ListView };
+type BidListProps = { bids: ReadonlyArray<GroupBid>; onChanged: () => void; view: ListView };
 
 type BidsContentProps = { onChanged: () => void; view: BidsView };

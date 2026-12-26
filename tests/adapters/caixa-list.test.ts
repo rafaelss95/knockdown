@@ -11,6 +11,7 @@ import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { LotSource, PropertyKind } from '#source/domain/lot';
 import { repositoryRoot } from '#tests/repository-root';
+import { required } from '#tests/support/required';
 
 const REJECTED_LINE_NUMBER = 8;
 const STATE_LINE_NUMBER = 2;
@@ -21,9 +22,8 @@ const PLOT_AREA_IN_SQUARE_DECIMETERS = 25_000;
 const HOUSE_AREA_IN_SQUARE_DECIMETERS = 12_000;
 
 function fixture(): string {
-  return decodeListFile(
-    readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv')),
-  );
+  const listPath = join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv');
+  return decodeListFile(readFileSync(listPath));
 }
 
 function readCaixaList(text: string): CaixaList {
@@ -35,10 +35,10 @@ test('reads every lot of the state list and rejects lines without an identifier'
   const list = fixture();
   const result = readCaixaList(list);
   expect(result.problem).toBeNull();
-  expect(result.rejectedRows).toEqual([
+  expect(result.rejectedRows).toStrictEqual([
     { lineNumber: REJECTED_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
   ]);
-  expect(result.lots.map((lot) => [lot.sourceIdentifier, lot.kind, lot.saleType])).toEqual([
+  expect(result.lots.map((lot) => [lot.sourceIdentifier, lot.kind, lot.saleType])).toStrictEqual([
     ['1000000000001', PropertyKind.APARTMENT, SaleType.DIRECT_SALE],
     ['1000000000002', PropertyKind.HOUSE, SaleType.EXTRAJUDICIAL],
     ['2000000000003', PropertyKind.COMMERCIAL, SaleType.OPEN_BIDDING],
@@ -83,19 +83,19 @@ test('reads the list in parts with the same lots and line numbers as the whole f
     lots: parts.flatMap((part) => part.lots),
     problem: null,
     rejectedRows: parts.flatMap((part) => part.rejectedRows),
-  }).toEqual(readCaixaList(fixture()));
+  }).toStrictEqual(readCaixaList(fixture()));
 });
 
 test('numbers the rows of a later part from its first line', () => {
   const head = [caixaHeadings.join(';')];
   const result = readCaixaRows(head, [';TO;CIDADE EXEMPLO;;;;;;;;'], LATER_LINE_NUMBER);
-  expect(result.rejectedRows).toEqual([
+  expect(result.rejectedRows).toStrictEqual([
     { lineNumber: LATER_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
   ]);
 });
 
 test('rejects a part whose head has no CAIXA header', () => {
-  expect(readCaixaRows(['name;value'], ['first;1'], LATER_LINE_NUMBER)).toEqual({
+  expect(readCaixaRows(['name;value'], ['first;1'], LATER_LINE_NUMBER)).toStrictEqual({
     lots: [],
     problem: ListProblem.MISSING_HEADER,
     rejectedRows: [],
@@ -106,8 +106,8 @@ test('rejects a row whose state is not two letters and says why', () => {
   const result = readCaixaList(
     `${caixaHeadings.join(';')}\n123;Tocantins;CIDADE EXEMPLO;;;;;;;;\n`,
   );
-  expect(result.lots).toEqual([]);
-  expect(result.rejectedRows).toEqual([
+  expect(result.lots).toStrictEqual([]);
+  expect(result.rejectedRows).toStrictEqual([
     { lineNumber: STATE_LINE_NUMBER, problem: RowProblem.INVALID_STATE },
   ]);
 });
@@ -117,7 +117,7 @@ test('reads Brazilian amounts', () => {
     large: brazilianAmount('1.234.567,89'),
     plain: brazilianAmount('1234,50'),
     wrong: brazilianAmount('12.34'),
-  }).toEqual({ large: 123_456_789, plain: 123_450, wrong: null });
+  }).toStrictEqual({ large: 123_456_789, plain: 123_450, wrong: null });
 });
 
 test('reads rural lots and parking spaces and leaves the rest unidentified', () => {
@@ -129,7 +129,7 @@ test('reads rural lots and parking spaces and leaves the rest unidentified', () 
     rural: kindFromDescription('imovel rural, 5.00 de area do terreno'),
     saleType: saleTypeFromText('permuta'),
     smallFarm: kindFromDescription('chacara, 1000.00 de area do terreno'),
-  }).toEqual({
+  }).toStrictEqual({
     box: PropertyKind.PARKING_SPACE,
     farm: PropertyKind.RURAL,
     garage: PropertyKind.PARKING_SPACE,
@@ -157,9 +157,11 @@ test('reads the land area of a plot when it has no built area', () => {
 
 test('reads the floor of an apartment from its address and the bathrooms when counted', () => {
   const apartmentWith = (address: string, rooms: string): Lot | null =>
-    readCaixaList(
-      fixture().replace('RUA EXEMPLO, N. 100, APTO 201', address).replace('2 qto(s),', rooms),
-    ).lots.find((lot) => lot.sourceIdentifier === '1000000000001') ?? null;
+    required(
+      readCaixaList(
+        fixture().replace('RUA EXEMPLO, N. 100, APTO 201', address).replace('2 qto(s),', rooms),
+      ).lots.find((lot) => lot.sourceIdentifier === '1000000000001'),
+    );
   expect(apartmentWith('RUA A, N. 1, APTO 201', '2 qto(s),')).toMatchObject({
     bathroomCount: null,
     floorNumber: 2,

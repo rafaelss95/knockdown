@@ -6,7 +6,7 @@ const group: TooltipGroup = { closedAtInMilliseconds: 0, shown: null };
 export class TooltipTurn {
   isClosedAway = false;
   private readonly onChange: (isOpen: boolean) => void;
-  private timer: number | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(onChange: (isOpen: boolean) => void) {
     this.onChange = onChange;
@@ -29,7 +29,7 @@ export class TooltipTurn {
 
   keep(): void {
     if (this.timer != null) {
-      window.clearTimeout(this.timer);
+      clearTimeout(this.timer);
       this.timer = null;
     }
   }
@@ -61,7 +61,7 @@ export class TooltipTurn {
 
   private schedule(work: () => void, delayInMilliseconds: number): void {
     this.keep();
-    this.timer = window.setTimeout(() => {
+    this.timer = setTimeout(() => {
       this.timer = null;
       work();
     }, delayInMilliseconds);

@@ -1,6 +1,6 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
-import type { CostLine } from '#source/domain/cost-line';
+import { enum_, nullable, number, object, string } from 'valibot';
+import type { CostLine, LineContext } from '#source/domain/cost-line';
 import {
   CostGroup,
   CostLineKind,
@@ -13,7 +13,9 @@ import {
   lineParameter,
 } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
+import { listSchema } from '#source/domain/list-schema';
 import { ratioInBasisPoints } from '#source/domain/money';
+import { totalOf } from '#source/domain/total';
 
 export enum ScenarioInput {
   COST_LINE = 'cost-line',
@@ -21,7 +23,7 @@ export enum ScenarioInput {
   SALE_PRICE = 'sale-price',
 }
 
-export function missingInputs(scenario: Scenario): readonly MissingInput[] {
+export function missingInputs(scenario: Scenario): ReadonlyArray<MissingInput> {
   const missing: MissingInput[] = [];
   if (scenario.salePriceInCents == null) {
     missing.push({ input: ScenarioInput.SALE_PRICE, label: '' });
@@ -40,7 +42,7 @@ export function missingInputs(scenario: Scenario): readonly MissingInput[] {
 
 export function evaluateScenario(scenario: Scenario, bidInCents: number): ScenarioEvaluation {
   const missing = missingInputs(scenario);
-  const salePriceInCents = scenario.salePriceInCents;
+  const { salePriceInCents } = scenario;
   if (missing.length > 0 || salePriceInCents == null) {
     return { missingInputs: missing, result: null };
   }
@@ -76,43 +78,21 @@ function calculate(
 ): ScenarioResult {
   const { costLines } = scenario;
   const context = { bidInCents, monthsToSale: scenario.monthsToSale ?? 0, salePriceInCents };
-  const lineAmountsInCents: number[] = [];
-  let itemizedInCents = 0;
-  for (const line of costLines) {
-    const amount = lineAmountBeforeTax(line, context);
-    itemizedInCents += line.isItemized ? amount : 0;
-    lineAmountsInCents.push(amount);
-  }
-  let leftToCoverInCents = itemizedInCents;
-  let costBeforeTaxInCents = 0;
-  let carryingInCents = 0;
-  for (const [index, line] of costLines.entries()) {
-    let amount = lineAmountsInCents[index] ?? 0;
-    if (isAggregateKind(line.kind)) {
-      const coveredInCents = Math.min(amount, leftToCoverInCents);
-      leftToCoverInCents -= coveredInCents;
-      amount -= coveredInCents;
-      lineAmountsInCents[index] = amount;
-    }
-    costBeforeTaxInCents += amount;
-    carryingInCents += isCarryingCost(line.group) ? amount : 0;
-  }
+  const { carryingInCents, costBeforeTaxInCents, itemizedInCents, untaxedInCents } =
+    amountsBeforeTax(costLines, context);
   const profitBeforeTaxInCents = salePriceInCents - bidInCents - costBeforeTaxInCents;
-  const taxableGainInCents = profitBeforeTaxInCents + carryingInCents;
-  let incomeTaxInCents = 0;
-  let cashBeforeSaleInCents = bidInCents;
-  for (const [index, line] of costLines.entries()) {
-    const taxInCents = incomeTaxAmount(line, taxableGainInCents);
-    const amount = (lineAmountsInCents[index] ?? 0) + taxInCents;
-    lineAmountsInCents[index] = amount;
-    incomeTaxInCents += taxInCents;
-    cashBeforeSaleInCents += isPaidBeforeSale(line.timing) ? amount : 0;
-  }
+  const taxesInCents = costLines.map((line) =>
+    incomeTaxAmount(line, profitBeforeTaxInCents + carryingInCents),
+  );
+  const incomeTaxInCents = totalOf(taxesInCents);
+  const lineAmountsInCents = untaxedInCents.map(
+    (amount, index) => amount + (taxesInCents[index] ?? 0),
+  );
   const totalCostInCents = bidInCents + costBeforeTaxInCents + incomeTaxInCents;
   const profitInCents = salePriceInCents - totalCostInCents;
   return {
     bidInCents,
-    cashBeforeSaleInCents,
+    cashBeforeSaleInCents: bidInCents + paidBeforeSale(costLines, lineAmountsInCents),
     costBeforeTaxInCents,
     incomeTaxInCents,
     itemizedInCents,
@@ -126,6 +106,47 @@ function calculate(
   };
 }
 
+function amountsBeforeTax(
+  costLines: ReadonlyArray<CostLine>,
+  context: LineContext,
+): AmountsBeforeTax {
+  const typedInCents = costLines.map((line) => lineAmountBeforeTax(line, context));
+  const itemizedInCents = totalOf(
+    typedInCents.map((amount, index) => (costLines[index]?.isItemized === true ? amount : 0)),
+  );
+  const untaxedInCents: number[] = [];
+  let leftToCoverInCents = itemizedInCents;
+  let carryingInCents = 0;
+  for (const [index, line] of costLines.entries()) {
+    const typedAmount = typedInCents[index] ?? 0;
+    const coveredInCents = isAggregateKind(line.kind)
+      ? Math.min(typedAmount, leftToCoverInCents)
+      : 0;
+    const amount = typedAmount - coveredInCents;
+    leftToCoverInCents -= coveredInCents;
+    carryingInCents += isCarryingCost(line.group) ? amount : 0;
+    untaxedInCents.push(amount);
+  }
+  return {
+    carryingInCents,
+    costBeforeTaxInCents: totalOf(untaxedInCents),
+    itemizedInCents,
+    untaxedInCents,
+  };
+}
+
+function paidBeforeSale(
+  costLines: ReadonlyArray<CostLine>,
+  amountsInCents: ReadonlyArray<number>,
+): number {
+  return totalOf(
+    amountsInCents.map((amount, index) => {
+      const line = costLines[index];
+      return line != null && isPaidBeforeSale(line.timing) ? amount : 0;
+    }),
+  );
+}
+
 export const missingInputSchema = object({ input: enum_(ScenarioInput), label: string() });
 export const scenarioResultSchema = object({
   bidInCents: number(),
@@ -133,7 +154,7 @@ export const scenarioResultSchema = object({
   costBeforeTaxInCents: number(),
   incomeTaxInCents: number(),
   itemizedInCents: number(),
-  lineAmountsInCents: pipe(array(number()), readonly()),
+  lineAmountsInCents: listSchema(number()),
   profitBeforeTaxInCents: number(),
   profitInCents: number(),
   returnOnBidInBasisPoints: nullable(number()),
@@ -142,12 +163,12 @@ export const scenarioResultSchema = object({
   totalCostInCents: number(),
 });
 export const scenarioEvaluationSchema = object({
-  missingInputs: pipe(array(missingInputSchema), readonly()),
+  missingInputs: listSchema(missingInputSchema),
   result: nullable(scenarioResultSchema),
 });
 
 export type Scenario = {
-  costLines: readonly CostLine[];
+  costLines: ReadonlyArray<CostLine>;
   monthsToSale: number | null;
   salePriceInCents: number | null;
   targetProfitInCents: number;
@@ -158,3 +179,10 @@ export type MissingInput = InferOutput<typeof missingInputSchema>;
 export type ScenarioEvaluation = InferOutput<typeof scenarioEvaluationSchema>;
 
 export type ScenarioResult = InferOutput<typeof scenarioResultSchema>;
+
+type AmountsBeforeTax = {
+  carryingInCents: number;
+  costBeforeTaxInCents: number;
+  itemizedInCents: number;
+  untaxedInCents: ReadonlyArray<number>;
+};

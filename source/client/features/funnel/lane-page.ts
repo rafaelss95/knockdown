@@ -11,7 +11,7 @@ const PAGE_STORAGE_PREFIX = 'lane:';
 export function useLanePage(
   board: FunnelBoard,
   laneId: FunnelColumn,
-  cards: readonly LaneCard[],
+  cards: ReadonlyArray<LaneCard>,
 ): ShownPage {
   const storageKey = `${PAGE_STORAGE_PREFIX}${board.groupId}:${laneId}`;
   const isReturning = useNavigationType() === NavigationType.Pop;
@@ -51,7 +51,7 @@ export function useLanePage(
 
 function storedCount(key: string): number {
   try {
-    const count = Number(window.sessionStorage.getItem(key));
+    const count = Number(sessionStorage.getItem(key));
     return Number.isInteger(count) ? Math.max(count, FIRST_CARD_COUNT) : FIRST_CARD_COUNT;
   } catch {
     return FIRST_CARD_COUNT;
@@ -60,14 +60,14 @@ function storedCount(key: string): number {
 
 function saveCount(key: string, count: number): boolean {
   try {
-    window.sessionStorage.setItem(key, String(count));
+    sessionStorage.setItem(key, String(count));
     return true;
   } catch {
     return false;
   }
 }
 
-function pageAfter(page: LanePage, cards: readonly LaneCard[], shownCount: number): LanePage {
+function pageAfter(page: LanePage, cards: ReadonlyArray<LaneCard>, shownCount: number): LanePage {
   const earlierIds = idsOf(page.cards);
   const shownIds = idsOf(page.cards.slice(0, page.shownCount));
   const nextCount = Math.max(
@@ -80,19 +80,23 @@ function pageAfter(page: LanePage, cards: readonly LaneCard[], shownCount: numbe
   return { arrivedIds: new Set(arrivedIds), cards, shownCount: nextCount };
 }
 
-function countUntil(cards: readonly LaneCard[], isSought: (id: string) => boolean): number {
+function countUntil(cards: ReadonlyArray<LaneCard>, isSought: (id: string) => boolean): number {
   return cards.findLastIndex((card) => isSought(card.item.opportunity.id)) + 1;
 }
 
-function idsOf(cards: readonly LaneCard[]): Set<string> {
+function idsOf(cards: ReadonlyArray<LaneCard>): Set<string> {
   return new Set(cards.map((card) => card.item.opportunity.id));
 }
 
-type LanePage = { arrivedIds: ReadonlySet<string>; cards: readonly LaneCard[]; shownCount: number };
+type LanePage = {
+  arrivedIds: ReadonlySet<string>;
+  cards: ReadonlyArray<LaneCard>;
+  shownCount: number;
+};
 
 type ShownPage = {
   arrivedIds: ReadonlySet<string>;
   handleEndReached: () => void;
   hasMore: boolean;
-  shown: readonly LaneCard[];
+  shown: ReadonlyArray<LaneCard>;
 };

@@ -8,6 +8,7 @@ import {
   splitByWeights,
   WHOLE_IN_BASIS_POINTS,
 } from '#source/domain/money';
+import { totalOf } from '#source/domain/total';
 import {
   REFERENCE_AGGREGATE_COST_IN_CENTS,
   REFERENCE_BID_IN_CENTS,
@@ -41,7 +42,7 @@ test('rounds a percentage of an amount half away from zero', () => {
     commission: percentageOfAmount(REFERENCE_BID_IN_CENTS, COMMISSION_IN_BASIS_POINTS),
     half: percentageOfAmount(1, HALF_IN_BASIS_POINTS),
     negativeHalf: percentageOfAmount(-1, HALF_IN_BASIS_POINTS),
-  }).toEqual({ commission: 392_784, half: 1, negativeHalf: -1 });
+  }).toStrictEqual({ commission: 392_784, half: 1, negativeHalf: -1 });
 });
 
 test('rounds ratios to basis points and refuses an empty denominator', () => {
@@ -49,7 +50,7 @@ test('rounds ratios to basis points and refuses an empty denominator', () => {
     loss: ratioInBasisPoints(-PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
     profit: ratioInBasisPoints(PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
     zero: ratioInBasisPoints(1, 0),
-  }).toEqual({ loss: -2040, profit: 2040, zero: null });
+  }).toStrictEqual({ loss: -2040, profit: 2040, zero: null });
 });
 
 test('floors and rounds big integer quotients', () => {
@@ -58,7 +59,7 @@ test('floors and rounds big integer quotients', () => {
     floorPositive: flooredQuotient(DIVIDEND, DIVISOR),
     roundNegative: roundedQuotient(-DIVIDEND, DIVISOR),
     roundPositive: roundedQuotient(DIVIDEND, DIVISOR),
-  }).toEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
+  }).toStrictEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
 });
 
 test('takes the middle amount of a list in any order', () => {
@@ -79,23 +80,23 @@ test('takes the rounded mean of the middle pair of an even list', () => {
 });
 
 test('splits the reference bid and profit with the largest remainder method', () => {
-  expect(splitByWeights(REFERENCE_BID_IN_CENTS, [1, 1, 1])).toEqual([
+  expect(splitByWeights(REFERENCE_BID_IN_CENTS, [1, 1, 1])).toStrictEqual([
     LARGER_BID_SHARE_IN_CENTS,
     SMALLER_BID_SHARE_IN_CENTS,
     SMALLER_BID_SHARE_IN_CENTS,
   ]);
-  expect(splitByWeights(PROFIT_IN_CENTS, [1, 1, 1, 1])).toEqual([
+  expect(splitByWeights(PROFIT_IN_CENTS, [1, 1, 1, 1])).toStrictEqual([
     LARGER_PROFIT_QUARTER_IN_CENTS,
     LARGER_PROFIT_QUARTER_IN_CENTS,
     LARGER_PROFIT_QUARTER_IN_CENTS,
     SMALLER_PROFIT_QUARTER_IN_CENTS,
   ]);
-  expect(splitByWeights(LOSS_IN_CENTS, [1, 1, 1])).toEqual([
+  expect(splitByWeights(LOSS_IN_CENTS, [1, 1, 1])).toStrictEqual([
     LOSS_SHARE_IN_CENTS,
     LOSS_SHARE_IN_CENTS,
     LARGER_LOSS_SHARE_IN_CENTS,
   ]);
-  expect(splitByWeights(REFERENCE_AGGREGATE_COST_IN_CENTS, [0, 1])).toEqual([
+  expect(splitByWeights(REFERENCE_AGGREGATE_COST_IN_CENTS, [0, 1])).toStrictEqual([
     0,
     REFERENCE_AGGREGATE_COST_IN_CENTS,
   ]);
@@ -146,6 +147,6 @@ test('keeps every split equal to its total', () => {
       next(MAXIMUM_RANDOM_WEIGHT),
     ];
     const parts = splitByWeights(amount, weights);
-    expect(parts.reduce((accumulator, part) => accumulator + part, 0)).toBe(amount);
+    expect(totalOf(parts)).toBe(amount);
   }
 });

@@ -28,7 +28,7 @@ const context = {
 };
 
 test('knows which kinds hold a rate', () => {
-  expect(Object.values(CostLineKind).filter((kind) => isRateKind(kind))).toEqual([
+  expect(Object.values(CostLineKind).filter((kind) => isRateKind(kind))).toStrictEqual([
     CostLineKind.INCOME_TAX,
     CostLineKind.PERCENTAGE_OF_BID,
     CostLineKind.PERCENTAGE_OF_SALE,
@@ -36,7 +36,7 @@ test('knows which kinds hold a rate', () => {
 });
 
 test('lets every line but the aggregate and the income tax itemize the aggregate', () => {
-  expect(Object.values(CostLineKind).filter((kind) => canItemize(kind))).toEqual([
+  expect(Object.values(CostLineKind).filter((kind) => canItemize(kind))).toStrictEqual([
     CostLineKind.FIXED,
     CostLineKind.MONTHLY,
     CostLineKind.PERCENTAGE_OF_BID,
@@ -45,8 +45,6 @@ test('lets every line but the aggregate and the income tax itemize the aggregate
 });
 
 test('computes the amount of each kind of line before tax', () => {
-  const amount = (kind: CostLineKind, amountInCents: number | null, rate: number | null): number =>
-    lineAmountBeforeTax(costLine({ amountInCents, kind, rateInBasisPoints: rate }), context);
   expect({
     aggregate: amount(CostLineKind.AGGREGATE, FIXED_COST_IN_CENTS, null),
     fixed: amount(CostLineKind.FIXED, FIXED_COST_IN_CENTS, null),
@@ -54,7 +52,7 @@ test('computes the amount of each kind of line before tax', () => {
     monthly: amount(CostLineKind.MONTHLY, MONTHLY_COST_IN_CENTS, null),
     percentageOfBid: amount(CostLineKind.PERCENTAGE_OF_BID, null, COMMISSION_IN_BASIS_POINTS),
     percentageOfSale: amount(CostLineKind.PERCENTAGE_OF_SALE, null, BROKERAGE_IN_BASIS_POINTS),
-  }).toEqual({
+  }).toStrictEqual({
     aggregate: 100_000,
     fixed: 100_000,
     incomeTax: 0,
@@ -86,5 +84,9 @@ test('taxes only a positive profit and only on an income tax line', () => {
     ),
     loss: incomeTaxAmount(tax, -PROFIT_BEFORE_TAX_IN_CENTS),
     profit: incomeTaxAmount(tax, PROFIT_BEFORE_TAX_IN_CENTS),
-  }).toEqual({ fixed: 0, loss: 0, profit: 150_000 });
+  }).toStrictEqual({ fixed: 0, loss: 0, profit: 150_000 });
 });
+
+function amount(kind: CostLineKind, amountInCents: number | null, rate: number | null): number {
+  return lineAmountBeforeTax(costLine({ amountInCents, kind, rateInBasisPoints: rate }), context);
+}

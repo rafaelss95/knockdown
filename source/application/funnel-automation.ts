@@ -1,4 +1,6 @@
 import type { DigestEntry } from '#source/application/digest';
+import type { Ports, SettledCard, StoredVote } from '#source/application/ports';
+import type { SettlingAnalysis } from '#source/application/settling-analysis';
 import type {
   Activity,
   ActivityDetail,
@@ -7,12 +9,8 @@ import type {
   Digest,
   Opportunity,
   Person,
-  Ports,
   PurchaseGroup,
-  SettledCard,
-  StoredVote,
-} from '#source/application/ports';
-import type { SettlingAnalysis } from '#source/application/settling-analysis';
+} from '#source/application/stored-records';
 import type { DecisionRule } from '#source/domain/decision';
 import type { CardFacts } from '#source/domain/funnel';
 import { requireGroup } from '#source/application/access';
@@ -38,6 +36,7 @@ import {
   settleColumn,
 } from '#source/domain/funnel';
 import { criticalTaskCount } from '#source/domain/tasks';
+import { totalOf } from '#source/domain/total';
 import { Verdict } from '#source/domain/verdict';
 
 const triageColumns: ReadonlySet<FunnelColumn> = new Set([
@@ -98,7 +97,7 @@ async function runGroupDay(ports: Ports, group: PurchaseGroup): Promise<void> {
   const today = calendarDateOf(ports.clock());
   const [lastRun] = await ports.activities.feed(group.id, [ActivityKind.DAILY_RUN], 1);
   const hasRunToday = lastRun != null && calendarDateOf(lastRun.createdAt) === today;
-  const run = await settleGroup(ports, group.id, null);
+  const run = await settleGroup(ports, group.id, null, null);
   const digest = buildDigest(run.entries, today);
   const emailedCount = hasNews(digest) && !hasRunToday ? await sendDigest(ports, group, digest) : 0;
   await checkLists(ports, group);
@@ -145,14 +144,14 @@ async function sendDigest(ports: Ports, group: PurchaseGroup, digest: Digest): P
 
 export async function settleTriage(ports: Ports, actor: Person, groupId: string): Promise<number> {
   await requireGroup(ports, actor.id, groupId);
-  const run = await settleGroup(ports, groupId, triageColumns);
+  const run = await settleGroup(ports, groupId, triageColumns, null);
   return run.movedCount;
 }
 
 export async function settleOpportunities(
   ports: Ports,
   groupId: string,
-  opportunityIds: readonly string[],
+  opportunityIds: ReadonlyArray<string>,
 ): Promise<void> {
   if (opportunityIds.length > 0) {
     await settleGroup(ports, groupId, null, new Set(opportunityIds));
@@ -163,57 +162,75 @@ async function settleGroup(
   ports: Ports,
   groupId: string,
   columns: ReadonlySet<FunnelColumn> | null,
-  opportunityIds: ReadonlySet<string> | null = null,
+  opportunityIds: ReadonlySet<string> | null,
 ): Promise<GroupRun> {
-  const [auctionVotes, bids, context, latestMoves, opportunities, records, triageVotes] =
-    await Promise.all([
-      ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION),
-      ports.bids.forGroup(groupId),
-      funnelContext(ports, groupId),
-      ports.activities.latestForGroup(groupId, ActivityKind.CARD_MOVED),
-      ports.opportunities.forGroup(groupId),
-      lotRecordsOfGroup(ports, groupId),
-      ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE),
-    ]);
+  const [group, latestMoves, opportunities] = await Promise.all([
+    settlingGroup(ports, groupId),
+    ports.activities.latestForGroup(groupId, ActivityKind.CARD_MOVED),
+    ports.opportunities.forGroup(groupId),
+  ]);
   const now = ports.clock();
   const cards: SettledCard[] = [];
+  const criticalTaskCounts: number[] = [];
   const entries: DigestEntry[] = [];
-  const run = { checkedCount: 0, criticalTaskCount: 0, entries, movedCount: 0 };
   for (const opportunity of opportunities) {
-    if (columns != null && !columns.has(opportunity.funnelColumn)) {
-      continue;
-    }
-    if (opportunityIds != null && !opportunityIds.has(opportunity.id)) {
-      continue;
-    }
-    if (!isSettlingColumn(opportunity.funnelColumn)) {
-      continue;
-    }
     const discardReason = discardReasonOf(opportunity, latestMoves.get(opportunity.id) ?? null);
-    if (isSkipped(opportunity, discardReason)) {
+    if (!isChosen(opportunity, columns, opportunityIds) || isSkipped(opportunity, discardReason)) {
       continue;
     }
-    run.checkedCount += 1;
-    const settling = records.recordsOf(opportunity);
-    const analysis = settlingAnalysis(opportunity, settling);
-    const facts = factsFrom(opportunity, analysis, context, {
-      auctionVotes: auctionVotes.get(opportunity.id) ?? [],
-      bids: bids.get(opportunity.id) ?? [],
-      dealMembers: settling.members,
-      discardReason,
-      triageVotes: triageVotes.get(opportunity.id) ?? [],
-    });
+    const { analysis, facts } = group.settle(opportunity, discardReason);
     const card = opportunity.isHeld ? null : settledCard(opportunity, facts, now);
     const column = card?.funnelColumn ?? opportunity.funnelColumn;
     if (card != null) {
       cards.push(card);
-      run.movedCount += 1;
     }
+    criticalTaskCounts.push(isActiveColumn(column) ? criticalTaskCount(analysis.tasks) : 0);
     entries.push({ analysis, opportunity: { ...opportunity, funnelColumn: column } });
-    run.criticalTaskCount += isActiveColumn(column) ? criticalTaskCount(analysis.tasks) : 0;
   }
   await ports.opportunities.settleCards(cards);
-  return run;
+  return {
+    checkedCount: entries.length,
+    criticalTaskCount: totalOf(criticalTaskCounts),
+    entries,
+    movedCount: cards.length,
+  };
+}
+
+function isChosen(
+  opportunity: Opportunity,
+  columns: ReadonlySet<FunnelColumn> | null,
+  opportunityIds: ReadonlySet<string> | null,
+): boolean {
+  const { funnelColumn, id } = opportunity;
+  return (
+    isSettlingColumn(funnelColumn) &&
+    (columns == null || columns.has(funnelColumn)) &&
+    (opportunityIds == null || opportunityIds.has(id))
+  );
+}
+
+async function settlingGroup(ports: Ports, groupId: string): Promise<SettlingGroup> {
+  const [auctionVotes, bids, context, records, triageVotes] = await Promise.all([
+    ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION),
+    ports.bids.forGroup(groupId),
+    funnelContext(ports, groupId),
+    lotRecordsOfGroup(ports, groupId),
+    ports.votes.latestForGroup(groupId, DecisionSubject.TRIAGE),
+  ]);
+  return {
+    settle: (opportunity, discardReason): SettlingLot => {
+      const settling = records.recordsOf(opportunity);
+      const analysis = settlingAnalysis(opportunity, settling);
+      const facts = factsFrom(opportunity, analysis, context, {
+        auctionVotes: auctionVotes.get(opportunity.id) ?? [],
+        bids: bids.get(opportunity.id) ?? [],
+        dealMembers: settling.members,
+        discardReason,
+        triageVotes: triageVotes.get(opportunity.id) ?? [],
+      });
+      return { analysis, facts };
+    },
+  };
 }
 
 async function funnelContext(ports: Ports, groupId: string): Promise<FunnelContext> {
@@ -233,7 +250,7 @@ function discardReasonOf(opportunity: Opportunity, latestMove: Activity | null):
   ) {
     return null;
   }
-  const reason = latestMove.detail.reason;
+  const { reason } = latestMove.detail;
   return Object.values(MoveReason).find((member) => member === reason) ?? null;
 }
 
@@ -314,25 +331,31 @@ export function automaticActivity(
 
 type DailyFailure = { groupId: string; message: string };
 
-type DailyRun = { failures: readonly DailyFailure[] };
+type DailyRun = { failures: ReadonlyArray<DailyFailure> };
 
 type FunnelContext = {
   auctionRule: DecisionRule;
-  people: readonly Person[];
+  people: ReadonlyArray<Person>;
   triageRule: DecisionRule;
 };
 
 type CardRecords = {
-  auctionVotes: readonly StoredVote[];
-  bids: readonly Bid[];
-  dealMembers: readonly DealMember[];
+  auctionVotes: ReadonlyArray<StoredVote>;
+  bids: ReadonlyArray<Bid>;
+  dealMembers: ReadonlyArray<DealMember>;
   discardReason: MoveReason | null;
-  triageVotes: readonly StoredVote[];
+  triageVotes: ReadonlyArray<StoredVote>;
 };
 
 type GroupRun = {
   checkedCount: number;
   criticalTaskCount: number;
-  entries: readonly DigestEntry[];
+  entries: ReadonlyArray<DigestEntry>;
   movedCount: number;
 };
+
+type SettlingGroup = {
+  settle: (opportunity: Opportunity, discardReason: MoveReason | null) => SettlingLot;
+};
+
+type SettlingLot = { analysis: SettlingAnalysis; facts: CardFacts };

@@ -19,7 +19,7 @@ export function serveLocalWorker(
   };
   const answers: Promise<Response>[] = [];
   const requests: string[] = [];
-  vi.stubGlobal('fetch', async (input: string, options: RequestInit = {}) => {
+  vi.stubGlobal('fetch', (input: string, options: RequestInit = {}) => {
     const url = new URL(input, ORIGIN);
     const headers = new Headers(options.headers);
     headers.set('Origin', ORIGIN);
@@ -28,11 +28,11 @@ export function serveLocalWorker(
     answers.push(answer);
     return answer;
   });
-  return { answered: async () => Promise.all(answers), ports, requests };
+  return { answered: () => Promise.all(answers), ports, requests };
 }
 
 export function holdCalls(isHeld: (path: string, options?: RequestInit) => boolean): () => void {
-  const workerFetch = globalThis.fetch;
+  const workerFetch = fetch;
   const gate = Promise.withResolvers<null>();
   vi.stubGlobal('fetch', async (path: string, options?: RequestInit) => {
     if (isHeld(path, options)) {
@@ -54,12 +54,12 @@ export function appBar(): HTMLElement {
 }
 
 export function openApplication(path: string): void {
-  window.history.pushState({}, '', path);
+  history.pushState({}, '', path);
   render(<Application />);
 }
 
 export type LocalWorker = {
-  answered: () => Promise<readonly Response[]>;
+  answered: () => Promise<ReadonlyArray<Response>>;
   ports: Ports;
   requests: string[];
 };

@@ -48,7 +48,7 @@ test('turns every active filter into a chip that removes only itself', () => {
     verdicts: [Verdict.WORTHWHILE, Verdict.LOSS],
   };
   const chips = filterChips(filter);
-  expect(chips.map((chip) => chip.label)).toEqual([
+  expect(chips.map((chip) => chip.label)).toStrictEqual([
     verdictLabel(Verdict.WORTHWHILE),
     verdictLabel(Verdict.LOSS),
     expect.any(String),
@@ -70,10 +70,10 @@ test('turns every active filter into a chip that removes only itself', () => {
     screenCopy.filter.awaitingMyVoteChip,
     screenCopy.filter.unknownKeptChip,
   ]);
-  expect(chips[0]?.remaining.verdicts).toEqual([Verdict.LOSS]);
-  expect(chips[6]?.remaining.cities).toEqual([otherCity]);
-  expect(chips.at(-1)?.remaining).toEqual({ ...filter, isUnknownKept: false });
-  expect(filterChips(emptyListFilter())).toEqual([]);
+  expect(chips[0]?.remaining.verdicts).toStrictEqual([Verdict.LOSS]);
+  expect(chips[6]?.remaining.cities).toStrictEqual([otherCity]);
+  expect(chips.at(-1)?.remaining).toStrictEqual({ ...filter, isUnknownKept: false });
+  expect(filterChips(emptyListFilter())).toStrictEqual([]);
 });
 
 test('words the singular apart from the plural', () => {

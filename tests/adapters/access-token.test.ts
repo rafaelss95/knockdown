@@ -30,9 +30,9 @@ test('accepts a token signed by the team key for the application audience', asyn
   let now = NOW_IN_MILLISECONDS;
   const verify = accessVerifier(
     settings,
-    async (url) => {
+    (url) => {
       fetched.push(url);
-      return [keys.publicKey];
+      return Promise.resolve([keys.publicKey]);
     },
     () => now,
   );
@@ -43,7 +43,7 @@ test('accepts a token signed by the team key for the application audience', asyn
   await expect(verify(single)).resolves.toBe('owner@example.test');
   now = LATER_IN_MILLISECONDS;
   await expect(verify(later)).resolves.toBe('owner@example.test');
-  expect(fetched).toEqual([
+  expect(fetched).toStrictEqual([
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
   ]);
@@ -57,9 +57,9 @@ test('reads the keys again once when a token names a key it does not know yet', 
   let now = NOW_IN_MILLISECONDS;
   const verify = accessVerifier(
     settings,
-    async () => {
+    () => {
       fetchCount += 1;
-      return served;
+      return Promise.resolve(served);
     },
     () => now,
   );
@@ -78,7 +78,7 @@ test('refuses tokens that are expired, foreign, unsigned, or malformed', async (
   const other = await signingKeys();
   const verify = accessVerifier(
     settings,
-    async () => [keys.publicKey],
+    () => Promise.resolve([keys.publicKey]),
     () => NOW_IN_MILLISECONDS,
   );
   const tokens = [

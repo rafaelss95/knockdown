@@ -11,13 +11,13 @@ test('accepts a field with a label, a wrapping label, or an accessible name', ()
     '<label for="status">Status</label\n><select id="status" name="status"></select>',
     '<label for="reason">Reason</label\n><input id="reason" name="reason" type="text" />',
   ].join('\n');
-  expect(labelProblems('page.html', markup)).toEqual([]);
+  expect(labelProblems('page.html', markup)).toStrictEqual([]);
 });
 
 test('reports a field that nothing names', () => {
   const markup = '<label for="other">Other</label><input id="name" name="name" />';
-  expect(labelProblems('page.html', markup)).toEqual([
+  expect(labelProblems('page.html', markup)).toStrictEqual([
     'page.html has a form field without a label: <input id="name" name="name" />',
   ]);
-  expect(labelProblems('page.ts', markup)).toEqual([]);
+  expect(labelProblems('page.ts', markup)).toStrictEqual([]);
 });

@@ -2,30 +2,23 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { ImportPartView } from '#source/contract/api';
-import type { ApiClient } from '#tests/support/api-client';
 import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { simulatedGroupSchema } from '#source/application/group-simulation';
 import { lotViewSchema } from '#source/application/scenario-editing';
 import {
-  apiErrorSchema,
   dossierViewSchema,
   importPartViewSchema,
   importResultViewSchema,
   simulationViewSchema,
 } from '#source/contract/api';
 import { decodeListFile, HEAD_LINE_COUNT } from '#source/contract/list-import';
+import { totalOf } from '#source/domain/total';
 import { repositoryRoot } from '#tests/repository-root';
-import {
-  apiClient,
-  HOUSE_PRICE_IN_CENTS,
-  jsonBody,
-  jsonOf,
-  newGroupPath,
-  newHouse,
-} from '#tests/support/api-client';
+import { apiClient, HOUSE_PRICE_IN_CENTS, jsonOf, newGroupPath } from '#tests/support/api-client';
 import { sampleCity } from '#tests/support/fake';
+import { lotClient, newLotPath, problemsOf } from '#tests/support/lot-client';
 import { testPorts } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const OUT_OF_RANGE_FLOOR_NUMBER = 100;
 const SIMULATED_BID_IN_CENTS = 5_000_000;
@@ -39,25 +32,8 @@ const INTEREST_IN_CENTS = 6000;
 const DEBT_YEAR = 2025;
 const CONFIRMED_PRICE_IN_CENTS = 8_500_000;
 const STAGE_PRICE_IN_CENTS = 7_855_678;
-const BID_IN_CENTS = 4_000_000;
-const DEPOSIT_IN_CENTS = 500_000;
-const FIRST_CONTRIBUTION_IN_CENTS = 4_000_000;
-const SECOND_CONTRIBUTION_IN_CENTS = 3_000_000;
-const MAXIMUM_CONTRIBUTION_IN_CENTS = 6_000_000;
 const PART_LINE_COUNT = 3;
 const REJECTED_LINE_NUMBER = 8;
-const FRACTION_OF_A_CENT = 1.5;
-
-async function newLotPath(client: ApiClient, groupPath: string): Promise<string> {
-  return `/api/opportunities/${await newHouse(client, groupPath)}`;
-}
-
-async function problemsOf(pending: Promise<Response>): Promise<readonly string[]> {
-  const response = await pending;
-  expect(response.status).toBe(HttpResponseStatus.BAD_REQUEST);
-  const body = await jsonBody(apiErrorSchema, response);
-  return body.problems;
-}
 
 test('creates a lot by hand and reads it, a simulation, the dossier, and the cost sheet', async () => {
   const client = apiClient(testPorts());
@@ -74,8 +50,12 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
     client.get(`${lotPath}/simulation?bid=${String(SIMULATED_BID_IN_CENTS)}`),
   );
   expect(simulated.analysis.bidInCents).toBe(SIMULATED_BID_IN_CENTS);
-  await expect(problemsOf(client.get(`${lotPath}/simulation?bid=lots`))).resolves.toEqual(['bid']);
-  await expect(problemsOf(client.get(`${lotPath}/simulation?bid=-1`))).resolves.toEqual(['bid']);
+  await expect(problemsOf(client.get(`${lotPath}/simulation?bid=lots`))).resolves.toStrictEqual([
+    'bid',
+  ]);
+  await expect(problemsOf(client.get(`${lotPath}/simulation?bid=-1`))).resolves.toStrictEqual([
+    'bid',
+  ]);
   const dossier = await jsonOf(dossierViewSchema, client.get(`${lotPath}/dossier`));
   expect(dossier.generatedBy).toBe('owner');
   expect(dossier.lot.opportunity.id).toBe(view.opportunity.id);
@@ -84,7 +64,7 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
   await expect(csv.text()).resolves.toContain('label,group,kind,timing,evidence,source,amount');
   await expect(
     problemsOf(client.post(`${groupPath}/opportunities`, { address: 'x', state: 'Tocantins' })),
-  ).resolves.toEqual(['state']);
+  ).resolves.toStrictEqual(['state']);
   await expect(
     problemsOf(
       client.post(`${groupPath}/opportunities`, {
@@ -93,12 +73,11 @@ test('creates a lot by hand and reads it, a simulation, the dossier, and the cos
         state: 'TO',
       }),
     ),
-  ).resolves.toEqual(['floor']);
+  ).resolves.toStrictEqual(['floor']);
 });
 
-test('edits the scenario and the cost sheet', async () => {
-  const client = apiClient(testPorts());
-  const lotPath = await newLotPath(client, await newGroupPath(client));
+test('edits the scenario', async () => {
+  const { client, lotPath } = await lotClient();
   const planned = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/scenario`, {
@@ -115,6 +94,10 @@ test('edits the scenario and the cost sheet', async () => {
     salePriceEvidence: { evidenceClass: 'hypothesis', source: 'Group estimate' },
     targetProfitInCents: 0,
   });
+});
+
+test('adds, changes, and removes a line of the cost sheet', async () => {
+  const { client, lotPath } = await lotClient();
   const fixed = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/cost-lines`, {
@@ -132,7 +115,7 @@ test('edits the scenario and the cost sheet', async () => {
   expect(paint).toMatchObject({ amountInCents: RENOVATION_IN_CENTS, rateInBasisPoints: null });
   const rated = await jsonOf(
     lotViewSchema,
-    client.post(`${lotPath}/cost-lines/${paint?.id ?? ''}`, {
+    client.post(`${lotPath}/cost-lines/${required(paint?.id)}`, {
       amountInCents: RENOVATION_IN_CENTS,
       kind: 'percentage-of-bid',
       label: 'Broker',
@@ -149,20 +132,19 @@ test('edits the scenario and the cost sheet', async () => {
   });
   const removed = await jsonOf(
     lotViewSchema,
-    client.post(`${lotPath}/cost-lines/${paint?.id ?? ''}/remove`, {}),
+    client.post(`${lotPath}/cost-lines/${required(paint?.id)}/remove`, {}),
   );
   expect(removed.analysis.scenario.costLines.some((line) => line.id === paint?.id)).toBe(false);
-  await expect(problemsOf(client.post(`${lotPath}/cost-lines`, { label: 1 }))).resolves.toEqual([
-    'request-body',
-  ]);
+  await expect(
+    problemsOf(client.post(`${lotPath}/cost-lines`, { label: 1 })),
+  ).resolves.toStrictEqual(['request-body']);
   await expect(
     problemsOf(client.post(`${lotPath}/cost-lines`, { evidence: 'hypothesis' })),
-  ).resolves.toEqual(['request-body']);
+  ).resolves.toStrictEqual(['request-body']);
 });
 
-test('records documents, the checklist, debts, values, sale terms, and reviews', async () => {
-  const client = apiClient(testPorts());
-  const lotPath = await newLotPath(client, await newGroupPath(client));
+test('records the documents and an answer of the checklist', async () => {
+  const { client, lotPath } = await lotClient();
   const linked = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/documents`, {
@@ -185,7 +167,11 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
   );
   await expect(
     problemsOf(client.post(`${lotPath}/checklist`, { answerStatus: 'clear', item: 'x' })),
-  ).resolves.toEqual(['checklist']);
+  ).resolves.toStrictEqual(['checklist']);
+});
+
+test('records and removes a debt', async () => {
+  const { client, lotPath } = await lotClient();
   const debtFields = {
     description: 'Unpaid tax',
     interestInCents: INTEREST_IN_CENTS,
@@ -202,15 +188,19 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
   expect(stored?.debt).toMatchObject({ fineInCents: 0, principalInCents: PRINCIPAL_IN_CENTS });
   await expect(
     problemsOf(client.post(`${lotPath}/debts`, { ...debtFields, kind: 'parking-ticket' })),
-  ).resolves.toEqual(['debt']);
+  ).resolves.toStrictEqual(['debt']);
   await expect(
     problemsOf(client.post(`${lotPath}/debts`, { ...debtFields, principalInCents: null })),
-  ).resolves.toEqual(['debt-amounts']);
+  ).resolves.toStrictEqual(['debt-amounts']);
   const cleared = await jsonOf(
     lotViewSchema,
-    client.post(`${lotPath}/debts/${stored?.id ?? ''}/remove`, {}),
+    client.post(`${lotPath}/debts/${required(stored?.id)}/remove`, {}),
   );
-  expect(cleared.analysis.debts).toEqual([]);
+  expect(cleared.analysis.debts).toStrictEqual([]);
+});
+
+test('records the value of a field and refuses one it cannot read', async () => {
+  const { client, lotPath } = await lotClient();
   const confirmed = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/fields`, {
@@ -251,7 +241,11 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
       }),
     ),
   ]);
-  expect(fieldProblems).toEqual([['field'], ['value-kind'], ['value-kind']]);
+  expect(fieldProblems).toStrictEqual([['field'], ['value-kind'], ['value-kind']]);
+});
+
+test('records the sale terms', async () => {
+  const { client, lotPath } = await lotClient();
   const terms = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/sale-terms`, {
@@ -269,12 +263,16 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
       ],
     }),
   );
-  expect(terms.saleTerms.stages).toEqual([
+  expect(terms.saleTerms.stages).toStrictEqual([
     { minimumPriceInCents: STAGE_PRICE_IN_CENTS, startsAt: '14:30', startsOn: '2026-12-30' },
   ]);
   await expect(
     problemsOf(client.post(`${lotPath}/sale-terms`, { fgtsAcceptance: 'maybe' })),
-  ).resolves.toEqual(['sale-terms']);
+  ).resolves.toStrictEqual(['sale-terms']);
+});
+
+test('records a professional review', async () => {
+  const { client, lotPath } = await lotClient();
   const reviewed = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/reviews`, {
@@ -289,16 +287,15 @@ test('records documents, the checklist, debts, values, sale terms, and reviews',
   expect(reviewed.analysis.reviews).toHaveLength(1);
   await expect(
     problemsOf(client.post(`${lotPath}/reviews`, { profession: 'astrologer' })),
-  ).resolves.toEqual(['profession']);
+  ).resolves.toStrictEqual(['profession']);
   await expect(
     problemsOf(client.post(`${lotPath}/reviews`, { profession: 'lawyer', subjects: ['weather'] })),
-  ).resolves.toEqual(['request-body']);
+  ).resolves.toStrictEqual(['request-body']);
 });
 
-test('votes, moves the card, and runs the deal and the bids', async () => {
+test('votes and moves the card', async () => {
   const ports = testPorts();
-  const client = apiClient(ports);
-  const lotPath = await newLotPath(client, await newGroupPath(client));
+  const { client, lotPath } = await lotClient(ports);
   const voted = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/votes`, { choice: 'for', subject: 'triage' }),
@@ -306,12 +303,12 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   expect(voted.opportunity.funnelColumn).toBe('in-analysis');
   await expect(
     problemsOf(client.post(`${lotPath}/votes`, { choice: 'maybe', subject: 'triage' })),
-  ).resolves.toEqual(['vote']);
+  ).resolves.toStrictEqual(['vote']);
   const moveProblems = await Promise.all([
     problemsOf(client.post(`${lotPath}/move`, { reason: '', to: 'in-analysis' })),
     problemsOf(client.post(`${lotPath}/move`, { reason: '', to: 'nowhere' })),
   ]);
-  expect(moveProblems).toEqual([['same-column'], ['column']]);
+  expect(moveProblems).toStrictEqual([['same-column'], ['column']]);
   await client.post(`${lotPath}/documents`, {
     noticeLink: 'https://example.test/notice.pdf',
     propertyRecordLink: 'https://example.test/record.pdf',
@@ -323,116 +320,6 @@ test('votes, moves the card, and runs the deal and the bids', async () => {
   expect(repeated.status).toBe(HttpResponseStatus.BAD_REQUEST);
   const resumed = await jsonOf(lotViewSchema, client.post(`${lotPath}/move/resume`, {}));
   expect(resumed.opportunity.funnelColumn).toBe('diligence');
-  const joined = await jsonOf(lotViewSchema, client.post(`${lotPath}/deal/join`, {}));
-  const [member] = joined.analysis.members;
-  const updated = await jsonOf(
-    lotViewSchema,
-    client.post(`${lotPath}/deal/members/${member?.personId ?? ''}`, {
-      maximumContributionInCents: MAXIMUM_CONTRIBUTION_IN_CENTS,
-      role: 'bidder',
-      typedShareInBasisPoints: null,
-    }),
-  );
-  expect(updated.analysis.members[0]).toMatchObject({
-    maximumContributionInCents: MAXIMUM_CONTRIBUTION_IN_CENTS,
-    role: 'bidder',
-  });
-  const typed = await jsonOf(
-    lotViewSchema,
-    client.post(`${lotPath}/deal/share-mode`, { shareMode: 'typed' }),
-  );
-  expect(typed.opportunity.shareMode).toBe('typed');
-  await expect(
-    problemsOf(client.post(`${lotPath}/deal/share-mode`, { shareMode: 'random' })),
-  ).resolves.toEqual(['share-mode']);
-  const termed = await jsonOf(
-    lotViewSchema,
-    client.post(`${lotPath}/deal/terms`, {
-      exitRule: 'Agreed with the lawyer',
-      purchaseStructure: 'company',
-    }),
-  );
-  expect(termed.opportunity).toMatchObject({
-    exitRule: 'Agreed with the lawyer',
-    purchaseStructure: 'company',
-  });
-  const simulated = await jsonOf(
-    simulatedGroupSchema,
-    client.post(`${lotPath}/group-simulation`, {
-      contributionsInCents: [FIRST_CONTRIBUTION_IN_CENTS, SECOND_CONTRIBUTION_IN_CENTS],
-      shareMode: 'equal',
-      typedSharesInBasisPoints: [null, null],
-    }),
-  );
-  expect(simulated.problems).toEqual([]);
-  const simulationProblems = await Promise.all([
-    problemsOf(client.post(`${lotPath}/group-simulation`, { shareMode: 'random' })),
-    problemsOf(
-      client.post(`${lotPath}/group-simulation`, {
-        contributionsInCents: [null],
-        shareMode: 'equal',
-      }),
-    ),
-    problemsOf(
-      client.post(`${lotPath}/group-simulation`, {
-        contributionsInCents: 'lots',
-        shareMode: 'equal',
-      }),
-    ),
-    problemsOf(
-      client.post(`${lotPath}/group-simulation`, {
-        contributionsInCents: [FRACTION_OF_A_CENT],
-        shareMode: 'equal',
-      }),
-    ),
-  ]);
-  expect(simulationProblems).toEqual([
-    ['share-mode'],
-    ['contributions'],
-    ['request-body'],
-    ['request-body'],
-  ]);
-  const terms = { depositInCents: DEPOSIT_IN_CENTS, paymentMethod: 'cash', stageNumber: 1 };
-  await expect(
-    problemsOf(
-      client.post(`${lotPath}/bids`, {
-        amountInCents: BID_IN_CENTS,
-        progressStatus: 'placed',
-        terms,
-      }),
-    ),
-  ).resolves.toEqual(['bid-confirmation']);
-  await expect(
-    problemsOf(client.post(`${lotPath}/bids`, { amountInCents: null, progressStatus: 'planned' })),
-  ).resolves.toEqual(['bid']);
-  const placed = await jsonOf(
-    lotViewSchema,
-    client.post(`${lotPath}/bids`, {
-      amountInCents: BID_IN_CENTS,
-      isConfirmed: true,
-      progressStatus: 'placed',
-      terms,
-    }),
-  );
-  const [bid] = placed.bids;
-  expect(bid).toMatchObject({ amountInCents: BID_IN_CENTS, progressStatus: 'placed' });
-  const outbid = await jsonOf(
-    lotViewSchema,
-    client.post(`${lotPath}/bids/${bid?.id ?? ''}/progress-status`, { progressStatus: 'outbid' }),
-  );
-  expect(outbid.bids[0]?.progressStatus).toBe('outbid');
-  await expect(
-    problemsOf(
-      client.post(`${lotPath}/bids/${bid?.id ?? ''}/progress-status`, {
-        progressStatus: 'sideways',
-      }),
-    ),
-  ).resolves.toEqual(['bid-progress-status']);
-  const withdrawn = await jsonOf(
-    lotViewSchema,
-    client.post(`${lotPath}/bids/${bid?.id ?? ''}/undo`, {}),
-  );
-  expect(withdrawn.bids).toEqual([]);
   const discarded = await jsonOf(
     lotViewSchema,
     client.post(`${lotPath}/move`, { reason: 'Too expensive', to: 'discarded' }),
@@ -448,19 +335,20 @@ test('imports a list through the API and ends it with the result', async () => {
   const head = lines.slice(0, HEAD_LINE_COUNT);
   const parts: ImportPartView[] = [];
   for (let start = 0; start < lines.length; start += PART_LINE_COUNT) {
+    const partLines = lines.slice(start, start + PART_LINE_COUNT);
     parts.push(
       await jsonOf(
         importPartViewSchema,
         client.post(`${groupPath}/import/parts`, {
           firstLineNumber: start + 1,
           head,
-          lines: lines.slice(start, start + PART_LINE_COUNT),
+          lines: partLines,
           origin: 'list-to.csv',
         }),
       ),
     );
   }
-  const created = parts.reduce((accumulator, part) => accumulator + part.created, 0);
+  const created = totalOf(parts.map((part) => part.created));
   const finished = await jsonOf(
     importResultViewSchema,
     client.post(`${groupPath}/import/finish`, {
@@ -475,9 +363,14 @@ test('imports a list through the API and ends it with the result', async () => {
     }),
   );
   expect(finished.summary).toMatchObject({ created, delisted: 0 });
-  expect(finished.rejectedRows).toEqual([
+  expect(finished.rejectedRows).toStrictEqual([
     { lineNumber: REJECTED_LINE_NUMBER, problem: 'missing-identifier' },
   ]);
+});
+
+test('refuses to end an import with a report it cannot read', async () => {
+  const client = apiClient(testPorts());
+  const groupPath = await newGroupPath(client);
   const finishProblems = await Promise.all([
     problemsOf(
       client.post(`${groupPath}/import/finish`, { origin: 'x.csv', states: ['Tocantins'] }),
@@ -502,5 +395,5 @@ test('imports a list through the API and ends it with the result', async () => {
       }),
     ),
   ]);
-  expect(finishProblems).toEqual([['list-report'], ['list-report'], ['list-report']]);
+  expect(finishProblems).toStrictEqual([['list-report'], ['list-report'], ['list-report']]);
 });

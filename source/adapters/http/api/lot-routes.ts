@@ -62,7 +62,7 @@ import {
   parseVoteRequest,
 } from '#source/contract/requests';
 
-export const lotRoutes: readonly Route<ApiHandler>[] = [
+export const lotRoutes: ReadonlyArray<Route<ApiHandler>> = [
   route(endpoints.lot, lot),
   route(endpoints.simulateBid, simulation),
   route(endpoints.dossier, dossier),
@@ -144,17 +144,20 @@ async function scenario(context: ApiContext): Promise<Response> {
   return jsonResponse(await lotView(context));
 }
 
-async function addCostLine(context: ApiContext): Promise<Response> {
+function addCostLine(context: ApiContext): Promise<Response> {
   return storeCostLine(context, null);
 }
 
-async function editCostLine(context: ApiContext): Promise<Response> {
+function editCostLine(context: ApiContext): Promise<Response> {
   return storeCostLine(context, parameter(context, 'lineId'));
 }
 
 async function storeCostLine(context: ApiContext, lineId: string | null): Promise<Response> {
   const request = parseCostLineRequest(await jsonValue(context.request));
-  await saveCostLine(context.ports, context.actor, opportunityIdOf(context), request, lineId);
+  await saveCostLine(context.ports, context.actor, opportunityIdOf(context), {
+    costLineId: lineId,
+    line: request,
+  });
   return jsonResponse(await lotView(context));
 }
 
@@ -219,14 +222,11 @@ async function debtRemoval(context: ApiContext): Promise<Response> {
 
 async function field(context: ApiContext): Promise<Response> {
   const request = parseFieldRequest(await jsonValue(context.request));
-  await recordLotField(
-    context.ports,
-    context.actor,
-    opportunityIdOf(context),
-    request.field,
-    request.value,
-    request.evidence,
-  );
+  await recordLotField(context.ports, context.actor, opportunityIdOf(context), {
+    evidence: request.evidence,
+    field: request.field,
+    value: request.value,
+  });
   return jsonResponse(await lotView(context));
 }
 
@@ -250,13 +250,10 @@ async function review(context: ApiContext): Promise<Response> {
 
 async function vote(context: ApiContext): Promise<Response> {
   const request = parseVoteRequest(await jsonValue(context.request));
-  await castVote(
-    context.ports,
-    context.actor,
-    opportunityIdOf(context),
-    request.subject,
-    request.choice,
-  );
+  await castVote(context.ports, context.actor, opportunityIdOf(context), {
+    choice: request.choice,
+    subject: request.subject,
+  });
   return jsonResponse(await lotView(context));
 }
 
@@ -268,13 +265,10 @@ async function edit(context: ApiContext): Promise<Response> {
 
 async function move(context: ApiContext): Promise<Response> {
   const request = parseMoveRequest(await jsonValue(context.request));
-  await moveCard(
-    context.ports,
-    context.actor,
-    opportunityIdOf(context),
-    request.to,
-    request.reason,
-  );
+  await moveCard(context.ports, context.actor, opportunityIdOf(context), {
+    reason: request.reason,
+    to: request.to,
+  });
   return jsonResponse(await lotView(context));
 }
 
@@ -316,42 +310,33 @@ async function dealTerms(context: ApiContext): Promise<Response> {
 
 async function bid(context: ApiContext): Promise<Response> {
   const request = parseBidRequest(await jsonValue(context.request));
-  await recordBid(
-    context.ports,
-    context.actor,
-    opportunityIdOf(context),
-    request.amountInCents,
-    request.progressStatus,
-    request.terms,
-  );
+  await recordBid(context.ports, context.actor, opportunityIdOf(context), {
+    amountInCents: request.amountInCents,
+    progressStatus: request.progressStatus,
+    terms: request.terms,
+  });
   return jsonResponse(await lotView(context));
 }
 
 async function bidProgressStatus(context: ApiContext): Promise<Response> {
   const request = parseBidProgressStatusRequest(await jsonValue(context.request));
-  await changeBidProgressStatus(
-    context.ports,
-    context.actor,
-    opportunityIdOf(context),
-    parameter(context, 'bidId'),
-    request.progressStatus,
-  );
+  await changeBidProgressStatus(context.ports, context.actor, opportunityIdOf(context), {
+    bidId: parameter(context, 'bidId'),
+    progressStatus: request.progressStatus,
+  });
   return jsonResponse(await lotView(context));
 }
 
 async function bidEdit(context: ApiContext): Promise<Response> {
   const request = parseBidRequest(await jsonValue(context.request));
-  await editBid(
-    context.ports,
-    context.actor,
-    opportunityIdOf(context),
-    parameter(context, 'bidId'),
-    {
+  await editBid(context.ports, context.actor, opportunityIdOf(context), {
+    bidId: parameter(context, 'bidId'),
+    change: {
       amountInCents: request.amountInCents,
       progressStatus: request.progressStatus,
       terms: request.terms,
     },
-  );
+  });
   return jsonResponse(await lotView(context));
 }
 
@@ -365,7 +350,7 @@ async function bidUndo(context: ApiContext): Promise<Response> {
   return jsonResponse(await lotView(context));
 }
 
-async function lotView(context: ApiContext): Promise<LotPageView> {
+function lotView(context: ApiContext): Promise<LotPageView> {
   return showLot(context.ports, context.actor, opportunityIdOf(context));
 }
 

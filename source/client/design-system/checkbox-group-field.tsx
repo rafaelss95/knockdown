@@ -24,8 +24,8 @@ export function CheckboxGroupField(props: CheckboxGroupFieldProps): ReactNode {
 }
 
 type CheckboxGroupFieldProps = {
-  defaultValues?: readonly string[] | undefined;
+  defaultValues?: ReadonlyArray<string> | undefined;
   label: string;
   name: string;
-  options: readonly SelectOption[];
+  options: ReadonlyArray<SelectOption>;
 };

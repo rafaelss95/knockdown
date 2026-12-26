@@ -4,16 +4,17 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { ArrowLeftIcon, CloseIcon } from '#source/client/design-system/icon';
 import { Emphasis } from '#source/client/design-system/tone';
+import { required } from '#tests/support/required';
 
 const ICON_MODULE = join(process.cwd(), 'source', 'client', 'design-system', 'icon.tsx');
 
 test('gives every icon of the set a path of its own', () => {
   const text = readFileSync(ICON_MODULE, 'utf8');
-  const names = [...text.matchAll(/export function (?<name>\w+Icon)\(/gu)].map(
-    (match) => match.groups?.name ?? '',
+  const names = [...text.matchAll(/export function (?<name>\w+Icon)\(/gu)].map((match) =>
+    required(match.groups?.name),
   );
-  const paths = [...text.matchAll(/<IconPath\s+path="(?<path>[^"]+)"/gu)].map(
-    (match) => match.groups?.path ?? '',
+  const paths = [...text.matchAll(/<IconPath\s+path="(?<path>[^"]+)"/gu)].map((match) =>
+    required(match.groups?.path),
   );
   expect(names.length).toBeGreaterThan(0);
   expect(paths).toHaveLength(names.length);

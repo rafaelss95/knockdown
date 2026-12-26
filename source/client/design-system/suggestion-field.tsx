@@ -66,7 +66,7 @@ type SuggestionFieldProps = {
   maximumLength: number;
   name: string;
   onChange: (value: string) => void;
-  suggestions: readonly string[];
+  suggestions: ReadonlyArray<string>;
   suggestionsLabel: string;
   value: string;
 };

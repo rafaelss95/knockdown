@@ -1,7 +1,8 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { boolean, enum_, nullable, number, object, string } from 'valibot';
 import { auctionDateOf, isCalendarDate, shiftedDate } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
+import { listSchema } from '#source/domain/list-schema';
 import { ratioInBasisPoints } from '#source/domain/money';
 
 const STALE_APPRAISAL_DAY_COUNT = 365;
@@ -90,6 +91,25 @@ export const recordFlags = [
   RecordFlag.FOREIRO,
 ] as const;
 
+const flagAlertEntries: Readonly<Record<RecordFlag, AlertEntry | null>> = {
+  [RecordFlag.ADVERSE_POSSESSION]: null,
+  [RecordFlag.FIDUCIARY_LIEN]: { alert: RecordAlert.FIDUCIARY_LIEN, weight: AlertWeight.WARNING },
+  [RecordFlag.FOREIRO]: { alert: RecordAlert.FOREIRO, weight: AlertWeight.WARNING },
+  [RecordFlag.INALIENABILITY]: { alert: RecordAlert.INALIENABILITY, weight: AlertWeight.NOTE },
+  [RecordFlag.LEASE]: { alert: RecordAlert.LEASE, weight: AlertWeight.WARNING },
+  [RecordFlag.MORTGAGE]: null,
+  [RecordFlag.SEPARATE_PARKING]: {
+    alert: RecordAlert.SEPARATE_PARKING,
+    weight: AlertWeight.WARNING,
+  },
+  [RecordFlag.SETTLEMENT_IN_KIND]: {
+    alert: RecordAlert.SETTLEMENT_IN_KIND,
+    weight: AlertWeight.NOTE,
+  },
+  [RecordFlag.UNAVAILABILITY]: { alert: RecordAlert.UNAVAILABILITY, weight: AlertWeight.NOTE },
+  [RecordFlag.USUFRUCT]: { alert: RecordAlert.USUFRUCT, weight: AlertWeight.WARNING },
+};
+
 export function emptyRecordReading(): RecordReading {
   return {
     appraisalDate: null,
@@ -121,44 +141,48 @@ export function recordProblems(reading: RecordReading): RecordProblem[] {
 }
 
 export function recordAlerts(reading: RecordReading, context: AlertContext): AlertEntry[] {
+  return [
+    blockingAlerts(reading),
+    attachmentAlerts(reading.attachmentCount),
+    flagAlerts(reading.flags),
+    noticeAlerts(reading.noticeKind),
+    saleTypeAlerts(reading, context),
+  ].flat();
+}
+
+function blockingAlerts(reading: RecordReading): AlertEntry[] {
   const alerts: AlertEntry[] = [];
-  const add = (alert: RecordAlert, weight: AlertWeight): void => {
-    alerts.push({ alert, weight });
-  };
   const objectAlert = saleObjectAlert(reading.saleObject);
   if (objectAlert != null) {
-    add(objectAlert, AlertWeight.BLOCKING);
+    alerts.push({ alert: objectAlert, weight: AlertWeight.BLOCKING });
   }
   if (reading.flags.includes(RecordFlag.MORTGAGE) && reading.isMortgageCreditorNotified !== true) {
-    add(RecordAlert.MORTGAGE_UNNOTIFIED, AlertWeight.BLOCKING);
+    alerts.push({ alert: RecordAlert.MORTGAGE_UNNOTIFIED, weight: AlertWeight.BLOCKING });
   }
   if (reading.flags.includes(RecordFlag.ADVERSE_POSSESSION)) {
-    add(RecordAlert.ADVERSE_POSSESSION, AlertWeight.BLOCKING);
-  }
-  if (reading.attachmentCount > 0) {
-    add(
-      RecordAlert.ATTACHMENTS,
-      reading.attachmentCount > 1 ? AlertWeight.WARNING : AlertWeight.NOTE,
-    );
-  }
-  for (const flag of reading.flags) {
-    const flagAlert = flagAlertOf(flag);
-    if (flagAlert == null) {
-      continue;
-    }
-    add(flagAlert.alert, flagAlert.weight);
-  }
-  const noticeAlert = reading.noticeKind == null ? null : noticeAlertOf(reading.noticeKind);
-  if (noticeAlert != null) {
-    add(noticeAlert, AlertWeight.WARNING);
-  }
-  for (const entry of saleTypeAlerts(reading, context)) {
-    add(entry.alert, entry.weight);
+    alerts.push({ alert: RecordAlert.ADVERSE_POSSESSION, weight: AlertWeight.BLOCKING });
   }
   return alerts;
 }
 
-function saleTypeAlerts(reading: RecordReading, context: AlertContext): readonly AlertEntry[] {
+function attachmentAlerts(attachmentCount: number): AlertEntry[] {
+  if (attachmentCount <= 0) {
+    return [];
+  }
+  const weight = attachmentCount > 1 ? AlertWeight.WARNING : AlertWeight.NOTE;
+  return [{ alert: RecordAlert.ATTACHMENTS, weight }];
+}
+
+function flagAlerts(flags: ReadonlyArray<RecordFlag>): AlertEntry[] {
+  return flags.flatMap((flag) => flagAlertEntries[flag] ?? []);
+}
+
+function noticeAlerts(noticeKind: NoticeKind | null): AlertEntry[] {
+  const alert = noticeKind == null ? null : noticeAlertOf(noticeKind);
+  return alert == null ? [] : [{ alert, weight: AlertWeight.WARNING }];
+}
+
+function saleTypeAlerts(reading: RecordReading, context: AlertContext): ReadonlyArray<AlertEntry> {
   switch (context.saleType) {
     case SaleType.DIRECT_SALE:
     case SaleType.ISOLATED_PRODUCTIVE_UNIT:
@@ -179,7 +203,7 @@ function saleTypeAlerts(reading: RecordReading, context: AlertContext): readonly
   }
 }
 
-export function recordRiskLevel(alerts: readonly AlertEntry[]): RiskLevel {
+export function recordRiskLevel(alerts: ReadonlyArray<AlertEntry>): RiskLevel {
   if (hasBlockingAlert(alerts)) {
     return RiskLevel.HIGH;
   }
@@ -202,7 +226,7 @@ function debtorNoticeAlerts(reading: RecordReading): AlertEntry[] {
   return alerts;
 }
 
-export function hasBlockingAlert(alerts: readonly AlertEntry[]): boolean {
+export function hasBlockingAlert(alerts: ReadonlyArray<AlertEntry>): boolean {
   return alerts.some((entry) => entry.weight === AlertWeight.BLOCKING);
 }
 
@@ -216,30 +240,6 @@ function saleObjectAlert(saleObject: SaleObject): RecordAlert | null {
       return RecordAlert.IDEAL_FRACTION;
     case SaleObject.RIGHTS:
       return RecordAlert.RIGHTS;
-  }
-}
-
-function flagAlertOf(flag: RecordFlag): AlertEntry | null {
-  switch (flag) {
-    case RecordFlag.ADVERSE_POSSESSION:
-    case RecordFlag.MORTGAGE:
-      return null;
-    case RecordFlag.FIDUCIARY_LIEN:
-      return { alert: RecordAlert.FIDUCIARY_LIEN, weight: AlertWeight.WARNING };
-    case RecordFlag.FOREIRO:
-      return { alert: RecordAlert.FOREIRO, weight: AlertWeight.WARNING };
-    case RecordFlag.INALIENABILITY:
-      return { alert: RecordAlert.INALIENABILITY, weight: AlertWeight.NOTE };
-    case RecordFlag.LEASE:
-      return { alert: RecordAlert.LEASE, weight: AlertWeight.WARNING };
-    case RecordFlag.SEPARATE_PARKING:
-      return { alert: RecordAlert.SEPARATE_PARKING, weight: AlertWeight.WARNING };
-    case RecordFlag.SETTLEMENT_IN_KIND:
-      return { alert: RecordAlert.SETTLEMENT_IN_KIND, weight: AlertWeight.NOTE };
-    case RecordFlag.UNAVAILABILITY:
-      return { alert: RecordAlert.UNAVAILABILITY, weight: AlertWeight.NOTE };
-    case RecordFlag.USUFRUCT:
-      return { alert: RecordAlert.USUFRUCT, weight: AlertWeight.WARNING };
   }
 }
 
@@ -277,7 +277,7 @@ export const recordReadingSchema = object({
   appraisalDate: nullable(string()),
   attachmentCount: number(),
   contractBalanceInCents: nullable(number()),
-  flags: pipe(array(enum_(RecordFlag)), readonly()),
+  flags: listSchema(enum_(RecordFlag)),
   isDebtorNotified: nullable(boolean()),
   isDebtorToldOfDates: nullable(boolean()),
   isMortgageCreditorNotified: nullable(boolean()),

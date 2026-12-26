@@ -36,17 +36,17 @@ test('needs a lazy component as the only body of a routed dialog', () => {
       '}',
     ].join('\n'),
   });
-  expect(lazyDialogProblems(root, [])).toEqual([
+  expect(lazyDialogProblems(root, [])).toStrictEqual([
     `${EAGER_FILE} renders the body of the routed dialog FormDialog eagerly; pass a lazy() component as its only child`,
   ]);
-  expect(lazyDialogProblems(root, [EAGER_FILE])).toEqual([]);
-  expect(lazyDialogProblems(root, [EAGER_FILE, LAZY_FILE])).toEqual([
+  expect(lazyDialogProblems(root, [EAGER_FILE])).toStrictEqual([]);
+  expect(lazyDialogProblems(root, [EAGER_FILE, LAZY_FILE])).toStrictEqual([
     `${LAZY_FILE} has no eager routed dialog; take it off the lazy dialog migration list`,
   ]);
 });
 
 test('lists only files that exist in the repository', () => {
-  expect(eagerDialogMigration.filter((path) => !existsSync(join(repositoryRoot(), path)))).toEqual(
-    [],
-  );
+  expect(
+    eagerDialogMigration.filter((path) => !existsSync(join(repositoryRoot(), path))),
+  ).toStrictEqual([]);
 });

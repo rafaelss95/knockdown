@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { InvitationsView } from '#source/contract/api';
 import type { ReceivedInvitation } from '#source/contract/shared';
 import { useAccount } from '#source/client/account';
@@ -26,13 +25,14 @@ import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-sys
 import { Loaded } from '#source/client/features/common/loaded';
 import { formatLocalDay } from '#source/client/format';
 import { useLoadedView } from '#source/client/loaded-view';
+import { useNavigate } from '#source/client/navigate';
 import { membersPath } from '#source/client/paths';
-import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   joinedToastText,
   pendingInvitationsText,
   receivedInvitationText,
-} from '#source/client/texts/sentences';
+} from '#source/client/texts/group-texts';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { JOIN_GROUP_ROUTE } from '#source/contract/app-addresses';
 
 const INVITATIONS_KEY = 'invitations';
@@ -63,33 +63,7 @@ function ReceivedInvitations(props: ReceivedInvitationsProps): ReactNode {
 }
 
 function InvitationList(props: InvitationListProps): ReactNode {
-  const navigate = useNavigate();
-  const notify = useNotify();
-  const account = useAccount();
-  const [invitations, setInvitations] = useState(props.view.invitations);
-  const [problems, setProblems] = useState<readonly string[]>([]);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const answer = async (invitationId: string, isAccepted: boolean): Promise<void> => {
-    setBusyId(invitationId);
-    try {
-      if (isAccepted) {
-        const joined = await acceptInvitation(invitationId);
-        notify(joinedToastText(joined.groupName));
-        account.reload();
-        props.onJoined();
-        void navigate(membersPath(joined.groupId));
-        return;
-      }
-      const view = await declineInvitation(invitationId);
-      setInvitations(view.invitations);
-      notify(screenCopy.invitation.declined);
-      setProblems([]);
-    } catch (error) {
-      setProblems(problemsOf(error));
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const { answer, busyId, invitations, problems } = useInvitationAnswers(props);
   if (invitations.length === 0) {
     return (
       <>
@@ -108,13 +82,44 @@ function InvitationList(props: InvitationListProps): ReactNode {
             <InvitationRow
               invitation={invitation}
               isBusy={busyId === invitation.id}
-              onAnswer={(isAccepted) => void answer(invitation.id, isAccepted)}
+              onAnswer={(isAccepted) => answer(invitation.id, isAccepted)}
             />
           </List.Item>
         ))}
       </List.Root>
     </Stack>
   );
+}
+
+function useInvitationAnswers(props: InvitationListProps): InvitationAnswers {
+  const navigate = useNavigate();
+  const notify = useNotify();
+  const account = useAccount();
+  const [invitations, setInvitations] = useState(props.view.invitations);
+  const [problems, setProblems] = useState<ReadonlyArray<string>>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const answer = async (invitationId: string, isAccepted: boolean): Promise<void> => {
+    setBusyId(invitationId);
+    try {
+      if (isAccepted) {
+        const joined = await acceptInvitation(invitationId);
+        notify(joinedToastText(joined.groupName));
+        account.reload();
+        props.onJoined();
+        navigate(membersPath(joined.groupId));
+        return;
+      }
+      const view = await declineInvitation(invitationId);
+      setInvitations(view.invitations);
+      notify(screenCopy.invitation.declined);
+      setProblems([]);
+    } catch (error) {
+      setProblems(problemsOf(error));
+    } finally {
+      setBusyId(null);
+    }
+  };
+  return { answer, busyId, invitations, problems };
 }
 
 function InvitationRow(props: InvitationRowProps): ReactNode {
@@ -142,9 +147,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
           disabledReason={props.isBusy ? copy.action.wait : undefined}
           icon={CloseIcon}
           look={ButtonLook.SECONDARY}
-          onClick={() => {
-            props.onAnswer(false);
-          }}
+          onClick={() => props.onAnswer(false)}
           size={ButtonSize.SMALL}
         >
           {screenCopy.invitation.decline}
@@ -152,9 +155,7 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
         <Button
           icon={CheckIcon}
           isBusy={props.isBusy}
-          onClick={() => {
-            props.onAnswer(true);
-          }}
+          onClick={() => props.onAnswer(true)}
           size={ButtonSize.SMALL}
         >
           {screenCopy.invitation.accept}
@@ -164,12 +165,19 @@ function InvitationRow(props: InvitationRowProps): ReactNode {
   );
 }
 
+type InvitationAnswers = {
+  answer: (invitationId: string, isAccepted: boolean) => Promise<void>;
+  busyId: string | null;
+  invitations: ReadonlyArray<ReceivedInvitation>;
+  problems: ReadonlyArray<string>;
+};
+
 type InvitationListProps = { onJoined: () => void; view: InvitationsView };
 
 type InvitationRowProps = {
   invitation: ReceivedInvitation;
   isBusy: boolean;
-  onAnswer: (isAccepted: boolean) => void;
+  onAnswer: (isAccepted: boolean) => Promise<void>;
 };
 
 type ReceivedInvitationsProps = { onJoined: () => void };

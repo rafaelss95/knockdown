@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
-import type { Opportunity, Person, Ports, StoredVote } from '#source/application/ports';
+import { enum_, nullable, number, object, string } from 'valibot';
+import type { Ports, StoredVote } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import type { ApprovedAmount, Voter } from '#source/domain/decision';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
@@ -22,7 +23,9 @@ import {
   tallyVotes,
   VoteChoice,
   VoteProblem,
+  lastVotedAt,
 } from '#source/domain/decision';
+import { listSchema } from '#source/domain/list-schema';
 
 const MAXIMUM_GROUP_DECISION_COUNT = 10;
 const viewedSubjects = [
@@ -35,8 +38,7 @@ export async function castVote(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  subject: DecisionSubject,
-  choice: VoteChoice,
+  { choice, subject }: CastVote,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const [amountInCents, earlier, groupRule] = await Promise.all([
@@ -58,10 +60,10 @@ export async function castVote(
     subject,
   });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.VOTE_CAST, now, {
-      amountInCents,
-      choice,
-      subject,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: { amountInCents, choice, subject },
+      kind: ActivityKind.VOTE_CAST,
     }),
   );
   return settleOpportunity(ports, opportunity);
@@ -83,7 +85,7 @@ export async function approvedCeiling(
 export async function groupDecisions(
   ports: Ports,
   groupId: string,
-): Promise<readonly GroupDecision[]> {
+): Promise<ReadonlyArray<GroupDecision>> {
   const [auctionVotes, ceilingVotes, dealMembers, everyone, opportunities, people] =
     await Promise.all([
       ports.votes.latestForGroup(groupId, DecisionSubject.ENTER_AUCTION),
@@ -109,30 +111,34 @@ export async function groupDecisions(
       auctionVotes.get(opportunity.id) ?? [],
       proposalVotes(ceilingVotes.get(opportunity.id) ?? []),
     ];
-    for (const votes of counted) {
-      const latest = votes.at(-1);
-      if (latest == null) {
-        continue;
-      }
-      const voters = votersFor(
-        people,
-        dealMembers.get(opportunity.id) ?? [],
-        opportunity.shareMode,
-      );
-      decisions.push({
-        ...decisionView(latest.subject, votes, latest.rule, voters, names),
-        decidedAt: votes.reduce(
-          (accumulator, vote) => (vote.createdAt > accumulator ? vote.createdAt : accumulator),
-          '',
-        ),
-        lotIdentifier: opportunity.lot.sourceIdentifier,
-        opportunityId: opportunity.id,
-      });
-    }
+    const members = dealMembers.get(opportunity.id) ?? [];
+    const voters = votersFor(people, members, opportunity.shareMode);
+    decisions.push(...lotDecisions(opportunity, counted, { names, voters }));
   }
   return decisions
     .toSorted((one, other) => other.decidedAt.localeCompare(one.decidedAt))
     .slice(0, MAXIMUM_GROUP_DECISION_COUNT);
+}
+
+function lotDecisions(
+  opportunity: Opportunity,
+  counted: ReadonlyArray<ReadonlyArray<StoredVote>>,
+  { names, voters }: DecisionPeople,
+): GroupDecision[] {
+  const decisions: GroupDecision[] = [];
+  for (const votes of counted) {
+    const latest = votes.at(-1);
+    if (latest == null) {
+      continue;
+    }
+    decisions.push({
+      ...decisionView({ currentRule: latest.rule, names, subject: latest.subject, voters, votes }),
+      decidedAt: lastVotedAt(votes),
+      lotIdentifier: opportunity.lot.sourceIdentifier,
+      opportunityId: opportunity.id,
+    });
+  }
+  return decisions;
 }
 
 async function votedAmount(
@@ -154,7 +160,7 @@ async function countedVotes(
   ports: Ports,
   opportunityId: string,
   subject: DecisionSubject,
-): Promise<readonly StoredVote[]> {
+): Promise<ReadonlyArray<StoredVote>> {
   if (!isCeilingSubject(subject)) {
     return ports.votes.latest(opportunityId, subject);
   }
@@ -184,18 +190,18 @@ export async function decisionViews(
     subjectVotes.flatMap((entry) => entry.votes.map((vote) => vote.personId)),
   );
   return subjectVotes.map(({ subject, votes }) =>
-    decisionView(subject, votes, ruleAmong(rules, subject), voters, names),
+    decisionView({ currentRule: ruleAmong(rules, subject), names, subject, voters, votes }),
   );
 }
 
-function decisionView(
-  subject: DecisionSubject,
-  votes: readonly StoredVote[],
-  currentRule: DecisionRule,
-  voters: readonly Voter[],
-  names: ReadonlyMap<string, string>,
-): DecisionView {
-  const namesOf = (personIds: readonly string[]): string[] =>
+function decisionView({
+  currentRule,
+  names,
+  subject,
+  voters,
+  votes,
+}: CountedDecision): DecisionView {
+  const namesOf = (personIds: ReadonlyArray<string>): string[] =>
     personIds.map((personId) => names.get(personId) ?? '');
   const rule = proposalRule(votes, currentRule);
   const tally = tallyVotes(rule, voters, votes);
@@ -210,7 +216,7 @@ function decisionView(
   };
 }
 
-function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
+function votersOf(votes: ReadonlyArray<StoredVote>, choice: VoteChoice): string[] {
   const personIds: string[] = [];
   for (const vote of votes) {
     if (vote.choice !== choice) {
@@ -222,13 +228,13 @@ function votersOf(votes: readonly StoredVote[], choice: VoteChoice): string[] {
 }
 
 export const decisionViewSchema = object({
-  againstNames: pipe(array(string()), readonly()),
+  againstNames: listSchema(string()),
   amountInCents: nullable(number()),
-  forNames: pipe(array(string()), readonly()),
+  forNames: listSchema(string()),
   outcome: enum_(DecisionOutcome),
   rule: enum_(DecisionRule),
   subject: enum_(DecisionSubject),
-  waitingNames: pipe(array(string()), readonly()),
+  waitingNames: listSchema(string()),
 });
 export const groupDecisionPlaceSchema = object({
   decidedAt: string(),
@@ -241,3 +247,15 @@ export type GroupDecision = DecisionView & GroupDecisionPlace;
 export type DecisionView = InferOutput<typeof decisionViewSchema>;
 
 type GroupDecisionPlace = InferOutput<typeof groupDecisionPlaceSchema>;
+
+type CountedDecision = {
+  currentRule: DecisionRule;
+  names: ReadonlyMap<string, string>;
+  subject: DecisionSubject;
+  voters: ReadonlyArray<Voter>;
+  votes: ReadonlyArray<StoredVote>;
+};
+
+type CastVote = { choice: VoteChoice; subject: DecisionSubject };
+
+type DecisionPeople = { names: ReadonlyMap<string, string>; voters: ReadonlyArray<Voter> };

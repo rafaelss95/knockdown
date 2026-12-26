@@ -2,28 +2,32 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
-import { copy, problemTexts } from '#source/client/copy';
+import { copy } from '#source/client/copy';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { stateNameOf } from '#source/client/texts/sentences';
 import { stateCodes } from '#source/domain/place';
 import { repositoryRoot } from '#tests/repository-root';
 
 const MINIMUM_PATTERN_TEXT_LENGTH = 4;
+const SOURCE_NAME_PATTERN = /\.tsx?$/u;
+const TITLE_PATH_PATTERN = /title$/iu;
 
 function clientText(): string {
   const folder = join(repositoryRoot(), 'source', 'client');
-  const texts: string[] = [];
-  for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {
-    if (!/\.tsx?$/u.test(name)) {
-      continue;
-    }
-    texts.push(readFileSync(join(folder, name), 'utf8'));
-  }
-  return texts.join('\n');
+  return sourceNames(folder)
+    .map((name) => readFileSync(join(folder, name), 'utf8'))
+    .join('\n');
 }
 
-function copyTexts(): readonly CopyText[] {
-  const objects: readonly CopyObject[] = [
+function sourceNames(folder: string): ReadonlyArray<string> {
+  return readdirSync(folder, { encoding: 'utf8', recursive: true }).filter((name) =>
+    SOURCE_NAME_PATTERN.test(name),
+  );
+}
+
+function copyTexts(): ReadonlyArray<CopyText> {
+  const objects: ReadonlyArray<CopyObject> = [
     { name: 'copy', sections: copy },
     { name: 'screenCopy', sections: screenCopy },
   ];
@@ -41,27 +45,27 @@ test('groups every text of the copy under its subject', () => {
   const flat = [Object.entries(copy), Object.entries(screenCopy)]
     .flat()
     .filter(([, texts]) => typeof texts !== 'object');
-  expect(flat).toEqual([]);
+  expect(flat).toStrictEqual([]);
 });
 
 test('keeps each subject in one of the two copy objects', () => {
   const shared = Object.keys(copy).filter((group) => Object.keys(screenCopy).includes(group));
-  expect(shared).toEqual([]);
+  expect(shared).toStrictEqual([]);
 });
 
 test('names an operation in every title and leaves the question to the text', () => {
-  const questions = copyTexts().filter(
-    (entry) => /title$/iu.test(entry.path) && entry.text.endsWith('?'),
-  );
-  expect(questions).toEqual([]);
+  const questions = copyTexts()
+    .filter((entry) => TITLE_PATH_PATTERN.test(entry.path))
+    .filter((entry) => entry.text.endsWith('?'));
+  expect(questions).toStrictEqual([]);
 });
 
 test('uses every text of the copy somewhere in the app', () => {
   const text = clientText();
   const idle = copyTexts().filter(
-    (entry) => !new RegExp(`\\b${entry.path.replaceAll('.', '\\.')}\\b`, 'u').test(text),
+    (entry) => !new RegExp(`\\b${entry.path.replaceAll('.', String.raw`\.`)}\\b`, 'u').test(text),
   );
-  expect(idle).toEqual([]);
+  expect(idle).toStrictEqual([]);
 });
 
 test('names the visible text of the tests through the copy', async () => {
@@ -69,33 +73,13 @@ test('names the visible text of the tests through the copy', async () => {
     [copyTexts().map((entry) => entry.text), await labelTexts()].flat(),
   );
   const folder = join(repositoryRoot(), 'tests', 'client');
-  const found: string[] = [];
-  for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {
-    if (!/\.tsx?$/u.test(name)) {
-      continue;
-    }
-    const source = ts.createSourceFile(
-      name,
-      readFileSync(join(folder, name), 'utf8'),
-      ts.ScriptTarget.Latest,
-      true,
-      name.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-    );
-    const visit = (node: ts.Node): void => {
-      if (ts.isStringLiteralLike(node) && texts.has(node.text) && !isRoleOrModule(node)) {
-        found.push(`${name}: ${node.text}`);
-      }
-      if (ts.isRegularExpressionLiteral(node) && namesKnownText(node.text, texts)) {
-        found.push(`${name}: ${node.text}`);
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-  }
-  expect(found).toEqual([]);
+  const found = sourceNames(folder).flatMap((name) =>
+    knownTexts(join(folder, name), texts).map((text) => `${name}: ${text}`),
+  );
+  expect(found).toStrictEqual([]);
 });
 
-async function labelTexts(): Promise<readonly string[]> {
+async function labelTexts(): Promise<ReadonlyArray<string>> {
   const members = [stateCodes, await enumMembers()].flat();
   const groupLabels: object = await import('#source/client/texts/group-labels');
   const lotLabels: object = await import('#source/client/texts/lot-labels');
@@ -112,7 +96,7 @@ async function labelTexts(): Promise<readonly string[]> {
   return [labels, Object.values(problemTexts)].flat();
 }
 
-async function enumMembers(): Promise<readonly string[]> {
+async function enumMembers(): Promise<ReadonlyArray<string>> {
   const folder = join(repositoryRoot(), 'source', 'domain');
   const members: string[] = [];
   for (const name of readdirSync(folder)) {
@@ -135,8 +119,8 @@ function isLabelFunction(value: unknown): value is (member: string) => unknown {
 
 function labelsOf(
   label: (member: string) => unknown,
-  members: readonly string[],
-): readonly string[] {
+  members: ReadonlyArray<string>,
+): ReadonlyArray<string> {
   const labels: string[] = [];
   for (const member of members) {
     const text = label(member);
@@ -183,3 +167,25 @@ type CopyObject = { name: string; sections: CopySections };
 type CopySections = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
 type CopyText = { path: string; text: string };
+
+function knownTexts(path: string, texts: ReadonlySet<string>): ReadonlyArray<string> {
+  const source = ts.createSourceFile(
+    path,
+    readFileSync(path, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    path.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteralLike(node) && texts.has(node.text) && !isRoleOrModule(node)) {
+      found.push(node.text);
+    }
+    if (ts.isRegularExpressionLiteral(node) && namesKnownText(node.text, texts)) {
+      found.push(node.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}

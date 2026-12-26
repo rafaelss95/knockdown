@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy, problemTexts } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { groupProblemLabel, shareModeLabel } from '#source/client/texts/group-labels';
 import { costKindLabel, propertyKindLabel } from '#source/client/texts/lot-labels';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { CostLineKind } from '#source/domain/cost-line';
 import { GroupProblem, ShareMode } from '#source/domain/group';
@@ -19,6 +20,7 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { panelSection, savedChecklistNote } from '#tests/client/sections';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const CHECKLIST_NOTE = 'Tudo certo';
 const MEMBER_ROW_COUNT = 5;
@@ -60,17 +62,17 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   });
   const checklist = panelSection(screenCopy.checklist.title);
   const [first] = within(checklist).getAllByRole('listitem');
-  fireEvent.click(within(first ?? checklist).getByRole('button'));
+  fireEvent.click(within(required(first)).getByRole('button'));
   const item = await loadedDialog(await screen.findByRole('dialog'));
   await savedChecklistNote(item, CHECKLIST_NOTE);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('exports the dossier with the sections the person chose', async () => {
   await openReference('dossier');
-  const print = vi.spyOn(window, 'print').mockReturnValue();
+  const print = vi.spyOn(globalThis, 'print').mockReturnValue();
   const dialog = await openDialog(document.body, screenCopy.dossier.export);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(
     within(dialog).getByRole('checkbox', { name: screenCopy.dossier.includeHistory }),
   );
@@ -95,12 +97,12 @@ test('simulates another group without changing the deal', async () => {
   typeInto(contributionField(NEW_MEMBER_NUMBER), ',');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts.contributions ?? '',
+    required(problemTexts.contributions),
   );
   typeInto(contributionField(NEW_MEMBER_NUMBER), '35.000,00');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   const result = await screen.findByRole('heading', { name: screenCopy.scenario.simulationResult });
-  const panel = result.closest('section') ?? document.body;
+  const panel = required(result.closest('section'));
   expect(within(panel).getAllByRole('row')).toHaveLength(MEMBER_ROW_COUNT);
   expect(panel).toHaveTextContent(screenCopy.verdict.pocketBidLimit);
   await chooseOption(
@@ -115,5 +117,5 @@ test('simulates another group without changing the deal', async () => {
         .closest('section'),
     ).toHaveTextContent(groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL));
   });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

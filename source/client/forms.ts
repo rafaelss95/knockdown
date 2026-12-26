@@ -4,9 +4,9 @@ import { parseBasisPoints, parseCents, parseWholeNumber } from '#source/client/f
 import { formValues } from '#source/contract/forms';
 
 export class FormError extends Error {
-  readonly problems: readonly string[];
+  readonly problems: ReadonlyArray<string>;
 
-  constructor(problems: readonly string[]) {
+  constructor(problems: ReadonlyArray<string>) {
     super(problems.join(', '));
     this.name = 'FormError';
     this.problems = problems;
@@ -46,7 +46,7 @@ export function optionalWholeNumber(form: FormData, name: string): number | null
   return parseWholeNumber(formText(form, name));
 }
 
-export function formTexts(form: FormData, name: string): readonly string[] {
+export function formTexts(form: FormData, name: string): ReadonlyArray<string> {
   const texts: string[] = [];
   for (const value of form.getAll(name)) {
     if (typeof value === 'string') {

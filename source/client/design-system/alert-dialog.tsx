@@ -24,7 +24,6 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
       setIsOwnOpen(false);
     }
   };
-  const cancelLook = buttonClasses(ButtonLook.SECONDARY);
   return (
     <BaseAlertDialog.Root onOpenChange={changeOpen} open={isOpen}>
       {props.trigger == null ? null : <AlertTrigger trigger={props.trigger} />}
@@ -45,19 +44,26 @@ export function AlertDialog(props: AlertDialogProps): ReactNode {
                 {props.text}
               </BaseAlertDialog.Description>
               {props.children}
-              <div className="dialog-actions">
-                <BaseAlertDialog.Close className={cancelLook.className} data-size={cancelLook.size}>
-                  {designText().cancel}
-                </BaseAlertDialog.Close>
-                <Button isBusy={props.isBusy} look={ButtonLook.DANGER} onClick={confirm}>
-                  {designText().confirm}
-                </Button>
-              </div>
+              <AlertActions isBusy={props.isBusy} onConfirm={confirm} />
             </div>
           </BaseAlertDialog.Popup>
         </BaseAlertDialog.Viewport>
       </BaseAlertDialog.Portal>
     </BaseAlertDialog.Root>
+  );
+}
+
+function AlertActions(props: AlertActionsProps): ReactNode {
+  const cancelLook = buttonClasses(ButtonLook.SECONDARY);
+  return (
+    <div className="dialog-actions">
+      <BaseAlertDialog.Close className={cancelLook.className} data-size={cancelLook.size}>
+        {designText().cancel}
+      </BaseAlertDialog.Close>
+      <Button isBusy={props.isBusy} look={ButtonLook.DANGER} onClick={props.onConfirm}>
+        {designText().confirm}
+      </Button>
+    </div>
   );
 }
 
@@ -70,6 +76,8 @@ function AlertTrigger(props: AlertTriggerProps): ReactNode {
     </Tooltip>
   );
 }
+
+type AlertActionsProps = { isBusy: boolean; onConfirm: () => Promise<void> };
 
 type AlertDialogProps = {
   children?: ReactNode;

@@ -45,8 +45,8 @@ export function ManualImportMenu(props: ManualImportMenuProps): ReactNode {
 
 export function runColumns(
   groupId: string,
-  keptIds: readonly string[],
-): readonly DataColumn<Activity>[] {
+  keptIds: ReadonlyArray<string>,
+): ReadonlyArray<DataColumn<Activity>> {
   return [
     { label: copy.import.runWhen, value: (entry) => formatShortMoment(entry.createdAt) },
     { isNumeric: true, label: copy.import.runNew, value: (entry) => countOf(entry, 'created') },
@@ -64,7 +64,7 @@ export function runColumns(
     { label: copy.import.runNotes, value: (entry) => textOf(entry, 'origin') },
     {
       label: copy.import.runFile,
-      value: (entry) => {
+      value: (entry): ReactNode => {
         const fileId = textOf(entry, 'fileId');
         return keptIds.includes(fileId) ? (
           <TextLink

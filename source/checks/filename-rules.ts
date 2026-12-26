@@ -6,7 +6,7 @@ const portuguesePrepositionPattern = /-(de|para|da|do)-/iu;
 const sourceNamePattern = /^(?<stem>[\w-]+)\.tsx?$/u;
 const testNamePattern = /^(?<stem>[\w-]+)\.test\.tsx?$/u;
 
-export function filenameProblems(root: string): readonly string[] {
+export function filenameProblems(root: string): ReadonlyArray<string> {
   const relativePaths = listFiles(root).map((filePath) => relativePathOf(root, filePath));
   const problems: string[] = [];
   for (const relativePath of relativePaths) {
@@ -22,7 +22,7 @@ function baseNameOf(relativePath: string): string {
   return relativePath.split('/').at(-1) ?? relativePath;
 }
 
-function designSystemTestProblems(relativePaths: readonly string[]): readonly string[] {
+function designSystemTestProblems(relativePaths: ReadonlyArray<string>): ReadonlyArray<string> {
   const sourceStems = new Set(
     stemsIn(relativePaths, DESIGN_SYSTEM_SOURCE_FOLDER, sourceNamePattern),
   );
@@ -43,10 +43,10 @@ function designSystemTestProblems(relativePaths: readonly string[]): readonly st
 }
 
 function stemsIn(
-  relativePaths: readonly string[],
+  relativePaths: ReadonlyArray<string>,
   folder: string,
   namePattern: RegExp,
-): readonly string[] {
+): ReadonlyArray<string> {
   const stems: string[] = [];
   for (const relativePath of relativePaths) {
     if (!relativePath.startsWith(folder)) {

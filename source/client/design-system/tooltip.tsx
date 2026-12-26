@@ -19,7 +19,7 @@ export function Tooltip(props: TooltipProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   const turn = useMemo(() => new TooltipTurn(setIsOpen), []);
   useEffect(
-    () => () => {
+    () => (): void => {
       turn.close();
     },
     [turn],
@@ -29,49 +29,17 @@ export function Tooltip(props: TooltipProps): ReactNode {
     setFrame(popup == null ? null : { anchor, popup });
   };
   const Popup = frame?.popup;
-  const trigger = props.children.props;
   return (
     <>
-      {cloneElement(props.children, {
-        onBlur: (event) => {
-          trigger.onBlur?.(event);
-          turn.leave(event.currentTarget);
-        },
-        onClick: (event) => {
-          trigger.onClick?.(event);
-          turn.close();
-        },
-        onFocus: (event) => {
-          trigger.onFocus?.(event);
-          if (event.target.matches(':focus-visible') && !turn.isClosedAway) {
-            void prepare(event.currentTarget);
-            turn.open();
-          }
-        },
-        onKeyDown: (event) => {
-          trigger.onKeyDown?.(event);
-          if (event.key === CLOSE_KEY && frame != null && isOpen) {
-            event.preventDefault();
-            event.stopPropagation();
-            turn.close();
-          }
-        },
-        onPointerDown: (event) => {
-          trigger.onPointerDown?.(event);
-          turn.close();
-        },
-        onPointerEnter: (event) => {
-          trigger.onPointerEnter?.(event);
-          if (event.pointerType !== TOUCH_POINTER) {
-            void prepare(event.currentTarget);
-            turn.openSoon();
-          }
-        },
-        onPointerLeave: (event) => {
-          trigger.onPointerLeave?.(event);
-          turn.closeSoon();
-        },
-      })}
+      {cloneElement(
+        props.children,
+        tooltipHandlers(props.children.props, turn, {
+          isShown: frame != null && isOpen,
+          prepare: (anchor) => {
+            prepare(anchor).catch(reportError);
+          },
+        }),
+      )}
       {frame == null || Popup == null ? null : (
         <Popup
           anchor={frame.anchor}
@@ -92,6 +60,53 @@ export function Tooltip(props: TooltipProps): ReactNode {
   );
 }
 
+function tooltipHandlers(
+  trigger: TooltipTriggerProps,
+  turn: TooltipTurn,
+  { isShown, prepare }: TooltipState,
+): TooltipTriggerProps {
+  return {
+    onBlur: (event): void => {
+      trigger.onBlur?.(event);
+      turn.leave(event.currentTarget);
+    },
+    onClick: (event): void => {
+      trigger.onClick?.(event);
+      turn.close();
+    },
+    onFocus: (event): void => {
+      trigger.onFocus?.(event);
+      if (event.target.matches(':focus-visible') && !turn.isClosedAway) {
+        prepare(event.currentTarget);
+        turn.open();
+      }
+    },
+    onKeyDown: (event): void => {
+      trigger.onKeyDown?.(event);
+      if (event.key === CLOSE_KEY && isShown) {
+        event.preventDefault();
+        event.stopPropagation();
+        turn.close();
+      }
+    },
+    onPointerDown: (event): void => {
+      trigger.onPointerDown?.(event);
+      turn.close();
+    },
+    onPointerEnter: (event): void => {
+      trigger.onPointerEnter?.(event);
+      if (event.pointerType !== TOUCH_POINTER) {
+        prepare(event.currentTarget);
+        turn.openSoon();
+      }
+    },
+    onPointerLeave: (event): void => {
+      trigger.onPointerLeave?.(event);
+      turn.closeSoon();
+    },
+  };
+}
+
 async function loadedPopup(): Promise<ComponentType<TooltipPopupProps> | null> {
   try {
     const module = await import('#source/client/design-system/tooltip-popup');
@@ -102,6 +117,8 @@ async function loadedPopup(): Promise<ComponentType<TooltipPopupProps> | null> {
 }
 
 type TooltipFrame = { anchor: Element; popup: ComponentType<TooltipPopupProps> };
+
+type TooltipState = { isShown: boolean; prepare: (anchor: Element) => void };
 
 type TooltipProps = { children: ReactElement<TooltipTriggerProps>; label: string };
 

@@ -1,5 +1,5 @@
 export function spacedCalls(work: () => void, spacingInMilliseconds: number): SpacedCalls {
-  let timer: number | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
   let isCallWaiting = false;
   const call = (): void => {
     if (timer != null) {
@@ -7,7 +7,7 @@ export function spacedCalls(work: () => void, spacingInMilliseconds: number): Sp
       return;
     }
     work();
-    timer = window.setTimeout(() => {
+    timer = setTimeout(() => {
       timer = null;
       if (isCallWaiting) {
         isCallWaiting = false;
@@ -17,9 +17,9 @@ export function spacedCalls(work: () => void, spacingInMilliseconds: number): Sp
   };
   return {
     call,
-    stop: () => {
+    stop: (): void => {
       if (timer != null) {
-        window.clearTimeout(timer);
+        clearTimeout(timer);
       }
     },
   };

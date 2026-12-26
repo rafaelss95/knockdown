@@ -1,6 +1,7 @@
 import type { TestSpecification } from 'vitest/node';
 import { statSync } from 'node:fs';
 import { BaseSequencer } from 'vitest/node';
+import { required } from '#tests/support/required';
 
 const SCREEN_PROJECT = 'client';
 const SCREEN_WEIGHT = 5;
@@ -22,15 +23,15 @@ export class SizeSequencer extends BaseSequencer {
 }
 
 export function evenShares<T extends SizedFile>(
-  files: readonly T[],
+  files: ReadonlyArray<T>,
   shareCount: number,
-): readonly (readonly T[])[] {
+): ReadonlyArray<ReadonlyArray<T>> {
   const shares = Array.from({ length: shareCount }, () => ({ files: [] as T[], size: 0 }));
   const largestFirst = files.toSorted(
     (left, right) => right.size - left.size || left.path.localeCompare(right.path),
   );
   for (const file of largestFirst) {
-    const smallest = shares.reduce((best, share) => (share.size < best.size ? share : best));
+    const smallest = required(shares.toSorted((left, right) => left.size - right.size)[0]);
     smallest.files.push(file);
     smallest.size += file.size;
   }

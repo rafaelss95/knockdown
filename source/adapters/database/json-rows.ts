@@ -2,7 +2,7 @@ const MAXIMUM_CHUNK_BYTES = 1_000_000;
 const encoder = new TextEncoder();
 
 export function jsonChunks(
-  rows: readonly unknown[],
+  rows: ReadonlyArray<unknown>,
   maximumBytes: number = MAXIMUM_CHUNK_BYTES,
 ): string[] {
   const chunks: string[] = [];
@@ -25,6 +25,6 @@ export function jsonChunks(
   return chunks;
 }
 
-export function jsonFields(names: readonly string[]): string {
+export function jsonFields(names: ReadonlyArray<string>): string {
   return names.map((name) => `json_extract(value, '$.${name}')`).join(', ');
 }

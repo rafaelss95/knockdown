@@ -80,9 +80,14 @@ async function keptFileId(job: ListImportJob): Promise<string> {
   }
 }
 
-function totalsOf(parts: readonly ImportPartView[]): ImportTotals {
-  const countOf = (pick: (part: ImportPartView) => number): number =>
-    parts.reduce((accumulator, part) => accumulator + pick(part), 0);
+function totalsOf(parts: ReadonlyArray<ImportPartView>): ImportTotals {
+  const countOf = (pick: (part: ImportPartView) => number): number => {
+    let count = 0;
+    for (const part of parts) {
+      count += pick(part);
+    }
+    return count;
+  };
   return {
     changed: countOf((part) => part.changed),
     created: countOf((part) => part.created),
@@ -103,10 +108,10 @@ export type ImportOutcome = {
 type ImportTotals = {
   changed: number;
   created: number;
-  listedIdentifiers: readonly string[];
+  listedIdentifiers: ReadonlyArray<string>;
   rejectedRows: ImportPartView['rejectedRows'];
   skipped: number;
-  states: readonly string[];
+  states: ReadonlyArray<string>;
   unchanged: number;
 };
 
@@ -118,4 +123,8 @@ export type ListImportJob = {
   pause: (milliseconds: number) => Promise<void>;
 };
 
-type SentPart = { firstLineNumber: number; head: readonly string[]; lines: readonly string[] };
+type SentPart = {
+  firstLineNumber: number;
+  head: ReadonlyArray<string>;
+  lines: ReadonlyArray<string>;
+};

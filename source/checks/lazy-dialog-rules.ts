@@ -6,7 +6,7 @@ import { listFiles, relativePathOf } from '#source/checks/files';
 
 const FEATURES_FOLDER = 'source/client/features/';
 const routedDialogTags = new Set(['Dialog', 'FormDialog', 'Sheet']);
-export const eagerDialogMigration: readonly string[] = [
+export const eagerDialogMigration: ReadonlyArray<string> = [
   'source/client/features/bids/bid-row-actions.tsx',
   'source/client/features/groups/groups-screen.tsx',
   'source/client/features/groups/join-dialog.tsx',
@@ -24,28 +24,21 @@ export const eagerDialogMigration: readonly string[] = [
   'source/client/features/lot/sale-terms-panel.tsx',
   'source/client/features/lot/scenario-form.tsx',
   'source/client/features/lots/lot-filters.tsx',
+  'source/client/features/lots/my-searches.tsx',
   'source/client/features/members/assumptions-panel.tsx',
   'source/client/features/members/members-panel.tsx',
-  'source/client/features/funnel/funnel-lanes.tsx',
+  'source/client/features/funnel/discarded-lots.tsx',
+  'source/client/features/funnel/reason-dialog.tsx',
   'source/client/features/funnel/triage-rules.tsx',
 ];
 
 export function lazyDialogProblems(
   root: string,
-  migration: readonly string[] = eagerDialogMigration,
-): readonly string[] {
+  migration: ReadonlyArray<string> = eagerDialogMigration,
+): ReadonlyArray<string> {
+  const eagerByPath = eagerDialogFiles(root);
   const problems: string[] = [];
-  const eagerFiles = new Set<string>();
-  for (const filePath of listFiles(root)) {
-    const relativePath = relativePathOf(root, filePath);
-    if (!relativePath.startsWith(FEATURES_FOLDER) || !isTsxFile(filePath)) {
-      continue;
-    }
-    const eager = eagerDialogs(filePath, readFileSync(filePath, 'utf8'));
-    if (eager.length === 0) {
-      continue;
-    }
-    eagerFiles.add(relativePath);
+  for (const [relativePath, eager] of eagerByPath) {
     if (migration.includes(relativePath)) {
       continue;
     }
@@ -56,16 +49,33 @@ export function lazyDialogProblems(
     }
   }
   for (const listed of migration) {
-    if (existsSync(join(root, listed)) && !eagerFiles.has(listed)) {
-      problems.push(
-        `${listed} has no eager routed dialog; take it off the lazy dialog migration list`,
-      );
+    if (!existsSync(join(root, listed)) || eagerByPath.has(listed)) {
+      continue;
     }
+    problems.push(
+      `${listed} has no eager routed dialog; take it off the lazy dialog migration list`,
+    );
   }
   return problems;
 }
 
-function eagerDialogs(filePath: string, text: string): readonly string[] {
+function eagerDialogFiles(root: string): ReadonlyMap<string, ReadonlyArray<string>> {
+  const files = new Map<string, ReadonlyArray<string>>();
+  for (const filePath of listFiles(root)) {
+    const relativePath = relativePathOf(root, filePath);
+    if (!relativePath.startsWith(FEATURES_FOLDER) || !isTsxFile(filePath)) {
+      continue;
+    }
+    const eager = eagerDialogs(filePath, readFileSync(filePath, 'utf8'));
+    if (eager.length === 0) {
+      continue;
+    }
+    files.set(relativePath, eager);
+  }
+  return files;
+}
+
+function eagerDialogs(filePath: string, text: string): ReadonlyArray<string> {
   const source = parsedScript(filePath, text);
   const lazyNames = lazyComponents(source);
   const eager: string[] = [];

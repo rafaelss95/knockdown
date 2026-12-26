@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
+import type { ListingSuggestion } from '#source/domain/listing-reading';
 import { SaleType } from '#source/domain/diligence';
 import { ListingField, listingSuggestions } from '#source/domain/listing-reading';
 import { PropertyKind } from '#source/domain/lot';
+import { required } from '#tests/support/required';
 
 const QUOTE_LENGTH = 60;
 const LANCESE_PRICE_IN_CENTS = 72_000_000;
@@ -27,24 +29,25 @@ const APARTMENT_TEXT =
 test('reads the values of an auctioneer page with the passage each came from', () => {
   const suggestions = listingSuggestions(LANCESE_TEXT);
   const byField = new Map(suggestions.map((entry) => [entry.field, entry]));
-  expect(byField.get(ListingField.APPRAISAL)).toEqual({
+  const readAs = (field: ListingField): ListingSuggestion => required(byField.get(field));
+  expect(readAs(ListingField.APPRAISAL)).toStrictEqual({
     field: ListingField.APPRAISAL,
     quote: 'Valor de Avaliação: R$1.200.000,00',
     value: 120_000_000,
   });
-  expect(byField.get(ListingField.PRICE)?.value).toBe(LANCESE_PRICE_IN_CENTS);
-  expect(byField.get(ListingField.SALE_TYPE)?.value).toBe(SaleType.JUDICIAL);
-  expect(byField.get(ListingField.KIND)?.value).toBe(PropertyKind.LAND);
-  expect(byField.get(ListingField.TOTAL_AREA)?.value).toBe(LANCESE_AREA_IN_SQUARE_DECIMETERS);
-  expect(byField.get(ListingField.CITY)?.value).toBe('Cidade Exemplo');
-  expect(byField.get(ListingField.STATE)?.value).toBe('TO');
-  expect(byField.get(ListingField.ADDRESS)?.value).toBe('Rua Exemplo Dois, 200');
-  expect(byField.get(ListingField.RECORD_NUMBER)?.value).toBe(
+  expect(readAs(ListingField.PRICE).value).toBe(LANCESE_PRICE_IN_CENTS);
+  expect(readAs(ListingField.SALE_TYPE).value).toBe(SaleType.JUDICIAL);
+  expect(readAs(ListingField.KIND).value).toBe(PropertyKind.LAND);
+  expect(readAs(ListingField.TOTAL_AREA).value).toBe(LANCESE_AREA_IN_SQUARE_DECIMETERS);
+  expect(readAs(ListingField.CITY).value).toBe('Cidade Exemplo');
+  expect(readAs(ListingField.STATE).value).toBe('TO');
+  expect(readAs(ListingField.ADDRESS).value).toBe('Rua Exemplo Dois, 200');
+  expect(readAs(ListingField.RECORD_NUMBER).value).toBe(
     '12.345 do 1º Ofício da Comarca de Cidade Exemplo',
   );
-  expect(String(byField.get(ListingField.DESCRIPTION)?.value)).toMatch(/^lote no 14, da Quadra A/u);
-  expect(byField.get(ListingField.DESCRIPTION)?.quote).toMatch(/^Descrição: lote no 14.{20,}…$/u);
-  expect(byField.get(ListingField.DESCRIPTION)?.quote.length).toBeLessThanOrEqual(QUOTE_LENGTH);
+  expect(String(readAs(ListingField.DESCRIPTION).value)).toMatch(/^lote no 14, da Quadra A/u);
+  expect(readAs(ListingField.DESCRIPTION).quote).toMatch(/^Descrição: lote no 14.{20,}…$/u);
+  expect(readAs(ListingField.DESCRIPTION).quote.length).toBeLessThanOrEqual(QUOTE_LENGTH);
   expect(byField.has(ListingField.BEDROOMS)).toBe(false);
 });
 
@@ -61,10 +64,9 @@ test('reads rooms, floor, parking, and private area from an ad', () => {
   expect(byField.get(ListingField.PRICE)).toBe(APARTMENT_PRICE_IN_CENTS);
   expect(byField.get(ListingField.SALE_TYPE)).toBe(SaleType.EXTRAJUDICIAL);
   expect(byField.get(ListingField.NEIGHBORHOOD)).toBe('Jasmim');
-  expect(listingSuggestions('Cidade: Cidade Vizinha/TO').map((entry) => entry.value)).toEqual([
-    'Cidade Vizinha',
-    'TO',
-  ]);
+  expect(listingSuggestions('Cidade: Cidade Vizinha/TO').map((entry) => entry.value)).toStrictEqual(
+    ['Cidade Vizinha', 'TO'],
+  );
 });
 
 test('reads the ground floor and finds nothing in an unrelated text', () => {
@@ -74,17 +76,19 @@ test('reads the ground floor and finds nothing in an unrelated text', () => {
   expect(ground.find((entry) => entry.field === ListingField.SALE_TYPE)?.value).toBe(
     SaleType.DIRECT_SALE,
   );
-  expect(listingSuggestions('Página não encontrada')).toEqual([]);
+  expect(listingSuggestions('Página não encontrada')).toStrictEqual([]);
 });
 
 test('tells a rural property and a parking space from the other kinds', () => {
-  const kindOf = (text: string): unknown =>
-    new Map(listingSuggestions(text).map((entry) => [entry.field, entry.value])).get(
-      ListingField.KIND,
-    );
   expect(kindOf('Chácara com casa sede e pomar, 2 ha.')).toBe(PropertyKind.RURAL);
   expect(kindOf('Imóvel rural na zona de expansão.')).toBe(PropertyKind.RURAL);
   expect(kindOf('Box de garagem no subsolo do edifício.')).toBe(PropertyKind.PARKING_SPACE);
   expect(kindOf('Vaga de garagem coberta e demarcada.')).toBe(PropertyKind.PARKING_SPACE);
   expect(kindOf('Apartamento com 1 vaga de garagem.')).toBe(PropertyKind.APARTMENT);
 });
+
+function kindOf(text: string): unknown {
+  return new Map(listingSuggestions(text).map((entry) => [entry.field, entry.value])).get(
+    ListingField.KIND,
+  );
+}

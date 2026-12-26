@@ -5,7 +5,7 @@ import { Tile } from '#source/client/design-system/tile';
 import { Vector, VectorMotion } from '#source/client/design-system/vector';
 
 const HAMMER_VIEW_BOX = '0 0 32 32';
-const hammerLayers: readonly VectorLayer[] = [
+const hammerLayers: ReadonlyArray<VectorLayer> = [
   {
     motions: [],
     paths: [

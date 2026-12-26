@@ -116,6 +116,11 @@ function rangeChips(filter: ListFilter): FilterChip[] {
       remaining: { ...filter, minimumDiscountInBasisPoints: null },
     });
   }
+  return [chips, countChips(filter)].flat();
+}
+
+function countChips(filter: ListFilter): FilterChip[] {
+  const chips: FilterChip[] = [];
   if (filter.minimumBedroomCount != null) {
     chips.push({
       label: `${screenCopy.filter.bedrooms}: ${atLeastText(filter.minimumBedroomCount)}`,

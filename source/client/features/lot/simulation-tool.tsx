@@ -46,21 +46,9 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
   const { lot } = props;
   const [simulated, setSimulated] = useState<GroupSimulationView | null>(null);
   const action = useViewAction<GroupSimulationView>(setSimulated);
-  const rows: readonly SimulationRow[] = [
-    ...lot.analysis.members.map((member) => ({
-      contribution: centsToField(member.maximumContributionInCents),
-      key: member.personId,
-      share: basisPointsToField(member.typedShareInBasisPoints),
-    })),
-    ...Array.from({ length: EXTRA_ROW_COUNT }, (_, index) => ({
-      contribution: '',
-      key: `extra-${String(index)}`,
-      share: '',
-    })),
-  ];
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
-    await action.run(async () => simulateGroup(lot.opportunity.id, simulationFrom(form)));
+    await action.run(() => simulateGroup(lot.opportunity.id, simulationFrom(form)));
   };
   return (
     <Stack gap={Space.XLARGE}>
@@ -74,7 +62,7 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
           name="shareMode"
           options={shareModeOptions}
         />
-        {rows.map((row, index) => (
+        {simulationRows(lot).map((row, index) => (
           <Fieldset key={row.key} legend={`${screenCopy.member.title} ${String(index + 1)}`}>
             <FieldRow>
               <MoneyField
@@ -98,12 +86,12 @@ export function SimulationTool(props: SimulationToolProps): ReactNode {
 }
 
 function SimulationResult(props: SimulationResultProps): ReactNode {
-  const { plan } = props.simulated;
+  const { bidInCents, plan, problems } = props.simulated;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.simulationResult}>
-      {props.simulated.problems.length > 0 ? (
+      {problems.length > 0 ? (
         <List.Root gap={Space.LARGE}>
-          {props.simulated.problems.map((problem) => (
+          {problems.map((problem) => (
             <List.Item key={problem}>
               <Text size={TextSize.BODY} tone={Tone.WARNING}>
                 {groupProblemLabel(problem)}
@@ -112,40 +100,7 @@ function SimulationResult(props: SimulationResultProps): ReactNode {
           ))}
         </List.Root>
       ) : null}
-      {plan ? (
-        <>
-          <FigureList
-            figures={[
-              { label: copy.bid.amount, value: formatMoney(props.simulated.bidInCents) },
-              {
-                label: screenCopy.verdict.pocketCeiling,
-                value: formatMoney(plan.pocketCeilingInCents),
-              },
-              {
-                label: screenCopy.verdict.pocketBidLimit,
-                value: formatMoney(plan.pocketBidLimitInCents),
-              },
-              {
-                label: screenCopy.verdict.ceiling,
-                value: formatMoney(plan.groupBidCeilingInCents),
-              },
-            ]}
-          />
-          <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-            {bindingLabel(plan.bindingLimit)}
-          </Paragraph>
-          <DataView
-            columns={memberColumns(plan.sharesInBasisPoints)}
-            name="simulation"
-            rowKey={(line) => String(line.number)}
-            rows={memberLines(plan)}
-          />
-        </>
-      ) : (
-        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {screenCopy.verdict.calculationPending}
-        </Paragraph>
-      )}
+      <PlanResult bidInCents={bidInCents} plan={plan} />
     </Panel>
   );
 }
@@ -173,7 +128,7 @@ function simulationFrom(form: FormData): GroupSimulationRequest {
   return { contributionsInCents, shareMode, typedSharesInBasisPoints };
 }
 
-function memberLines(plan: GroupPlan): readonly MemberLine[] {
+function memberLines(plan: GroupPlan): ReadonlyArray<MemberLine> {
   const lines: MemberLine[] = [];
   for (const [index, member] of plan.members.entries()) {
     lines.push({ member, number: index + 1 });
@@ -181,7 +136,7 @@ function memberLines(plan: GroupPlan): readonly MemberLine[] {
   return lines;
 }
 
-function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLine>[] {
+function memberColumns(shares: ReadonlyArray<number>): ReadonlyArray<DataColumn<MemberLine>> {
   return [
     {
       label: screenCopy.member.title,
@@ -215,6 +170,58 @@ function memberColumns(shares: readonly number[]): readonly DataColumn<MemberLin
   ];
 }
 
+function simulationRows(lot: LotPageView): ReadonlyArray<SimulationRow> {
+  return [
+    ...lot.analysis.members.map((member) => ({
+      contribution: centsToField(member.maximumContributionInCents),
+      key: member.personId,
+      share: basisPointsToField(member.typedShareInBasisPoints),
+    })),
+    ...Array.from({ length: EXTRA_ROW_COUNT }, (_item, index) => ({
+      contribution: '',
+      key: `extra-${String(index)}`,
+      share: '',
+    })),
+  ];
+}
+
+function PlanResult({ bidInCents, plan }: PlanResultProps): ReactNode {
+  if (plan == null) {
+    return (
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {screenCopy.verdict.calculationPending}
+      </Paragraph>
+    );
+  }
+  return (
+    <>
+      <FigureList
+        figures={[
+          { label: copy.bid.amount, value: formatMoney(bidInCents) },
+          {
+            label: screenCopy.verdict.pocketCeiling,
+            value: formatMoney(plan.pocketCeilingInCents),
+          },
+          {
+            label: screenCopy.verdict.pocketBidLimit,
+            value: formatMoney(plan.pocketBidLimitInCents),
+          },
+          { label: screenCopy.verdict.ceiling, value: formatMoney(plan.groupBidCeilingInCents) },
+        ]}
+      />
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {bindingLabel(plan.bindingLimit)}
+      </Paragraph>
+      <DataView
+        columns={memberColumns(plan.sharesInBasisPoints)}
+        name="simulation"
+        rowKey={(line) => String(line.number)}
+        rows={memberLines(plan)}
+      />
+    </>
+  );
+}
+
 type SimulationResultProps = { simulated: GroupSimulationView };
 
 type MemberLine = { member: MemberPlan; number: number };
@@ -224,3 +231,8 @@ type MemberPlan = GroupPlan['members'][number];
 type SimulationRow = { contribution: string; key: string; share: string };
 
 type SimulationToolProps = { lot: LotPageView };
+
+type PlanResultProps = {
+  bidInCents: GroupSimulationView['bidInCents'];
+  plan: GroupSimulationView['plan'];
+};

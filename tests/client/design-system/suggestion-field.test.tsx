@@ -5,6 +5,7 @@ import { expect, test, vi } from 'vitest';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { markupProblems } from '#tests/client/clean-markup';
 import { fakeLabel } from '#tests/support/fake';
+import { required } from '#tests/support/required';
 
 const ACCENTED_SUGGESTION = 'Fênix';
 const FIELD_LENGTH = 60;
@@ -48,7 +49,7 @@ function NeighborhoodField(props: NeighborhoodFieldProps): ReactNode {
   );
 }
 
-function shownSuggestions(): readonly string[] {
+function shownSuggestions(): ReadonlyArray<string> {
   const list = screen.queryByRole('listbox', { name: LABEL });
   return list == null
     ? []
@@ -65,24 +66,24 @@ test('lists the first suggestions, narrows them without case or accents, and fil
   const onChange = vi.fn<(value: string) => void>();
   const { container } = render(<NeighborhoodField onChange={onChange} />);
   const field = screen.getByRole('combobox', { name: NEIGHBORHOOD_LABEL });
-  expect(shownSuggestions()).toEqual([]);
+  expect(shownSuggestions()).toStrictEqual([]);
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual(suggestions.slice(0, SHOWN_COUNT));
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(shownSuggestions()).toStrictEqual(suggestions.slice(0, SHOWN_COUNT));
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.input(field, { target: { value: 'FENI' } });
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual([ACCENTED_SUGGESTION]);
+  expect(shownSuggestions()).toStrictEqual([ACCENTED_SUGGESTION]);
   fireEvent.click(screen.getByRole('option', { name: ACCENTED_SUGGESTION }));
   expect(onChange).toHaveBeenLastCalledWith(ACCENTED_SUGGESTION);
   expect(field).toHaveValue(ACCENTED_SUGGESTION);
   await waitFor(() => {
-    expect(shownSuggestions()).toEqual([]);
+    expect(shownSuggestions()).toStrictEqual([]);
   });
   fireEvent.input(field, { target: { value: UNKNOWN_NEIGHBORHOOD } });
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual([]);
-  const form = container.querySelector('form') ?? document.createElement('form');
-  expect(new FormData(form).getAll('neighborhood')).toEqual([UNKNOWN_NEIGHBORHOOD]);
+  expect(shownSuggestions()).toStrictEqual([]);
+  const form = required(container.querySelector('form'));
+  expect(new FormData(form).getAll('neighborhood')).toStrictEqual([UNKNOWN_NEIGHBORHOOD]);
 });
 
 test('chooses a suggestion with the arrow keys and Enter', () => {
@@ -91,7 +92,7 @@ test('chooses a suggestion with the arrow keys and Enter', () => {
   const field = screen.getByRole('combobox', { name: NEIGHBORHOOD_LABEL });
   fireEvent.input(field, { target: { value: 'aur' } });
   openSuggestions(field);
-  expect(shownSuggestions()).toEqual(['Aurora']);
+  expect(shownSuggestions()).toStrictEqual(['Aurora']);
   fireEvent.keyDown(field, { key: 'ArrowDown' });
   fireEvent.keyDown(field, { key: 'Enter' });
   expect(onChange).toHaveBeenLastCalledWith('Aurora');
@@ -124,8 +125,8 @@ test('offers nothing on a locked field or without suggestions', () => {
     </form>,
   );
   expect(screen.getByLabelText(LOCKED_LABEL)).toBeDisabled();
-  expect(shownSuggestions()).toEqual([]);
-  const form = container.querySelector('form') ?? document.createElement('form');
+  expect(shownSuggestions()).toStrictEqual([]);
+  const form = required(container.querySelector('form'));
   expect(new FormData(form).get('locked')).toBe('Centro');
 });
 

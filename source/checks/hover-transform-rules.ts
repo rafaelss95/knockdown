@@ -1,29 +1,14 @@
 const rulePattern = /([^{}]+)\{([^{}]*)\}/gu;
-const HOVER = ':hover';
 
-export function hoverTransformProblems(style: string): readonly string[] {
+export function hoverTransformProblems(style: string): ReadonlyArray<string> {
   const pointerless = new Set<string>();
   const moved = new Set<string>();
   for (const [, prelude = '', body = ''] of style
     .replaceAll(/\/\*[\s\S]*?\*\//gu, ' ')
     .matchAll(rulePattern)) {
     const selectors = prelude.split(',').map((part) => part.trim());
-    if (/\bpointer-events:\s*none\b/u.test(body)) {
-      for (const selector of selectors) {
-        pointerless.add(selector);
-      }
-    }
-    if (!/(?:^|;|\s)transform:/u.test(body)) {
-      continue;
-    }
-    for (const selector of selectors) {
-      const [, inside = ''] = /:hover\s+(.+)$/u.exec(selector) ?? [];
-      const target = inside.split(/\s+|>|\+|~/u).at(-1) ?? '';
-      if (!selector.includes(HOVER) || target.length === 0) {
-        continue;
-      }
-      moved.add(target);
-    }
+    addAll(pointerless, /\bpointer-events:\s*none\b/u.test(body) ? selectors : []);
+    addAll(moved, /(?:^|;|\s)transform:/u.test(body) ? hoverTargets(selectors) : []);
   }
   const problems: string[] = [];
   for (const target of moved) {
@@ -35,4 +20,23 @@ export function hoverTransformProblems(style: string): readonly string[] {
     );
   }
   return problems;
+}
+
+function addAll(names: Set<string>, added: ReadonlyArray<string>): void {
+  for (const name of added) {
+    names.add(name);
+  }
+}
+
+function hoverTargets(selectors: ReadonlyArray<string>): ReadonlyArray<string> {
+  const targets: string[] = [];
+  for (const selector of selectors) {
+    const [, inside = ''] = /:hover\s+(.+)$/u.exec(selector) ?? [];
+    const target = inside.split(/\s+|>|\+|~/u).at(-1) ?? '';
+    if (target.length === 0) {
+      continue;
+    }
+    targets.push(target);
+  }
+  return targets;
 }

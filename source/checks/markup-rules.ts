@@ -6,7 +6,7 @@ const DATA_VIEW_FILE = `${CLIENT_FOLDER}design-system${sep}data-view.tsx`;
 const BUTTON_FILE = `${CLIENT_FOLDER}design-system${sep}button.tsx`;
 const buttonClassPattern = /\bbutton\b|\bpill-button\b|\bicon-pill\b|\bicon-action\b/u;
 
-export function markupProblems(filePath: string, text: string): readonly string[] {
+export function markupProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isTsxFile(filePath) || !filePath.includes(CLIENT_FOLDER)) {
     return [];
   }

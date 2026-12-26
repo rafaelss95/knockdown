@@ -9,7 +9,7 @@ const LINK_MISSING = 'link-missing';
 const LINK_UNREAD = 'link-unread';
 const STATE_CODE_LENGTH = 2;
 
-export function linkEntryProblems(form: FormData): readonly string[] {
+export function linkEntryProblems(form: FormData): ReadonlyArray<string> {
   return [formText(form, 'link').trim().length === 0 ? LINK_MISSING : LINK_UNREAD];
 }
 

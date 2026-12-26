@@ -3,6 +3,7 @@ import { enum_, nullable, number, object, string } from 'valibot';
 import { isCalendarDate } from '#source/domain/calendar';
 import { SaleType } from '#source/domain/diligence';
 import { NumberKind, numberLimits } from '#source/domain/field-limits';
+import { totalOf } from '#source/domain/total';
 
 export enum DebtKind {
   CONDOMINIUM = 'condominium',
@@ -60,8 +61,8 @@ export function debtTotalInCents(debt: Debt): number {
   return debt.principalInCents + debt.fineInCents + debt.interestInCents;
 }
 
-export function buyerDebtInCents(debts: readonly Debt[]): number {
-  return debts.reduce((accumulator, debt) => accumulator + buyerShareInCents(debt), 0);
+export function buyerDebtInCents(debts: ReadonlyArray<Debt>): number {
+  return totalOf(debts.map((debt) => buyerShareInCents(debt)));
 }
 
 export function debtLikelihood(debt: Debt, saleType: SaleType | null): LikelihoodEntry {
@@ -113,7 +114,7 @@ function propertyTaxLikelihood(saleType: SaleType | null): LikelihoodEntry {
   }
 }
 
-export function hasPropertyTaxDebt(debts: readonly Debt[]): boolean {
+export function hasPropertyTaxDebt(debts: ReadonlyArray<Debt>): boolean {
   return debts.some((debt) => debt.kind === DebtKind.MUNICIPAL_PROPERTY_TAX);
 }
 

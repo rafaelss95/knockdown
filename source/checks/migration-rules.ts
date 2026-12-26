@@ -8,7 +8,7 @@ const encoder = new TextEncoder();
 const migrationPathPattern = /(?:^|\/)migrations\/((\d{4})_[\w-]+\.sql)$/u;
 const breakingChangePattern = /\b(?:DROP\s+(?:COLUMN|TABLE)|RENAME\s+(?:COLUMN|TO))\b/iu;
 
-export function migrationProblems(filePath: string, text: string): readonly string[] {
+export function migrationProblems(filePath: string, text: string): ReadonlyArray<string> {
   const match = migrationPathPattern.exec(filePath.replaceAll('\\', '/'));
   if (match == null) {
     return [];

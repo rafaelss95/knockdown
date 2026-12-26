@@ -4,38 +4,45 @@ import { everyNodeProblems } from '#source/checks/file-kinds';
 const minimumChainLength = 2;
 const builtinNamespaces = new Set(['Math', 'Node', 'Number', 'Symbol']);
 
-export function controlFlowProblems(filePath: string, text: string): readonly string[] {
+export function controlFlowProblems(filePath: string, text: string): ReadonlyArray<string> {
   return everyNodeProblems(filePath, text, (node, source) => {
-    const problems: string[] = [];
-    if (ts.isIfStatement(node) && isNegatedLogicalCondition(node.expression)) {
-      problems.push(`${filePath} negates a logical group instead of negating each condition`);
+    if (ts.isIfStatement(node)) {
+      return ifProblems(filePath, node, source);
     }
     if (ts.isConditionalExpression(node) && isEnumComparison(node.condition)) {
-      problems.push(
+      return [
         `${filePath} chooses by ${node.condition.getText(source)} with a ternary instead of switch`,
-      );
+      ];
     }
-    if (ts.isIfStatement(node) && isEnumComparison(node.expression)) {
-      problems.push(
-        `${filePath} branches on ${node.expression.getText(source)} with if instead of switch`,
-      );
-    }
-    if (ts.isIfStatement(node) && node.elseStatement != null) {
-      const compared = equalityChain(node, source);
-      if (compared != null) {
-        problems.push(`${filePath} compares ${compared} with if instead of switch`);
-      }
-    }
-    if (
-      ts.isBlock(node) ||
-      ts.isSourceFile(node) ||
-      ts.isModuleBlock(node) ||
-      ts.isCaseClause(node)
-    ) {
-      problems.push(...exclusiveIfProblems(filePath, node.statements, source));
-    }
-    return problems;
+    return exclusiveIfProblems(filePath, statementsOf(node), source);
   });
+}
+
+function ifProblems(
+  filePath: string,
+  statement: ts.IfStatement,
+  source: ts.SourceFile,
+): ReadonlyArray<string> {
+  const problems: string[] = [];
+  if (isNegatedLogicalCondition(statement.expression)) {
+    problems.push(`${filePath} negates a logical group instead of negating each condition`);
+  }
+  if (isEnumComparison(statement.expression)) {
+    problems.push(
+      `${filePath} branches on ${statement.expression.getText(source)} with if instead of switch`,
+    );
+  }
+  const compared = statement.elseStatement == null ? null : equalityChain(statement, source);
+  if (compared != null) {
+    problems.push(`${filePath} compares ${compared} with if instead of switch`);
+  }
+  return problems;
+}
+
+function statementsOf(node: ts.Node): ReadonlyArray<ts.Statement> {
+  const hasStatements =
+    ts.isBlock(node) || ts.isSourceFile(node) || ts.isModuleBlock(node) || ts.isCaseClause(node);
+  return hasStatements ? node.statements : [];
 }
 
 function isEnumComparison(expression: ts.Expression): boolean {
@@ -130,41 +137,38 @@ function comparedName(expression: ts.Expression, source: ts.SourceFile): string 
 
 function exclusiveIfProblems(
   filePath: string,
-  statements: readonly ts.Statement[],
+  statements: ReadonlyArray<ts.Statement>,
   source: ts.SourceFile,
-): readonly string[] {
+): ReadonlyArray<string> {
   const problems: string[] = [];
-  let index = 0;
-  while (index < statements.length && isGuard(statements[index])) {
-    index += 1;
-  }
+  const firstIndex = statements.findIndex((statement) => !isGuard(statement));
   let run = 0;
   let compared = '';
-  for (let cursor = index; cursor < statements.length; cursor += 1) {
-    const statement = statements[cursor];
-    if (
-      statement != null &&
-      ts.isIfStatement(statement) &&
-      statement.elseStatement == null &&
-      !isGuard(statement)
-    ) {
-      const name = comparedName(statement.expression, source);
-      if (name != null && (compared === '' || compared === name)) {
-        compared = name;
-        run += 1;
-        continue;
-      }
-    }
+  const flush = (): void => {
     if (run >= minimumChainLength) {
       problems.push(`${filePath} compares ${compared} with separate if statements`);
     }
     run = 0;
     compared = '';
+  };
+  for (const statement of firstIndex === -1 ? [] : statements.slice(firstIndex)) {
+    const name = loneComparison(statement, source);
+    if (name == null || (run > 0 && compared !== name)) {
+      flush();
+      continue;
+    }
+    compared = name;
+    run += 1;
   }
-  if (run >= minimumChainLength) {
-    problems.push(`${filePath} compares ${compared} with separate if statements`);
-  }
+  flush();
   return problems;
+}
+
+function loneComparison(statement: ts.Statement, source: ts.SourceFile): string | null {
+  if (!ts.isIfStatement(statement) || statement.elseStatement != null || isGuard(statement)) {
+    return null;
+  }
+  return comparedName(statement.expression, source);
 }
 
 function isGuard(statement: ts.Statement | undefined): boolean {

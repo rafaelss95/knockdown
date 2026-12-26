@@ -8,8 +8,10 @@ import { GroupRole } from '#source/domain/group';
 import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { apiClient } from '#tests/support/api-client';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
+import { countedGroup } from '#tests/support/counted-group';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { groupWithPeople, numberedLots, testPorts } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const FREE_PLAN_QUERY_BUDGET = 50;
@@ -27,17 +29,14 @@ const PARTNER_EMAIL = 'partner@example.test';
 const KEPT_NAME = 'Partner (deleted)';
 
 test('answers each change of a lot in a few round trips to the database', async () => {
-  const { counter, database } = countedDatabase(sqliteDatabase());
-  const ports = testPorts(database);
-  const { group, owner } = await ownerGroup(ports);
-  await importLots(ports, owner, group.id, numberedLots(MAXIMUM_SELECTED_COUNT), 'list.csv');
+  const { counter, group, owner, ports } = await countedGroup(MAXIMUM_SELECTED_COUNT);
   const opportunities = await ports.opportunities.forGroup(group.id);
   const [first] = opportunities;
   const client = apiClient(ports, owner.email);
-  const lotPath = `/api/opportunities/${first?.id ?? ''}`;
+  const lotPath = `/api/opportunities/${required(first?.id)}`;
   await client.get(lotPath);
   const counts = {
-    costLine: await queriesOf(counter, async () =>
+    costLine: await queriesOf(counter, () =>
       client.post(`${lotPath}/cost-lines`, {
         amountInCents: RENOVATION_IN_CENTS,
         evidence: { evidenceClass: 'hypothesis', source: 'Builder' },
@@ -49,20 +48,20 @@ test('answers each change of a lot in a few round trips to the database', async 
         timing: 'before-sale',
       }),
     ),
-    move: await queriesOf(counter, async () =>
+    move: await queriesOf(counter, () =>
       client.post(`/api/groups/${group.id}/move`, {
         opportunityIds: opportunities.map((opportunity) => opportunity.id),
         reason: MOVE_REASON,
         to: 'in-analysis',
       }),
     ),
-    vote: await queriesOf(counter, async () =>
+    vote: await queriesOf(counter, () =>
       client.post(`${lotPath}/votes`, { choice: 'for', subject: 'triage' }),
     ),
   };
   expect(
     Object.entries(counts).filter(([, queryCount]) => queryCount > CHANGE_ROUND_TRIP_LIMIT),
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });
 
 test('answers each screen in a few round trips to the database, however many lots it shows', async () => {
@@ -75,14 +74,18 @@ test('answers each screen in a few round trips to the database, however many lot
     by: owner.id,
   });
   const client = apiClient(ports, partner.email);
+  await importLots(ports, owner, group.id, {
+    lots: numberedLots(FEW_LOT_COUNT),
+    origin: 'few.csv',
+  });
+  const count = (path: string): Promise<number> =>
+    queriesOf(counter, async () => {
+      await expect(client.get(path)).resolves.toMatchObject({ status: 200 });
+    });
   const screenCounts = async (): Promise<Readonly<Record<string, number>>> => {
     const [first] = await ports.opportunities.forGroup(group.id);
-    const lotPath = `/api/opportunities/${first?.id ?? ''}`;
+    const lotPath = `/api/opportunities/${required(first?.id)}`;
     const groupPath = `/api/groups/${group.id}`;
-    const count = async (path: string): Promise<number> =>
-      queriesOf(counter, async () => {
-        await expect(client.get(path)).resolves.toMatchObject({ status: 200 });
-      });
     return {
       bids: await count(`${groupPath}/bids`),
       dossier: await count(`${lotPath}/dossier`),
@@ -96,12 +99,16 @@ test('answers each screen in a few round trips to the database, however many lot
       simulation: await count(`${lotPath}/simulation?bid=1000000`),
     };
   };
-  await importLots(ports, owner, group.id, numberedLots(FEW_LOT_COUNT), 'few.csv');
   await screenCounts();
   const few = await screenCounts();
-  expect(Object.entries(few).filter(([, count]) => count > SCREEN_ROUND_TRIP_LIMIT)).toEqual([]);
-  await importLots(ports, owner, group.id, numberedLots(MANY_LOT_COUNT), 'many.csv');
-  await expect(screenCounts()).resolves.toEqual(few);
+  expect(
+    Object.entries(few).filter(([, queryCount]) => queryCount > SCREEN_ROUND_TRIP_LIMIT),
+  ).toStrictEqual([]);
+  await importLots(ports, owner, group.id, {
+    lots: numberedLots(MANY_LOT_COUNT),
+    origin: 'many.csv',
+  });
+  await expect(screenCounts()).resolves.toStrictEqual(few);
 });
 
 test('runs the daily job of every group within the D1 queries of one run', async () => {
@@ -109,14 +116,15 @@ test('runs the daily job of every group within the D1 queries of one run', async
   const ports = testPorts(database);
   for (let index = 0; index < DAILY_GROUP_COUNT; index += 1) {
     const { group, people } = await groupWithPeople(ports, [`owner-${String(index)}@example.test`]);
-    const [owner] = people;
-    if (owner != null) {
-      await saveSearch(ports, owner, group.id, { ...openSearch(), states: ['SP', 'TO'] });
-      await importLots(ports, owner, group.id, numberedLots(MANY_LOT_COUNT), 'list.csv');
-    }
+    const owner = required(people[0]);
+    await saveSearch(ports, owner, group.id, { ...openSearch(), states: ['SP', 'TO'] });
+    await importLots(ports, owner, group.id, {
+      lots: numberedLots(MANY_LOT_COUNT),
+      origin: 'list.csv',
+    });
   }
   const hubs: HubNamespace = {
-    get: () => ({ fetch: async () => new Response(null) }),
+    get: () => ({ fetch: () => Promise.resolve(new Response(null)) }),
     idFromName: (name) => ({ toString: () => name }),
   };
   const queryCount = await queriesOf(counter, async () => {
@@ -139,7 +147,7 @@ test('deletes an account in many groups with the same few queries', async () => 
       by: owner.id,
     });
   }
-  const queryCount = await queriesOf(counter, async () =>
+  const queryCount = await queriesOf(counter, () =>
     apiClient(ports, PARTNER_EMAIL).post('/api/me/delete', { keptName: KEPT_NAME }),
   );
   expect(queryCount).toBeLessThanOrEqual(DELETION_QUERY_BUDGET);

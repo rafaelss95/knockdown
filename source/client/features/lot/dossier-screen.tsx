@@ -30,13 +30,13 @@ import { costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/text
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 
-const costColumns: readonly DataColumn<CostRow>[] = [
+const costColumns: ReadonlyArray<DataColumn<CostRow>> = [
   { label: screenCopy.scenario.metric, value: (line) => line.label },
   { label: screenCopy.scenario.formula, value: (line) => costKindLabel(line.kind) },
   { label: screenCopy.review.evidence, value: (line) => evidenceLabel(line.evidence) },
   { isNumeric: true, label: copy.common.result, value: (line) => formatMoney(line.amountInCents) },
 ];
-const factColumns: readonly DataColumn<FieldView>[] = [
+const factColumns: ReadonlyArray<DataColumn<FieldView>> = [
   { label: copy.common.label, value: (entry) => lotFieldLabel(entry.field) },
   {
     label: copy.common.value,
@@ -54,7 +54,7 @@ const allParts: PrintedParts = { isCostSheetPrinted: true, isHistoryPrinted: tru
 export function DossierScreen(): ReactNode {
   const params = useParams();
   const opportunityId = params.opportunityId ?? '';
-  const loaded = useLoadedView(async () => loadDossier(opportunityId), opportunityId);
+  const loaded = useLoadedView(() => loadDossier(opportunityId), opportunityId);
   usePageTitle(screenCopy.dossier.title);
   useCurrentGroup(loaded.view?.lot.opportunity.groupId ?? null);
   return (
@@ -80,7 +80,7 @@ function DossierContent(props: DossierContentProps): ReactNode {
       isHistoryPrinted: form.has(PrintedPart.HISTORY),
     });
     await nextFrame();
-    window.print();
+    print();
     return true;
   };
   return (

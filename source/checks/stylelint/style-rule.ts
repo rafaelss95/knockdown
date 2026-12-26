@@ -36,7 +36,7 @@ export function isAtRule(node: Container | undefined): node is AtRule {
   return node?.type === 'atrule';
 }
 
-export function styleContainers(root: Root): readonly StyleContainer[] {
+export function styleContainers(root: Root): ReadonlyArray<StyleContainer> {
   const containers: StyleContainer[] = [root];
   root.walk((node) => {
     if (node.type === 'atrule' || node.type === 'rule') {

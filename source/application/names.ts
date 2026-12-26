@@ -1,9 +1,10 @@
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 
 export async function namesAmong(
   ports: Ports,
-  people: readonly Person[],
-  personIds: readonly string[],
+  people: ReadonlyArray<Person>,
+  personIds: ReadonlyArray<string>,
 ): Promise<ReadonlyMap<string, string>> {
   const names = new Map(people.map((person) => [person.id, person.displayName]));
   const missingIds = [...new Set(personIds)].filter((personId) => !names.has(personId));

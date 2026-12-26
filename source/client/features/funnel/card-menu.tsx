@@ -53,4 +53,4 @@ export function CardMenu(props: CardMenuProps): ReactNode {
   );
 }
 
-type CardMenuProps = { board: FunnelBoard; cards: readonly LaneCard[] };
+type CardMenuProps = { board: FunnelBoard; cards: ReadonlyArray<LaneCard> };

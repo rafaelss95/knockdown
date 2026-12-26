@@ -1,5 +1,6 @@
 import type { SelectionResult } from '#source/application/lot-archive';
-import type { Activity, MovedCard, Opportunity, Person, Ports } from '#source/application/ports';
+import type { MovedCard, Ports } from '#source/application/ports';
+import type { Activity, Opportunity, Person } from '#source/application/stored-records';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
@@ -20,8 +21,7 @@ export async function moveCard(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  to: FunnelColumn,
-  reason: string,
+  { reason, to }: CardMove,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (opportunity.archive != null) {
@@ -57,7 +57,10 @@ export async function moveLots(
         break;
     }
   }
-  const moved = await recordManualMoves(ports, actor, moving, request.to, request.reason.trim());
+  const moved = await recordManualMoves(ports, actor, moving, {
+    reason: request.reason.trim(),
+    to: request.to,
+  });
   await settleOpportunities(
     ports,
     groupId,
@@ -77,7 +80,11 @@ export async function undoAutomaticMove(
   if (previous == null) {
     throw new ValidationError(['undo']);
   }
-  return recordManualMove(ports, actor, opportunity, previous, MoveReason.UNDONE, true);
+  return recordManualMove(ports, actor, opportunity, {
+    isHeld: true,
+    reason: MoveReason.UNDONE,
+    to: previous,
+  });
 }
 
 export async function resumeAutomaticMoves(
@@ -123,7 +130,7 @@ async function moveOpportunity(
 ): Promise<Opportunity> {
   const isHeld = isHoldingMove(opportunity.funnelColumn, move.to);
   const reason = move.reason.trim();
-  const moved = await recordManualMove(ports, actor, opportunity, move.to, reason, isHeld);
+  const moved = await recordManualMove(ports, actor, opportunity, { isHeld, reason, to: move.to });
   return isHeld ? moved : settleOpportunity(ports, moved);
 }
 
@@ -131,9 +138,7 @@ async function recordManualMove(
   ports: Ports,
   actor: Person,
   opportunity: Opportunity,
-  to: FunnelColumn,
-  reason: string,
-  isHeld: boolean,
+  { isHeld, reason, to }: HeldMove,
 ): Promise<Opportunity> {
   const now = ports.clock();
   const moved = { ...opportunity, funnelColumn: to, isHeld, updatedAt: now };
@@ -147,10 +152,9 @@ async function recordManualMove(
 async function recordManualMoves(
   ports: Ports,
   actor: Person,
-  opportunities: readonly Opportunity[],
-  to: FunnelColumn,
-  reason: string,
-): Promise<readonly Opportunity[]> {
+  opportunities: ReadonlyArray<Opportunity>,
+  { reason, to }: CardMove,
+): Promise<ReadonlyArray<Opportunity>> {
   const now = ports.clock();
   const movedOpportunities = opportunities.map((opportunity) => ({
     ...opportunity,
@@ -174,10 +178,10 @@ function movedCard(
   reason: string,
 ): MovedCard {
   return {
-    activity: memberActivity(actor, opportunity, ActivityKind.CARD_MOVED, moved.updatedAt, {
-      from: opportunity.funnelColumn,
-      reason,
-      to: moved.funnelColumn,
+    activity: memberActivity(actor, opportunity, {
+      createdAt: moved.updatedAt,
+      entries: { from: opportunity.funnelColumn, reason, to: moved.funnelColumn },
+      kind: ActivityKind.CARD_MOVED,
     }),
     funnelColumn: moved.funnelColumn,
     id: opportunity.id,
@@ -189,4 +193,8 @@ type LotMoveRequest = RequestedMove & SelectionRequest;
 
 type RequestedMove = { reason: string; to: FunnelColumn };
 
-type SelectionRequest = { opportunityIds: readonly string[] };
+type SelectionRequest = { opportunityIds: ReadonlyArray<string> };
+
+type HeldMove = { isHeld: boolean; reason: string; to: FunnelColumn };
+
+type CardMove = { reason: string; to: FunnelColumn };

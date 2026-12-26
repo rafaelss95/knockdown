@@ -66,74 +66,20 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         {screenCopy.debt.propertyTaxSteps}
       </Paragraph>
       <DebtsSummary
-        onRemove={async (debtId) =>
-          action.run(async () => removeDebt(props.view.opportunity.id, debtId))
-        }
+        onRemove={(debtId) => action.run(() => removeDebt(props.view.opportunity.id, debtId))}
         view={props.view}
       />
       <FormDialog
         doneText={screenCopy.debt.added}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () => recordDebt(props.view.opportunity.id, debtFrom(form)))
-        }
+        onSubmit={(form) => action.run(() => recordDebt(props.view.opportunity.id, debtFrom(form)))}
         problems={action.problems()}
         route="new-debt"
         title={screenCopy.debt.add}
         triggerIcon={PlusIcon}
         triggerLabel={screenCopy.debt.add}
       >
-        <LinkField
-          hint={screenCopy.debt.linkHint}
-          isRequired
-          label={screenCopy.debt.link}
-          maximumLength={textLimits[TextKind.LINK].maximumLength}
-          name="source"
-        />
-        <SelectField
-          label={screenCopy.debt.kind}
-          name="kind"
-          onChange={(value) => {
-            setKind(enumValue(Object.values(DebtKind), value));
-          }}
-          options={debtKindOptions}
-          value={kind ?? ''}
-        />
-        <OtherDebtField kind={kind} />
-        <FieldRow>
-          <NumberField hint={screenCopy.debt.yearHint} label={screenCopy.debt.year} name="year" />
-          <DateField
-            hint={copy.common.referenceDateHint}
-            isRequired
-            label={copy.common.referenceDate}
-            name="referenceDate"
-          />
-        </FieldRow>
-        <FieldRow>
-          <MoneyField
-            hint={screenCopy.debt.principalHint}
-            isRequired
-            label={screenCopy.debt.principal}
-            name="principal"
-          />
-          <MoneyField label={screenCopy.debt.fine} name="fine" />
-          <MoneyField label={screenCopy.debt.interest} name="interest" />
-        </FieldRow>
-        <FieldRow>
-          <SelectField
-            defaultValue={DebtPaymentStatus.OPEN}
-            label={screenCopy.debt.paymentStatus}
-            name="paymentStatus"
-            options={debtPaymentStatusOptions}
-          />
-          <SelectField
-            defaultValue={DebtPayer.BUYER}
-            hint={screenCopy.debt.payerHint}
-            label={screenCopy.debt.payer}
-            name="payer"
-            options={debtPayerOptions}
-          />
-        </FieldRow>
+        <DebtFields kind={kind} onKindChange={setKind} />
       </FormDialog>
     </Panel>
   );
@@ -268,6 +214,72 @@ function OtherDebtField(props: OtherDebtFieldProps): ReactNode {
   }
 }
 
+function DebtFields({ kind, onKindChange }: DebtFieldsProps): ReactNode {
+  return (
+    <>
+      <LinkField
+        hint={screenCopy.debt.linkHint}
+        isRequired
+        label={screenCopy.debt.link}
+        maximumLength={textLimits[TextKind.LINK].maximumLength}
+        name="source"
+      />
+      <SelectField
+        label={screenCopy.debt.kind}
+        name="kind"
+        onChange={(value) => {
+          onKindChange(enumValue(Object.values(DebtKind), value));
+        }}
+        options={debtKindOptions}
+        value={kind ?? ''}
+      />
+      <OtherDebtField kind={kind} />
+      <FieldRow>
+        <NumberField hint={screenCopy.debt.yearHint} label={screenCopy.debt.year} name="year" />
+        <DateField
+          hint={copy.common.referenceDateHint}
+          isRequired
+          label={copy.common.referenceDate}
+          name="referenceDate"
+        />
+      </FieldRow>
+      <DebtAmountFields />
+    </>
+  );
+}
+
+function DebtAmountFields(): ReactNode {
+  return (
+    <>
+      <FieldRow>
+        <MoneyField
+          hint={screenCopy.debt.principalHint}
+          isRequired
+          label={screenCopy.debt.principal}
+          name="principal"
+        />
+        <MoneyField label={screenCopy.debt.fine} name="fine" />
+        <MoneyField label={screenCopy.debt.interest} name="interest" />
+      </FieldRow>
+      <FieldRow>
+        <SelectField
+          defaultValue={DebtPaymentStatus.OPEN}
+          label={screenCopy.debt.paymentStatus}
+          name="paymentStatus"
+          options={debtPaymentStatusOptions}
+        />
+        <SelectField
+          defaultValue={DebtPayer.BUYER}
+          hint={screenCopy.debt.payerHint}
+          label={screenCopy.debt.payer}
+          name="payer"
+          options={debtPayerOptions}
+        />
+      </FieldRow>
+    </>
+  );
+}
+
 type DebtItemProps = { entry: DebtView; onRemove: ((debtId: string) => Promise<boolean>) | null };
 
 type DebtsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
@@ -278,3 +290,5 @@ type DebtsSummaryProps = {
 };
 
 type OtherDebtFieldProps = { kind: DebtKind | null };
+
+type DebtFieldsProps = { kind: DebtKind | null; onKindChange: (kind: DebtKind | null) => void };

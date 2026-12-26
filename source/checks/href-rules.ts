@@ -2,7 +2,7 @@ import { isHtmlFile } from '#source/checks/file-kinds';
 
 const allowedHashHrefs = new Set(['#content']);
 
-export function hrefProblems(filePath: string, text: string): readonly string[] {
+export function hrefProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isHtmlFile(filePath)) {
     return [];
   }

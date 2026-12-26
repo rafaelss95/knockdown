@@ -1,32 +1,36 @@
 const boundedTypes = ['boolean', 'enum', 'literal', 'picklist'] as const;
+const gapsByType: Readonly<Record<string, GapReader>> = {
+  array: ({ actions, leaf }, path) => [
+    ...lengthGaps(actions, `${path} has no maximum item count`),
+    ...limitGaps(fieldOf(leaf, 'item'), `${path}[]`),
+  ],
+  number: ({ actions }, path) =>
+    actions.has('min_value') && actions.has('max_value') ? [] : [`${path} has no range`],
+  object: ({ leaf }, path) =>
+    Object.entries(recordOf(leaf, 'entries')).flatMap(([name, entry]) =>
+      limitGaps(entry, `${path}.${name}`),
+    ),
+  string: ({ actions }, path) => lengthGaps(actions, `${path} has no maximum length`),
+  union: ({ leaf }, path) => listOf(leaf, 'options').flatMap((option) => limitGaps(option, path)),
+};
 
-export function limitGaps(schema: unknown, path: string): readonly string[] {
-  const { actions, leaf } = flattened(schema);
-  const type = textOf(leaf, 'type');
-  switch (type) {
-    case 'array':
-      return [
-        actions.has('max_length') ? [] : [`${path} has no maximum item count`],
-        limitGaps(fieldOf(leaf, 'item'), `${path}[]`),
-      ].flat();
-    case 'number':
-      return actions.has('min_value') && actions.has('max_value') ? [] : [`${path} has no range`];
-    case 'object':
-      return Object.entries(recordOf(leaf, 'entries')).flatMap(([name, entry]) =>
-        limitGaps(entry, `${path}.${name}`),
-      );
-    case 'string':
-      return actions.has('max_length') ? [] : [`${path} has no maximum length`];
-    case 'union':
-      return listOf(leaf, 'options').flatMap((option) => limitGaps(option, path));
-    default:
-      return boundedTypes.some((bounded) => bounded === type)
-        ? []
-        : [`${path} is a ${type} that the limit check does not know`];
+export function limitGaps(schema: unknown, path: string): ReadonlyArray<string> {
+  const flat = flattened(schema);
+  const type = textOf(flat.leaf, 'type');
+  const readGaps = gapsByType[type];
+  if (readGaps != null) {
+    return readGaps(flat, path);
   }
+  return boundedTypes.some((bounded) => bounded === type)
+    ? []
+    : [`${path} is a ${type} that the limit check does not know`];
 }
 
-export function answeredCodes(schema: unknown): readonly string[] {
+function lengthGaps(actions: ReadonlySet<string>, problem: string): ReadonlyArray<string> {
+  return actions.has('max_length') ? [] : [problem];
+}
+
+export function answeredCodes(schema: unknown): ReadonlyArray<string> {
   const codes = new Set<string>();
   const visit = (node: unknown): void => {
     if (typeof node !== 'object' || node == null) {
@@ -72,7 +76,7 @@ function flattened(schema: unknown): Flattened {
   return { actions, leaf };
 }
 
-function childrenOf(node: object): readonly unknown[] {
+function childrenOf(node: object): ReadonlyArray<unknown> {
   return [
     listOf(node, 'pipe'),
     listOf(node, 'options'),
@@ -96,7 +100,7 @@ function textOf(node: unknown, name: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-function listOf(node: unknown, name: string): readonly unknown[] {
+function listOf(node: unknown, name: string): ReadonlyArray<unknown> {
   const value = fieldOf(node, name);
   return Array.isArray(value) ? value : [];
 }
@@ -107,3 +111,5 @@ function recordOf(node: unknown, name: string): Readonly<Record<string, unknown>
 }
 
 type Flattened = { actions: ReadonlySet<string>; leaf: unknown };
+
+type GapReader = (schema: Flattened, path: string) => ReadonlyArray<string>;

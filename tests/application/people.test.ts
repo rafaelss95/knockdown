@@ -30,8 +30,8 @@ test('creates a person on the first sign-in and finds the same person later', as
   const ports = testPorts();
   const first = await signIn(ports, ' Teresa@Example.test ');
   const again = await signIn(ports, 'teresa@example.test');
-  expect(first).toEqual({ displayName: 'teresa', email: 'teresa@example.test', id: 'id-1' });
-  expect(again).toEqual(first);
+  expect(first).toStrictEqual({ displayName: 'teresa', email: 'teresa@example.test', id: 'id-1' });
+  expect(again).toStrictEqual(first);
   await expect(signIn(ports, 'not an e-mail')).rejects.toThrow(ValidationError);
 });
 
@@ -39,8 +39,8 @@ test('renames a person and keeps the new name for the next sign-in', async () =>
   const ports = testPorts();
   const person = await signIn(ports, 'teresa@example.test');
   const renamed = await renamePerson(ports, person, `  ${sampleFirstName}   S. `);
-  expect(renamed).toEqual({ ...person, displayName: `${sampleFirstName} S.` });
-  await expect(signIn(ports, 'teresa@example.test')).resolves.toEqual(renamed);
+  expect(renamed).toStrictEqual({ ...person, displayName: `${sampleFirstName} S.` });
+  await expect(signIn(ports, 'teresa@example.test')).resolves.toStrictEqual(renamed);
   await expect(renamePerson(ports, person, '   ')).rejects.toThrow(ValidationError);
   await expect(renamePerson(ports, person, 'R'.repeat(TOO_LONG_NAME_LENGTH))).rejects.toThrow(
     ValidationError,
@@ -53,7 +53,7 @@ test('creates a group with its creator and refuses a blank name', async () => {
   const group = await createGroup(ports, owner, ` ${sampleGroupName} `);
   expect(group.name).toBe(sampleGroupName);
   const members = await ports.groups.members(group.id);
-  expect(members.map((person) => person.email)).toEqual(['owner@example.test']);
+  expect(members.map((person) => person.email)).toStrictEqual(['owner@example.test']);
   await expect(createGroup(ports, owner, ' ')).rejects.toThrow(ValidationError);
 });
 
@@ -88,15 +88,15 @@ test('signs in the same new person once when two requests arrive together', asyn
 test('lets only the admin rename the group, with a name of 1 to 60 characters', async () => {
   const { group, owner, partner, ports } = await partnerGroup();
   const roles = await ports.groups.members(group.id);
-  expect(roles.map((member) => member.role)).toEqual([GroupRole.ADMIN, GroupRole.PARTNER]);
-  await expect(renameGroup(ports, partner, group.id, 'Grupo Teste')).rejects.toEqual(
+  expect(roles.map((member) => member.role)).toStrictEqual([GroupRole.ADMIN, GroupRole.PARTNER]);
+  await expect(renameGroup(ports, partner, group.id, 'Grupo Teste')).rejects.toStrictEqual(
     new ValidationError([GroupSettingsProblem.ADMIN_ONLY]),
   );
   const nameError = new ValidationError([GroupSettingsProblem.NAME]);
-  await expect(renameGroup(ports, owner, group.id, '  ')).rejects.toEqual(nameError);
+  await expect(renameGroup(ports, owner, group.id, '  ')).rejects.toStrictEqual(nameError);
   await expect(
     renameGroup(ports, owner, group.id, 'G'.repeat(TOO_LONG_GROUP_NAME_LENGTH)),
-  ).rejects.toEqual(nameError);
+  ).rejects.toStrictEqual(nameError);
   await renameGroup(ports, owner, group.id, ' Grupo Teste ');
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({ name: 'Grupo Teste' });
   const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
@@ -109,42 +109,42 @@ test('lets only the admin rename the group, with a name of 1 to 60 characters', 
   await expect(renameGroup(ports, stranger, group.id, 'Outro')).rejects.toThrow(
     AbsentResourceError,
   );
-  await expect(createGroup(ports, owner, 'G'.repeat(TOO_LONG_GROUP_NAME_LENGTH))).rejects.toEqual(
-    nameError,
-  );
+  await expect(
+    createGroup(ports, owner, 'G'.repeat(TOO_LONG_GROUP_NAME_LENGTH)),
+  ).rejects.toStrictEqual(nameError);
 });
 
 test('lets an admin change roles and remove members but never leave the group without an admin', async () => {
   const { group, owner, partner, ports, third } = await trioGroup();
   const adminOnly = new ValidationError([GroupSettingsProblem.ADMIN_ONLY]);
-  await expect(removeMember(ports, partner, group.id, third.id)).rejects.toEqual(adminOnly);
-  await expect(saveAssumptions(ports, partner, group.id, emptyAssumptions())).rejects.toEqual(
+  await expect(removeMember(ports, partner, group.id, third.id)).rejects.toStrictEqual(adminOnly);
+  await expect(saveAssumptions(ports, partner, group.id, emptyAssumptions())).rejects.toStrictEqual(
     adminOnly,
   );
   await expect(
     changeMemberRole(ports, partner, group.id, { personId: partner.id, role: GroupRole.ADMIN }),
-  ).rejects.toEqual(adminOnly);
+  ).rejects.toStrictEqual(adminOnly);
   const lastAdmin = new ValidationError([GroupSettingsProblem.LAST_ADMIN]);
   await expect(
     changeMemberRole(ports, owner, group.id, { personId: owner.id, role: GroupRole.PARTNER }),
-  ).rejects.toEqual(lastAdmin);
-  await expect(removeMember(ports, owner, group.id, owner.id)).rejects.toEqual(lastAdmin);
+  ).rejects.toStrictEqual(lastAdmin);
+  await expect(removeMember(ports, owner, group.id, owner.id)).rejects.toStrictEqual(lastAdmin);
   await changeMemberRole(ports, owner, group.id, { personId: partner.id, role: GroupRole.ADMIN });
   await changeMemberRole(ports, owner, group.id, { personId: partner.id, role: GroupRole.ADMIN });
   await changeMemberRole(ports, owner, group.id, { personId: owner.id, role: GroupRole.PARTNER });
-  await expect(removeMember(ports, owner, group.id, third.id)).rejects.toEqual(adminOnly);
+  await expect(removeMember(ports, owner, group.id, third.id)).rejects.toStrictEqual(adminOnly);
   await removeMember(ports, partner, group.id, third.id);
   const members = await ports.groups.members(group.id);
-  expect(members.map((member) => [member.email, member.role])).toEqual([
+  expect(members.map((member) => [member.email, member.role])).toStrictEqual([
     ['owner@example.test', GroupRole.PARTNER],
     ['partner@example.test', GroupRole.ADMIN],
   ]);
-  await expect(groupsOf(ports, third)).resolves.toEqual([]);
+  await expect(groupsOf(ports, third)).resolves.toStrictEqual([]);
   await expect(removeMember(ports, partner, group.id, third.id)).rejects.toThrow(
     AbsentResourceError,
   );
   const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
-  expect(feed.map((activity) => activity.detail.part)).toEqual(
+  expect(feed.map((activity) => activity.detail.part)).toStrictEqual(
     expect.arrayContaining([SettingsPart.REMOVAL, SettingsPart.ROLE]),
   );
 });

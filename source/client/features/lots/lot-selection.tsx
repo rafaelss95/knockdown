@@ -6,7 +6,11 @@ import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/but
 import { KanbanIcon } from '#source/client/design-system/icon';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
 import { LotAction } from '#source/client/features/lots/lot-actions';
-import { archiveTitle, moveLotsTitle, selectedLotsText } from '#source/client/texts/sentences';
+import {
+  archiveTitle,
+  moveLotsTitle,
+  selectedLotsText,
+} from '#source/client/texts/selection-texts';
 import { LotStatus } from '#source/domain/lot-status';
 
 export function SelectionActions(props: SelectionActionsProps): ReactNode {
@@ -46,7 +50,10 @@ enum LotChoice {
   NONE_ARCHIVED = 'none-archived',
 }
 
-function choiceOf(chosenItems: readonly ListedLot[], statuses: readonly LotStatus[]): LotChoice {
+function choiceOf(
+  chosenItems: ReadonlyArray<ListedLot>,
+  statuses: ReadonlyArray<LotStatus>,
+): LotChoice {
   const archivedCount = chosenItems.filter((item) => item.archive != null).length;
   if (chosenItems.length === 0) {
     return statuses.includes(LotStatus.ACTIVE) ? LotChoice.NONE : LotChoice.NONE_ARCHIVED;
@@ -144,12 +151,12 @@ function RestoreAction(props: RestoreActionProps): ReactNode {
 
 type SelectionActionsProps = {
   allChoice: CheckChoice | null;
-  chosenItems: readonly ListedLot[];
+  chosenItems: ReadonlyArray<ListedLot>;
   isRestoring: boolean;
   isShown: boolean;
   onAction: (action: LotAction) => void;
   onClear: () => void;
-  statuses: readonly LotStatus[];
+  statuses: ReadonlyArray<LotStatus>;
 };
 
 type ActiveLotActionsProps = {

@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import type { Digest, DigestAuction } from '#source/application/ports';
+import type { EmailBinding } from '#source/adapters/email/notifier';
+import type { Digest, DigestAuction } from '#source/application/stored-records';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email';
 import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
@@ -102,15 +103,9 @@ test('names every verdict of an auction in the text', () => {
 test('counts the e-mails the binding accepted and skips the refused ones', async () => {
   const sent: string[] = [];
   const notifier = emailNotifier(
-    {
-      send: async (message) => {
-        if (message.to === 'refused@example.test') {
-          throw new Error('E_RECIPIENT_NOT_ALLOWED');
-        }
-        sent.push(`${message.from} ${message.to}`);
-        return null;
-      },
-    },
+    refusingBinding((message) => {
+      sent.push(`${message.from} ${message.to}`);
+    }),
     { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
   );
   await expect(
@@ -120,7 +115,7 @@ test('counts the e-mails the binding accepted and skips the refused ones', async
       recipients: ['owner@example.test', 'refused@example.test'],
     }),
   ).resolves.toBe(1);
-  expect(sent).toEqual(['knockdown@example.test owner@example.test']);
+  expect(sent).toStrictEqual(['knockdown@example.test owner@example.test']);
   await expect(
     silentNotifier().sendDigest({ digest: digest(), groupName: sampleGroupName, recipients: [] }),
   ).resolves.toBe(0);
@@ -129,15 +124,9 @@ test('counts the e-mails the binding accepted and skips the refused ones', async
 test('sends an invitation by e-mail and says whether it was delivered', async () => {
   const sent: EmailCopy[] = [];
   const notifier = emailNotifier(
-    {
-      send: async (message) => {
-        if (message.to === 'refused@example.test') {
-          throw new Error('E_RECIPIENT_NOT_ALLOWED');
-        }
-        sent.push({ subject: message.subject, text: message.text, to: message.to });
-        return null;
-      },
-    },
+    refusingBinding((message) => {
+      sent.push({ subject: message.subject, text: message.text, to: message.to });
+    }),
     { applicationUrl: APPLICATION_URL, sender: 'knockdown@example.test' },
   );
   const mail = {
@@ -152,7 +141,7 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
   await expect(silentNotifier().sendInvitation(mail)).resolves.toBe(
     InvitationDeliveryStatus.UNSENT,
   );
-  expect(sent).toEqual([
+  expect(sent).toStrictEqual([
     {
       subject: 'Knockdown · Convite para o grupo Exemplo',
       text: [
@@ -168,3 +157,17 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
 });
 
 type EmailCopy = { subject: string; text: string; to: string };
+
+function refusingBinding(onSent: (message: SentMessage) => void): EmailBinding {
+  return {
+    send: (message): Promise<null> => {
+      if (message.to === 'refused@example.test') {
+        return Promise.reject(new Error('E_RECIPIENT_NOT_ALLOWED'));
+      }
+      onSent(message);
+      return Promise.resolve(null);
+    },
+  };
+}
+
+type SentMessage = Parameters<EmailBinding['send']>[0];

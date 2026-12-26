@@ -41,7 +41,7 @@ export const reducedMotionRule = styleRule('reduced-motion', (root, report) => {
   }
 });
 
-function coverages(rule: Rule, motions: ReadonlySet<Motion>): readonly Coverage[] {
+function coverages(rule: Rule, motions: ReadonlySet<Motion>): ReadonlyArray<Coverage> {
   return [...motions].flatMap((motion) =>
     rule.selectors.map((selector) => ({
       key: `${motion} ${selector.replaceAll(/\s+/gu, ' ').trim()}`,

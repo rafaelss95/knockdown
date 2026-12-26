@@ -1,4 +1,5 @@
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import type { SaleTerms } from '#source/domain/sale-terms';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
@@ -34,9 +35,15 @@ export async function saveSaleTerms(
   await ports.saleTerms.save(opportunity.id, cleaned, { at: now, by: actor.id });
   await ports.activities.add(
     changes.length === 0
-      ? memberActivity(actor, opportunity, ActivityKind.SALE_TERMS_CHECKED, now, {})
-      : memberActivity(actor, opportunity, ActivityKind.SALE_TERMS_CHANGED, now, {
-          parts: changes.join(' '),
+      ? memberActivity(actor, opportunity, {
+          createdAt: now,
+          entries: {},
+          kind: ActivityKind.SALE_TERMS_CHECKED,
+        })
+      : memberActivity(actor, opportunity, {
+          createdAt: now,
+          entries: { parts: changes.join(' ') },
+          kind: ActivityKind.SALE_TERMS_CHANGED,
         }),
   );
   return cleaned;

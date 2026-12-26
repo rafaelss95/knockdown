@@ -24,24 +24,24 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formatLocalDay, formatMoney } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import {
+  approvedCeilingText,
+  ceilingProposalText,
+  ceilingVoteText,
+  decisionRuleText,
+} from '#source/client/texts/decision-texts';
+import {
   decisionRuleLabel,
   decisionSubjectLabel,
   outcomeLabel,
 } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import {
-  approvedCeilingText,
-  ceilingProposalText,
-  ceilingVoteText,
-  decisionRuleText,
-} from '#source/client/texts/sentences';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 
 export function DecisionPanel(props: DecisionPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
-  const vote = async (subject: DecisionSubject, choice: VoteChoice): Promise<boolean> =>
-    action.run(async () => castVote(props.view.opportunity.id, { choice, subject }));
-  const ceilingInCents = props.view.analysis.ceilingInCents;
+  const vote = (subject: DecisionSubject, choice: VoteChoice): Promise<boolean> =>
+    action.run(() => castVote(props.view.opportunity.id, { choice, subject }));
+  const { ceilingInCents } = props.view.analysis;
   const votesOf = (decision: DecisionView): ReactNode => {
     switch (decision.subject) {
       case DecisionSubject.ACCEPT_OFFER:

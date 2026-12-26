@@ -12,7 +12,7 @@ import { missingInputLabel, scenarioCaseLabel } from '#source/client/texts/lot-l
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
 
-const resultColumns: readonly DataColumn<ResultLine>[] = [
+const resultColumns: ReadonlyArray<DataColumn<ResultLine>> = [
   { label: screenCopy.scenario.metric, value: (line) => line.metric },
   { label: screenCopy.scenario.formula, value: (line) => line.formula },
   { isNumeric: true, label: copy.common.result, value: (line) => line.value },
@@ -26,7 +26,7 @@ const profitColumn: DataColumn<ProfitLine> = {
   label: screenCopy.verdict.profit,
   value: (line) => formatMoney(line.profitInCents),
 };
-const caseColumns: readonly DataColumn<CaseLine>[] = [
+const caseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
   caseNameColumn,
   {
     isNumeric: true,
@@ -39,7 +39,7 @@ const caseColumns: readonly DataColumn<CaseLine>[] = [
     yearLabel: screenCopy.verdict.annualizedReturn,
   }),
 ];
-const shortCaseColumns: readonly DataColumn<CaseLine>[] = [
+const shortCaseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
   caseNameColumn,
   ...caseFigureColumns({
     returnLabel: screenCopy.scenario.caseReturn,
@@ -47,7 +47,7 @@ const shortCaseColumns: readonly DataColumn<CaseLine>[] = [
     yearLabel: screenCopy.scenario.caseYear,
   }),
 ];
-const sensitivityColumns: readonly DataColumn<SensitivityLine>[] = [
+const sensitivityColumns: ReadonlyArray<DataColumn<SensitivityLine>> = [
   { label: copy.lot.salePrice, value: (line) => line.heading },
   profitColumn,
   {
@@ -62,43 +62,13 @@ export function ResultsPanel(props: ResultsPanelProps): ReactNode {
   if (result == null) {
     return <MissingResults analysis={props.analysis} />;
   }
-  const lines: readonly ResultLine[] = [
-    {
-      formula: `${formatMoney(result.bidInCents)} + ${formatMoney(result.totalCostInCents - result.bidInCents)}`,
-      metric: screenCopy.cost.total,
-      value: formatMoney(result.totalCostInCents),
-    },
-    {
-      formula: `${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}`,
-      metric: screenCopy.verdict.profit,
-      value: formatMoney(result.profitInCents),
-    },
-    {
-      formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}`,
-      metric: screenCopy.verdict.returnOnTotalCost,
-      value: formatPercent(result.returnOnTotalCostInBasisPoints),
-    },
-    {
-      formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}`,
-      metric: screenCopy.verdict.returnOnBid,
-      value: formatPercent(result.returnOnBidInBasisPoints),
-    },
-    {
-      formula: annualizedFormula(
-        result.returnOnTotalCostInBasisPoints,
-        props.analysis.scenario.monthsToSale,
-      ),
-      metric: screenCopy.verdict.annualizedReturn,
-      value: formatPercent(props.analysis.annualizedReturnInBasisPoints),
-    },
-  ];
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.scenario.title}>
       <DataView
         columns={resultColumns}
         name="results"
         rowKey={(line) => line.metric}
-        rows={lines}
+        rows={resultLines(props.analysis, result)}
       />
       {result.incomeTaxInCents > 0 ? (
         <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
@@ -141,7 +111,7 @@ function CasesTable(props: CasesTableProps): ReactNode {
   );
 }
 
-function caseFigureColumns(labels: CaseFigureLabels): readonly DataColumn<CaseLine>[] {
+function caseFigureColumns(labels: CaseFigureLabels): ReadonlyArray<DataColumn<CaseLine>> {
   return [
     {
       isNumeric: true,
@@ -258,11 +228,44 @@ function annualizedFormula(
   return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }
 
+function resultLines(analysis: LotAnalysis, result: DealResult): ReadonlyArray<ResultLine> {
+  return [
+    {
+      formula: `${formatMoney(result.bidInCents)} + ${formatMoney(result.totalCostInCents - result.bidInCents)}`,
+      metric: screenCopy.cost.total,
+      value: formatMoney(result.totalCostInCents),
+    },
+    {
+      formula: `${formatMoney(result.salePriceInCents)} - ${formatMoney(result.totalCostInCents)}`,
+      metric: screenCopy.verdict.profit,
+      value: formatMoney(result.profitInCents),
+    },
+    {
+      formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.totalCostInCents)}`,
+      metric: screenCopy.verdict.returnOnTotalCost,
+      value: formatPercent(result.returnOnTotalCostInBasisPoints),
+    },
+    {
+      formula: `${formatMoney(result.profitInCents)} / ${formatMoney(result.bidInCents)}`,
+      metric: screenCopy.verdict.returnOnBid,
+      value: formatPercent(result.returnOnBidInBasisPoints),
+    },
+    {
+      formula: annualizedFormula(
+        result.returnOnTotalCostInBasisPoints,
+        analysis.scenario.monthsToSale,
+      ),
+      metric: screenCopy.verdict.annualizedReturn,
+      value: formatPercent(analysis.annualizedReturnInBasisPoints),
+    },
+  ];
+}
+
 type CaseFigureLabels = { returnLabel: string; saleLabel: string; yearLabel: string };
 
 type CaseLine = LotAnalysis['scenarioCases'][number];
 
-type CasesTableProps = { analysis: LotAnalysis; columns: readonly DataColumn<CaseLine>[] };
+type CasesTableProps = { analysis: LotAnalysis; columns: ReadonlyArray<DataColumn<CaseLine>> };
 
 type ProfitLine = { profitInCents: number | null };
 
@@ -275,3 +278,5 @@ type SensitivityLine = {
   profitInCents: number;
   returnInBasisPoints: number | null;
 };
+
+type DealResult = Exclude<LotAnalysis['evaluation']['result'], null>;

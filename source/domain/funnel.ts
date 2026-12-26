@@ -41,7 +41,7 @@ export const funnelColumns = [
   FunnelColumn.DISCARDED,
 ] as const;
 
-export const movesAskingReason: Readonly<Record<FunnelColumn, readonly FunnelColumn[]>> = {
+export const movesAskingReason: Readonly<Record<FunnelColumn, ReadonlyArray<FunnelColumn>>> = {
   [FunnelColumn.BID_PLACED]: [
     FunnelColumn.DILIGENCE,
     FunnelColumn.DISCARDED,
@@ -121,19 +121,13 @@ export function automaticMove(column: FunnelColumn, facts: CardFacts): FunnelMov
     case FunnelColumn.BID_PLACED:
       return wonBidMove(facts.bidProgressStatus);
     case FunnelColumn.DILIGENCE:
-      return isReadyForBid(facts)
-        ? { reason: MoveReason.READY_FOR_BID, to: FunnelColumn.READY_TO_BID }
-        : null;
+      return readyMove(facts);
     case FunnelColumn.DISCARDED:
-      return isRecovered(facts)
-        ? { reason: MoveReason.VERDICT_RECOVERED, to: FunnelColumn.DISCOVERED }
-        : null;
+      return recoveredMove(facts);
     case FunnelColumn.DISCOVERED:
       return triageMove(facts.triageOutcome, facts.verdict);
     case FunnelColumn.IN_ANALYSIS:
-      return facts.hasNoticeLink && facts.hasPropertyRecordLink
-        ? { reason: MoveReason.DOCUMENTS_RECORDED, to: FunnelColumn.DILIGENCE }
-        : null;
+      return documentsMove(facts);
     case FunnelColumn.READY_TO_BID:
       return placedBidMove(facts.bidProgressStatus);
     case FunnelColumn.WON:
@@ -177,17 +171,24 @@ export function isHoldingMove(from: FunnelColumn, to: FunnelColumn): boolean {
   return funnelColumns.indexOf(to) < funnelColumns.indexOf(from) || to === FunnelColumn.DISCARDED;
 }
 
-function isRecovered(facts: CardFacts): boolean {
+function recoveredMove(facts: CardFacts): FunnelMove | null {
   const hasProfit = facts.verdict === Verdict.WORTHWHILE || facts.verdict === Verdict.BELOW_TARGET;
-  return (
+  const isRecovered =
     facts.discardReason === MoveReason.VERDICT_LOSS &&
     hasProfit &&
-    facts.triageOutcome !== DecisionOutcome.REJECTED
-  );
+    facts.triageOutcome !== DecisionOutcome.REJECTED;
+  return isRecovered ? { reason: MoveReason.VERDICT_RECOVERED, to: FunnelColumn.DISCOVERED } : null;
 }
 
-function isReadyForBid(facts: CardFacts): boolean {
-  return facts.criticalTaskCount === 0 && facts.hasCeiling && facts.hasBidDecision;
+function readyMove(facts: CardFacts): FunnelMove | null {
+  const isReady = facts.criticalTaskCount === 0 && facts.hasCeiling && facts.hasBidDecision;
+  return isReady ? { reason: MoveReason.READY_FOR_BID, to: FunnelColumn.READY_TO_BID } : null;
+}
+
+function documentsMove(facts: CardFacts): FunnelMove | null {
+  return facts.hasNoticeLink && facts.hasPropertyRecordLink
+    ? { reason: MoveReason.DOCUMENTS_RECORDED, to: FunnelColumn.DILIGENCE }
+    : null;
 }
 
 function triageMove(outcome: DecisionOutcome, verdict: Verdict): FunnelMove | null {
@@ -228,4 +229,4 @@ export type CardFacts = {
   verdict: Verdict;
 };
 
-export type Settlement = { column: FunnelColumn; moves: readonly FunnelMove[] };
+export type Settlement = { column: FunnelColumn; moves: ReadonlyArray<FunnelMove> };

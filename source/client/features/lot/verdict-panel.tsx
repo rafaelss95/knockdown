@@ -43,24 +43,7 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   const { judgment } = props.analysis;
   return (
     <Panel isTitleHidden look={PanelLook.FRAMED} title={screenCopy.verdict.title}>
-      <Stack
-        align={Alignment.CENTER}
-        direction={Direction.ROW}
-        gap={Space.XLARGE}
-        justify={Justification.BETWEEN}
-      >
-        <Text isLabel size={TextSize.TINY} tone={Emphasis.SOFT}>
-          {screenCopy.verdict.eyebrow}
-        </Text>
-        {props.analysis.upcomingStage ? (
-          <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
-            {calculatedAtText(
-              `${stageLabel(props.analysis.upcomingStage.stageNumber)}, ${formatShortDate(props.analysis.upcomingStage.startsOn)}`,
-              formatMoney(judgment.bidInCents),
-            )}
-          </Text>
-        ) : null}
-      </Stack>
+      <VerdictHead analysis={props.analysis} />
       <Paragraph
         icon={verdictIcon(judgment.verdict)}
         size={TextSize.DISPLAY}
@@ -71,77 +54,16 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
       </Paragraph>
       <Paragraph size={TextSize.MEDIUM}>{verdictReason(judgment)}</Paragraph>
       <Divider />
-      <FigureList
-        figures={[
-          {
-            label: screenCopy.verdict.figureReturn,
-            value: formatPercent(judgment.returnOnTotalCostInBasisPoints) || '-',
-          },
-          {
-            label: screenCopy.verdict.figureTarget,
-            value: formatPercent(judgment.targetReturnInBasisPoints) || '-',
-          },
-          {
-            label: screenCopy.verdict.figureMaximumBid,
-            value: moneyOrDash(judgment.maximumBidInCents),
-          },
-          {
-            label: screenCopy.verdict.figureTotalCost,
-            value: moneyOrDash(props.analysis.evaluation.result?.totalCostInCents ?? null),
-          },
-        ]}
-      />
-      {props.analysis.stageWait ? (
-        <Callout tone={Tone.WARNING}>{stageWaitSummary(props.analysis.stageWait)}</Callout>
-      ) : null}
-      {props.analysis.usesDefaultTarget ? (
-        <Callout tone={Tone.WARNING}>{screenCopy.assumption.defaultsNotice}</Callout>
-      ) : null}
-      {judgment.maximumBidInCents != null && judgment.maximumBidInCents !== 0 ? (
-        <Paragraph size={TextSize.BODY}>
-          {screenCopy.verdict.maximumBid}:{' '}
-          <Text weight={TextWeight.SEMIBOLD}>{formatMoney(judgment.maximumBidInCents)}</Text>
-        </Paragraph>
-      ) : null}
+      <VerdictFigures analysis={props.analysis} />
+      <VerdictNotices analysis={props.analysis} />
       {props.analysis.neighborhoodComparison ? (
-        <>
-          <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-            {screenCopy.neighborhood.appraisal}{' '}
-            {formatMoney(props.analysis.neighborhoodComparison.lotPerSquareMeterInCents)}
-            {copy.common.perSquareMeter} · {screenCopy.neighborhood.median} (
-            {String(props.analysis.neighborhoodComparison.lotCount)} {screenCopy.neighborhood.lots}){' '}
-            {formatMoney(props.analysis.neighborhoodComparison.medianPerSquareMeterInCents)}
-            {copy.common.perSquareMeter} (
-            {signedPercent(props.analysis.neighborhoodComparison.differenceInBasisPoints)})
-          </Paragraph>
-          {props.analysis.isWellAboveNeighborhood ? (
-            <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
-              {screenCopy.neighborhood.aboveWarning}
-            </Paragraph>
-          ) : null}
-        </>
+        <NeighborhoodNote
+          comparison={props.analysis.neighborhoodComparison}
+          isWellAbove={props.analysis.isWellAboveNeighborhood}
+        />
       ) : null}
       {props.analysis.stageJudgments.length > 1 ? (
-        <>
-          <Subheading>{screenCopy.verdict.stages}</Subheading>
-          <List.Root gap={Space.SMALL}>
-            {props.analysis.stageJudgments.map((stage) => (
-              <List.Item key={contentKey(stage)}>
-                <Stack
-                  align={Alignment.CENTER}
-                  direction={Direction.ROW}
-                  gap={Space.MEDIUM}
-                  justify={Justification.BETWEEN}
-                >
-                  <Text size={TextSize.BODY}>
-                    {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)}
-                  </Text>
-                  <VerdictBadge verdict={stage.judgment.verdict} />
-                </Stack>
-              </List.Item>
-            ))}
-          </List.Root>
-        </>
+        <StageVerdicts analysis={props.analysis} />
       ) : null}
       <Paragraph size={TextSize.CAPTION} tone={Emphasis.FAINT}>
         {screenCopy.verdict.note}
@@ -150,4 +72,122 @@ export function VerdictPanel(props: VerdictPanelProps): ReactNode {
   );
 }
 
+function VerdictHead({ analysis }: VerdictPanelProps): ReactNode {
+  const { judgment, upcomingStage } = analysis;
+  return (
+    <Stack
+      align={Alignment.CENTER}
+      direction={Direction.ROW}
+      gap={Space.XLARGE}
+      justify={Justification.BETWEEN}
+    >
+      <Text isLabel size={TextSize.TINY} tone={Emphasis.SOFT}>
+        {screenCopy.verdict.eyebrow}
+      </Text>
+      {upcomingStage ? (
+        <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
+          {calculatedAtText(
+            `${stageLabel(upcomingStage.stageNumber)}, ${formatShortDate(upcomingStage.startsOn)}`,
+            formatMoney(judgment.bidInCents),
+          )}
+        </Text>
+      ) : null}
+    </Stack>
+  );
+}
+
+function VerdictFigures({ analysis }: VerdictPanelProps): ReactNode {
+  const { judgment } = analysis;
+  return (
+    <FigureList
+      figures={[
+        {
+          label: screenCopy.verdict.figureReturn,
+          value: formatPercent(judgment.returnOnTotalCostInBasisPoints) || '-',
+        },
+        {
+          label: screenCopy.verdict.figureTarget,
+          value: formatPercent(judgment.targetReturnInBasisPoints) || '-',
+        },
+        {
+          label: screenCopy.verdict.figureMaximumBid,
+          value: moneyOrDash(judgment.maximumBidInCents),
+        },
+        {
+          label: screenCopy.verdict.figureTotalCost,
+          value: moneyOrDash(analysis.evaluation.result?.totalCostInCents ?? null),
+        },
+      ]}
+    />
+  );
+}
+
+function VerdictNotices({ analysis }: VerdictPanelProps): ReactNode {
+  const { judgment } = analysis;
+  return (
+    <>
+      {analysis.stageWait ? (
+        <Callout tone={Tone.WARNING}>{stageWaitSummary(analysis.stageWait)}</Callout>
+      ) : null}
+      {analysis.usesDefaultTarget ? (
+        <Callout tone={Tone.WARNING}>{screenCopy.assumption.defaultsNotice}</Callout>
+      ) : null}
+      {judgment.maximumBidInCents != null && judgment.maximumBidInCents !== 0 ? (
+        <Paragraph size={TextSize.BODY}>
+          {screenCopy.verdict.maximumBid}:{' '}
+          <Text weight={TextWeight.SEMIBOLD}>{formatMoney(judgment.maximumBidInCents)}</Text>
+        </Paragraph>
+      ) : null}
+    </>
+  );
+}
+
+function NeighborhoodNote({ comparison, isWellAbove }: NeighborhoodNoteProps): ReactNode {
+  return (
+    <>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {screenCopy.neighborhood.appraisal} {formatMoney(comparison.lotPerSquareMeterInCents)}
+        {copy.common.perSquareMeter} · {screenCopy.neighborhood.median} (
+        {String(comparison.lotCount)} {screenCopy.neighborhood.lots}){' '}
+        {formatMoney(comparison.medianPerSquareMeterInCents)}
+        {copy.common.perSquareMeter} ({signedPercent(comparison.differenceInBasisPoints)})
+      </Paragraph>
+      {isWellAbove ? (
+        <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
+          {screenCopy.neighborhood.aboveWarning}
+        </Paragraph>
+      ) : null}
+    </>
+  );
+}
+
+function StageVerdicts({ analysis }: VerdictPanelProps): ReactNode {
+  return (
+    <>
+      <Subheading>{screenCopy.verdict.stages}</Subheading>
+      <List.Root gap={Space.SMALL}>
+        {analysis.stageJudgments.map((stage) => (
+          <List.Item key={contentKey(stage)}>
+            <Stack
+              align={Alignment.CENTER}
+              direction={Direction.ROW}
+              gap={Space.MEDIUM}
+              justify={Justification.BETWEEN}
+            >
+              <Text size={TextSize.BODY}>
+                {formatCalendarDate(stage.startsOn)} · {formatMoney(stage.judgment.bidInCents)}
+              </Text>
+              <VerdictBadge verdict={stage.judgment.verdict} />
+            </Stack>
+          </List.Item>
+        ))}
+      </List.Root>
+    </>
+  );
+}
+
 type VerdictPanelProps = { analysis: LotAnalysis };
+
+type NeighborhoodNoteProps = { comparison: NeighborhoodComparison; isWellAbove: boolean };
+
+type NeighborhoodComparison = Exclude<LotAnalysis['neighborhoodComparison'], null>;

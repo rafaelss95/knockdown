@@ -6,7 +6,7 @@ const JSON_INDENT_IN_SPACES = 2;
 export const TABLE_NAMES_QUERY =
   "SELECT name FROM sqlite_master WHERE type = 'table' AND substr(name, 1, 7) != 'sqlite_' AND substr(name, 1, 4) != '_cf_' ORDER BY name";
 
-export function tableNamesFrom(executeOutput: string): readonly string[] {
+export function tableNamesFrom(executeOutput: string): ReadonlyArray<string> {
   const names: string[] = [];
   for (const row of resultRows(executeOutput)) {
     const name = fieldOf(row, 'name');
@@ -18,7 +18,7 @@ export function tableNamesFrom(executeOutput: string): readonly string[] {
   return names;
 }
 
-export function rowCountQuery(tableNames: readonly string[]): string {
+export function rowCountQuery(tableNames: ReadonlyArray<string>): string {
   const counts = tableNames.map((name) => {
     const quoted = `"${name.replaceAll('"', '""')}"`;
     return `(SELECT COUNT(*) FROM ${quoted}) AS ${quoted}`;
@@ -49,7 +49,7 @@ export function totalRowCount(counts: ReadonlyMap<string, number>): number {
   return total;
 }
 
-export function restoreProblems(counts: RestoreCounts): readonly string[] {
+export function restoreProblems(counts: RestoreCounts): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const [name, before] of counts.before) {
     const restored = counts.restored.get(name);

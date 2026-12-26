@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import {
   addComparable,
   removeComparable,
@@ -12,6 +13,7 @@ import { ComparableProblem, ComparableReach } from '#source/domain/comparable';
 import { EvidenceClass } from '#source/domain/evidence';
 import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 import { recentActivities } from '#tests/support/recent-activities';
+import { required } from '#tests/support/required';
 
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;
@@ -60,7 +62,7 @@ test('records listings, suggests a sale price, and uses it as a hypothesis', asy
     salePriceInCents: SUGGESTED_PRICE_IN_CENTS,
   });
   const [first] = priced.comparables;
-  await removeComparable(ports, owner, opportunityId, first?.id ?? '');
+  await removeComparable(ports, owner, opportunityId, required(first?.id));
   await removeComparable(ports, owner, opportunityId, 'missing');
   const after = await showLot(ports, owner, opportunityId);
   expect(after.comparables).toHaveLength(LISTING_COUNT - 1);

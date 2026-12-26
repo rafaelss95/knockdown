@@ -27,8 +27,8 @@ function listing(priceInCents: number, area = AREA_IN_SQUARE_DECIMETERS): Compar
 }
 
 test('checks the link, the price, the area, and the date of a listing', () => {
-  expect(comparableProblems(listing(MIDDLE_PRICE_IN_CENTS))).toEqual([]);
-  expect(comparableProblems({ ...listing(0, 0), link: 'olx', observedOn: 'ontem' })).toEqual([
+  expect(comparableProblems(listing(MIDDLE_PRICE_IN_CENTS))).toStrictEqual([]);
+  expect(comparableProblems({ ...listing(0, 0), link: 'olx', observedOn: 'ontem' })).toStrictEqual([
     ComparableProblem.LINK,
     ComparableProblem.PRICE,
     ComparableProblem.AREA,
@@ -45,7 +45,7 @@ test('takes the median price per square meter and discounts the negotiation', ()
     [listing(HIGH_PRICE_IN_CENTS), listing(MIDDLE_PRICE_IN_CENTS), listing(LOW_PRICE_IN_CENTS)],
     LOT_AREA_IN_SQUARE_DECIMETERS,
   );
-  expect(odd).toEqual({
+  expect(odd).toStrictEqual({
     count: 3,
     highestPerSquareMeterInCents: 600_000,
     isStrong: true,

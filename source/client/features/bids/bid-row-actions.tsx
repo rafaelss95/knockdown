@@ -29,9 +29,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         isSaving={action.isSaving()}
         isTriggerIconOnly
         note={lastModifiedText(formatShortMoment(bid.updatedAt))}
-        onSubmit={async (form) =>
-          action.run(async () => editBid(opportunity.id, bid.id, editRequest(form)))
-        }
+        onSubmit={(form) => action.run(() => editBid(opportunity.id, bid.id, editRequest(form)))}
         problems={action.problems()}
         route={dialogRoute('edit-bid', bid.id)}
         title={copy.bid.edit}
@@ -48,7 +46,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
       </FormDialog>
       <AlertDialog
         isBusy={action.isSaving()}
-        onConfirm={async () => action.run(async () => undoBid(opportunity.id, bid.id))}
+        onConfirm={() => action.run(() => undoBid(opportunity.id, bid.id))}
         text={copy.bid.removeText}
         title={copy.bid.remove}
         trigger={{ icon: TrashIcon, label: copy.action.remove }}

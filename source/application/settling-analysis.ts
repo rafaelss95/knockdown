@@ -1,6 +1,6 @@
 import type { LotJudgment } from '#source/application/lot-judgment';
 import type { LotRecords } from '#source/application/lot-records';
-import type { Opportunity } from '#source/application/ports';
+import type { Opportunity } from '#source/application/stored-records';
 import type { Task } from '#source/domain/tasks';
 import { usesDefaultTarget } from '#source/application/assumptions';
 import { AnalysisDepth, judgeRecords } from '#source/application/lot-judgment';
@@ -40,6 +40,6 @@ export type SettlingAnalysis = {
   judgment: LotJudgment['judgment'];
   stageJudgments: LotJudgment['stageJudgments'];
   stageWait: LotJudgment['stageWait'];
-  tasks: readonly Task[];
+  tasks: ReadonlyArray<Task>;
   usesDefaultTarget: boolean;
 };

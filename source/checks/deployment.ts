@@ -28,7 +28,7 @@ export function databaseIdFrom(listOutput: string, name: string = DATABASE_NAME)
   if (!Array.isArray(parsed)) {
     return null;
   }
-  const entries: readonly unknown[] = parsed;
+  const entries: ReadonlyArray<unknown> = parsed;
   const uuid = fieldOf(
     entries.find((entry) => fieldOf(entry, 'name') === name),
     'uuid',
@@ -36,7 +36,7 @@ export function databaseIdFrom(listOutput: string, name: string = DATABASE_NAME)
   return typeof uuid === 'string' ? uuid : null;
 }
 
-export function backupKeys(moment: Date): readonly string[] {
+export function backupKeys(moment: Date): ReadonlyArray<string> {
   const weekSlot = Math.floor(moment.getTime() / WEEK_IN_MILLISECONDS) % WEEKLY_BACKUP_COUNT;
   const month = String(moment.getUTCMonth() + 1).padStart(MONTH_DIGIT_COUNT, '0');
   return [`weekly/week-${String(weekSlot)}.sql.gz`, `monthly/month-${month}.sql.gz`];
@@ -51,9 +51,9 @@ export function missingDailyRunCountFrom(executeOutput: string): number {
   return count;
 }
 
-export function resultRows(executeOutput: string): readonly unknown[] {
+export function resultRows(executeOutput: string): ReadonlyArray<unknown> {
   const parsed: unknown = JSON.parse(executeOutput);
-  const statements: readonly unknown[] = Array.isArray(parsed) ? parsed : [];
+  const statements: ReadonlyArray<unknown> = Array.isArray(parsed) ? parsed : [];
   const [statement] = statements;
   const results = fieldOf(statement, 'results');
   return Array.isArray(results) ? results : [];
@@ -66,7 +66,7 @@ export function fieldOf(value: unknown, name: string): unknown {
   return Object.fromEntries(Object.entries(value))[name];
 }
 
-export function restorePointFrom(commandArguments: readonly string[]): string | null {
+export function restorePointFrom(commandArguments: ReadonlyArray<string>): string | null {
   return commandArguments.find((argument) => restorePointPattern.test(argument)) ?? null;
 }
 

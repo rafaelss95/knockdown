@@ -12,7 +12,7 @@ test('accepts a lifecycle status and qualified status enums', () => {
     'export type Bid = { progressStatus: BidProgressStatus };',
     'export const chosen = [LotStatus.ACTIVE].filter((status: LotStatus) => status.length > 0);',
   ].join('\n');
-  expect(statusNamingProblemsIn([{ filePath: FILE_PATH, text }])).toEqual([]);
+  expect(statusNamingProblemsIn([{ filePath: FILE_PATH, text }])).toStrictEqual([]);
 });
 
 test('asks a status enum with other members for its aspect', () => {
@@ -20,7 +20,7 @@ test('asks a status enum with other members for its aspect', () => {
     "export enum BidStatus { LOST = 'lost', PLACED = 'placed' }",
     "export enum LotStatus { ACTIVE = 'active', ARCHIVED = 'archived', DELETED = 'deleted' }",
   ].join('\n');
-  expect(statusNamingProblemsIn([{ filePath: FILE_PATH, text }])).toEqual([
+  expect(statusNamingProblemsIn([{ filePath: FILE_PATH, text }])).toStrictEqual([
     `${FILE_PATH} names the enum BidStatus with no aspect, so call it <Entity><Aspect>Status`,
     `${FILE_PATH} names the enum LotStatus with no aspect, so call it <Entity><Aspect>Status`,
   ]);
@@ -43,7 +43,7 @@ test('keeps a plain status name for the lifecycle enum of another file', () => {
     },
   ];
   const plainName = 'for something other than active or archived, so name it after its aspect';
-  expect(statusNamingProblemsIn(files)).toEqual([
+  expect(statusNamingProblemsIn(files)).toStrictEqual([
     `${other} declares status ${plainName}`,
     `${other} declares status ${plainName}`,
     `${other} destructures status with no type to tell its aspect, so name it after its aspect`,

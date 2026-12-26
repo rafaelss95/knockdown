@@ -18,13 +18,13 @@ export function Vector(props: VectorProps): ReactNode {
 }
 
 function movingPaths(layer: VectorLayer): ReactNode {
-  const paths = layer.paths.map((path) => <path d={path} key={path} />);
-  return layer.motions.reduceRight<ReactNode>(
-    (accumulator, motion) => <g data-motion={motion}>{accumulator}</g>,
-    paths,
-  );
+  let shown: ReactNode = layer.paths.map((path) => <path d={path} key={path} />);
+  for (const motion of layer.motions.toReversed()) {
+    shown = <g data-motion={motion}>{shown}</g>;
+  }
+  return shown;
 }
 
-export type VectorLayer = { motions: readonly VectorMotion[]; paths: readonly string[] };
+export type VectorLayer = { motions: ReadonlyArray<VectorMotion>; paths: ReadonlyArray<string> };
 
-type VectorProps = { layers: readonly VectorLayer[]; viewBox: string };
+type VectorProps = { layers: ReadonlyArray<VectorLayer>; viewBox: string };

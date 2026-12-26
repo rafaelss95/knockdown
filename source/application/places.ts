@@ -1,4 +1,5 @@
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import type { PostalAddress } from '#source/domain/place';
 import { requireGroup } from '#source/application/access';
 import { ValidationError } from '#source/application/validation-error';
@@ -6,21 +7,18 @@ import { normalizedPlaceName } from '#source/domain/lot';
 import { neighborhoodNames } from '#source/domain/neighborhood';
 import { isPostalCode, isStateCode } from '#source/domain/place';
 
-export async function postalAddress(
-  ports: Ports,
-  postalCode: string,
-): Promise<PostalAddress | null> {
+export function postalAddress(ports: Ports, postalCode: string): Promise<PostalAddress | null> {
   const digits = postalCode.replaceAll(/\D/gu, '');
   if (!isPostalCode(digits)) {
-    throw new ValidationError(['postal-code']);
+    return Promise.reject(new ValidationError(['postal-code']));
   }
   return ports.places.address(digits);
 }
 
-export async function stateCities(ports: Ports, state: string): Promise<readonly string[]> {
+export function stateCities(ports: Ports, state: string): Promise<ReadonlyArray<string>> {
   const code = state.toUpperCase();
   if (!isStateCode(code)) {
-    throw new ValidationError(['state']);
+    return Promise.reject(new ValidationError(['state']));
   }
   return ports.places.cities(code);
 }
@@ -30,7 +28,7 @@ export async function groupNeighborhoods(
   actor: Person,
   groupId: string,
   place: CityPlace,
-): Promise<readonly string[]> {
+): Promise<ReadonlyArray<string>> {
   const group = await requireGroup(ports, actor.id, groupId);
   const state = place.state.toUpperCase();
   if (!isStateCode(state)) {

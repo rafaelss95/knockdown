@@ -45,14 +45,14 @@ test('adds principal, fine, and interest, and counts only what the buyer pays', 
   expect(debtTotalInCents(propertyTax())).toBe(PROPERTY_TAX_TOTAL_IN_CENTS);
   expect(buyerDebtInCents([propertyTax(), condominium])).toBe(PROPERTY_TAX_TOTAL_IN_CENTS);
   expect(buyerDebtInCents([])).toBe(0);
-  expect([hasPropertyTaxDebt([condominium]), hasPropertyTaxDebt([propertyTax()])]).toEqual([
+  expect([hasPropertyTaxDebt([condominium]), hasPropertyTaxDebt([propertyTax()])]).toStrictEqual([
     false,
     true,
   ]);
 });
 
 test('names every gap of a debt line', () => {
-  expect(debtProblems(propertyTax())).toEqual([]);
+  expect(debtProblems(propertyTax())).toStrictEqual([]);
   expect(
     debtProblems(
       propertyTax({
@@ -64,13 +64,13 @@ test('names every gap of a debt line', () => {
         year: FAR_PAST_YEAR,
       }),
     ),
-  ).toEqual([
+  ).toStrictEqual([
     DebtProblem.AMOUNTS,
     DebtProblem.REFERENCE_DATE,
     DebtProblem.SOURCE,
     DebtProblem.YEAR,
   ]);
-  expect(debtProblems(propertyTax({ fineInCents: -1 }))).toEqual([DebtProblem.AMOUNTS]);
+  expect(debtProblems(propertyTax({ fineInCents: -1 }))).toStrictEqual([DebtProblem.AMOUNTS]);
 });
 
 test('places each debt before, in, or after the year of the acquisition', () => {
@@ -81,7 +81,7 @@ test('places each debt before, in, or after the year of the acquisition', () => 
       propertyTax({ year: LATER_YEAR }),
       propertyTax({ year: null }),
     ].map((debt) => debtPeriod(debt, ACQUISITION_YEAR)),
-  ).toEqual([
+  ).toStrictEqual([
     DebtPeriod.BEFORE_ACQUISITION,
     DebtPeriod.ACQUISITION_YEAR,
     DebtPeriod.AFTER_ACQUISITION,

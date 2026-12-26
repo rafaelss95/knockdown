@@ -1,324 +1,317 @@
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { checkSourceRules } from '#source/checks/source-rules';
+import { isNamed } from '#tests/checks/named-problem';
 import { writeTree } from '#tests/temporary-files';
 
-describe('source rules', () => {
-  test('rejects undefined CSS custom properties', () => {
-    const root = writeTree({ 'theme.css': '.card { color: var(--missing-token, pink); }\n' });
-    expect(checkSourceRules(root).some((problem) => problem.includes('--missing-token'))).toBe(
+test('rejects undefined CSS custom properties', () => {
+  const root = writeTree({ 'theme.css': '.card { color: var(--missing-token, pink); }\n' });
+  expect(checkSourceRules(root).some((problem) => problem.includes('--missing-token'))).toBe(true);
+});
+
+test('rejects literal unions and visible text in TypeScript', () => {
+  const root = writeTree({
+    'sample.ts': [
+      "type Status = 'open' | 'closed';",
+      "type Pair = ('left' | 'right');",
+      'type Mixed = string | number;',
+      'type Named = Success | Failure;',
+      'const value = 1;',
+      '',
+    ].join('\n'),
+    'source/copy.ts': "export const copy = { greeting: 'Hello' };\n",
+    'view.tsx': [
+      'export function View() {',
+      '  return <p>Hello <img alt="Flower" style={{ color: \'red\' }} />{copy.greeting}</p>;',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const problems = checkSourceRules(root);
+  expect(isNamed(problems, 'sample.ts', 'literal union')).toBe(true);
+  expect(isNamed(problems, 'view.tsx', 'visible text')).toBe(true);
+  expect(isNamed(problems, 'view.tsx', 'inline style')).toBe(true);
+  expect(isNamed(problems, `${root}/source/copy.ts`)).toBe(false);
+});
+
+test('rejects a line comment and a block comment', () => {
+  const line = writeTree({ 'sample.ts': 'const value = 1; // note\n' });
+  const block = writeTree({ 'sample.ts': '/* note */\nconst value = 1;\n' });
+  expect(checkSourceRules(line).some((problem) => problem.includes('has a comment'))).toBe(true);
+  expect(checkSourceRules(block).some((problem) => problem.includes('has a comment'))).toBe(true);
+});
+
+test('rejects a relative import and accepts a subpath import', () => {
+  const neighbor = ["'.", "/neighbor.ts'"].join('');
+  const paper = ['".', '/paper.css"'].join('');
+  const relative = writeTree({
+    'sample.ts': `import { value } from ${neighbor};\nexport const value = 1;\n`,
+    'sheet.css': `@import ${paper};\n.card { color: var(--ink); }\n`,
+  });
+  const subpath = writeTree({
+    'sample.ts': 'import { copy } from "#source/copy";\nexport const copy = {};\n',
+  });
+  expect(checkSourceRules(relative).some((problem) => problem.includes('relative import'))).toBe(
+    true,
+  );
+  expect(checkSourceRules(relative).some((problem) => problem.includes('./paper.css'))).toBe(true);
+  expect(checkSourceRules(subpath).some((problem) => problem.includes('relative import'))).toBe(
+    false,
+  );
+});
+
+test('accepts the image directive of a content security policy', () => {
+  const shortName = ['i', 'mg'].join('');
+  const policy = writeTree({
+    'headers.ts': `export const policy = "default-src 'self'; ${shortName}-src 'self';";\n`,
+  });
+  const abbreviated = writeTree({ 'screen.tsx': `export const ${shortName}Size = 1;\n` });
+  expect(checkSourceRules(policy).some((problem) => problem.includes('abbreviation'))).toBe(false);
+  expect(checkSourceRules(abbreviated).some((problem) => problem.includes('abbreviation'))).toBe(
+    true,
+  );
+});
+
+test('rejects Portuguese test titles and British spelling', () => {
+  const title = ['o', 'botao', 'abre'].join(' ');
+  const call = ['te', 'st'].join('');
+  const portuguese = writeTree({
+    'sample.test.js': `${call}(${JSON.stringify(title)}, () => {});\n`,
+  });
+  const spelling = ['colo', 'ur'].join('');
+  const british = writeTree({ 'theme.css': `/* ${spelling} */\n.card { color: var(--ink); }\n` });
+  const american = writeTree({ 'theme.css': '/* color */\n.card { color: var(--ink); }\n' });
+  expect(checkSourceRules(portuguese).some((problem) => problem.includes('Portuguese'))).toBe(true);
+  expect(checkSourceRules(british).some((problem) => problem.includes('British'))).toBe(true);
+  expect(checkSourceRules(american).some((problem) => problem.includes('British'))).toBe(false);
+});
+
+test('rejects a Portuguese file name and a missing keyframe', () => {
+  const root = writeTree({
+    'public/assets/kit-de-festa.svg': '<svg></svg>\n',
+    'theme.css': '.card { animation: bounce 1s; color: var(--ink); }\n',
+  });
+  const problems = checkSourceRules(root);
+  expect(isNamed(problems, 'Portuguese prepositions')).toBe(true);
+  expect(isNamed(problems, 'bounce')).toBe(true);
+});
+
+test('rejects deep folders and a negative name', () => {
+  const deep = writeTree({
+    'sample.ts': 'export const isNotReady = true;\n',
+    'source/one/two/three/four/page.ts': 'export const value = 1;\n',
+  });
+  const allowed = writeTree({
+    'source/one/two/three/page.ts': 'export const hasItems = true;\n',
+    'theme.css':
+      "button:disabled, [aria-disabled='true'] { cursor: not-allowed; }\n.note { color: var(--ink); }\n",
+  });
+  const problems = checkSourceRules(deep);
+  expect(isNamed(problems, 'folders deep')).toBe(true);
+  expect(isNamed(problems, 'negative name')).toBe(true);
+  expect(checkSourceRules(allowed).some((problem) => problem.includes('negative'))).toBe(false);
+  expect(checkSourceRules(allowed).some((problem) => problem.includes('folders deep'))).toBe(false);
+});
+
+test('rejects a pull request workflow that runs while the pull request is draft', () => {
+  const draft = writeTree({
+    '.github/workflows/ci.yml': [
+      'on:',
+      '  pull_request:',
+      '    types:',
+      '      - opened',
+      '      - synchronize',
+      '      - reopened',
+      'jobs:',
+      '  check:',
+      '    runs-on: ubuntu-latest',
+      '',
+    ].join('\n'),
+  });
+  const pushOnly = writeTree({
+    '.github/workflows/ci.yml': ['on:', '  push:', '    branches:', '      - main', ''].join('\n'),
+  });
+  const problems = checkSourceRules(draft);
+  expect(isNamed(problems, 'ready_for_review')).toBe(true);
+  expect(isNamed(problems, 'draft pull request')).toBe(true);
+  expect(isNamed(problems, 'does not cancel')).toBe(true);
+  expect(checkSourceRules(pushOnly).some((problem) => problem.includes('draft'))).toBe(false);
+});
+
+test('rejects undefined values and comparisons, inline object types, const gaps, and bad hrefs', () => {
+  const values = writeTree({
+    'page.html':
+      '<a class="skip-link" href="#content"></a><a href="catalogo.html"></a><a href="#legacy"></a>\n',
+    'sample.ts': [
+      'type Pair = { left: number };',
+      'const first = 1;',
+      '',
+      'const second = undefined;',
+      'function read(): { value: number } {',
+      '  return undefined;',
+      '}',
+      'const isAbsent = first === undefined;',
+      '',
+    ].join('\n'),
+  });
+  const problems = checkSourceRules(values);
+  expect(isNamed(problems, 'returns undefined')).toBe(true);
+  expect(isNamed(problems, 'assigns undefined')).toBe(true);
+  expect(isNamed(problems, 'compares to undefined')).toBe(true);
+  expect(isNamed(problems, 'inline object type')).toBe(true);
+  expect(isNamed(problems, 'blank line between const')).toBe(true);
+  expect(isNamed(problems, 'relative href')).toBe(true);
+  expect(isNamed(problems, 'hash href')).toBe(true);
+  expect(problems.filter((problem) => problem.includes('hash href'))).toHaveLength(1);
+});
+
+test('keeps the formatter off CSS', () => {
+  const formatter = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["dist"] }\n' });
+  const plain = writeTree({ '.oxfmtrc.json': '{}\n' });
+  const ignored = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["*.css"] }\n' });
+  for (const root of [formatter, plain]) {
+    expect(checkSourceRules(root).some((problem) => problem.includes('formatter change CSS'))).toBe(
       true,
     );
+  }
+  expect(
+    checkSourceRules(ignored).some((problem) => problem.includes('formatter change CSS')),
+  ).toBe(false);
+});
+
+test('rejects custom property names that contain token', () => {
+  const root = writeTree({
+    'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
+    'source/client/styles/tokens.css':
+      ':root {\n  --color-text: #111;\n  --radius-token-1: 1rem;\n}\n',
   });
-  test('rejects literal unions and visible text in TypeScript', () => {
-    const root = writeTree({
-      'sample.ts': [
-        "type Status = 'open' | 'closed';",
-        "type Pair = ('left' | 'right');",
-        'type Mixed = string | number;',
-        'type Named = Success | Failure;',
-        'const value = 1;',
-        '',
-      ].join('\n'),
-      'source/copy.ts': "export const copy = { greeting: 'Hello' };\n",
-      'view.tsx': [
-        'export function View() {',
-        '  return <p>Hello <img alt="Flower" style={{ color: \'red\' }} />{copy.greeting}</p>;',
-        '}',
-        '',
-      ].join('\n'),
-    });
-    const problems = checkSourceRules(root);
-    expect(
-      problems.some(
-        (problem) => problem.includes('sample.ts') && problem.includes('literal union'),
-      ),
-    ).toBe(true);
-    expect(
-      problems.some((problem) => problem.includes('view.tsx') && problem.includes('visible text')),
-    ).toBe(true);
-    expect(
-      problems.some((problem) => problem.includes('view.tsx') && problem.includes('inline style')),
-    ).toBe(true);
-    expect(problems.some((problem) => problem.includes(`${root}/source/copy.ts`))).toBe(false);
+  expect(checkSourceRules(root).some((problem) => problem.includes("contain 'token'"))).toBe(true);
+});
+
+test('rejects border-radius custom properties outside the --radius- prefix', () => {
+  const root = writeTree({
+    'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
+    'source/client/styles/tokens.css': ':root {\n  --photo-radius-card: 1rem;\n}\n',
   });
-  test('rejects a line comment and a block comment', () => {
-    const line = writeTree({ 'sample.ts': 'const value = 1; // note\n' });
-    const block = writeTree({ 'sample.ts': '/* note */\nconst value = 1;\n' });
-    expect(checkSourceRules(line).some((problem) => problem.includes('has a comment'))).toBe(true);
-    expect(checkSourceRules(block).some((problem) => problem.includes('has a comment'))).toBe(true);
+  expect(checkSourceRules(root).some((problem) => problem.includes('prefix border-radius'))).toBe(
+    true,
+  );
+});
+
+test('rejects equality chains that should use a switch', () => {
+  const root = writeTree({
+    'sample.ts': [
+      'function choose(kind: string): string {',
+      '  if (kind === "a") {',
+      '    return "a";',
+      '  } else if (kind === "b") {',
+      '    return "b";',
+      '  }',
+      '  return "";',
+      '}',
+      'function paint(mode: string): string {',
+      '  let label = "";',
+      '  if (mode === "red") {',
+      '    label = "warm";',
+      '  }',
+      '  if (mode === "blue") {',
+      '    label = "cool";',
+      '  }',
+      '  return label;',
+      '}',
+      '',
+    ].join('\n'),
   });
-  test('rejects a relative import and accepts a subpath import', () => {
-    const neighbor = ["'.", "/neighbor.ts'"].join('');
-    const paper = ['".', '/paper.css"'].join('');
-    const relative = writeTree({
-      'sample.ts': `import { value } from ${neighbor};\nexport const value = 1;\n`,
-      'sheet.css': `@import ${paper};\n.card { color: var(--ink); }\n`,
-    });
-    const subpath = writeTree({
-      'sample.ts': 'import { copy } from "#source/copy";\nexport const copy = {};\n',
-    });
-    expect(checkSourceRules(relative).some((problem) => problem.includes('relative import'))).toBe(
-      true,
-    );
-    expect(checkSourceRules(relative).some((problem) => problem.includes('./paper.css'))).toBe(
-      true,
-    );
-    expect(checkSourceRules(subpath).some((problem) => problem.includes('relative import'))).toBe(
-      false,
-    );
+  const problems = checkSourceRules(root);
+  expect(isNamed(problems, 'instead of switch')).toBe(true);
+  expect(isNamed(problems, 'separate if statements')).toBe(true);
+});
+
+test('rejects a quantity named after its value or missing a unit', () => {
+  const namedAfterValue = writeTree({
+    'sample.ts': 'const numberThree = 3;\nconst three = 3;\nconst value3 = 3;\n',
   });
-  test('accepts the image directive of a content security policy', () => {
-    const shortName = ['i', 'mg'].join('');
-    const policy = writeTree({
-      'headers.ts': `export const policy = "default-src 'self'; ${shortName}-src 'self';";\n`,
-    });
-    const abbreviated = writeTree({ 'screen.tsx': `export const ${shortName}Size = 1;\n` });
-    expect(checkSourceRules(policy).some((problem) => problem.includes('abbreviation'))).toBe(
-      false,
-    );
-    expect(checkSourceRules(abbreviated).some((problem) => problem.includes('abbreviation'))).toBe(
-      true,
-    );
+  const missingUnit = writeTree({
+    'sample.ts': 'const toastDuration = 300;\nconst mobileBreakpoint = 390;\n',
   });
-  test('rejects Portuguese test titles and British spelling', () => {
-    const title = ['o', 'botao', 'abre'].join(' ');
-    const call = ['te', 'st'].join('');
-    const portuguese = writeTree({
-      'sample.test.js': `${call}(${JSON.stringify(title)}, () => {});\n`,
-    });
-    const spelling = ['colo', 'ur'].join('');
-    const british = writeTree({ 'theme.css': `/* ${spelling} */\n.card { color: var(--ink); }\n` });
-    const american = writeTree({ 'theme.css': '/* color */\n.card { color: var(--ink); }\n' });
-    expect(checkSourceRules(portuguese).some((problem) => problem.includes('Portuguese'))).toBe(
-      true,
-    );
-    expect(checkSourceRules(british).some((problem) => problem.includes('British'))).toBe(true);
-    expect(checkSourceRules(american).some((problem) => problem.includes('British'))).toBe(false);
+  const accepted = writeTree({
+    'sample.ts': [
+      'const TOAST_DURATION_IN_MILLISECONDS = 300;',
+      'const CART_ANIMATION_DURATION_IN_MILLISECONDS = 460;',
+      'const MAXIMUM_NAME_LENGTH = 40;',
+      'const MOBILE_BREAKPOINT_IN_PIXELS = 390;',
+      '',
+    ].join('\n'),
   });
-  test('rejects a Portuguese file name and a missing keyframe', () => {
-    const root = writeTree({
-      'public/assets/kit-de-festa.svg': '<svg></svg>\n',
-      'theme.css': '.card { animation: bounce 1s; color: var(--ink); }\n',
-    });
-    const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('Portuguese prepositions'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('bounce'))).toBe(true);
+  const valueProblems = checkSourceRules(namedAfterValue);
+  expect(valueProblems.some((problem) => problem.includes('numberThree'))).toBe(true);
+  expect(valueProblems.some((problem) => problem.includes('three'))).toBe(true);
+  expect(valueProblems.some((problem) => problem.includes('value3'))).toBe(true);
+  const unitProblems = checkSourceRules(missingUnit);
+  expect(unitProblems.some((problem) => problem.includes('toastDuration'))).toBe(true);
+  expect(unitProblems.some((problem) => problem.includes('mobileBreakpoint'))).toBe(true);
+  expect(
+    checkSourceRules(accepted).filter((problem) => problem.includes('sample.ts')),
+  ).toStrictEqual([]);
+});
+
+test('allows base and variant classes but rejects state classes', () => {
+  const classes = ['card', ['is', 'open'].join('-')].join(' ');
+  const root = writeTree({ 'page.html': `<div class="${classes}"></div>\n` });
+  expect(checkSourceRules(root).some((problem) => problem.includes('uses a state class'))).toBe(
+    true,
+  );
+});
+
+test('rejects a form field without a label', () => {
+  const root = writeTree({
+    'page.html': '<label for="name">Name</label\n><input id="name" />\n<input id="email" />\n',
   });
-  test('rejects deep folders and a negative name', () => {
-    const deep = writeTree({
-      'sample.ts': 'export const isNotReady = true;\n',
-      'source/one/two/three/four/page.ts': 'export const value = 1;\n',
-    });
-    const allowed = writeTree({
-      'source/one/two/three/page.ts': 'export const hasItems = true;\n',
-      'theme.css':
-        "button:disabled, [aria-disabled='true'] { cursor: not-allowed; }\n.note { color: var(--ink); }\n",
-    });
-    const problems = checkSourceRules(deep);
-    expect(problems.some((problem) => problem.includes('folders deep'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('negative name'))).toBe(true);
-    expect(checkSourceRules(allowed).some((problem) => problem.includes('negative'))).toBe(false);
-    expect(checkSourceRules(allowed).some((problem) => problem.includes('folders deep'))).toBe(
-      false,
-    );
+  expect(
+    checkSourceRules(root).filter((problem) => problem.includes('form field without a label')),
+  ).toStrictEqual([expect.stringContaining('<input id="email" />')]);
+});
+
+test('rejects an id that no label or aria attribute needs', () => {
+  const lookup = ['getElementBy', 'Id'].join('');
+  const root = writeTree({
+    'page.html':
+      '<main id="content"></main>\n<h2 id="cart-title"></h2>\n<div aria-labelledby="cart-title"></div>\n<button id="cart-toggle" type="button"></button>\n',
+    'shop.ts': `document.${lookup}("cart-toggle");\n`,
   });
-  test('rejects a pull request workflow that runs while the pull request is draft', () => {
-    const draft = writeTree({
-      '.github/workflows/ci.yml': [
-        'on:',
-        '  pull_request:',
-        '    types:',
-        '      - opened',
-        '      - synchronize',
-        '      - reopened',
-        'jobs:',
-        '  check:',
-        '    runs-on: ubuntu-latest',
-        '',
-      ].join('\n'),
-    });
-    const pushOnly = writeTree({
-      '.github/workflows/ci.yml': ['on:', '  push:', '    branches:', '      - main', ''].join(
-        '\n',
-      ),
-    });
-    const problems = checkSourceRules(draft);
-    expect(problems.some((problem) => problem.includes('ready_for_review'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('draft pull request'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('does not cancel'))).toBe(true);
-    expect(checkSourceRules(pushOnly).some((problem) => problem.includes('draft'))).toBe(false);
+  const problems = checkSourceRules(root);
+  expect(problems.filter((problem) => problem.includes('gives'))).toStrictEqual([
+    expect.stringContaining('gives cart-toggle an id'),
+  ]);
+  expect(isNamed(problems, 'uses getElementById')).toBe(true);
+});
+
+test('requires a boolean name to use an approved prefix', () => {
+  const root = writeTree({ 'sample.ts': 'let ready = false;\n' });
+  const samplePath = join(root, 'sample.ts');
+  expect(checkSourceRules(root)).toContain(
+    `${samplePath} names the boolean ready without one of the prefixes can, has, is, or should`,
+  );
+});
+
+test('requires a blank line between consecutive top-level functions', () => {
+  const root = writeTree({
+    'sample.ts': 'function read() { return 1; }\nfunction write() { return 2; }\n',
   });
-  test('rejects undefined values and comparisons, inline object types, const gaps, and bad hrefs', () => {
-    const values = writeTree({
-      'page.html':
-        '<a class="skip-link" href="#content"></a><a href="catalogo.html"></a><a href="#legacy"></a>\n',
-      'sample.ts': [
-        'type Pair = { left: number };',
-        'const first = 1;',
-        '',
-        'const second = undefined;',
-        'function read(): { value: number } {',
-        '  return undefined;',
-        '}',
-        'const isAbsent = first === undefined;',
-        '',
-      ].join('\n'),
-    });
-    const problems = checkSourceRules(values);
-    expect(problems.some((problem) => problem.includes('returns undefined'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('assigns undefined'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('compares to undefined'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('inline object type'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('blank line between const'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('relative href'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('hash href'))).toBe(true);
-    expect(problems.filter((problem) => problem.includes('hash href')).length).toBe(1);
+  expect(checkSourceRules(root).some((problem) => problem.includes('blank line between'))).toBe(
+    true,
+  );
+});
+
+test('rejects shortened initialize names and time units without a millisecond suffix', () => {
+  const abbreviatedInitialize = ['i', 'n', 'i', 't'].join('');
+  const starter = `${abbreviatedInitialize}Cart`;
+  const root = writeTree({
+    'sample.ts': [`function ${starter}() { return null; }`, 'const toastDelay = 300;', ''].join(
+      '\n',
+    ),
   });
-  test('keeps the formatter off CSS', () => {
-    const formatter = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["dist"] }\n' });
-    const plain = writeTree({ '.oxfmtrc.json': '{}\n' });
-    const ignored = writeTree({ '.oxfmtrc.json': '{ "ignorePatterns": ["*.css"] }\n' });
-    for (const root of [formatter, plain]) {
-      expect(
-        checkSourceRules(root).some((problem) => problem.includes('formatter change CSS')),
-      ).toBe(true);
-    }
-    expect(
-      checkSourceRules(ignored).some((problem) => problem.includes('formatter change CSS')),
-    ).toBe(false);
-  });
-  test('rejects custom property names that contain token', () => {
-    const root = writeTree({
-      'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
-      'source/client/styles/tokens.css':
-        ':root {\n  --color-text: #111;\n  --radius-token-1: 1rem;\n}\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes("contain 'token'"))).toBe(
-      true,
-    );
-  });
-  test('rejects border-radius custom properties outside the --radius- prefix', () => {
-    const root = writeTree({
-      'source/client/main.css': '@import "#source/client/styles/tokens.css";\n',
-      'source/client/styles/tokens.css': ':root {\n  --photo-radius-card: 1rem;\n}\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('prefix border-radius'))).toBe(
-      true,
-    );
-  });
-  test('rejects equality chains that should use a switch', () => {
-    const root = writeTree({
-      'sample.ts': [
-        'function choose(kind: string): string {',
-        '  if (kind === "a") {',
-        '    return "a";',
-        '  } else if (kind === "b") {',
-        '    return "b";',
-        '  }',
-        '  return "";',
-        '}',
-        'function paint(mode: string): string {',
-        '  let label = "";',
-        '  if (mode === "red") {',
-        '    label = "warm";',
-        '  }',
-        '  if (mode === "blue") {',
-        '    label = "cool";',
-        '  }',
-        '  return label;',
-        '}',
-        '',
-      ].join('\n'),
-    });
-    const problems = checkSourceRules(root);
-    expect(problems.some((problem) => problem.includes('instead of switch'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('separate if statements'))).toBe(true);
-  });
-  test('rejects a quantity named after its value or missing a unit', () => {
-    const namedAfterValue = writeTree({
-      'sample.ts': 'const numberThree = 3;\nconst three = 3;\nconst value3 = 3;\n',
-    });
-    const missingUnit = writeTree({
-      'sample.ts': 'const toastDuration = 300;\nconst mobileBreakpoint = 390;\n',
-    });
-    const accepted = writeTree({
-      'sample.ts': [
-        'const TOAST_DURATION_IN_MILLISECONDS = 300;',
-        'const CART_ANIMATION_DURATION_IN_MILLISECONDS = 460;',
-        'const MAXIMUM_NAME_LENGTH = 40;',
-        'const MOBILE_BREAKPOINT_IN_PIXELS = 390;',
-        '',
-      ].join('\n'),
-    });
-    const valueProblems = checkSourceRules(namedAfterValue);
-    expect(valueProblems.some((problem) => problem.includes('numberThree'))).toBe(true);
-    expect(valueProblems.some((problem) => problem.includes('three'))).toBe(true);
-    expect(valueProblems.some((problem) => problem.includes('value3'))).toBe(true);
-    const unitProblems = checkSourceRules(missingUnit);
-    expect(unitProblems.some((problem) => problem.includes('toastDuration'))).toBe(true);
-    expect(unitProblems.some((problem) => problem.includes('mobileBreakpoint'))).toBe(true);
-    expect(checkSourceRules(accepted).filter((problem) => problem.includes('sample.ts'))).toEqual(
-      [],
-    );
-  });
-  test('allows base and variant classes but rejects state classes', () => {
-    const classes = ['card', ['is', 'open'].join('-')].join(' ');
-    const root = writeTree({ 'page.html': `<div class="${classes}"></div>\n` });
-    expect(checkSourceRules(root).some((problem) => problem.includes('uses a state class'))).toBe(
-      true,
-    );
-  });
-  test('rejects a form field without a label', () => {
-    const root = writeTree({
-      'page.html': '<label for="name">Name</label\n><input id="name" />\n<input id="email" />\n',
-    });
-    expect(
-      checkSourceRules(root).filter((problem) => problem.includes('form field without a label')),
-    ).toEqual([expect.stringContaining('<input id="email" />')]);
-  });
-  test('rejects an id that no label or aria attribute needs', () => {
-    const lookup = ['getElementBy', 'Id'].join('');
-    const root = writeTree({
-      'page.html':
-        '<main id="content"></main>\n<h2 id="cart-title"></h2>\n<div aria-labelledby="cart-title"></div>\n<button id="cart-toggle" type="button"></button>\n',
-      'shop.ts': `document.${lookup}("cart-toggle");\n`,
-    });
-    const problems = checkSourceRules(root);
-    expect(problems.filter((problem) => problem.includes('gives'))).toEqual([
-      expect.stringContaining('gives cart-toggle an id'),
-    ]);
-    expect(problems.some((problem) => problem.includes('uses getElementById'))).toBe(true);
-  });
-  test('requires a boolean name to use an approved prefix', () => {
-    const root = writeTree({ 'sample.ts': 'let ready = false;\n' });
-    const samplePath = join(root, 'sample.ts');
-    expect(checkSourceRules(root)).toContain(
-      `${samplePath} names the boolean ready without one of the prefixes can, has, is, or should`,
-    );
-  });
-  test('requires a blank line between consecutive top-level functions', () => {
-    const root = writeTree({
-      'sample.ts': 'function read() { return 1; }\nfunction write() { return 2; }\n',
-    });
-    expect(checkSourceRules(root).some((problem) => problem.includes('blank line between'))).toBe(
-      true,
-    );
-  });
-  test('rejects shortened initialize names and time units without a millisecond suffix', () => {
-    const abbreviatedInitialize = ['i', 'n', 'i', 't'].join('');
-    const starter = `${abbreviatedInitialize}Cart`;
-    const root = writeTree({
-      'sample.ts': [`function ${starter}() { return null; }`, 'const toastDelay = 300;', ''].join(
-        '\n',
-      ),
-    });
-    const problems = checkSourceRules(root);
-    expect(
-      problems.some(
-        (problem) => problem.includes('abbreviation') && problem.includes(abbreviatedInitialize),
-      ),
-    ).toBe(true);
-    expect(problems.some((problem) => problem.includes('toastDelay'))).toBe(true);
-  });
+  const problems = checkSourceRules(root);
+  expect(isNamed(problems, 'abbreviation', abbreviatedInitialize)).toBe(true);
+  expect(isNamed(problems, 'toastDelay')).toBe(true);
 });

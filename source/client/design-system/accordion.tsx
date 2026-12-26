@@ -23,6 +23,6 @@ export function Accordion(props: AccordionProps): ReactNode {
   );
 }
 
-type AccordionProps = { entries: readonly AccordionEntry[] };
+type AccordionProps = { entries: ReadonlyArray<AccordionEntry> };
 
 type AccordionEntry = { content: ReactNode; label: string; value: string };

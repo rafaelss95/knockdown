@@ -52,6 +52,6 @@ type SelectFieldProps = {
   label: string;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
-  options: readonly SelectOption[];
+  options: ReadonlyArray<SelectOption>;
   value?: string | undefined;
 };

@@ -56,20 +56,7 @@ function BidCard(props: BidCardProps): ReactNode {
           {terms}
         </Paragraph>
       )}
-      <FigureList
-        figures={[
-          { label: copy.group.value, value: formatMoney(bid.amountInCents) },
-          { label: screenCopy.deal.myShare, value: myShareText(props.item) },
-          { label: screenCopy.verdict.ceiling, value: moneyOrDash(bid.ceilingInCents) },
-          { label: screenCopy.verdict.profit, value: moneyOrDash(bid.profitInCents) },
-          { label: copy.bid.bidder, value: props.item.bidderName ?? copy.bid.bidderPending },
-        ]}
-      />
-      {bid.isAboveCeiling ? (
-        <Paragraph size={TextSize.SMALL} tone={Tone.DANGER} weight={TextWeight.SEMIBOLD}>
-          {copy.bid.aboveCeiling}
-        </Paragraph>
-      ) : null}
+      <BidFigures item={props.item} />
       <MediaCardFooter>
         <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
           {registeredText(formatCalendarDate(bid.registeredOn))}
@@ -80,6 +67,30 @@ function BidCard(props: BidCardProps): ReactNode {
   );
 }
 
+function BidFigures({ item }: BidFiguresProps): ReactNode {
+  const { bid } = item;
+  return (
+    <>
+      <FigureList
+        figures={[
+          { label: copy.group.value, value: formatMoney(bid.amountInCents) },
+          { label: screenCopy.deal.myShare, value: myShareText(item) },
+          { label: screenCopy.verdict.ceiling, value: moneyOrDash(bid.ceilingInCents) },
+          { label: screenCopy.verdict.profit, value: moneyOrDash(bid.profitInCents) },
+          { label: copy.bid.bidder, value: item.bidderName ?? copy.bid.bidderPending },
+        ]}
+      />
+      {bid.isAboveCeiling ? (
+        <Paragraph size={TextSize.SMALL} tone={Tone.DANGER} weight={TextWeight.SEMIBOLD}>
+          {copy.bid.aboveCeiling}
+        </Paragraph>
+      ) : null}
+    </>
+  );
+}
+
+type BidFiguresProps = { item: GroupBid };
+
 type BidCardProps = { item: GroupBid; onChanged: () => void };
 
-type BidCardsProps = { bids: readonly GroupBid[]; onChanged: () => void };
+type BidCardsProps = { bids: ReadonlyArray<GroupBid>; onChanged: () => void };

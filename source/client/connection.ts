@@ -5,11 +5,11 @@ export function useOnline(): boolean {
 }
 
 function subscribe(onChange: () => void): () => void {
-  window.addEventListener('online', onChange);
-  window.addEventListener('offline', onChange);
+  addEventListener('online', onChange);
+  addEventListener('offline', onChange);
   return () => {
-    window.removeEventListener('online', onChange);
-    window.removeEventListener('offline', onChange);
+    removeEventListener('online', onChange);
+    removeEventListener('offline', onChange);
   };
 }
 

@@ -29,14 +29,15 @@ import { centsToField } from '#source/client/format';
 import { FormError, formText, formTexts, optionalCents } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { readRecordText } from '#source/client/record-text';
+import { riskLevelLabel } from '#source/client/texts/lot-labels';
 import {
+  recordAlertText,
   noticeKindLabel,
   recordFlagLabel,
-  riskLevelLabel,
   saleObjectLabel,
-} from '#source/client/texts/lot-labels';
+} from '#source/client/texts/record-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { recordAlertText, riskLevelReason } from '#source/client/texts/sentences';
+import { riskLevelReason } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import {
   AlertWeight,
@@ -69,8 +70,8 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
       <FormDialog
         doneText={screenCopy.reading.saved}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () => saveRecordReading(props.view.opportunity.id, readingFrom(form)))
+        onSubmit={(form) =>
+          action.run(() => saveRecordReading(props.view.opportunity.id, readingFrom(form)))
         }
         problems={action.problems()}
         route="record-reading"
@@ -84,29 +85,16 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
 }
 
 function ReadingFields(props: ReadingFieldsProps): ReactNode {
-  const [flags, setFlags] = useState<readonly RecordFlag[]>(props.reading.flags);
+  const [flags, setFlags] = useState<ReadonlyArray<RecordFlag>>(props.reading.flags);
   const [attachmentText, setAttachmentText] = useState(String(props.reading.attachmentCount));
-  const [recordText, setRecordText] = useState('');
-  const markFromText = (): void => {
+  const markFromText = (recordText: string): void => {
     const found = readRecordText(recordText);
     setFlags(found.flags);
     setAttachmentText(String(found.attachmentCount));
   };
   return (
     <>
-      <TextAreaField
-        hint={screenCopy.reading.recordTextHelp}
-        label={screenCopy.reading.recordText}
-        maximumLength={textLimits[TextKind.PAGE].maximumLength}
-        name="recordText"
-        onChange={setRecordText}
-        value={recordText}
-      />
-      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
-        <Button look={ButtonLook.SECONDARY} onClick={markFromText}>
-          {screenCopy.reading.markFromText}
-        </Button>
-      </Stack>
+      <RecordTextFields onRead={markFromText} />
       <SelectField
         defaultValue={props.reading.saleObject}
         label={screenCopy.reading.saleObject}
@@ -132,53 +120,8 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
         name="noticeKind"
         options={noticeKindOptions}
       />
-      <Fieldset legend={screenCopy.reading.recordFlags}>
-        {recordFlags.map((flag) => (
-          <CheckboxField
-            isChecked={flags.includes(flag)}
-            key={flag}
-            label={recordFlagLabel(flag)}
-            name="flags"
-            onChange={(isChecked) => {
-              setFlags((current) =>
-                isChecked ? [...current, flag] : current.filter((one) => one !== flag),
-              );
-            }}
-            value={flag}
-          />
-        ))}
-      </Fieldset>
-      <SelectField
-        defaultValue={answerText(props.reading.isDebtorNotified)}
-        label={screenCopy.checklist.debtorNotified}
-        name="record-debtor-notified"
-        options={answerOptions}
-      />
-      <SelectField
-        defaultValue={answerText(props.reading.isDebtorToldOfDates)}
-        label={screenCopy.checklist.debtorToldOfDates}
-        name="record-dates-notified"
-        options={answerOptions}
-      />
-      <SelectField
-        defaultValue={answerText(props.reading.isMortgageCreditorNotified)}
-        label={screenCopy.checklist.mortgageCreditorNotified}
-        name="notified"
-        options={answerOptions}
-      />
-      <FieldRow>
-        <DateField
-          defaultValue={props.reading.appraisalDate ?? ''}
-          label={copy.lot.appraisalDate}
-          name="appraisalDate"
-        />
-        <TextField
-          defaultValue={props.reading.source}
-          label={copy.lot.source}
-          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
-          name="source"
-        />
-      </FieldRow>
+      <FlagFields flags={flags} onChange={setFlags} />
+      <NoticeFields reading={props.reading} />
     </>
   );
 }
@@ -304,10 +247,104 @@ function readingFrom(form: FormData): RecordReadingRequest {
   };
 }
 
-type AlertListProps = { alerts: readonly AlertEntry[] };
+function FlagFields({ flags, onChange }: FlagFieldsProps): ReactNode {
+  return (
+    <Fieldset legend={screenCopy.reading.recordFlags}>
+      {recordFlags.map((flag) => (
+        <CheckboxField
+          isChecked={flags.includes(flag)}
+          key={flag}
+          label={recordFlagLabel(flag)}
+          name="flags"
+          onChange={(isChecked) => {
+            onChange((current) =>
+              isChecked ? [...current, flag] : current.filter((one) => one !== flag),
+            );
+          }}
+          value={flag}
+        />
+      ))}
+    </Fieldset>
+  );
+}
+
+function NoticeFields({ reading }: ReadingFieldsProps): ReactNode {
+  return (
+    <>
+      <SelectField
+        defaultValue={answerText(reading.isDebtorNotified)}
+        label={screenCopy.checklist.debtorNotified}
+        name="record-debtor-notified"
+        options={answerOptions}
+      />
+      <SelectField
+        defaultValue={answerText(reading.isDebtorToldOfDates)}
+        label={screenCopy.checklist.debtorToldOfDates}
+        name="record-dates-notified"
+        options={answerOptions}
+      />
+      <SelectField
+        defaultValue={answerText(reading.isMortgageCreditorNotified)}
+        label={screenCopy.checklist.mortgageCreditorNotified}
+        name="notified"
+        options={answerOptions}
+      />
+      <FieldRow>
+        <DateField
+          defaultValue={reading.appraisalDate ?? ''}
+          label={copy.lot.appraisalDate}
+          name="appraisalDate"
+        />
+        <TextField
+          defaultValue={reading.source}
+          label={copy.lot.source}
+          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+          name="source"
+        />
+      </FieldRow>
+    </>
+  );
+}
+
+function RecordTextFields({ onRead }: RecordTextFieldsProps): ReactNode {
+  const [recordText, setRecordText] = useState('');
+  return (
+    <>
+      <TextAreaField
+        hint={screenCopy.reading.recordTextHelp}
+        label={screenCopy.reading.recordText}
+        maximumLength={textLimits[TextKind.PAGE].maximumLength}
+        name="recordText"
+        onChange={setRecordText}
+        value={recordText}
+      />
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
+        <Button
+          look={ButtonLook.SECONDARY}
+          onClick={() => {
+            onRead(recordText);
+          }}
+        >
+          {screenCopy.reading.markFromText}
+        </Button>
+      </Stack>
+    </>
+  );
+}
+
+type AlertListProps = { alerts: ReadonlyArray<AlertEntry> };
 
 type ReadingFieldsProps = { reading: RecordReadingRequest };
 
 type RecordReadingPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type RiskSummaryProps = { level: RiskLevel };
+
+type FlagFieldsProps = {
+  flags: ReadonlyArray<RecordFlag>;
+  onChange: (change: FlagsChange) => void;
+};
+
+type FlagsChange = (current: ReadonlyArray<RecordFlag>) => ReadonlyArray<RecordFlag>;
+
+type RecordTextFieldsProps = { onRead: (text: string) => void };

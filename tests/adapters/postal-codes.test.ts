@@ -1,26 +1,27 @@
 import { expect, test } from 'vitest';
 import { lookUpPostalCode } from '#source/adapters/places/postal-codes';
 import { sampleCity } from '#tests/support/fake';
+import { required } from '#tests/support/required';
 
 const MISSING_STATUS = 404;
 
 test('asks the next provider until one returns a whole address', async () => {
   const asked: string[] = [];
   const answers: (() => Response)[] = [
-    () => Response.json({ erro: 'true' }),
-    () => {
+    (): Response => Response.json({ erro: 'true' }),
+    (): Response => {
       throw new TypeError('offline');
     },
-    () =>
+    (): Response =>
       Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua Nova', uf: 'to' }),
   ];
-  const address = await lookUpPostalCode('49000000', async (url) => {
+  const address = await lookUpPostalCode('49000000', (url) => {
     asked.push(new URL(url).host);
-    const answer = answers.shift() ?? (() => Response.json({}));
-    return answer();
+    const answer = required(answers.shift());
+    return Promise.resolve(answer());
   });
-  expect(asked).toEqual(['viacep.com.br', 'brasilapi.com.br', 'opencep.com']);
-  expect(address).toEqual({
+  expect(asked).toStrictEqual(['viacep.com.br', 'brasilapi.com.br', 'opencep.com']);
+  expect(address).toStrictEqual({
     city: sampleCity,
     neighborhood: 'Centro',
     state: 'TO',
@@ -30,13 +31,17 @@ test('asks the next provider until one returns a whole address', async () => {
 
 test('gives up without an error when no provider returns an address', async () => {
   const asked: string[] = [];
-  const address = await lookUpPostalCode('49000000', async (url) => {
+  const answers = [
+    Response.json('texto'),
+    Response.json({}, { status: MISSING_STATUS }),
+    Response.json({}, { status: MISSING_STATUS }),
+    Response.json({}, { status: MISSING_STATUS }),
+  ];
+  const address = await lookUpPostalCode('49000000', (url) => {
     asked.push(new URL(url).host);
-    return asked.includes('brasilapi.com.br')
-      ? Response.json({}, { status: MISSING_STATUS })
-      : Response.json('texto');
+    return Promise.resolve(required(answers.shift()));
   });
-  expect(asked).toEqual([
+  expect(asked).toStrictEqual([
     'viacep.com.br',
     'brasilapi.com.br',
     'opencep.com',

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { problemsOf } from '#source/client/api/transport';
 
 export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
-  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [problems, setProblems] = useState<ReadonlyArray<string>>([]);
   const [isSaving, setIsSaving] = useState(false);
   const attempt = async (work: () => Promise<void>): Promise<boolean> => {
     setProblems([]);
@@ -17,7 +17,7 @@ export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
       setIsSaving(false);
     }
   };
-  const run = async (call: () => Promise<T>): Promise<boolean> =>
+  const run = (call: () => Promise<T>): Promise<boolean> =>
     attempt(async () => {
       show(await call());
     });
@@ -27,6 +27,6 @@ export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
 export type ViewAction<T> = {
   attempt: (work: () => Promise<void>) => Promise<boolean>;
   isSaving: () => boolean;
-  problems: () => readonly string[];
+  problems: () => ReadonlyArray<string>;
   run: (call: () => Promise<T>) => Promise<boolean>;
 };

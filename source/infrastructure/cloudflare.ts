@@ -16,7 +16,7 @@ export type Environment = {
 
 export type HubState = {
   acceptWebSocket: (socket: WebSocket) => void;
-  getWebSockets: () => readonly HubSocket[];
+  getWebSockets: () => ReadonlyArray<HubSocket>;
 };
 
 export type HubSocket = { send: (message: string) => void };

@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { everyNodeProblems } from '#source/checks/file-kinds';
 
-const numberWords = [
+const numberWords = new Set([
   'billion',
   'digit',
   'eight',
@@ -39,9 +39,9 @@ const numberWords = [
   'two',
   'value',
   'zero',
-];
+]);
 
-const measureWords = [
+const measureWords = new Set([
   'breakpoint',
   'delay',
   'distance',
@@ -57,9 +57,9 @@ const measureWords = [
   'thickness',
   'timeout',
   'width',
-];
+]);
 
-const unitWords = [
+const unitWords = new Set([
   'degrees',
   'em',
   'hours',
@@ -69,9 +69,9 @@ const unitWords = [
   'pixels',
   'rem',
   'seconds',
-];
+]);
 
-export function quantityNameProblems(filePath: string, text: string): readonly string[] {
+export function quantityNameProblems(filePath: string, text: string): ReadonlyArray<string> {
   return everyNodeProblems(filePath, text, (node) => {
     const problems: string[] = [];
     if (
@@ -86,18 +86,18 @@ export function quantityNameProblems(filePath: string, text: string): readonly s
   });
 }
 
-function nameProblems(filePath: string, name: string): readonly string[] {
+function nameProblems(filePath: string, name: string): ReadonlyArray<string> {
   const words = nameWords(name);
   if (words.length === 0 || hasDigit(name) || derivedFromValue(name, words)) {
     return [`${filePath} names the quantity ${name} after its value`];
   }
-  if (words.some((word) => measureWords.includes(word)) && !hasUnit(words)) {
+  if (words.some((word) => measureWords.has(word)) && !hasUnit(words)) {
     return [`${filePath} quantity ${name} does not name its unit`];
   }
   return [];
 }
 
-function nameWords(name: string): readonly string[] {
+function nameWords(name: string): ReadonlyArray<string> {
   const words: string[] = [];
   const pieces = name.split('_');
   for (const piece of pieces) {
@@ -109,16 +109,16 @@ function nameWords(name: string): readonly string[] {
   return words;
 }
 
-function derivedFromValue(name: string, words: readonly string[]): boolean {
+function derivedFromValue(name: string, words: ReadonlyArray<string>): boolean {
   if (/^(?:number|value)[A-Z0-9]/u.test(name)) {
     return true;
   }
-  return words.every((word) => numberWords.includes(word));
+  return words.every((word) => numberWords.has(word));
 }
 
-function hasUnit(words: readonly string[]): boolean {
+function hasUnit(words: ReadonlyArray<string>): boolean {
   for (let index = 0; index < words.length - 1; index += 1) {
-    if (words[index] === 'in' && unitWords.includes(words[index + 1] ?? '')) {
+    if (words[index] === 'in' && unitWords.has(words[index + 1] ?? '')) {
       return true;
     }
   }

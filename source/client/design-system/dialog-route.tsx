@@ -69,28 +69,44 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
   const router = useContext(DialogRouterContext);
   const [isOwnOpen, setIsOwnOpen] = useState(false);
   const [expected, setExpected] = useState<ExpectedRoute | null>(null);
-  const route = router == null ? null : options.route;
-  const isRouteOpen = route != null && router != null && router.openRoutes.includes(route);
   const isControlled = options.isOpen != null;
-  const isControlledOpen = options.isOpen === true;
-  const isFirstRun = useRef(true);
-  const register = router?.register;
-  useEffect(() => {
-    if (route == null || register == null) {
+  useControlledRoute(router, options);
+  const setOpen = (isNowOpen: boolean): void => {
+    if (isControlled) {
       return;
     }
-    return register(route);
-  }, [register, route]);
+    if (router == null) {
+      setIsOwnOpen(isNowOpen);
+      return;
+    }
+    setExpected({ isOpen: isNowOpen, routes: router.openRoutes });
+    if (isNowOpen) {
+      router.open(options.route);
+      return;
+    }
+    router.close(options.route);
+  };
+  const isExpected = expected != null && expected.routes === router?.openRoutes;
+  const isRouteOpen = router?.openRoutes.includes(options.route) === true;
+  const isShownOpen = isExpected ? expected.isOpen : isRouteOpen;
+  return { isOpen: options.isOpen ?? (router == null ? isOwnOpen : isShownOpen), setOpen };
+}
+
+function useControlledRoute(router: DialogRouter | null, options: DialogOpenOptions): void {
+  const { isOpen, route } = options;
+  const isFirstRun = useRef(true);
+  const register = router?.register;
+  useEffect(() => register?.(route), [register, route]);
   const changeOpen = useLatestCallback((isNowOpen: boolean): void => {
     options.onOpenChange?.(isNowOpen);
   });
   useEffect(() => {
-    if (route == null || router == null || !isControlled) {
+    if (router == null || isOpen == null) {
       return;
     }
     const isFirst = isFirstRun.current;
     isFirstRun.current = false;
-    if (isControlledOpen) {
+    if (isOpen) {
       router.open(route);
       return;
     }
@@ -99,28 +115,10 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
       return;
     }
     router.close(route);
-  }, [changeOpen, isControlled, isControlledOpen, route, router]);
-  const setOpen = (isNowOpen: boolean): void => {
-    if (isControlled) {
-      return;
-    }
-    if (route == null || router == null) {
-      setIsOwnOpen(isNowOpen);
-      return;
-    }
-    setExpected({ isOpen: isNowOpen, routes: router.openRoutes });
-    if (isNowOpen) {
-      router.open(route);
-      return;
-    }
-    router.close(route);
-  };
-  const isExpected = expected != null && expected.routes === router?.openRoutes;
-  const isShownOpen = isExpected ? expected.isOpen : isRouteOpen;
-  return { isOpen: options.isOpen ?? (route == null ? isOwnOpen : isShownOpen), setOpen };
+  }, [changeOpen, isOpen, route, router]);
 }
 
-type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
+export type DialogOpen = { isOpen: boolean; setOpen: (isOpen: boolean) => void };
 
 type DialogOpenOptions = {
   isOpen?: boolean | undefined;
@@ -134,10 +132,10 @@ export type DialogRouter = {
   close: (route: string) => void;
   hold: () => () => void;
   open: (route: string) => void;
-  openRoutes: readonly string[];
+  openRoutes: ReadonlyArray<string>;
   register: (route: string) => () => void;
 };
 
 type DialogRouterProviderProps = { children: ReactNode; value: DialogRouter };
 
-type ExpectedRoute = { isOpen: boolean; routes: readonly string[] };
+type ExpectedRoute = { isOpen: boolean; routes: ReadonlyArray<string> };

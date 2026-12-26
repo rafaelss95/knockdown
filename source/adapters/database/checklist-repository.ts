@@ -11,14 +11,16 @@ import { ChecklistItem, ChecklistAnswerStatus } from '#source/domain/diligence';
 
 export function checklistRepository(database: Database): ChecklistRepository {
   return {
-    answers: async (opportunityId) => {
+    answers: async (opportunityId): Promise<ReadonlyArray<ChecklistAnswer>> => {
       const { results } = await database
         .prepare('SELECT * FROM checklist_answers WHERE opportunity_id = ? ORDER BY item')
         .bind(opportunityId)
         .all();
       return results.map((row) => answerFrom(row));
     },
-    answersForGroup: async (groupId) => {
+    answersForGroup: async (
+      groupId,
+    ): Promise<ReadonlyMap<string, ReadonlyArray<ChecklistAnswer>>> => {
       const { results } = await database
         .prepare(
           `SELECT * FROM checklist_answers WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY item`,
@@ -27,7 +29,7 @@ export function checklistRepository(database: Database): ChecklistRepository {
         .all();
       return groupedBy(results, 'opportunity_id', (row) => answerFrom(row));
     },
-    save: async (opportunityId, answer, stamp) => {
+    save: async (opportunityId, answer, stamp): Promise<void> => {
       await database
         .prepare(
           'INSERT INTO checklist_answers (opportunity_id, item, answer_status, note, source, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (opportunity_id, item) DO UPDATE SET answer_status = excluded.answer_status, note = excluded.note, source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by',

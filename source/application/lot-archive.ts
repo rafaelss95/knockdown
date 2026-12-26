@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
 import { number, object } from 'valibot';
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
@@ -12,8 +13,8 @@ export async function selectedOpportunities(
   ports: Ports,
   actor: Person,
   groupId: string,
-  opportunityIds: readonly string[],
-): Promise<readonly Opportunity[]> {
+  opportunityIds: ReadonlyArray<string>,
+): Promise<ReadonlyArray<Opportunity>> {
   const group = await requireGroup(ports, actor.id, groupId);
   if (!isValidSelection(opportunityIds)) {
     throw new ValidationError([SelectionProblem.SELECTION]);
@@ -35,14 +36,18 @@ export async function archiveLots(
   ports: Ports,
   actor: Person,
   groupId: string,
-  opportunityIds: readonly string[],
+  opportunityIds: ReadonlyArray<string>,
 ): Promise<SelectionResult> {
   const selected = await selectedOpportunities(ports, actor, groupId, opportunityIds);
   const archiving = selected.filter((opportunity) => opportunity.archive == null);
   const now = ports.clock();
   await ports.opportunities.changeArchive({
     activities: archiving.map((opportunity) =>
-      memberActivity(actor, opportunity, ActivityKind.LOT_ARCHIVED, now, {}),
+      memberActivity(actor, opportunity, {
+        createdAt: now,
+        entries: {},
+        kind: ActivityKind.LOT_ARCHIVED,
+      }),
     ),
     archive: { archivedAt: now, archivedBy: actor.id },
     opportunityIds: archiving.map((opportunity) => opportunity.id),
@@ -55,14 +60,18 @@ export async function restoreLots(
   ports: Ports,
   actor: Person,
   groupId: string,
-  opportunityIds: readonly string[],
+  opportunityIds: ReadonlyArray<string>,
 ): Promise<SelectionResult> {
   const selected = await selectedOpportunities(ports, actor, groupId, opportunityIds);
   const restoring = selected.filter((opportunity) => opportunity.archive != null);
   const now = ports.clock();
   await ports.opportunities.changeArchive({
     activities: restoring.map((opportunity) =>
-      memberActivity(actor, opportunity, ActivityKind.LOT_RESTORED, now, {}),
+      memberActivity(actor, opportunity, {
+        createdAt: now,
+        entries: {},
+        kind: ActivityKind.LOT_RESTORED,
+      }),
     ),
     archive: null,
     opportunityIds: restoring.map((opportunity) => opportunity.id),

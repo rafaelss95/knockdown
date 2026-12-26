@@ -11,7 +11,7 @@ export enum ExportKind {
 
 const CLIENT_FOLDER = 'source/client/';
 const DOMAIN_PREFIX = '#source/domain/';
-export function clientDomainProblems(root: string): readonly string[] {
+export function clientDomainProblems(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   const exportedKinds = new Map<string, ReadonlyMap<string, ExportKind>>();
   for (const filePath of listFiles(root)) {
@@ -34,31 +34,42 @@ export function clientDomainProblems(root: string): readonly string[] {
   return problems;
 }
 
-function domainValueImports(filePath: string, text: string): readonly DomainImport[] {
+function domainValueImports(filePath: string, text: string): ReadonlyArray<DomainImport> {
   const source = parsedScript(filePath, text);
   const imports: DomainImport[] = [];
   for (const statement of source.statements) {
-    if (
-      !ts.isImportDeclaration(statement) ||
-      !ts.isStringLiteral(statement.moduleSpecifier) ||
-      !statement.moduleSpecifier.text.startsWith(DOMAIN_PREFIX) ||
-      statement.importClause == null ||
-      statement.importClause.phaseModifier === ts.SyntaxKind.TypeKeyword
-    ) {
+    const moduleName = domainModuleOf(statement);
+    if (moduleName == null) {
       continue;
     }
-    const moduleName = statement.moduleSpecifier.text.slice(DOMAIN_PREFIX.length);
-    const { namedBindings } = statement.importClause;
-    if (namedBindings == null || !ts.isNamedImports(namedBindings)) {
-      continue;
-    }
-    for (const element of namedBindings.elements) {
-      if (!element.isTypeOnly) {
-        imports.push({ moduleName, name: (element.propertyName ?? element.name).text });
-      }
-    }
+    imports.push(...importedValues(statement).map((name) => ({ moduleName, name })));
   }
   return imports;
+}
+
+function domainModuleOf(statement: ts.Statement): string | null {
+  if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) {
+    return null;
+  }
+  const { text } = statement.moduleSpecifier;
+  return text.startsWith(DOMAIN_PREFIX) ? text.slice(DOMAIN_PREFIX.length) : null;
+}
+
+function importedValues(statement: ts.Statement): ReadonlyArray<string> {
+  const clause = ts.isImportDeclaration(statement) ? statement.importClause : null;
+  const bindings = clause?.namedBindings;
+  const isTypeImport = clause?.phaseModifier === ts.SyntaxKind.TypeKeyword;
+  if (isTypeImport || bindings == null || !ts.isNamedImports(bindings)) {
+    return [];
+  }
+  const names: string[] = [];
+  for (const element of bindings.elements) {
+    if (element.isTypeOnly) {
+      continue;
+    }
+    names.push((element.propertyName ?? element.name).text);
+  }
+  return names;
 }
 
 export function exportKinds(text: string): ReadonlyMap<string, ExportKind> {

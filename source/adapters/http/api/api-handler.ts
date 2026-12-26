@@ -2,6 +2,7 @@ import type { ApiHandler } from '#source/adapters/http/api/api-context';
 import type { Route } from '#source/adapters/http/router';
 import type { Ports } from '#source/application/ports';
 import type { ApiError } from '#source/contract/api';
+import { logFailure } from '#source/adapters/failure-log';
 import { groupRoutes } from '#source/adapters/http/api/group-routes';
 import { importFileRoutes } from '#source/adapters/http/api/import-file-routes';
 import { lotRoutes } from '#source/adapters/http/api/lot-routes';
@@ -18,7 +19,7 @@ import { ApiProblem } from '#source/contract/api-problem';
 import { HttpMethod } from '#source/contract/endpoints';
 import { memberNamed } from '#source/domain/enum-member';
 
-export const apiRoutes: readonly Route<ApiHandler>[] = [
+export const apiRoutes: ReadonlyArray<Route<ApiHandler>> = [
   groupRoutes,
   importFileRoutes,
   lotRoutes,
@@ -65,7 +66,7 @@ export async function handleApiRequest(
     if (error instanceof ValidationError) {
       return problemResponse(HttpResponseStatus.BAD_REQUEST, error.problems);
     }
-    console.error(error);
+    logFailure(error);
     return problemResponse(HttpResponseStatus.SERVER_ERROR, [ApiProblem.FAILED]);
   }
 }
@@ -90,7 +91,7 @@ export function outOfServiceResponse(): Response {
 
 function problemResponse(
   responseStatus: HttpResponseStatus,
-  problems: readonly string[],
+  problems: ReadonlyArray<string>,
 ): Response {
   const body: ApiError = { problems };
   return jsonResponse(body, responseStatus);

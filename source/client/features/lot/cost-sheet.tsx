@@ -41,6 +41,15 @@ import { textLimits, TextKind } from '#source/domain/field-limits';
 const groupOptions = optionsOf(Object.values(CostGroup), costGroupLabel);
 const kindOptions = optionsOf(Object.values(CostLineKind), costKindLabel);
 const timingOptions = optionsOf(Object.values(CostTiming), timingLabel);
+const newCostLine: CostLineDraft = {
+  evidence: { evidenceClass: EvidenceClass.HYPOTHESIS, source: '' },
+  group: CostGroup.ACQUISITION,
+  isItemized: false,
+  kind: CostLineKind.FIXED,
+  label: '',
+  parameter: '',
+  timing: CostTiming.BEFORE_SALE,
+};
 
 export function CostSheet(props: CostSheetProps): ReactNode {
   const { analysis, opportunity } = props.view;
@@ -138,10 +147,8 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
     <FormDialog
       doneText={screenCopy.cost.lineSaved}
       isSaving={action.isSaving()}
-      onSubmit={async (form) =>
-        action.run(async () =>
-          saveCostLine(props.opportunityId, line?.id ?? null, costLineFrom(form)),
-        )
+      onSubmit={(form) =>
+        action.run(() => saveCostLine(props.opportunityId, line?.id ?? null, costLineFrom(form)))
       }
       problems={action.problems()}
       route={line == null ? 'new-cost-line' : dialogRoute('cost-line', line.id)}
@@ -150,7 +157,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
           <Button
             disabledReason={action.isSaving() ? copy.action.wait : undefined}
             look={ButtonLook.SECONDARY}
-            onClick={() => action.run(async () => removeCostLine(props.opportunityId, line.id))}
+            onClick={() => action.run(() => removeCostLine(props.opportunityId, line.id))}
           >
             {copy.action.remove}
           </Button>
@@ -161,50 +168,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
       triggerLabel={screenCopy.cost.addLine}
       triggerRow={props.row}
     >
-      <TextField
-        defaultValue={line?.label ?? ''}
-        isRequired
-        label={copy.common.label}
-        maximumLength={textLimits[TextKind.LINE].maximumLength}
-        name="label"
-      />
-      <FieldRow>
-        <SelectField
-          defaultValue={line?.group ?? CostGroup.ACQUISITION}
-          label={screenCopy.cost.group}
-          name="group"
-          options={groupOptions}
-        />
-        <SelectField
-          defaultValue={line?.kind ?? CostLineKind.FIXED}
-          label={screenCopy.scenario.formula}
-          name="kind"
-          options={kindOptions}
-        />
-      </FieldRow>
-      <FieldRow>
-        <DecimalField
-          defaultValue={line == null ? '' : parameterText(line)}
-          label={`${copy.common.amount} / ${copy.common.rate}`}
-          name="parameter"
-        />
-        <SelectField
-          defaultValue={line?.timing ?? CostTiming.BEFORE_SALE}
-          label={screenCopy.cost.timing}
-          name="timing"
-          options={timingOptions}
-        />
-      </FieldRow>
-      <EvidenceFields
-        evidenceClass={line?.evidence.evidenceClass ?? EvidenceClass.HYPOTHESIS}
-        source={line?.evidence.source ?? ''}
-      />
-      <CheckboxField
-        isDefaultChecked={line?.isItemized === true}
-        label={screenCopy.cost.partOfAggregate}
-        name="itemized"
-        value="yes"
-      />
+      <CostLineFields line={line == null ? newCostLine : costLineDraft(line)} />
     </FormDialog>
   );
 }
@@ -227,10 +191,62 @@ function costLineFrom(form: FormData): CostLineRequest {
   };
 }
 
+function costLineDraft(line: StoredCostLine): CostLineDraft {
+  return { ...line, parameter: parameterText(line) };
+}
+
 function parameterText(line: StoredCostLine): string {
   return rateKinds.includes(line.kind)
     ? basisPointsToField(line.rateInBasisPoints)
     : centsToField(line.amountInCents);
+}
+
+function CostLineFields({ line }: CostLineFieldsProps): ReactNode {
+  return (
+    <>
+      <TextField
+        defaultValue={line.label}
+        isRequired
+        label={copy.common.label}
+        maximumLength={textLimits[TextKind.LINE].maximumLength}
+        name="label"
+      />
+      <FieldRow>
+        <SelectField
+          defaultValue={line.group}
+          label={screenCopy.cost.group}
+          name="group"
+          options={groupOptions}
+        />
+        <SelectField
+          defaultValue={line.kind}
+          label={screenCopy.scenario.formula}
+          name="kind"
+          options={kindOptions}
+        />
+      </FieldRow>
+      <FieldRow>
+        <DecimalField
+          defaultValue={line.parameter}
+          label={`${copy.common.amount} / ${copy.common.rate}`}
+          name="parameter"
+        />
+        <SelectField
+          defaultValue={line.timing}
+          label={screenCopy.cost.timing}
+          name="timing"
+          options={timingOptions}
+        />
+      </FieldRow>
+      <EvidenceFields evidenceClass={line.evidence.evidenceClass} source={line.evidence.source} />
+      <CheckboxField
+        isDefaultChecked={line.isItemized}
+        label={screenCopy.cost.partOfAggregate}
+        name="itemized"
+        value="yes"
+      />
+    </>
+  );
 }
 
 type AggregateNoteProps = {
@@ -257,3 +273,15 @@ type CostLineItemProps = {
 type CostSheetProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type DebtCostLineProps = { line: CostLine };
+
+type CostLineFieldsProps = { line: CostLineDraft };
+
+type CostLineDraft = {
+  evidence: StoredCostLine['evidence'];
+  group: CostGroup;
+  isItemized: boolean;
+  kind: CostLineKind;
+  label: string;
+  parameter: string;
+  timing: CostTiming;
+};

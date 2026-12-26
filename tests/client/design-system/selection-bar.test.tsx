@@ -5,7 +5,7 @@ import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { SmallScreenLayout } from '#source/client/design-system/layout';
 import { SelectionBar } from '#source/client/design-system/selection-bar';
-import { selectedLotsText } from '#source/client/texts/sentences';
+import { selectedLotsText } from '#source/client/texts/selection-texts';
 import { markupProblems } from '#tests/client/clean-markup';
 
 const CHOSEN_COUNT = 2;
@@ -25,7 +25,7 @@ test('says how many items are chosen and shows the actions for them', () => {
   const move = screen.getByRole('button', { name: copy.action.move });
   expect(move).toBeVisible();
   expect(move.parentElement).toHaveAttribute('data-small-screen', SmallScreenLayout.FILL);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('slides in when something is chosen and out when the choice is cleared', async () => {

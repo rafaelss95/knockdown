@@ -4,14 +4,13 @@ import { reportProblems } from '#source/checks/report';
 
 const COMMAND_ARGUMENT_INDEX = 2;
 
-function commitText(commandArguments: readonly string[]): string {
-  const filePath = commandArguments[0];
+function commitText(commandArguments: ReadonlyArray<string>): string {
+  const [filePath] = commandArguments;
   if (filePath != null && !filePath.startsWith('--')) {
     return readFileSync(filePath, 'utf8');
   }
   return process.env.COMMIT_TITLE ?? '';
 }
 
-process.exitCode = reportProblems(
-  commitMessageProblems(commitText(process.argv.slice(COMMAND_ARGUMENT_INDEX))),
-);
+const commandArguments = process.argv.slice(COMMAND_ARGUMENT_INDEX);
+process.exitCode = reportProblems(commitMessageProblems(commitText(commandArguments)));

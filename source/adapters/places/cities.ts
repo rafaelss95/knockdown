@@ -1,12 +1,15 @@
 const LOOKUP_TIMEOUT_IN_MILLISECONDS = 6000;
 const lowerWords = new Set(['d', 'da', 'das', 'de', 'do', 'dos', 'e']);
-const cityProviders: readonly ((stateCode: string) => string)[] = [
-  (stateCode) =>
+const cityProviders: ReadonlyArray<(stateCode: string) => string> = [
+  (stateCode): string =>
     `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${stateCode}/municipios?orderBy=nome`,
-  (stateCode) => `https://brasilapi.com.br/api/ibge/municipios/v1/${stateCode}`,
+  (stateCode): string => `https://brasilapi.com.br/api/ibge/municipios/v1/${stateCode}`,
 ];
 
-export async function loadCities(stateCode: string, fetcher: Fetcher): Promise<readonly string[]> {
+export async function loadCities(
+  stateCode: string,
+  fetcher: Fetcher,
+): Promise<ReadonlyArray<string>> {
   for (const provider of cityProviders) {
     const cities = await askProvider(provider(stateCode), fetcher);
     if (cities.length > 0) {
@@ -16,7 +19,7 @@ export async function loadCities(stateCode: string, fetcher: Fetcher): Promise<r
   return [];
 }
 
-async function askProvider(url: string, fetcher: Fetcher): Promise<readonly string[]> {
+async function askProvider(url: string, fetcher: Fetcher): Promise<ReadonlyArray<string>> {
   try {
     const response = await fetcher(url, {
       signal: AbortSignal.timeout(LOOKUP_TIMEOUT_IN_MILLISECONDS),
@@ -42,7 +45,7 @@ async function askProvider(url: string, fetcher: Fetcher): Promise<readonly stri
 }
 
 function nameOf(item: unknown): string {
-  if (typeof item !== 'object' || item === null || !('nome' in item)) {
+  if (typeof item !== 'object' || item == null || !('nome' in item)) {
     return '';
   }
   const value: unknown = Reflect.get(item, 'nome');

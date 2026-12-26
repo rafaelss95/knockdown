@@ -1,4 +1,4 @@
-import type { GroupAssumptions } from '#source/application/ports';
+import type { GroupAssumptions } from '#source/application/stored-records';
 
 const BROKERAGE_IN_BASIS_POINTS = 600;
 export const COMMISSION_IN_BASIS_POINTS = 500;

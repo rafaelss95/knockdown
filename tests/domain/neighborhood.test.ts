@@ -9,6 +9,7 @@ import {
   neighborhoodNames,
 } from '#source/domain/neighborhood';
 import { sampleLot } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const AREA_IN_SQUARE_DECIMETERS = 5000;
 const FIRST_APPRAISAL_IN_CENTS = 10_000_000;
@@ -26,7 +27,7 @@ function lot(appraisalValueInCents: number, neighborhood = 'Jasmim'): ReturnType
 }
 
 test('divides the appraisal value by the area in square meters', () => {
-  expect({ price: appraisalPerSquareMeterInCents(lot(FIRST_APPRAISAL_IN_CENTS)) }).toEqual({
+  expect({ price: appraisalPerSquareMeterInCents(lot(FIRST_APPRAISAL_IN_CENTS)) }).toStrictEqual({
     price: 200_000,
   });
   expect(
@@ -50,19 +51,19 @@ test('compares a lot with the median of its neighborhood and kind', () => {
     lot(HIGH_APPRAISAL_IN_CENTS),
     neighborhoodBenchmarks(lots),
   );
-  expect(comparison).toEqual({
+  expect(comparison).toStrictEqual({
     differenceInBasisPoints: 4545,
     lotCount: 4,
     lotPerSquareMeterInCents: 400_000,
     medianPerSquareMeterInCents: 275_000,
   });
-  expect(comparison == null ? null : isWellAboveNeighborhood(comparison)).toBe(true);
+  expect(isWellAboveNeighborhood(required(comparison))).toBe(true);
   const below = compareWithNeighborhood(
     lot(SECOND_APPRAISAL_IN_CENTS),
     neighborhoodBenchmarks(lots),
   );
   expect(below).toMatchObject({ differenceInBasisPoints: -909 });
-  expect(below == null ? null : isWellAboveNeighborhood(below)).toBe(false);
+  expect(isWellAboveNeighborhood(required(below))).toBe(false);
   const odd = compareWithNeighborhood(
     lot(HIGH_APPRAISAL_IN_CENTS),
     neighborhoodBenchmarks(lots.slice(0, MINIMUM_LOT_COUNT)),
@@ -71,7 +72,7 @@ test('compares a lot with the median of its neighborhood and kind', () => {
     differenceInBasisPoints: 6000,
     medianPerSquareMeterInCents: 250_000,
   });
-  expect(odd == null ? null : isWellAboveNeighborhood(odd)).toBe(true);
+  expect(isWellAboveNeighborhood(required(odd))).toBe(true);
 });
 
 test('compares nothing without enough neighbors, a neighborhood, or an appraisal', () => {
@@ -88,20 +89,11 @@ test('compares nothing without enough neighbors, a neighborhood, or an appraisal
       neighborhoodBenchmarks(lots),
     ),
   ).toBeNull();
-  expect(
-    compareWithNeighborhood(
-      sampleLot({ city: null }),
-      neighborhoodBenchmarks([sampleLot({ city: null })]),
-    ),
-  ).toBeNull();
+  const withoutCity = sampleLot({ city: null });
+  expect(compareWithNeighborhood(withoutCity, neighborhoodBenchmarks([withoutCity]))).toBeNull();
 });
 
 test('suggests each neighborhood of the city once, in its most used spelling', () => {
-  const place = (neighborhood: string, city: string | null = 'Cidade Exemplo', state = 'TO') => ({
-    city,
-    neighborhood,
-    state,
-  });
   expect(
     neighborhoodNames(
       [
@@ -120,12 +112,12 @@ test('suggests each neighborhood of the city once, in its most used spelling', (
       'to',
       'cidade exemplo',
     ),
-  ).toEqual(['Fênix', 'Girassol', 'Jasmim']);
+  ).toStrictEqual(['Fênix', 'Girassol', 'Jasmim']);
 });
 
 test('suggests no neighborhood for a city no lot is in', () => {
   const places = [{ city: 'Cidade Exemplo', neighborhood: 'Aurora', state: 'TO' }];
-  expect(neighborhoodNames(places, 'TO', 'Cidade Vizinha')).toEqual([]);
+  expect(neighborhoodNames(places, 'TO', 'Cidade Vizinha')).toStrictEqual([]);
 });
 
 test('prefers the spelling used most even when it is written in capitals', () => {
@@ -139,30 +131,35 @@ test('prefers the spelling used most even when it is written in capitals', () =>
       'TO',
       'Cidade Exemplo',
     ),
-  ).toEqual(['AURORA']);
+  ).toStrictEqual(['AURORA']);
 });
 
 test('lists each known city once per state, with its neighborhoods in their most used spelling', () => {
-  const place = (city: string | null, neighborhood: string, state = 'TO') => ({
-    city,
-    neighborhood,
-    state,
-  });
   expect(
     knownPlaces([
-      place('Cidade Exemplo', 'Jasmim'),
-      place('CIDADE EXEMPLO', 'Jasmim'),
-      place(' Cidade  Exemplo ', 'jasmim'),
-      place('Cidade Exemplo', 'Aurora'),
-      place('Cidade Exemplo', ''),
-      place('Cidade Vizinha', '   ', 'to'),
-      place('Cidade Exemplo', 'Centro', 'AL'),
-      place(null, 'Girassol'),
-      place('  ', 'Girassol'),
+      placeIn('Cidade Exemplo', 'Jasmim'),
+      placeIn('CIDADE EXEMPLO', 'Jasmim'),
+      placeIn(' Cidade  Exemplo ', 'jasmim'),
+      placeIn('Cidade Exemplo', 'Aurora'),
+      placeIn('Cidade Exemplo', ''),
+      placeIn('Cidade Vizinha', '   ', 'to'),
+      placeIn('Cidade Exemplo', 'Centro', 'AL'),
+      placeIn(null, 'Girassol'),
+      placeIn('  ', 'Girassol'),
     ]),
-  ).toEqual([
+  ).toStrictEqual([
     { city: 'Cidade Exemplo', neighborhoods: ['Centro'], state: 'AL' },
     { city: 'Cidade Exemplo', neighborhoods: ['Aurora', 'Jasmim'], state: 'TO' },
     { city: 'Cidade Vizinha', neighborhoods: [], state: 'TO' },
   ]);
 });
+
+function place(neighborhood: string, city: string | null = 'Cidade Exemplo', state = 'TO'): Place {
+  return { city, neighborhood, state };
+}
+
+function placeIn(city: string | null, neighborhood: string, state = 'TO'): Place {
+  return place(neighborhood, city, state);
+}
+
+type Place = { city: string | null; neighborhood: string; state: string };

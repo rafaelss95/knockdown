@@ -1,23 +1,17 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { createOpportunity } from '#source/application/opportunities';
 import { signIn } from '#source/application/people';
-import { copy, problemTexts } from '#source/client/copy';
-import { propertyKindLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
+import { copy } from '#source/client/copy';
+import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import {
-  addressWithPostalCode,
-  filledFromReadingText,
-  stateNameOf,
-  suggestionSourceText,
-} from '#source/client/texts/sentences';
-import { SaleType } from '#source/domain/diligence';
+import { addressWithPostalCode, stateNameOf } from '#source/client/texts/sentences';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
   chooseSuggestion,
-  containing,
   moneyLabel,
   startingWith,
   typeInto,
@@ -25,38 +19,16 @@ import {
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroup } from '#tests/client/worker-lots';
 import { sampleLot, testPorts } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const PRICE_IN_CENTS = 12_000_000;
-const EMPTY_QUOTE_LENGTH = 2;
 const FIRST_STAGE_PRICE_LABEL = moneyLabel(screenCopy.auction.firstStagePrice);
-const FULL_FIELD_COUNT = 11;
 const KNOWN_NEIGHBORHOOD = 'Taiçoca de Fora';
-const LINK_BEDROOMS_QUOTE = '2 quartos';
-const LINK_FIELD_COUNT = 6;
-const LINK_SOURCE_PREFIX = suggestionSourceText(screenCopy.reading.linkSourceName, '').slice(
-  0,
-  -EMPTY_QUOTE_LENGTH,
-);
-const PASTED_BATHROOMS_QUOTE = '3 banheiros';
-const READ_ADDRESS = 'Rua das Flores, 10';
-const READ_DESCRIPTION = 'Apartamento com varanda e vista para o rio.';
-const READ_RECORD_NUMBER = '12.345 do 1º Ofício';
-const TEXT_FIELD_COUNT = 2;
 const FLOOR_NUMBER = 3;
-const FAILING_LINK_MARK = 'falha';
 const FOUND_CITY = 'Cidade Exemplo';
+const OTHER_FOUND_CITY = 'Cidade Farol';
 const FOUND_COMPLEMENT = 'Apto 302';
 const FOUND_STREET = 'Rua Nova';
-const FULL_LISTING = [
-  'Apartamento no 4º andar, 2 banheiros, 1 vaga, área total: 60,00 m²',
-  'Lance mínimo: R$ 82.000,00 - Leilão extrajudicial',
-  `Endereço: ${READ_ADDRESS}`,
-  'Bairro: Jasmim',
-  `Matrícula: ${READ_RECORD_NUMBER}`,
-  `Descrição: ${READ_DESCRIPTION}`,
-].join('\n');
-const LISTING = `Casa com ${LINK_BEDROOMS_QUOTE} e 44,25 m² de área privativa. Valor de Avaliação: R$ 150.000,00. Cidade: Cidade Exemplo/TO`;
-
 function type(label: string, value: string): void {
   typeInto(screen.getByLabelText(label), value);
 }
@@ -72,7 +44,7 @@ test('adds a lot by hand and opens it', async () => {
   await screen.findByLabelText(copy.lot.link);
   expect(screen.getByText(copy.lot.addHelp)).toBeVisible();
   expect(screen.getByRole('heading', { name: copy.lot.add })).toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(screen.queryByLabelText(screenCopy.address.street)).toBeNull();
   expect(screen.getByRole('button', { name: copy.action.save })).toBeEnabled();
   type(copy.lot.link, 'https://example.test/lote/1');
@@ -82,27 +54,20 @@ test('adds a lot by hand and opens it', async () => {
   type(screenCopy.address.postalCode, '49000000');
   type(screenCopy.address.street, FOUND_STREET);
   type(screenCopy.address.number, '9');
-  fireEvent.submit(
-    screen.getByLabelText(screenCopy.address.street).closest('form') ?? document.body,
-  );
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(problemTexts.state ?? '');
+  fireEvent.submit(required(screen.getByLabelText(screenCopy.address.street).closest('form')));
+  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(required(problemTexts.state));
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
   type(screenCopy.address.city, 'Cidade Exemplo');
   type(FIRST_STAGE_PRICE_LABEL, '120.000,00');
-  await chooseOption(
-    screen.getByLabelText(screenCopy.property.kind),
-    propertyKindLabel(PropertyKind.LAND),
-  );
+  const landLabel = propertyKindLabel(PropertyKind.LAND);
+  await chooseOption(screen.getByLabelText(screenCopy.property.kind), landLabel);
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByRole('heading', {
-      level: 1,
-      name: startingWith(`${propertyKindLabel(PropertyKind.LAND)} · `),
-    }),
+    screen.findByRole('heading', { level: 1, name: startingWith(`${landLabel} · `) }),
   ).resolves.toBeVisible();
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/opportunities/${opportunity?.id ?? ''}`);
+    expect(location.pathname).toBe(`/opportunities/${required(opportunity?.id)}`);
   });
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
   expect(opportunity?.lot.link).toBe('');
@@ -116,12 +81,12 @@ test('asks for the link when save is pressed before the lot has data', async () 
   expect(screen.queryByLabelText(screenCopy.address.street)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['link-missing'] ?? '',
+    required(problemTexts['link-missing']),
   );
   expect(screen.queryByLabelText(screenCopy.address.street)).toBeNull();
   expect(screen.getByRole('button', { name: copy.action.save })).toBeEnabled();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  await expect(worker.ports.opportunities.forGroup(groupId)).resolves.toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
+  await expect(worker.ports.opportunities.forGroup(groupId)).resolves.toStrictEqual([]);
 });
 
 test('registers a parking space and a lot whose kind is not identified', async () => {
@@ -132,16 +97,11 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
   type(screenCopy.address.city, 'Cidade Exemplo');
   type(FIRST_STAGE_PRICE_LABEL, '20.000,00');
-  await chooseOption(
-    screen.getByLabelText(screenCopy.property.kind),
-    propertyKindLabel(PropertyKind.PARKING_SPACE),
-  );
+  const parkingSpaceLabel = propertyKindLabel(PropertyKind.PARKING_SPACE);
+  await chooseOption(screen.getByLabelText(screenCopy.property.kind), parkingSpaceLabel);
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByRole('heading', {
-      level: 1,
-      name: startingWith(`${propertyKindLabel(PropertyKind.PARKING_SPACE)} · `),
-    }),
+    screen.findByRole('heading', { level: 1, name: startingWith(`${parkingSpaceLabel} · `) }),
   ).resolves.toBeVisible();
   const [parking] = await worker.ports.opportunities.forGroup(groupId);
   expect(parking?.lot.kind).toBe(PropertyKind.PARKING_SPACE);
@@ -151,16 +111,11 @@ test('registers a parking space and a lot whose kind is not identified', async (
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
   type(screenCopy.address.city, 'Cidade Exemplo');
   type(FIRST_STAGE_PRICE_LABEL, '30.000,00');
-  await chooseOption(
-    screen.getByLabelText(screenCopy.property.kind),
-    propertyKindLabel(PropertyKind.UNIDENTIFIED),
-  );
+  const unidentifiedLabel = propertyKindLabel(PropertyKind.UNIDENTIFIED);
+  await chooseOption(screen.getByLabelText(screenCopy.property.kind), unidentifiedLabel);
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByRole('heading', {
-      level: 1,
-      name: startingWith(`${propertyKindLabel(PropertyKind.UNIDENTIFIED)} · `),
-    }),
+    screen.findByRole('heading', { level: 1, name: startingWith(`${unidentifiedLabel} · `) }),
   ).resolves.toBeVisible();
 });
 
@@ -180,10 +135,8 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
   type(screenCopy.address.city, city);
   type(FIRST_STAGE_PRICE_LABEL, '90.000,00');
-  await chooseOption(
-    screen.getByLabelText(screenCopy.property.kind),
-    propertyKindLabel(PropertyKind.HOUSE),
-  );
+  const houseLabel = propertyKindLabel(PropertyKind.HOUSE);
+  await chooseOption(screen.getByLabelText(screenCopy.property.kind), houseLabel);
   type(screenCopy.address.neighborhood, 'taico');
   await chooseSuggestion(
     screen.getByLabelText(screenCopy.address.neighborhood),
@@ -192,29 +145,21 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
   expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue(KNOWN_NEIGHBORHOOD);
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(
-    screen.findByRole('heading', {
-      level: 1,
-      name: startingWith(`${propertyKindLabel(PropertyKind.HOUSE)} · `),
-    }),
+    screen.findByRole('heading', { level: 1, name: startingWith(`${houseLabel} · `) }),
   ).resolves.toBeVisible();
   const opportunities = await worker.ports.opportunities.forGroup(groupId);
-  expect(opportunities.map((opportunity) => opportunity.lot.neighborhood).toSorted()).toEqual([
-    KNOWN_NEIGHBORHOOD,
-    KNOWN_NEIGHBORHOOD,
-  ]);
+  expect(opportunities.map((opportunity) => opportunity.lot.neighborhood).toSorted()).toStrictEqual(
+    [KNOWN_NEIGHBORHOOD, KNOWN_NEIGHBORHOOD],
+  );
 });
 
 test('fills the address from the postal code and locks what it brought', async () => {
   const { groupId, worker } = await workerGroup({
     ...testPorts(),
     places: {
-      address: async () => ({
-        city: FOUND_CITY,
-        neighborhood: '',
-        state: 'TO',
-        street: FOUND_STREET,
-      }),
-      cities: async () => [FOUND_CITY, 'Cidade Farol'],
+      address: () =>
+        Promise.resolve({ city: FOUND_CITY, neighborhood: '', state: 'TO', street: FOUND_STREET }),
+      cities: () => Promise.resolve([FOUND_CITY, OTHER_FOUND_CITY]),
     },
   });
   await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
@@ -232,16 +177,14 @@ test('fills the address from the postal code and locks what it brought', async (
   await waitFor(() => {
     expect(screen.getByLabelText(screenCopy.address.city)).toHaveTextContent(FOUND_CITY);
   });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   type(screenCopy.address.neighborhood, 'Centro');
   type(screenCopy.address.number, '9');
   type(screenCopy.address.complement, FOUND_COMPLEMENT);
   type(screenCopy.property.floor, '3');
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
-  await screen.findByRole('heading', {
-    level: 1,
-    name: startingWith(propertyKindLabel(PropertyKind.APARTMENT)),
-  });
+  const apartmentLabel = propertyKindLabel(PropertyKind.APARTMENT);
+  await screen.findByRole('heading', { level: 1, name: startingWith(apartmentLabel) });
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.lot.address).toBe(
     addressWithPostalCode(`${FOUND_STREET}, 9, ${FOUND_COMPLEMENT}`, '49000-000'),
@@ -255,13 +198,14 @@ test('clears the city and the neighborhood when the state changes and unlocks on
   const { groupId } = await workerGroup({
     ...testPorts(),
     places: {
-      address: async () => ({
-        city: FOUND_CITY,
-        neighborhood: 'Centro',
-        state: 'TO',
-        street: FOUND_STREET,
-      }),
-      cities: async () => [],
+      address: () =>
+        Promise.resolve({
+          city: FOUND_CITY,
+          neighborhood: 'Centro',
+          state: 'TO',
+          street: FOUND_STREET,
+        }),
+      cities: () => Promise.resolve([]),
     },
   });
   await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
@@ -278,10 +222,8 @@ test('clears the city and the neighborhood when the state changes and unlocks on
   expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue('');
   expect(screen.getByLabelText(screenCopy.address.city)).toHaveValue('');
   expect(screen.getByLabelText(screenCopy.address.city)).toBeEnabled();
-  await chooseOption(
-    screen.getByLabelText(screenCopy.property.kind),
-    propertyKindLabel(PropertyKind.HOUSE),
-  );
+  const houseLabel = propertyKindLabel(PropertyKind.HOUSE);
+  await chooseOption(screen.getByLabelText(screenCopy.property.kind), houseLabel);
   expect(screen.queryByLabelText(screenCopy.property.floor)).toBeNull();
 });
 
@@ -298,118 +240,4 @@ test('keeps only digits in number fields and shapes the postal code as it is typ
   expect(screen.getByLabelText(FIRST_STAGE_PRICE_LABEL)).toHaveValue('1.200,50');
   type(screenCopy.address.postalCode, '490001234');
   expect(screen.getByLabelText(screenCopy.address.postalCode)).toHaveValue('49000-123');
-});
-
-test('reads the link, fills the form, and shows where each value came from', async () => {
-  const pages = {
-    text: vi.fn<(link: string) => Promise<string | null>>(async (link: string) =>
-      link.includes(FAILING_LINK_MARK) ? null : LISTING,
-    ),
-  };
-  const { groupId } = await workerGroup({ ...testPorts(), listingPages: pages });
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
-  await screen.findByLabelText(copy.lot.link);
-  type(copy.lot.link, `https://example.test/${FAILING_LINK_MARK}`);
-  await expect(screen.findByText(screenCopy.reading.failed)).resolves.toBeVisible();
-  expect(screen.queryByLabelText(screenCopy.filter.bedrooms)).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
-  await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['link-unread'] ?? '',
-  );
-  type(screenCopy.reading.pasteLabel, 'Página sem nada');
-  fireEvent.click(screen.getByRole('button', { name: screenCopy.reading.readText }));
-  await expect(screen.findByText(screenCopy.reading.empty)).resolves.toBeVisible();
-  expect(screen.queryByLabelText(screenCopy.filter.bedrooms)).toBeNull();
-  type(copy.lot.link, 'https://www.lancese.com.br/item/59530/detalhes');
-  await expect(
-    screen.findByText(filledFromReadingText(LINK_FIELD_COUNT, screenCopy.reading.linkSourceName)),
-  ).resolves.toBeVisible();
-  expect(pages.text).toHaveBeenCalledWith('https://www.lancese.com.br/item/59530/detalhes');
-  expect(screen.queryByRole('button', { name: screenCopy.invitation.accept })).toBeNull();
-  expect(screen.queryByRole('button', { name: copy.import.manualEntry })).toBeNull();
-  expect(screen.getByRole('button', { name: copy.action.save })).toBeEnabled();
-  expect(screen.getByLabelText(copy.lot.link)).toHaveValue(
-    'https://www.lancese.com.br/item/59530/detalhes',
-  );
-  expect(screen.getByLabelText(screenCopy.filter.bedrooms)).toHaveValue('2');
-  expect(screen.getByLabelText(screenCopy.filter.bedrooms)).toHaveAccessibleDescription(
-    suggestionSourceText(screenCopy.reading.linkSourceName, LINK_BEDROOMS_QUOTE),
-  );
-  expect(screen.getByLabelText(moneyLabel(copy.lot.appraisal))).toHaveValue('150.000,00');
-  expect(screen.getByLabelText(screenCopy.property.privateArea)).toHaveValue('44,25');
-  expect(screen.getByLabelText(screenCopy.address.state)).toHaveTextContent(stateNameOf('TO'));
-  expect(screen.getByLabelText(screenCopy.property.kind)).toHaveTextContent(
-    propertyKindLabel(PropertyKind.HOUSE),
-  );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  type(screenCopy.filter.bedrooms, '3');
-  expect(screen.getByLabelText(screenCopy.filter.bedrooms)).not.toHaveAccessibleDescription(
-    containing(LINK_SOURCE_PREFIX),
-  );
-  type(copy.lot.link, `https://example.test/${FAILING_LINK_MARK}-de-novo`);
-  await expect(screen.findByText(screenCopy.reading.failed)).resolves.toBeVisible();
-  expect(screen.getByLabelText(screenCopy.filter.bedrooms)).toHaveValue('3');
-  type(screenCopy.reading.pasteLabel, `Casa com ${PASTED_BATHROOMS_QUOTE}`);
-  fireEvent.click(screen.getByRole('button', { name: screenCopy.reading.readText }));
-  await expect(
-    screen.findByText(filledFromReadingText(TEXT_FIELD_COUNT, screenCopy.reading.textSourceName)),
-  ).resolves.toBeVisible();
-  expect(screen.getByLabelText(screenCopy.filter.bathrooms)).toHaveValue('3');
-  expect(screen.getByLabelText(screenCopy.filter.bathrooms)).toHaveAccessibleDescription(
-    suggestionSourceText(screenCopy.reading.textSourceName, PASTED_BATHROOMS_QUOTE),
-  );
-  expect(screen.getByLabelText(moneyLabel(copy.lot.appraisal))).toHaveAccessibleDescription(
-    startingWith(LINK_SOURCE_PREFIX),
-  );
-});
-
-test('fills every kind of value the reader finds and saves them with the lot', async () => {
-  const pages = { text: vi.fn<(link: string) => Promise<string | null>>(async () => FULL_LISTING) };
-  const { groupId } = await workerGroup({ ...testPorts(), listingPages: pages });
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
-  await screen.findByLabelText(copy.lot.link);
-  type(copy.lot.link, 'https://leiloes.example.test/lote/7');
-  await expect(
-    screen.findByText(filledFromReadingText(FULL_FIELD_COUNT, screenCopy.reading.linkSourceName)),
-  ).resolves.toBeVisible();
-  expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(READ_ADDRESS);
-  expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue('Jasmim');
-  expect(screen.getByLabelText(screenCopy.property.floor)).toHaveValue('4');
-  expect(screen.getByLabelText(screenCopy.filter.bathrooms)).toHaveValue('2');
-  expect(screen.getByLabelText(screenCopy.property.garage)).toHaveValue('1');
-  expect(screen.getByLabelText(screenCopy.property.totalArea)).toHaveValue('60,00');
-  expect(screen.getByLabelText(FIRST_STAGE_PRICE_LABEL)).toHaveValue('82.000,00');
-  expect(screen.getByLabelText(screenCopy.saleTerms.type)).toHaveTextContent(
-    saleTypeLabel(SaleType.EXTRAJUDICIAL),
-  );
-  expect(screen.getByLabelText(screenCopy.reading.recordNumberLabel)).toHaveValue(
-    READ_RECORD_NUMBER,
-  );
-  expect(screen.getByLabelText(copy.common.description)).toHaveValue(READ_DESCRIPTION);
-  await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
-  expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue('');
-  expect(screen.getByLabelText(screenCopy.address.neighborhood)).not.toHaveAccessibleDescription(
-    containing(LINK_SOURCE_PREFIX),
-  );
-  fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
-  await expect(
-    screen.findByRole('heading', {
-      level: 1,
-      name: startingWith(`${propertyKindLabel(PropertyKind.APARTMENT)} · `),
-    }),
-  ).resolves.toBeVisible();
-  expect(screen.getByText(READ_RECORD_NUMBER)).toBeVisible();
-  expect(screen.getByText(READ_DESCRIPTION)).toBeVisible();
-});
-
-test('says the link could not be read when the request fails', async () => {
-  const { groupId } = await workerGroup();
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
-  await screen.findByLabelText(copy.lot.link);
-  vi.stubGlobal('fetch', async () => {
-    throw new TypeError('offline');
-  });
-  type(copy.lot.link, 'https://leiloes.example.test/lote/8');
-  await expect(screen.findByText(screenCopy.reading.failed)).resolves.toBeVisible();
-  expect(screen.getByRole('button', { name: copy.import.manualEntry })).toBeVisible();
 });

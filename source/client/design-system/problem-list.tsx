@@ -44,4 +44,4 @@ export function ProblemList(props: ProblemListProps): ReactNode {
   ) : null;
 }
 
-type ProblemListProps = { problems: readonly string[] };
+type ProblemListProps = { problems: ReadonlyArray<string> };

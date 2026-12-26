@@ -1,5 +1,6 @@
 import type { DetailEntries } from '#source/application/audit';
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import type { Comparable } from '#source/domain/comparable';
 import { requireOpportunity } from '#source/application/access';
 import { auditStamp, memberActivity } from '#source/application/audit';
@@ -36,13 +37,11 @@ export async function addComparable(
   const stored = { comparable: cleaned, id: ports.identifiers() };
   await ports.comparables.add(opportunity.id, stored, stamp);
   await ports.activities.add(
-    memberActivity(
-      actor,
-      opportunity,
-      ActivityKind.COMPARABLE_ADDED,
-      stamp.at,
-      comparableEntries(cleaned),
-    ),
+    memberActivity(actor, opportunity, {
+      createdAt: stamp.at,
+      entries: comparableEntries(cleaned),
+      kind: ActivityKind.COMPARABLE_ADDED,
+    }),
   );
 }
 
@@ -60,13 +59,11 @@ export async function removeComparable(
   }
   await ports.comparables.remove(opportunity.id, comparableId, auditStamp(ports, actor));
   await ports.activities.add(
-    memberActivity(
-      actor,
-      opportunity,
-      ActivityKind.COMPARABLE_REMOVED,
-      ports.clock(),
-      comparableEntries(removed.comparable),
-    ),
+    memberActivity(actor, opportunity, {
+      createdAt: ports.clock(),
+      entries: comparableEntries(removed.comparable),
+      kind: ActivityKind.COMPARABLE_REMOVED,
+    }),
   );
   return opportunity;
 }

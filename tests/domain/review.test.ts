@@ -23,7 +23,7 @@ test('asks a lawyer for every legal item, the structure, and an accountant for t
       hasIncomeTaxRate: true,
       saleType: SaleType.JUDICIAL,
     }),
-  ).toEqual([
+  ).toStrictEqual([
     ChecklistItem.LIENS,
     ChecklistItem.APPEAL_RISK,
     ChecklistItem.COURT_CASE,
@@ -40,11 +40,11 @@ test('asks a lawyer for every legal item, the structure, and an accountant for t
       hasIncomeTaxRate: false,
       saleType: null,
     }),
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });
 
 test('offers the legal items of the sale type and every deal assumption', () => {
-  expect(reviewSubjects(SaleType.EXTRAJUDICIAL)).toEqual([
+  expect(reviewSubjects(SaleType.EXTRAJUDICIAL)).toStrictEqual([
     ChecklistItem.LIENS,
     ChecklistItem.EVICTION_STEPS,
     ChecklistItem.FORMER_OWNER_PREFERENCE,
@@ -53,14 +53,14 @@ test('offers the legal items of the sale type and every deal assumption', () => 
     DealAssumption.PURCHASE_STRUCTURE,
     DealAssumption.RENOVATION_COST,
   ]);
-  expect(reviewSubjects(null)).toEqual(Object.values(DealAssumption));
+  expect(reviewSubjects(null)).toStrictEqual(Object.values(DealAssumption));
   expect(allReviewSubjects()).toHaveLength(
     Object.values(ChecklistItem).length + Object.values(DealAssumption).length,
   );
 });
 
 test('names the profession that reviews each subject', () => {
-  expect(allReviewSubjects().filter((subject) => isDealAssumption(subject))).toEqual(
+  expect(allReviewSubjects().filter((subject) => isDealAssumption(subject))).toStrictEqual(
     Object.values(DealAssumption),
   );
   expect(
@@ -71,7 +71,7 @@ test('names the profession that reviews each subject', () => {
       DealAssumption.PURCHASE_STRUCTURE,
       DealAssumption.RENOVATION_COST,
     ].map((subject) => professionFor(subject)),
-  ).toEqual([
+  ).toStrictEqual([
     Profession.LAWYER,
     Profession.LAWYER,
     Profession.ACCOUNTANT,
@@ -87,15 +87,15 @@ test('keeps only the subjects no review covers and the professions to ask', () =
     DealAssumption.INCOME_TAX_RATE,
   ];
   const uncovered = uncoveredSubjects(needed, [lawyerReview({ subjects: [ChecklistItem.LIENS] })]);
-  expect(uncovered).toEqual([ChecklistItem.EVICTION_STEPS, DealAssumption.INCOME_TAX_RATE]);
-  expect(professionsToAsk(uncovered)).toEqual([Profession.ACCOUNTANT, Profession.LAWYER]);
-  expect(professionsToAsk([])).toEqual([]);
+  expect(uncovered).toStrictEqual([ChecklistItem.EVICTION_STEPS, DealAssumption.INCOME_TAX_RATE]);
+  expect(professionsToAsk(uncovered)).toStrictEqual([Profession.ACCOUNTANT, Profession.LAWYER]);
+  expect(professionsToAsk([])).toStrictEqual([]);
 });
 
 test('accepts a complete review and names every gap of an incomplete one', () => {
   const allowed = reviewSubjects(SaleType.EXTRAJUDICIAL);
-  expect(reviewProblems(lawyerReview(), allowed)).toEqual([]);
-  expect(reviewProblems(lawyerReview({ subjects: [] }), allowed)).toEqual([]);
+  expect(reviewProblems(lawyerReview(), allowed)).toStrictEqual([]);
+  expect(reviewProblems(lawyerReview({ subjects: [] }), allowed)).toStrictEqual([]);
   expect(
     reviewProblems(
       lawyerReview({
@@ -107,7 +107,7 @@ test('accepts a complete review and names every gap of an incomplete one', () =>
       }),
       allowed,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     ReviewProblem.PROFESSIONAL_NAME,
     ReviewProblem.REGISTRATION_NUMBER,
     ReviewProblem.REVIEW_DATE,
@@ -119,5 +119,5 @@ test('accepts a complete review and names every gap of an incomplete one', () =>
       lawyerReview({ reviewedOn: '08/12/2026', subjects: [ChecklistItem.COURT_CASE] }),
       allowed,
     ),
-  ).toEqual([ReviewProblem.REVIEW_DATE, ReviewProblem.SUBJECTS]);
+  ).toStrictEqual([ReviewProblem.REVIEW_DATE, ReviewProblem.SUBJECTS]);
 });

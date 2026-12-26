@@ -16,14 +16,14 @@ test('finds the largest integer that satisfies a monotonic condition', () => {
     boundary: largestSatisfying(0, HIGHEST, (candidate) => candidate <= LIMIT),
     never: largestSatisfying(0, HIGHEST, (candidate) => candidate < 0),
     single: largestSatisfying(SINGLE_POINT, SINGLE_POINT, () => true),
-  }).toEqual({ always: 100, boundary: 37, never: null, single: 5 });
+  }).toStrictEqual({ always: 100, boundary: 37, never: null, single: 5 });
 });
 
 test('finds the largest candidate whose value reaches a threshold with few probes', () => {
   let probeCount = 0;
   const valueAt = (candidate: number): number => {
     probeCount += 1;
-    return LINEAR_START - candidate * LINEAR_SLOPE - (candidate > KINK ? candidate - KINK : 0);
+    return LINEAR_START - candidate * LINEAR_SLOPE - Math.max(candidate - KINK, 0);
   };
   const found = largestAtLeast(0, LINEAR_HIGHEST, 0, valueAt);
   expect(found).toBe(largestSatisfying(0, LINEAR_HIGHEST, (candidate) => valueAt(candidate) >= 0));
@@ -32,10 +32,12 @@ test('finds the largest candidate whose value reaches a threshold with few probe
   expect(probeCount).toBeLessThan(BISECTION_PROBE_COUNT);
   expect({
     always: largestAtLeast(0, HIGHEST, 0, () => 1),
-    endless: largestAtLeast(0, HIGHEST, 0, (candidate) =>
-      candidate <= LIMIT ? 1 : Number.NEGATIVE_INFINITY,
-    ),
+    endless: largestAtLeast(0, HIGHEST, 0, stepAtLimit(1, Number.NEGATIVE_INFINITY)),
     never: largestAtLeast(0, HIGHEST, 0, () => -1),
-    plateau: largestAtLeast(0, HIGHEST, 0, (candidate) => (candidate <= LIMIT ? 0 : -1)),
-  }).toEqual({ always: 100, endless: 37, never: null, plateau: 37 });
+    plateau: largestAtLeast(0, HIGHEST, 0, stepAtLimit(0, -1)),
+  }).toStrictEqual({ always: 100, endless: 37, never: null, plateau: 37 });
 });
+
+function stepAtLimit(before: number, after: number): (candidate: number) => number {
+  return (candidate) => (candidate <= LIMIT ? before : after);
+}

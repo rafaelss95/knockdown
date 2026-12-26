@@ -17,7 +17,7 @@ test('lets the client take enums, types, and constants from the domain but not i
       'export function isAboveCeiling(): boolean { return true; }',
     ].join('\n'),
   });
-  expect(clientDomainProblems(root)).toEqual([
+  expect(clientDomainProblems(root)).toStrictEqual([
     'source/client/features/bids/new-bid.tsx calls the domain rule isAboveCeiling; have the API send its result',
   ]);
 });
@@ -32,7 +32,7 @@ test('tells the kind of each export of a domain module', () => {
       'const hidden = 1;',
     ].join('\n'),
   );
-  expect([...kinds]).toEqual([
+  expect([...kinds]).toStrictEqual([
     ['Color', ExportKind.VALUE],
     ['colors', ExportKind.VALUE],
     ['pick', ExportKind.LOGIC],

@@ -19,13 +19,13 @@ const automaticAuthors: Readonly<Record<string, string>> = {
     'created_by IS NOT NULL AND EXISTS (SELECT 1 FROM activities WHERE activities.opportunity_id = opportunities.id AND activities.is_automatic = 1 AND activities.created_at = opportunities.updated_at)',
 };
 
-export function auditGaps(): readonly string[] {
+export function auditGaps(): ReadonlyArray<string> {
   const gaps = [...openDatabases].flatMap((database) => databaseGaps(database));
   openDatabases.clear();
   return gaps;
 }
 
-export function migratedColumns(): ReadonlyMap<string, readonly string[]> {
+export function migratedColumns(): ReadonlyMap<string, ReadonlyArray<string>> {
   const database = migratedDatabase();
   return new Map(
     tableNames(database).map((table) => [
@@ -61,43 +61,52 @@ export function sqliteDatabase(observe?: QueryObserver): Database {
     const rows = database.prepare(query).all(...values);
     return { results: rows.map((row) => toRow(row)) };
   };
-  const statement = (query: string, values: readonly BoundValue[]): PreparedStatement => {
+  const statement = (query: string, values: ReadonlyArray<BoundValue>): PreparedStatement => {
     const prepared: PreparedStatement = {
-      all: async () => rowsOf({ query, values }),
+      all: () => Promise.resolve(rowsOf({ query, values })),
       bind: (...next) => statement(query, next),
-      first: async () => {
+      first: () => {
         observe?.(database, query, values);
         const row = database.prepare(query).get(...values);
-        return row == null ? null : toRow(row);
+        return Promise.resolve(row == null ? null : toRow(row));
       },
-      run: async () => database.prepare(query).run(...values),
+      run: () => Promise.resolve(database.prepare(query).run(...values)),
     };
     queries.set(prepared, { query, values });
     return prepared;
   };
   return {
-    batch: async (statements) => {
-      const answers: QueryResult[] = [];
-      database.exec('BEGIN');
-      try {
-        for (const item of statements) {
-          const source = queries.get(item);
-          if (source != null) {
-            answers.push(rowsOf(source));
-          }
-        }
-        database.exec('COMMIT');
-        return answers;
-      } catch (error) {
-        database.exec('ROLLBACK');
-        throw error;
-      }
-    },
+    batch: (statements) =>
+      new Promise((resolve) => {
+        resolve(
+          inTransaction(database, () =>
+            statements.flatMap((item) => {
+              const source = queries.get(item);
+              return source == null ? [] : [rowsOf(source)];
+            }),
+          ),
+        );
+      }),
     prepare: (query) => statement(query, []),
   };
 }
 
-function databaseGaps(database: InstanceType<typeof DatabaseSync>): readonly string[] {
+function inTransaction(
+  database: InstanceType<typeof DatabaseSync>,
+  answersOf: () => ReadonlyArray<QueryResult>,
+): ReadonlyArray<QueryResult> {
+  database.exec('BEGIN');
+  try {
+    const answers = answersOf();
+    database.exec('COMMIT');
+    return answers;
+  } catch (error) {
+    database.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function databaseGaps(database: InstanceType<typeof DatabaseSync>): ReadonlyArray<string> {
   const gaps: string[] = [];
   for (const table of tableNames(database)) {
     for (const column of auditColumns) {
@@ -158,7 +167,7 @@ function schemaOf(database: InstanceType<typeof DatabaseSync>): string {
     .join('\n');
 }
 
-function tableNames(database: InstanceType<typeof DatabaseSync>): readonly string[] {
+function tableNames(database: InstanceType<typeof DatabaseSync>): ReadonlyArray<string> {
   return database
     .prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
@@ -171,14 +180,14 @@ function toRow(row: object): Row {
   return Object.fromEntries(Object.entries(row));
 }
 
-type PlannedDatabase = { database: Database; plans: readonly QueryPlan[] };
+type PlannedDatabase = { database: Database; plans: ReadonlyArray<QueryPlan> };
 
 type QueryObserver = (
   sqlite: InstanceType<typeof DatabaseSync>,
   query: string,
-  values: readonly BoundValue[],
+  values: ReadonlyArray<BoundValue>,
 ) => void;
 
-type QueryPlan = { query: string; steps: readonly string[] };
+type QueryPlan = { query: string; steps: ReadonlyArray<string> };
 
-type StatementSource = { query: string; values: readonly BoundValue[] };
+type StatementSource = { query: string; values: ReadonlyArray<BoundValue> };

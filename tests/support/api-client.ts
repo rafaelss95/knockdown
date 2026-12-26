@@ -16,8 +16,8 @@ export function apiClient(ports: Ports, email: string | null = OWNER_EMAIL): Api
     ports,
   };
   return {
-    get: async (path) => handleRequest(new Request(`${ORIGIN}${path}`), dependencies),
-    post: async (path, body, origin = ORIGIN) =>
+    get: (path) => handleRequest(new Request(`${ORIGIN}${path}`), dependencies),
+    post: (path, body, origin = ORIGIN) =>
       handleRequest(
         new Request(`${ORIGIN}${path}`, {
           body: typeof body === 'string' ? body : JSON.stringify(body),

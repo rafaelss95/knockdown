@@ -5,7 +5,7 @@ export function screenPorts(): Ports {
   let latest = 0;
   return {
     ...testPorts(),
-    clock: () => {
+    clock: (): string => {
       latest = Math.max(Date.now(), latest + 1);
       return new Date(latest).toISOString();
     },

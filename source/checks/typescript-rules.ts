@@ -3,7 +3,7 @@ import { parsedScript } from '#source/checks/file-kinds';
 
 const visibleAttributeNames = new Set(['alt', 'aria-label', 'placeholder', 'title']);
 
-export function typescriptProblems(filePath: string, text: string): readonly string[] {
+export function typescriptProblems(filePath: string, text: string): ReadonlyArray<string> {
   const sourceFile = parsedScript(filePath, text);
   const problems: string[] = [];
   if (hasComment(sourceFile)) {
@@ -34,7 +34,7 @@ export function typescriptProblems(filePath: string, text: string): readonly str
   return problems;
 }
 
-function jsxAttributeProblems(filePath: string, node: ts.JsxAttribute): readonly string[] {
+function jsxAttributeProblems(filePath: string, node: ts.JsxAttribute): ReadonlyArray<string> {
   const problems: string[] = [];
   const attributeName = jsxAttributeName(node.name);
   if (attributeName === 'style') {

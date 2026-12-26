@@ -2,7 +2,7 @@ import { formatWholePercent } from '#source/client/format';
 import { DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS } from '#source/contract/shared';
 import { NEGOTIATION_DISCOUNT_IN_BASIS_POINTS } from '#source/domain/comparable';
 
-export const termsSections: readonly TermsSection[] = [
+export const termsSections: ReadonlyArray<TermsSection> = [
   {
     text: 'Um caderno de análise para grupos que compram imóveis em leilão. Não é leiloeira, não dá lance, não guarda dinheiro e não substitui advogado ou contador.',
     title: 'O que o Knockdown é',
@@ -21,7 +21,7 @@ export const termsSections: readonly TermsSection[] = [
   },
 ];
 
-export const vocabularyTerms: readonly VocabularyTerm[] = [
+export const vocabularyTerms: ReadonlyArray<VocabularyTerm> = [
   {
     definition:
       'Garantia de empréstimo em que o credor fica com o título do imóvel até o pagamento.',

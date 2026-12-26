@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { TextAreaField } from '#source/client/design-system/text-area-field';
 import { shownTooltip } from '#tests/client/controls';
 import { fakeDescription, fakeLabel } from '#tests/support/fake';
+import { required } from '#tests/support/required';
 
 const FIELD_LENGTH = 60;
 const NOTES_HINT = fakeLabel();
@@ -42,7 +43,7 @@ test('locks a text area with its reason as the hint and the tooltip and still se
   expect(area.closest('.disabled-control')).not.toBeNull();
   expect(screen.getByText(LOCK_REASON)).toHaveClass('field-hint');
   expect(screen.queryByText(NOTES_HINT)).toBeNull();
-  const form = container.querySelector('form') ?? document.createElement('form');
-  expect(new FormData(form).getAll('description')).toEqual([DESCRIPTION]);
-  await shownTooltip(area.closest('.disabled-control') ?? area, LOCK_REASON);
+  const form = required(container.querySelector('form'));
+  expect(new FormData(form).getAll('description')).toStrictEqual([DESCRIPTION]);
+  await shownTooltip(required(area.closest('.disabled-control')), LOCK_REASON);
 });

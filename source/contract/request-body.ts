@@ -46,7 +46,7 @@ export function bodyObjects(body: JsonBody, name: string): JsonBody[] {
 export function bodyEnum<T extends string>(
   body: JsonBody,
   name: string,
-  members: readonly T[],
+  members: ReadonlyArray<T>,
 ): T | null {
   const text = bodyText(body, name);
   return members.find((member) => member === text) ?? null;

@@ -10,7 +10,7 @@ const ACTION_BACKGROUND_PATTERN = /background:\s*var\(--color-button\)/u;
 const CURRENT_TAB_SELECTOR = '.tab[aria-current="page"]';
 const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b/u;
 
-export function colorTokenProblems(root: string): readonly string[] {
+export function colorTokenProblems(root: string): ReadonlyArray<string> {
   const style = clientStyleText(root);
   return [
     ...actionColorProblems(style),
@@ -19,7 +19,7 @@ export function colorTokenProblems(root: string): readonly string[] {
   ];
 }
 
-export function actionColorProblems(style: string): readonly string[] {
+export function actionColorProblems(style: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const match of style.matchAll(RULE_PATTERN)) {
     const [, selectorText = '', body = ''] = match;
@@ -38,7 +38,7 @@ export function actionColorProblems(style: string): readonly string[] {
   return problems;
 }
 
-function paletteProblems(style: string): readonly string[] {
+function paletteProblems(style: string): ReadonlyArray<string> {
   if (style.length === 0) {
     return [];
   }
@@ -57,7 +57,7 @@ function paletteProblems(style: string): readonly string[] {
   return problems;
 }
 
-function sourceHexColorProblems(root: string): readonly string[] {
+function sourceHexColorProblems(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
     const relativePath = relativePathOf(root, filePath);

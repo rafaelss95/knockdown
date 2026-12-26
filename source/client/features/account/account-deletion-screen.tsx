@@ -19,12 +19,12 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { leaveFor } from '#source/client/navigation';
 import { usePageTitle } from '#source/client/page-title';
 import { signOutPath } from '#source/client/paths';
-import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   blockingGroupsText,
   deletedPersonText,
   soloGroupsText,
-} from '#source/client/texts/sentences';
+} from '#source/client/texts/group-texts';
+import { screenCopy } from '#source/client/texts/screen-copy';
 
 export function AccountDeletionScreen(): ReactNode {
   usePageTitle(copy.account.deleteAccount);
@@ -41,7 +41,7 @@ function DeletionContent(props: DeletionContentProps): ReactNode {
   const account = useAccount();
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [problems, setProblems] = useState<readonly string[]>([]);
+  const [problems, setProblems] = useState<ReadonlyArray<string>>([]);
   const confirm = async (): Promise<boolean> => {
     setIsDeleting(true);
     try {
@@ -57,19 +57,7 @@ function DeletionContent(props: DeletionContentProps): ReactNode {
   };
   return (
     <>
-      <Paragraph>{screenCopy.accountDeletion.effect}</Paragraph>
-      {props.view.blockingGroupNames.length === 0 ? null : (
-        <Callout
-          icon={AlertIcon}
-          title={screenCopy.accountDeletion.blockedTitle}
-          tone={Tone.WARNING}
-        >
-          {blockingGroupsText(props.view.blockingGroupNames)}
-        </Callout>
-      )}
-      {props.view.soloGroupNames.length === 0 ? null : (
-        <Paragraph>{soloGroupsText(props.view.soloGroupNames)}</Paragraph>
-      )}
+      <DeletionEffect view={props.view} />
       <ProblemList problems={problems} />
       <ActionGroup label={copy.account.deleteAccount}>
         <Button
@@ -92,6 +80,26 @@ function DeletionContent(props: DeletionContentProps): ReactNode {
         text={screenCopy.accountDeletion.confirm}
         title={copy.account.deleteAccount}
       />
+    </>
+  );
+}
+
+function DeletionEffect(props: DeletionContentProps): ReactNode {
+  return (
+    <>
+      <Paragraph>{screenCopy.accountDeletion.effect}</Paragraph>
+      {props.view.blockingGroupNames.length === 0 ? null : (
+        <Callout
+          icon={AlertIcon}
+          title={screenCopy.accountDeletion.blockedTitle}
+          tone={Tone.WARNING}
+        >
+          {blockingGroupsText(props.view.blockingGroupNames)}
+        </Callout>
+      )}
+      {props.view.soloGroupNames.length === 0 ? null : (
+        <Paragraph>{soloGroupsText(props.view.soloGroupNames)}</Paragraph>
+      )}
     </>
   );
 }

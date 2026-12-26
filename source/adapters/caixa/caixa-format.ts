@@ -27,7 +27,7 @@ export function caixaListUrl(state: string): string {
   return `${listUrlPrefix}${state}.csv`;
 }
 
-const kindWords: readonly KindWord[] = [
+const kindWords: ReadonlyArray<KindWord> = [
   { kind: PropertyKind.APARTMENT, word: 'apartamento' },
   { kind: PropertyKind.HOUSE, word: 'casa' },
   { kind: PropertyKind.LAND, word: 'terreno' },
@@ -44,7 +44,7 @@ const kindWords: readonly KindWord[] = [
   { kind: PropertyKind.RURAL, word: 'fazenda' },
 ];
 const ruralPattern = /\brural\b/u;
-const saleTypeWords: readonly SaleTypeWord[] = [
+const saleTypeWords: ReadonlyArray<SaleTypeWord> = [
   { saleType: SaleType.OPEN_BIDDING, word: 'licitacao' },
   { saleType: SaleType.EXTRAJUDICIAL, word: 'leilao' },
   { saleType: SaleType.DIRECT_SALE, word: 'venda' },

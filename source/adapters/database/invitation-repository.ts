@@ -5,63 +5,87 @@ import { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/doma
 
 export function invitationRepository(database: Database): InvitationRepository {
   return {
-    add: async (invitation) => {
-      await database
-        .prepare(
-          'INSERT INTO invitations (id, group_id, email, response_status, delivery, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        )
-        .bind(
-          invitation.id,
-          invitation.groupId,
-          invitation.email,
-          invitation.responseStatus,
-          invitation.delivery,
-          invitation.createdAt,
-          invitation.invitedBy,
-          invitation.createdAt,
-          invitation.invitedBy,
-        )
-        .run();
-    },
-    answer: async (invitationId, responseStatus, stamp) => {
-      await database
-        .prepare(
-          'UPDATE invitations SET response_status = ?, answered_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
-        )
-        .bind(responseStatus, stamp.at, stamp.at, stamp.by, invitationId)
-        .run();
-    },
-    find: async (invitationId) => {
-      const row = await database
-        .prepare('SELECT * FROM invitations WHERE id = ?')
-        .bind(invitationId)
-        .first();
-      return row == null ? null : invitationFrom(row);
-    },
-    markDelivery: async (invitationId, delivery, stamp) => {
-      await database
-        .prepare('UPDATE invitations SET delivery = ?, updated_at = ?, updated_by = ? WHERE id = ?')
-        .bind(delivery, stamp.at, stamp.by, invitationId)
-        .run();
-    },
-    pendingForEmail: async (email) => {
-      const { results } = await database
-        .prepare(
-          'SELECT * FROM invitations WHERE email = ? AND response_status = ? ORDER BY created_at, id',
-        )
-        .bind(email, InvitationResponseStatus.PENDING)
-        .all();
-      return results.map((row) => invitationFrom(row));
-    },
-    pendingForGroup: async (groupId) => {
-      const { results } = await database
-        .prepare(
-          'SELECT * FROM invitations WHERE group_id = ? AND response_status = ? ORDER BY created_at, id',
-        )
-        .bind(groupId, InvitationResponseStatus.PENDING)
-        .all();
-      return results.map((row) => invitationFrom(row));
-    },
+    add: addInvitation(database),
+    answer: answerInvitation(database),
+    find: findInvitation(database),
+    markDelivery: markDelivery(database),
+    pendingForEmail: pendingForEmail(database),
+    pendingForGroup: pendingForGroup(database),
+  };
+}
+
+function addInvitation(database: Database): InvitationRepository['add'] {
+  return async (invitation): Promise<void> => {
+    await database
+      .prepare(
+        'INSERT INTO invitations (id, group_id, email, response_status, delivery, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      )
+      .bind(
+        invitation.id,
+        invitation.groupId,
+        invitation.email,
+        invitation.responseStatus,
+        invitation.delivery,
+        invitation.createdAt,
+        invitation.invitedBy,
+        invitation.createdAt,
+        invitation.invitedBy,
+      )
+      .run();
+  };
+}
+
+function answerInvitation(database: Database): InvitationRepository['answer'] {
+  return async (invitationId, responseStatus, stamp): Promise<void> => {
+    await database
+      .prepare(
+        'UPDATE invitations SET response_status = ?, answered_at = ?, updated_at = ?, updated_by = ? WHERE id = ?',
+      )
+      .bind(responseStatus, stamp.at, stamp.at, stamp.by, invitationId)
+      .run();
+  };
+}
+
+function findInvitation(database: Database): InvitationRepository['find'] {
+  return async (invitationId): Promise<Invitation | null> => {
+    const row = await database
+      .prepare('SELECT * FROM invitations WHERE id = ?')
+      .bind(invitationId)
+      .first();
+    return row == null ? null : invitationFrom(row);
+  };
+}
+
+function markDelivery(database: Database): InvitationRepository['markDelivery'] {
+  return async (invitationId, delivery, stamp): Promise<void> => {
+    await database
+      .prepare('UPDATE invitations SET delivery = ?, updated_at = ?, updated_by = ? WHERE id = ?')
+      .bind(delivery, stamp.at, stamp.by, invitationId)
+      .run();
+  };
+}
+
+function pendingForEmail(database: Database): InvitationRepository['pendingForEmail'] {
+  return async (email): Promise<ReadonlyArray<Invitation>> => {
+    const { results } = await database
+      .prepare(
+        'SELECT * FROM invitations WHERE email = ? AND response_status = ? ORDER BY created_at, id',
+      )
+      .bind(email, InvitationResponseStatus.PENDING)
+      .all();
+    return results.map((row) => invitationFrom(row));
+  };
+}
+
+function pendingForGroup(database: Database): InvitationRepository['pendingForGroup'] {
+  return async (groupId): Promise<ReadonlyArray<Invitation>> => {
+    const { results } = await database
+      .prepare(
+        'SELECT * FROM invitations WHERE group_id = ? AND response_status = ? ORDER BY created_at, id',
+      )
+      .bind(groupId, InvitationResponseStatus.PENDING)
+      .all();
+    return results.map((row) => invitationFrom(row));
   };
 }
 

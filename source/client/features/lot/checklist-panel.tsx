@@ -26,23 +26,24 @@ const answerStatusOptions = optionsOf(
 );
 
 export function ChecklistPanel(props: ChecklistPanelProps): ReactNode {
+  const { analysis, opportunity } = props.view;
   const answerOf = (entry: ChecklistEntry): ChecklistAnswer | null =>
-    props.view.analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
-  return props.view.opportunity.lot.saleType != null ? (
+    analysis.checklistAnswers.find((answer) => answer.item === entry.item) ?? null;
+  return opportunity.lot.saleType == null ? null : (
     <Panel look={PanelLook.PLAIN} title={screenCopy.checklist.title}>
       <List.Root gap={Space.NONE} look={ListLook.FLUSH}>
-        {props.view.analysis.checklist.map((entry) => (
+        {analysis.checklist.map((entry) => (
           <ChecklistItemView
             answer={answerOf(entry)}
             entry={entry}
             key={contentKey(entry)}
             onView={props.onView}
-            opportunityId={props.view.opportunity.id}
+            opportunityId={opportunity.id}
           />
         ))}
       </List.Root>
     </Panel>
-  ) : null;
+  );
 }
 
 function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
@@ -60,9 +61,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
       <FormDialog
         doneText={screenCopy.checklist.answerSaved}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () => answerChecklist(props.opportunityId, answer(form)))
-        }
+        onSubmit={(form) => action.run(() => answerChecklist(props.opportunityId, answer(form)))}
         problems={action.problems()}
         route={dialogRoute('checklist', props.entry.item)}
         title={checklistLabel(props.entry.item)}

@@ -1,25 +1,15 @@
 import type { InferOutput } from 'valibot';
-import {
-  array,
-  boolean,
-  enum_,
-  intersect,
-  nullable,
-  number,
-  object,
-  pipe,
-  readonly,
-  string,
-} from 'valibot';
+import { boolean, enum_, intersect, nullable, number, object, string } from 'valibot';
 import type { LotAnalysis } from '#source/application/analysis';
-import type { Bid, DealMember, Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Bid, DealMember, Opportunity, Person } from '#source/application/stored-records';
 import type { BidTerms } from '#source/domain/bid';
 import type { ShareMode } from '#source/domain/group';
 import { requireGroup, requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity } from '#source/application/analysis';
 import { auditStamp, memberActivity } from '#source/application/audit';
 import { settleOpportunity } from '#source/application/funnel-automation';
-import { bidSchema, opportunitySchema } from '#source/application/ports';
+import { bidSchema, opportunitySchema } from '#source/application/stored-records';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
@@ -34,15 +24,14 @@ import {
 } from '#source/domain/bid';
 import { calendarDateOf } from '#source/domain/calendar';
 import { MemberRole, shareWeights } from '#source/domain/group';
+import { listSchema } from '#source/domain/list-schema';
 import { splitByWeights } from '#source/domain/money';
 
 export async function recordBid(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  amountInCents: number,
-  progressStatus: BidProgressStatus,
-  terms: BidTerms = openBidTerms(),
+  { amountInCents, progressStatus, terms = openBidTerms() }: NewBid,
 ): Promise<Bid> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
@@ -73,9 +62,10 @@ export async function recordBid(
   };
   await ports.bids.add(opportunity.id, bid);
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.BID_RECORDED, now, {
-      amountInCents,
-      progressStatus,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: { amountInCents, progressStatus },
+      kind: ActivityKind.BID_RECORDED,
     }),
   );
   await settleOpportunity(ports, opportunity);
@@ -86,8 +76,7 @@ export async function changeBidProgressStatus(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  bidId: string,
-  progressStatus: BidProgressStatus,
+  { bidId, progressStatus }: BidStep,
 ): Promise<void> {
   const { bid, opportunity } = await foundBid(ports, actor, opportunityId, bidId);
   if (bid == null || !canChangeProgressStatus(bid.progressStatus, progressStatus)) {
@@ -101,8 +90,7 @@ export async function editBid(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  bidId: string,
-  change: BidChange,
+  { bidId, change }: BidEdit,
 ): Promise<Bid> {
   const { bid, opportunity } = await ownBid(ports, actor, opportunityId, bidId);
   if (!Number.isSafeInteger(change.amountInCents) || change.amountInCents <= 0) {
@@ -134,9 +122,10 @@ export async function editBid(
   };
   await ports.bids.update(edited, { at: now, by: actor.id });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.BID_EDITED, now, {
-      amountInCents: change.amountInCents,
-      progressStatus: change.progressStatus,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: { amountInCents: change.amountInCents, progressStatus: change.progressStatus },
+      kind: ActivityKind.BID_EDITED,
     }),
   );
   await settleOpportunity(ports, opportunity);
@@ -162,8 +151,10 @@ export async function undoBid(
   const now = ports.clock();
   await ports.bids.remove(bid.id, { at: now, by: actor.id });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.BID_UNDONE, now, {
-      amountInCents: bid.amountInCents,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: { amountInCents: bid.amountInCents },
+      kind: ActivityKind.BID_UNDONE,
     }),
   );
 }
@@ -194,7 +185,7 @@ export async function groupBids(ports: Ports, actor: Person, groupId: string): P
 }
 
 function memberShare(
-  members: readonly DealMember[],
+  members: ReadonlyArray<DealMember>,
   mode: ShareMode,
   personId: string,
   amountInCents: number,
@@ -242,7 +233,7 @@ async function ownBid(
 
 export const bidVerdictSchema = object({
   isAboveCeiling: boolean(),
-  nextProgressStatuses: pipe(array(enum_(BidProgressStatus)), readonly()),
+  nextProgressStatuses: listSchema(enum_(BidProgressStatus)),
   registeredOn: string(),
 });
 export const groupBidSchema = object({
@@ -253,11 +244,7 @@ export const groupBidSchema = object({
   opportunity: opportunitySchema,
 });
 
-export type BidChange = {
-  amountInCents: number;
-  progressStatus: BidProgressStatus;
-  terms: BidTerms;
-};
+type BidChange = { amountInCents: number; progressStatus: BidProgressStatus; terms: BidTerms };
 
 export type BidView = Bid & BidVerdict;
 
@@ -268,3 +255,9 @@ type OwnBid = { bid: Bid; opportunity: Opportunity };
 type BidVerdict = InferOutput<typeof bidVerdictSchema>;
 
 export type GroupBid = InferOutput<typeof groupBidSchema>;
+
+type BidEdit = { bidId: string; change: BidChange };
+
+type BidStep = { bidId: string; progressStatus: BidProgressStatus };
+
+type NewBid = { amountInCents: number; progressStatus: BidProgressStatus; terms?: BidTerms };

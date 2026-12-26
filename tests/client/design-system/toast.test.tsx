@@ -13,6 +13,7 @@ import {
 import { Tone } from '#source/client/design-system/tone';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { shownTooltip } from '#tests/client/controls';
+import { required } from '#tests/support/required';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -27,7 +28,7 @@ test('shows a done notice with the success tone and closes it from the named cor
   const toast = notice.closest('.toast');
   expect(toast).toHaveAttribute('data-tone', Tone.SUCCESS);
   expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
-  const close = toast?.querySelector('.toast-close') ?? notice;
+  const close = required(toast?.querySelector('.toast-close'));
   expect(close).toHaveAttribute('aria-label', designText().close);
   expect(close.querySelector('.toast-timer')).not.toBeNull();
   await shownTooltip(close, designText().close);
@@ -52,7 +53,7 @@ test('marks a failure with the danger tone and a warning icon', async () => {
 
 test('runs the close button timer for as long as the notice stays up', () => {
   const stylesheet = clientStyleText(process.cwd());
-  const [, seconds = ''] = /--toast-timeout: (?<seconds>[\d.]+)s;/u.exec(stylesheet) ?? [];
+  const [, seconds = ''] = required(/--toast-timeout: (?<seconds>[\d.]+)s;/u.exec(stylesheet));
   expect(Number(seconds) * MILLISECONDS_PER_SECOND).toBe(TOAST_TIMEOUT_IN_MILLISECONDS);
 });
 

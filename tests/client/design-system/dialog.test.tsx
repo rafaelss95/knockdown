@@ -8,6 +8,7 @@ import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/
 import { TextField } from '#source/client/design-system/text-field';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { smallScreen } from '#tests/client/small-screen';
+import { required } from '#tests/support/required';
 
 const FIELD_LENGTH = 60;
 const PLAIN_ROUTE = 'plain';
@@ -71,17 +72,17 @@ test('writes an open dialog into the route and closes it from there', async () =
   const registered: string[] = [];
   const routes: string[] = [];
   const router = {
-    close: (route: string) => {
+    close: (route: string): void => {
       routes.splice(routes.indexOf(route), 1);
     },
     hold: vi.fn<() => () => void>(() => vi.fn<() => void>()),
-    open: (route: string) => {
+    open: (route: string): void => {
       routes.push(route);
     },
     openRoutes: routes,
     register: (route: string) => {
       registered.push(route);
-      return () => {
+      return (): void => {
         registered.splice(registered.indexOf(route), 1);
       };
     },
@@ -95,13 +96,13 @@ test('writes an open dialog into the route and closes it from there', async () =
   );
   const { rerender } = render(routed());
   fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
-  expect(routes).toEqual([NEW_DEBT_ROUTE]);
-  expect(registered).toEqual([NEW_DEBT_ROUTE]);
+  expect(routes).toStrictEqual([NEW_DEBT_ROUTE]);
+  expect(registered).toStrictEqual([NEW_DEBT_ROUTE]);
   await expect(screen.findByRole('dialog', { name: screenCopy.debt.add })).resolves.toBeVisible();
   rerender(routed());
   const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
-  expect(routes).toEqual([]);
+  expect(routes).toStrictEqual([]);
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -113,7 +114,7 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   const router = {
     close: vi.fn<(route: string) => void>(),
     hold: vi.fn<() => () => void>(() => vi.fn<() => void>()),
-    open: (route: string) => {
+    open: (route: string): void => {
       opened.push(route);
     },
     openRoutes: [MOVE_ROUTE],
@@ -145,18 +146,13 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
   await expect(
     screen.findByRole('dialog', { name: screenCopy.filter.title }),
   ).resolves.toBeVisible();
-  expect(opened).toEqual([MOVE_ROUTE]);
+  expect(opened).toStrictEqual([MOVE_ROUTE]);
   expect(dialogRoute('field', 'floor')).toBe('field.floor');
 });
 
 test('locks a dialog form while it saves', async () => {
-  let finish = (): void => undefined;
-  const saved = vi.fn<() => Promise<void>>(
-    async () =>
-      new Promise<void>((resolve) => {
-        finish = resolve;
-      }),
-  );
+  const saving = Promise.withResolvers<null>();
+  const saved = vi.fn<() => Promise<null>>(() => saving.promise);
   render(
     <Dialog route={PLAIN_ROUTE} title={screenCopy.debt.add} triggerLabel={screenCopy.debt.add}>
       {(close) => (
@@ -176,7 +172,7 @@ test('locks a dialog form while it saves', async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
   const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
-  const form = dialog.querySelector('form') ?? dialog;
+  const form = required(dialog.querySelector('form'));
   fireEvent.submit(form);
   fireEvent.submit(form);
   expect(saved).toHaveBeenCalledOnce();
@@ -193,7 +189,7 @@ test('locks a dialog form while it saves', async () => {
   );
   fireEvent.keyDown(dialog, { key: 'Escape' });
   expect(screen.getByRole('dialog', { name: screenCopy.debt.add })).toBeVisible();
-  finish();
+  saving.resolve(null);
   await waitFor(() => {
     expect(form).not.toHaveAttribute('aria-busy');
   });

@@ -43,8 +43,8 @@ test('keeps a compressed file for the members of the group and hands it back', a
   });
   const file = await importFile(ports, owner, group.id, fileId);
   expect(file.fileName).toBe('lista-to.csv');
-  expect([...file.content]).toEqual(GZIP_HEAD);
-  await expect(keptImportFileIds(ports, group.id)).resolves.toEqual([fileId]);
+  expect([...file.content]).toStrictEqual(GZIP_HEAD);
+  await expect(keptImportFileIds(ports, group.id)).resolves.toStrictEqual([fileId]);
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(importFile(ports, stranger, group.id, fileId)).rejects.toThrow(AbsentResourceError);
   await expect(importFile(ports, owner, group.id, 'other')).rejects.toThrow(AbsentResourceError);
@@ -73,13 +73,13 @@ test('lets a file go after 90 days and removes it at the next upload', async () 
   });
   const later = laterPorts(ports, OLD_FILE_AGE_IN_DAYS);
   await expect(importFile(later, owner, group.id, oldId)).rejects.toThrow(AbsentResourceError);
-  await expect(keptImportFileIds(later, group.id)).resolves.toEqual([]);
+  await expect(keptImportFileIds(later, group.id)).resolves.toStrictEqual([]);
   const newId = await keepImportFile(later, owner, group.id, {
     content: gzip(),
     fileName: 'b.csv',
   });
   await expect(importFile(ports, owner, group.id, oldId)).rejects.toThrow(AbsentResourceError);
-  await expect(keptImportFileIds(later, group.id)).resolves.toEqual([newId]);
+  await expect(keptImportFileIds(later, group.id)).resolves.toStrictEqual([newId]);
   expect(retentionStart('2026-12-11T00:00:00.000Z')).toBe('2026-09-12T00:00:00.000Z');
 });
 
@@ -101,9 +101,6 @@ test('names the kept file in the import record and drops an unknown one', async 
   const activities = await recentActivities(ports, group.id, RECENT_COUNT);
   const runs = activities
     .filter((activity) => activity.kind === ActivityKind.LIST_IMPORTED)
-    .map((activity) => activity.detail.fileId ?? '');
-  expect(runs.toSorted((one, other) => String(one).localeCompare(String(other)))).toEqual([
-    '',
-    fileId,
-  ]);
+    .map((activity) => activity.detail.fileId);
+  expect(new Set(runs)).toStrictEqual(new Set([undefined, fileId]));
 });

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { StoredDebt } from '#source/application/ports';
+import type { StoredDebt } from '#source/application/stored-records';
 import { debtGroups, recordDebt, removeDebt } from '#source/application/debts';
 import { answerChecklistItem } from '#source/application/diligence';
 import { showLot } from '#source/application/scenario-editing';
@@ -37,7 +37,7 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
   expect(after.analysis.evaluation.result).toMatchObject({ profitInCents: 2_160_911 });
   expect(after.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.CHECK_PROPERTY_TAX);
   expect(after.analysis.uncoveredReviews).toContain(DealAssumption.DEBT_PAYER);
-  expect(after.debtGroups).toEqual([
+  expect(after.debtGroups).toStrictEqual([
     {
       debts: [
         {
@@ -71,18 +71,24 @@ test('closes the property tax task when the checklist says the tax was checked',
 });
 
 test('groups the debts by the year the group bought the lot', () => {
-  const stored = (identifier: string, year: number | null): StoredDebt => ({
-    debt: sampleDebt({ year }),
-    id: identifier,
-  });
   const groups = debtGroups(
-    [stored('later', TAX_YEAR + 1), stored('earlier', TAX_YEAR - 1), stored('undated', null)],
+    [
+      storedDebt('later', TAX_YEAR + 1),
+      storedDebt('earlier', TAX_YEAR - 1),
+      storedDebt('undated', null),
+    ],
     TAX_YEAR,
     null,
   );
-  expect(groups.map((group) => [group.period, group.debts.map((entry) => entry.id)])).toEqual([
-    [DebtPeriod.BEFORE_ACQUISITION, ['earlier']],
-    [DebtPeriod.AFTER_ACQUISITION, ['later']],
-    [DebtPeriod.WITHOUT_YEAR, ['undated']],
-  ]);
+  expect(groups.map((group) => [group.period, group.debts.map((entry) => entry.id)])).toStrictEqual(
+    [
+      [DebtPeriod.BEFORE_ACQUISITION, ['earlier']],
+      [DebtPeriod.AFTER_ACQUISITION, ['later']],
+      [DebtPeriod.WITHOUT_YEAR, ['undated']],
+    ],
+  );
 });
+
+function storedDebt(identifier: string, year: number | null): StoredDebt {
+  return { debt: sampleDebt({ year }), id: identifier };
+}

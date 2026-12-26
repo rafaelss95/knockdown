@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { listingPageSource, pageText } from '#source/adapters/listing/listing-page';
+import { required } from '#tests/support/required';
 
 const HUGE_PAGE_LENGTH = 3_000_000;
 const MAXIMUM_PAGE_LENGTH = 400_000;
@@ -33,43 +34,43 @@ test('turns a page into lines of text, with its meta tags and without scripts', 
 });
 
 test('reads a page through fetch and gives up on errors and refusals', async () => {
-  const fetcher = vi.fn<typeof fetch>(async () => htmlResponse(PAGE));
+  const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(htmlResponse(PAGE)));
   await expect(listingPageSource(fetcher).text('https://example.test/item')).resolves.toContain(
     'Cidade Exemplo/TO',
   );
-  const refused = vi.fn<typeof fetch>(async () => new Response('', { status: 403 }));
+  const refused = vi.fn<typeof fetch>(() => Promise.resolve(new Response('', { status: 403 })));
   await expect(listingPageSource(refused).text('https://example.test/item')).resolves.toBeNull();
-  const broken = vi.fn<typeof fetch>(async () => {
-    throw new TypeError('offline');
-  });
+  const broken = vi.fn<typeof fetch>(() => Promise.reject(new TypeError('offline')));
   await expect(listingPageSource(broken).text('https://example.test/item')).resolves.toBeNull();
 });
 
 test('follows a redirect only to a public address and reads only a page', async () => {
-  const redirected = vi.fn<typeof fetch>(async (address) =>
-    typeof address === 'string' && address.endsWith('/old')
-      ? new Response(null, { headers: { Location: '/item' }, status: MOVED_STATUS })
-      : htmlResponse(PAGE),
-  );
+  const answers = [
+    new Response(null, { headers: { Location: '/item' }, status: MOVED_STATUS }),
+    htmlResponse(PAGE),
+  ];
+  const redirected = vi.fn<typeof fetch>(() => Promise.resolve(required(answers.shift())));
   await expect(listingPageSource(redirected).text('https://example.test/old')).resolves.toContain(
     'Cidade Exemplo/TO',
   );
   for (const location of PRIVATE_ADDRESSES) {
-    const inward = vi.fn<typeof fetch>(
-      async () => new Response(null, { headers: { Location: location }, status: MOVED_STATUS }),
+    const inward = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        new Response(null, { headers: { Location: location }, status: MOVED_STATUS }),
+      ),
     );
     await expect(listingPageSource(inward).text('https://example.test/old')).resolves.toBeNull();
     expect(inward).toHaveBeenCalledOnce();
   }
-  const image = vi.fn<typeof fetch>(
-    async () => new Response(PAGE, { headers: { 'Content-Type': 'image/png' } }),
+  const image = vi.fn<typeof fetch>(() =>
+    Promise.resolve(new Response(PAGE, { headers: { 'Content-Type': 'image/png' } })),
   );
   await expect(listingPageSource(image).text('https://example.test/item')).resolves.toBeNull();
 });
 
 test('stops reading a page past its maximum size', async () => {
-  const huge = vi.fn<typeof fetch>(async () =>
-    htmlResponse(`<p>${'a'.repeat(HUGE_PAGE_LENGTH)}</p>`),
+  const huge = vi.fn<typeof fetch>(() =>
+    Promise.resolve(htmlResponse(`<p>${'a'.repeat(HUGE_PAGE_LENGTH)}</p>`)),
   );
   const text = await listingPageSource(huge).text('https://example.test/item');
   expect(text?.length).toBeLessThanOrEqual(MAXIMUM_PAGE_LENGTH);

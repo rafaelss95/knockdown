@@ -8,6 +8,7 @@ import { startingWith, typeInto } from '#tests/client/controls';
 import { HeldObserver, reachListEnd } from '#tests/client/held-observer';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
+import { required } from '#tests/support/required';
 
 const ENTRIES_AFTER_JUMP_COUNT = 2;
 const LIST_HEIGHT_IN_PIXELS = 2000;
@@ -26,16 +27,15 @@ async function openScrolledLots(): Promise<HTMLElement> {
 }
 
 async function openHouse(): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole('link', { name: startingWith(propertyKindLabel(PropertyKind.HOUSE)) }),
-  );
+  const houseName = startingWith(propertyKindLabel(PropertyKind.HOUSE));
+  fireEvent.click(await screen.findByRole('link', { name: houseName }));
   await waitFor(() => {
-    expect(window.location.pathname).toMatch(/^\/opportunities\//u);
+    expect(location.pathname).toMatch(/^\/opportunities\//u);
   });
 }
 
 async function goBackToLots(entryCount = 1): Promise<void> {
-  window.history.go(-entryCount);
+  history.go(-entryCount);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
 }
 
@@ -95,15 +95,15 @@ test('goes back to the place the list had before its search changed', async () =
   typeInto(screen.getByRole('searchbox', { name: screenCopy.filter.search }), SEARCH_TEXT);
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
   await waitFor(() => {
-    expect(window.location.search).toContain(SEARCH_TEXT);
+    expect(location.search).toContain(SEARCH_TEXT);
   });
   expect(scroller.scrollTop).toBe(LIST_PLACE);
   scrollTo(scroller, LOT_PLACE);
-  window.history.back();
+  history.back();
   await waitFor(() => {
     expect(scroller.scrollTop).toBe(LIST_PLACE);
   });
-  expect(window.location.search).not.toContain(SEARCH_TEXT);
+  expect(location.search).not.toContain(SEARCH_TEXT);
 });
 
 test('still brings the place back when a dialog opens while the list loads', async () => {
@@ -136,9 +136,9 @@ test('leaves the place to the browser when a link jumps to a part of the screen'
   });
   fireEvent.click(screen.getByRole('link', { name: copy.app.skipLink }));
   await waitFor(() => {
-    expect(window.location.hash).toBe('#content');
+    expect(location.hash).toBe('#content');
   });
-  fireEvent.popState(window);
+  fireEvent.popState(required(document.defaultView));
   expect(scroller.scrollTop).toBe(0);
   scrollTo(scroller, LOT_PLACE);
   await goBackToLots(ENTRIES_AFTER_JUMP_COUNT);

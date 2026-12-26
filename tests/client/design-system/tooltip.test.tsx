@@ -11,11 +11,11 @@ import { shownTooltip } from '#tests/client/controls';
 const CLOSE_DELAY_IN_MILLISECONDS = 100;
 const MINUTE_IN_MILLISECONDS = 60_000;
 const OPEN_DELAY_IN_MILLISECONDS = 150;
-let testStartInMilliseconds = Date.now();
+const clock = { startInMilliseconds: Date.now() };
 
 beforeEach(() => {
-  testStartInMilliseconds += MINUTE_IN_MILLISECONDS;
-  vi.useFakeTimers({ now: testStartInMilliseconds, shouldAdvanceTime: true });
+  clock.startInMilliseconds += MINUTE_IN_MILLISECONDS;
+  vi.useFakeTimers({ now: clock.startInMilliseconds, shouldAdvanceTime: true });
 });
 
 afterEach(() => {
@@ -73,9 +73,9 @@ test('keeps the first Escape for the tooltip and passes the next one on', async 
   keys.length = 0;
   fireEvent.keyDown(button, { key: 'Escape' });
   await tooltipClosed();
-  expect(keys).toEqual([]);
+  expect(keys).toStrictEqual([]);
   fireEvent.keyDown(button, { key: 'Escape' });
-  expect(keys).toEqual(['Escape']);
+  expect(keys).toStrictEqual(['Escape']);
   document.removeEventListener('keydown', onKeyDown);
 });
 
@@ -116,9 +116,9 @@ test('opens for a pen, which has no other way to read the name', async () => {
 });
 
 test('keeps the page when the file of the tooltip fails to load', async () => {
-  vi.doMock(import('#source/client/design-system/tooltip-popup'), async () => {
-    throw new TypeError('offline');
-  });
+  vi.doMock(import('#source/client/design-system/tooltip-popup'), () =>
+    Promise.reject(new TypeError('offline')),
+  );
   const button = shownButton();
   onKey(button, () => {
     button.focus();

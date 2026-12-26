@@ -1,8 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { castVote } from '#source/application/votes';
-import { copy, problemTexts } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { formatMoney } from '#source/client/format';
+import {
+  approvedCeilingText,
+  ceilingProposalText,
+  ceilingVoteText,
+} from '#source/client/texts/decision-texts';
 import {
   bidProgressStatusLabel,
   decisionSubjectLabel,
@@ -12,15 +17,11 @@ import {
   roleLabel,
   shareModeLabel,
 } from '#source/client/texts/group-labels';
+import { editMemberText } from '#source/client/texts/group-texts';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import {
-  approvedCeilingText,
-  ceilingProposalText,
-  ceilingVoteText,
-  editMemberText,
-  entryCountText,
-  moveLotsTitle,
-} from '#source/client/texts/sentences';
+import { moveLotsTitle } from '#source/client/texts/selection-texts';
+import { entryCountText } from '#source/client/texts/sentences';
 import { BidProgressStatus } from '#source/domain/bid';
 import { DecisionOutcome, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import { GroupProblem, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
@@ -38,6 +39,7 @@ import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { panelSection } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
+import { required } from '#tests/support/required';
 
 const ACTIVITY_ENTRY_COUNT = 21;
 const CEILING_IN_CENTS = 5_642_589;
@@ -66,8 +68,10 @@ function appHeader(): HTMLElement {
 
 async function auctionVoteShown(tone: string): Promise<void> {
   await waitFor(() => {
-    const auction = within(panelSection(screenCopy.decision.voting))
-      .getByText(decisionSubjectLabel(DecisionSubject.ENTER_AUCTION), { selector: '.text' })
+    const votingPanel = panelSection(screenCopy.decision.voting);
+    const enterAuctionLabel = decisionSubjectLabel(DecisionSubject.ENTER_AUCTION);
+    const auction = within(votingPanel)
+      .getByText(enterAuctionLabel, { selector: '.text' })
       .closest('li');
     expect(
       within(auction ?? document.body)
@@ -76,6 +80,7 @@ async function auctionVoteShown(tone: string): Promise<void> {
     ).toHaveAttribute('data-tone', tone);
   });
 }
+
 test('shows the deal of the group with the pocket limits, tasks, and records', async () => {
   await openReferenceLot();
   const deal = panelSection(screenCopy.deal.title);
@@ -96,13 +101,13 @@ test('shows the deal of the group with the pocket limits, tasks, and records', a
   await expect(
     within(simulation).findByRole('heading', { name: screenCopy.scenario.simulationResult }),
   ).resolves.toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.keyDown(simulation, { key: 'Escape' });
   await dialogClosed();
   expect(panelSection(screenCopy.task.title)).toHaveTextContent(screenCopy.task.reason);
   expect(panelSection(copy.common.history)).toHaveTextContent('list.csv');
   expect(panelSection(copy.lot.activity)).toHaveTextContent(entryCountText(ACTIVITY_ENTRY_COUNT));
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('joins the deal, sets the shares, and changes a member', async () => {
@@ -113,13 +118,13 @@ test('joins the deal, sets the shares, and changes a member', async () => {
   const edit = await within(panelSection(screenCopy.deal.title)).findByRole('button', {
     name: editMemberText(OWNER_NAME),
   });
-  const form = await openDialog(edit.closest('li') ?? document.body, editMemberText(OWNER_NAME));
+  const form = await openDialog(required(edit.closest('li')), editMemberText(OWNER_NAME));
   typeInto(
     within(form).getByLabelText(moneyLabel(screenCopy.deal.maximumContribution)),
     '40.000,00',
   );
   await chooseOption(within(form).getByLabelText(screenCopy.member.role), copy.bid.bidder);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
@@ -145,7 +150,7 @@ test('joins the deal, sets the shares, and changes a member', async () => {
       groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL),
     );
   });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('records the purchase structure and a vote to enter the auction', async () => {
@@ -164,25 +169,22 @@ test('records the purchase structure and a vote to enter the auction', async () 
   expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(
     purchaseStructureLabel(PurchaseStructure.COMPANY),
   );
-  const auctionVote = within(panelSection(screenCopy.decision.voting)).getByRole('group', {
-    name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
-  });
+  const votingPanel = panelSection(screenCopy.decision.voting);
+  const enterAuctionLabel = decisionSubjectLabel(DecisionSubject.ENTER_AUCTION);
+  const auctionVote = within(votingPanel).getByRole('group', { name: enterAuctionLabel });
   fireEvent.click(within(auctionVote).getByRole('button', { name: screenCopy.decision.voteFor }));
   await auctionVoteShown('success');
   fireEvent.click(
-    within(
-      within(panelSection(screenCopy.decision.voting)).getByRole('group', {
-        name: decisionSubjectLabel(DecisionSubject.ENTER_AUCTION),
-      }),
-    ).getByRole('button', { name: screenCopy.decision.voteAgainst }),
+    within(within(votingPanel).getByRole('group', { name: enterAuctionLabel })).getByRole(
+      'button',
+      { name: screenCopy.decision.voteAgainst },
+    ),
   );
   await auctionVoteShown('danger');
-  expect(panelSection(screenCopy.decision.voting)).toHaveTextContent(
-    outcomeLabel(DecisionOutcome.REJECTED),
-  );
+  expect(votingPanel).toHaveTextContent(outcomeLabel(DecisionOutcome.REJECTED));
 });
 
-test('asks to confirm a placed bid, records it, and changes or removes it', async () => {
+test('asks to confirm a placed bid and records it', async () => {
   await openReferenceLot();
   const bids = await openDialog(panelSection(copy.bid.lotTitle), copy.bid.record);
   typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), 'muito');
@@ -192,14 +194,14 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), ',');
   fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
   await expect(within(bids).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['bid-deposit'] ?? '',
+    required(problemTexts['bid-deposit']),
   );
   typeInto(within(bids).getByLabelText(DEPOSIT_LABEL), '5.000,00');
   await savedAsPlaced(bids);
   const confirmation = await within(bids).findByRole('group');
   expect(confirmation).toHaveTextContent('R$ 78.556,78');
   expect(confirmation).toHaveTextContent(`${copy.bid.deposit} R$ 5.000,00`);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(confirmation).getByRole('button', { name: copy.bid.cancel }));
   await within(bids).findByLabelText(DEPOSIT_LABEL);
   await savedAsPlaced(bids);
@@ -212,6 +214,21 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
       bidProgressStatusLabel(BidProgressStatus.PLACED),
     );
   });
+});
+
+async function placeBid(): Promise<void> {
+  const bids = await openDialog(panelSection(copy.bid.lotTitle), copy.bid.record);
+  await savedAsPlaced(bids);
+  fireEvent.click(
+    within(await within(bids).findByRole('group')).getByRole('button', { name: copy.bid.confirm }),
+  );
+  await dialogClosed();
+  await screen.findByRole('button', { name: bidProgressStatusLabel(BidProgressStatus.OUTBID) });
+}
+
+test('changes the progress status of a placed bid and removes it', async () => {
+  await openReferenceLot();
+  await placeBid();
   fireEvent.click(
     within(panelSection(copy.bid.lotTitle)).getByRole('button', {
       name: bidProgressStatusLabel(BidProgressStatus.OUTBID),
@@ -226,7 +243,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
     within(panelSection(copy.bid.lotTitle)).getByRole('button', { name: copy.action.remove }),
   );
   const removal = await screen.findByRole('alertdialog', { name: copy.bid.remove });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(removal).toHaveTextContent(copy.bid.removeText);
   const confirmRemoval = within(removal).getByRole('button', { name: copy.action.confirm });
   await waitFor(() => {
@@ -236,7 +253,7 @@ test('asks to confirm a placed bid, records it, and changes or removes it', asyn
   await waitFor(() => {
     expect(within(panelSection(copy.bid.lotTitle)).queryByRole('listitem')).toBeNull();
   });
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('records a planned bid and moves the card by hand', async () => {
@@ -253,7 +270,7 @@ test('records a planned bid and moves the card by hand', async () => {
   const move = await openDialog(panelSection(copy.funnel.stage), moveLotsTitle(1));
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['same-column'] ?? '',
+    required(problemTexts['same-column']),
   );
   await chooseOption(within(move).getByLabelText(copy.funnel.stage), copy.funnel.laneAnalysis);
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
@@ -265,27 +282,31 @@ test('records a planned bid and moves the card by hand', async () => {
 
 test('votes on the group ceiling and shows it frozen once everyone approves', async () => {
   const { opportunity, people, ports } = await referenceDeal();
-  const [, second, third] = people;
-  if (second == null || third == null) {
-    throw new RangeError('the deal needs three people');
-  }
-  await castVote(ports, second, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
-  await castVote(ports, third, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
+  const second = required(people[1]);
+  const third = required(people[2]);
+  await castVote(ports, second, opportunity.id, {
+    choice: VoteChoice.FOR,
+    subject: DecisionSubject.SET_CEILING,
+  });
+  await castVote(ports, third, opportunity.id, {
+    choice: VoteChoice.FOR,
+    subject: DecisionSubject.SET_CEILING,
+  });
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/opportunities/${opportunity.id}`);
   await screen.findByRole('heading', { level: 1 });
+  const ceilingText = formatMoney(CEILING_IN_CENTS);
   const ceilingVote = await screen.findByRole(
     'group',
-    { name: ceilingVoteText(formatMoney(CEILING_IN_CENTS)) },
+    { name: ceilingVoteText(ceilingText) },
     { timeout: PAGE_TIMEOUT_IN_MILLISECONDS },
   );
-  expect(panelSection(screenCopy.decision.voting)).toHaveTextContent(
-    asShown(ceilingProposalText(formatMoney(CEILING_IN_CENTS))),
-  );
+  const votingPanel = panelSection(screenCopy.decision.voting);
+  expect(votingPanel).toHaveTextContent(asShown(ceilingProposalText(ceilingText)));
   fireEvent.click(within(ceilingVote).getByRole('button', { name: screenCopy.decision.voteFor }));
   await expect(
-    within(panelSection(screenCopy.decision.voting)).findByText(
-      withAnyShortDate((date) => asShown(approvedCeilingText(formatMoney(CEILING_IN_CENTS), date))),
+    within(votingPanel).findByText(
+      withAnyShortDate((date) => asShown(approvedCeilingText(ceilingText, date))),
     ),
   ).resolves.toBeVisible();
 });

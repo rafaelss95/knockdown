@@ -26,8 +26,8 @@ export function hasCaixaHeader(text: string): boolean {
 }
 
 export function readCaixaRows(
-  headLines: readonly string[],
-  lines: readonly string[],
+  headLines: ReadonlyArray<string>,
+  lines: ReadonlyArray<string>,
   firstLineNumber: number,
 ): CaixaList {
   const headerIndex = headLines.findIndex((line) => isHeader(line));
@@ -74,7 +74,7 @@ function cells(line: string): string[] {
 }
 
 function rowProblem(
-  row: readonly string[],
+  row: ReadonlyArray<string>,
   columns: ReadonlyMap<string, number>,
 ): RowProblem | null {
   if (identifierOf(row, columns).length === 0) {
@@ -86,23 +86,23 @@ function rowProblem(
   return null;
 }
 
-function identifierOf(row: readonly string[], columns: ReadonlyMap<string, number>): string {
+function identifierOf(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): string {
   return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(/\D/gu, '');
 }
 
-function stateOf(row: readonly string[], columns: ReadonlyMap<string, number>): string {
+function stateOf(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): string {
   return cellOf(row, columns, CaixaColumn.STATE).toUpperCase();
 }
 
 function cellOf(
-  row: readonly string[],
+  row: ReadonlyArray<string>,
   columns: ReadonlyMap<string, number>,
   column: CaixaColumn,
 ): string {
   return row[columns.get(column) ?? -1] ?? '';
 }
 
-function lotFrom(row: readonly string[], columns: ReadonlyMap<string, number>): Lot {
+function lotFrom(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): Lot {
   const read = (column: CaixaColumn): string => cellOf(row, columns, column);
   const description = read(CaixaColumn.DESCRIPTION);
   const normalizedDescription = normalizedPlaceName(description);
@@ -191,9 +191,9 @@ function wholeNumber(description: string, pattern: RegExp): number | null {
 }
 
 export type CaixaList = {
-  lots: readonly Lot[];
+  lots: ReadonlyArray<Lot>;
   problem: ListProblem | null;
-  rejectedRows: readonly RejectedRow[];
+  rejectedRows: ReadonlyArray<RejectedRow>;
 };
 
 export type RejectedRow = { lineNumber: number; problem: RowProblem };

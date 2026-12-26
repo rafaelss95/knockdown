@@ -18,14 +18,14 @@ test('signs the development person in only on localhost', async () => {
     DATABASE: sqliteDatabase(),
     DEVELOPMENT_EMAIL: 'owner@example.test',
   };
-  const context = { waitUntil: () => null };
+  const context = { waitUntil: (): null => null };
   const local = await worker.fetch(new Request(LOCAL_URL), environment, context);
   const remote = await worker.fetch(
     new Request('https://knockdown.example.test/api/groups'),
     environment,
     context,
   );
-  expect({ local: local.status, remote: remote.status }).toEqual({
+  expect({ local: local.status, remote: remote.status }).toStrictEqual({
     local: HttpResponseStatus.OK,
     remote: HttpResponseStatus.UNAUTHORIZED,
   });
@@ -49,19 +49,19 @@ test('refuses everyone when Access is not configured and needs a token when it i
 });
 
 test('reads only identified keys from the team key set', async () => {
-  const fetchKeys = keyFetcher(async () =>
-    Response.json({ keys: [{ kid: 'one', kty: 'RSA' }, { kty: 'RSA' }, null] }),
+  const fetchKeys = keyFetcher(() =>
+    Promise.resolve(Response.json({ keys: [{ kid: 'one', kty: 'RSA' }, { kty: 'RSA' }, null] })),
   );
-  await expect(fetchKeys(KEYS_URL)).resolves.toEqual([{ kid: 'one', kty: 'RSA' }]);
+  await expect(fetchKeys(KEYS_URL)).resolves.toStrictEqual([{ kid: 'one', kty: 'RSA' }]);
 });
 
 test('reports the Access keys as unavailable when they cannot be read', async () => {
   const failures = [
-    keyFetcher(async () => Response.json({ keys: 'none' })),
-    keyFetcher(async () => new Response('busy', { status: HttpResponseStatus.OUT_OF_SERVICE })),
-    keyFetcher(async () => {
-      throw new TypeError('network down');
-    }),
+    keyFetcher(() => Promise.resolve(Response.json({ keys: 'none' }))),
+    keyFetcher(() =>
+      Promise.resolve(new Response('busy', { status: HttpResponseStatus.OUT_OF_SERVICE })),
+    ),
+    keyFetcher(() => Promise.reject(new TypeError('network down'))),
   ];
   for (const fetchKeys of failures) {
     await expect(fetchKeys(KEYS_URL)).rejects.toThrow(AccessKeysFetchError);
@@ -79,13 +79,11 @@ test('builds the Access check once for every request of a Worker', () => {
 
 test('answers in JSON when the Access keys cannot be read', async () => {
   const response = await handleRequest(new Request(LOCAL_URL), {
-    authenticate: async () => {
-      throw new AccessKeysFetchError('busy');
-    },
+    authenticate: () => Promise.reject(new AccessKeysFetchError('busy')),
     ports: testPorts(),
   });
   expect(response.status).toBe(HttpResponseStatus.OUT_OF_SERVICE);
-  await expect(response.json()).resolves.toEqual({ problems: [ApiProblem.FAILED] });
+  await expect(response.json()).resolves.toStrictEqual({ problems: [ApiProblem.FAILED] });
 });
 
 test('runs the daily job from the cron trigger', async () => {
@@ -99,15 +97,15 @@ test('runs the daily job from the cron trigger', async () => {
       },
     },
   );
-  await expect(Promise.all(waited)).resolves.toEqual([{ failures: [] }]);
+  await expect(Promise.all(waited)).resolves.toStrictEqual([{ failures: [] }]);
 });
 
 test('e-mails the summary only when the binding and the sender exist', async () => {
   const sent: string[] = [];
   const binding = {
-    send: async (message: EmailRecipient): Promise<null> => {
+    send: (message: EmailRecipient): Promise<null> => {
       sent.push(message.to);
-      return null;
+      return Promise.resolve(null);
     },
   };
   const mail = {
@@ -124,7 +122,7 @@ test('e-mails the summary only when the binding and the sender exist', async () 
     DIGEST_SENDER: 'knockdown@example.test',
   });
   await expect(configured.ports.notifier.sendDigest(mail)).resolves.toBe(1);
-  expect(sent).toEqual(['owner@example.test']);
+  expect(sent).toStrictEqual(['owner@example.test']);
 });
 
 type EmailRecipient = { to: string };

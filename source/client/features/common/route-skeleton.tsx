@@ -77,7 +77,7 @@ function listVariant(view: ListView): SkeletonVariant {
 
 export function storedShape(key: string): Partial<SkeletonShape> | null {
   try {
-    const stored = window.localStorage.getItem(key);
+    const stored = localStorage.getItem(key);
     return stored == null ? null : shapeFrom(JSON.parse(stored));
   } catch {
     return null;
@@ -88,7 +88,16 @@ function shapeFrom(value: unknown): Partial<SkeletonShape> | null {
   if (typeof value !== 'object' || value == null) {
     return null;
   }
-  const record: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(value));
+  const record: SavedRecord = Object.fromEntries(Object.entries(value));
+  return {
+    ...savedCounts(record),
+    ...savedFlags(record),
+    ...savedSections(record.sections),
+    ...savedVariant(record.variant),
+  };
+}
+
+function savedCounts(record: SavedRecord): Partial<SkeletonShape> {
   const shape: Partial<SkeletonShape> = {};
   for (const name of ['columnCount', 'rowCount'] as const) {
     const count = record[name];
@@ -96,28 +105,35 @@ function shapeFrom(value: unknown): Partial<SkeletonShape> | null {
       shape[name] = count;
     }
   }
+  return shape;
+}
+
+function savedFlags(record: SavedRecord): Partial<SkeletonShape> {
+  const shape: Partial<SkeletonShape> = {};
   for (const name of ['hasActions', 'hasBreadcrumb', 'hasDetails', 'hasSubtitle'] as const) {
     const flag = record[name];
     if (typeof flag === 'boolean') {
       shape[name] = flag;
     }
   }
-  const { sections, variant } = record;
-  const knownVariant = typeof variant === 'string' ? enumValue(skeletonVariants, variant) : null;
-  if (knownVariant != null) {
-    shape.variant = knownVariant;
-  }
-  if (Array.isArray(sections)) {
-    const items: readonly unknown[] = sections;
-    const knownSections = items.flatMap((section) => {
-      const known = typeof section === 'string' ? enumValue(skeletonSections, section) : null;
-      return known == null ? [] : [known];
-    });
-    if (knownSections.length === items.length) {
-      shape.sections = knownSections;
-    }
-  }
   return shape;
+}
+
+function savedVariant(variant: unknown): Partial<SkeletonShape> {
+  const known = typeof variant === 'string' ? enumValue(skeletonVariants, variant) : null;
+  return known == null ? {} : { variant: known };
+}
+
+function savedSections(sections: unknown): Partial<SkeletonShape> {
+  if (!Array.isArray(sections)) {
+    return {};
+  }
+  const items: ReadonlyArray<unknown> = sections;
+  const known = items.flatMap((section) => {
+    const found = typeof section === 'string' ? enumValue(skeletonSections, section) : null;
+    return found == null ? [] : [found];
+  });
+  return known.length === items.length ? { sections: known } : {};
 }
 
 export type RouteShape = {
@@ -127,3 +143,5 @@ export type RouteShape = {
 };
 
 type RouteListSkeletonProps = { view: ListView };
+
+type SavedRecord = Readonly<Record<string, unknown>>;

@@ -1,41 +1,49 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { ApiCallError } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openDialog, typeInto } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { reportedErrors } from '#tests/client/reported-errors';
 
 function endSession(): void {
-  window.sessionStorage.setItem('signInReloadAt', String(Date.now()));
-  vi.stubGlobal('fetch', async () => Response.json({ problems: ['signed-out'] }, { status: 401 }));
+  sessionStorage.setItem('signInReloadAt', String(Date.now()));
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(Response.json({ problems: ['signed-out'] }, { status: 401 })),
+  );
 }
 
 test('shows the failure and tries the call again when the person asks', async () => {
   const worker = serveLocalWorker();
+  const reported = reportedErrors();
   const working = fetch;
-  vi.stubGlobal('fetch', async () => {
-    throw new TypeError('offline');
-  });
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
   openApplication('/groups');
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.app.failedTitle);
+  await waitFor(() => {
+    expect(reported).toStrictEqual([expect.any(ApiCallError)]);
+  });
   expect(within(appBar()).getByRole('navigation')).toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   vi.stubGlobal('fetch', working);
   fireEvent.click(screen.getByRole('button', { name: copy.action.tryAgain }));
   await expect(screen.findByText(copy.group.empty)).resolves.toBeVisible();
-  expect(worker.requests).toEqual(['GET /api/groups']);
+  expect(worker.requests).toStrictEqual(['GET /api/groups']);
 });
 
 test.each(['/', '/groups'])(
   'asks the person to sign in at %s when the session ended',
   async (path) => {
     serveLocalWorker();
+    const reported = reportedErrors();
     endSession();
     openApplication(path);
     await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.account.signInTitle);
+    expect(reported.every((error) => error instanceof ApiCallError)).toBe(true);
     expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(markupProblems(document.body.innerHTML)).toEqual([]);
+    expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   },
 );
 
@@ -59,10 +67,12 @@ test('tells the person the session expired after a call had worked', async () =>
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
   await worker.answered();
   cleanup();
+  const reported = reportedErrors();
   endSession();
   openApplication('/groups');
   const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent(copy.account.sessionExpiredTitle);
+  expect(reported.every((error) => error instanceof ApiCallError)).toBe(true);
   expect(within(alert).getByRole('button', { name: copy.account.signInWithGoogle })).toBeVisible();
 });
 

@@ -8,7 +8,7 @@ const viaCepKeys: AddressKeys = {
   state: 'uf',
   street: 'logradouro',
 };
-const postalCodeProviders: readonly PostalCodeProvider[] = [
+const postalCodeProviders: ReadonlyArray<PostalCodeProvider> = [
   { keys: viaCepKeys, url: (digits) => `https://viacep.com.br/ws/${digits}/json/` },
   {
     keys: { city: 'city', neighborhood: 'neighborhood', state: 'state', street: 'street' },
@@ -67,7 +67,7 @@ function addressFrom(body: unknown, keys: AddressKeys): PostalAddress | null {
 }
 
 function fieldText(body: unknown, key: string): string {
-  if (typeof body !== 'object' || body === null || !(key in body)) {
+  if (typeof body !== 'object' || body == null || !(key in body)) {
     return '';
   }
   const value: unknown = Reflect.get(body, key);

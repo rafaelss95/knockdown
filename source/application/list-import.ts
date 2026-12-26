@@ -1,16 +1,13 @@
 import type { InferOutput } from 'valibot';
 import { number, object } from 'valibot';
+import type { ImportChanges, ListingChange, Ports, VersionRecord } from '#source/application/ports';
 import type {
   Activity,
-  ImportChanges,
-  ListingChange,
   LotVersion,
   Opportunity,
   Person,
-  Ports,
   PurchaseGroup,
-  VersionRecord,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import type { Lot, LotField } from '#source/domain/lot';
 import { requireGroup } from '#source/application/access';
 import { automaticActivity } from '#source/application/funnel-automation';
@@ -32,8 +29,7 @@ export async function importListPart(
   ports: Ports,
   actor: Person,
   groupId: string,
-  lots: readonly Lot[],
-  origin: string,
+  { lots, origin }: ListPart,
 ): Promise<ImportSummary> {
   const group = await requireGroup(ports, actor.id, groupId);
   const opportunities = await ports.opportunities.forSourceIdentifiers(
@@ -73,7 +69,7 @@ async function startImport(
   ports: Ports,
   actor: Person,
   origin: string,
-  opportunities: readonly Opportunity[],
+  opportunities: ReadonlyArray<Opportunity>,
 ): Promise<ImportWork> {
   const opportunityIds = opportunities.map((opportunity) => opportunity.id);
   const fieldRecords = await ports.lotFields.forOpportunities(opportunityIds);
@@ -115,7 +111,7 @@ function emptyWork(
   };
 }
 
-function readLots(work: ImportWork, group: PurchaseGroup, lots: readonly Lot[]): void {
+function readLots(work: ImportWork, group: PurchaseGroup, lots: ReadonlyArray<Lot>): void {
   for (const lot of lots) {
     const known = work.known.get(sourceKey(lot));
     if (known != null) {
@@ -151,14 +147,22 @@ function updateLot(work: ImportWork, known: KnownLot, lot: Lot): void {
   const changes = lotChanges(known.latestLot, lot);
   if (changes.length === 0) {
     if (!opportunity.isInLatestList) {
-      relist(work, known, opportunity.lot, known.latestLot, work.ports.clock());
+      relist(work, known, {
+        latestLot: known.latestLot,
+        lot: opportunity.lot,
+        updatedAt: work.ports.clock(),
+      });
     }
     work.outcomes.push(LotOutcome.UNCHANGED);
     return;
   }
   const now = work.ports.clock();
   const reportedFields = changes.filter((field) => !known.confirmed.includes(field));
-  relist(work, known, mergeReportedLot(opportunity.lot, lot, reportedFields), lot, now);
+  relist(work, known, {
+    latestLot: lot,
+    lot: mergeReportedLot(opportunity.lot, lot, reportedFields),
+    updatedAt: now,
+  });
   work.versions.push({
     opportunityId: opportunity.id,
     version: versionOf(work, lot, changes, now),
@@ -175,9 +179,7 @@ function updateLot(work: ImportWork, known: KnownLot, lot: Lot): void {
 function relist(
   work: ImportWork,
   known: KnownLot,
-  lot: Lot,
-  latestLot: Lot,
-  updatedAt: string,
+  { latestLot, lot, updatedAt }: ListedAgain,
 ): void {
   const opportunity = { ...known.opportunity, isInLatestList: true, lot, updatedAt };
   work.listingChanges.set(opportunity.id, {
@@ -196,7 +198,7 @@ function relist(
 
 function delistLots(
   work: ImportWork,
-  opportunities: readonly Opportunity[],
+  opportunities: ReadonlyArray<Opportunity>,
   states: ReadonlySet<string>,
   listed: ReadonlySet<string>,
 ): void {
@@ -238,7 +240,7 @@ function listActivity(work: ImportWork, groupId: string, run: ListRun): Activity
 function versionOf(
   work: ImportWork,
   lot: Lot,
-  changedFields: readonly LotField[],
+  changedFields: ReadonlyArray<LotField>,
   createdAt: string,
 ): LotVersion {
   return {
@@ -297,17 +299,21 @@ type ImportWork = {
   versions: VersionRecord[];
 };
 
-type KnownLot = { confirmed: readonly LotField[]; latestLot: Lot; opportunity: Opportunity };
+type KnownLot = { confirmed: ReadonlyArray<LotField>; latestLot: Lot; opportunity: Opportunity };
 
-type ListRun = { fileId: string; rejectedRowCount: number; states: readonly string[] };
+type ListRun = { fileId: string; rejectedRowCount: number; states: ReadonlyArray<string> };
 
 export type ListReport = {
   fileId: string;
-  listedIdentifiers: readonly string[];
+  listedIdentifiers: ReadonlyArray<string>;
   origin: string;
   rejectedRowCount: number;
-  states: readonly string[];
+  states: ReadonlyArray<string>;
   summary: ImportSummary;
 };
 
 export type ImportSummary = InferOutput<typeof importSummarySchema>;
+
+type ListedAgain = { latestLot: Lot; lot: Lot; updatedAt: string };
+
+type ListPart = { lots: ReadonlyArray<Lot>; origin: string };

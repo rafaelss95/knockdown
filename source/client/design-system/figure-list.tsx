@@ -34,4 +34,4 @@ export function FigureList(props: FigureListProps): ReactNode {
 
 type Figure = { label: string; tone?: Tone | undefined; value: string };
 
-type FigureListProps = { figures: readonly Figure[]; isAlignedWithCards?: boolean | undefined };
+type FigureListProps = { figures: ReadonlyArray<Figure>; isAlignedWithCards?: boolean | undefined };

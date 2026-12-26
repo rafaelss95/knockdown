@@ -5,7 +5,7 @@ const FINISHED = 'finished';
 
 export function hasFinishedOnboarding(): boolean {
   try {
-    return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === FINISHED;
+    return localStorage.getItem(ONBOARDING_STORAGE_KEY) === FINISHED;
   } catch {
     return true;
   }
@@ -17,7 +17,7 @@ export function finishOnboarding(): boolean {
 
 export function restartOnboarding(): boolean {
   try {
-    window.localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+    localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     return true;
   } catch {
     return false;

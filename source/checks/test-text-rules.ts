@@ -51,7 +51,7 @@ const sharedWords = [
 const shortWords = ['ao', 'da', 'de', 'em', 'na', 'os', 'ou', 'um'] as const;
 const wordPattern = /\p{L}+/gu;
 
-export function testTextProblems(root: string): readonly string[] {
+export function testTextProblems(root: string): ReadonlyArray<string> {
   const copyTexts: string[] = [];
   const testFiles: string[] = [];
   for (const filePath of listFiles(root)) {
@@ -69,7 +69,7 @@ export function testTextProblems(root: string): readonly string[] {
   );
 }
 
-export function copyVocabulary(copyTexts: readonly string[]): ReadonlySet<string> {
+export function copyVocabulary(copyTexts: ReadonlyArray<string>): ReadonlySet<string> {
   const vocabulary = new Set<string>();
   for (const text of copyTexts) {
     const visit = (node: ts.Node): void => {
@@ -92,7 +92,7 @@ export function visibleTextProblems(
   filePath: string,
   text: string,
   vocabulary: ReadonlySet<string>,
-): readonly string[] {
+): ReadonlyArray<string> {
   const source = parsedScript(filePath, text);
   const problems: string[] = [];
   const visit = (node: ts.Node): void => {
@@ -197,7 +197,7 @@ function literalText(node: ts.Node): string {
   return '';
 }
 
-function wordsOf(text: string): readonly string[] {
+function wordsOf(text: string): ReadonlyArray<string> {
   const words: string[] = [];
   for (const word of text.toLowerCase().match(wordPattern) ?? []) {
     if (word.length < MINIMUM_WORD_LENGTH && !shortWords.some((short) => short === word)) {

@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { everyNodeProblems, isScriptFile } from '#source/checks/file-kinds';
 
-export function valueProblems(filePath: string, text: string): readonly string[] {
+export function valueProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isScriptFile(filePath)) {
     return [];
   }
@@ -11,7 +11,7 @@ export function valueProblems(filePath: string, text: string): readonly string[]
   ];
 }
 
-function nodeProblems(filePath: string, node: ts.Node): readonly string[] {
+function nodeProblems(filePath: string, node: ts.Node): ReadonlyArray<string> {
   if (ts.isReturnStatement(node) && isUndefined(node.expression)) {
     return [`${filePath} returns undefined where null is required`];
   }
@@ -49,7 +49,7 @@ function isStrictUndefinedComparison(node: ts.Node): boolean {
   );
 }
 
-function constGapProblems(filePath: string, text: string): readonly string[] {
+function constGapProblems(filePath: string, text: string): ReadonlyArray<string> {
   const lines = text.split('\n');
   let isPreviousConst = false;
   for (let index = 0; index < lines.length; index += 1) {

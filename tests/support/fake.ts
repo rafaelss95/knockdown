@@ -1,10 +1,9 @@
-import { faker } from '@faker-js/faker/locale/pt_BR';
+import { base, en, Faker, pt_BR as brazilianPortuguese } from '@faker-js/faker';
 
+const LABEL_WORD_COUNT = 2;
 const SEED = 95;
+const faker = new Faker({ locale: [brazilianPortuguese, en, base], seed: SEED });
 const usedValues = new Set<string>();
-
-faker.seed(SEED);
-
 export const coastCity = fakeCity();
 export const exampleGroupName = fakeGroupName();
 export const familyGroupName = fakeGroupName();
@@ -24,8 +23,8 @@ export function fakeAddress(): string {
   return `${faker.location.street()}, ${faker.location.buildingNumber()}`;
 }
 
-export function fakeAddresses(count: number): readonly string[] {
-  return Array.from({ length: count }, (_, index) => `${fakeAddress()}-${String(index + 1)}`);
+export function fakeAddresses(count: number): ReadonlyArray<string> {
+  return Array.from({ length: count }, (_item, index) => `${fakeAddress()}-${String(index + 1)}`);
 }
 
 function fakeCity(): string {
@@ -49,7 +48,7 @@ function fakeGroupName(): string {
 }
 
 export function fakeLabel(): string {
-  const words = faker.lorem.words({ max: 2, min: 1 });
+  const words = faker.lorem.words(LABEL_WORD_COUNT);
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 }
 
@@ -62,7 +61,7 @@ export function fakePersonName(): string {
 }
 
 export function fakeSource(): string {
-  return faker.lorem.words({ max: 3, min: 1 });
+  return faker.lorem.words(LABEL_WORD_COUNT);
 }
 
 function unique(generate: () => string): string {

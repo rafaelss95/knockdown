@@ -170,14 +170,14 @@ type WizardTextProps = { children: ReactNode };
 
 type WizardWhyProps = { children: ReactNode; title: string };
 
-type NoteGridProps = { notes: readonly GridNote[] };
+type NoteGridProps = { notes: ReadonlyArray<GridNote> };
 
 type GridNote = { tag: string; text: string };
 
-type LegendListProps = { entries: readonly LegendEntry[] };
+type LegendListProps = { entries: ReadonlyArray<LegendEntry> };
 
 type LegendEntry = { fill: FillLevel; name: string; note: string };
 
-type NumberedStepsProps = { firstNumber: number; steps: readonly NumberedStep[] };
+type NumberedStepsProps = { firstNumber: number; steps: ReadonlyArray<NumberedStep> };
 
 type NumberedStep = { name: string; note: string };

@@ -18,6 +18,6 @@ export class FakeSocket extends EventTarget {
   }
 }
 
-export function liveSockets(): readonly FakeSocket[] {
+export function liveSockets(): ReadonlyArray<FakeSocket> {
   return openSockets;
 }

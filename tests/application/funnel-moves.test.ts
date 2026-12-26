@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { runDailyJob } from '#source/application/funnel-automation';
 import {
@@ -18,7 +19,7 @@ import { sampleLot } from '#tests/support/ports';
 
 async function cardInDiligence(): Promise<CardSetup> {
   const { opportunity: imported, owner, ports } = await importedLot();
-  await moveCard(ports, owner, imported.id, FunnelColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, imported.id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
   const opportunity = await updateDocuments(ports, owner, imported.id, {
     noticeLink: 'https://example.test/notice.pdf',
     propertyRecordLink: 'https://example.test/record.pdf',
@@ -31,7 +32,10 @@ test('keeps a card a member moved back until a member resumes the automatic move
   const { opportunity, owner, ports } = await cardInDiligence();
   expect(opportunity).toMatchObject({ funnelColumn: FunnelColumn.DILIGENCE, isHeld: false });
   await expect(
-    moveCard(ports, owner, opportunity.id, FunnelColumn.IN_ANALYSIS, 'Waiting for a new record'),
+    moveCard(ports, owner, opportunity.id, {
+      reason: 'Waiting for a new record',
+      to: FunnelColumn.IN_ANALYSIS,
+    }),
   ).resolves.toMatchObject({ funnelColumn: FunnelColumn.IN_ANALYSIS, isHeld: true });
   await runDailyJob(ports);
   await expect(ports.opportunities.find(opportunity.id)).resolves.toMatchObject({
@@ -53,7 +57,9 @@ test('keeps a card a member moved back until a member resumes the automatic move
 test('undoes only the latest automatic move of a card from its notification', async () => {
   const { opportunity, owner, ports } = await cardInDiligence();
   const { entries } = await notifications(ports, owner);
-  expect(entries.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail)).toEqual([
+  expect(
+    entries.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail),
+  ).toStrictEqual([
     {
       from: FunnelColumn.IN_ANALYSIS,
       reason: MoveReason.DOCUMENTS_RECORDED,

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { RequestedBid } from '#source/client/features/common/bid-form';
+import type { FormSubmit } from '#source/client/forms';
 import type { LotPageView, SimulationView } from '#source/contract/api';
 import type { BidView } from '#source/contract/shared';
 import { changeBidProgressStatus, placeBid, simulateBid, undoBid } from '#source/client/api/lots';
@@ -41,102 +42,17 @@ function needsConfirmation(progressStatus: BidProgressStatus): boolean {
 }
 
 export function BidsPanel(props: BidsPanelProps): ReactNode {
-  const action = useViewAction<LotPageView>(props.onView);
   const listAction = useViewAction<LotPageView>(props.onView);
-  const [pending, setPending] = useState<PendingBid | null>(null);
-  const { analysis, saleTerms } = props.view;
   const opportunityId: string = props.view.opportunity.id;
-  const submit = async (form: FormData): Promise<boolean> => {
-    let isPlaced = false;
-    const isDone = await action.attempt(async () => {
-      const bid = bidFrom(form);
-      if (needsConfirmation(bid.progressStatus)) {
-        const simulated = await simulateBid(opportunityId, bid.amountInCents);
-        setPending({ ...bid, analysis: simulated.analysis });
-        return;
-      }
-      props.onView(await placeBid(opportunityId, { ...bid, isConfirmed: false }));
-      isPlaced = true;
-    });
-    return isDone && isPlaced;
-  };
-  const confirm = async (bid: PendingBid): Promise<boolean> => {
-    const isSaved = await action.run(async () =>
-      placeBid(opportunityId, {
-        amountInCents: bid.amountInCents,
-        isConfirmed: true,
-        progressStatus: BidProgressStatus.PLACED,
-        terms: bid.terms,
-      }),
-    );
-    if (isSaved) {
-      setPending(null);
-    }
-    return isSaved;
-  };
   return (
     <Panel
       action={
-        <Dialog
-          isOpen={props.isRecording}
-          onClose={() => {
-            setPending(null);
-          }}
-          onOpenChange={props.onRecordingChange}
-          route="new-bid"
-          title={copy.bid.record}
-          triggerIcon={PlusIcon}
-          triggerLabel={copy.bid.record}
-          triggerLook={ButtonLook.PRIMARY}
-          triggerSize={ButtonSize.SMALL}
-        >
-          {(close) =>
-            pending == null ? (
-              <DialogForm.Root
-                actions={
-                  <>
-                    <DialogForm.Cancel onClick={close} />
-                    <Button isBusy={action.isSaving()} isSubmit>
-                      {copy.action.save}
-                    </Button>
-                  </>
-                }
-                onSubmit={async (event) => {
-                  if (await submit(submittedForm(event))) {
-                    close();
-                  }
-                }}
-              >
-                <BidFields
-                  amountInCents={analysis.bidInCents}
-                  progressStatus={BidProgressStatus.PLANNED}
-                  progressStatuses={[BidProgressStatus.PLANNED, BidProgressStatus.PLACED]}
-                  stageCount={Math.max(saleTerms.stages.length, DEFAULT_STAGE_COUNT)}
-                  terms={{
-                    depositInCents: null,
-                    paymentMethod: null,
-                    stageNumber: analysis.upcomingStage?.stageNumber ?? null,
-                  }}
-                />
-                <ProblemList problems={action.problems()} />
-              </DialogForm.Root>
-            ) : (
-              <BidConfirmation
-                bid={pending}
-                isSaving={action.isSaving()}
-                onCancel={() => {
-                  setPending(null);
-                }}
-                onConfirm={async () => {
-                  if (await confirm(pending)) {
-                    close();
-                  }
-                }}
-                problems={action.problems()}
-              />
-            )
-          }
-        </Dialog>
+        <BidDialog
+          isRecording={props.isRecording}
+          onRecordingChange={props.onRecordingChange}
+          onView={props.onView}
+          view={props.view}
+        />
       }
       look={PanelLook.PLAIN}
       title={copy.bid.lotTitle}
@@ -150,11 +66,11 @@ export function BidsPanel(props: BidsPanelProps): ReactNode {
               isBusy={listAction.isSaving()}
               key={bid.id}
               onProgressStatusChange={(progressStatus) =>
-                listAction.run(async () =>
+                listAction.run(() =>
                   changeBidProgressStatus(opportunityId, bid.id, { progressStatus }),
                 )
               }
-              onUndo={async () => listAction.run(async () => undoBid(opportunityId, bid.id))}
+              onUndo={() => listAction.run(() => undoBid(opportunityId, bid.id))}
             />
           ))}
         </List.Root>
@@ -255,12 +171,136 @@ function BidItem(props: BidItemProps): ReactNode {
   );
 }
 
+function BidDialog(props: BidsPanelProps): ReactNode {
+  const entry = useBidEntry(props);
+  const { pending } = entry;
+  return (
+    <Dialog
+      isOpen={props.isRecording}
+      onClose={() => {
+        entry.clear();
+      }}
+      onOpenChange={props.onRecordingChange}
+      route="new-bid"
+      title={copy.bid.record}
+      triggerIcon={PlusIcon}
+      triggerLabel={copy.bid.record}
+      triggerLook={ButtonLook.PRIMARY}
+      triggerSize={ButtonSize.SMALL}
+    >
+      {(close) =>
+        pending == null ? (
+          <BidForm
+            isSaving={entry.isSaving}
+            onCancel={close}
+            onSubmit={async (event) => {
+              if (await entry.submit(submittedForm(event))) {
+                close();
+              }
+            }}
+            problems={entry.problems}
+            view={props.view}
+          />
+        ) : (
+          <BidConfirmation
+            bid={pending}
+            isSaving={entry.isSaving}
+            onCancel={() => {
+              entry.clear();
+            }}
+            onConfirm={async () => {
+              if (await entry.confirm(pending)) {
+                close();
+              }
+            }}
+            problems={entry.problems}
+          />
+        )
+      }
+    </Dialog>
+  );
+}
+
+function BidForm({ isSaving, onCancel, onSubmit, problems, view }: BidFormProps): ReactNode {
+  const { analysis, saleTerms } = view;
+  return (
+    <DialogForm.Root
+      actions={
+        <>
+          <DialogForm.Cancel onClick={onCancel} />
+          <Button isBusy={isSaving} isSubmit>
+            {copy.action.save}
+          </Button>
+        </>
+      }
+      onSubmit={onSubmit}
+    >
+      <BidFields
+        amountInCents={analysis.bidInCents}
+        progressStatus={BidProgressStatus.PLANNED}
+        progressStatuses={[BidProgressStatus.PLANNED, BidProgressStatus.PLACED]}
+        stageCount={Math.max(saleTerms.stages.length, DEFAULT_STAGE_COUNT)}
+        terms={{
+          depositInCents: null,
+          paymentMethod: null,
+          stageNumber: analysis.upcomingStage?.stageNumber ?? null,
+        }}
+      />
+      <ProblemList problems={problems} />
+    </DialogForm.Root>
+  );
+}
+
+function useBidEntry({ onView, view }: BidsPanelProps): BidEntry {
+  const action = useViewAction<LotPageView>(onView);
+  const [pending, setPending] = useState<PendingBid | null>(null);
+  const opportunityId: string = view.opportunity.id;
+  const submit = async (form: FormData): Promise<boolean> => {
+    let isPlaced = false;
+    const isDone = await action.attempt(async () => {
+      const bid = bidFrom(form);
+      if (needsConfirmation(bid.progressStatus)) {
+        const simulated = await simulateBid(opportunityId, bid.amountInCents);
+        setPending({ ...bid, analysis: simulated.analysis });
+        return;
+      }
+      onView(await placeBid(opportunityId, { ...bid, isConfirmed: false }));
+      isPlaced = true;
+    });
+    return isDone && isPlaced;
+  };
+  const confirm = async (bid: PendingBid): Promise<boolean> => {
+    const isSaved = await action.run(() =>
+      placeBid(opportunityId, {
+        amountInCents: bid.amountInCents,
+        isConfirmed: true,
+        progressStatus: BidProgressStatus.PLACED,
+        terms: bid.terms,
+      }),
+    );
+    if (isSaved) {
+      setPending(null);
+    }
+    return isSaved;
+  };
+  return {
+    clear: (): void => {
+      setPending(null);
+    },
+    confirm,
+    isSaving: action.isSaving(),
+    pending,
+    problems: action.problems(),
+    submit,
+  };
+}
+
 type BidConfirmationProps = {
   bid: PendingBid;
   isSaving: boolean;
   onCancel: () => void;
   onConfirm: () => Promise<void>;
-  problems: readonly string[];
+  problems: ReadonlyArray<string>;
 };
 
 type BidItemProps = {
@@ -278,3 +318,20 @@ type BidsPanelProps = {
 };
 
 type PendingBid = RequestedBid & SimulationView;
+
+type BidEntry = {
+  clear: () => void;
+  confirm: (bid: PendingBid) => Promise<boolean>;
+  isSaving: boolean;
+  pending: PendingBid | null;
+  problems: ReadonlyArray<string>;
+  submit: (form: FormData) => Promise<boolean>;
+};
+
+type BidFormProps = {
+  isSaving: boolean;
+  onCancel: () => void;
+  onSubmit: (event: FormSubmit) => Promise<void>;
+  problems: ReadonlyArray<string>;
+  view: LotPageView;
+};

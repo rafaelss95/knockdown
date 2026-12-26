@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '#source/client/navigate';
 
 const PRIMARY_BUTTON = 0;
 const serverPrefixes = ['/api/', '/cdn-cgi/'] as const;
@@ -13,47 +13,44 @@ export function useLinkNavigation(): void {
         return;
       }
       event.preventDefault();
-      void navigate(target);
+      navigate(target);
     };
     document.addEventListener('click', follow);
-    return () => {
+    return (): void => {
       document.removeEventListener('click', follow);
     };
   }, [navigate]);
 }
 
 function routedPath(event: MouseEvent): string | null {
-  if (
-    event.defaultPrevented ||
-    event.button !== PRIMARY_BUTTON ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
-    !(event.target instanceof Element)
-  ) {
+  const link = isPlainClick(event) ? pressedLink(event.target) : null;
+  if (link == null) {
     return null;
   }
-  const link = event.target.closest('a[href]');
+  const url = new URL(link.href, location.href);
+  return url.origin !== location.origin || isServerPath(url) || isJumpInPage(url)
+    ? null
+    : `${url.pathname}${url.search}${url.hash}`;
+}
+
+function isPlainClick(event: MouseEvent): boolean {
+  const hasModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+  return !event.defaultPrevented && event.button === PRIMARY_BUTTON && !hasModifier;
+}
+
+function pressedLink(target: EventTarget | null): HTMLAnchorElement | null {
+  const link = target instanceof Element ? target.closest('a[href]') : null;
   if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download')) {
     return null;
   }
-  if (link.target.length > 0 && link.target !== '_self') {
-    return null;
-  }
-  const url = new URL(link.href, window.location.href);
-  if (url.origin !== window.location.origin) {
-    return null;
-  }
-  if (serverPrefixes.some((prefix) => url.pathname.startsWith(prefix))) {
-    return null;
-  }
-  if (
-    url.pathname === window.location.pathname &&
-    url.search === window.location.search &&
-    url.hash.length > 0
-  ) {
-    return null;
-  }
-  return `${url.pathname}${url.search}${url.hash}`;
+  return link.target.length === 0 || link.target === '_self' ? link : null;
+}
+
+function isServerPath(url: URL): boolean {
+  return serverPrefixes.some((prefix) => url.pathname.startsWith(prefix));
+}
+
+function isJumpInPage(url: URL): boolean {
+  const isSamePage = url.pathname === location.pathname && url.search === location.search;
+  return isSamePage && url.hash.length > 0;
 }

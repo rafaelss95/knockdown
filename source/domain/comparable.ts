@@ -51,7 +51,7 @@ export function pricePerSquareMeter(comparable: Comparable): number {
 }
 
 export function comparableSummary(
-  comparables: readonly Comparable[],
+  comparables: ReadonlyArray<Comparable>,
   lotAreaInSquareDecimeters: number | null,
 ): ComparableSummary | null {
   const prices = comparables.map((comparable) => pricePerSquareMeter(comparable));

@@ -30,17 +30,15 @@ import { dossierPath, groupLotsPath, lotPath } from '#source/client/paths';
 import { lotSourceLabel, funnelColumnLabel } from '#source/client/texts/group-labels';
 import { saleTypeLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { clashingAuctionText, clashingAuctionTitle } from '#source/client/texts/selection-texts';
 import {
   archivedLotText,
-  clashingAuctionText,
-  clashingAuctionTitle,
   confirmedFieldsText,
   lotNumberText,
   sourceText,
 } from '#source/client/texts/sentences';
 
 export function LotHeader(props: LotHeaderProps): ReactNode {
-  const action = useViewAction<LotPageView>(props.onView);
   const { lot } = props.view.opportunity;
   const bidButton = (
     <Button icon={PenIcon} onClick={props.onRegisterBid} size={ButtonSize.SMALL}>
@@ -70,101 +68,10 @@ export function LotHeader(props: LotHeaderProps): ReactNode {
       }}
       details={
         <Stack gap={Space.SMALL}>
-          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
-            {props.view.analysis.upcomingStage ? (
-              <Pill tone={Tone.WARNING}>{stageLine(props.view.analysis.upcomingStage)}</Pill>
-            ) : (
-              <Pill>{screenCopy.auction.datesPending}</Pill>
-            )}
-            <Pill>{funnelColumnLabel(props.view.opportunity.funnelColumn)}</Pill>
-            <Pill look={PillLook.QUIET}>
-              {sourceText(lotSourceLabel(lot.source))}
-              {lot.link.length > 0 ? (
-                <>
-                  {' '}
-                  <TextLink href={lot.link} isExternal>
-                    {copy.lot.openOriginal} →
-                  </TextLink>
-                </>
-              ) : null}
-            </Pill>
-            <SaleTypePill saleType={lot.saleType} />
-            <Pill>
-              {confirmedFieldsText(
-                confirmedFieldCount(props.view.analysis),
-                props.view.analysis.fields.length,
-              )}
-            </Pill>
-          </Stack>
-          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XLARGE} isWrapped>
-            <TextLink href={mapLink(lot)} icon={MapIcon} isExternal size={TextSize.SMALL}>
-              {lot.address}
-            </TextLink>
-            <TextLink
-              href={costsCsvPath(props.view.opportunity.id)}
-              size={TextSize.SMALL}
-              tone={Emphasis.FAINT}
-            >
-              {screenCopy.cost.download}
-            </TextLink>
-          </Stack>
-          {props.view.opportunity.isHeld ? (
-            <Callout
-              action={
-                <Button
-                  disabledReason={action.isSaving() ? copy.action.wait : undefined}
-                  look={ButtonLook.SECONDARY}
-                  onClick={() => action.run(async () => resumeMoves(props.view.opportunity.id))}
-                  size={ButtonSize.SMALL}
-                >
-                  {copy.funnel.resumeMoves}
-                </Button>
-              }
-              tone={Tone.WARNING}
-            >
-              {copy.funnel.heldNote}
-            </Callout>
-          ) : null}
-          {props.view.opportunity.archive == null ? null : (
-            <Callout
-              action={
-                <Button
-                  disabledReason={action.isSaving() ? copy.action.wait : undefined}
-                  look={ButtonLook.SECONDARY}
-                  onClick={() =>
-                    action.run(async () => {
-                      await restoreLots(props.view.opportunity.groupId, [
-                        props.view.opportunity.id,
-                      ]);
-                      return loadLot(props.view.opportunity.id);
-                    })
-                  }
-                  size={ButtonSize.SMALL}
-                >
-                  {copy.action.restore}
-                </Button>
-              }
-              tone={Tone.WARNING}
-            >
-              {archivedLotText(formatLocalDay(props.view.opportunity.archive.archivedAt))}
-            </Callout>
-          )}
-          <ProblemList problems={action.problems()} />
-          {props.view.clashingLots.length > 0 ? (
-            <Callout
-              icon={AlertIcon}
-              title={clashingAuctionTitle(props.view.clashingLots.length)}
-              tone={Tone.WARNING}
-            >
-              {clashingAuctionText(props.view.clashingLots.length)}{' '}
-              {props.view.clashingLots.map((clash, index) => (
-                <Fragment key={contentKey(clash)}>
-                  {index > 0 ? ', ' : ''}
-                  <TextLink href={lotPath(clash.opportunityId)}>{clash.address}</TextLink>
-                </Fragment>
-              ))}
-            </Callout>
-          ) : null}
+          <LotPills view={props.view} />
+          <LotLinks view={props.view} />
+          <LotNotices onView={props.onView} view={props.view} />
+          <ClashNotice view={props.view} />
         </Stack>
       }
       title={`${lotHeadline(lot)} · ${lotPlace(lot)}`}
@@ -176,6 +83,116 @@ function SaleTypePill(props: SaleTypePillProps): ReactNode {
   return props.saleType == null ? null : <Pill>{saleTypeLabel(props.saleType)}</Pill>;
 }
 
+function LotNotices({ onView, view }: LotNoticesProps): ReactNode {
+  const action = useViewAction<LotPageView>(onView);
+  const { archive, groupId, id, isHeld } = view.opportunity;
+  const isSaving = action.isSaving();
+  return (
+    <>
+      {isHeld ? (
+        <LotNotice
+          isSaving={isSaving}
+          label={copy.funnel.resumeMoves}
+          onClick={() => action.run(() => resumeMoves(id))}
+          text={copy.funnel.heldNote}
+        />
+      ) : null}
+      {archive == null ? null : (
+        <LotNotice
+          isSaving={isSaving}
+          label={copy.action.restore}
+          onClick={() =>
+            action.run(async () => {
+              await restoreLots(groupId, [id]);
+              return loadLot(id);
+            })
+          }
+          text={archivedLotText(formatLocalDay(archive.archivedAt))}
+        />
+      )}
+      <ProblemList problems={action.problems()} />
+    </>
+  );
+}
+
+function LotNotice({ isSaving, label, onClick, text }: LotNoticeProps): ReactNode {
+  return (
+    <Callout
+      action={
+        <Button
+          disabledReason={isSaving ? copy.action.wait : undefined}
+          look={ButtonLook.SECONDARY}
+          onClick={onClick}
+          size={ButtonSize.SMALL}
+        >
+          {label}
+        </Button>
+      }
+      tone={Tone.WARNING}
+    >
+      {text}
+    </Callout>
+  );
+}
+
+function ClashNotice({ view }: ClashNoticeProps): ReactNode {
+  const { clashingLots } = view;
+  return clashingLots.length === 0 ? null : (
+    <Callout icon={AlertIcon} title={clashingAuctionTitle(clashingLots.length)} tone={Tone.WARNING}>
+      {clashingAuctionText(clashingLots.length)}{' '}
+      {clashingLots.map((clash, index) => (
+        <Fragment key={contentKey(clash)}>
+          {index > 0 ? ', ' : ''}
+          <TextLink href={lotPath(clash.opportunityId)}>{clash.address}</TextLink>
+        </Fragment>
+      ))}
+    </Callout>
+  );
+}
+
+function LotPills({ view }: LotPillsProps): ReactNode {
+  const { lot } = view.opportunity;
+  return (
+    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+      {view.analysis.upcomingStage ? (
+        <Pill tone={Tone.WARNING}>{stageLine(view.analysis.upcomingStage)}</Pill>
+      ) : (
+        <Pill>{screenCopy.auction.datesPending}</Pill>
+      )}
+      <Pill>{funnelColumnLabel(view.opportunity.funnelColumn)}</Pill>
+      <Pill look={PillLook.QUIET}>
+        {sourceText(lotSourceLabel(lot.source))}
+        {lot.link.length > 0 ? (
+          <>
+            {' '}
+            <TextLink href={lot.link} isExternal>
+              {copy.lot.openOriginal} →
+            </TextLink>
+          </>
+        ) : null}
+      </Pill>
+      <SaleTypePill saleType={lot.saleType} />
+      <Pill>
+        {confirmedFieldsText(confirmedFieldCount(view.analysis), view.analysis.fields.length)}
+      </Pill>
+    </Stack>
+  );
+}
+
+function LotLinks({ view }: LotLinksProps): ReactNode {
+  const { id, lot } = view.opportunity;
+  return (
+    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.XLARGE} isWrapped>
+      <TextLink href={mapLink(lot)} icon={MapIcon} isExternal size={TextSize.SMALL}>
+        {lot.address}
+      </TextLink>
+      <TextLink href={costsCsvPath(id)} size={TextSize.SMALL} tone={Emphasis.FAINT}>
+        {screenCopy.cost.download}
+      </TextLink>
+    </Stack>
+  );
+}
+
 type LotHeaderProps = {
   onRegisterBid: () => void;
   onView: (view: LotPageView) => void;
@@ -183,3 +200,18 @@ type LotHeaderProps = {
 };
 
 type SaleTypePillProps = { saleType: SaleType | null };
+
+type ClashNoticeProps = { view: LotPageView };
+
+type LotNoticeProps = {
+  isSaving: boolean;
+  label: string;
+  onClick: () => Promise<boolean>;
+  text: string;
+};
+
+type LotNoticesProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type LotPillsProps = { view: LotPageView };
+
+type LotLinksProps = { view: LotPageView };

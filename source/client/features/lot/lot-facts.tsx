@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { FieldRequest, LotPageView } from '#source/contract/api';
 import type { LotFieldValue } from '#source/domain/lot';
 import type { FieldView } from '#source/domain/lot-evidence';
@@ -46,6 +46,40 @@ const elevatorOptions = [
   { label: screenCopy.decision.answerAgainst, value: '0' },
 ] as const;
 const saleTypeFieldOptions = [{ label: '-', value: '' }, ...saleTypeOptions];
+const wholeNumber = /^\d+$/u;
+const fieldControls: Readonly<Record<LotField, ComponentType<FieldControlProps>>> = {
+  [LotField.APPRAISAL_VALUE]: AmountInput,
+  [LotField.BATHROOMS]: CountInput,
+  [LotField.DISCOUNT]: DecimalInput,
+  [LotField.ELEVATOR]: ElevatorInput,
+  [LotField.FLOOR]: FloorInput,
+  [LotField.PRICE]: AmountInput,
+  [LotField.PRIVATE_AREA]: DecimalInput,
+  [LotField.SALE_TYPE]: SaleTypeInput,
+  [LotField.TOTAL_AREA]: DecimalInput,
+};
+const fieldParsers: Readonly<Record<LotField, (text: string) => LotFieldValue>> = {
+  [LotField.APPRAISAL_VALUE]: parseCents,
+  [LotField.BATHROOMS]: parsedCount,
+  [LotField.DISCOUNT]: parseCents,
+  [LotField.ELEVATOR]: parsedCount,
+  [LotField.FLOOR]: parsedCount,
+  [LotField.PRICE]: parseCents,
+  [LotField.PRIVATE_AREA]: parseCents,
+  [LotField.SALE_TYPE]: parsedSaleType,
+  [LotField.TOTAL_AREA]: parseCents,
+};
+const fieldTexts: Readonly<Record<LotField, (value: number) => string>> = {
+  [LotField.APPRAISAL_VALUE]: formatMoney,
+  [LotField.BATHROOMS]: String,
+  [LotField.DISCOUNT]: formatPercent,
+  [LotField.ELEVATOR]: hasElevatorText,
+  [LotField.FLOOR]: floorText,
+  [LotField.PRICE]: formatMoney,
+  [LotField.PRIVATE_AREA]: formatArea,
+  [LotField.SALE_TYPE]: String,
+  [LotField.TOTAL_AREA]: formatArea,
+};
 
 export function LotFacts(props: LotFactsProps): ReactNode {
   return (
@@ -64,6 +98,14 @@ export function LotFacts(props: LotFactsProps): ReactNode {
   );
 }
 
+function factNote(entry: FieldView, evidence: FieldEvidence): string {
+  const parts = [evidenceLabel(evidence.evidenceClass), evidence.source];
+  if (entry.current != null) {
+    parts.push(formatCalendarDay(entry.current.createdAt), entry.current.authorName);
+  }
+  return parts.filter((part) => part.length > 0).join(' · ');
+}
+
 function FactItem(props: FactItemProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const evidence: FieldEvidence = props.entry.current?.evidence ?? {
@@ -77,8 +119,8 @@ function FactItem(props: FactItemProps): ReactNode {
       <FormDialog
         doneText={copy.common.factSaved}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () =>
+        onSubmit={(form) =>
+          action.run(() =>
             recordField(props.opportunityId, fieldRequestFrom(props.entry.field, form)),
           )
         }
@@ -95,80 +137,69 @@ function FactItem(props: FactItemProps): ReactNode {
       >
         <FieldInput field={props.entry.field} value={value} />
         <EvidenceFields evidenceClass={evidence.evidenceClass} source="" />
-        {props.entry.history.length > 0 ? (
-          <Stack gap={Space.SMALL}>
-            <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
-              {copy.common.fieldHistory}
-            </Text>
-            <List.Root>
-              {props.entry.history.map((version) => (
-                <List.Item key={contentKey(version)}>
-                  <Text size={TextSize.SMALL}>
-                    {formatDateTime(version.createdAt)} ·{' '}
-                    {fieldValueText(props.entry.field, version.value)} ·{' '}
-                    {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
-                    {version.authorName}
-                  </Text>
-                </List.Item>
-              ))}
-            </List.Root>
-          </Stack>
-        ) : null}
+        {props.entry.history.length > 0 ? <FactHistory entry={props.entry} /> : null}
       </FormDialog>
     </List.Item>
   );
 }
 
-function factNote(entry: FieldView, evidence: FieldEvidence): string {
-  const parts = [evidenceLabel(evidence.evidenceClass), evidence.source];
-  if (entry.current != null) {
-    parts.push(formatCalendarDay(entry.current.createdAt), entry.current.authorName);
-  }
-  return parts.filter((part) => part.length > 0).join(' · ');
+function FieldInput({ field, value }: FieldInputProps): ReactNode {
+  const FieldControl = fieldControls[field];
+  return <FieldControl value={value} />;
 }
 
-function FieldInput(props: FieldInputProps): ReactNode {
-  const amount = typeof props.value === 'number' ? centsToField(props.value) : '';
-  const count = typeof props.value === 'number' ? String(props.value) : '';
-  switch (props.field) {
-    case LotField.APPRAISAL_VALUE:
-    case LotField.PRICE:
-      return <MoneyField defaultValue={amount} label={copy.common.value} name="value" />;
-    case LotField.BATHROOMS:
-      return <NumberField defaultValue={count} label={copy.common.value} name="value" />;
-    case LotField.DISCOUNT:
-    case LotField.PRIVATE_AREA:
-    case LotField.TOTAL_AREA:
-      return <DecimalField defaultValue={amount} label={copy.common.value} name="value" />;
-    case LotField.ELEVATOR:
-      return (
-        <SelectField
-          defaultValue={elevatorText(props.value)}
-          label={copy.common.value}
-          name="value"
-          options={elevatorOptions}
-        />
-      );
-    case LotField.FLOOR:
-      return (
-        <NumberField
-          defaultValue={count}
-          hint={screenCopy.property.floorHint}
-          label={copy.common.value}
-          maximumLength={FLOOR_DIGIT_COUNT}
-          name="value"
-        />
-      );
-    case LotField.SALE_TYPE:
-      return (
-        <SelectField
-          defaultValue={typeof props.value === 'string' ? props.value : ''}
-          label={copy.common.value}
-          name="value"
-          options={saleTypeFieldOptions}
-        />
-      );
-  }
+function AmountInput({ value }: FieldControlProps): ReactNode {
+  return <MoneyField defaultValue={amountText(value)} label={copy.common.value} name="value" />;
+}
+
+function CountInput({ value }: FieldControlProps): ReactNode {
+  return <NumberField defaultValue={numberText(value)} label={copy.common.value} name="value" />;
+}
+
+function DecimalInput({ value }: FieldControlProps): ReactNode {
+  return <DecimalField defaultValue={amountText(value)} label={copy.common.value} name="value" />;
+}
+
+function ElevatorInput({ value }: FieldControlProps): ReactNode {
+  return (
+    <SelectField
+      defaultValue={elevatorText(value)}
+      label={copy.common.value}
+      name="value"
+      options={elevatorOptions}
+    />
+  );
+}
+
+function FloorInput({ value }: FieldControlProps): ReactNode {
+  return (
+    <NumberField
+      defaultValue={numberText(value)}
+      hint={screenCopy.property.floorHint}
+      label={copy.common.value}
+      maximumLength={FLOOR_DIGIT_COUNT}
+      name="value"
+    />
+  );
+}
+
+function SaleTypeInput({ value }: FieldControlProps): ReactNode {
+  return (
+    <SelectField
+      defaultValue={typeof value === 'string' ? value : ''}
+      label={copy.common.value}
+      name="value"
+      options={saleTypeFieldOptions}
+    />
+  );
+}
+
+function amountText(value: LotFieldValue): string {
+  return typeof value === 'number' ? centsToField(value) : '';
+}
+
+function numberText(value: LotFieldValue): string {
+  return typeof value === 'number' ? String(value) : '';
 }
 
 function elevatorText(value: LotFieldValue): string {
@@ -190,28 +221,19 @@ function fieldValueFrom(field: LotField, text: string): LotFieldValue {
   if (text.length === 0) {
     return null;
   }
-  const value = parsedFieldValue(field, text);
+  const value = fieldParsers[field](text);
   if (value == null) {
     throw new FormError([FieldProblem.VALUE_KIND]);
   }
   return value;
 }
 
-function parsedFieldValue(field: LotField, text: string): LotFieldValue {
-  switch (field) {
-    case LotField.APPRAISAL_VALUE:
-    case LotField.DISCOUNT:
-    case LotField.PRICE:
-    case LotField.PRIVATE_AREA:
-    case LotField.TOTAL_AREA:
-      return parseCents(text);
-    case LotField.BATHROOMS:
-    case LotField.ELEVATOR:
-    case LotField.FLOOR:
-      return /^\d+$/u.test(text) ? Number(text) : null;
-    case LotField.SALE_TYPE:
-      return enumValue(Object.values(SaleType), text);
-  }
+function parsedCount(text: string): number | null {
+  return wholeNumber.test(text) ? Number(text) : null;
+}
+
+function parsedSaleType(text: string): SaleType | null {
+  return enumValue(Object.values(SaleType), text);
 }
 
 export function fieldValueText(field: LotField, value: LotFieldValue): string {
@@ -221,24 +243,32 @@ export function fieldValueText(field: LotField, value: LotFieldValue): string {
   if (typeof value === 'string') {
     return saleTypeLabel(value);
   }
-  switch (field) {
-    case LotField.APPRAISAL_VALUE:
-    case LotField.PRICE:
-      return formatMoney(value);
-    case LotField.BATHROOMS:
-      return String(value);
-    case LotField.DISCOUNT:
-      return formatPercent(value);
-    case LotField.ELEVATOR:
-      return value > 0 ? screenCopy.decision.answerFor : screenCopy.decision.answerAgainst;
-    case LotField.FLOOR:
-      return floorText(value);
-    case LotField.PRIVATE_AREA:
-    case LotField.TOTAL_AREA:
-      return formatArea(value);
-    case LotField.SALE_TYPE:
-      return String(value);
-  }
+  return fieldTexts[field](value);
+}
+
+function hasElevatorText(value: number): string {
+  return value > 0 ? screenCopy.decision.answerFor : screenCopy.decision.answerAgainst;
+}
+
+function FactHistory({ entry }: FactHistoryProps): ReactNode {
+  return (
+    <Stack gap={Space.SMALL}>
+      <Text size={TextSize.SMALL} tone={Emphasis.SOFT}>
+        {copy.common.fieldHistory}
+      </Text>
+      <List.Root>
+        {entry.history.map((version) => (
+          <List.Item key={contentKey(version)}>
+            <Text size={TextSize.SMALL}>
+              {formatDateTime(version.createdAt)} · {fieldValueText(entry.field, version.value)} ·{' '}
+              {evidenceLabel(version.evidence.evidenceClass)} · {version.evidence.source} ·{' '}
+              {version.authorName}
+            </Text>
+          </List.Item>
+        ))}
+      </List.Root>
+    </Stack>
+  );
 }
 
 type FactItemProps = {
@@ -252,3 +282,7 @@ type FieldEvidence = FieldRequest['evidence'];
 type FieldInputProps = { field: LotField; value: LotFieldValue };
 
 type LotFactsProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type FactHistoryProps = { entry: FieldView };
+
+type FieldControlProps = { value: LotFieldValue };

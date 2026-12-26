@@ -19,41 +19,28 @@ const animationKeywords = new Set([
   'step-start',
 ]);
 
-export function missingKeyframeNames(text: string): readonly string[] {
+export function missingKeyframeNames(text: string): ReadonlyArray<string> {
   const stripped = stripCssComments(stripCssStrings(text));
   const defined = new Set<string>();
-  for (const match of stripped.matchAll(/@keyframes\s+([a-z0-9_-]+)/giu)) {
-    const name = match[1]?.toLowerCase();
-    if (name != null) {
-      defined.add(name);
-    }
+  for (const [, name = ''] of stripped.matchAll(/@keyframes\s+([a-z0-9_-]+)/giu)) {
+    defined.add(name.toLowerCase());
   }
-  const missing: string[] = [];
-  const seen = new Set<string>();
-  for (const match of stripped.matchAll(/animation(?:-name)?\s*:\s*([^;}{]+)/giu)) {
-    const value = match[1];
-    if (value == null) {
-      continue;
-    }
+  const missing = new Set<string>();
+  for (const [, value = ''] of stripped.matchAll(/animation(?:-name)?\s*:\s*([^;}{]+)/giu)) {
     for (const token of value.split(/[,\s]+/u)) {
       const name = token.trim().toLowerCase();
-      if (
-        name.length === 0 ||
-        name.startsWith('!') ||
-        name.includes('(') ||
-        animationKeywords.has(name) ||
-        /^[\d.-]/u.test(name)
-      ) {
+      if (!isAnimationName(name) || defined.has(name)) {
         continue;
       }
-      if (defined.has(name) || seen.has(name)) {
-        continue;
-      }
-      seen.add(name);
-      missing.push(name);
+      missing.add(name);
     }
   }
-  return missing;
+  return [...missing];
+}
+
+function isAnimationName(name: string): boolean {
+  const isValue = name.startsWith('!') || name.includes('(') || /^[\d.-]/u.test(name);
+  return name.length > 0 && !isValue && !animationKeywords.has(name);
 }
 
 function stripCssStrings(text: string): string {
@@ -79,5 +66,5 @@ function stripCssStrings(text: string): string {
 }
 
 function stripCssComments(text: string): string {
-  return text.replace(/\/\*[\s\S]*?\*\//gu, ' ');
+  return text.replaceAll(/\/\*[\s\S]*?\*\//gu, ' ');
 }

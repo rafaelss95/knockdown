@@ -38,20 +38,20 @@ const HIGH_PRICE = 15_000_000;
 
 async function listedLots(): Promise<ListedLots> {
   const { group, owner, ports } = await partnerGroup();
-  await importLots(
-    ports,
-    owner,
-    group.id,
-    [
+  await importLots(ports, owner, group.id, {
+    lots: [
       sampleLot({ city: sampleCity, kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
       sampleLot({ city: nearbyCity, kind: PropertyKind.HOUSE, sourceIdentifier: 'house' }),
       sampleLot({ city: null, kind: PropertyKind.LAND, sourceIdentifier: 'land' }),
     ],
-    'list.csv',
-  );
+    origin: 'list.csv',
+  });
   const [apartment, , land] = await ports.opportunities.forGroup(group.id);
-  await castVote(ports, owner, apartment?.id ?? '', DecisionSubject.TRIAGE, VoteChoice.FOR);
-  await moveCard(ports, owner, land?.id ?? '', FunnelColumn.IN_ANALYSIS, '');
+  await castVote(ports, owner, apartment?.id ?? '', {
+    choice: VoteChoice.FOR,
+    subject: DecisionSubject.TRIAGE,
+  });
+  await moveCard(ports, owner, land?.id ?? '', { reason: '', to: FunnelColumn.IN_ANALYSIS });
   const [first, second, third] = await listOpportunities(ports, owner, group.id);
   if (first == null || second == null || third == null) {
     throw new RangeError('the import creates three lots');
@@ -59,13 +59,14 @@ async function listedLots(): Promise<ListedLots> {
   return [first, second, third];
 }
 
-function identifiers(items: readonly OpportunityListItem[]): string[] {
+function identifiers(items: ReadonlyArray<OpportunityListItem>): string[] {
   return items.map((item) => item.opportunity.lot.sourceIdentifier);
 }
 
 test('keeps every lot when no filter is set', async () => {
   const items = await listedLots();
-  expect(identifiers(filterOpportunities(items, emptyListFilter()))).toEqual([
+  const emptyFilter = emptyListFilter();
+  expect(identifiers(filterOpportunities(items, emptyFilter))).toStrictEqual([
     'apartment',
     'house',
     'land',
@@ -81,7 +82,8 @@ test('leaves the archived lots out when no filter is set', async () => {
       archive: { archivedAt: '2026-12-20T12:00:00.000Z', archivedBy: 'owner' },
     },
   };
-  expect(identifiers(filterOpportunities([apartment, archived, land], emptyListFilter()))).toEqual([
+  const emptyFilter = emptyListFilter();
+  expect(identifiers(filterOpportunities([apartment, archived, land], emptyFilter))).toStrictEqual([
     'apartment',
     'land',
   ]);
@@ -89,22 +91,26 @@ test('leaves the archived lots out when no filter is set', async () => {
 
 test('filters the list by column, kind, cities, and the lots waiting for my vote', async () => {
   const items = await listedLots();
+  const emptyFilter = emptyListFilter();
   const filtered = (filter: Partial<ListFilter>): string[] =>
-    identifiers(filterOpportunities(items, { ...emptyListFilter(), ...filter }));
-  expect(filtered({ columns: [FunnelColumn.IN_ANALYSIS] })).toEqual(['land']);
-  expect(filtered({ kinds: [PropertyKind.HOUSE] })).toEqual(['house']);
-  expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toEqual(['house', 'land']);
-  expect(filtered({ cities: [nearbyCity.toLowerCase()] })).toEqual(['house']);
-  expect(filtered({ cities: [sampleCity.toUpperCase()] })).toEqual(['apartment']);
-  expect(filtered({ cities: [nearbyCity, sampleCity] })).toEqual(['apartment', 'house']);
-  expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toEqual([]);
-  expect(filtered({ isAwaitingMyVote: true })).toEqual(['house', 'land']);
-  expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toEqual([]);
+    identifiers(filterOpportunities(items, { ...emptyFilter, ...filter }));
+  expect(filtered({ columns: [FunnelColumn.IN_ANALYSIS] })).toStrictEqual(['land']);
+  expect(filtered({ kinds: [PropertyKind.HOUSE] })).toStrictEqual(['house']);
+  expect(filtered({ kinds: [PropertyKind.HOUSE, PropertyKind.LAND] })).toStrictEqual([
+    'house',
+    'land',
+  ]);
+  expect(filtered({ cities: [nearbyCity.toLowerCase()] })).toStrictEqual(['house']);
+  expect(filtered({ cities: [sampleCity.toUpperCase()] })).toStrictEqual(['apartment']);
+  expect(filtered({ cities: [nearbyCity, sampleCity] })).toStrictEqual(['apartment', 'house']);
+  expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toStrictEqual([]);
+  expect(filtered({ isAwaitingMyVote: true })).toStrictEqual(['house', 'land']);
+  expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toStrictEqual([]);
 });
 
-test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms, and auction', async () => {
+async function variedLots(): Promise<ReadonlyArray<OpportunityListItem>> {
   const [apartment, house, land] = await listedLots();
-  const lots = [
+  return [
     withLot(judged(apartment, Verdict.WORTHWHILE), {
       bathroomCount: 2,
       neighborhood: sampleNeighborhood,
@@ -124,37 +130,49 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
       totalAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS,
     }),
   ];
+}
+
+test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms, and auction', async () => {
+  const lots = await variedLots();
+  const emptyFilter = emptyListFilter();
   const filtered = (filter: Partial<ListFilter>): string[] =>
-    identifiers(filterOpportunities(lots, { ...emptyListFilter(), ...filter }));
-  expect(filtered({ verdicts: [Verdict.WORTHWHILE, Verdict.LOSS] })).toEqual([
+    identifiers(filterOpportunities(lots, { ...emptyFilter, ...filter }));
+  expect(filtered({ verdicts: [Verdict.WORTHWHILE, Verdict.LOSS] })).toStrictEqual([
     'apartment',
     'house',
   ]);
-  expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toEqual(['house']);
-  expect(filtered({ neighborhoods: [sampleNeighborhood.toLowerCase()] })).toEqual(['apartment']);
-  expect(filtered({ neighborhoods: ['centro', sampleNeighborhood] })).toEqual([
+  expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toStrictEqual(['house']);
+  expect(filtered({ neighborhoods: [sampleNeighborhood.toLowerCase()] })).toStrictEqual([
+    'apartment',
+  ]);
+  expect(filtered({ neighborhoods: ['centro', sampleNeighborhood] })).toStrictEqual([
     'apartment',
     'house',
   ]);
-  expect(filtered({ searchText: sampleNeighborhood.slice(0, -1) })).toEqual(['apartment']);
-  expect(filtered({ searchText: 'HOUS' })).toEqual(['house']);
-  expect(filtered({ searchText: '12.345' })).toEqual(['land']);
-  expect(filtered({ searchText: 'inexistente' })).toEqual([]);
-  expect(filtered({ minimumPriceInCents: HIGH_PRICE })).toEqual(['land']);
-  expect(filtered({ maximumPriceInCents: LOW_PRICE })).toEqual(['apartment', 'house']);
-  expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toEqual([
-    'land',
-  ]);
-  expect(filtered({ maximumAreaInSquareDecimeters: SMALL_AREA_IN_SQUARE_DECIMETERS })).toEqual([]);
-  expect(filtered({ minimumDiscountInBasisPoints: MIDDLE_DISCOUNT })).toEqual([
+  expect(filtered({ searchText: sampleNeighborhood.slice(0, -1) })).toStrictEqual(['apartment']);
+  expect(filtered({ searchText: 'HOUS' })).toStrictEqual(['house']);
+  expect(filtered({ searchText: '12.345' })).toStrictEqual(['land']);
+  expect(filtered({ searchText: 'inexistente' })).toStrictEqual([]);
+  expect(filtered({ minimumPriceInCents: HIGH_PRICE })).toStrictEqual(['land']);
+  expect(filtered({ maximumPriceInCents: LOW_PRICE })).toStrictEqual(['apartment', 'house']);
+  expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toStrictEqual(
+    ['land'],
+  );
+  expect(
+    filtered({ maximumAreaInSquareDecimeters: SMALL_AREA_IN_SQUARE_DECIMETERS }),
+  ).toStrictEqual([]);
+  expect(filtered({ minimumDiscountInBasisPoints: MIDDLE_DISCOUNT })).toStrictEqual([
     'apartment',
     'land',
   ]);
-  expect(filtered({ minimumBedroomCount: 3 })).toEqual(['house']);
-  expect(filtered({ isUnknownKept: true, minimumBedroomCount: 3 })).toEqual(['house', 'land']);
-  expect(filtered({ minimumBathroomCount: 2 })).toEqual(['apartment']);
-  expect(filtered({ auctionDayCount: LATER_DAY_COUNT })).toEqual(['house']);
-  expect(filtered({ auctionDayCount: 1 })).toEqual([]);
+  expect(filtered({ minimumBedroomCount: 3 })).toStrictEqual(['house']);
+  expect(filtered({ isUnknownKept: true, minimumBedroomCount: 3 })).toStrictEqual([
+    'house',
+    'land',
+  ]);
+  expect(filtered({ minimumBathroomCount: 2 })).toStrictEqual(['apartment']);
+  expect(filtered({ auctionDayCount: LATER_DAY_COUNT })).toStrictEqual(['house']);
+  expect(filtered({ auctionDayCount: 1 })).toStrictEqual([]);
 });
 
 test('keeps only lots on the chosen floor or with an elevator when asked', async () => {
@@ -171,18 +189,19 @@ test('keeps only lots on the chosen floor or with an elevator when asked', async
     sourceIdentifier: 'unknown',
   });
   const lots = [ground, high, unknown, house];
+  const emptyFilter = emptyListFilter();
   const filtered = (filter: Partial<ListFilter>): string[] =>
-    identifiers(filterOpportunities(lots, { ...emptyListFilter(), ...filter }));
-  expect(filtered({ floorNumber: 0 })).toEqual(['ground']);
-  expect(filtered({ floorNumber: 7 })).toEqual(['high']);
-  expect(filtered({ floorNumber: 7, isUnknownKept: true })).toEqual(['high', 'unknown']);
-  expect(filtered({ hasElevator: true })).toEqual(['high']);
-  expect(filtered({ hasElevator: true, isUnknownKept: true })).toEqual([
+    identifiers(filterOpportunities(lots, { ...emptyFilter, ...filter }));
+  expect(filtered({ floorNumber: 0 })).toStrictEqual(['ground']);
+  expect(filtered({ floorNumber: 7 })).toStrictEqual(['high']);
+  expect(filtered({ floorNumber: 7, isUnknownKept: true })).toStrictEqual(['high', 'unknown']);
+  expect(filtered({ hasElevator: true })).toStrictEqual(['high']);
+  expect(filtered({ hasElevator: true, isUnknownKept: true })).toStrictEqual([
     'high',
     'unknown',
     'house',
   ]);
-  expect(filtered({ floorNumber: 0, hasElevator: true })).toEqual([]);
+  expect(filtered({ floorNumber: 0, hasElevator: true })).toStrictEqual([]);
 });
 
 function withLot(item: OpportunityListItem, lot: Partial<Lot>): OpportunityListItem {
@@ -193,59 +212,52 @@ function withLot(item: OpportunityListItem, lot: Partial<Lot>): OpportunityListI
 }
 
 test('splits a long list into pages of fifty and keeps the page inside the list', () => {
-  const items = Array.from({ length: LONG_LIST_COUNT }, (_, index) => index);
+  const items = Array.from({ length: LONG_LIST_COUNT }, (_item, index) => index);
   const first = pageOf(items, 1);
   const last = pageOf(items, LAST_PAGE_NUMBER);
-  expect({ count: first.items.length, pageCount: first.pageCount }).toEqual({
+  expect({ count: first.items.length, pageCount: first.pageCount }).toStrictEqual({
     count: LOTS_PER_PAGE,
     pageCount: LAST_PAGE_NUMBER,
   });
-  expect(last.items).toEqual(items.slice(LOTS_PER_PAGE * (LAST_PAGE_NUMBER - 1)));
+  expect(last.items).toStrictEqual(items.slice(LOTS_PER_PAGE * (LAST_PAGE_NUMBER - 1)));
   expect(pageOf(items, 0).pageNumber).toBe(1);
   expect(pageOf(items, LAST_PAGE_NUMBER + 1).pageNumber).toBe(LAST_PAGE_NUMBER);
-  expect(pageOf([], 1)).toEqual({ items: [], pageCount: 1, pageNumber: 1 });
+  expect(pageOf([], 1)).toStrictEqual({ items: [], pageCount: 1, pageNumber: 1 });
 });
 
 test('lists worthwhile lots first and losses last, then the nearest auction first', async () => {
   const [apartment, house, land] = await listedLots();
-  expect(
-    identifiers(
-      sortedLots(
-        [
-          judged(apartment, Verdict.LOSS),
-          judged(house, Verdict.INCOMPLETE),
-          judged(land, Verdict.WORTHWHILE),
-        ],
-        LotOrder.VERDICT,
-      ),
-    ),
-  ).toEqual(['land', 'house', 'apartment']);
-  const tiedApartment = judged(apartment, Verdict.INCOMPLETE);
-  const tiedHouse = judged(house, Verdict.INCOMPLETE);
-  const tiedLand = judged(land, Verdict.INCOMPLETE);
-  expect(identifiers(sortedLots([tiedApartment, tiedHouse, tiedLand], LotOrder.VERDICT))).toEqual([
-    'apartment',
-    'house',
+  const loss = judged(apartment, Verdict.LOSS);
+  const incomplete = judged(house, Verdict.INCOMPLETE);
+  const worthwhile = judged(land, Verdict.WORTHWHILE);
+  expect(identifiers(sortedLots([loss, incomplete, worthwhile], LotOrder.VERDICT))).toStrictEqual([
     'land',
+    'house',
+    'apartment',
   ]);
+  const tiedApartment = judged(apartment, Verdict.INCOMPLETE);
+  const tiedHouse = incomplete;
+  const tiedLand = judged(land, Verdict.INCOMPLETE);
   expect(
-    identifiers(
-      sortedLots(
-        [tiedHouse, dated(tiedLand, LATER_DAY_COUNT), dated(tiedApartment, 1)],
-        LotOrder.VERDICT,
-      ),
-    ),
-  ).toEqual(['apartment', 'land', 'house']);
+    identifiers(sortedLots([tiedApartment, tiedHouse, tiedLand], LotOrder.VERDICT)),
+  ).toStrictEqual(['apartment', 'house', 'land']);
+  const oldest = dated(tiedLand, LATER_DAY_COUNT);
+  const newer = dated(tiedApartment, 1);
+  expect(identifiers(sortedLots([tiedHouse, oldest, newer], LotOrder.VERDICT))).toStrictEqual([
+    'apartment',
+    'land',
+    'house',
+  ]);
 });
 
-test('sorts by the auction, the return, the discount, the price, or the newest', async () => {
+test('sorts by the auction or the return', async () => {
   const [apartment, house, land] = await listedLots();
   const auctions = [
     judged(house, Verdict.WORTHWHILE),
     dated(land, LATER_DAY_COUNT),
     dated(apartment, 1),
   ];
-  expect(identifiers(sortedLots(auctions, LotOrder.AUCTION))).toEqual([
+  expect(identifiers(sortedLots(auctions, LotOrder.AUCTION))).toStrictEqual([
     'apartment',
     'land',
     'house',
@@ -255,19 +267,31 @@ test('sorts by the auction, the return, the discount, the price, or the newest',
     returning(house, LOW_RETURN),
     returning(land, HIGH_RETURN),
   ];
-  expect(identifiers(sortedLots(returns, LotOrder.RETURN))).toEqual(['land', 'house', 'apartment']);
+  expect(identifiers(sortedLots(returns, LotOrder.RETURN))).toStrictEqual([
+    'land',
+    'house',
+    'apartment',
+  ]);
+});
+
+test('sorts by the discount, the price, or the newest', async () => {
+  const [apartment, house, land] = await listedLots();
   const discounts = [
     discounted(apartment, LOW_DISCOUNT),
     discounted(house, null),
     discounted(land, HIGH_DISCOUNT),
   ];
-  expect(identifiers(sortedLots(discounts, LotOrder.DISCOUNT))).toEqual([
+  expect(identifiers(sortedLots(discounts, LotOrder.DISCOUNT))).toStrictEqual([
     'land',
     'apartment',
     'house',
   ]);
   const prices = [priced(apartment, HIGH_PRICE), priced(house, LOW_PRICE), priced(land, null)];
-  expect(identifiers(sortedLots(prices, LotOrder.PRICE))).toEqual(['house', 'apartment', 'land']);
+  expect(identifiers(sortedLots(prices, LotOrder.PRICE))).toStrictEqual([
+    'house',
+    'apartment',
+    'land',
+  ]);
   const created = [
     {
       ...apartment,
@@ -276,7 +300,11 @@ test('sorts by the auction, the return, the discount, the price, or the newest',
     { ...house, opportunity: { ...house.opportunity, createdAt: '2026-12-03T10:00:00.000Z' } },
     { ...land, opportunity: { ...land.opportunity, createdAt: '2026-12-02T10:00:00.000Z' } },
   ];
-  expect(identifiers(sortedLots(created, LotOrder.NEWEST))).toEqual(['house', 'land', 'apartment']);
+  expect(identifiers(sortedLots(created, LotOrder.NEWEST))).toStrictEqual([
+    'house',
+    'land',
+    'apartment',
+  ]);
 });
 
 function judged(item: OpportunityListItem, verdict: Verdict): OpportunityListItem {
@@ -335,8 +363,9 @@ function dated(item: OpportunityListItem, dayCount: number): OpportunityListItem
 
 test('sends the chosen places back in the spelling the lots use', () => {
   const places = [{ city: sampleCity, neighborhoods: ['Centro', sampleNeighborhood], state: 'TO' }];
+  const emptyFilter = emptyListFilter();
   const filter = {
-    ...emptyListFilter(),
+    ...emptyFilter,
     cities: [sampleCity.toUpperCase(), sampleCity, nearbyCity],
     neighborhoods: ['CENTRO'],
   };

@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
 import { enum_, number, object, string } from 'valibot';
-import type { Invitation, Person, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Invitation, Ports } from '#source/application/ports';
+import type { Person, PurchaseGroup } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireAdmin } from '#source/application/access';
 import { auditStamp, groupActivity } from '#source/application/audit';
@@ -47,9 +48,10 @@ export async function inviteMember(
   };
   await ports.invitations.add(invitation);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, invitation.createdAt, {
-      part: SettingsPart.INVITATION,
-      person: invited,
+    groupActivity(actor, group.id, {
+      createdAt: invitation.createdAt,
+      entries: { part: SettingsPart.INVITATION, person: invited },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
   return invitation;
@@ -104,7 +106,7 @@ async function pendingInvitation(
 export async function groupInvitations(
   ports: Ports,
   groupId: string,
-): Promise<readonly PendingInvitation[]> {
+): Promise<ReadonlyArray<PendingInvitation>> {
   const pending = await ports.invitations.pendingForGroup(groupId);
   return pending.map((invitation) => ({
     createdAt: invitation.createdAt,
@@ -117,7 +119,7 @@ export async function groupInvitations(
 export async function myInvitations(
   ports: Ports,
   actor: Person,
-): Promise<readonly ReceivedInvitation[]> {
+): Promise<ReadonlyArray<ReceivedInvitation>> {
   const received: ReceivedInvitation[] = [];
   for (const invitation of await ports.invitations.pendingForEmail(actor.email)) {
     const group = await ports.groups.find(invitation.groupId);
@@ -157,9 +159,10 @@ export async function acceptInvitation(
     by: actor.id,
   });
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, now, {
-      part: SettingsPart.MEMBER,
-      person: actor.displayName,
+    groupActivity(actor, group.id, {
+      createdAt: now,
+      entries: { part: SettingsPart.MEMBER, person: actor.displayName },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
   return { groupId: group.id, groupName: group.name };

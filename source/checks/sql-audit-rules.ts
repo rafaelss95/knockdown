@@ -18,7 +18,7 @@ export const softDeletedTables = [
   'purchase_groups',
 ] as const;
 
-export function sqlAuditProblems(filePath: string, text: string): readonly string[] {
+export function sqlAuditProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isTypeScriptSourceFile(filePath) || !filePath.includes(DATABASE_FOLDER)) {
     return [];
   }
@@ -29,7 +29,7 @@ export function sqlAuditProblems(filePath: string, text: string): readonly strin
   return problems;
 }
 
-function queriesIn(filePath: string, text: string): readonly string[] {
+function queriesIn(filePath: string, text: string): ReadonlyArray<string> {
   const tree = parsedScript(filePath, text);
   const queries: string[] = [];
   const visit = (node: ts.Node): void => {
@@ -46,28 +46,41 @@ function queriesIn(filePath: string, text: string): readonly string[] {
   return queries.filter((query) => /^(?:DELETE|INSERT|SELECT|UPDATE)\b/u.test(query));
 }
 
-function queryProblems(filePath: string, query: string): readonly string[] {
+function queryProblems(filePath: string, query: string): ReadonlyArray<string> {
   const [, statement = '', table = ''] =
     /^(DELETE FROM|INSERT INTO|SELECT|UPDATE) ?(\w*)/u.exec(query) ?? [];
-  switch (statement) {
-    case 'DELETE FROM':
-      return removableTables.some((name) => name === table)
-        ? []
-        : [`${filePath} deletes rows of ${table}, so mark them with is_deleted instead`];
-    case 'INSERT INTO':
-      return table.length === 0 || auditColumns.every((column) => query.includes(column))
-        ? []
-        : [`${filePath} inserts into ${table} without ${auditColumns.join(', ')}`];
-    case 'SELECT':
-      return softDeletedTables
-        .filter((name) => new RegExp(`\\b(?:FROM|JOIN) ${name}\\b`, 'u').test(query))
-        .filter((name) => !new RegExp(`\\b(?:${name}\\.)?is_deleted = 0\\b`, 'u').test(query))
-        .map((name) => `${filePath} reads ${name} without skipping deleted rows`);
-    case 'UPDATE':
-      return updateColumns.every((column) => query.includes(`${column} =`))
-        ? []
-        : [`${filePath} updates ${table} without setting ${updateColumns.join(' and ')}`];
-    default:
-      return [];
+  const problem = problemOf(statement, table, query);
+  return problem == null ? unfilteredReads(filePath, statement, query) : [`${filePath} ${problem}`];
+}
+
+function problemOf(statement: string, table: string, query: string): string | null {
+  const isRemovable = removableTables.some((name) => name === table);
+  if (statement === 'DELETE FROM' && !isRemovable) {
+    return `deletes rows of ${table}, so mark them with is_deleted instead`;
   }
+  const isAudited = auditColumns.every((column) => query.includes(column));
+  if (statement === 'INSERT INTO' && table.length > 0 && !isAudited) {
+    return `inserts into ${table} without ${auditColumns.join(', ')}`;
+  }
+  const isStamped = updateColumns.every((column) => query.includes(`${column} =`));
+  return statement === 'UPDATE' && !isStamped
+    ? `updates ${table} without setting ${updateColumns.join(' and ')}`
+    : null;
+}
+
+function unfilteredReads(
+  filePath: string,
+  statement: string,
+  query: string,
+): ReadonlyArray<string> {
+  const problems: string[] = [];
+  for (const name of statement === 'SELECT' ? softDeletedTables : []) {
+    const isRead = new RegExp(`\\b(?:FROM|JOIN) ${name}\\b`, 'u').test(query);
+    const isFiltered = new RegExp(`\\b(?:${name}\\.)?is_deleted = 0\\b`, 'u').test(query);
+    if (!isRead || isFiltered) {
+      continue;
+    }
+    problems.push(`${filePath} reads ${name} without skipping deleted rows`);
+  }
+  return problems;
 }

@@ -6,24 +6,19 @@ export function useListSearches(groupId: string): ListSearches {
   const [loaded, setLoaded] = useState<LoadedSearches>({ groupId: '', searches: [] });
   useEffect(() => {
     let isCurrent = true;
-    loadListSearches(groupId).then(
-      (view) => {
-        if (isCurrent) {
-          setLoaded({ groupId, searches: view.searches });
-        }
-      },
-      () => {
-        if (isCurrent) {
-          setLoaded({ groupId, searches: [] });
-        }
-      },
-    );
-    return () => {
+    const load = async (): Promise<void> => {
+      const searches = await listSearchesOf(groupId);
+      if (isCurrent) {
+        setLoaded((current) => (current.groupId === groupId ? current : { groupId, searches }));
+      }
+    };
+    load().catch(reportError);
+    return (): void => {
       isCurrent = false;
     };
   }, [groupId]);
   return {
-    remove: async (searchId) => {
+    remove: async (searchId): Promise<boolean> => {
       try {
         const view = await removeListSearch(groupId, searchId);
         setLoaded({ groupId, searches: view.searches });
@@ -32,7 +27,7 @@ export function useListSearches(groupId: string): ListSearches {
         return false;
       }
     },
-    save: async (search) => {
+    save: async (search): Promise<boolean> => {
       try {
         const view = await saveListSearch(groupId, search);
         setLoaded({ groupId, searches: view.searches });
@@ -45,10 +40,19 @@ export function useListSearches(groupId: string): ListSearches {
   };
 }
 
+async function listSearchesOf(groupId: string): Promise<ReadonlyArray<ListSearchView>> {
+  try {
+    const view = await loadListSearches(groupId);
+    return view.searches;
+  } catch {
+    return [];
+  }
+}
+
 export type ListSearches = {
   remove: (searchId: string) => Promise<boolean>;
   save: (search: ListSearchRequest) => Promise<boolean>;
-  searches: readonly ListSearchView[];
+  searches: ReadonlyArray<ListSearchView>;
 };
 
-type LoadedSearches = { groupId: string; searches: readonly ListSearchView[] };
+type LoadedSearches = { groupId: string; searches: ReadonlyArray<ListSearchView> };

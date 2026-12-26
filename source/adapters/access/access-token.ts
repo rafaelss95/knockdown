@@ -11,14 +11,30 @@ export function accessVerifier(
   fetchKeys: KeyFetcher,
   now: () => number,
 ): AccessVerifier {
-  let cachedKeys: readonly JsonWebKeyWithIdentifier[] = [];
+  const keyNamed = keyRing(settings, fetchKeys, now);
+  return async (token) => {
+    const parts = readToken(token);
+    if (parts == null) {
+      return null;
+    }
+    const jwk = await keyNamed(parts.keyIdentifier);
+    if (jwk == null) {
+      return null;
+    }
+    const isSigned = await verifySignature(jwk, parts.signedText, parts.signature);
+    return isSigned ? emailFrom(parts.payload, settings, now()) : null;
+  };
+}
+
+function keyRing(settings: AccessSettings, fetchKeys: KeyFetcher, now: () => number): KeyFinder {
+  let cachedKeys: ReadonlyArray<JsonWebKeyWithIdentifier> = [];
   let cachedAt = Number.NEGATIVE_INFINITY;
-  const refreshed = async (): Promise<readonly JsonWebKeyWithIdentifier[]> => {
+  const refreshed = async (): Promise<ReadonlyArray<JsonWebKeyWithIdentifier>> => {
     cachedKeys = await fetchKeys(`${settings.teamDomain}/cdn-cgi/access/certs`);
     cachedAt = now();
     return cachedKeys;
   };
-  const keyNamed = async (keyIdentifier: unknown): Promise<JsonWebKeyWithIdentifier | null> => {
+  return async (keyIdentifier) => {
     const isStale =
       now() - cachedAt > KEY_CACHE_DURATION_IN_MILLISECONDS || cachedKeys.length === 0;
     const known = (isStale ? await refreshed() : cachedKeys).find(
@@ -30,32 +46,21 @@ export function accessVerifier(
     const fresh = await refreshed();
     return fresh.find((key) => key.kid === keyIdentifier) ?? null;
   };
-  return async (token) => {
-    const parts = token.split('.');
-    const [encodedHeader, encodedPayload, encodedSignature] = parts;
-    if (
-      parts.length !== TOKEN_PART_COUNT ||
-      encodedHeader == null ||
-      encodedPayload == null ||
-      encodedSignature == null
-    ) {
-      return null;
-    }
-    const header = decodeJson(encodedHeader);
-    const payload = decodeJson(encodedPayload);
-    if (header == null || payload == null || header.alg !== SIGNATURE_ALGORITHM) {
-      return null;
-    }
-    const jwk = await keyNamed(header.kid);
-    if (jwk == null) {
-      return null;
-    }
-    const isSigned = await verifySignature(
-      jwk,
-      `${encodedHeader}.${encodedPayload}`,
-      encodedSignature,
-    );
-    return isSigned ? emailFrom(payload, settings, now()) : null;
+}
+
+function readToken(token: string): TokenParts | null {
+  const parts = token.split('.');
+  const [encodedHeader = '', encodedPayload = '', signature = ''] = parts;
+  const header = decodeJson(encodedHeader);
+  const payload = decodeJson(encodedPayload);
+  if (parts.length !== TOKEN_PART_COUNT || header?.alg !== SIGNATURE_ALGORITHM || payload == null) {
+    return null;
+  }
+  return {
+    keyIdentifier: header.kid,
+    payload,
+    signature,
+    signedText: `${encodedHeader}.${encodedPayload}`,
   };
 }
 
@@ -67,7 +72,7 @@ function emailFrom(
   const audience = payload.aud;
   const audiences = Array.isArray(audience) ? audience : [audience];
   const expiry = payload.exp;
-  const email = payload.email;
+  const { email } = payload;
   const isValid =
     audiences.includes(settings.audience) &&
     payload.iss === settings.teamDomain &&
@@ -131,4 +136,13 @@ export type JsonWebKeyWithIdentifier = JsonWebKey & KeyIdentity;
 
 type KeyIdentity = { kid: string };
 
-export type KeyFetcher = (url: string) => Promise<readonly JsonWebKeyWithIdentifier[]>;
+export type KeyFetcher = (url: string) => Promise<ReadonlyArray<JsonWebKeyWithIdentifier>>;
+
+type KeyFinder = (keyIdentifier: unknown) => Promise<JsonWebKeyWithIdentifier | null>;
+
+type TokenParts = {
+  keyIdentifier: unknown;
+  payload: Claims;
+  signature: string;
+  signedText: string;
+};

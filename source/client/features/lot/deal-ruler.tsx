@@ -31,37 +31,56 @@ const BID_STEP_IN_REAIS = 100;
 const LARGE_STEP_IN_REAIS = 1000;
 
 export function DealRuler(props: DealRulerProps): ReactNode {
-  const { analysis, opportunity } = props.view;
-  const [base, setBase] = useState(analysis);
-  const [shown, setShown] = useState(analysis);
-  const [bidInReais, setBidInReais] = useState(
-    (analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL,
+  const { analysis } = props.view;
+  const { bidInReais, schedule, shown } = useBidSimulation(props.view);
+  const { result } = analysis.evaluation;
+  if (result == null) {
+    return (
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {screenCopy.verdict.calculationPending}
+      </Paragraph>
+    );
+  }
+  return (
+    <Panel
+      look={PanelLook.PLAIN}
+      note={screenCopy.verdict.rulerHelp}
+      title={screenCopy.verdict.ruler}
+    >
+      <RulerDrawing analysis={shown} />
+      <ScenarioNote analysis={analysis} salePriceInCents={result.salePriceInCents} />
+      <RulerFigures analysis={shown} />
+      <BidScrubber
+        bidInReais={bidInReais}
+        onChange={schedule}
+        onView={props.onView}
+        salePriceInCents={result.salePriceInCents}
+        view={props.view}
+      />
+    </Panel>
   );
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const requestCount = useRef(0);
+}
+
+function ScenarioNote({ analysis, salePriceInCents }: ScenarioNoteProps): ReactNode {
+  return (
+    <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
+      {screenCopy.verdict.pocketBidLimit}{' '}
+      {formatMoney(analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
+      {formatMoney(analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
+      {formatMoney(analysis.breakEven?.bidLimitInCents ?? null)} · {copy.lot.salePrice}{' '}
+      {formatMoney(salePriceInCents)}
+    </Paragraph>
+  );
+}
+
+function BidScrubber(props: BidScrubberProps): ReactNode {
+  const { bidInReais, salePriceInCents } = props;
+  const { analysis, opportunity } = props.view;
   const action = useViewAction<LotPageView>(props.onView);
   const notify = useNotify();
-  if (base !== analysis) {
-    setBase(analysis);
-    setShown(analysis);
-    setBidInReais((analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL);
-  }
-  const simulate = async (reais: number): Promise<void> => {
-    const bidInCents = Math.round(reais * CENTS_PER_REAL);
-    requestCount.current += 1;
-    const requestNumber = requestCount.current;
-    try {
-      const view = await simulateBid(opportunity.id, bidInCents);
-      if (requestNumber === requestCount.current) {
-        setShown(view.analysis);
-      }
-    } catch {
-      setShown(analysis);
-    }
-  };
   const applyToScenario = async (): Promise<void> => {
     const { scenario } = analysis;
-    const isSaved = await action.run(async () =>
+    const isSaved = await action.run(() =>
       saveScenario(opportunity.id, {
         monthsToSale: scenario.monthsToSale,
         plannedBidInCents: Math.round(bidInReais * CENTS_PER_REAL),
@@ -74,69 +93,82 @@ export function DealRuler(props: DealRulerProps): ReactNode {
       notify(copy.bid.usedInScenario);
     }
   };
+  return (
+    <InlineForm
+      onSubmit={(event) => {
+        event.preventDefault();
+        applyToScenario().catch(reportError);
+      }}
+    >
+      <ValueBox>{formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}</ValueBox>
+      <ScrubSlider
+        label={copy.bid.amount}
+        largeStep={LARGE_STEP_IN_REAIS}
+        maximum={salePriceInCents / CENTS_PER_REAL}
+        minimum={0}
+        onChange={props.onChange}
+        step={BID_STEP_IN_REAIS}
+        value={bidInReais}
+      />
+      <Button
+        isBusy={action.isSaving()}
+        isSubmit
+        look={ButtonLook.SECONDARY}
+        size={ButtonSize.SMALL}
+      >
+        {copy.bid.applyToScenario}
+      </Button>
+    </InlineForm>
+  );
+}
+
+function useBidSimulation(view: LotPageView): BidSimulation {
+  const { analysis, opportunity } = view;
+  const [base, setBase] = useState(analysis);
+  const [shown, setShown] = useState(analysis);
+  const [bidInReais, setBidInReais] = useState(bidInReaisOf(analysis));
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestCount = useRef(0);
+  if (base !== analysis) {
+    setBase(analysis);
+    setShown(analysis);
+    setBidInReais(bidInReaisOf(analysis));
+  }
+  const simulate = async (reais: number): Promise<void> => {
+    const bidInCents = Math.round(reais * CENTS_PER_REAL);
+    requestCount.current += 1;
+    const requestNumber = requestCount.current;
+    try {
+      const simulated = await simulateBid(opportunity.id, bidInCents);
+      if (requestNumber === requestCount.current) {
+        setShown(simulated.analysis);
+      }
+    } catch {
+      setShown(analysis);
+    }
+  };
   const schedule = (reais: number): void => {
     setBidInReais(reais);
     if (timer.current != null) {
       clearTimeout(timer.current);
     }
     timer.current = setTimeout(() => {
-      void simulate(reais);
+      simulate(reais).catch(reportError);
     }, SIMULATION_DELAY_IN_MILLISECONDS);
   };
   useEffect(
-    () => () => {
+    () => (): void => {
       if (timer.current != null) {
         clearTimeout(timer.current);
       }
     },
     [],
   );
-  return analysis.evaluation.result ? (
-    <Panel
-      look={PanelLook.PLAIN}
-      note={screenCopy.verdict.rulerHelp}
-      title={screenCopy.verdict.ruler}
-    >
-      <RulerDrawing analysis={shown} />
-      <Paragraph size={TextSize.SMALL} tone={Emphasis.SOFT}>
-        {screenCopy.verdict.pocketBidLimit}{' '}
-        {formatMoney(analysis.groupPlan?.pocketBidLimitInCents ?? null)} · {copy.bid.planned}{' '}
-        {formatMoney(analysis.scenario.plannedBidInCents)} · {copy.bid.limit}{' '}
-        {formatMoney(analysis.breakEven?.bidLimitInCents ?? null)} · {copy.lot.salePrice}{' '}
-        {formatMoney(analysis.evaluation.result.salePriceInCents)}
-      </Paragraph>
-      <RulerFigures analysis={shown} />
-      <InlineForm
-        onSubmit={(event) => {
-          event.preventDefault();
-          void applyToScenario();
-        }}
-      >
-        <ValueBox>{formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}</ValueBox>
-        <ScrubSlider
-          label={copy.bid.amount}
-          largeStep={LARGE_STEP_IN_REAIS}
-          maximum={analysis.evaluation.result.salePriceInCents / CENTS_PER_REAL}
-          minimum={0}
-          onChange={schedule}
-          step={BID_STEP_IN_REAIS}
-          value={bidInReais}
-        />
-        <Button
-          isBusy={action.isSaving()}
-          isSubmit
-          look={ButtonLook.SECONDARY}
-          size={ButtonSize.SMALL}
-        >
-          {copy.bid.applyToScenario}
-        </Button>
-      </InlineForm>
-    </Panel>
-  ) : (
-    <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-      {screenCopy.verdict.calculationPending}
-    </Paragraph>
-  );
+  return { bidInReais, schedule, shown };
+}
+
+function bidInReaisOf(analysis: LotAnalysis): number {
+  return (analysis.evaluation.result?.bidInCents ?? 0) / CENTS_PER_REAL;
 }
 
 function RulerDrawing(props: RulerPartProps): ReactNode {
@@ -187,3 +219,15 @@ function RulerFigures(props: RulerPartProps): ReactNode {
 type DealRulerProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type RulerPartProps = { analysis: LotAnalysis };
+
+type BidScrubberProps = {
+  bidInReais: number;
+  onChange: (reais: number) => void;
+  onView: (view: LotPageView) => void;
+  salePriceInCents: number;
+  view: LotPageView;
+};
+
+type BidSimulation = { bidInReais: number; schedule: (reais: number) => void; shown: LotAnalysis };
+
+type ScenarioNoteProps = { analysis: LotAnalysis; salePriceInCents: number };

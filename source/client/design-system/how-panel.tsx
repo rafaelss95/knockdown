@@ -20,4 +20,4 @@ export function HowPanel(props: HowPanelProps): ReactNode {
   );
 }
 
-type HowPanelProps = { points: readonly string[]; title: string };
+type HowPanelProps = { points: ReadonlyArray<string>; title: string };

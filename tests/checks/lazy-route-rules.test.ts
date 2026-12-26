@@ -12,11 +12,11 @@ test('loads every screen of the router on demand', () => {
     '<Route element={<MissingScreen />} path="*" />',
     "{ path: '/groups/:groupId', shape: lotsShape },",
   ].join('\n');
-  expect(lazyRouteProblems(ROUTER, text)).toEqual([
+  expect(lazyRouteProblems(ROUTER, text)).toStrictEqual([
     `${ROUTER} renders BidsScreen without lazy(); load every screen on demand`,
     `${ROUTER} loads /groups/:groupId/bids with no skeleton of its own, so add it to routeShapes`,
   ]);
-  expect(lazyRouteProblems(join('/', 'repository', 'source', 'client', 'other.tsx'), text)).toEqual(
-    [],
-  );
+  expect(
+    lazyRouteProblems(join('/', 'repository', 'source', 'client', 'other.tsx'), text),
+  ).toStrictEqual([]);
 });

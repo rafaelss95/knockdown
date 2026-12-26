@@ -29,7 +29,7 @@ import { expectedFormatText, listDownloadPendingText } from '#source/client/text
 export function ImportScreen(): ReactNode {
   const params = useParams();
   const groupId = params.groupId ?? '';
-  const loaded = useLoadedView(async () => loadImportHistory(groupId), groupId);
+  const loaded = useLoadedView(() => loadImportHistory(groupId), groupId);
   const handleChanged = loaded.reload;
   usePageTitle(copy.import.title);
   return (
@@ -42,7 +42,7 @@ export function ImportScreen(): ReactNode {
 function ImportContent(props: ImportContentProps): ReactNode {
   const [isSending, setIsSending] = useState(false);
   const [isFormatShown, setIsFormatShown] = useState(false);
-  const { lastCheck, runs } = props.view;
+  const { runs } = props.view;
   const [latest] = runs;
   return (
     <>
@@ -60,44 +60,9 @@ function ImportContent(props: ImportContentProps): ReactNode {
         subtitle={copy.import.help}
         title={copy.import.title}
       />
-      <Panel look={PanelLook.PLAIN} title={copy.import.listDownload}>
-        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-          {lastCheck == null
-            ? listDownloadPendingText(props.view.states)
-            : `${formatShortMoment(lastCheck.createdAt)} · ${textOf(lastCheck, 'state')} · ${
-                countOf(lastCheck, 'isAvailable') === 1
-                  ? copy.import.listAvailable
-                  : copy.import.listRefused
-              }`}
-        </Paragraph>
-      </Panel>
-      <Panel look={PanelLook.PLAIN} title={copy.import.lastRun}>
-        {latest == null ? (
-          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-            {copy.common.emptyActivity}
-          </Paragraph>
-        ) : (
-          <>
-            <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-              {formatShortMoment(latest.createdAt)} · {textOf(latest, 'origin')}
-            </Paragraph>
-            <RunCounters entry={latest} />
-          </>
-        )}
-      </Panel>
-      {runs.length > 0 ? (
-        <Panel look={PanelLook.PLAIN} title={copy.import.runHistory}>
-          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-            {copy.import.runFileNote}
-          </Paragraph>
-          <DataView
-            columns={runColumns(props.groupId, props.view.fileIds)}
-            name="imports"
-            rowKey={(entry) => contentKey(entry)}
-            rows={runs}
-          />
-        </Panel>
-      ) : null}
+      <LastCheckPanel view={props.view} />
+      <LastRunPanel latest={latest ?? null} />
+      {runs.length > 0 ? <RunHistoryPanel groupId={props.groupId} view={props.view} /> : null}
       <Dialog
         isCloseShown={false}
         isOpen={isSending}
@@ -113,19 +78,85 @@ function ImportContent(props: ImportContentProps): ReactNode {
           onDone={props.onChanged}
         />
       </Dialog>
-      <Dialog
-        isOpen={isFormatShown}
-        onOpenChange={setIsFormatShown}
-        route="list-format"
-        title={copy.import.expectedFormat}
-      >
-        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-          {expectedFormatText(caixaHeadings.length)}
-        </Paragraph>
-        <FormatList />
-      </Dialog>
+      <FormatDialog isOpen={isFormatShown} onOpenChange={setIsFormatShown} />
     </>
   );
 }
 
+function LastCheckPanel({ view }: LastCheckPanelProps): ReactNode {
+  const { lastCheck } = view;
+  return (
+    <Panel look={PanelLook.PLAIN} title={copy.import.listDownload}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+        {lastCheck == null
+          ? listDownloadPendingText(view.states)
+          : `${formatShortMoment(lastCheck.createdAt)} · ${textOf(lastCheck, 'state')} · ${
+              countOf(lastCheck, 'isAvailable') === 1
+                ? copy.import.listAvailable
+                : copy.import.listRefused
+            }`}
+      </Paragraph>
+    </Panel>
+  );
+}
+
+function LastRunPanel({ latest }: LastRunPanelProps): ReactNode {
+  return (
+    <Panel look={PanelLook.PLAIN} title={copy.import.lastRun}>
+      {latest == null ? (
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+          {copy.common.emptyActivity}
+        </Paragraph>
+      ) : (
+        <>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+            {formatShortMoment(latest.createdAt)} · {textOf(latest, 'origin')}
+          </Paragraph>
+          <RunCounters entry={latest} />
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function RunHistoryPanel({ groupId, view }: RunHistoryPanelProps): ReactNode {
+  return (
+    <Panel look={PanelLook.PLAIN} title={copy.import.runHistory}>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+        {copy.import.runFileNote}
+      </Paragraph>
+      <DataView
+        columns={runColumns(groupId, view.fileIds)}
+        name="imports"
+        rowKey={(entry) => contentKey(entry)}
+        rows={view.runs}
+      />
+    </Panel>
+  );
+}
+
+function FormatDialog({ isOpen, onOpenChange }: FormatDialogProps): ReactNode {
+  return (
+    <Dialog
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      route="list-format"
+      title={copy.import.expectedFormat}
+    >
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+        {expectedFormatText(caixaHeadings.length)}
+      </Paragraph>
+      <FormatList />
+    </Dialog>
+  );
+}
+
+type LastCheckPanelProps = { view: ImportHistoryView };
+
+type LastRunPanelProps = { latest: ImportHistoryView['runs'][number] | null };
+
+type RunHistoryPanelProps = { groupId: string; view: ImportHistoryView };
+
 type ImportContentProps = { groupId: string; onChanged: () => void; view: ImportHistoryView };
+
+type FormatDialogProps = { isOpen: boolean; onOpenChange: (isOpen: boolean) => void };

@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { boolean, enum_, nullable, number, object, string } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
+import { listSchema } from '#source/domain/list-schema';
 
 export const GROUND_FLOOR_NUMBER = 0;
 export const MAXIMUM_FLOOR_NUMBER = 99;
@@ -125,61 +126,58 @@ export function lotChanges(previous: Lot, next: Lot): LotField[] {
   );
 }
 
+const fieldValues: Readonly<Record<LotField, (lot: Lot) => LotFieldValue>> = {
+  [LotField.APPRAISAL_VALUE]: (lot) => lot.appraisalValueInCents,
+  [LotField.BATHROOMS]: (lot) => lot.bathroomCount,
+  [LotField.DISCOUNT]: (lot) => lot.discountInBasisPoints,
+  [LotField.ELEVATOR]: (lot) => (lot.hasElevator == null ? null : Number(lot.hasElevator)),
+  [LotField.FLOOR]: (lot) => lot.floorNumber,
+  [LotField.PRICE]: (lot) => lot.priceInCents,
+  [LotField.PRIVATE_AREA]: (lot) => lot.privateAreaInSquareDecimeters,
+  [LotField.SALE_TYPE]: (lot) => lot.saleType,
+  [LotField.TOTAL_AREA]: (lot) => lot.totalAreaInSquareDecimeters,
+};
+
 export function lotFieldValue(lot: Lot, field: LotField): LotFieldValue {
-  switch (field) {
-    case LotField.APPRAISAL_VALUE:
-      return lot.appraisalValueInCents;
-    case LotField.BATHROOMS:
-      return lot.bathroomCount;
-    case LotField.DISCOUNT:
-      return lot.discountInBasisPoints;
-    case LotField.ELEVATOR:
-      return lot.hasElevator == null ? null : Number(lot.hasElevator);
-    case LotField.FLOOR:
-      return lot.floorNumber;
-    case LotField.PRICE:
-      return lot.priceInCents;
-    case LotField.PRIVATE_AREA:
-      return lot.privateAreaInSquareDecimeters;
-    case LotField.SALE_TYPE:
-      return lot.saleType;
-    case LotField.TOTAL_AREA:
-      return lot.totalAreaInSquareDecimeters;
-  }
+  return fieldValues[field](lot);
+}
+
+const fieldChanges: Readonly<Record<LotField, (value: LotFieldValue) => Partial<Lot>>> = {
+  [LotField.APPRAISAL_VALUE]: (value) => ({ appraisalValueInCents: numberOf(value) }),
+  [LotField.BATHROOMS]: (value) => ({ bathroomCount: numberOf(value) }),
+  [LotField.DISCOUNT]: (value) => ({ discountInBasisPoints: numberOf(value) }),
+  [LotField.ELEVATOR]: (value) => {
+    const amount = numberOf(value);
+    return { hasElevator: amount == null ? null : amount > 0 };
+  },
+  [LotField.FLOOR]: (value) => ({ floorNumber: numberOf(value) }),
+  [LotField.PRICE]: (value) => ({ priceInCents: numberOf(value) }),
+  [LotField.PRIVATE_AREA]: (value) => ({ privateAreaInSquareDecimeters: numberOf(value) }),
+  [LotField.SALE_TYPE]: (value) => ({ saleType: typeof value === 'string' ? value : null }),
+  [LotField.TOTAL_AREA]: (value) => ({ totalAreaInSquareDecimeters: numberOf(value) }),
+};
+
+function numberOf(value: LotFieldValue): number | null {
+  return typeof value === 'number' ? value : null;
 }
 
 export function withFieldValue(lot: Lot, field: LotField, value: LotFieldValue): Lot {
-  const amount = typeof value === 'number' ? value : null;
-  switch (field) {
-    case LotField.APPRAISAL_VALUE:
-      return { ...lot, appraisalValueInCents: amount };
-    case LotField.BATHROOMS:
-      return { ...lot, bathroomCount: amount };
-    case LotField.DISCOUNT:
-      return { ...lot, discountInBasisPoints: amount };
-    case LotField.ELEVATOR:
-      return { ...lot, hasElevator: amount == null ? null : amount > 0 };
-    case LotField.FLOOR:
-      return { ...lot, floorNumber: amount };
-    case LotField.PRICE:
-      return { ...lot, priceInCents: amount };
-    case LotField.PRIVATE_AREA:
-      return { ...lot, privateAreaInSquareDecimeters: amount };
-    case LotField.SALE_TYPE:
-      return { ...lot, saleType: typeof value === 'string' ? value : null };
-    case LotField.TOTAL_AREA:
-      return { ...lot, totalAreaInSquareDecimeters: amount };
-  }
+  return { ...lot, ...fieldChanges[field](value) };
 }
 
-export function mergeReportedLot(working: Lot, reported: Lot, changes: readonly LotField[]): Lot {
-  return Object.values(LotField).reduce(
-    (accumulator, field) =>
-      changes.includes(field)
-        ? accumulator
-        : withFieldValue(accumulator, field, lotFieldValue(working, field)),
-    reported,
-  );
+export function mergeReportedLot(
+  working: Lot,
+  reported: Lot,
+  changes: ReadonlyArray<LotField>,
+): Lot {
+  let merged = reported;
+  for (const field of Object.values(LotField)) {
+    if (changes.includes(field)) {
+      continue;
+    }
+    merged = withFieldValue(merged, field, lotFieldValue(working, field));
+  }
+  return merged;
 }
 
 function matchesState(lot: Lot, search: SavedSearch): boolean {
@@ -193,7 +191,7 @@ function matchesCity(lot: Lot, search: SavedSearch): boolean {
   if (search.cities.length === 0) {
     return true;
   }
-  const city = lot.city;
+  const { city } = lot;
   if (city == null) {
     return false;
   }
@@ -201,7 +199,7 @@ function matchesCity(lot: Lot, search: SavedSearch): boolean {
   return search.cities.some((candidate) => normalizedPlaceName(candidate) === name);
 }
 
-function matchesList<T>(item: T, allowed: readonly T[]): boolean {
+function matchesList<T>(item: T, allowed: ReadonlyArray<T>): boolean {
   return allowed.length === 0 || allowed.includes(item);
 }
 
@@ -238,12 +236,12 @@ export const lotSchema = object({
   totalAreaInSquareDecimeters: nullable(number()),
 });
 export const savedSearchSchema = object({
-  cities: pipe(array(string()), readonly()),
-  kinds: pipe(array(enum_(PropertyKind)), readonly()),
+  cities: listSchema(string()),
+  kinds: listSchema(enum_(PropertyKind)),
   maximumPriceInCents: nullable(number()),
   minimumDiscountInBasisPoints: nullable(number()),
-  saleTypes: pipe(array(enum_(SaleType)), readonly()),
-  states: pipe(array(string()), readonly()),
+  saleTypes: listSchema(enum_(SaleType)),
+  states: listSchema(string()),
 });
 
 type MeasuredLot = {

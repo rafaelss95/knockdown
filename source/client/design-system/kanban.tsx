@@ -20,14 +20,33 @@ import {
   TextWeight,
 } from '#source/client/design-system/typography';
 
+enum MotionAxis {
+  LEFT = 'x',
+  TOP = 'y',
+}
+
 const NEAR_END_IN_PIXELS = 400;
 const scrollingOverflow = /auto|scroll/u;
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
 const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;
-const restingCard = { opacity: 1, rotate: 0, scale: 1, x: 0, y: 0 } as const;
-const followTransition = { ...cardTransition, x: { duration: 0 }, y: { duration: 0 } } as const;
+const restingCard = {
+  opacity: 1,
+  rotate: 0,
+  scale: 1,
+  [MotionAxis.LEFT]: 0,
+  [MotionAxis.TOP]: 0,
+} as const;
+const followTransition = {
+  ...cardTransition,
+  [MotionAxis.LEFT]: { duration: 0 },
+  [MotionAxis.TOP]: { duration: 0 },
+} as const;
 const settleSpring = { damping: 28, stiffness: 420, type: 'spring' } as const;
-const settleTransition = { ...cardTransition, x: settleSpring, y: settleSpring } as const;
+const settleTransition = {
+  ...cardTransition,
+  [MotionAxis.LEFT]: settleSpring,
+  [MotionAxis.TOP]: settleSpring,
+} as const;
 
 export function Kanban(props: KanbanProps): ReactNode {
   return (
@@ -97,7 +116,7 @@ export function KanbanEnd(props: KanbanEndProps): ReactNode {
         { root: scrollerOf(end), rootMargin: `0px 0px ${String(NEAR_END_IN_PIXELS)}px` },
       );
       observer.observe(end);
-      return () => {
+      return (): void => {
         observer.unobserve(end);
       };
     },
@@ -116,7 +135,7 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
 
 export function cardHandle(cardId: string): RefObject<HTMLElement | null> {
   return {
-    get current() {
+    get current(): HTMLElement | null {
       return document.querySelector<HTMLElement>(
         `[data-card="${cardId}"]:not([data-leaving]) .card-handle`,
       );
@@ -150,7 +169,7 @@ export function KanbanCard(props: KanbanCardProps): ReactNode {
   const isDragged = heldOffset != null;
   return (
     <motion.li
-      animate={isDragged ? { ...liftedCard, ...heldOffset } : restingCard}
+      animate={isDragged ? liftedTo(heldOffset) : restingCard}
       aria-busy={props.isBusy ? 'true' : 'false'}
       className="card"
       data-card={props.cardId}
@@ -165,6 +184,10 @@ export function KanbanCard(props: KanbanCardProps): ReactNode {
       {props.children}
     </motion.li>
   );
+}
+
+function liftedTo(offset: KanbanOffset): LiftedCard {
+  return { ...liftedCard, [MotionAxis.LEFT]: offset.left, [MotionAxis.TOP]: offset.top };
 }
 
 type KanbanProps = { children: ReactNode; isDragging: boolean };
@@ -194,4 +217,12 @@ type KanbanCardProps = {
   isHighlighted: boolean;
 };
 
-type KanbanOffset = { x: number; y: number };
+type KanbanOffset = { left: number; top: number };
+
+type LiftedCard = {
+  [MotionAxis.LEFT]: number;
+  [MotionAxis.TOP]: number;
+  opacity: number;
+  rotate: number;
+  scale: number;
+};

@@ -40,7 +40,7 @@ test('keeps one bidder and lets the group switch the share mode', async () => {
     typedShareInBasisPoints: null,
   });
   const members = await ports.deals.members(opportunity.id);
-  expect(members.map((member) => member.role)).toEqual([
+  expect(members.map((member) => member.role)).toStrictEqual([
     MemberRole.MEMBER,
     MemberRole.BIDDER,
     MemberRole.MEMBER,
@@ -64,12 +64,12 @@ test('lets a partner change only their own contribution and share, never a role 
     setShareMode(ports, second, opportunity.id, ShareMode.EQUAL),
   ];
   await Promise.all(
-    refused.map(async (attempt) =>
+    refused.map((attempt) =>
       expect(attempt).rejects.toThrow(new ValidationError([GroupSettingsProblem.ADMIN_ONLY])),
     ),
   );
   const members = await ports.deals.members(opportunity.id);
-  expect(members.map((member) => [member.personId, member.role])).toEqual([
+  expect(members.map((member) => [member.personId, member.role])).toStrictEqual([
     [first.id, MemberRole.BIDDER],
     [second.id, MemberRole.MEMBER],
     [third.id, MemberRole.MEMBER],
@@ -142,7 +142,7 @@ test('turns a checklist concern into a critical task until it is cleared', async
     subject: ChecklistItem.LIENS,
     suggestedPersonId: first.id,
   });
-  expect(concerned.analysis.checklistAnswers).toEqual([
+  expect(concerned.analysis.checklistAnswers).toStrictEqual([
     {
       answerStatus: ChecklistAnswerStatus.CONCERN,
       item: ChecklistItem.LIENS,
@@ -178,17 +178,32 @@ test('keeps the shared checklist answers and drops the others when the sale type
       source: 'Property record',
     });
   }
-  await recordLotField(ports, first, opportunity.id, LotField.SALE_TYPE, SaleType.JUDICIAL, {
-    evidenceClass: EvidenceClass.CONFIRMED,
-    source: 'Auction notice',
+  await recordLotField(ports, first, opportunity.id, {
+    evidence: { evidenceClass: EvidenceClass.CONFIRMED, source: 'Auction notice' },
+    field: LotField.SALE_TYPE,
+    value: SaleType.JUDICIAL,
   });
   const judicial = await showLot(ports, first, opportunity.id);
-  expect(judicial.analysis.checklistAnswers.map((answer) => answer.item)).toEqual([
+  expect(judicial.analysis.checklistAnswers.map((answer) => answer.item)).toStrictEqual([
     ChecklistItem.LIENS,
   ]);
   const concerns = judicial.analysis.tasks.filter((task) => task.kind === TaskKind.RESOLVE_CONCERN);
-  expect(concerns.map((task) => task.subject)).toEqual([ChecklistItem.LIENS]);
+  expect(concerns.map((task) => task.subject)).toStrictEqual([ChecklistItem.LIENS]);
 });
+
+const lawyerReview = {
+  profession: Profession.LAWYER,
+  professionalName: ' Ana Souza ',
+  registrationNumber: 'OAB/TO 1234',
+  reviewedOn: '2026-12-08',
+  scope: 'Read the notice and the property record.',
+  subjects: [
+    ChecklistItem.LIENS,
+    ChecklistItem.EVICTION_STEPS,
+    ChecklistItem.FORMER_OWNER_PREFERENCE,
+    ChecklistItem.LIENS,
+  ],
+};
 
 test('asks for a professional review until a member records one for every subject', async () => {
   const { first, opportunity, ports } = await referenceDeal();
@@ -200,19 +215,7 @@ test('asks for a professional review until a member records one for every subjec
     subject: Profession.LAWYER,
     suggestedPersonId: first.id,
   });
-  const stored = await recordReview(ports, first, opportunity.id, {
-    profession: Profession.LAWYER,
-    professionalName: ' Ana Souza ',
-    registrationNumber: 'OAB/TO 1234',
-    reviewedOn: '2026-12-08',
-    scope: 'Read the notice and the property record.',
-    subjects: [
-      ChecklistItem.LIENS,
-      ChecklistItem.EVICTION_STEPS,
-      ChecklistItem.FORMER_OWNER_PREFERENCE,
-      ChecklistItem.LIENS,
-    ],
-  });
+  const stored = await recordReview(ports, first, opportunity.id, lawyerReview);
   expect(stored).toMatchObject({
     authorName: first.displayName,
     review: {
@@ -225,15 +228,20 @@ test('asks for a professional review until a member records one for every subjec
     },
   });
   const reviewed = await showLot(ports, first, opportunity.id);
-  expect(reviewed.analysis.reviews).toEqual([stored]);
-  expect(reviewed.analysis.uncoveredReviews).toEqual([]);
+  expect(reviewed.analysis.reviews).toStrictEqual([stored]);
+  expect(reviewed.analysis.uncoveredReviews).toStrictEqual([]);
   expect(reviewed.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.REQUEST_REVIEW);
+});
+
+test('asks for another review when the purchase structure is set', async () => {
+  const { first, opportunity, ports } = await referenceDeal();
+  await recordReview(ports, first, opportunity.id, lawyerReview);
   await setDealTerms(ports, first, opportunity.id, {
     exitRule: '',
     purchaseStructure: PurchaseStructure.COMPANY,
   });
   const structured = await showLot(ports, first, opportunity.id);
-  expect(structured.analysis.uncoveredReviews).toEqual([DealAssumption.PURCHASE_STRUCTURE]);
+  expect(structured.analysis.uncoveredReviews).toStrictEqual([DealAssumption.PURCHASE_STRUCTURE]);
   await expect(
     recordReview(ports, first, opportunity.id, {
       profession: Profession.ACCOUNTANT,

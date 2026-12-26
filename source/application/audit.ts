@@ -1,11 +1,10 @@
+import type { AuditStamp, Ports } from '#source/application/ports';
 import type {
   Activity,
   ActivityDetail,
-  AuditStamp,
   Opportunity,
   Person,
-  Ports,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import type { ActivityKind } from '#source/domain/activity';
 
 export function auditStamp(ports: Ports, actor: Person): AuditStamp {
@@ -15,9 +14,7 @@ export function auditStamp(ports: Ports, actor: Person): AuditStamp {
 export function memberActivity(
   actor: Person,
   opportunity: Opportunity,
-  kind: ActivityKind,
-  createdAt: string,
-  entries: DetailEntries,
+  { createdAt, entries, kind }: ActivityEntry,
 ): Activity {
   return {
     createdAt,
@@ -33,9 +30,7 @@ export function memberActivity(
 export function groupActivity(
   actor: Person,
   groupId: string,
-  kind: ActivityKind,
-  createdAt: string,
-  entries: DetailEntries,
+  { createdAt, entries, kind }: ActivityEntry,
 ): Activity {
   return {
     createdAt,
@@ -60,3 +55,5 @@ function presentEntries(entries: DetailEntries): ActivityDetail {
 }
 
 export type DetailEntries = Readonly<Record<string, number | string | null>>;
+
+type ActivityEntry = { createdAt: string; entries: DetailEntries; kind: ActivityKind };

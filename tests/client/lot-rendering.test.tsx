@@ -4,7 +4,7 @@ import { copy } from '#source/client/copy';
 import { lotPlace } from '#source/client/lot-facts-text';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { selectedLotsText, selectLotText } from '#source/client/texts/sentences';
+import { selectLotText, selectedLotsText } from '#source/client/texts/selection-texts';
 import { PropertyKind } from '#source/domain/lot';
 import { dialogClosed, loadedDialog } from '#tests/client/controls';
 import { HeldObserver, reachListEnd, watching } from '#tests/client/held-observer';
@@ -25,7 +25,7 @@ const LEFT_PREFIX = 'left';
 const ROW_SELECTOR = 'tr.sheet-row';
 const streets = fakeAddresses(PAGE_LOT_COUNT + NEXT_PAGE_LOT_COUNT);
 const layouts = [
-  { name: 'table', prepare: () => null, rowSelector: ROW_SELECTOR },
+  { name: 'table', prepare: (): null => null, rowSelector: ROW_SELECTOR },
   { name: 'cards', prepare: smallScreen, rowSelector: 'li.media-card' },
 ];
 
@@ -130,7 +130,7 @@ test('shows the first lots before the rest of the page', async () => {
   const watch = watchRows();
   openApplication(`/groups/${groupId}`);
   await shownLots(ROW_SELECTOR, PAGE_LOT_COUNT);
-  expect([...watch.counts]).toEqual([FIRST_SHOWN_COUNT, PAGE_LOT_COUNT]);
+  expect([...watch.counts]).toStrictEqual([FIRST_SHOWN_COUNT, PAGE_LOT_COUNT]);
 });
 
 test('leaves no lot of the old result on the screen when the filter changes', async () => {
@@ -146,8 +146,8 @@ test('leaves no lot of the old result on the screen when the filter changes', as
   const watch = watchRows();
   release();
   await shownLots(ROW_SELECTOR, KEPT_COUNT);
-  expect([...watch.leftTexts]).toEqual([]);
-  expect([...watch.counts]).toEqual([FIRST_SHOWN_COUNT, KEPT_COUNT]);
+  expect([...watch.leftTexts]).toStrictEqual([]);
+  expect([...watch.counts]).toStrictEqual([FIRST_SHOWN_COUNT, KEPT_COUNT]);
 });
 
 test('opens the selection bar before the lots change', async () => {
@@ -155,15 +155,19 @@ test('opens the selection bar before the lots change', async () => {
   openApplication(`/groups/${groupId}`);
   await shownLots(ROW_SELECTOR, PAGE_LOT_COUNT);
   const checkCounts = new Set<number>();
+  watchCheckboxes(checkCounts);
+  screen.getByRole('button', { name: copy.action.select }).click();
+  await shownLots('.stretched-checkbox', PAGE_LOT_COUNT);
+  expect([...checkCounts]).toStrictEqual([0, PAGE_LOT_COUNT]);
+});
+
+function watchCheckboxes(checkCounts: Set<number>): void {
   new MutationObserver(() => {
     if (screen.queryByText(selectedLotsText(0)) != null) {
       checkCounts.add(document.querySelectorAll('.stretched-checkbox').length);
     }
   }).observe(document.body, { childList: true, subtree: true });
-  screen.getByRole('button', { name: copy.action.select }).click();
-  await shownLots('.stretched-checkbox', PAGE_LOT_COUNT);
-  expect([...checkCounts]).toEqual([0, PAGE_LOT_COUNT]);
-});
+}
 
 type RenderCount = () => number;
 

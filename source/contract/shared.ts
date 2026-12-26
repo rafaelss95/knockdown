@@ -8,7 +8,12 @@ export type { ListFilter, ListRanges } from '#source/application/list-filter';
 export type { FunnelLot, ListedLot } from '#source/application/listed-lots';
 export type { ArchiveNote } from '#source/application/opportunities';
 export type { DecisionView } from '#source/application/votes';
-export type { Activity, CityPrice, DealMember, StoredCostLine } from '#source/application/ports';
+export type {
+  Activity,
+  CityPrice,
+  DealMember,
+  StoredCostLine,
+} from '#source/application/stored-records';
 
 export {
   DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS,
