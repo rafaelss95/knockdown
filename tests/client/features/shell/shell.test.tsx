@@ -110,11 +110,9 @@ test('renames the account from the account menu', async () => {
   const worker = serveLocalWorker();
   open('/nowhere');
   await screen.findByRole('heading', { name: copy.app.missingPageTitle });
-  const avatar = await within(appBar()).findByText('OW');
-  const menuButton = required(avatar.closest('button'));
-  expect(menuButton).toHaveAccessibleName('OW owner');
-  fireEvent.click(menuButton);
+  fireEvent.click(await within(appBar()).findByRole('button', { name: 'OW owner' }));
   const edit = await screen.findByRole('button', { name: copy.action.edit });
+  const menuButton = within(appBar()).getByRole('button', { name: 'OW owner' });
   expect(edit.parentElement).toHaveTextContent(/^owner/u);
   expect(edit.parentElement).not.toHaveTextContent('owner@example.test');
   fireEvent.click(edit);

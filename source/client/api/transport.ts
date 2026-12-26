@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { AnswerPick, Endpoint, PathParameters } from '#source/contract/endpoints';
 import { noop } from '#source/client/design-system/noop';
 import { FormError } from '#source/client/forms';
@@ -168,7 +169,7 @@ async function readResponse<T>(response: Response, answer: AnswerPick<T>): Promi
 
 function reloadForSignIn(): boolean {
   try {
-    const reloadedAt = Number(sessionStorage.getItem(SIGN_IN_RELOAD_KEY) ?? 0);
+    const reloadedAt = numberOrNull(sessionStorage.getItem(SIGN_IN_RELOAD_KEY)) ?? 0;
     if (Date.now() - reloadedAt < SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS) {
       return false;
     }

@@ -38,7 +38,9 @@ The application follows Clean Architecture. Each layer is a folder under `source
 | `contract`       | `application`, `contract`, and `domain`                   | The JSON shapes that the API and the app share                |
 | `checks`         | `checks`, Node built-ins, and TypeScript                  | The guardrails, the asset build, and the deploy steps         |
 
-Only the checks layer imports Node built-ins. The checks layer may import any package, and the client may import `react`, `react-dom/client`, `react-router`, `motion/react`, and the Base UI components it uses. The Worker has no runtime dependency.
+Only the checks layer imports Node built-ins. The checks layer may import any package, and the client may import `react`, `react-dom/client`, `react-router`, `motion/react`, and the Base UI components it uses.
+
+`source/checks/architecture-rules.ts` lists the packages of each layer. Every layer turns a text into a date or a number with `@rafaelss95/toolkit/parsed-date` and `@rafaelss95/toolkit/parsed-number`, which refuse a wrong text. A text from outside, such as an address or a form, uses the functions that end in `OrNull`.
 
 Money is an integer number of cents. Rates are integer basis points. Percent shares use the largest remainder method so the parts always add up to the whole.
 

@@ -1,4 +1,5 @@
 import type { InferOutput } from 'valibot';
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { nullable, number, object, string } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import { isAboveCeiling } from '#source/domain/bid';
@@ -7,6 +8,7 @@ import {
   DAY_IN_MILLISECONDS,
   dayCountBetween,
   shiftedDate,
+  weekDayOf,
 } from '#source/domain/calendar';
 import { EvidenceClass } from '#source/domain/evidence';
 import { listSchema } from '#source/domain/list-schema';
@@ -28,7 +30,7 @@ export function pilotMetrics(input: PilotInput): PilotMetrics {
     if (created == null) {
       continue;
     }
-    waitsInMilliseconds.push(Date.parse(decision.at) - Date.parse(created));
+    waitsInMilliseconds.push(instantFrom(decision.at).getTime() - instantFrom(created).getTime());
   }
   const quickCount = waitsInMilliseconds.filter(
     (wait) => wait <= TRIAGE_WINDOW_IN_MILLISECONDS,
@@ -78,8 +80,7 @@ function weeklyCounts(decisions: ReadonlyArray<TimedEvent>, today: string): Week
 }
 
 function weekStartOf(day: string): string {
-  const weekday = new Date(`${day}T00:00:00.000Z`).getUTCDay();
-  return shiftedDate(day, -((weekday + MONDAY_ALIGNMENT) % WEEK_DAY_COUNT));
+  return shiftedDate(day, -((weekDayOf(day) + MONDAY_ALIGNMENT) % WEEK_DAY_COUNT));
 }
 
 const weekCountSchema = object({ count: number(), weekStart: string() });

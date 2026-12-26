@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { FieldRequest, LotPageView } from '#source/contract/api';
 import type { LotFieldValue } from '#source/domain/lot';
 import type { FieldView } from '#source/domain/lot-evidence';
@@ -229,7 +230,7 @@ function fieldValueFrom(field: LotField, text: string): LotFieldValue {
 }
 
 function parsedCount(text: string): number | null {
-  return WHOLE_NUMBER.test(text) ? Number(text) : null;
+  return WHOLE_NUMBER.test(text) ? numberOrNull(text) : null;
 }
 
 function parsedSaleType(text: string): SaleType | null {

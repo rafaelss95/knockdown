@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { useRef, useState } from 'react';
 import type { ListingSuggestion } from '#source/domain/listing-reading';
 import type { Lot } from '#source/domain/lot';
@@ -61,7 +62,7 @@ export function useLotFieldEntry(source: FieldEntrySource): LotFieldEntry {
       places.put(part, String(value));
       return;
     }
-    const text = centsFields.has(field) ? centsToField(Number(value)) : String(value);
+    const text = centsFields.has(field) ? centsToField(numberFrom(String(value))) : String(value);
     setFacts((current) => ({ ...current, [field]: text }));
   };
   return {

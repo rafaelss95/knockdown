@@ -1,4 +1,5 @@
-const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
+import { calendarDateOrNull, instantFrom } from '@rafaelss95/toolkit/parsed-date';
+
 const CLOCK_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const CALENDAR_DATE_LENGTH = 10;
 const AUCTION_TIME_ZONE = '-03:00';
@@ -7,11 +8,7 @@ export const DAY_IN_MILLISECONDS = 86_400_000;
 export const DAILY_RUN_CLOCK_TIME = '06:00';
 
 export function isCalendarDate(text: string): boolean {
-  if (!CALENDAR_DATE_PATTERN.test(text)) {
-    return false;
-  }
-  const date = new Date(`${text}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+  return calendarDateOrNull(text) != null;
 }
 
 export function isClockTime(text: string): boolean {
@@ -19,27 +16,35 @@ export function isClockTime(text: string): boolean {
 }
 
 export function auctionDateOf(isoTime: string): string {
-  return calendarDateOf(
-    new Date(Date.parse(isoTime) + AUCTION_CLOCK_SHIFT_IN_MILLISECONDS).toISOString(),
-  );
+  return dateTextOf(new Date(instantFrom(isoTime).getTime() + AUCTION_CLOCK_SHIFT_IN_MILLISECONDS));
 }
 
-export function auctionInstant(date: string, time: string): number {
-  return Date.parse(`${date}T${time}:00${AUCTION_TIME_ZONE}`);
+export function auctionInstant(date: string, time: string): Date {
+  return instantFrom(`${date}T${time}:00${AUCTION_TIME_ZONE}`);
 }
 
 export function dayCountBetween(from: string, to: string): number {
-  return Math.round(
-    (Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / DAY_IN_MILLISECONDS,
-  );
+  return Math.round((midnightOf(to).getTime() - midnightOf(from).getTime()) / DAY_IN_MILLISECONDS);
 }
 
 export function calendarDateOf(isoTime: string): string {
-  return isoTime.slice(0, CALENDAR_DATE_LENGTH);
+  return dateTextOf(instantFrom(isoTime));
+}
+
+export function midnightOf(date: string): Date {
+  return instantFrom(`${date}T00:00:00.000Z`);
 }
 
 export function shiftedDate(date: string, dayCount: number): string {
-  const shifted = new Date(`${date}T00:00:00.000Z`);
+  const shifted = midnightOf(date);
   shifted.setUTCDate(shifted.getUTCDate() + dayCount);
-  return calendarDateOf(shifted.toISOString());
+  return dateTextOf(shifted);
+}
+
+export function weekDayOf(date: string): number {
+  return midnightOf(date).getUTCDay();
+}
+
+function dateTextOf(instant: Date): string {
+  return instant.toISOString().slice(0, CALENDAR_DATE_LENGTH);
 }

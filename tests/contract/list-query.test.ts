@@ -21,6 +21,7 @@ import {
   SAMPLE_NEIGHBORHOOD,
 } from '#tests/support/fake';
 
+const LARGE_DIGIT_COUNT = 400;
 const THIRD_PAGE_NUMBER = 3;
 const FOURTH_FLOOR_NUMBER = 4;
 const MAXIMUM_FLOOR_NUMBER = 99;
@@ -127,6 +128,13 @@ test('leaves the empty filter and the first page out of the query', () => {
   );
   expect(listFilterFrom(unknown)).toStrictEqual({ ...emptyListFilter(), statuses: [] });
   expect(pageNumberFrom(unknown)).toBe(1);
+});
+
+test('leaves out a number that is too large to hold', () => {
+  const digits = '9'.repeat(LARGE_DIGIT_COUNT);
+  const query = new URLSearchParams({ minimumPrice: digits, page: digits });
+  expect(listFilterFrom(query).minimumPriceInCents).toBeNull();
+  expect(pageNumberFrom(query)).toBe(1);
 });
 
 function encoded(text: string): string {

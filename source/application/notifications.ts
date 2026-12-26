@@ -1,4 +1,5 @@
 import type { InferOutput } from 'valibot';
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import { boolean, nullable, number, object, string } from 'valibot';
 import type { GroupMember, Ports, LoggedActivity } from '#source/application/ports';
 import type { Activity, Opportunity, Person } from '#source/application/stored-records';
@@ -129,7 +130,7 @@ function isUnread(
   if (isRead != null) {
     return !isRead;
   }
-  return readAt == null || Date.parse(activity.createdAt) > Date.parse(readAt);
+  return readAt == null || instantFrom(activity.createdAt) > instantFrom(readAt);
 }
 
 async function rosterOf(

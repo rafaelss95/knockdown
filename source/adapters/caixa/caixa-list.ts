@@ -1,3 +1,4 @@
+import { numberFrom, numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { Lot } from '#source/domain/lot';
 import {
   addressPatterns,
@@ -150,7 +151,7 @@ export function brazilianAmount(text: string): number | null {
     return null;
   }
   const [, whole, cents] = match;
-  return Number((whole ?? '').replaceAll('.', '')) * CENTS_PER_REAL + Number(cents);
+  return numberFrom(whole?.replaceAll('.', '')) * CENTS_PER_REAL + numberFrom(cents);
 }
 
 function percentage(text: string): number | null {
@@ -160,18 +161,15 @@ function percentage(text: string): number | null {
   }
   const [, whole, fraction] = match;
   return (
-    Number(whole) * BASIS_POINTS_PER_PERCENT +
-    Number((fraction ?? '').padEnd(FRACTION_DIGIT_COUNT, '0'))
+    numberFrom(whole) * BASIS_POINTS_PER_PERCENT +
+    numberFrom((fraction ?? '').padEnd(FRACTION_DIGIT_COUNT, '0'))
   );
 }
 
 function area(description: string, pattern: RegExp): number | null {
-  const [, value = null] = pattern.exec(description) ?? [];
-  if (value == null) {
-    return null;
-  }
-  const squareDecimeters = Math.round(Number(value) * SQUARE_DECIMETERS_PER_SQUARE_METER);
-  return Number.isFinite(squareDecimeters) && squareDecimeters > 0 ? squareDecimeters : null;
+  const [, value] = pattern.exec(description) ?? [];
+  const squareMeters = numberOrNull(value) ?? 0;
+  return squareMeters > 0 ? Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER) : null;
 }
 
 function floorOf(address: string): number | null {
@@ -186,12 +184,14 @@ function floorOf(address: string): number | null {
   if (unit.length === UNIT_WITH_FLOOR_LENGTH - 1 && unit.startsWith('0')) {
     return 0;
   }
-  return unit.length >= UNIT_WITH_FLOOR_LENGTH ? Math.floor(Number(unit) / UNITS_PER_FLOOR) : null;
+  return unit.length >= UNIT_WITH_FLOOR_LENGTH
+    ? Math.floor(numberFrom(unit) / UNITS_PER_FLOOR)
+    : null;
 }
 
 function wholeNumber(description: string, pattern: RegExp): number | null {
-  const [, digits = null] = pattern.exec(description) ?? [];
-  return digits == null ? null : Number(digits);
+  const [, digits] = pattern.exec(description) ?? [];
+  return numberOrNull(digits);
 }
 
 export type CaixaList = {

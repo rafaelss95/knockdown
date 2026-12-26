@@ -1,3 +1,5 @@
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { centsToInput } from '#source/contract/money-text';
 
 const TYPED_AMOUNT_PATTERN = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u;
@@ -6,7 +8,6 @@ const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
-const ISO_DATE_LENGTH = 10;
 const JOINING_SPACE = '\u{A0}';
 const GROUPED_BRAZILIAN_AMOUNT = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
@@ -79,27 +80,27 @@ export function formatArea(squareDecimeters: number): string {
 }
 
 export function formatDateTime(isoText: string): string {
-  return dateFormat.format(new Date(isoText));
+  return dateFormat.format(instantFrom(isoText));
 }
 
 export function formatShortDate(isoDate: string): string {
-  return shortDateFormat.format(new Date(`${isoDate}T00:00:00.000Z`));
+  return shortDateFormat.format(midnightOf(isoDate));
 }
 
 export function formatShortMoment(isoText: string): string {
-  return shortMomentFormat.format(new Date(isoText));
+  return shortMomentFormat.format(instantFrom(isoText));
 }
 
 export function formatLocalDay(isoText: string): string {
-  return localDayFormat.format(new Date(isoText));
+  return localDayFormat.format(instantFrom(isoText));
 }
 
 export function formatCalendarDay(isoTime: string): string {
-  return formatCalendarDate(isoTime.slice(0, ISO_DATE_LENGTH));
+  return calendarDateFormat.format(instantFrom(isoTime));
 }
 
 export function formatCalendarDate(isoDate: string): string {
-  return calendarDateFormat.format(new Date(`${isoDate}T00:00:00.000Z`));
+  return calendarDateFormat.format(midnightOf(isoDate));
 }
 
 export function centsToField(amountInCents: number | null): string {
@@ -125,7 +126,8 @@ export function parseCents(text: string): number | null {
   }
   const [, sign, whole, fraction] = match;
   const cents =
-    Number(whole) * CENTS_PER_REAL + Number((fraction ?? '').padEnd(FRACTION_DIGIT_COUNT, '0'));
+    numberFrom(whole) * CENTS_PER_REAL +
+    numberFrom((fraction ?? '').padEnd(FRACTION_DIGIT_COUNT, '0'));
   return sign === '-' ? -cents : cents;
 }
 
@@ -134,5 +136,9 @@ export function parseBasisPoints(text: string): number | null {
 }
 
 export function parseWholeNumber(text: string): number | null {
-  return TYPED_COUNT_PATTERN.test(text.trim()) ? Number(text.trim()) : null;
+  return TYPED_COUNT_PATTERN.test(text.trim()) ? numberFrom(text.trim()) : null;
+}
+
+function midnightOf(isoDate: string): Date {
+  return instantFrom(`${isoDate}T00:00:00.000Z`);
 }

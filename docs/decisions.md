@@ -280,9 +280,9 @@ Background work runs inside the daily job and the request that triggers it. File
 
 Why: both are paid or need billing details, and the first release does not need them.
 
-### D-43 No runtime dependencies
+### D-43 Few runtime dependencies
 
-The Worker ships only this repository's code. Development dependencies are pinned to exact versions with a committed lockfile.
+The Worker ships this repository's code and the few modules that `source/checks/architecture-rules.ts` allows in its layers. Development dependencies are pinned to exact versions with a committed lockfile.
 
 Why: fewer dependencies mean fewer updates and a smaller attack surface.
 

@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { ValidationError } from '#source/application/validation-error';
 import { BODY_PROBLEM } from '#source/contract/request-fields';
 
@@ -5,7 +6,8 @@ export async function boundedBytes(
   request: Request,
   maximumByteCount: number,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (Number(request.headers.get('Content-Length') ?? 0) > maximumByteCount) {
+  const announcedByteCount = numberOrNull(request.headers.get('Content-Length')) ?? 0;
+  if (announcedByteCount > maximumByteCount) {
     throw new ValidationError([BODY_PROBLEM]);
   }
   const reader = request.body?.getReader();

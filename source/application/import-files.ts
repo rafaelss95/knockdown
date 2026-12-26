@@ -1,3 +1,4 @@
+import { instantFrom } from '@rafaelss95/toolkit/parsed-date';
 import type { ImportFile, Ports } from '#source/application/ports';
 import type { Person } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
@@ -61,6 +62,6 @@ export function keptImportFileIds(ports: Ports, groupId: string): Promise<Readon
 
 export function retentionStart(now: string): string {
   return new Date(
-    Date.parse(now) - IMPORT_FILE_RETENTION_DAY_COUNT * DAY_IN_MILLISECONDS,
+    instantFrom(now).getTime() - IMPORT_FILE_RETENTION_DAY_COUNT * DAY_IN_MILLISECONDS,
   ).toISOString();
 }
