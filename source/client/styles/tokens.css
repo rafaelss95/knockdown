@@ -86,11 +86,11 @@
   --layer-toast-front: 10;
   --layer-toast-viewport: 40;
   --layer-tooltip-positioner: 60;
-  --letter-spacing-tight: -0.027em;
-  --letter-spacing-tighter: -0.031em;
-  --letter-spacing-wide: 0.089em;
+  --letter-spacing-tight: -0.02667em;
+  --letter-spacing-tighter: -0.03077em;
+  --letter-spacing-wide: 0.08889em;
   --letter-spacing-wider: 0.1em;
-  --letter-spacing-widest: 0.111em;
+  --letter-spacing-widest: 0.11111em;
   --line-height-loose: 1.5;
   --line-height-looser: 1.55;
   --line-height-normal: 1.4;

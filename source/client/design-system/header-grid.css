@@ -73,6 +73,10 @@
   @media screen and (--small-screen) {
     display: block;
   }
+
+  @supports (overflow-anchor: none) {
+    overflow-anchor: none;
+  }
 }
 
 .page-bar-title {
