@@ -28,9 +28,7 @@
   padding: var(--space-10) var(--space-8);
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-fill);
   }
 }
 
@@ -129,9 +127,7 @@
   text-align: start;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-fill);
   }
 }
 
@@ -218,10 +214,7 @@
   width: 2.25rem;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color var(--duration-150) ease-out,
-      color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-fill-text);
   }
 }
 
@@ -263,9 +256,7 @@
   padding: var(--space-5) var(--space-10);
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-fill);
   }
 }
 

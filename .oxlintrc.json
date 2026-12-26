@@ -1,11 +1,5 @@
 {
   "extends": ["./node_modules/@rafaelss95/toolkit/.oxlintrc.json"],
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
-  "overrides": [
-    { "files": ["source/adapters/failure-log.ts"], "rules": { "no-console": "off" } },
-    {
-      "files": ["source/checks/stylelint/style-lint.ts", "tests/support/style-lint.ts"],
-      "rules": { "id-denylist": "off" }
-    }
-  ]
+  "overrides": [{ "files": ["source/adapters/failure-log.ts"], "rules": { "no-console": "off" } }]
 }

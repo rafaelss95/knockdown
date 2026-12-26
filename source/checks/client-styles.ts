@@ -7,7 +7,7 @@ import { listFiles } from '#source/checks/files';
 const ENTRY_PATH = join('source', 'client', 'main.css');
 const GLOBAL_FOLDER = join('source', 'client', 'styles');
 const COMPONENT_FOLDER = join('source', 'client', 'design-system');
-const IMPORT_PATTERN = /^@import "#source\/(?<path>[^"]+)";$/u;
+const IMPORT_PATTERN = /^@import '#source\/(?<path>[^']+)';$/u;
 const SCRIPT_IMPORT_PATTERN = /^import '#source\/(?<path>[^']+\.css)';$/gmu;
 
 export function clientStyleText(root: string): string {

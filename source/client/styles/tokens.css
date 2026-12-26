@@ -149,16 +149,21 @@
     background-color var(--duration-150) ease-out,
     border-color var(--duration-150) ease-out,
     transform var(--duration-160) var(--ease-press);
+  --transition-fill: background-color var(--duration-150) ease-out, transform var(--duration-160) var(--ease-press);
+  --transition-fill-text: background-color var(--duration-150) ease-out, color var(--duration-150) ease-out, transform var(--duration-160) var(--ease-press);
+  --transition-text: color var(--duration-150) ease-out, transform var(--duration-160) var(--ease-press);
 
   @media (--above-small-screen) {
     --height-app-bar: 3.75rem;
     --inset-sheet-top: var(--height-app-bar);
+    --space-dialog: 1.5rem;
     --space-gutter: 1.75rem;
   }
 
   @media (--small-screen) {
     --height-app-bar: 3.25rem;
     --inset-sheet-top: 0rem;
+    --space-dialog: 1.25rem;
     --space-gutter: 1.25rem;
   }
 }

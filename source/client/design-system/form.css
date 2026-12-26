@@ -24,14 +24,7 @@
 .form[data-look='dialog'] > .dialog-footer {
   flex: none;
   padding-block: var(--space-8);
-
-  @media (--above-small-screen) {
-    padding-inline: var(--space-24);
-  }
-
-  @media (--small-screen) {
-    padding-inline: var(--space-20);
-  }
+  padding-inline: var(--space-dialog);
 }
 
 .form[data-look='dialog']:not([aria-busy='true']) > .dialog-scroll {

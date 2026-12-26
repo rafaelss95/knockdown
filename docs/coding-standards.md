@@ -68,38 +68,29 @@ The TypeScript package is 5.9. The checks walk `createSourceFile` from that comp
 
 ## Style sheets
 
-Each style sheet holds one responsibility. `source/client/main.css` only imports the global sheets: `styles/breakpoints.css` (the only place that defines `@custom-media`), `styles/tokens.css` (custom properties and themes), `styles/base.css` (element defaults), `styles/motion.css` (keyframes), and `styles/print.css` (print rules not tied to a component).
+Each style sheet holds one responsibility. `source/client/main.css` only imports the global sheets: `styles/breakpoints.css` (the only place that defines `@custom-media`), `styles/tokens.css` (custom properties and themes), `styles/reset.css` (margins the browser adds), `styles/base.css` (element defaults), `styles/motion.css` (keyframes), and `styles/print.css` (print rules not tied to a component).
 
 Each design-system component imports its own sheet, beside its `.tsx`, such as `button.tsx` importing `#source/client/design-system/button.css`, so a sheet loads with the code that renders it.
 
-A component's rules live in its sheet, its `@media (--small-screen)`, `@media (prefers-reduced-motion: reduce)`, and `@media print` blocks included, and a sheet that uses a breakpoint imports `styles/breakpoints.css`, which adds no CSS of its own. A check fails when the index imports anything but existing global sheets, each once, or when a sheet is never imported.
+A component's rules live in its sheet, its `@media` blocks included, each one inside the rule it changes, and a sheet that uses a breakpoint imports `styles/breakpoints.css`, which adds no CSS of its own. A check fails when the index imports anything but existing global sheets, each once, or when a sheet is never imported.
 
 No file passes 1000 lines. The generated `package-lock.json` is the only exception.
 
-Style parts with classes. Element selectors live only in `styles/base.css`, for the defaults of each element, and every part a component renders gets its own class, such as `.sheet-cell` instead of `.sheet td`. Do not style an id selector or an inline style.
+Style parts with classes. Element selectors live only in `styles/base.css` and `styles/reset.css`, for the defaults of each element, and every part a component renders gets its own class, such as `.sheet-cell` instead of `.sheet td`. Do not style an id selector or an inline style.
 
-A declaration value never holds a colon, as in `transition: transform: …`, since the browser drops the whole declaration. Classes, custom properties, custom media, and keyframes are named in kebab case. Strings in style sheets use double quotes.
+A declaration value never holds a colon, as in `transition: transform: …`, since the browser drops the whole declaration. Classes, custom properties, custom media, and keyframes are named in kebab case.
 
-A rule never overrides another. The same selector appears once in a sheet, a property appears once in a rule, and a less specific selector never comes after a more specific one that it would beat in the devtools.
+A declaration never overrides another of the same element. A variant says what the base leaves out, as in `.button:not([data-size='small'])` beside `.button[data-size='small']`, and a rule for a large screen uses `--above-small-screen` beside the one that uses `--small-screen`.
 
-Every transition and animation in a sheet has a `@media (prefers-reduced-motion: reduce)` block in that same sheet that sets it to `none` for the same selector.
+When a parent changes a part of its child, the parent sets a custom property and the child reads it, as in `--button-height`. When two classes meet on one element, the shared rule leaves the other class out, as in `.field-control:not(.field-area)`.
 
-Stylelint lints every style sheet through `npm run check:styles`, with the configuration in `source/checks/stylelint/style-config.ts`. It turns on the built-in rules for validity, duplicates, descending specificity, units, colors, the type scale, element and id selectors, raw width media, and names, and it ignores comments that try to turn a rule off.
+Every length, color, duration, layer, and transition that repeats is a token of `styles/tokens.css`, named by its size on a scale, as in `--space-8` and `--font-size-12`.
 
-The project rules live beside the configuration, under the `knockdown/` namespace. `npm run format` applies every fix Stylelint can make, such as the property order and the blank lines.
+Movement enters inside `@media (prefers-reduced-motion: no-preference)`, and a hover style inside `@media (hover: hover)`, so nothing has to be turned off later. Every style with a pointer cursor has an `:active` press.
 
-| Rule                               | What it enforces                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| `knockdown/blank-lines`            | At most one blank line in a row, and every block on its own line                             |
-| `knockdown/border-value`           | Borders made of rem lengths, a line style, and a color variable                              |
-| `knockdown/breakpoint-definitions` | `styles/breakpoints.css` defines the small, medium, and large screen media                   |
-| `knockdown/comment-free`           | No comments                                                                                  |
-| `knockdown/press-feedback`         | Every style with a pointer cursor has an `:active` press                                     |
-| `knockdown/property-order`         | Custom properties first, then properties in alphabetical order that keeps the computed style |
-| `knockdown/reduced-motion`         | Every transition and animation stops under reduced motion in the same sheet                  |
-| `knockdown/selector-anchor`        | Every compound selector rests on a class, an attribute, or a state                           |
-| `knockdown/single-font-family`     | One font per sheet                                                                           |
-| `knockdown/string-quotes`          | Double quotes                                                                                |
+The space around an element comes from its parent, through `gap` or `padding`. A margin only centers, with `margin-inline: auto`.
+
+`npx toolkit styles` lints every style sheet with the configuration of the toolkit, and [the toolkit lists each rule](https://github.com/rafaelss95/toolkit/blob/main/docs/testing.md). `.stylelintrc.json` extends it and only adds `selector-max-type`. `npm run format` sorts the rules and the properties and sets the blank lines.
 
 Use CSS variables for colors and the font.
 
@@ -202,11 +193,11 @@ The owner set these rules for the screens. They hold on every screen, along with
 
 Sort JSON keys, enum members, `type` fields, the attributes of each JSX element, the class names of a `className`, `.gitignore` entries, and the marked lists in `README.md`.
 
-`npm run check:sorted` enforces that order, and Oxfmt sorts imports. `package-lock.json` is generated and is not sorted by hand.
+`npx toolkit sorted` enforces that order, and `npm run format` sorts imports. `package-lock.json` is generated and is not sorted by hand.
 
 ## Checks
 
-`npm run check` runs the checks of the [toolkit](https://github.com/rafaelss95/toolkit) for dead code, duplicate code, format, lint, order, and types. It also runs the checks of this repository: the bundle budgets, the domain diagram, the source rules, the style sheets, and the tests.
+`npm run check` runs the checks of this repository, which are the bundle budgets, the domain diagram, the source rules, and the tests. Then `toolkit check` runs every check of the [toolkit](https://github.com/rafaelss95/toolkit): dead code, duplicate code, format, lint, order, source, styles, and types. Name one to run only that, as in `npx toolkit lint`.
 
 CI runs them in parallel jobs: one job runs every static check as its own step, other jobs check the screens in a browser, and others share the test files by size with `npm run test:shard`, where a screen test counts for more because it takes longer, and a last job merges their reports with `npm run test:merge` and checks the coverage minimum on the whole suite, since one shard alone falls below it.
 
@@ -220,7 +211,9 @@ Name a screen or a check to run only that, as in `npm run check:screens -- funne
 
 `docs/domain-model.md` is a Mermaid entity relationship diagram that `npm run diagram` writes from the migrations: every table, its columns without the audit ones, and every foreign key with its cardinality. A column that stores JSON names its domain type through the map in `source/checks/domain-diagram.ts`.
 
-`npm run format` writes it too, the pre-commit hook in `.githooks` writes and stages it when a commit changes a migration, and `npm run check:diagram` fails when the file differs from what the migrations give. `npm install` points Git at `.githooks`.
+`npm run format` writes it too, and `npm run check:diagram` fails when the file differs from what the migrations give.
+
+`npm install` installs the commit hooks of the toolkit. They run `toolkit check` and ask for a Conventional Commit.
 
 Run `npm run check` before handing off a change. For a reported regression, add a test that reproduces it first. Review the final diff. If a check cannot run, report the blocker and do not claim it passed.
 
@@ -243,10 +236,6 @@ Use `test`, not `it`, for a test case. A component has its own test file, in a f
 
 Vitest fails when coverage of `source` is under 90%. Every calculation in `docs/product-requirements.md` has a regression test that reproduces its numbers to the cent.
 
-CSS keeps one blank line between sibling rules and at-rules. The first rule in a block has none before it, consecutive statements such as `@import` sit on consecutive lines, and every block starts on its own line. Two blank lines in a row are not allowed. Oxfmt ignores `*.css`.
-
-Custom properties in a style rule are alphabetical by name. A later duplicate keeps its place because it wins the cascade. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
-
 A chain of `===` tests on one value is a `switch` with a `case` for every value and no `default`. Any `if` or ternary that compares a value with an enum member is a `switch` too, usually in a small named function such as `isPending(status)`, so a new member of the enum forces a decision everywhere.
 
 `Tone`, in `design-system/tone.ts`, is the meaning of a color, and every component that takes a color takes this one enum:
@@ -261,36 +250,33 @@ A chain of `===` tests on one value is a `switch` with a `case` for every value 
 
 ## Automated conventions
 
-These checks complement the prose rules above. They run in `npm run check:source`, `npm run check:styles`, `npm run lint`, or more than one of them.
+These checks complement the prose rules above. They run in `npm run check:source`, `npx toolkit check`, or both.
 
-| Convention                                                                                                                  | Tool                                                                                  |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Semantic `--color-*` tokens and control borders through `var(--color-control-border)`                                       | `source/checks/color-token-rules.ts`                                                  |
-| Breakpoints use `--large-screen`, `--medium-screen`, and `--small-screen`                                                   | Stylelint `knockdown/breakpoint-definitions` and `media-feature-name-disallowed-list` |
-| Each layer imports only the layers it may depend on                                                                         | `source/checks/architecture-rules.ts`                                                 |
-| The client takes enums, types, and literal constants from the domain, never its functions (D-95)                            | `source/checks/client-domain-rules.ts`                                                |
-| A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect          | `source/checks/status-naming-rules.ts`                                                |
-| SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                            | `source/checks/sql-audit-rules.ts`                                                    |
-| A new migration never renames or drops a column or a table, and a recorded migration never changes                          | `source/checks/migration-rules.ts`                                                    |
-| `main.css` imports only the global sheets, each component imports its own, and breakpoints live in `styles/breakpoints.css` | `source/checks/client-styles.ts` and Stylelint `at-rule-disallowed-list`              |
-| Element selectors only in `styles/base.css`, and no colon inside a declaration value                                        | Stylelint `selector-max-type` and its CSS parser                                      |
+| Convention                                                                                                                  | Tool                                                  |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Semantic `--color-*` tokens and control borders through `var(--color-control-border)`                                       | `source/checks/color-token-rules.ts`                  |
+| Breakpoints use `--large-screen`, `--medium-screen`, and `--small-screen`                                                   | Stylelint `media-feature-name-disallowed-list`        |
+| Each layer imports only the layers it may depend on                                                                         | `source/checks/architecture-rules.ts`                 |
+| The client takes enums, types, and literal constants from the domain, never its functions (D-95)                            | `source/checks/client-domain-rules.ts`                |
+| A plain `status` holds only an active or archived enum, and every other `*Status` enum names its entity and aspect          | `source/checks/status-naming-rules.ts`                |
+| SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                            | `source/checks/sql-audit-rules.ts`                    |
+| A new migration never renames or drops a column or a table, and a recorded migration never changes                          | `source/checks/migration-rules.ts`                    |
+| `main.css` imports only the global sheets, each component imports its own, and breakpoints live in `styles/breakpoints.css` | `source/checks/client-styles.ts` and `toolkit source` |
+| Element selectors only in `styles/base.css` and `styles/reset.css`, and no colon inside a declaration value                 | Stylelint `selector-max-type` and its CSS parser      |
 
 ## Guardrails
 
-| Rule                                                                                                                                                                                                   | Check                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Custom properties in each style rule are alphabetical                                                                                                                                                  | Stylelint `knockdown/property-order`                                                         |
-| Properties are alphabetical only where the order does not change the computed style                                                                                                                    | Stylelint `knockdown/property-order`                                                         |
-| CSS keeps one blank line between sibling rules and at-rules, and Oxfmt does not format those files                                                                                                     | Stylelint `at-rule-empty-line-before`, `knockdown/blank-lines`, and `rule-empty-line-before` |
-| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                                                          | `source/checks/architecture-rules.ts`                                                        |
-| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints                                                    | `source/checks/endpoint-rules.ts`                                                            |
-| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                                                           | `source/checks/native-control-rules.ts`                                                      |
-| Tables live only in DataView, and a link that looks like a button is a ButtonLink                                                                                                                      | `source/checks/markup-rules.ts`                                                              |
-| Features compose only design-system parts and their own folder or `features/common`, the design system knows nothing of the app, keeps text tags in its primitives, and every stylesheet class is used | `source/checks/design-system-rules.ts`                                                       |
-| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label                                           | `tests/client/clean-markup.ts`                                                               |
+| Rule                                                                                                                                                                                                   | Check                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Domain, application, adapters, infrastructure, client, and checks respect the dependency rule                                                                                                          | `source/checks/architecture-rules.ts`   |
+| An API path lives only in `source/contract/endpoints.ts`, the client calls `fetch` only in its transport, and Worker routes come from the endpoints                                                    | `source/checks/endpoint-rules.ts`       |
+| Native inputs, selects, textareas, and buttons live only in the field and control components                                                                                                           | `source/checks/native-control-rules.ts` |
+| Tables live only in DataView, and a link that looks like a button is a ButtonLink                                                                                                                      | `source/checks/markup-rules.ts`         |
+| Features compose only design-system parts and their own folder or `features/common`, the design system knows nothing of the app, keeps text tags in its primitives, and every stylesheet class is used | `source/checks/design-system-rules.ts`  |
+| Rendered screens have no inline styles, state classes, relative links, or ids that are repeated or that nothing references, and every form field has a label                                           | `tests/client/clean-markup.ts`          |
 
 ## Dependencies and commits
 
 Pin every direct dependency to an exact version in `package.json`. Commit `package-lock.json`.
 
-Commit messages are free. Pull request titles follow Conventional Commits, with the types listed in the README, and CI checks the title of every pull request.
+Commit messages and pull request titles follow Conventional Commits, with the types listed in the README. The commit hook checks the first, and CI the second.

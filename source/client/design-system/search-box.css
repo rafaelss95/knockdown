@@ -11,9 +11,7 @@
   width: 1.75rem;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-text);
   }
 }
 

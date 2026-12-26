@@ -6,9 +6,10 @@ Every rule set to `off` has a row in this table, and every row names a rule that
 
 <!-- sort:lint-exceptions -->
 
-| Rule          | Reason                                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id-denylist` | Stylelint names its option `config`, so `source/checks/stylelint/style-lint.ts` and `tests/support/style-lint.ts` may write that key.            |
-| `no-console`  | Cloudflare keeps what a Worker writes to the console as its log, so `source/adapters/failure-log.ts` writes there and every other file calls it. |
+| Rule         | Reason                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `no-console` | Cloudflare keeps what a Worker writes to the console as its log, so `source/adapters/failure-log.ts` writes there and every other file calls it. |
 
 <!-- /sort:lint-exceptions -->
+
+`.stylelintrc.json` extends the configuration of the toolkit too. It turns nothing off, and it adds `selector-max-type`, so element selectors stay in `styles/base.css` and `styles/reset.css`.

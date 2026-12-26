@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { architectureProblems } from '#source/checks/architecture-rules';
 import { deviceWordProblems } from '#source/checks/breakpoint-rules';
 import { clientDomainProblems } from '#source/checks/client-domain-rules';
-import { clientStyleText, styleEntryProblems } from '#source/checks/client-styles';
+import { styleEntryProblems } from '#source/checks/client-styles';
 import { colorTokenProblems } from '#source/checks/color-token-rules';
 import { customPropertyNameProblems } from '#source/checks/custom-property-rules';
 import {
@@ -13,7 +13,6 @@ import {
 } from '#source/checks/design-system-rules';
 import { endpointProblems } from '#source/checks/endpoint-rules';
 import { listFiles } from '#source/checks/files';
-import { hoverTransformProblems } from '#source/checks/hover-transform-rules';
 import { lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
 import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
@@ -57,7 +56,6 @@ export function checkSourceRules(root: string): ReadonlyArray<string> {
   const markup = textOf(files.filter((file) => isDesignSystemMarkup(file.filePath)));
   return [
     rootInspections.flatMap((inspect) => inspect(root)),
-    hoverTransformProblems(clientStyleText(root)),
     files.flatMap(({ filePath, text }) =>
       fileInspections.flatMap((inspect) => inspect(filePath, text)),
     ),

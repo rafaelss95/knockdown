@@ -162,9 +162,7 @@
   padding: 0;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-text);
   }
 }
 
@@ -310,9 +308,7 @@
   }
 
   @media (--small-screen) and (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color var(--duration-150) ease-out,
-      transform var(--duration-160) var(--ease-press);
+    transition: var(--transition-fill);
   }
 }
 

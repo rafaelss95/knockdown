@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
+import { parse } from 'postcss';
 import { clientStyleText } from '#source/checks/client-styles';
 import { isTypeScriptSourceFile } from '#source/checks/file-kinds';
 import { listFiles, relativePathOf } from '#source/checks/files';
 
 const ALIASED_BORDER_PATTERN = /--color-control-border:\s*var\(--color-/u;
-const RULE_PATTERN = /([^{}]+)\{([^{}]*)\}/gu;
 const TOOLTIP_TOKEN_PATTERN = /var\(--color-(?:on-)?tooltip\)/u;
 const TOOLTIP_SELECTOR_PATTERN = /^\.(?:media-card-chip|tooltip)\b/u;
-const ACTION_BACKGROUND_PATTERN = /background:\s*var\(--color-button\)/u;
-const CURRENT_TAB_SELECTOR = '.tab[aria-current="page"]';
+const ACTION_BACKGROUND_PATTERN = /background-color:\s*var\(--color-button\)/u;
+const CURRENT_TAB_SELECTOR = ".tab[aria-current='page']";
 const HEX_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b/u;
 
 export function colorTokenProblems(root: string): ReadonlyArray<string> {
@@ -18,9 +18,9 @@ export function colorTokenProblems(root: string): ReadonlyArray<string> {
 
 export function actionColorProblems(style: string): ReadonlyArray<string> {
   const problems: string[] = [];
-  for (const match of style.matchAll(RULE_PATTERN)) {
-    const [, selectorText = '', body = ''] = match;
-    const selectors = selectorText.split(',').map((selector) => selector.trim());
+  parse(style).walkRules((rule) => {
+    const { selectors } = rule;
+    const body = String(rule);
     const isTooltipRule = selectors.every((selector) => TOOLTIP_SELECTOR_PATTERN.test(selector));
     if (TOOLTIP_TOKEN_PATTERN.test(body) && !isTooltipRule) {
       problems.push(
@@ -31,7 +31,7 @@ export function actionColorProblems(style: string): ReadonlyArray<string> {
     if (isCurrentTab && !ACTION_BACKGROUND_PATTERN.test(body)) {
       problems.push(`The style sheets must paint ${CURRENT_TAB_SELECTOR} with var(--color-button)`);
     }
-  }
+  });
   return problems;
 }
 
