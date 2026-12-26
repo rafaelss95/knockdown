@@ -7,16 +7,15 @@ import type {
   DigestLot,
   Opportunity,
 } from '#source/application/stored-records';
-import { shiftedDate } from '#source/domain/calendar';
+import { dayCountBetween } from '#source/domain/calendar';
 import { isActiveColumn } from '#source/domain/funnel';
 import { listSchema } from '#source/domain/list-schema';
 import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 
 export function buildDigest(entries: ReadonlyArray<DigestEntry>, today: string): Digest {
-  const lastDay = shiftedDate(today, AUCTION_WINDOW_DAY_COUNT);
   const active = entries.filter((entry) => isActiveColumn(entry.opportunity.funnelColumn));
-  const auctions = active.flatMap((entry) => upcomingAuctions(entry, lastDay));
+  const auctions = active.flatMap((entry) => upcomingAuctions(entry, today));
   const worthwhile = withVerdict(active, Verdict.WORTHWHILE).map((entry) => digestLot(entry));
   return {
     auctions: auctions.toSorted((one, other) =>
@@ -47,13 +46,11 @@ function digestLot({ analysis, opportunity }: DigestEntry): DigestLot {
   };
 }
 
-function upcomingAuctions(
-  { analysis, opportunity }: DigestEntry,
-  lastDay: string,
-): DigestAuction[] {
+function upcomingAuctions({ analysis, opportunity }: DigestEntry, today: string): DigestAuction[] {
   const auctions: DigestAuction[] = [];
   for (const stage of analysis.stageJudgments) {
-    if (stage.startsOn > lastDay || stage.judgment.verdict === Verdict.LOSS) {
+    const dayCount = dayCountBetween(today, stage.startsOn);
+    if (dayCount > AUCTION_WINDOW_DAY_COUNT || stage.judgment.verdict === Verdict.LOSS) {
       continue;
     }
     auctions.push({

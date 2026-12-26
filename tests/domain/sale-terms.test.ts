@@ -64,6 +64,17 @@ test('asks for a source before accepting financing and checks the stages', () =>
   ).toStrictEqual([]);
 });
 
+test('a stage without a day asks for the day and not for another order', () => {
+  const stage = { minimumPriceInCents: null, startsAt: null, startsOn: '2026-12-15' };
+  const stageWithoutDay = { ...stage, startsOn: '' };
+  expect(
+    [
+      [stage, stageWithoutDay],
+      [stageWithoutDay, stage],
+    ].map((stages) => saleTermsProblems(terms({ stages }))),
+  ).toStrictEqual([[SaleTermsProblem.STAGE_DATE], [SaleTermsProblem.STAGE_DATE]]);
+});
+
 test('finds the next stage on or after a day', () => {
   expect(nextStage(terms(), '2026-12-09')?.startsOn).toBe('2026-12-15');
   expect(nextStage(terms(), '2026-12-15')?.startsOn).toBe('2026-12-15');

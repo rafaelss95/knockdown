@@ -2,7 +2,12 @@ import type { InferOutput } from 'valibot';
 import { nullable, number, object, string } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
 import { isAboveCeiling } from '#source/domain/bid';
-import { calendarDateOf, DAY_IN_MILLISECONDS, shiftedDate } from '#source/domain/calendar';
+import {
+  calendarDateOf,
+  DAY_IN_MILLISECONDS,
+  dayCountBetween,
+  shiftedDate,
+} from '#source/domain/calendar';
 import { EvidenceClass } from '#source/domain/evidence';
 import { listSchema } from '#source/domain/list-schema';
 import { ratioInBasisPoints } from '#source/domain/money';
@@ -63,10 +68,9 @@ function weeklyCounts(decisions: ReadonlyArray<TimedEvent>, today: string): Week
   const weeks: WeekCount[] = [];
   for (let index = SHOWN_WEEK_COUNT - 1; index >= 0; index -= 1) {
     const weekStart = shiftedDate(currentWeekStart, -index * WEEK_DAY_COUNT);
-    const weekEnd = shiftedDate(weekStart, WEEK_DAY_COUNT);
     const count = decisions.filter((decision) => {
-      const day = calendarDateOf(decision.at);
-      return day >= weekStart && day < weekEnd;
+      const dayCount = dayCountBetween(weekStart, calendarDateOf(decision.at));
+      return dayCount >= 0 && dayCount < WEEK_DAY_COUNT;
     }).length;
     weeks.push({ count, weekStart });
   }

@@ -187,7 +187,7 @@ export function proposalRule(
 ): DecisionRule {
   let earliest: RuledVote | null = null;
   for (const vote of votes) {
-    if (earliest != null && earliest.createdAt <= vote.createdAt) {
+    if (earliest != null && Date.parse(earliest.createdAt) <= Date.parse(vote.createdAt)) {
       continue;
     }
     earliest = vote;

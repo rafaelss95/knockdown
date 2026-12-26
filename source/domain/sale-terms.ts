@@ -6,7 +6,6 @@ import {
   dayCountBetween,
   isCalendarDate,
   isClockTime,
-  shiftedDate,
 } from '#source/domain/calendar';
 import { listSchema } from '#source/domain/list-schema';
 
@@ -71,10 +70,7 @@ export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
   if (!terms.stages.every((stage) => isCalendarDate(stage.startsOn))) {
     problems.push(SaleTermsProblem.STAGE_DATE);
   }
-  const isInOrder = terms.stages.every(
-    (stage, index) => index === 0 || (terms.stages[index - 1]?.startsOn ?? '') < stage.startsOn,
-  );
-  if (!isInOrder) {
+  if (hasStageOutOfOrder(terms.stages)) {
     problems.push(SaleTermsProblem.STAGE_ORDER);
   }
   if (terms.stages.some((stage) => (stage.minimumPriceInCents ?? 0) < 0)) {
@@ -84,6 +80,13 @@ export function saleTermsProblems(terms: SaleTerms): SaleTermsProblem[] {
     problems.push(SaleTermsProblem.STAGE_TIME);
   }
   return problems;
+}
+
+function hasStageOutOfOrder(stages: ReadonlyArray<AuctionStage>): boolean {
+  const [, ...laterStages] = stages;
+  return laterStages.some(
+    (stage, index) => dayCountBetween(stages[index]?.startsOn ?? '', stage.startsOn) <= 0,
+  );
 }
 
 export function saleTermsChanges(previous: SaleTerms, next: SaleTerms): SaleTermsPart[] {
@@ -120,12 +123,14 @@ export function needsFreshCheck(terms: SaleTerms, checkedOn: string, today: stri
   if (upcoming == null) {
     return false;
   }
-  const weekStart = shiftedDate(upcoming.startsOn, -FRESH_CHECK_DAY_COUNT);
-  return today >= weekStart && checkedOn < weekStart;
+  return (
+    dayCountBetween(today, upcoming.startsOn) <= FRESH_CHECK_DAY_COUNT &&
+    dayCountBetween(checkedOn, upcoming.startsOn) > FRESH_CHECK_DAY_COUNT
+  );
 }
 
 export function nextStage(terms: SaleTerms, today: string): AuctionStage | null {
-  return terms.stages.find((stage) => stage.startsOn >= today) ?? null;
+  return terms.stages.find((stage) => dayCountBetween(today, stage.startsOn) >= 0) ?? null;
 }
 
 export function upcomingStages(stages: ReadonlyArray<AuctionStage>, now: string): UpcomingStage[] {

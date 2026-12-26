@@ -74,7 +74,7 @@ export function fieldViews(
         history.some(
           (entry) =>
             entry.isFromList &&
-            entry.createdAt > confirmation.createdAt &&
+            Date.parse(entry.createdAt) > Date.parse(confirmation.createdAt) &&
             entry.value !== confirmation.value,
         ),
       history,
