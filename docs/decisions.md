@@ -30,7 +30,9 @@ Why: CAIXA is the primary source for its own lots, and MSB only repeats data fro
 
 ### D-05 CAIXA lots arrive as the state list file
 
-A member downloads the state list file from the CAIXA site and uploads it. Knockdown reads the file, matches lots by the CAIXA property number, records every price or discount change as a new version, applies the saved searches, and opens a triage card for each new match. Once a day, the daily job requests the list of each state in the saved search with one plain request, reads only its first bytes, and logs whether the list header came back. It never requests other CAIXA pages, never retries a refusal another way, and imports nothing on its own yet.
+A member downloads the state list file from the CAIXA site and uploads it. Knockdown reads the file, matches lots by the CAIXA property number, records every price or discount change as a new version, applies the saved searches, and opens a triage card for each new match.
+
+Once a day, the daily job requests the list of each state in the saved search with one plain request, reads only its first bytes, and logs whether the list header came back. It never requests other CAIXA pages, never retries a refusal another way, and imports nothing on its own yet.
 
 Why: the CAIXA site has refused automated requests, and the product must not get around access controls. Everything after the download is automatic. The owner asked for the download to be automatic too, and a test from outside the Worker got an error, so the daily check shows from the Worker itself whether a plain download works before an automatic import is built.
 
@@ -54,7 +56,9 @@ Why: an automatic rule must never overturn a decision a member just made and exp
 
 ### D-09 The verdict moves cards in triage both ways
 
-While the triage of a card is open, the board discards it when its verdict is a loss (D-29) and moves it to "In analysis" when its verdict is worthwhile, and logs the reason in the feed. A triage vote that passed or failed wins over the verdict. A card the verdict discarded comes back to triage once a new price or new assumptions stop it from losing money, unless the votes rejected it. The undo in the feed brings a card back and holds it (D-08). A card that a member moved forward is never moved by the verdict. The browser asks the Worker to settle the triage columns right after an import and after the assumptions change, and the daily job settles every column.
+While the triage of a card is open, the board discards it when its verdict is a loss (D-29) and moves it to "In analysis" when its verdict is worthwhile, and logs the reason in the feed. A triage vote that passed or failed wins over the verdict. A card the verdict discarded comes back to triage once a new price or new assumptions stop it from losing money, unless the votes rejected it.
+
+The undo in the feed brings a card back and holds it (D-08). A card that a member moved forward is never moved by the verdict. The browser asks the Worker to settle the triage columns right after an import and after the assumptions change, and the daily job settles every column.
 
 Why: the owner asked for Knockdown to do everything on its own except the bid. A lot that loses money even at its lowest minimum price needs no vote to leave triage, a lot that reaches the target needs no vote to be analyzed, and the undo keeps every move reversible.
 
@@ -98,7 +102,9 @@ Why: the query needs personal data of a third party, and that needs a legal basi
 
 ### D-16 A review covers the assumptions of its own profession
 
-A review lists the assumptions it covers. A lawyer covers the checklist items that need a lawyer and the purchase structure. An accountant covers the income tax rate. An engineer covers the renovation cost and the building. Each assumption that needs a review and has none opens a "Get a professional review" task for that profession. The task does not block "Ready to bid", because the group decides when to pay a professional. The dossier lists the reviews still needed. The owner confirmed that no missing review blocks a bid.
+A review lists the assumptions it covers. A lawyer covers the checklist items that need a lawyer and the purchase structure. An accountant covers the income tax rate. An engineer covers the renovation cost and the building.
+
+Each assumption that needs a review and has none opens a "Get a professional review" task for that profession. The task does not block "Ready to bid", because the group decides when to pay a professional. The dossier lists the reviews still needed. The owner confirmed that no missing review blocks a bid.
 
 Why: the risk table asks for a review per assumption and a task until then.
 
@@ -172,17 +178,23 @@ Why: the breakdown is unknown, and inventing one would fake precision.
 
 ### D-28 Group assumptions fill what nobody typed
 
-The group records its assumptions once on the members page: a target return on total cost, a share of the appraisal value as the estimated sale price, the months to the sale, and a value for each line of the cost template. Knockdown applies them when it reads a lot, to every input whose evidence is missing, as a hypothesis with the source "group assumptions". It does not store them on the lot, so a new assumption reaches every lot at once. A value a member recorded wins. A template line is matched by its label, kind, and group, so a renamed line keeps only what members type. There are no built-in values.
+The group records its assumptions once on the members page: a target return on total cost, a share of the appraisal value as the estimated sale price, the months to the sale, and a value for each line of the cost template. Knockdown applies them when it reads a lot, to every input whose evidence is missing, as a hypothesis with the source "group assumptions".
 
-Why: a new lot used to show "not calculated" until someone filled ten inputs by hand, so nothing was automatic after the import. Values the group types keep the numbers theirs, while values built into the product would look like advice (D-24).
+It does not store them on the lot, so a new assumption reaches every lot at once. A value a member recorded wins. A template line is matched by its label, kind, and group, so a renamed line keeps only what members type. There are no built-in values.
 
-The group may also type a sale price per square meter for each city and a renovation cost per square meter. For a lot with a known area, the estimated sale price is the lower of the city estimate and the share of the appraisal value, and the renovation is the cost per square meter times the area. A lot without an area keeps the fixed renovation. The lower estimate keeps the verdict on the safe side when the two sources disagree. A price may name a neighborhood, and the price of the neighborhood wins over the price of the city, so a cheap neighborhood does not borrow the average of the whole city. The group fills these prices from the FipeZAP report, a broker, or a listing it checked by hand, because no free source covers every neighborhood of Aracaju in a form Knockdown can read, and copying listings from the portals would break their terms of use.
+Why: a new lot used to show "not calculated" until someone filled every input by hand, so nothing was automatic after the import. Values the group types keep the numbers theirs, while values built into the product would look like advice (D-24).
+
+The group may also type a sale price per square meter for each city and a renovation cost per square meter. For a lot with a known area, the estimated sale price is the lower of the city estimate and the share of the appraisal value, and the renovation is the cost per square meter times the area. A lot without an area keeps the fixed renovation. The lower estimate keeps the verdict on the safe side when the sources disagree.
+
+A price may name a neighborhood, and the price of the neighborhood wins over the price of the city, so a cheap neighborhood does not borrow the average of the whole city. The group fills these prices from the FipeZAP report, a broker, or a listing it checked by hand, because no free source covers every neighborhood of Aracaju in a form Knockdown can read, and copying listings from the portals would break their terms of use.
 
 Knockdown also works out, without any input, the median CAIXA appraisal per square meter of the lots of the same kind in each neighborhood and compares each lot with it. The appraisal is not a market price, but it is the only neighborhood figure that arrives on its own, and a lot appraised well above its neighbors warns that the sale estimate taken from its appraisal may be high.
 
 ### D-29 The verdict checks the group's own rule
 
-Each lot gets a verdict at the cheapest minimum price among the auction stages still to come, or at its price when no stage is recorded: worthwhile when the return on total cost reaches the group's target, below the target when there is profit under it, a loss when the profit is negative, and incomplete when an input or the target is missing. The verdict shows the largest bid that still reaches the target. Its text names the group's assumptions and says it is a calculation on hypotheses, not a recommendation. The lot list puts worthwhile lots first.
+Each lot gets a verdict at the cheapest minimum price among the auction stages still to come, or at its price when no stage is recorded: worthwhile when the return on total cost reaches the group's target, below the target when there is profit under it, a loss when the profit is negative, and incomplete when an input or the target is missing.
+
+The verdict shows the largest bid that still reaches the target. Its text names the group's assumptions and says it is a calculation on hypotheses, not a recommendation. The lot list puts worthwhile lots first.
 
 Why: the owner asked for Knockdown to say when a lot is worth buying. Judging at the cheapest minimum price still to come makes a loss mean that no bid works, a second auction included, and the target comes from the group, so the verdict applies the group's rule instead of giving advice.
 
@@ -194,7 +206,7 @@ A group has no public page and no open invitation. Members are added by e-mail b
 
 Why: offering shares of a deal to the public can be a collective investment offer regulated by CVM.
 
-### D-31 Three ways to set shares, stored as exact weights
+### D-31 Ways to set shares, stored as exact weights
 
 Shares are equal, proportional to each maximum contribution, or typed percentages. Each member has an integer weight: one per member for equal shares, the maximum contribution in cents for proportional shares, and basis points for typed percentages, which must add up to 10,000. A member's share is the weight divided by the sum of the weights. Limits compare weights and amounts as integers, so a third is exactly a third.
 
@@ -306,9 +318,11 @@ Why: a page makes up to 30 queries, most of them one after another. From a Worke
 
 ### D-49 The browser sends a state list in parts
 
-On the import screen, the app reads the file, splits it into lines, and sends parts of 100 lines. Each part carries the first 20 lines of the file, so the Worker finds the header with the same reader it uses for a whole file. The Worker imports the rows of the part and answers with its counts, the identifiers and states it read, and the rows it could not read. After the last part, the app posts a summary as JSON. The Worker then marks the lots missing from the list, logs the import, and answers with the result.
+On the import screen, the app reads the file, splits it into lines, and sends parts of 100 lines. Each part carries the first 20 lines of the file, so the Worker finds the header with the same reader it uses for a whole file.
 
-A part reads only the lots it carries. A part that fails is sent again at half its size, after a pause that grows with each failure, and the import stops after four failures in a row with a message that says what was saved. Sending the same file again finishes the import without repeating lots. The summary comes from the app, and it only feeds the counts of the result and of the activity feed.
+The Worker imports the rows of the part and answers with its counts, the identifiers and states it read, and the rows it could not read. After the last part, the app posts a summary as JSON. The Worker then marks the lots missing from the list, logs the import, and answers with the result.
+
+A part reads only the lots it carries. A part that fails is sent again at half its size, after a pause that grows with each failure, and the import stops after a few failures in a row with a message that says what was saved. Sending the same file again finishes the import without repeating lots. The summary comes from the app, and it only feeds the counts of the result and of the activity feed.
 
 Why: the Free plan allows 10 milliseconds of CPU time per request. Measured on Node, reading 3,000 rows takes about 17 milliseconds, and a part of 100 rows takes less than one.
 
@@ -354,7 +368,9 @@ Why: the owner rejected direction 2, the auction floor look, as childish.
 
 ### D-61 Interface text in Brazilian Portuguese, kept in one module
 
-Every visible text lives in `source/client/copy.ts` and `source/client/texts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%. A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and the copy modules are the only place to change a text. Code, docs, tests, commits, and logs stay in English.
+Every visible text lives in `source/client/copy.ts` and `source/client/texts`, in Brazilian Portuguese. The default names of a new cost sheet live in `source/application/cost-template.ts`. Money, dates, and percentages use the Brazilian formats, such as R$ 78.556,78, 9 de dez. de 2026, and 16,94%.
+
+A form accepts an amount typed with a decimal comma or a decimal point, with or without the thousands dots. There is no translation layer and no choice of country: money is always in reais, and the copy modules are the only place to change a text. Code, docs, tests, commits, and logs stay in English.
 
 Why: the partners read Portuguese, and the owner asked for the code and the docs in English. One module keeps the two apart.
 
@@ -384,15 +400,23 @@ Why: the owner found the clicks unresponsive, because nothing on the screen chan
 
 ### D-66 A daily summary on the list and by e-mail
 
-The lot list opens with the lots worth buying, the count below the target, and the auction stages of the next seven days. The daily job builds the same summary. When the Worker has a `send_email` binding named `DIGEST_EMAIL` and a `DIGEST_SENDER` address, it e-mails the summary to every member on a day with a worthwhile lot or an auction coming. The e-mail text lives in `source/adapters/email/digest-email.ts`, the only interface text outside the copy modules, because the Worker cannot import the client.
+The lot list opens with the lots worth buying, the count below the target, and the auction stages of the next seven days. The daily job builds the same summary. When the Worker has a `send_email` binding named `DIGEST_EMAIL` and a `DIGEST_SENDER` address, it e-mails the summary to every member on a day with a worthwhile lot or an auction coming.
+
+The e-mail text lives in `source/adapters/email/digest-email.ts`, the only interface text outside the copy modules, because the Worker cannot import the client.
 
 Why: the owner wanted to hear about good lots without opening the app. Cloudflare sends to addresses verified in Email Routing at no cost on the Free plan, but it needs a domain on Cloudflare, so the e-mail stays off until the owner sets it up.
 
 ### D-67 Empty assumptions use marked system defaults
 
-An assumption the group left empty uses a system default, and the lot shows the source "system default". The defaults are a target return of 20% on total cost, 90% of the appraisal value as the sale price, 12 months to the sale, an auctioneer commission of 5% (none in a CAIXA direct sale), a property transfer tax of 3%, R$ 3,000.00 for deed and registration, R$ 200.00 of renovation per square meter and none on a plot of land, R$ 300.00 of condominium fee a month for an apartment and none for other kinds, R$ 80.00 of municipal property tax a month, a brokerage of 6% on the sale, and income tax of 15% on the gain. The verdict moves no card until the group saves its own target.
+An assumption the group left empty uses a system default, and the lot shows the source "system default".
 
-Why: with every assumption empty, 293 lots showed "incomplete" and the owner saw no verdict at all. The commission follows the CAIXA rule that the buyer pays 5% to the auctioneer in an auction or open bidding and nothing in an online or direct sale, and the minimum of 5% in Decree 21,981 of 1932. The transfer tax is the 3% rate of Aracaju and Nossa Senhora do Socorro, and the income tax is the 15% rate on a capital gain up to R$ 5 million. The other defaults are starting hypotheses with no source, so they stay marked and never move a card on their own.
+The defaults are a target return of 20% on total cost, 90% of the appraisal value as the sale price, 12 months to the sale, an auctioneer commission of 5% (none in a CAIXA direct sale), a property transfer tax of 3%, R$ 3,000.00 for deed and registration, R$ 200.00 of renovation per square meter and none on a plot of land, R$ 300.00 of condominium fee a month for an apartment and none for other kinds, R$ 80.00 of municipal property tax a month, a brokerage of 6% on the sale, and income tax of 15% on the gain.
+
+The verdict moves no card until the group saves its own target.
+
+Why: with every assumption empty, 293 lots showed "incomplete" and the owner saw no verdict at all. The commission follows the CAIXA rule that the buyer pays 5% to the auctioneer in an auction or open bidding and nothing in an online or direct sale, and the minimum of 5% in Decree 21,981 of 1932.
+
+The transfer tax is the 3% rate of Aracaju and Nossa Senhora do Socorro, and the income tax is the 15% rate on a capital gain up to R$ 5 million. The other defaults are starting hypotheses with no source, so they stay marked and never move a card on their own.
 
 ### D-68 The reading of the record blocks the verdict, never the analysis
 
@@ -412,7 +436,7 @@ The verdict still uses the cheapest stage to come, but when the next stage is no
 
 Why: the analysis guides of the group's legal advisor warn that no bid can go below the minimum of the stage at hand. A lot shown as worthwhile at the first stage's date, when only the second stage pays, invites a bid that loses the target.
 
-### D-73 Three cases and a pessimistic floor
+### D-73 Scenario cases and a pessimistic floor
 
 The lot page shows an optimistic case (sale 5% higher, 3 months fewer), the likely case (the scenario as recorded), and a pessimistic case (sale 10% lower, 6 more months, as in a late eviction), each with its profit, its return on total cost, and the return compounded to a year. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh, not worthwhile, and the reason names the loss.
 
@@ -426,9 +450,11 @@ Why: the analysis guides of the group's legal advisor charge 5% of the bid, half
 
 ### D-75 Debts carry a chance, the record a risk level, and the extrajudicial notices are checked
 
-Each debt shows how likely it is to fall on the buyer and why: high when the notice puts it on the buyer, low when the bid pays it, medium for a condominium debt or a laudemium the seller should pay, because the first follows the property and the registry may ask for the second, low for the property tax of a judicial sale, which the bid covers, and low for the rest. The reading of the record sums its alerts in one risk level: high with a blocking alert, medium with a warning, low otherwise. In an extrajudicial sale a missing notice to purge the default blocks the verdict, a missing notice of the auction dates warns, and an unanswered one leaves a note. A foreiro property warns about the laudemium and the yearly fee, and debts gain the fire fee, the social security of a construction, and the laudemium.
+Each debt shows how likely it is to fall on the buyer and why: high when the notice puts it on the buyer, low when the bid pays it, medium for a condominium debt or a laudemium the seller should pay, because the first follows the property and the registry may ask for the second, low for the property tax of a judicial sale, which the bid covers, and low for the rest.
 
-Why: the analysis guides of the group's legal advisor rate each debt as low, medium, or high and close the reading of the notice and the record with one risk level. The course names the two notices of Law 9,514 as the points a debtor uses to annul the auction. Aracaju has many plots on navy land, which pay a laudemium on every transfer. The rules repeat what the course and the guides teach and stay points for a lawyer.
+The reading of the record sums its alerts in one risk level: high with a blocking alert, medium with a warning, low otherwise. In an extrajudicial sale a missing notice to purge the default blocks the verdict, a missing notice of the auction dates warns, and an unanswered one leaves a note. A foreiro property warns about the laudemium and the yearly fee, and debts gain the fire fee, the social security of a construction, and the laudemium.
+
+Why: the analysis guides of the group's legal advisor rate each debt as low, medium, or high and close the reading of the notice and the record with one risk level. The course names the notices of Law 9,514 as the points a debtor uses to annul the auction. Aracaju has many plots on navy land, which pay a laudemium on every transfer. The rules repeat what the course and the guides teach and stay points for a lawyer.
 
 ### D-76 Comparable listings suggest the sale price
 
@@ -470,9 +496,15 @@ The field shows the names in a Base UI Autocomplete wrapped by the design system
 
 ### D-82 Archiving hides a lot without touching it
 
-An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the funnel and the daily moves skip it, and a manual move refuses it. `POST /api/groups/:groupId/archive`, `POST /api/groups/:groupId/restore`, and `POST /api/groups/:groupId/move` take from 1 to 50 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. Archiving keeps the lots already archived and restoring keeps the active ones, and both answer how many changed.
+An archived lot keeps its column, its scenario, its votes, and its history. The opportunity records when it was archived and by whom (migration 0020), the funnel and the daily moves skip it, and a manual move refuses it.
 
-The list of lots has a status filter with active and archived lots, which a member can combine. It starts on active lots and writes `status=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots. The API lists every status when the query names none, as every other filter does, so the app asks for `status=active` when its address names no status, and choosing no status in the filter means every status. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons. With only active lots chosen, the selection bar offers to move and to archive. With only archived lots, it offers to restore. With both, move and archive stay disabled and say that the choice mixes them. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
+`POST /api/groups/:groupId/archive`, `POST /api/groups/:groupId/move`, and `POST /api/groups/:groupId/restore` take from 1 to 50 lots of the group without repeats, and the whole request fails when one lot is outside the group, archived (for a move), or needs a reason. Archiving keeps the lots already archived and restoring keeps the active ones, and both answer how many changed.
+
+The list of lots has a status filter with active and archived lots, which a member can combine. It starts on active lots and writes `status=archived` in the address when it changes, so the old `/groups/<id>/archived` page now opens the list with the archived lots.
+
+The API lists every status when the query names none, as every other filter does, so the app asks for `status=active` when its address names no status, and choosing no status in the filter means every status. An archived lot shows an archived badge and who archived it and when, in place of the triage buttons.
+
+With only active lots chosen, the selection bar offers to move and to archive. With only archived lots, it offers to restore. With both, move and archive stay disabled and say that the choice mixes them. The summary of the day, the ranges of the filters, and the count of lots in the header count active lots only.
 
 Why: the old screens ask to clear a long list without losing what the group learned. Keeping the column means restoring a lot puts it back where the group left it, and refusing the whole request keeps a bulk action from moving only part of the selection. The owner asked for archived lots as a filter of the same list instead of a page of their own, so the filters, the search, and the batch actions work on them too.
 
@@ -484,27 +516,39 @@ Why: the next import compares the lot with the list again, so a hand edit of a v
 
 ### D-84 Members are admins or partners
 
-Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/name`, `POST /api/groups/:groupId/invitations`, `POST /api/groups/:groupId/assumptions`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/members/:personId/remove` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`. The settings, lot list, and funnel answers say whether the viewer is an admin, so the screens hide the admin actions from partners.
+Each membership carries a role, admin or partner (migration 0021), and the creator of each group starts as its admin. `POST /api/groups/:groupId/assumptions`, `POST /api/groups/:groupId/invitations`, `POST /api/groups/:groupId/members/:personId/remove`, `POST /api/groups/:groupId/members/:personId/role`, and `POST /api/groups/:groupId/name` answer `admin-only` to a partner, and a change that would leave the group without an admin answers `last-admin`.
+
+The settings, lot list, and funnel answers say whether the viewer is an admin, so the screens hide the admin actions from partners.
 
 Why: the old screens show admins who edit the group, invite, and remove members, and partners who only see. Keeping at least one admin means somebody can always manage the group.
 
 ### D-85 A person joins a group by accepting an invitation
 
-`POST /api/groups/:groupId/invitations` records a pending invitation for an e-mail (migration 0022) in place of adding the person at once, and `POST /api/groups/:groupId/invitations/:invitationId/cancel` cancels it. `GET /api/invitations` lists the pending invitations for the e-mail of the person signed in, and `POST /api/invitations/:invitationId/accept` or `/decline` answers one. Only the person with that e-mail sees or answers an invitation, and an answered or canceled invitation cannot be answered again. When the e-mail binding of the daily summary is set, the invitation is also e-mailed through it, and the invitation keeps whether the e-mail was delivered, failed, or was not sent because e-mail is off (migration 0024). `POST /api/groups/:groupId/invitations/:invitationId/resend` sends it again. Cloudflare only delivers to verified addresses, so an address outside that list shows as failed.
+`POST /api/groups/:groupId/invitations` records a pending invitation for an e-mail (migration 0022) in place of adding the person at once, and `POST /api/groups/:groupId/invitations/:invitationId/cancel` cancels it. `GET /api/invitations` lists the pending invitations for the e-mail of the person signed in, and `POST /api/invitations/:invitationId/accept` or `/decline` answers one.
+
+Only the person with that e-mail sees or answers an invitation, and an answered or canceled invitation cannot be answered again. When the e-mail binding of the daily summary is set, the invitation is also e-mailed through it, and the invitation keeps whether the e-mail was delivered, failed, or was not sent because e-mail is off (migration 0024).
+
+`POST /api/groups/:groupId/invitations/:invitationId/resend` sends it again. Cloudflare only delivers to verified addresses, so an address outside that list shows as failed.
 
 Why: the old screens show a pending invitation that the person accepts or declines, and nobody should enter a group with money at stake without agreeing to it.
 
 ### D-86 The approved ceiling is a frozen number
 
-A vote on the subject "set the ceiling" stores the group ceiling of the lot at the moment of the vote (migration 0023), computed by the API. The votes for one number are tallied with the rule of the subject, and the latest number that passed is the approved ceiling, with the time of the vote that made it pass. A new number reopens the decision without erasing the approved one. A bid records the approved ceiling when there is one, so "above the ceiling" means above what the group agreed. A lot with no ceiling answers `ceiling-missing`.
+A vote on the subject "set the ceiling" stores the group ceiling of the lot at the moment of the vote (migration 0023), computed by the API. The votes for one number are tallied with the rule of the subject, and the latest number that passed is the approved ceiling, with the time of the vote that made it pass.
+
+A new number reopens the decision without erasing the approved one. A bid records the approved ceiling when there is one, so "above the ceiling" means above what the group agreed. A lot with no ceiling answers `ceiling-missing`.
 
 Why: the old screens show "approved on 12/03, number frozen". A ceiling that moved with every change of a cost line would let a bid drift above what the partners agreed to, and a number typed by one member could differ from what the others saw.
 
 ### D-87 The gallery shows only the photos that load
 
-The lot answer carries a list of photos, each with its link, its origin, and when it was read. The list holds the first photo of a CAIXA lot, the address the import already builds, which ends in `21.jpg`. The answer also carries the next addresses of the same series, from `22.jpg` to `40.jpg`. The browser tries them one at a time in a hidden image, adds each one that loads to the gallery, and stops at the first that fails. A lot from another source, or a photo address outside that pattern, gets no addresses to try.
+The lot answer carries a list of photos, each with its link, its origin, and when it was read. The list holds the first photo of a CAIXA lot, the address the import already builds, which ends in `21.jpg`. The answer also carries the next addresses of the same series, from `22.jpg` to `40.jpg`.
 
-Why: the old screens show 18 photos of a lot, but the CAIXA list has no photos, and the listing page could not be checked from here, because the CAIXA site refuses data centers. Only the browser of the member reaches the CAIXA photos, so it is the one that can tell which addresses exist. A photo appears only after it loads, so the gallery never shows an invented photo, and stopping at the first failure keeps a lot with one photo at one extra request. The limit of 20 photos bounds the requests when the numbering has no gap.
+The browser tries them one at a time in a hidden image, adds each one that loads to the gallery, and stops at the first that fails. A lot from another source, or a photo address outside that pattern, gets no addresses to try.
+
+Why: the old screens show many photos of a lot, but the CAIXA list has no photos, and the listing page could not be checked from here, because the CAIXA site refuses data centers. Only the browser of the member reaches the CAIXA photos, so it is the one that can tell which addresses exist.
+
+A photo appears only after it loads, so the gallery never shows an invented photo, and stopping at the first failure keeps a lot with one photo at one extra request. The limit on the photos bounds the requests when the numbering has no gap.
 
 ### D-88 The reach of the group assumptions
 
@@ -558,7 +602,9 @@ Why: the owner wants the type on the change that reaches `main` through a pull r
 
 ### D-94 The app talks only to our Worker
 
-The browser sends every request of the app to the Worker under `/api`, and the Worker is the only part that calls an outside service, such as the CAIXA site, ViaCEP, BrasilAPI, or IBGE. The client calls `fetch` only in its transport and only with a path from `source/contract/endpoints.ts`. A link the person opens in a new tab, such as a map search, is not a call of the app. The lot photos are the one exception: the browser loads them from the CAIXA site, and the page policy allows that host for images. The Worker tried to serve them for a few hours, and every photo came back unavailable, because the CAIXA site refuses requests from data centers, as it refuses the download of its lists.
+The browser sends every request of the app to the Worker under `/api`, and the Worker is the only part that calls an outside service, such as the CAIXA site, ViaCEP, BrasilAPI, or IBGE. The client calls `fetch` only in its transport and only with a path from `source/contract/endpoints.ts`. A link the person opens in a new tab, such as a map search, is not a call of the app.
+
+The lot photos are the one exception: the browser loads them from the CAIXA site, and the page policy allows that host for images. The Worker tried to serve them for a few hours, and every photo came back unavailable, because the CAIXA site refuses requests from data centers, as it refuses the download of its lists.
 
 Why: one intermediary keeps the keys, the retries, the caching, and the access rules in one place, keeps outside hosts out of the page policy, and lets a provider change without a new release of the app.
 
@@ -570,25 +616,41 @@ Why: one place decides, so the phone, the laptop, and the daily job always agree
 
 ### D-96 Every dialog has an address
 
-Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`. A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before. When the session expires, every dialog closes and the routes leave the address. Only one dialog on the page may hold a route at a time, because a closed dialog removes its route from the address. A list therefore has one set of action dialogs for all its rows, and the dialog receives the lots it acts on.
+Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`.
+
+A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before.
+
+When the session expires, every dialog closes and the routes leave the address. Only one dialog on the page may hold a route at a time, because a closed dialog removes its route from the address. A list therefore has one set of action dialogs for all its rows, and the dialog receives the lots it acts on.
 
 Why: the owner wants every dialog reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
 
 ### D-97 Notifications in the header, live through a Durable Object
 
-A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed. The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. A request that changes nothing for them, such as marking a notification as read or simulating another group, tells nobody. The hub sends only the word `changed`, and the data still comes from the API. The bell answers the first signal at once and gathers the ones that follow within a few seconds into one request, so an import in parts does not make every other member ask once per part. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification. A person never sees their own changes, and only the admins of a group see its invitations and role changes. The sheet shows 30 notifications at a time and loads the next 30 when its end comes into view, asking for the ones older than the last shown, so new notifications arriving meanwhile do not repeat or skip any. The count of the bell covers the newest 30.
+A bell in the header counts what other members and Knockdown recorded in the groups of the person since they last opened it, and opens a sheet that lists it. The read marker is a column of the person in D1. The bell asks the API again every minute, and right away when the live socket says something changed.
+
+The socket goes to one `LiveHub` Durable Object per person, which keeps it with the hibernation API, so an idle socket costs nothing. After a change that worked, the Worker tells the hub of every other member of the groups of the person who made it, and the daily job tells every member. A request that changes nothing for them, such as marking a notification as read or simulating another group, tells nobody.
+
+The hub sends only the word `changed`, and the data still comes from the API. The bell answers the first signal at once and gathers the ones that follow within a few seconds into one request, so an import in parts does not make every other member ask once per part. The strip "O que mudou" left the lots screen, and undoing an automatic move now happens from its notification.
+
+A person never sees their own changes, and only the admins of a group see its invitations and role changes. The sheet shows 30 notifications at a time and loads the next 30 when its end comes into view, asking for the ones older than the last shown, so new notifications arriving meanwhile do not repeat or skip any. The count of the bell covers the newest 30.
 
 Why: the owner wants to know what the others did without reloading a page. One hub per person lets a person in several groups keep a single socket, and sending only a signal keeps the rules and the permissions in the API (D-95).
 
 ### D-98 Forms come from schemas in the contract
 
-A form whose fields map one to one to a request is a Valibot schema in `source/contract/forms.ts`. Each check of a field carries the problem the API answers when it fails, and the type of the request comes from the schema. The API reads the body through the schema with `bodyFields`, and any other failure answers `request-body`. The app reads the fields with `formFields` (kind, required, maximum length), draws them with `FormFields`, and builds the request with `formRequest`. The domain, application, and contract layers may import Valibot (D-101). The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
+A form whose fields map one to one to a request is a Valibot schema in `source/contract/forms.ts`. Each check of a field carries the problem the API answers when it fails, and the type of the request comes from the schema. The API reads the body through the schema with `bodyFields`, and any other failure answers `request-body`.
+
+The app reads the fields with `formFields` (kind, required, maximum length), draws them with `FormFields`, and builds the request with `formRequest`. The domain, application, and contract layers may import Valibot (D-101). The visible texts of each field stay in the copy, and data that depends on the item, such as a locked field, comes in the answer of the API. The pilot covers the dialogs to create a group, rename it, and invite a member.
 
 Why: the API knows the fields and their rules, so the form and the validation cannot drift apart. Valibot was chosen over Zod because it is modular, so only the checks in use reach the bundle of the app. The Worker serves the app, so both ship in the same release, and the definition travels in the bundle instead of in one more request before each dialog opens. It keeps the request types checked by the compiler, and an open tab never receives a kind of field it cannot draw.
 
 ### D-99 Every row records its author, and people's deletions only mark rows
 
-Every table has `created_at`, `created_by`, `updated_at`, and `updated_by`. A repository writes them on every insert and update from an `AuditStamp` that the use case builds with `auditStamp(ports, actor)` or with the time it already took. A row written by the system, an automatic activity or a card the daily job moves, keeps `NULL` as its author. The tables people delete from, `bids`, `comparables`, `cost_lines`, `deal_members`, `debts`, `import_files`, `list_searches`, and `memberships`, have `is_deleted`: removing a row sets it to 1 and stamps the update, every read skips it, and adding the same key again brings the row back. Only `notification_states` still deletes, because reading every notification clears the states and they hold no work of anyone. The check in `source/checks/sql-audit-rules.ts` refuses a statement that inserts without the four columns, updates without the stamp, deletes elsewhere, or reads a marked table without skipping deleted rows. After every test, a hook fails the test when any row lacks a time or, outside the system rows, an author.
+Every table has `created_at`, `created_by`, `updated_at`, and `updated_by`. A repository writes them on every insert and update from an `AuditStamp` that the use case builds with `auditStamp(ports, actor)` or with the time it already took. A row written by the system, an automatic activity or a card the daily job moves, keeps `NULL` as its author.
+
+The tables people delete from, `bids`, `comparables`, `cost_lines`, `deal_members`, `debts`, `import_files`, `list_searches`, and `memberships`, have `is_deleted`: removing a row sets it to 1 and stamps the update, every read skips it, and adding the same key again brings the row back. Only `notification_states` still deletes, because reading every notification clears the states and they hold no work of anyone.
+
+The check in `source/checks/sql-audit-rules.ts` refuses a statement that inserts without the audit columns, updates without the stamp, deletes elsewhere, or reads a marked table without skipping deleted rows. After every test, a hook fails the test when any row lacks a time or, outside the system rows, an author.
 
 Why: the group needs to know who changed what and when, and a deletion by mistake must stay recoverable. Neither shows in the interface.
 
@@ -600,7 +662,9 @@ Why: the app and the Worker share the contract, but during a release an open tab
 
 ### D-101 Data types come from their Valibot schemas
 
-Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/stored-records.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script carries the schemas of the domain modules it loads for their enums, within the budget of D-103.
+Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/stored-records.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this.
+
+A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script carries the schemas of the domain modules it loads for their enums, within the budget of D-103.
 
 Why: a type and its schema written apart said the same thing twice and could drift. With the schema as the source, the check of an answer and the type the code uses cannot differ.
 
@@ -620,7 +684,11 @@ Why: a member can share a link to a list with filters or to an open dialog, and 
 - Each font file: 35 kB.
 - The first load, the first script and the stylesheets plus every font: 205 kB.
 
-Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. The chunk budget leaves more room, because a new shared control lands in a chunk several screens share. Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, the toasts, which load with the first one, and the tooltip, which loads when a pointer rests on a control or the keyboard reaches it for the first time. A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. The group menu and the account menu of the app bar load right after the first script, behind a look-alike trigger from the button primitive. A press on that trigger before the menu arrives opens the menu as soon as it loads. Lowering a budget needs no decision. Raising one needs the owner.
+Each budget sits at the next 5 kB above the size it guards that leaves about a kilobyte to grow, so growth shows up early without failing every small change. The chunk budget leaves more room, because a new shared control lands in a chunk several screens share.
+
+Code the first screen does not need loads on demand: the screens, every routed dialog, the request checks, the answer schemas, the screen texts and the subjects of the copy no shell part shows, the toasts, which load with the first one, and the tooltip, which loads when a pointer rests on a control or the keyboard reaches it for the first time.
+
+A dialog that lives in the shell loads with its frame, since its trigger alone would bring the dialog parts of Base UI into the first script. The group menu and the account menu of the app bar load right after the first script, behind a look-alike trigger from the button primitive. A press on that trigger before the menu arrives opens the menu as soon as it loads. Lowering a budget needs no decision. Raising one needs the owner.
 
 Why: the first script had grown to 218.8 kB against a 220 kB budget, and nothing watched the stylesheet total, the fonts, or the sum. A budget per part names the part that grew.
 
@@ -633,7 +701,9 @@ Every field the API accepts has a limit, and the limit comes from the kind of th
 - Lists: at most 50 items.
 - Choices: only the members of their enum.
 
-Each request is a Valibot schema built from these kinds, so its limits sit in the schema. A test walks every request schema and fails on a text without a maximum length, a number without a range, or a list without a maximum count, and another fails when a code a schema can answer has no text in the app. Data that comes from outside, such as the CAIXA list, is cut to the same limits before it is stored. The screens hold the same limits: every free-text field of the design system needs a maximum length, every formatted field takes one from its format, the search box and the filters read from the address keep to the line limit and to 50 places, and a form built from a schema reads its maximum from it. A new field picks a kind, and a new kind or a new limit needs the owner. The display name grew from 40 to 60 characters to match every other name.
+Each request is a Valibot schema built from these kinds, so its limits sit in the schema. A test walks every request schema and fails on a text without a maximum length, a number without a range, or a list without a maximum count, and another fails when a code a schema can answer has no text in the app. Data that comes from outside, such as the CAIXA list, is cut to the same limits before it is stored.
+
+The screens hold the same limits: every free-text field of the design system needs a maximum length, every formatted field takes one from its format, the search box and the filters read from the address keep to the line limit and to 50 places, and a form built from a schema reads its maximum from it. A new field picks a kind, and a new kind or a new limit needs the owner. The display name grew from 40 to 60 characters to match every other name.
 
 Why: a field without a limit lets one request store any amount of text and breaks the screens and exports that expect sane sizes. Limits by kind keep fields of the same kind alike everywhere, so the app, the API, and the owner deal with one rule per kind instead of one per field. The longest values stored in production when this was decided fit well within them: a description of 706 characters and an address of 80.
 
@@ -645,27 +715,37 @@ Why: a vote or a cost line read the same lot, the group, and the deal three time
 
 ### D-106 A list answers only what its screen shows
 
-The lot list, the funnel, and the daily summary each have a view of their own in the contract, with only the values their screen draws: `listedLot` and `funnelLot` in `source/application/listed-lots.ts`, and `todaySummary` in `source/application/digest.ts`. The lot page is the only answer that carries the whole analysis. A list judges its lots with `judgeRecords`, the same function the lot page uses, so a verdict never differs between the two, and it skips the tables that only the lot page reads, such as the checklist answers, the reviews, and the versions. The import screen has its own endpoint with the kept files and the latest imports, so it does not judge the lots of the group.
+The lot list, the funnel, and the daily summary each have a view of their own in the contract, with only the values their screen draws: `listedLot` and `funnelLot` in `source/application/listed-lots.ts`, and `todaySummary` in `source/application/digest.ts`. The lot page is the only answer that carries the whole analysis.
+
+A list judges its lots with `judgeRecords`, the same function the lot page uses, so a verdict never differs between the two, and it skips the tables that only the lot page reads, such as the checklist answers, the reviews, and the versions. The import screen has its own endpoint with the kept files and the latest imports, so it does not judge the lots of the group.
 
 Why: every row used to carry the whole analysis of its lot. With the lots of the performance requirement, the funnel answered over 6 megabytes, which a phone downloaded, parsed, and checked to draw a few lines per card, and the Worker spent most of its CPU on values no screen showed. A test compares each answer with its schema and fails when one grows past its size per lot.
 
 ### D-107 A request asks for its records together
 
-A use case reads everything it needs in one `Promise.all`, and waits only when a read depends on the answer of another. The repositories go through `gatheredDatabase`, which collects the reads asked for in the same step and sends them to D1 as one `batch`. When a batch fails, each of its reads goes alone, so a read that fails refuses only itself. The verdict of a lot reads only what it compares: the prices and areas of the neighborhood come out of the stored lots inside the query, not as whole lots.
+A use case reads everything it needs in one `Promise.all`, and waits only when a read depends on the answer of another. The repositories go through `gatheredDatabase`, which collects the reads asked for in the same step and sends them to D1 as one `batch`.
+
+When a batch fails, each of its reads goes alone, so a read that fails refuses only itself. The verdict of a lot reads only what it compares: the prices and areas of the neighborhood come out of the stored lots inside the query, not as whole lots.
 
 Why: the Worker asked for one table at a time, so a lot page made over twenty trips to the database, one after the other, and the notifications made one per lot. Every trip costs the distance to D1. A test counts the trips of each screen and of each change and fails when one passes its limit, or when the number grows with the lots.
 
 ### D-108 A visit downloads little and waits for nothing twice
 
-`index.html` paints the app bar and preloads the main font, so the page shows something before the first script arrives. `screen-start.ts` then asks for the script and the data of the screen in the address before React renders. The screen takes that answer once, through `startRead` in `api/transport.ts`. A failure, a change made in this page, or a few seconds without a taker discards it, and the screen asks again. The onboarding draws a bar of its own, so whoever opens its address sees the app bar first.
+`index.html` paints the app bar and preloads the main font, so the page shows something before the first script arrives. `screen-start.ts` then asks for the script and the data of the screen in the address before React renders.
 
-Vite groups what several screens share into a few chunks, named in `vite.config.ts`, and keeps the libraries of the first script apart from the code of the app, so a release leaves them in the browser. The parts of the design system built on Base UI have a chunk of their own, so a screen of plain text, like the terms, does not download the dialogs and the menus. The build adds one rule per built file to `_headers`, and the browser keeps each of those files for a year without asking. The fonts live in `source/client/fonts`, so the build puts their content in their names too, and a changed font reaches the person at once. The rules never cover the whole assets folder, because a missing file answers the page, and the browser would keep that page under the name of the script. Cloudflare reads a hundred rules, so the largest files get theirs first.
+The screen takes that answer once, through `startRead` in `api/transport.ts`. A failure, a change made in this page, or a few seconds without a taker discards it, and the screen asks again. The onboarding draws a bar of its own, so whoever opens its address sees the app bar first.
+
+Vite groups what several screens share into a few chunks, named in `vite.config.ts`, and keeps the libraries of the first script apart from the code of the app, so a release leaves them in the browser. The parts of the design system built on Base UI have a chunk of their own, so a screen of plain text, like the terms, does not download the dialogs and the menus. The build adds one rule per built file to `_headers`, and the browser keeps each of those files for a year without asking.
+
+The fonts live in `source/client/fonts`, so the build puts their content in their names too, and a changed font reaches the person at once. The rules never cover the whole assets folder, because a missing file answers the page, and the browser would keep that page under the name of the script. Cloudflare reads a hundred rules, so the largest files get theirs first.
 
 Why: a visit asked for more than seventy files, one group after the other, and the list of a screen started only after all its scripts had run. On a phone the page stayed blank until the first script ran, and a second visit asked again for every file.
 
 ### D-109 A long list draws only what changed
 
-The drag, the open menu, and the move in progress of the funnel live in stores outside the state of the screen, and a card or a lane reads only the value it draws. The board and the discarded sheet each mount one move menu, which follows the card it was opened from to another lane, and a menu opened inside a dialog or a sheet sits right above it. A lane shows its first cards and more as its end comes near, and a card the person just moved always shows. Whoever goes back to the funnel from a lot finds each lane with the cards it had. When the board loads again, a lot with the same content keeps its earlier object, so its card is not drawn again. The place a person gave a card wins over the loaded one only while the move waits for its answer, and a refused move leaves the card where the last loaded board has it.
+The drag, the open menu, and the move in progress of the funnel live in stores outside the state of the screen, and a card or a lane reads only the value it draws. The board and the discarded sheet each mount one move menu, which follows the card it was opened from to another lane, and a menu opened inside a dialog or a sheet sits right above it. A lane shows its first cards and more as its end comes near, and a card the person just moved always shows.
+
+Whoever goes back to the funnel from a lot finds each lane with the cards it had. When the board loads again, a lot with the same content keeps its earlier object, so its card is not drawn again. The place a person gave a card wins over the loaded one only while the move waits for its answer, and a refused move leaves the card where the last loaded board has it.
 
 Why: with a few hundred lots, each step of a drag, each menu, and each change of a filter drew every card again. On a phone the drag lagged behind the finger, and the screen did not answer while a page of lots was added.
 

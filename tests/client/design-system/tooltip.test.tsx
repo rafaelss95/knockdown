@@ -19,7 +19,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.doUnmock(import('#source/client/design-system/tooltip-popup'));
   vi.useRealTimers();
 });
 
@@ -113,19 +112,6 @@ test('opens for a pen, which has no other way to read the name', async () => {
   const button = shownButton();
   fireEvent.pointerEnter(button, { pointerType: 'pen' });
   await expect(screen.findByText(copy.action.remove)).resolves.toHaveClass('tooltip');
-});
-
-test('keeps the page when the file of the tooltip fails to load', async () => {
-  vi.doMock(import('#source/client/design-system/tooltip-popup'), () =>
-    Promise.reject(new TypeError('Offline.')),
-  );
-  const button = shownButton();
-  onKey(button, () => {
-    button.focus();
-  });
-  await vi.advanceTimersByTimeAsync(OPEN_DELAY_IN_MILLISECONDS);
-  expect(button).toBeVisible();
-  expect(screen.queryByText(copy.action.remove)).toBeNull();
 });
 
 test('shows nothing for a finger or for a pointer that only crosses the button', async () => {

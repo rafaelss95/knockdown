@@ -34,13 +34,13 @@ Pin every package to an exact version, as the coding standards require, and comm
 | `solid-js`                  | runtime     | 2.0.5 or later on the 2.0 line                                      |
 | `@solidjs/web`              | runtime     | Same version as `solid-js`. It owns `render` and the JSX types      |
 | `@solidjs/router`           | runtime     | The 2.x line, which is the one for Solid 2. Links no longer preload |
-| `vite`                      | development | The version that `@solidjs/vite-plugin` 3 expects                   |
+| `vite`                      | development | The version that `@solidjs/vite-plugin` asks for                    |
 | `@solidjs/vite-plugin`      | development | 3.x, with the Rust compiler on top of OXC                           |
 | `@solidjs/testing-library`  | development | The `next` tag. The `latest` tag is still the Solid 1 line          |
 | `@testing-library/jest-dom` | development | Matchers for component tests                                        |
 | `jsdom`                     | development | The test environment for components, as in the Solid testing guide  |
 
-`tsconfig.json` sets `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`. Solid 2 removed `createResource`, `batch`, `startTransition`, `on`, `produce`, `createComputed`, and `createMutable`, and moved `solid-js/web` to `@solidjs/web`. Code examples written for Solid 1 do not apply.
+`tsconfig.json` sets `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`. Solid 2 removed `batch`, `createComputed`, `createMutable`, `createResource`, `on`, `produce`, and `startTransition`, and moved `solid-js/web` to `@solidjs/web`. Code examples written for Solid 1 do not apply.
 
 ## Serving
 
@@ -62,7 +62,7 @@ Each screen has one `GET` that returns its view model, and each action has one c
 | `GET /groups/:groupId`                                | `GET /api/groups/:groupId?filters` with the lots, the page, and the feed |
 | `GET /groups/:groupId/funnel`                         | `GET /api/groups/:groupId/funnel`                                        |
 | `GET /groups/:groupId/bids`                           | `GET /api/groups/:groupId/bids`                                          |
-| `GET /groups/:groupId/settings` and its three posts   | `GET /api/groups/:groupId/settings`, then members, search, and rules     |
+| `GET /groups/:groupId/settings` and its posts         | `GET /api/groups/:groupId/settings`, then members, search, and rules     |
 | Import page, upload, parts, and finish                | `POST /api/groups/:groupId/import/parts` and `/import/finish` as JSON    |
 | `GET /groups/:groupId/opportunities/new` and its post | `POST /api/groups/:groupId/opportunities`                                |
 | `GET /opportunities/:opportunityId`                   | `GET /api/opportunities/:opportunityId` with every section of the lot    |
@@ -108,7 +108,7 @@ The session that started this plan could not install packages, so it built the A
 | Lots of a group    | `GET /api/groups/:groupId` with filters, pages, and the feed                                | Done   |
 | Funnel and My bids | `GET /api/groups/:groupId/funnel` and `/bids`                                               | Done   |
 | Members            | `GET /api/groups/:groupId/settings`, then members, search, and rules                        | Done   |
-| Lot, three parts   | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done   |
+| Lot, every part    | `GET /api/opportunities/:opportunityId` and the 22 actions, each answering the new lot view | Done   |
 | Simulations        | `GET .../simulation?bid=` in cents and `POST .../group-simulation`                          | Done   |
 | Import             | `POST /api/groups/:groupId/import/parts` and `/import/finish`, both JSON                    | Done   |
 | New lot            | `POST /api/groups/:groupId/opportunities`                                                   | Done   |
@@ -122,8 +122,8 @@ The session that started this plan could not install packages, so it built the A
 - `source/client/router.tsx` holds the routes with the base `/app`. `source/client/paths.ts` builds every link. A screen that has not moved yet keeps its HTML path there, so the navigation leaves the app for it, and each step switches its paths to the app.
 - `source/client/shell.tsx` has the skip link, the logo, the navigation of the current group, and the theme button. The theme is stored in `localStorage` and set as `data-theme` on the document.
 - `source/client/copy.ts` holds the text of the app, and the language and visible text checks accept it. It grows with each screen and replaces `source/adapters/http/copy.ts` at the cutover.
-- The architecture check lets the client import `solid-js`, `@solidjs/web`, and `@solidjs/router`, and the abbreviation check accepts the name `solid-js`.
-- Vitest runs two projects. `worker` runs the tests in Node as before. `client` runs `tests/client` in jsdom with the Solid plugin, which also loads the `jest-dom` matchers. Coverage counts `source/client` except `main.tsx` and the two browser modules.
+- The architecture check lets the client import `@solidjs/router`, `@solidjs/web`, and `solid-js`, and the abbreviation check accepts the name `solid-js`.
+- Vitest runs two projects. `worker` runs the tests in Node as before. `client` runs `tests/client` in jsdom with the Solid plugin, which also loads the `jest-dom` matchers. Coverage counts `source/client` except `main.tsx` and the browser modules.
 - `tests/client/clean-markup.ts` runs the href, class, label, and id checks and the inline style check on the rendered markup.
 
 ### What the groups step added
@@ -140,7 +140,10 @@ The session that started this plan could not install packages, so it built the A
 - `source/contract/list-query.ts` holds the names of the lot list query, its builder, and its reader, and the Worker and the app both use it. A query leaves out the empty filters and the first page.
 - `source/contract/list-import.ts` holds the problems of a CAIXA list, so the import screen can name them later.
 - `source/contract/shared.ts` passes the app the types and enums it takes from the application layer: the activity kinds, the deal changes, the link kinds, and the settings parts.
-- `source/client/copy.ts` is now a full copy of `source/adapters/http/copy.ts` plus the text of the app, and `source/client/format.ts`, `source/client/activity.ts`, `source/client/lot-summary.ts`, and `source/client/ruler-geometry.ts` copy the formats, the activity details, the lot summary, and the ruler geometry of the pages. `tests/client/parity.test.ts` checks that every label, text, format, and geometry gives the same result as the pages, so the two copies cannot drift before the cutover removes the old ones.
+- `source/client/copy.ts` is now a full copy of `source/adapters/http/copy.ts` plus the text of the app, and `source/client/activity.ts`, `source/client/format.ts`, `source/client/lot-summary.ts`, and `source/client/ruler-geometry.ts` copy the formats, the activity details, the lot summary, and the ruler geometry of the pages.
+
+  `tests/client/parity.test.ts` checks that every label, text, format, and geometry gives the same result as the pages, so the copies cannot drift before the cutover removes the old ones.
+
 - The lot list screen votes in the triage and undoes an automatic move from the feed, then asks for the list again. The links to a lot and to a new lot still open the HTML pages.
 
 ### What the first lot step added
@@ -174,7 +177,7 @@ The session that started this plan could not install packages, so it built the A
 
 ### What the import step added
 
-- `source/client/list-import-job.ts` runs the parts protocol of D-49 in the app: it reads the file as UTF-8 or Latin-1, sends parts of 100 lines with the first 20 lines, sends a part again at half its size after a pause that grows with each failure, stops after four failures in a row, and ends with `POST .../import/finish` as JSON.
+- `source/client/list-import-job.ts` runs the parts protocol of D-49 in the app: it reads the file as UTF-8 or Latin-1, sends parts of 100 lines with the first 20 lines, sends a part again at half its size after a pause that grows with each failure, stops after a few failures in a row, and ends with `POST .../import/finish` as JSON.
 - `/app/groups/:groupId/import` shows the progress, the result with the rejected rows, a file that is not a CAIXA list with the headings it needs, and an import that stopped in the middle.
 - `source/contract/list-import.ts` holds the list problems and the part sizes that the Worker and the app share, and `source/client/copy.ts` copies the CAIXA headings, checked against `caixa-format.ts` by the parity test.
 
@@ -191,7 +194,7 @@ The session that started this plan could not install packages, so it built the A
 ### What the cutover did
 
 - The app answers at `/`. `vite.config.ts` builds it into `dist` with the base `/`, `source/client/paths.ts` has no prefix, and `wrangler.json` serves `dist` with the single-page fallback and runs the Worker first only for `/api/*`. The `ASSETS` binding is gone.
-- The Worker answers only the API. `application-handler.ts` checks the session and hands every request to the API router. The HTML routes, the views, `copy.ts`, `format.ts`, `forms.ts`, `html.ts`, the two browser modules, and their asset build are gone, with the markup tests of the pages and the parity test.
+- The Worker answers only the API. `application-handler.ts` checks the session and hands every request to the API router. The HTML routes, the views, `copy.ts`, `format.ts`, `forms.ts`, `html.ts`, the browser modules, and their asset build are gone, with the markup tests of the pages and the parity test.
 - `source/client/public/_headers` sends the content security policy and the other security headers of the pages with every static file (D-54).
 - The label, format, and problem text tests moved to `tests/client` and read `source/client/copy.ts`. The problem text test also reads the codes of the app forms and the problems of the API.
 - The language check allows Portuguese only in `source/client/copy.ts` and in `tests/client`, and the visible text check only in `source/client/copy.ts`.

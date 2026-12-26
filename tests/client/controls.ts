@@ -100,7 +100,7 @@ export async function openDialog(
   name: RegExp | string,
   title = String(name),
 ): Promise<HTMLElement> {
-  fireEvent.click(within(container).getByRole('button', { name }));
+  fireEvent.click(await within(container).findByRole('button', { name }));
   return loadedDialog(await screen.findByRole('dialog', { name: title }));
 }
 

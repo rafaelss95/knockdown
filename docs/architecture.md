@@ -78,7 +78,7 @@ A use case is a function that receives its ports and its input and returns a res
 | `importHistory`                                       | Lists the kept files and the latest imports of a group                            |
 | `showLot`                                             | Evaluates the scenario, the ceiling, the break-even points, and the group plan    |
 | `saveScenarioInputs` and `saveCostLine`               | Record the sale price, months, target profit, planned bid, and each cost line     |
-| `createGroup`, `inviteMember`, and `acceptInvitation` | Start a group and add its members                                                 |
+| `acceptInvitation`, `createGroup`, and `inviteMember` | Start a group and add its members                                                 |
 | `saveAssumptions`                                     | Records the group assumptions that fill every input nobody typed on a lot         |
 | `settleTriage`                                        | Applies the verdict moves of the triage columns right after an import or a change |
 | `buildDigest`                                         | Builds the daily summary from the analyses of a group                             |
@@ -102,7 +102,11 @@ A use case is a function that receives its ports and its input and returns a res
 | `IdentifierSource` | `crypto.randomUUID` in the Worker     |
 | `ActivityLog`      | A D1 repository                       |
 
-Before it evaluates a lot, `judgeRecords` in `lot-judgment.ts` fills every missing input from the group assumptions with `assumedScenario` in `assumptions.ts`, and then judges the lot with `judgeLot` (D-28, D-29). The records come from `lot-records.ts`, which reads each table once. The lot list and the funnel call `judgeRecords` for each lot over `listedRecordsOfGroup`, which reads for the whole group only the tables a verdict needs, and `listed-lots.ts` keeps only what each screen shows (D-106). The moves of cards and the daily job read `lotRecordsOfGroup`, which adds the remaining tables, and call `settlingAnalysis`, which adds the tasks and the stages a move depends on. The lot page calls `analyzeOpportunity`, which reads one lot and builds the whole analysis (D-46). Both take the tasks and the missing answers from `open-work.ts`, so a card never moves by a rule the page does not show.
+Before it evaluates a lot, `judgeRecords` in `lot-judgment.ts` fills every missing input from the group assumptions with `assumedScenario` in `assumptions.ts`, and then judges the lot with `judgeLot` (D-28, D-29). The records come from `lot-records.ts`, which reads each table once.
+
+The lot list and the funnel call `judgeRecords` for each lot over `listedRecordsOfGroup`, which reads for the whole group only the tables a verdict needs, and `listed-lots.ts` keeps only what each screen shows (D-106).
+
+The moves of cards and the daily job read `lotRecordsOfGroup`, which adds the remaining tables, and call `settlingAnalysis`, which adds the tasks and the stages a move depends on. The lot page calls `analyzeOpportunity`, which reads one lot and builds the whole analysis (D-46). Both take the tasks and the missing answers from `open-work.ts`, so a card never moves by a rule the page does not show.
 
 Every use case that changes data a member typed also adds an activity through `memberActivity` or `groupActivity` in `audit.ts`, with the author, the time, and the values it recorded or removed (D-19).
 
@@ -111,7 +115,12 @@ Every use case that changes data a member typed also adds an activity through `m
 - `adapters/database`: one repository per aggregate, plain SQL with bound parameters, and a `Database` type that matches the D1 API so tests can run on SQLite. `gathered-database.ts` sends the reads of one step as one batch (D-107). `import-repository.ts` writes a whole import in one batch and passes the rows of each table as one JSON value to `json_each` (D-47).
 - `adapters/access`: verifies the `Cf-Access-Jwt-Assertion` token with the team's public keys and returns the e-mail.
 - `adapters/http`: the router, the reader of the list parts, the costs CSV, and responses with the security headers.
-- `adapters/http/api`: the JSON API under `/api` (D-64). It checks the session and the origin, calls the use cases, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with problem codes. Its shapes live in `source/contract`. Each POST endpoint in `contract/endpoints.ts` names the parser in `contract/requests.ts` that reads its body. The Worker reads every body through that parser, and the client runs the same parser on the body it is about to send, so a malformed request stops in the browser with the problems the API would have answered. Each endpoint also picks the Valibot schema of its answer from `contract/answer-schemas.ts`, which gathers the schemas from the modules that own each type. The client loads that map on demand and reads every answer through `answerFrom`, so an answer of another shape fails with `outdated-page` instead of reaching a screen (D-100). Only the CAIXA list parts and their finish carry their own reader in `adapters/http/list-parts.ts`.
+- `adapters/http/api`: the JSON API under `/api` (D-64). It checks the session and the origin, calls the use cases, reads JSON bodies with amounts in cents and rates in basis points, and answers errors as `{ problems }` with problem codes. Its shapes live in `source/contract`. Each POST endpoint in `contract/endpoints.ts` names the parser in `contract/requests.ts` that reads its body.
+
+  The Worker reads every body through that parser, and the client runs the same parser on the body it is about to send, so a malformed request stops in the browser with the problems the API would have answered. Each endpoint also picks the Valibot schema of its answer from `contract/answer-schemas.ts`, which gathers the schemas from the modules that own each type.
+
+  The client loads that map on demand and reads every answer through `answerFrom`, so an answer of another shape fails with `outdated-page` instead of reaching a screen (D-100). Only the CAIXA list parts and their finish carry their own reader in `adapters/http/list-parts.ts`.
+
 - `adapters/caixa`: reads the CAIXA state list into lots. The column names and the list address of that external format live in `caixa-format.ts`. `caixa-download.ts` checks whether a plain request returns the list.
 - `adapters/email`: writes the daily summary as an e-mail and sends it through the Cloudflare `send_email` binding, or sends nothing when the binding is missing.
 
@@ -121,9 +130,15 @@ Every use case that changes data a member typed also adds an activity through `m
 
 ## Client
 
-`source/client` is the React 19 app that Vite builds into `dist` (D-77). `router.tsx` names the routes, and `screen-start.ts` asks for the script and the data of the first screen before React renders (D-108). Each feature lives in `features/<name>`, with its screen and the components only it uses, and `features/shell` holds the layout, the navigation, and the theme. Components that more than one feature needs but that still speak of lots live in `features/common`. Agnostic components live in `design-system` and know nothing of auctions. A feature composes only those components, with no native tag and no class of its own, and imports no other feature except `features/common`. Inside the design system, the primitives (typography, layout, lists, links, buttons, and fields) own the native tags, and every other part is built from them. The controls in `design-system` build on Base UI, which brings the behavior without styles, and Motion animates what CSS cannot, such as a list that reorders. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts` and the `texts` folder, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
+`source/client` is the React 19 app that Vite builds into `dist` (D-77). `router.tsx` names the routes, and `screen-start.ts` asks for the script and the data of the first screen before React renders (D-108). Each feature lives in `features/<name>`, with its screen and the components only it uses, and `features/shell` holds the layout, the navigation, and the theme. Components that more than one feature needs but that still speak of lots live in `features/common`.
 
-The address is the source of truth of the app (D-102). The route, the filters, the order, and an open dialog live in the address, and a screen reads them from it. A change of filter or a click that opens a dialog changes the address, and the screen follows. A component keeps state of its own only for what is not worth a link, such as the choices of a list before it closes or the text being typed. So a person can copy the address and send it, and whoever opens it sees the same screen with the same dialog open.
+Agnostic components live in `design-system` and know nothing of auctions. A feature composes only those components, with no native tag and no class of its own, and imports no other feature except `features/common`. Inside the design system, the primitives (typography, layout, lists, links, buttons, and fields) own the native tags, and every other part is built from them.
+
+The controls in `design-system` build on Base UI, which brings the behavior without styles, and Motion animates what CSS cannot, such as a list that reorders. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts` and the `texts` folder, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
+
+The address is the source of truth of the app (D-102). The route, the filters, the order, and an open dialog live in the address, and a screen reads them from it. A change of filter or a click that opens a dialog changes the address, and the screen follows.
+
+A component keeps state of its own only for what is not worth a link, such as the choices of a list before it closes or the text being typed. So a person can copy the address and send it, and whoever opens it sees the same screen with the same dialog open.
 
 The lots screen and the funnel draw as little as they can (D-109). A card or a table row takes plain values and callbacks that stay the same, so it is drawn again only when its own lot or its own choice changes. The first lots of a result show before the rest, and the rest follows without blocking the screen. The list that waits lives in a component that mounts with the loaded result, so a lot of the old filter never stays on the screen.
 
@@ -186,7 +201,7 @@ Tasks are not stored. They are derived from the data on every read, so they can 
 - Access signs people in. The Worker verifies the token signature with RS256 and the team's JSON web key set, the audience tag, the issuer, and the expiry. Each Worker instance builds the check once and keeps the key set for one hour, reads it again at most once a minute when a token names a key it does not know, and answers 503 in JSON when the key set cannot be read.
 - A person only reaches the opportunities of the groups they belong to. Before any handler runs, the API checks the membership for each `:groupId` and `:opportunityId` of the path, every use case checks it again through `requireGroup` or `requireOpportunity`, and a test calls every group and lot endpoint as a person outside the group and expects a 404 with no data changed.
 - A request that changes data must carry an `Origin` equal to the Worker's origin.
-- Pages send `Content-Security-Policy: default-src 'self'` with images also allowed from `venda-imoveis.caixa.gov.br` for the lot photos, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, and `X-Frame-Options: DENY`.
+- Pages send `Content-Security-Policy: default-src 'self'` with images also allowed from `venda-imoveis.caixa.gov.br` for the lot photos, `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff`, and `X-Frame-Options: DENY`.
 - Every value placed in HTML is escaped. SQL uses bound parameters only.
 - The cost sheet file puts an apostrophe before a typed label or source that starts with `=`, `+`, `-`, `@`, a tab, or a carriage return, so a spreadsheet shows it as text instead of running it as a formula.
 

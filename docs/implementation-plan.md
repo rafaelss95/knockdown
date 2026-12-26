@@ -22,7 +22,7 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 | `scenario.ts`                                                    | The reference example gives R$ 112,130.89, R$ 22,869.11, 20.40%, and 29.11% | Done   |
 | `ceiling.ts`                                                     | The reference example gives R$ 101,425.89, 16.94%, and 68.12%               | Done   |
 | `sensitivity.ts`                                                 | Rows at 80%, 90%, 100%, and 110% of the sale price                          | Done   |
-| `group.ts`                                                       | The group example of section 7.6 to the cent, including four members        | Done   |
+| `group.ts`                                                       | The group example of section 7.6 to the cent, including more members        | Done   |
 | `decision.ts`                                                    | Everyone, majority of people, and majority of shares, with ties left open   | Done   |
 | `funnel.ts`                                                      | Every entry rule of FR-21 and the manual move checks                        | Done   |
 | `diligence.ts`                                                   | A checklist per sale type with lawyer flags                                 | Done   |
@@ -44,7 +44,7 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------ |
 | `importListPart` and `finishListImport`                                   | FR-02 checks, including the second import that creates nothing   | Done   |
 | `createOpportunity` and evidence versions                                 | FR-03 and FR-05 checks                                           | Done   |
-| `saveScenarioInputs`, `saveCostLine`, and `showLot`                       | FR-10 to FR-14 checks through the use case                       | Done   |
+| `saveCostLine`, `saveScenarioInputs`, and `showLot`                       | FR-10 to FR-14 checks through the use case                       | Done   |
 | `createGroup`, `inviteMember`, `acceptInvitation`, and the deal use cases | FR-16 to FR-18 checks                                            | Done   |
 | `castVote`                                                                | FR-19 and FR-20 checks, with the automatic move and its activity | Done   |
 | `recordBid`                                                               | FR-22 checks, including undo                                     | Done   |
@@ -175,14 +175,14 @@ The owner asked for Knockdown to do everything on its own except the bid (D-05, 
 | The lot page lists the steps after winning, the resale documents, and lots at the same time   | FR-35              | Done                                |
 | A test screen shows the lots as cards in a marketplace style, with sidebar filters and chips  | FR-30              | Being tried                         |
 | A lot that pays only at a later stage says which stage and the gap at the next one            | FR-30, D-72        | Done                                |
-| The lot page shows three cases and the yearly return, and a pessimistic loss is a risk        | FR-11, FR-30, D-73 | Done                                |
+| The lot page shows the cases and the yearly return, and a pessimistic loss is a risk          | FR-11, FR-30, D-73 | Done                                |
 | The cost template covers the legal advisor, the documents, and the eviction                   | FR-29, D-74        | Done                                |
 | Debts show their chance, the record a risk level, and the extrajudicial notices are checked   | FR-09, FR-34, D-75 | Done                                |
 | Comparable listings give a median price per square meter and suggest the sale price           | FR-36, D-76        | Done                                |
 
 ## M11 System review
 
-Three reviews of the whole system, one each for the data and the decisions, the security, and the interface, found about 75 problems. They are grouped here by what they changed. The open rows wait for the owner or for a later task.
+Reviews of the whole system, one each for the data and the decisions, the security, and the interface, found about 75 problems. They are grouped here by what they changed. The open rows wait for the owner or for a later task.
 
 | Task                                                                                                                                          | Requirement  | Status              |
 | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------- |
@@ -205,7 +205,7 @@ Three reviews of the whole system, one each for the data and the decisions, the 
 | Remove the unreachable new lot page, the unused contract exports, and the old configuration files                                             | Review       | Done                |
 | Keep the lot tab in the address, so a link to a dialog of the Check tab opens it                                                              | Review       | Done                |
 | Fix the React warnings and fail a client test that writes to the console                                                                      | Review       | Done                |
-| Run the CI checks and eight test shards in parallel, with the coverage checked on the merged report                                           | Review       | Done                |
+| Run the CI checks and the test shards in parallel, with the coverage checked on the merged report                                             | Review       | Done                |
 | Move the Cloudflare secrets into the `production` environment and limit it to `main`                                                          | Review       | Waits for the owner |
 | Let only an admin change the decision rules, as the owner chose                                                                               | FR-19        | Done                |
 | Delete an account from the product, keeping the name in the history with a deleted mark                                                       | Review       | Done                |
