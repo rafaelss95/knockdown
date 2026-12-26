@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { runDailyJob } from '#source/application/funnel-automation';
 import { moveLots, moveCard } from '#source/application/funnel-moves';
@@ -29,52 +30,58 @@ async function groupWithLots(count: number): Promise<LotsSetup> {
   return { groupId: group.id, opportunityIds, owner, partner, ports };
 }
 
-async function listedIds(setup: LotsSetup): Promise<readonly string[]> {
+async function listedIds(setup: LotsSetup): Promise<ReadonlyArray<string>> {
   const items = await listOpportunities(setup.ports, setup.owner, setup.groupId);
   return items.map((item) => item.opportunity.id);
+}
+
+async function archiveFeed(setup: LotsSetup): Promise<ReadonlyArray<ActivityKind>> {
+  const feed = await setup.ports.activities.feed(
+    setup.groupId,
+    [ActivityKind.LOT_ARCHIVED, ActivityKind.LOT_RESTORED],
+    FEED_LENGTH,
+  );
+  return feed.map((activity) => activity.kind);
 }
 
 test('archives the chosen lots, hides them from the list, and restores one where it was', async () => {
   const setup = await groupWithLots(LOT_COUNT);
   const { groupId, owner, partner, ports } = setup;
   const [first = '', second = '', third = ''] = setup.opportunityIds;
-  await moveCard(ports, owner, second, FunnelColumn.DILIGENCE, '');
-  await expect(archiveLots(ports, partner, groupId, [first, second])).resolves.toEqual({
+  await moveCard(ports, owner, second, { reason: '', to: FunnelColumn.DILIGENCE });
+  await expect(archiveLots(ports, partner, groupId, [first, second])).resolves.toStrictEqual({
     changedCount: 2,
     keptCount: 0,
   });
-  await expect(listedIds(setup)).resolves.toEqual([third]);
-  await expect(archiveLots(ports, owner, groupId, [second, third])).resolves.toEqual({
+  await expect(listedIds(setup)).resolves.toStrictEqual([third]);
+  await expect(archiveLots(ports, owner, groupId, [second, third])).resolves.toStrictEqual({
     changedCount: 1,
     keptCount: 1,
   });
   const archived = await listOpportunities(ports, owner, groupId, [LotStatus.ARCHIVED]);
-  expect(archived.map((item) => [item.opportunity.id, item.archive?.archivedByName])).toEqual([
-    [first, 'partner'],
-    [second, 'partner'],
-    [third, 'owner'],
-  ]);
-  await expect(restoreLots(ports, owner, groupId, [second, third])).resolves.toEqual({
+  expect(archived.map((item) => [item.opportunity.id, item.archive?.archivedByName])).toStrictEqual(
+    [
+      [first, 'partner'],
+      [second, 'partner'],
+      [third, 'owner'],
+    ],
+  );
+  await expect(restoreLots(ports, owner, groupId, [second, third])).resolves.toStrictEqual({
     changedCount: 2,
     keptCount: 0,
   });
-  await expect(restoreLots(ports, owner, groupId, [second, first])).resolves.toEqual({
+  await expect(restoreLots(ports, owner, groupId, [second, first])).resolves.toStrictEqual({
     changedCount: 1,
     keptCount: 1,
   });
-  await expect(listedIds(setup)).resolves.toEqual([first, second, third]);
+  await expect(listedIds(setup)).resolves.toStrictEqual([first, second, third]);
   const everything = await listOpportunities(ports, owner, groupId, lotStatuses);
-  expect(everything.map((item) => item.archive)).toEqual([null, null, null]);
+  expect(everything.map((item) => item.archive)).toStrictEqual([null, null, null]);
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
     archive: null,
     funnelColumn: FunnelColumn.DILIGENCE,
   });
-  const feed = await ports.activities.feed(
-    groupId,
-    [ActivityKind.LOT_ARCHIVED, ActivityKind.LOT_RESTORED],
-    FEED_LENGTH,
-  );
-  expect(feed.map((activity) => activity.kind)).toEqual([
+  await expect(archiveFeed(setup)).resolves.toStrictEqual([
     ActivityKind.LOT_RESTORED,
     ActivityKind.LOT_RESTORED,
     ActivityKind.LOT_RESTORED,
@@ -93,18 +100,18 @@ test('keeps an archived lot still and out of moves until it is restored', async 
   await expect(ports.opportunities.find(lotId)).resolves.toMatchObject({
     funnelColumn: before?.funnelColumn,
   });
-  await expect(moveCard(ports, owner, lotId, FunnelColumn.DILIGENCE, '')).rejects.toEqual(
-    new ValidationError([SelectionProblem.ARCHIVED]),
-  );
+  await expect(
+    moveCard(ports, owner, lotId, { reason: '', to: FunnelColumn.DILIGENCE }),
+  ).rejects.toStrictEqual(new ValidationError([SelectionProblem.ARCHIVED]));
   await expect(
     moveLots(ports, owner, groupId, {
       opportunityIds: [lotId],
       reason: '',
       to: FunnelColumn.DILIGENCE,
     }),
-  ).rejects.toEqual(new ValidationError([SelectionProblem.ARCHIVED]));
+  ).rejects.toStrictEqual(new ValidationError([SelectionProblem.ARCHIVED]));
   await restoreLots(ports, owner, groupId, [lotId]);
-  await expect(restoreLots(ports, owner, groupId, [lotId])).resolves.toEqual({
+  await expect(restoreLots(ports, owner, groupId, [lotId])).resolves.toStrictEqual({
     changedCount: 0,
     keptCount: 1,
   });
@@ -113,21 +120,21 @@ test('keeps an archived lot still and out of moves until it is restored', async 
 test('moves the chosen lots to one column and keeps those already there', async () => {
   const { groupId, opportunityIds, owner, ports } = await groupWithLots(LOT_COUNT);
   const [first = '', second = '', third = ''] = opportunityIds;
-  await moveCard(ports, owner, third, FunnelColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, third, { reason: '', to: FunnelColumn.IN_ANALYSIS });
   await expect(
     moveLots(ports, owner, groupId, {
       opportunityIds: [first, second, third],
       reason: '',
       to: FunnelColumn.IN_ANALYSIS,
     }),
-  ).resolves.toEqual({ changedCount: 2, keptCount: 1 });
+  ).resolves.toStrictEqual({ changedCount: 2, keptCount: 1 });
   const columns = await Promise.all(
     opportunityIds.map(async (opportunityId) => {
       const opportunity = await ports.opportunities.find(opportunityId);
       return opportunity?.funnelColumn;
     }),
   );
-  expect(columns).toEqual([
+  expect(columns).toStrictEqual([
     FunnelColumn.IN_ANALYSIS,
     FunnelColumn.IN_ANALYSIS,
     FunnelColumn.IN_ANALYSIS,
@@ -137,7 +144,7 @@ test('moves the chosen lots to one column and keeps those already there', async 
     isAutomatic: false,
   });
   const backward = { opportunityIds: [first, second], reason: ' ', to: FunnelColumn.DISCOVERED };
-  await expect(moveLots(ports, owner, groupId, backward)).rejects.toEqual(
+  await expect(moveLots(ports, owner, groupId, backward)).rejects.toStrictEqual(
     new ValidationError([ManualMoveProblem.REASON_REQUIRED]),
   );
   await expect(ports.opportunities.find(first)).resolves.toMatchObject({
@@ -145,7 +152,7 @@ test('moves the chosen lots to one column and keeps those already there', async 
   });
   await expect(
     moveLots(ports, owner, groupId, { ...backward, reason: 'Edital novo' }),
-  ).resolves.toEqual({ changedCount: 2, keptCount: 0 });
+  ).resolves.toStrictEqual({ changedCount: 2, keptCount: 0 });
   await expect(ports.opportunities.find(second)).resolves.toMatchObject({
     funnelColumn: FunnelColumn.DISCOVERED,
     isHeld: true,
@@ -157,21 +164,23 @@ test('refuses an empty or repeated selection and lots outside the group', async 
   const { groupId, opportunityIds, owner, ports } = setup;
   const [lotId = ''] = opportunityIds;
   const selectionError = new ValidationError([SelectionProblem.SELECTION]);
-  await expect(archiveLots(ports, owner, groupId, [])).rejects.toEqual(selectionError);
-  await expect(archiveLots(ports, owner, groupId, [lotId, lotId])).rejects.toEqual(selectionError);
+  await expect(archiveLots(ports, owner, groupId, [])).rejects.toStrictEqual(selectionError);
+  await expect(archiveLots(ports, owner, groupId, [lotId, lotId])).rejects.toStrictEqual(
+    selectionError,
+  );
   await expect(archiveLots(ports, owner, groupId, ['unknown-lot'])).rejects.toThrow(
     AbsentResourceError,
   );
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(archiveLots(ports, stranger, groupId, [lotId])).rejects.toThrow(AbsentResourceError);
   await expect(restoreLots(ports, stranger, groupId, [lotId])).rejects.toThrow(AbsentResourceError);
-  await expect(restoreLots(ports, owner, groupId, [])).rejects.toEqual(selectionError);
-  await expect(listedIds(setup)).resolves.toEqual([lotId]);
+  await expect(restoreLots(ports, owner, groupId, [])).rejects.toStrictEqual(selectionError);
+  await expect(listedIds(setup)).resolves.toStrictEqual([lotId]);
 });
 
 type LotsSetup = {
   groupId: string;
-  opportunityIds: readonly string[];
+  opportunityIds: ReadonlyArray<string>;
   owner: Person;
   partner: Person;
   ports: Ports;
@@ -186,9 +195,9 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
   const request = { opportunityIds: [first, second], reason: '', to: FunnelColumn.IN_ANALYSIS };
   await expect(moveLots(ports, owner, groupId, request)).rejects.toThrow('database unavailable');
   const untouched = await Promise.all(
-    [first, second].map(async (opportunityId) => ports.opportunities.find(opportunityId)),
+    [first, second].map((opportunityId) => ports.opportunities.find(opportunityId)),
   );
-  expect(untouched.map((opportunity) => opportunity?.funnelColumn)).toEqual([
+  expect(untouched.map((opportunity) => opportunity?.funnelColumn)).toStrictEqual([
     FunnelColumn.DISCOVERED,
     FunnelColumn.DISCOVERED,
   ]);

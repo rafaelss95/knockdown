@@ -5,11 +5,11 @@ import { copy } from '#source/client/copy';
 import { Button, ButtonLook, ButtonSize } from '#source/client/design-system/button';
 import { Sheet } from '#source/client/design-system/dialog';
 
-const NotificationList = lazy(async () =>
-  import('#source/client/features/shell/notification-list').then((module) => ({
-    default: module.NotificationList,
-  })),
-);
+const NotificationList = lazy(async () => {
+  const { NotificationList: shown } =
+    await import('#source/client/features/shell/notification-list');
+  return { default: shown };
+});
 
 export function NotificationSheet(props: NotificationSheetProps): ReactNode {
   return (

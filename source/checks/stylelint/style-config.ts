@@ -28,7 +28,7 @@ const colorKeywords = [
   'transparent',
   'unset',
 ];
-const colorBlends = ['/^color-mix\\(/', '/^(?:conic|linear|radial)-gradient\\(/'];
+const colorBlends = [String.raw`/^color-mix\(/`, String.raw`/^(?:conic|linear|radial)-gradient\(/`];
 const plugins = [
   blankLineRule,
   borderRule,
@@ -41,7 +41,7 @@ const plugins = [
   reducedMotionRule,
   selectorRule,
 ];
-const builtInRules: readonly BuiltInRule[] = [
+const builtInRules: ReadonlyArray<BuiltInRule> = [
   ['alpha-value-notation', 'number'],
   ['at-rule-descriptor-no-unknown', true],
   ['at-rule-descriptor-value-no-unknown', true],
@@ -72,10 +72,10 @@ const builtInRules: readonly BuiltInRule[] = [
     'declaration-property-value-allowed-list',
     {
       '/^(?:accent-color|background-color|border-color|caret-color|color|column-rule-color|fill|outline-color|stroke|text-decoration-color)$/':
-        ['/^var\\(/', ...colorKeywords, ...colorBlends],
-      background: ['/^var\\(/', '/^url\\(/', ...colorKeywords, ...colorBlends],
-      'font-family': ['/^var\\(/'],
-      'font-size': ['inherit', '/^var\\(--font-size-[a-z]+\\)$/'],
+        [String.raw`/^var\(/`, ...colorKeywords, ...colorBlends],
+      background: [String.raw`/^var\(/`, String.raw`/^url\(/`, ...colorKeywords, ...colorBlends],
+      'font-family': [String.raw`/^var\(/`],
+      'font-size': ['inherit', String.raw`/^var\(--font-size-[a-z]+\)$/`],
     },
   ],
   ['declaration-property-value-keyword-no-deprecated', true],
@@ -168,7 +168,7 @@ export function styleConfig(): stylelint.Config {
   };
 }
 
-function switchedOff(names: readonly BuiltInRuleName[]): ConfigRules {
+function switchedOff(names: ReadonlyArray<BuiltInRuleName>): ConfigRules {
   return Object.fromEntries(names.map((name) => [name, null]));
 }
 

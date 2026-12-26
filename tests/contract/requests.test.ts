@@ -24,7 +24,7 @@ const BODY_PROBLEM = 'request-body';
 const FILE_PROBLEM = 'request-file';
 const FILE_TEXT = 'gzip';
 
-function problemsOf(read: () => unknown): readonly string[] | null {
+function problemsOf(read: () => unknown): ReadonlyArray<string> | null {
   try {
     read();
   } catch (error) {
@@ -36,64 +36,67 @@ function problemsOf(read: () => unknown): readonly string[] | null {
 test('gives every JSON endpoint the parser the Worker and the client share', () => {
   const posted = Object.values(endpoints).filter((endpoint) => endpoint.method === HttpMethod.POST);
   const unparsed = posted.filter((endpoint) => endpoint.request == null).map((each) => each.path);
-  expect(unparsed.toSorted()).toEqual([endpoints.finishImport.path, endpoints.sendListPart.path]);
-  const parsedReads = Object.values(endpoints).filter(
-    (endpoint) => endpoint.method === HttpMethod.GET && endpoint.request != null,
-  );
-  expect(parsedReads).toEqual([]);
+  expect(unparsed.toSorted()).toStrictEqual([
+    endpoints.finishImport.path,
+    endpoints.sendListPart.path,
+  ]);
+  const parsedReads = Object.values(endpoints)
+    .filter((endpoint) => endpoint.method === HttpMethod.GET)
+    .filter((endpoint) => endpoint.request != null);
+  expect(parsedReads).toStrictEqual([]);
   expect(endpoints.createGroup.request?.(requestParsers)).toBe(parseNewGroupRequest);
   expect(endpoints.renameMe.request?.(requestParsers)).toBe(parseDisplayNameRequest);
 });
 
 test('reads typed requests and trims their texts', () => {
-  expect(parseDisplayNameRequest({ displayName: ' Ana ' })).toEqual({ displayName: 'Ana' });
-  expect(parseListingReadingRequest({ link: ' https://x ', text: '' })).toEqual({
+  expect(parseDisplayNameRequest({ displayName: ' Ana ' })).toStrictEqual({ displayName: 'Ana' });
+  expect(parseListingReadingRequest({ link: ' https://x ', text: '' })).toStrictEqual({
     link: 'https://x',
     text: '',
   });
-  expect(parseMoveRequest({ reason: 'ok', to: FunnelColumn.IN_ANALYSIS })).toEqual({
+  expect(parseMoveRequest({ reason: 'ok', to: FunnelColumn.IN_ANALYSIS })).toStrictEqual({
     reason: 'ok',
     to: FunnelColumn.IN_ANALYSIS,
   });
   expect(
     parseVoteRequest({ choice: VoteChoice.FOR, subject: DecisionSubject.ENTER_AUCTION }),
-  ).toEqual({ choice: VoteChoice.FOR, subject: DecisionSubject.ENTER_AUCTION });
-  expect(parseEmptyRequest({})).toEqual({});
+  ).toStrictEqual({ choice: VoteChoice.FOR, subject: DecisionSubject.ENTER_AUCTION });
+  expect(parseEmptyRequest({})).toStrictEqual({});
   const bytes = new TextEncoder().encode(FILE_TEXT);
-  expect(parseFileRequest(bytes)).toEqual(bytes);
+  expect(parseFileRequest(bytes)).toStrictEqual(bytes);
 });
 
 test('refuses bodies of the wrong shape with the problems the API answers', () => {
-  expect(problemsOf(() => parseNewGroupRequest(null))).toEqual([BODY_PROBLEM]);
-  expect(problemsOf(() => parseNewGroupRequest([]))).toEqual([BODY_PROBLEM]);
-  expect(problemsOf(() => parseNewGroupRequest({ name: 7 }))).toEqual([BODY_PROBLEM]);
-  expect(problemsOf(() => parseEmptyRequest('x'))).toEqual([BODY_PROBLEM]);
-  expect(problemsOf(() => parseFileRequest({}))).toEqual([FILE_PROBLEM]);
-  expect(problemsOf(() => parseMoveRequest({ to: 'nowhere' }))).toEqual(['column']);
-  expect(problemsOf(() => parseVoteRequest({ choice: VoteChoice.FOR }))).toEqual(['vote']);
+  expect(problemsOf(() => parseNewGroupRequest(null))).toStrictEqual([BODY_PROBLEM]);
+  expect(problemsOf(() => parseNewGroupRequest([]))).toStrictEqual([BODY_PROBLEM]);
+  expect(problemsOf(() => parseNewGroupRequest({ name: 7 }))).toStrictEqual([BODY_PROBLEM]);
+  expect(problemsOf(() => parseEmptyRequest('x'))).toStrictEqual([BODY_PROBLEM]);
+  expect(problemsOf(() => parseFileRequest({}))).toStrictEqual([FILE_PROBLEM]);
+  expect(problemsOf(() => parseMoveRequest({ to: 'nowhere' }))).toStrictEqual(['column']);
+  expect(problemsOf(() => parseVoteRequest({ choice: VoteChoice.FOR }))).toStrictEqual(['vote']);
   const debt = {
     kind: DebtKind.CONDOMINIUM,
     payer: DebtPayer.BUYER,
     paymentStatus: DebtPaymentStatus.OPEN,
   };
-  expect(problemsOf(() => parseDebtRequest({ ...debt, kind: 'unknown-kind' }))).toEqual([
+  expect(problemsOf(() => parseDebtRequest({ ...debt, kind: 'unknown-kind' }))).toStrictEqual([
     'debt',
     DebtProblem.AMOUNTS,
   ]);
-  expect(problemsOf(() => parseDebtRequest(debt))).toEqual([DebtProblem.AMOUNTS]);
+  expect(problemsOf(() => parseDebtRequest(debt))).toStrictEqual([DebtProblem.AMOUNTS]);
   expect(carriedProblems(new Error('x'))).toBeNull();
-  expect(carriedProblems(new ValidationError([DebtProblem.AMOUNTS]))).toEqual([
+  expect(carriedProblems(new ValidationError([DebtProblem.AMOUNTS]))).toStrictEqual([
     DebtProblem.AMOUNTS,
   ]);
 });
 
 test('reads a selection of lots and a column for them before anything is sent', () => {
-  expect(parseLotSelectionRequest({ opportunityIds: [' lot-1 ', 'lot-2'] })).toEqual({
+  expect(parseLotSelectionRequest({ opportunityIds: [' lot-1 ', 'lot-2'] })).toStrictEqual({
     opportunityIds: ['lot-1', 'lot-2'],
   });
   expect(
     parseLotMoveRequest({ opportunityIds: ['lot-1'], reason: ' Edital novo ', to: 'diligence' }),
-  ).toEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: FunnelColumn.DILIGENCE });
+  ).toStrictEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: FunnelColumn.DILIGENCE });
   expect(() => parseLotSelectionRequest({ opportunityIds: [] })).toThrow(
     new ValidationError([SelectionProblem.SELECTION]),
   );

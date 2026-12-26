@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { designText } from '#source/client/design-system/design-text';
 import { SelectField } from '#source/client/design-system/select-field';
 import { fakeLabel } from '#tests/support/fake';
+import { required } from '#tests/support/required';
 
 const LOCK_REASON = fakeLabel();
 const STATE_HINT = fakeLabel();
@@ -28,6 +29,6 @@ test('locks a select and shows its reason in place of the hint', () => {
   expect(screen.getByText(LOCK_REASON)).toHaveClass('field-hint');
   expect(screen.queryByText(STATE_HINT)).toBeNull();
   expect(screen.getByText(designText().chooseOption)).toBeInTheDocument();
-  const form = container.querySelector('form') ?? document.createElement('form');
+  const form = required(container.querySelector('form'));
   expect(new FormData(form).get('state')).toBe('TO');
 });

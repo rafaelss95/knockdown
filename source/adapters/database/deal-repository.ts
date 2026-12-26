@@ -1,5 +1,6 @@
 import type { Database, Row } from '#source/adapters/database/database';
-import type { DealMember, DealRepository } from '#source/application/ports';
+import type { DealRepository } from '#source/application/ports';
+import type { DealMember } from '#source/application/stored-records';
 import {
   enumColumn,
   GROUP_OPPORTUNITIES,
@@ -12,7 +13,7 @@ import { MemberRole } from '#source/domain/group';
 
 export function dealRepository(database: Database): DealRepository {
   return {
-    members: async (opportunityId) => {
+    members: async (opportunityId): Promise<ReadonlyArray<DealMember>> => {
       const { results } = await database
         .prepare(
           'SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id = ? AND deal_members.is_deleted = 0 ORDER BY deal_members.join_order',
@@ -21,7 +22,7 @@ export function dealRepository(database: Database): DealRepository {
         .all();
       return results.map((row) => memberFrom(row));
     },
-    membersForGroup: async (groupId) => {
+    membersForGroup: async (groupId): Promise<ReadonlyMap<string, ReadonlyArray<DealMember>>> => {
       const { results } = await database
         .prepare(
           `SELECT deal_members.*, people.display_name FROM deal_members JOIN people ON people.id = deal_members.person_id WHERE deal_members.opportunity_id IN (${GROUP_OPPORTUNITIES}) AND deal_members.is_deleted = 0 ORDER BY deal_members.join_order`,
@@ -30,7 +31,7 @@ export function dealRepository(database: Database): DealRepository {
         .all();
       return groupedBy(results, 'opportunity_id', (row) => memberFrom(row));
     },
-    save: async (opportunityId, members, stamp) => {
+    save: async (opportunityId, members, stamp): Promise<void> => {
       await database.batch(
         members.map((member) =>
           database

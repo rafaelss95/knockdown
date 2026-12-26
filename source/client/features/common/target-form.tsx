@@ -11,11 +11,10 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { optionalBasisPoints } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
 
-const TargetFields = lazy(async () =>
-  import('#source/client/features/common/target-fields').then((module) => ({
-    default: module.TargetFields,
-  })),
-);
+const TargetFields = lazy(async () => {
+  const { TargetFields: shown } = await import('#source/client/features/common/target-fields');
+  return { default: shown };
+});
 const TARGET_FIELD = 'targetReturnInBasisPoints';
 
 export function TargetForm(props: TargetFormProps): ReactNode {
@@ -25,7 +24,7 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       ...props.assumptions,
       targetReturnInBasisPoints: optionalBasisPoints(form, TARGET_FIELD),
     };
-    const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
+    const isSaved = await action.run(() => saveAssumptions(props.groupId, request));
     if (isSaved) {
       await settleFunnel(props.groupId);
     }

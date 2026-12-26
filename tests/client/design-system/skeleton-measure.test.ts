@@ -13,7 +13,7 @@ test('measures the header parts and the rows the screen showed', () => {
     '<table><tr><th class="sheet-column-head"></th><th class="sheet-column-head"></th><th class="sheet-column-head"></th></tr>',
     '<tr class="sheet-row"></tr><tr class="sheet-row"></tr></table>',
   ].join('');
-  expect(measuredShape(page, fallback)).toEqual({
+  expect(measuredShape(page, fallback)).toStrictEqual({
     columnCount: COLUMN_COUNT,
     hasActions: true,
     hasBreadcrumb: true,
@@ -23,16 +23,16 @@ test('measures the header parts and the rows the screen showed', () => {
     variant: SkeletonVariant.TABLE,
   });
   page.innerHTML = '<ul><li class="data-card"></li></ul>';
-  expect(measuredShape(page, fallback)).toEqual({
+  expect(measuredShape(page, fallback)).toStrictEqual({
     ...fallback,
     rowCount: 1,
     variant: SkeletonVariant.CARDS,
   });
   page.innerHTML = '';
-  expect(measuredShape(page, fallback)).toEqual(fallback);
+  expect(measuredShape(page, fallback)).toStrictEqual(fallback);
   const form = { ...fallback, variant: SkeletonVariant.FORM };
   page.innerHTML = '<tr class="sheet-row"></tr>';
-  expect(measuredShape(page, form)).toEqual(form);
+  expect(measuredShape(page, form)).toStrictEqual(form);
 });
 
 test('leaves out the parts of a skeleton still on the page', () => {
@@ -40,5 +40,5 @@ test('leaves out the parts of a skeleton still on the page', () => {
   const page = document.createElement('div');
   page.innerHTML =
     '<output class="skeleton"><header class="page-header"><div class="page-actions"></div></header><div class="sheet-row"></div></output>';
-  expect(measuredShape(page, fallback)).toEqual(fallback);
+  expect(measuredShape(page, fallback)).toStrictEqual(fallback);
 });

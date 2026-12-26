@@ -41,7 +41,7 @@ export function useVisitPlace(visit: Visit): VisitPlace {
     return awaitedPlace == null ? noop : watchSize(element.firstElementChild, bringBack);
   }, [arrival, key, page]);
   return {
-    handleScroll: () => {
+    handleScroll: (): void => {
       const element = scroller.current;
       if (element == null) {
         return;

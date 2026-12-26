@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { FormSubmit } from '#source/client/forms';
 import type { SettingsView } from '#source/contract/api';
 import type { SavedSearch } from '#source/domain/lot';
@@ -9,6 +8,7 @@ import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { useDiscardQuestion } from '#source/client/design-system/discard-question';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow, FormSection } from '#source/client/design-system/form-section';
@@ -55,18 +55,13 @@ import { PropertyKind } from '#source/domain/lot';
 const ruleOptions = optionsOf(Object.values(DecisionRule), decisionRuleLabel);
 
 export function TriageRules(props: TriageRulesProps): ReactNode {
-  const [isEdited, setIsEdited] = useState(false);
-  const [isAsking, setIsAsking] = useState(false);
+  const question = useDiscardQuestion();
   return (
     <Dialog
-      isCloseBlocked={isEdited}
+      isCloseBlocked={question.isEdited}
       isCloseShown={false}
-      onBlockedClose={() => {
-        setIsAsking(true);
-      }}
-      onClose={() => {
-        setIsEdited(false);
-      }}
+      onBlockedClose={question.handleAsk}
+      onClose={question.handleClosed}
       route="triage-rules"
       title={copy.funnel.rulesAndAutomation}
       triggerIcon={ListChecksIcon}
@@ -78,25 +73,11 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
         <>
           <RulesContent
             groupId={props.groupId}
-            onCancel={() => {
-              if (isEdited) {
-                setIsAsking(true);
-              } else {
-                close();
-              }
-            }}
+            onCancel={question.isEdited ? question.handleAsk : close}
             onClose={close}
-            onEdit={() => {
-              setIsEdited(true);
-            }}
+            onEdit={question.handleEdit}
           />
-          <DiscardDialog
-            isOpen={isAsking}
-            onDiscard={close}
-            onHide={() => {
-              setIsAsking(false);
-            }}
-          />
+          <DiscardDialog onDiscard={close} question={question} />
         </>
       )}
     </Dialog>
@@ -104,7 +85,7 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
 }
 
 function RulesContent(props: RulesContentProps): ReactNode {
-  const loaded = useLoadedView(async () => loadSettings(props.groupId), props.groupId);
+  const loaded = useLoadedView(() => loadSettings(props.groupId), props.groupId);
   const handleView = loaded.show;
   return (
     <Loaded
@@ -159,49 +140,61 @@ function RulesSections(props: RulesSectionsProps): ReactNode {
       onEdit={props.onEdit}
       onSubmit={submit}
     >
-      <FormSection title={copy.funnel.columnRules}>
-        <Accordion
-          entries={funnelColumns.map((column) => ({
-            content: (
-              <ColumnRule
-                column={column}
-                groupId={props.groupId}
-                onView={props.onView}
-                search={props.view.details.group.savedSearch}
-              />
-            ),
-            label: funnelColumnLabel(column),
-            value: column,
-          }))}
-        />
-      </FormSection>
-      <FormSection title={screenCopy.decision.groupVote}>
-        {props.view.isAdmin ? (
-          props.view.details.rules.map((item) => (
-            <SelectField
-              defaultValue={item.rule}
-              key={item.subject}
-              label={decisionSubjectLabel(item.subject)}
-              name={item.subject}
-              options={ruleOptions}
-            />
-          ))
-        ) : (
-          <>
-            <FigureList
-              figures={props.view.details.rules.map((item) => ({
-                label: decisionSubjectLabel(item.subject),
-                value: decisionRuleLabel(item.rule),
-              }))}
-            />
-            <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
-              {screenCopy.decision.adminOnlyRules}
-            </Paragraph>
-          </>
-        )}
-      </FormSection>
+      <ColumnRules groupId={props.groupId} onView={props.onView} view={props.view} />
+      <VoteRules view={props.view} />
       <ProblemList problems={action.problems()} />
     </DialogForm.Root>
+  );
+}
+
+function ColumnRules(props: ColumnRulesProps): ReactNode {
+  return (
+    <FormSection title={copy.funnel.columnRules}>
+      <Accordion
+        entries={funnelColumns.map((column) => ({
+          content: (
+            <ColumnRule
+              column={column}
+              groupId={props.groupId}
+              onView={props.onView}
+              search={props.view.details.group.savedSearch}
+            />
+          ),
+          label: funnelColumnLabel(column),
+          value: column,
+        }))}
+      />
+    </FormSection>
+  );
+}
+
+function VoteRules(props: VoteRulesProps): ReactNode {
+  return (
+    <FormSection title={screenCopy.decision.groupVote}>
+      {props.view.isAdmin ? (
+        props.view.details.rules.map((item) => (
+          <SelectField
+            defaultValue={item.rule}
+            key={item.subject}
+            label={decisionSubjectLabel(item.subject)}
+            name={item.subject}
+            options={ruleOptions}
+          />
+        ))
+      ) : (
+        <>
+          <FigureList
+            figures={props.view.details.rules.map((item) => ({
+              label: decisionSubjectLabel(item.subject),
+              value: decisionRuleLabel(item.rule),
+            }))}
+          />
+          <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
+            {screenCopy.decision.adminOnlyRules}
+          </Paragraph>
+        </>
+      )}
+    </FormSection>
   );
 }
 
@@ -227,17 +220,8 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
   const { search } = props;
   const places = [...search.states, ...search.cities];
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () =>
-      saveSearch(props.groupId, {
-        cities: listOf(formText(form, 'cities')),
-        kinds: membersOf(Object.values(PropertyKind), formTexts(form, 'kinds')),
-        maximumPriceInCents: optionalCents(form, 'maximumPrice'),
-        minimumDiscountInBasisPoints: optionalBasisPoints(form, 'minimumDiscount'),
-        saleTypes: membersOf(Object.values(SaleType), formTexts(form, 'saleTypes')),
-        states: listOf(formText(form, 'states')).map((state) => state.toUpperCase()),
-      }),
-    );
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() => saveSearch(props.groupId, searchRequest(form)));
   return (
     <FormDialog
       doneText={screenCopy.search.updated}
@@ -253,6 +237,25 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
         value: places.length === 0 ? '-' : places.join(', '),
       }}
     >
+      <SearchFields search={search} />
+    </FormDialog>
+  );
+}
+
+function searchRequest(form: FormData): SavedSearch {
+  return {
+    cities: listOf(formText(form, 'cities')),
+    kinds: membersOf(Object.values(PropertyKind), formTexts(form, 'kinds')),
+    maximumPriceInCents: optionalCents(form, 'maximumPrice'),
+    minimumDiscountInBasisPoints: optionalBasisPoints(form, 'minimumDiscount'),
+    saleTypes: membersOf(Object.values(SaleType), formTexts(form, 'saleTypes')),
+    states: listOf(formText(form, 'states')).map((state) => state.toUpperCase()),
+  };
+}
+
+function SearchFields({ search }: SearchFieldsProps): ReactNode {
+  return (
+    <>
       <FieldRow>
         <TextField
           defaultValue={search.states.join(', ')}
@@ -291,7 +294,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
           name="minimumDiscount"
         />
       </FieldRow>
-    </FormDialog>
+    </>
   );
 }
 
@@ -302,7 +305,7 @@ function listOf(text: string): string[] {
     .filter((item) => item.length > 0);
 }
 
-function membersOf<T extends string>(members: readonly T[], texts: readonly string[]): T[] {
+function membersOf<T extends string>(members: ReadonlyArray<T>, texts: ReadonlyArray<string>): T[] {
   const found: T[] = [];
   for (const text of texts) {
     const member = enumValue(members, text);
@@ -343,3 +346,13 @@ type SearchDialogProps = {
 };
 
 type TriageRulesProps = { groupId: string };
+
+type ColumnRulesProps = {
+  groupId: string;
+  onView: (view: SettingsView) => void;
+  view: SettingsView;
+};
+
+type VoteRulesProps = { view: SettingsView };
+
+type SearchFieldsProps = { search: SavedSearch };

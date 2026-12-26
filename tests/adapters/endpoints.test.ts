@@ -7,6 +7,6 @@ test('serves every endpoint of the contract and nothing outside it', () => {
   const promised = Object.values(endpoints).map(
     (endpoint) => `${endpoint.method} ${endpoint.path}`,
   );
-  expect(served.toSorted()).toEqual(promised.toSorted());
+  expect(served.toSorted()).toStrictEqual(promised.toSorted());
   expect(new Set(promised).size).toBe(promised.length);
 });

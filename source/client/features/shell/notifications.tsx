@@ -22,7 +22,7 @@ const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 const REFRESH_SPACING_IN_MILLISECONDS = 3000;
 
 export function NotificationBell(): ReactNode {
-  const [view, setView] = useState<NotificationsView | null>(null);
+  const [view, setView] = useLiveNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [readRound, setReadRound] = useState(0);
   const [isSheetMounted, setIsSheetMounted] = useState(false);
@@ -33,43 +33,6 @@ export function NotificationBell(): ReactNode {
     }
   };
   useDialogOpen({ isOpen, onOpenChange: changeOpen, route: NOTIFICATIONS_ROUTE });
-  useEffect(() => {
-    let isMounted = true;
-    const refresh = async (): Promise<void> => {
-      const next = await loadNotifications().catch(() => null);
-      if (isMounted && next != null) {
-        setView(next);
-      }
-    };
-    void refresh();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void refresh();
-      }
-    }, REFRESH_INTERVAL_IN_MILLISECONDS);
-    const announcements = spacedCalls(() => {
-      void refresh();
-    }, REFRESH_SPACING_IN_MILLISECONDS);
-    let socket: WebSocket | null = null;
-    let reconnection = 0;
-    const connect = (): void => {
-      socket = new WebSocket(liveAddress());
-      socket.addEventListener('message', announcements.call);
-      socket.addEventListener('close', () => {
-        if (isMounted) {
-          reconnection = window.setTimeout(connect, RECONNECT_DELAY_IN_MILLISECONDS);
-        }
-      });
-    };
-    connect();
-    return () => {
-      isMounted = false;
-      announcements.stop();
-      window.clearInterval(timer);
-      window.clearTimeout(reconnection);
-      socket?.close();
-    };
-  }, []);
   const unreadCount = view?.unreadCount ?? 0;
   return (
     <>
@@ -104,8 +67,61 @@ export function NotificationBell(): ReactNode {
   );
 }
 
+function useLiveNotifications(): LiveNotifications {
+  const [view, setView] = useState<NotificationsView | null>(null);
+  useEffect(() => {
+    let isMounted = true;
+    const refresh = async (): Promise<void> => {
+      const next = await loadNotifications();
+      if (isMounted) {
+        setView(next);
+      }
+    };
+    refresh().catch(reportError);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refresh().catch(reportError);
+      }
+    }, REFRESH_INTERVAL_IN_MILLISECONDS);
+    const announcements = spacedCalls(() => {
+      refresh().catch(reportError);
+    }, REFRESH_SPACING_IN_MILLISECONDS);
+    const hangUp = keptConnection(announcements.call);
+    return (): void => {
+      isMounted = false;
+      announcements.stop();
+      clearInterval(timer);
+      hangUp();
+    };
+  }, []);
+  return [view, setView];
+}
+
+function keptConnection(onMessage: () => void): () => void {
+  let isKept = true;
+  let socket: WebSocket | null = null;
+  let reconnection: ReturnType<typeof setTimeout> | number = 0;
+  const connect = (): void => {
+    socket = new WebSocket(liveAddress());
+    socket.addEventListener('message', onMessage);
+    socket.addEventListener('close', () => {
+      if (isKept) {
+        reconnection = setTimeout(connect, RECONNECT_DELAY_IN_MILLISECONDS);
+      }
+    });
+  };
+  connect();
+  return (): void => {
+    isKept = false;
+    clearTimeout(reconnection);
+    socket?.close();
+  };
+}
+
 function liveAddress(): string {
-  const address = new URL(LIVE_NOTIFICATIONS_PATH, window.location.href);
+  const address = new URL(LIVE_NOTIFICATIONS_PATH, location.href);
   address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:';
   return address.toString();
 }
+
+type LiveNotifications = readonly [NotificationsView | null, (view: NotificationsView) => void];

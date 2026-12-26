@@ -1,8 +1,8 @@
 export class ValidationError extends Error {
   override name = 'ValidationError';
-  readonly problems: readonly string[];
+  readonly problems: ReadonlyArray<string>;
 
-  constructor(problems: readonly string[]) {
+  constructor(problems: ReadonlyArray<string>) {
     super(problems.join(', '));
     this.problems = problems;
   }

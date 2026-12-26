@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { enumValue } from '#source/client/enums';
@@ -6,83 +6,19 @@ import { Store } from '#source/client/store';
 import { funnelColumns } from '#source/domain/funnel';
 
 const DRAG_THRESHOLD_IN_PIXELS = 6;
-const restingDrag: DragView = { draggedId: null, offset: { x: 0, y: 0 }, target: null };
+const restingDrag: DragView = { draggedId: null, offset: { left: 0, top: 0 }, target: null };
+const restingPointer: PointerState = {
+  column: null,
+  hasJustDragged: false,
+  isDragging: false,
+  start: null,
+};
 
-export function useCardDrag(
-  onDrop: (opportunityId: string, column: FunnelColumn) => void,
-): CardDrag {
-  const drag = useRef<DragState>({
-    column: null,
-    hasJustDragged: false,
-    isDragging: false,
-    start: null,
-  });
+export function useCardDrag(onDrop: CardDrop): CardDrag {
   const drop = useLatestCallback(onDrop);
-  const active = useMemo(() => {
-    const view = new Store(restingDrag);
-    const created: DragListeners = {
-      follow: (event: PointerEvent): void => {
-        const state = drag.current;
-        if (state.start == null) {
-          return;
-        }
-        const distance = Math.hypot(event.clientX - state.start.x, event.clientY - state.start.y);
-        if (!state.isDragging && distance < DRAG_THRESHOLD_IN_PIXELS) {
-          return;
-        }
-        state.isDragging = true;
-        state.column = columnAt(event.clientX, event.clientY, state.start.opportunityId);
-        view.change({
-          draggedId: state.start.opportunityId,
-          offset: { x: event.clientX - state.start.x, y: event.clientY - state.start.y },
-          target: state.column,
-        });
-      },
-      release: (): void => {
-        const state = drag.current;
-        const opportunityId = state.start?.opportunityId ?? null;
-        const dropped = state.column;
-        const wasDragging = state.isDragging;
-        created.stop();
-        state.hasJustDragged = wasDragging;
-        if (wasDragging && opportunityId != null && dropped != null) {
-          drop(opportunityId, dropped);
-        }
-      },
-      stop: (): void => {
-        created.unlisten();
-        view.change(restingDrag);
-      },
-      unlisten: (): void => {
-        const state = drag.current;
-        state.start = null;
-        state.isDragging = false;
-        state.column = null;
-        window.removeEventListener('pointermove', created.follow);
-        window.removeEventListener('pointerup', created.release);
-        window.removeEventListener('pointercancel', created.stop);
-      },
-    };
-    const press = (opportunityId: string, event: PointerLike): void => {
-      const state = drag.current;
-      if (event.button !== 0 || state.start != null) {
-        return;
-      }
-      state.start = { opportunityId, x: event.clientX, y: event.clientY };
-      state.hasJustDragged = false;
-      window.addEventListener('pointermove', created.follow);
-      window.addEventListener('pointerup', created.release);
-      window.addEventListener('pointercancel', created.stop);
-    };
-    const consumeDrag = (): boolean => {
-      const wasDragged = drag.current.hasJustDragged;
-      drag.current.hasJustDragged = false;
-      return wasDragged;
-    };
-    return { cancel: created.stop, consumeDrag, press, unlisten: created.unlisten, view };
-  }, [drop]);
+  const active = useMemo(() => cardDrag(drop), [drop]);
   useEffect(
-    () => () => {
+    () => (): void => {
       active.unlisten();
     },
     [active],
@@ -90,16 +26,104 @@ export function useCardDrag(
   return active;
 }
 
-function columnAt(x: number, y: number, opportunityId: string): FunnelColumn | null {
-  for (const element of document.elementsFromPoint(x, y)) {
+function cardDrag(drop: CardDrop): ActiveDrag {
+  const view = new Store(restingDrag);
+  const pointer = new Store(restingPointer);
+  const listeners = dragListeners(pointer, drop, view);
+  return {
+    cancel: listeners.stop,
+    consumeDrag: (): boolean => {
+      const state = pointer.current();
+      pointer.change({ ...state, hasJustDragged: false });
+      return state.hasJustDragged;
+    },
+    press: (opportunityId, event): void => {
+      if (event.button !== 0 || pointer.current().start != null) {
+        return;
+      }
+      const start = { left: event.clientX, opportunityId, top: event.clientY };
+      pointer.change({ ...restingPointer, start });
+      addEventListener('pointermove', listeners.follow);
+      addEventListener('pointerup', listeners.release);
+      addEventListener('pointercancel', listeners.stop);
+    },
+    unlisten: listeners.unlisten,
+    view,
+  };
+}
+
+function dragListeners(
+  pointer: Store<PointerState>,
+  drop: CardDrop,
+  view: Store<DragView>,
+): DragListeners {
+  const listeners: DragListeners = {
+    follow: (event): void => {
+      followPointer(pointer, event, view);
+    },
+    release: (): void => {
+      const { column, isDragging, start } = pointer.current();
+      listeners.stop();
+      pointer.change({ ...restingPointer, hasJustDragged: isDragging });
+      if (isDragging && start != null && column != null) {
+        drop(start.opportunityId, column);
+      }
+    },
+    stop: (): void => {
+      listeners.unlisten();
+      view.change(restingDrag);
+    },
+    unlisten: (): void => {
+      const { hasJustDragged } = pointer.current();
+      pointer.change({ ...restingPointer, hasJustDragged });
+      removeEventListener('pointermove', listeners.follow);
+      removeEventListener('pointerup', listeners.release);
+      removeEventListener('pointercancel', listeners.stop);
+    },
+  };
+  return listeners;
+}
+
+function followPointer(
+  pointer: Store<PointerState>,
+  event: PointerLike,
+  view: Store<DragView>,
+): void {
+  const state = pointer.current();
+  if (state.start == null) {
+    return;
+  }
+  const { left, opportunityId, top } = state.start;
+  const offset = { left: event.clientX - left, top: event.clientY - top };
+  const distance = Math.hypot(offset.left, offset.top);
+  if (!state.isDragging && distance < DRAG_THRESHOLD_IN_PIXELS) {
+    return;
+  }
+  const column = columnAt(event.clientX, event.clientY, opportunityId);
+  pointer.change({ ...state, column, isDragging: true });
+  view.change({ draggedId: opportunityId, offset, target: column });
+}
+
+function columnAt(left: number, top: number, opportunityId: string): FunnelColumn | null {
+  for (const element of document.elementsFromPoint(left, top)) {
     if (element.closest(`[data-card="${opportunityId}"]`) != null) {
       continue;
     }
-    const column = element.closest('[data-column]')?.getAttribute('data-column') ?? '';
+    const column = element.closest<HTMLElement>('[data-column]')?.dataset.column ?? '';
     return enumValue(funnelColumns, column);
   }
   return null;
 }
+
+type ActiveDrag = {
+  cancel: () => void;
+  consumeDrag: () => boolean;
+  press: (opportunityId: string, event: PointerLike) => void;
+  unlisten: () => void;
+  view: Store<DragView>;
+};
+
+type CardDrop = (opportunityId: string, column: FunnelColumn) => void;
 
 export type CardDrag = {
   cancel: () => void;
@@ -114,9 +138,9 @@ export type DragView = {
   target: FunnelColumn | null;
 };
 
-type DragOffset = { x: number; y: number };
+type DragOffset = { left: number; top: number };
 
-type PointerStart = { opportunityId: string; x: number; y: number };
+type PointerStart = { left: number; opportunityId: string; top: number };
 
 type DragListeners = {
   follow: (event: PointerEvent) => void;
@@ -125,7 +149,7 @@ type DragListeners = {
   unlisten: () => void;
 };
 
-type DragState = {
+type PointerState = {
   column: FunnelColumn | null;
   hasJustDragged: boolean;
   isDragging: boolean;

@@ -1,7 +1,8 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, enum_, object, pipe, readonly } from 'valibot';
+import { boolean, enum_, object } from 'valibot';
 import type { SaleType } from '#source/domain/diligence';
 import type { Lot } from '#source/domain/lot';
+import { listSchema } from '#source/domain/list-schema';
 import { ListingField } from '#source/domain/listing-reading';
 import { LotField, LotSource, PropertyKind } from '#source/domain/lot';
 
@@ -18,13 +19,13 @@ export function editedLot(lot: Lot, edit: LotEdit): Lot {
   };
 }
 
-export function changedLotFields(before: Lot, after: Lot): readonly ListingField[] {
+export function changedLotFields(before: Lot, after: Lot): ReadonlyArray<ListingField> {
   return Object.values(ListingField).filter(
     (field) => listingValueOf(before, field) !== listingValueOf(after, field),
   );
 }
 
-export function lockedLotFields(lot: Lot): readonly ListingField[] {
+export function lockedLotFields(lot: Lot): ReadonlyArray<ListingField> {
   switch (lot.source) {
     case LotSource.CAIXA:
       return Object.values(ListingField).filter((field) => isFilled(listingValueOf(lot, field)));
@@ -41,7 +42,7 @@ export function lotLock(lot: Lot): LotLock {
   return { fields: lockedLotFields(lot), isLinkLocked: isLinkLocked(lot) };
 }
 
-export function recordedFieldsOf(fields: readonly ListingField[]): readonly LotField[] {
+export function recordedFieldsOf(fields: ReadonlyArray<ListingField>): ReadonlyArray<LotField> {
   const recorded: LotField[] = [];
   for (const field of fields) {
     const lotField = lotFieldOf(field);
@@ -52,70 +53,50 @@ export function recordedFieldsOf(fields: readonly ListingField[]): readonly LotF
   return recorded;
 }
 
+const lotFields: Readonly<Record<ListingField, LotField | null>> = {
+  [ListingField.ADDRESS]: null,
+  [ListingField.APPRAISAL]: LotField.APPRAISAL_VALUE,
+  [ListingField.BATHROOMS]: LotField.BATHROOMS,
+  [ListingField.BEDROOMS]: null,
+  [ListingField.CITY]: null,
+  [ListingField.DESCRIPTION]: null,
+  [ListingField.FLOOR]: LotField.FLOOR,
+  [ListingField.KIND]: null,
+  [ListingField.NEIGHBORHOOD]: null,
+  [ListingField.PARKING]: null,
+  [ListingField.PRICE]: LotField.PRICE,
+  [ListingField.PRIVATE_AREA]: LotField.PRIVATE_AREA,
+  [ListingField.RECORD_NUMBER]: null,
+  [ListingField.SALE_TYPE]: LotField.SALE_TYPE,
+  [ListingField.STATE]: null,
+  [ListingField.TOTAL_AREA]: LotField.TOTAL_AREA,
+};
+
 function lotFieldOf(field: ListingField): LotField | null {
-  switch (field) {
-    case ListingField.ADDRESS:
-    case ListingField.BEDROOMS:
-    case ListingField.CITY:
-    case ListingField.DESCRIPTION:
-    case ListingField.KIND:
-    case ListingField.NEIGHBORHOOD:
-    case ListingField.PARKING:
-    case ListingField.RECORD_NUMBER:
-    case ListingField.STATE:
-      return null;
-    case ListingField.APPRAISAL:
-      return LotField.APPRAISAL_VALUE;
-    case ListingField.BATHROOMS:
-      return LotField.BATHROOMS;
-    case ListingField.FLOOR:
-      return LotField.FLOOR;
-    case ListingField.PRICE:
-      return LotField.PRICE;
-    case ListingField.PRIVATE_AREA:
-      return LotField.PRIVATE_AREA;
-    case ListingField.SALE_TYPE:
-      return LotField.SALE_TYPE;
-    case ListingField.TOTAL_AREA:
-      return LotField.TOTAL_AREA;
-  }
+  return lotFields[field];
 }
 
+const listingValues: Readonly<Record<ListingField, (lot: Lot) => number | string | null>> = {
+  [ListingField.ADDRESS]: (lot) => lot.address,
+  [ListingField.APPRAISAL]: (lot) => lot.appraisalValueInCents,
+  [ListingField.BATHROOMS]: (lot) => lot.bathroomCount,
+  [ListingField.BEDROOMS]: (lot) => lot.bedroomCount,
+  [ListingField.CITY]: (lot) => lot.city,
+  [ListingField.DESCRIPTION]: (lot) => lot.description,
+  [ListingField.FLOOR]: (lot) => lot.floorNumber,
+  [ListingField.KIND]: (lot) => lot.kind,
+  [ListingField.NEIGHBORHOOD]: (lot) => lot.neighborhood,
+  [ListingField.PARKING]: (lot) => lot.parkingSpaceCount,
+  [ListingField.PRICE]: (lot) => lot.priceInCents,
+  [ListingField.PRIVATE_AREA]: (lot) => lot.privateAreaInSquareDecimeters,
+  [ListingField.RECORD_NUMBER]: (lot) => lot.recordNumber,
+  [ListingField.SALE_TYPE]: (lot) => lot.saleType,
+  [ListingField.STATE]: (lot) => lot.state,
+  [ListingField.TOTAL_AREA]: (lot) => lot.totalAreaInSquareDecimeters,
+};
+
 function listingValueOf(lot: Lot, field: ListingField): number | string | null {
-  switch (field) {
-    case ListingField.ADDRESS:
-      return lot.address;
-    case ListingField.APPRAISAL:
-      return lot.appraisalValueInCents;
-    case ListingField.BATHROOMS:
-      return lot.bathroomCount;
-    case ListingField.BEDROOMS:
-      return lot.bedroomCount;
-    case ListingField.CITY:
-      return lot.city;
-    case ListingField.DESCRIPTION:
-      return lot.description;
-    case ListingField.FLOOR:
-      return lot.floorNumber;
-    case ListingField.KIND:
-      return lot.kind;
-    case ListingField.NEIGHBORHOOD:
-      return lot.neighborhood;
-    case ListingField.PARKING:
-      return lot.parkingSpaceCount;
-    case ListingField.PRICE:
-      return lot.priceInCents;
-    case ListingField.PRIVATE_AREA:
-      return lot.privateAreaInSquareDecimeters;
-    case ListingField.RECORD_NUMBER:
-      return lot.recordNumber;
-    case ListingField.SALE_TYPE:
-      return lot.saleType;
-    case ListingField.STATE:
-      return lot.state;
-    case ListingField.TOTAL_AREA:
-      return lot.totalAreaInSquareDecimeters;
-  }
+  return listingValues[field](lot);
 }
 
 function isFilled(value: number | string | null): boolean {
@@ -123,7 +104,7 @@ function isFilled(value: number | string | null): boolean {
 }
 
 export const lotLockSchema = object({
-  fields: pipe(array(enum_(ListingField)), readonly()),
+  fields: listSchema(enum_(ListingField)),
   isLinkLocked: boolean(),
 });
 

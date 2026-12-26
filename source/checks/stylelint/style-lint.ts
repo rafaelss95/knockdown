@@ -4,7 +4,10 @@ import { isCssFile } from '#source/checks/file-kinds';
 import { listFiles } from '#source/checks/files';
 import { styleConfig } from '#source/checks/stylelint/style-config';
 
-export async function styleProblems(root: string, shouldFix: boolean): Promise<readonly string[]> {
+export async function styleProblems(
+  root: string,
+  shouldFix: boolean,
+): Promise<ReadonlyArray<string>> {
   const files = listFiles(root).filter((filePath) => isCssFile(filePath));
   if (files.length === 0) {
     return [];

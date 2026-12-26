@@ -23,6 +23,37 @@ import { rowProblemLabel } from '#source/client/texts/group-labels';
 import { ListProblem, RowProblem } from '#source/contract/list-import';
 
 export function UploadForm(props: UploadFormProps): ReactNode {
+  const { isRunning, outcome, progress, submit } = useListUpload(props);
+  return (
+    <Stack gap={Space.LARGE}>
+      {outcome == null ? null : <ImportEndNotice outcome={outcome} />}
+      <DialogForm.Root
+        actions={
+          <>
+            <Button look={ButtonLook.SECONDARY} onClick={props.onCancel}>
+              {outcome?.result == null ? copy.action.cancel : copy.action.close}
+            </Button>
+            <Button isBusy={isRunning} isSubmit>
+              {copy.import.start}
+            </Button>
+          </>
+        }
+        onSubmit={submit}
+      >
+        <FileField accept=".csv,text/csv" isRequired label={copy.import.file} name="file" />
+        {isRunning ? (
+          <ProgressBar
+            label={copy.import.progress}
+            maximum={progress.lineCount}
+            value={progress.sentLineCount}
+          />
+        ) : null}
+      </DialogForm.Root>
+    </Stack>
+  );
+}
+
+function useListUpload(props: UploadFormProps): ListUpload {
   const [isRunning, setIsRunning] = useState(false);
   const [progress, setProgress] = useState<ImportProgress>({ lineCount: 1, sentLineCount: 0 });
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
@@ -54,46 +85,20 @@ export function UploadForm(props: UploadFormProps): ReactNode {
       props.onDone();
     }
   };
-  return (
-    <Stack gap={Space.LARGE}>
-      {outcome == null ? null : <ImportEndNotice outcome={outcome} />}
-      <DialogForm.Root
-        actions={
-          <>
-            <Button look={ButtonLook.SECONDARY} onClick={props.onCancel}>
-              {outcome?.result == null ? copy.action.cancel : copy.action.close}
-            </Button>
-            <Button isBusy={isRunning} isSubmit>
-              {copy.import.start}
-            </Button>
-          </>
-        }
-        onSubmit={submit}
-      >
-        <FileField accept=".csv,text/csv" isRequired label={copy.import.file} name="file" />
-        {isRunning ? (
-          <ProgressBar
-            label={copy.import.progress}
-            maximum={progress.lineCount}
-            value={progress.sentLineCount}
-          />
-        ) : null}
-      </DialogForm.Root>
-    </Stack>
-  );
+  return { isRunning, outcome, progress, submit };
 }
 
 function ForeignListPanel(props: ForeignListPanelProps): ReactNode {
-  return enumValue(Object.values(ListProblem), props.problem) != null ? (
+  return enumValue(Object.values(ListProblem), props.problem) == null ? null : (
     <Callout isAnnounced title={copy.import.foreignListTitle} tone={Tone.DANGER}>
       <Paragraph size={TextSize.BODY}>{copy.import.foreignListHelp}</Paragraph>
       <Paragraph size={TextSize.BODY}>{caixaHeadings.join(', ')}</Paragraph>
     </Callout>
-  ) : null;
+  );
 }
 
 function ImportResult(props: ImportResultProps): ReactNode {
-  const figures = (): readonly ResultFigure[] => [
+  const figures = (): ReadonlyArray<ResultFigure> => [
     { count: props.result.summary.created, label: copy.import.lotsCreated },
     { count: props.result.summary.changed, label: copy.import.lotsChanged },
     { count: props.result.summary.unchanged, label: copy.import.lotsUnchanged },
@@ -157,6 +162,13 @@ type ImportEndNoticeProps = { outcome: ImportOutcome };
 type ImportProgress = { lineCount: number; sentLineCount: number };
 
 type ImportResultProps = { result: ImportResultView };
+
+type ListUpload = {
+  isRunning: boolean;
+  outcome: ImportOutcome | null;
+  progress: ImportProgress;
+  submit: (event: FormSubmit) => Promise<void>;
+};
 
 type ResultFigure = { count: number; label: string };
 

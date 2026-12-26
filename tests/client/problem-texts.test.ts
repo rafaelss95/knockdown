@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { copy, problemText, problemTexts } from '#source/client/copy';
+import { copy, problemText } from '#source/client/copy';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { ApiProblem } from '#source/contract/api-problem';
 import { answeredCodes } from '#source/contract/request-limits';
 import { requestParsers } from '#source/contract/request-parsers';
@@ -17,6 +18,7 @@ import { SelectionProblem } from '#source/domain/lot-selection';
 import { ReviewProblem } from '#source/domain/review';
 import { SaleTermsProblem } from '#source/domain/sale-terms';
 import { repositoryRoot } from '#tests/repository-root';
+import { schemasOf } from '#tests/support/parser-schemas';
 
 const { readdirSync, readFileSync } = process.getBuiltinModule('node:fs');
 const nodePath = process.getBuiltinModule('node:path');
@@ -61,13 +63,13 @@ test('explains every problem the domain and the API can report', () => {
     SelectionProblem,
     VoteProblem,
   ].flatMap((members: Readonly<Record<string, string>>) => Object.values(members));
-  expect(problems.filter((problem) => problemTexts[problem] == null)).toEqual([]);
+  expect(problems.filter((problem) => problemTexts[problem] == null)).toStrictEqual([]);
 });
 
 test('explains every problem code written in the source', () => {
   const codes = writtenCodes();
   expect(codes).toContain('state');
-  expect(codes.filter((code) => problemTexts[code] == null)).toEqual([]);
+  expect(codes.filter((code) => problemTexts[code] == null)).toStrictEqual([]);
 });
 
 test('names the part of the form when a problem has no text', () => {
@@ -76,8 +78,8 @@ test('names the part of the form when a problem has no text', () => {
 });
 
 test('explains every problem a request schema can answer', () => {
-  const codes = Object.values(requestParsers).flatMap((parser) =>
-    'schema' in parser ? answeredCodes(parser.schema) : [],
-  );
-  expect([...new Set(codes)].filter((code) => problemTexts[code] == null)).toEqual([]);
+  const codes = Object.values(requestParsers)
+    .flatMap((parser) => schemasOf(parser))
+    .flatMap((schema) => answeredCodes(schema));
+  expect([...new Set(codes)].filter((code) => problemTexts[code] == null)).toStrictEqual([]);
 });

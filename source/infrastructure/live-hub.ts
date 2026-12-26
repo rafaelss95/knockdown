@@ -10,9 +10,9 @@ export class LiveHub {
     this.#state = state;
   }
 
-  async fetch(request: Request): Promise<Response> {
+  fetch(request: Request): Promise<Response> {
     if (request.headers.get('Upgrade') === 'websocket') {
-      return this.#accept();
+      return Promise.resolve(this.#accept());
     }
     for (const socket of this.#state.getWebSockets()) {
       try {
@@ -21,7 +21,7 @@ export class LiveHub {
         continue;
       }
     }
-    return new Response(null, { status: HttpResponseStatus.EMPTY });
+    return Promise.resolve(new Response(null, { status: HttpResponseStatus.EMPTY }));
   }
 
   #accept(): Response {

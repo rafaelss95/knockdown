@@ -33,8 +33,8 @@ import {
 } from '#source/client/format';
 import { formText, optionalBasisPoints, optionalCents } from '#source/client/forms';
 import { groupProblemLabel, roleLabel } from '#source/client/texts/group-labels';
+import { editMemberText, memberTermsText } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { editMemberText, memberTermsText } from '#source/client/texts/sentences';
 import { GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 
 const roleOptions = optionsOf(Object.values(MemberRole), roleLabel);
@@ -42,18 +42,16 @@ const roleOptions = optionsOf(Object.values(MemberRole), roleLabel);
 export function DealPanel(props: DealPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const opportunityId: string = props.view.opportunity.id;
-  const dealPersonIds = new Set(props.view.analysis.members.map((member) => member.personId));
-  const outsiders = props.view.people.filter((person) => !dealPersonIds.has(person.id));
   const chooseMode = (value: string): void => {
     const shareMode = enumValue(Object.values(ShareMode), value) ?? ShareMode.EQUAL;
-    void action.run(async () => chooseShareMode(opportunityId, { shareMode }));
+    action.run(() => chooseShareMode(opportunityId, { shareMode })).catch(reportError);
   };
   return (
     <Panel
       action={
         <Button
           look={ButtonLook.SECONDARY}
-          onClick={async () => action.run(async () => joinDeal(opportunityId))}
+          onClick={() => action.run(() => joinDeal(opportunityId))}
           size={ButtonSize.SMALL}
         >
           {screenCopy.deal.join}
@@ -69,40 +67,8 @@ export function DealPanel(props: DealPanelProps): ReactNode {
         value={props.view.opportunity.shareMode}
       />
       <ProblemList problems={action.problems()} />
-      <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
-        {props.view.analysis.members.map((member, index) => (
-          <MemberItem
-            index={index}
-            key={member.personId}
-            member={member}
-            onView={props.onView}
-            view={props.view}
-          />
-        ))}
-        {outsiders.map((person) => (
-          <List.Item key={person.id}>
-            <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-              <Avatar size={AvatarSize.SMALL} text={initialsOf(person.displayName)} />
-              <Stack gap={Space.XXSMALL} isGrowing>
-                <Text size={TextSize.SMALL} tone={Emphasis.SOFT} weight={TextWeight.SEMIBOLD}>
-                  {person.displayName} · {screenCopy.deal.outsideDeal}
-                </Text>
-                <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-                  {screenCopy.deal.outsideDealNote}
-                </Paragraph>
-              </Stack>
-            </Stack>
-          </List.Item>
-        ))}
-      </List.Root>
-      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-        {screenCopy.deal.note}
-      </Paragraph>
-      {props.view.analysis.groupProblems.map((problem) => (
-        <Paragraph key={problem} size={TextSize.BODY} tone={Tone.WARNING}>
-          {groupProblemText(problem, props.view.analysis.typedShareGapInBasisPoints)}
-        </Paragraph>
-      ))}
+      <DealMembers onView={props.onView} view={props.view} />
+      <DealNotes analysis={props.view.analysis} />
       <Dialog
         route="simulate-group"
         title={screenCopy.scenario.simulateGroup}
@@ -119,11 +85,8 @@ export function DealPanel(props: DealPanelProps): ReactNode {
 
 function MemberItem(props: MemberItemProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
-  const memberPlan = props.view.analysis.groupPlan?.members[props.index] ?? null;
-  const isLimiting =
-    props.view.analysis.groupPlan?.limitingMemberIndexes.includes(props.index) === true;
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () =>
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() =>
       updateDealMember(props.view.opportunity.id, props.member.personId, {
         maximumContributionInCents: optionalCents(form, 'maximumContribution'),
         role: enumValue(Object.values(MemberRole), formText(form, 'role')) ?? MemberRole.MEMBER,
@@ -134,32 +97,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
     <List.Item>
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
         <Avatar size={AvatarSize.SMALL} text={String(props.index + 1)} />
-        <Stack gap={Space.XXSMALL} isGrowing>
-          <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
-            <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
-              {props.member.displayName} · {roleLabel(props.member.role)}
-            </Text>
-            {isLimiting ? (
-              <Badge tone={Tone.WARNING}>{screenCopy.deal.limitingMember}</Badge>
-            ) : null}
-          </Stack>
-          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-            {memberTermsText(
-              formatMoney(props.member.maximumContributionInCents),
-              formatPercent(
-                props.view.analysis.groupPlan?.sharesInBasisPoints[props.index] ?? null,
-              ),
-            )}
-          </Paragraph>
-          {memberPlan == null ? null : (
-            <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-              {copy.bid.amount} {formatMoney(memberPlan.bidShareInCents)} ·{' '}
-              {screenCopy.scenario.cashBeforeSale} {formatMoney(memberPlan.cashBeforeSaleInCents)} ·{' '}
-              {screenCopy.deal.profitShare} {formatMoney(memberPlan.profitShareInCents)} ·{' '}
-              {screenCopy.verdict.shortfall} {formatMoney(memberPlan.shortfallInCents)}
-            </Paragraph>
-          )}
-        </Stack>
+        <MemberSummary index={props.index} member={props.member} view={props.view} />
         <FormDialog
           doneText={copy.common.changesSaved}
           isSaving={action.isSaving()}
@@ -171,24 +109,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
           triggerLabel={editMemberText(props.member.displayName)}
           triggerSize={ButtonSize.SMALL}
         >
-          <FieldRow>
-            <MoneyField
-              defaultValue={centsToField(props.member.maximumContributionInCents)}
-              label={screenCopy.deal.maximumContribution}
-              name="maximumContribution"
-            />
-            <PercentField
-              defaultValue={basisPointsToField(props.member.typedShareInBasisPoints)}
-              label={screenCopy.deal.typedShare}
-              name="typedShare"
-            />
-          </FieldRow>
-          <SelectField
-            defaultValue={props.member.role}
-            label={screenCopy.member.role}
-            name="role"
-            options={roleOptions}
-          />
+          <MemberFields member={props.member} />
         </FormDialog>
       </Stack>
     </List.Item>
@@ -210,6 +131,116 @@ function groupProblemText(problem: GroupProblem, gapInBasisPoints: number): stri
   }
 }
 
+function OutsiderItem({ person }: OutsiderItemProps): ReactNode {
+  return (
+    <List.Item>
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
+        <Avatar size={AvatarSize.SMALL} text={initialsOf(person.displayName)} />
+        <Stack gap={Space.XXSMALL} isGrowing>
+          <Text size={TextSize.SMALL} tone={Emphasis.SOFT} weight={TextWeight.SEMIBOLD}>
+            {person.displayName} · {screenCopy.deal.outsideDeal}
+          </Text>
+          <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+            {screenCopy.deal.outsideDealNote}
+          </Paragraph>
+        </Stack>
+      </Stack>
+    </List.Item>
+  );
+}
+
+function DealNotes({ analysis }: DealNotesProps): ReactNode {
+  return (
+    <>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+        {screenCopy.deal.note}
+      </Paragraph>
+      {analysis.groupProblems.map((problem) => (
+        <Paragraph key={problem} size={TextSize.BODY} tone={Tone.WARNING}>
+          {groupProblemText(problem, analysis.typedShareGapInBasisPoints)}
+        </Paragraph>
+      ))}
+    </>
+  );
+}
+
+function MemberSummary({ index, member, view }: MemberSummaryProps): ReactNode {
+  const plan = view.analysis.groupPlan;
+  const memberPlan = plan?.members[index] ?? null;
+  return (
+    <Stack gap={Space.XXSMALL} isGrowing>
+      <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.SMALL} isWrapped>
+        <Text size={TextSize.SMALL} weight={TextWeight.SEMIBOLD}>
+          {member.displayName} · {roleLabel(member.role)}
+        </Text>
+        {plan?.limitingMemberIndexes.includes(index) === true ? (
+          <Badge tone={Tone.WARNING}>{screenCopy.deal.limitingMember}</Badge>
+        ) : null}
+      </Stack>
+      <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+        {memberTermsText(
+          formatMoney(member.maximumContributionInCents),
+          formatPercent(plan?.sharesInBasisPoints[index] ?? null),
+        )}
+      </Paragraph>
+      {memberPlan == null ? null : (
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+          {copy.bid.amount} {formatMoney(memberPlan.bidShareInCents)} ·{' '}
+          {screenCopy.scenario.cashBeforeSale} {formatMoney(memberPlan.cashBeforeSaleInCents)} ·{' '}
+          {screenCopy.deal.profitShare} {formatMoney(memberPlan.profitShareInCents)} ·{' '}
+          {screenCopy.verdict.shortfall} {formatMoney(memberPlan.shortfallInCents)}
+        </Paragraph>
+      )}
+    </Stack>
+  );
+}
+
+function MemberFields({ member }: MemberFieldsProps): ReactNode {
+  return (
+    <>
+      <FieldRow>
+        <MoneyField
+          defaultValue={centsToField(member.maximumContributionInCents)}
+          label={screenCopy.deal.maximumContribution}
+          name="maximumContribution"
+        />
+        <PercentField
+          defaultValue={basisPointsToField(member.typedShareInBasisPoints)}
+          label={screenCopy.deal.typedShare}
+          name="typedShare"
+        />
+      </FieldRow>
+      <SelectField
+        defaultValue={member.role}
+        label={screenCopy.member.role}
+        name="role"
+        options={roleOptions}
+      />
+    </>
+  );
+}
+
+function DealMembers(props: DealPanelProps): ReactNode {
+  const dealPersonIds = new Set(props.view.analysis.members.map((member) => member.personId));
+  const outsiders = props.view.people.filter((person) => !dealPersonIds.has(person.id));
+  return (
+    <List.Root gap={Space.NONE} look={ListLook.DIVIDED}>
+      {props.view.analysis.members.map((member, index) => (
+        <MemberItem
+          index={index}
+          key={member.personId}
+          member={member}
+          onView={props.onView}
+          view={props.view}
+        />
+      ))}
+      {outsiders.map((person) => (
+        <OutsiderItem key={person.id} person={person} />
+      ))}
+    </List.Root>
+  );
+}
+
 type DealPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type MemberItemProps = {
@@ -218,3 +249,11 @@ type MemberItemProps = {
   onView: (view: LotPageView) => void;
   view: LotPageView;
 };
+
+type OutsiderItemProps = { person: LotPageView['people'][number] };
+
+type DealNotesProps = { analysis: LotPageView['analysis'] };
+
+type MemberSummaryProps = { index: number; member: DealMember; view: LotPageView };
+
+type MemberFieldsProps = { member: DealMember };

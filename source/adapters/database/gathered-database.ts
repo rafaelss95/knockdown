@@ -11,9 +11,14 @@ export function gatheredDatabase(database: Database): Database {
   const sendWaiting = (): void => {
     const reads = waiting;
     waiting = [];
-    void answerReads(database, reads);
+    const refuse = (reason: unknown): void => {
+      for (const read of reads) {
+        read.reject(reason);
+      }
+    };
+    answerReads(database, reads).catch(refuse);
   };
-  const resultOf = async (statement: PreparedStatement): Promise<QueryResult> =>
+  const resultOf = (statement: PreparedStatement): Promise<QueryResult> =>
     new Promise((resolve, reject) => {
       if (waiting.length === 0) {
         setTimeout(sendWaiting, 0);
@@ -22,25 +27,25 @@ export function gatheredDatabase(database: Database): Database {
     });
   const gathered = (statement: PreparedStatement): PreparedStatement => {
     const wrapped: PreparedStatement = {
-      all: async () => resultOf(statement),
-      bind: (...values: readonly BoundValue[]) => gathered(statement.bind(...values)),
+      all: () => resultOf(statement),
+      bind: (...values: ReadonlyArray<BoundValue>) => gathered(statement.bind(...values)),
       first: async () => {
         const { results } = await resultOf(statement);
         return results[0] ?? null;
       },
-      run: async () => statement.run(),
+      run: () => statement.run(),
     };
     originals.set(wrapped, statement);
     return wrapped;
   };
   return {
-    batch: async (statements) =>
+    batch: (statements) =>
       database.batch(statements.map((statement) => originals.get(statement) ?? statement)),
     prepare: (query) => gathered(database.prepare(query)),
   };
 }
 
-async function answerReads(database: Database, reads: readonly WaitingRead[]): Promise<void> {
+async function answerReads(database: Database, reads: ReadonlyArray<WaitingRead>): Promise<void> {
   const results = await batchResults(database, reads);
   await Promise.all(
     reads.map(async (read, index) => {
@@ -49,15 +54,19 @@ async function answerReads(database: Database, reads: readonly WaitingRead[]): P
         read.resolve(result);
         return;
       }
-      await read.statement.all().then(read.resolve, read.reject);
+      try {
+        read.resolve(await read.statement.all());
+      } catch (error) {
+        read.reject(error);
+      }
     }),
   );
 }
 
 async function batchResults(
   database: Database,
-  reads: readonly WaitingRead[],
-): Promise<readonly QueryResult[]> {
+  reads: ReadonlyArray<WaitingRead>,
+): Promise<ReadonlyArray<QueryResult>> {
   if (reads.length === 1) {
     return [];
   }

@@ -7,7 +7,7 @@ import { DataView } from '#source/client/design-system/data-view';
 import { noop } from '#source/client/design-system/noop';
 import { Tone } from '#source/client/design-system/tone';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { selectLotText } from '#source/client/texts/sentences';
+import { selectLotText } from '#source/client/texts/selection-texts';
 import { markupProblems } from '#tests/client/clean-markup';
 import { smallScreen } from '#tests/client/small-screen';
 import { coastCity, fakeLabel, sampleCity } from '#tests/support/fake';
@@ -19,15 +19,19 @@ const CARD_COUNT = 2;
 
 test('shows records as a table or as cards and only as cards on a small screen', () => {
   const columns = [
-    { label: screenCopy.address.city, value: (row: string) => row },
-    { isNumeric: true, label: screenCopy.address.neighborhood, value: (row: string) => row.length },
+    { label: screenCopy.address.city, value: (row: string): string => row },
+    {
+      isNumeric: true,
+      label: screenCopy.address.neighborhood,
+      value: (row: string): number => row.length,
+    },
   ];
   const view = render(
     <DataView
       columns={columns}
       name="parts"
       rowKey={(row) => row}
-      rowTone={(row) => (row.length > SHORT_NAME_LENGTH ? Tone.DANGER : null)}
+      rowTone={toneOfName}
       rows={[sampleCity, 'Bom']}
     />,
   );
@@ -43,7 +47,7 @@ test('shows records as a table or as cards and only as cards on a small screen',
   );
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByRole('button', { name: copy.view.cards })).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 function ChoosableTable(props: ChoosableTableProps): ReactNode {
@@ -87,7 +91,7 @@ test('chooses rows one by one or all at once and marks the chosen rows', () => {
   fireEvent.click(screen.getByRole('checkbox', { name: ALL_LABEL }));
   fireEvent.click(screen.getByRole('checkbox', { name: ALL_LABEL }));
   expect(onChange).toHaveBeenLastCalledWith(new Set());
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('leaves the choice of all rows off when there are no rows', () => {
@@ -97,5 +101,9 @@ test('leaves the choice of all rows off when there are no rows', () => {
 
 type ChoosableTableProps = {
   onChange: (keys: ReadonlySet<string>) => void;
-  rows: readonly string[];
+  rows: ReadonlyArray<string>;
 };
+
+function toneOfName(name: string): Tone | null {
+  return name.length > SHORT_NAME_LENGTH ? Tone.DANGER : null;
+}

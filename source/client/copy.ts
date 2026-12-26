@@ -1,19 +1,9 @@
 import { countedText, groupedNumber } from '#source/client/texts/counted-text';
-import {
-  MAXIMUM_LIST_LENGTH,
-  NumberKind,
-  numberLimits,
-  TextKind,
-  textLimits,
-} from '#source/domain/field-limits';
+import { problemTexts } from '#source/client/texts/problem-texts';
+import { TextKind, textLimits } from '#source/domain/field-limits';
 import { IMPORT_FILE_RETENTION_DAY_COUNT } from '#source/domain/import-file';
-import { GROUND_FLOOR_NUMBER, MAXIMUM_FLOOR_NUMBER } from '#source/domain/lot';
-import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { TRIAGE_WINDOW_DAY_COUNT } from '#source/domain/pilot-metrics';
-import { POSTAL_CODE_LENGTH } from '#source/domain/place';
 
-const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
-const BASIS_POINTS_PER_PERCENT = 100;
 const MAXIMUM_SHOWN_UNREAD_COUNT = 9;
 export const copy = {
   account: {
@@ -309,121 +299,6 @@ export const copy = {
     title: 'Vocabulário',
   },
 } as const;
-
-export const problemTexts: Readonly<Record<string, string>> = {
-  'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
-  'account-last-admin':
-    'Antes de excluir a conta, torne outra pessoa admin nos grupos em que você é o único admin.',
-  'admin-only': 'Só o admin do grupo pode fazer isso.',
-  'already-invited': 'Essa pessoa já tem um convite pendente para este grupo.',
-  'already-member': 'Essa pessoa já é membro do grupo.',
-  amount: 'Um valor está negativo, passa do limite ou não é um número válido.',
-  answered: 'Este convite já foi respondido ou cancelado.',
-  'appraisal-date': 'Digite uma data válida para o laudo.',
-  archived: 'Este lote está arquivado. Desarquive antes de mudar a etapa.',
-  area: `Digite uma área de até ${groupedNumber(numberLimits[NumberKind.AREA].maximum / SQUARE_DECIMETERS_PER_SQUARE_METER)} m².`,
-  'attachment-count': 'Digite a quantidade de penhoras como um número inteiro.',
-  bid: 'Digite o valor do lance e escolha o status.',
-  'bid-confirmation':
-    'Confirme o lance feito antes de registrá-lo. Confira o teto e o lucro com esse valor.',
-  'bid-deposit': 'A caução precisa ser um valor de zero ou mais.',
-  'bid-owner': 'Só quem registrou este lance pode desfazê-lo.',
-  'bid-progress-status': 'Escolha um status que combine com este lance.',
-  'bid-stage': 'Escolha uma praça válida.',
-  'ceiling-missing': 'Ainda não há teto para votar. Complete o cenário e as premissas do lote.',
-  checklist: 'Escolha um item do checklist e o status dele.',
-  'checklist-item': 'Esse item do checklist não vale para a modalidade de venda deste lote.',
-  city: 'Digite a cidade.',
-  'city-price': `Cada cidade precisa de nome, UF com ${countedText(textLimits[TextKind.STATE].maximumLength, 'letra', 'letras')} e um valor de zero ou mais por m².`,
-  'class-without-value': 'Digite o valor ou marque que ele está faltando.',
-  'code-length': `Cada número de registro pode ter até ${groupedNumber(textLimits[TextKind.CODE].maximumLength)} caracteres.`,
-  column: 'Escolha a coluna para onde o card vai.',
-  comparable: 'Escolha onde fica o imóvel do anúncio.',
-  'comparable-area':
-    'Digite a área do anúncio em m², maior que zero. Para sugerir o preço, o lote também precisa de área.',
-  'comparable-date': 'Digite a data em que o anúncio foi consultado.',
-  'comparable-link': 'Cole o link do anúncio, começando com http.',
-  'comparable-price': 'Digite o preço pedido no anúncio, maior que zero.',
-  'confirmation-without-source': 'Um valor confirmado precisa da fonte.',
-  'contract-balance': 'O saldo do contrato não pode ser negativo.',
-  contributions: 'Digite pelo menos um aporte, cada um de zero ou mais.',
-  count: `Digite um número inteiro de ${groupedNumber(numberLimits[NumberKind.COUNT].minimum)} a ${groupedNumber(numberLimits[NumberKind.COUNT].maximum)}.`,
-  'cross-origin': 'Pedidos de outro site não podem alterar dados.',
-  date: 'Digite uma data válida.',
-  debt: 'Escolha o tipo da dívida, o status e quem paga.',
-  'debt-amounts':
-    'Digite o valor principal, a multa e os juros. Nenhum pode ser negativo, e o total precisa ser maior que zero.',
-  'debt-source': 'Diga onde a dívida foi encontrada.',
-  'debt-year': 'Digite um ano válido para a dívida.',
-  'description-length': `Cada texto pode ter até ${groupedNumber(textLimits[TextKind.DESCRIPTION].maximumLength)} caracteres.`,
-  'display-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
-  email: 'Digite um e-mail válido.',
-  failed:
-    'O Knockdown encontrou um erro e parou. Tente de novo e, se falhar outra vez, os logs do Worker no painel da Cloudflare mostram a causa.',
-  field: 'Escolha o dado a registrar e como ele é conhecido.',
-  floor: `Digite um andar de ${groupedNumber(GROUND_FLOOR_NUMBER)} a ${groupedNumber(MAXIMUM_FLOOR_NUMBER)}.`,
-  'group-name': `Digite um nome com até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
-  'group-role': 'Escolha admin ou sócio.',
-  'invitation-failed':
-    'Não foi possível enviar o convite. Confira o endereço de e-mail e tente de novo. Nenhum convite foi enviado.',
-  'itemized-kind': 'A linha a detalhar não pode ser marcada como parte dela mesma.',
-  label: 'Digite um nome para a linha de custo.',
-  'last-admin': 'O grupo precisa de pelo menos um admin.',
-  'line-length': `Cada campo de uma linha pode ter até ${groupedNumber(textLimits[TextKind.LINE].maximumLength)} caracteres.`,
-  link: 'Cole um link público que comece com http:// ou https://.',
-  'link-length': `Cada link pode ter até ${groupedNumber(textLimits[TextKind.LINK].maximumLength)} caracteres.`,
-  'link-missing': 'Cole o link do lote ou escolha Registrar manualmente.',
-  'link-unread':
-    'Ainda não há dados lidos deste link. Cole o texto do anúncio ou escolha Registrar manualmente.',
-  'list-length': `Envie até ${groupedNumber(MAXIMUM_LIST_LENGTH)} itens de cada vez.`,
-  'list-part':
-    'O navegador enviou uma parte da lista que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
-  'list-report':
-    'O navegador enviou o resumo da importação num formato que o Knockdown não entendeu. Recarregue a página e envie o arquivo de novo.',
-  locked: 'Este dado veio da importação e não pode ser editado aqui.',
-  member: 'Escolha um membro deste negócio e digite um aporte válido.',
-  missing: 'Esta página não existe ou é de outro grupo.',
-  'months-to-sale': 'Digite os meses até a venda como um número inteiro de zero ou mais.',
-  name: 'Digite um nome.',
-  'name-length': `Cada nome pode ter até ${groupedNumber(textLimits[TextKind.NAME].maximumLength)} caracteres.`,
-  'outdated-page': 'Esta página está desatualizada em relação ao servidor. Recarregue a página.',
-  'page-length': `O texto colado pode ter até ${groupedNumber(textLimits[TextKind.PAGE].maximumLength)} caracteres.`,
-  percentage: `Digite um percentual de ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].minimum / BASIS_POINTS_PER_PERCENT)}% a ${groupedNumber(numberLimits[NumberKind.PERCENTAGE].maximum / BASIS_POINTS_PER_PERCENT)}%.`,
-  'postal-code': `Digite um CEP com ${countedText(POSTAL_CODE_LENGTH, 'número', 'números')}.`,
-  profession: 'Escolha a profissão de quem revisou.',
-  'professional-name': 'Digite o nome do profissional.',
-  'reason-required': 'Diga por que o card volta ou sai do funil.',
-  'record-reading': 'Confira o que vai a leilão e a quantidade de penhoras.',
-  'reference-date': 'Digite a data a que os valores da dívida se referem.',
-  'registration-number': 'Digite o número de registro do profissional.',
-  'request-body':
-    'O navegador enviou dados que o Knockdown não entendeu. Recarregue a página e tente de novo.',
-  'review-date': 'Digite a data da revisão.',
-  rule: 'Escolha uma regra de decisão para este assunto.',
-  'sale-price-source': 'Um preço de venda confirmado precisa da fonte.',
-  'sale-terms': 'Responda as perguntas sobre financiamento, FGTS e ocupação.',
-  'same-column': 'O card já está nessa coluna.',
-  scope: 'Descreva o que o profissional revisou.',
-  'search-name': 'Dê um nome para a busca.',
-  selection: `Escolha até ${String(MAXIMUM_SELECTED_COUNT)} lotes de cada vez, todos deste grupo e sem repetir.`,
-  'share-mode': 'Escolha como dividir as cotas.',
-  'signed-out': 'A sua sessão terminou. Entre de novo para continuar.',
-  source: 'Um custo confirmado precisa da fonte.',
-  'stage-date': 'Digite uma data válida para cada praça.',
-  'stage-order': 'Coloque as praças em ordem de data.',
-  'stage-price': 'O lance mínimo de uma praça não pode ser negativo.',
-  'stage-time': 'Digite um horário válido para cada praça.',
-  state: `Digite o estado com ${countedText(textLimits[TextKind.STATE].maximumLength, 'letra', 'letras')}. Ex.: SE`,
-  subjects: 'Escolha só assuntos que esta profissão cobre neste lote.',
-  'target-profit': 'Digite o lucro desejado como um valor.',
-  time: 'Digite um horário válido. Ex.: 10:00',
-  undo: 'Este card não tem movimento automático para desfazer.',
-  'value-kind': 'Esse tipo de valor não serve para este dado.',
-  'value-out-of-range': 'Esse valor está fora do intervalo que este dado aceita.',
-  'value-without-class': 'Escolha como o valor é conhecido.',
-  vote: 'Escolha o que está votando e o seu voto.',
-  year: `Digite um ano de ${String(numberLimits[NumberKind.YEAR].minimum)} a ${String(numberLimits[NumberKind.YEAR].maximum)}.`,
-};
 
 export function notificationsLabel(unreadCount: number): string {
   if (unreadCount === 0) {

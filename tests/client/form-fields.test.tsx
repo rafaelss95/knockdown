@@ -32,14 +32,14 @@ test('draws each field of a form by its kind, with the limits the API checks', (
   typeInto(name, 'x'.repeat(maximumGroupNameLength + 1));
   expect(name).toHaveValue('x'.repeat(maximumGroupNameLength));
   expect(screen.getByLabelText(EMAIL_LABEL)).toHaveAttribute('type', 'email');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('reads the request of a form from the submitted fields', () => {
   const form = new FormData();
   form.set('email', MEMBER_EMAIL);
   form.set('name', exampleGroupName);
-  expect(formRequest(form, memberForm)).toEqual({ email: MEMBER_EMAIL });
-  expect(formRequest(form, groupNameForm)).toEqual({ name: exampleGroupName });
-  expect(formRequest(new FormData(), groupNameForm)).toEqual({ name: '' });
+  expect(formRequest(form, memberForm)).toStrictEqual({ email: MEMBER_EMAIL });
+  expect(formRequest(form, groupNameForm)).toStrictEqual({ name: exampleGroupName });
+  expect(formRequest(new FormData(), groupNameForm)).toStrictEqual({ name: '' });
 });

@@ -27,31 +27,34 @@ test('creates a manual opportunity and keeps its first version', async () => {
 
 test('lists opportunities with their analysis and triage', async () => {
   const { group, owner, ports } = await partnerGroup();
-  await importLots(ports, owner, group.id, [sampleLot()], 'list.csv');
+  await importLots(ports, owner, group.id, { lots: [sampleLot()], origin: 'list.csv' });
   const [item] = await listOpportunities(ports, owner, group.id);
   expect(item?.myTriageChoice).toBeNull();
   const people = await ports.groups.members(group.id);
-  expect(item?.triage.pendingPersonIds).toEqual(people.map((person) => person.id));
+  expect(item?.triage.pendingPersonIds).toStrictEqual(people.map((person) => person.id));
   expect(item?.analysis.bidInCents).toBe(sampleLot().priceInCents);
 });
 
 test('moves a card by hand only with a reason when it goes back or out', async () => {
   const { group, owner, ports } = await partnerGroup();
   const { id } = await importedSampleLot(ports, owner, group.id);
-  await expect(moveCard(ports, owner, id, FunnelColumn.DISCARDED, ' ')).rejects.toThrow(
-    ValidationError,
-  );
-  const moved = await moveCard(ports, owner, id, FunnelColumn.DISCARDED, 'Too far from the center');
+  await expect(
+    moveCard(ports, owner, id, { reason: ' ', to: FunnelColumn.DISCARDED }),
+  ).rejects.toThrow(ValidationError);
+  const moved = await moveCard(ports, owner, id, {
+    reason: 'Too far from the center',
+    to: FunnelColumn.DISCARDED,
+  });
   expect(moved.funnelColumn).toBe(FunnelColumn.DISCARDED);
-  await expect(moveCard(ports, owner, 'missing', FunnelColumn.WON, '')).rejects.toThrow(
-    AbsentResourceError,
-  );
+  await expect(
+    moveCard(ports, owner, 'missing', { reason: '', to: FunnelColumn.WON }),
+  ).rejects.toThrow(AbsentResourceError);
 });
 
 test('records the document links and moves an analyzed card to diligence', async () => {
   const { group, owner, ports } = await partnerGroup();
   const { id } = await importedSampleLot(ports, owner, group.id);
-  await moveCard(ports, owner, id, FunnelColumn.IN_ANALYSIS, '');
+  await moveCard(ports, owner, id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
   const updated = await updateDocuments(ports, owner, id, {
     noticeLink: NOTICE_LINK,
     propertyRecordLink: RECORD_LINK,

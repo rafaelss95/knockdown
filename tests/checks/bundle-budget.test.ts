@@ -44,7 +44,7 @@ test('keeps the first script, the stylesheet, every chunk, and every font under 
     'assets/lots-screen-1.js': noise(SMALL_IN_BYTES),
     'index.html': PAGE,
   });
-  await expect(bundleProblems(light)).resolves.toEqual([]);
+  await expect(bundleProblems(light)).resolves.toStrictEqual([]);
   const heavy = writeTree({
     _headers: HEADERS,
     'assets/index-1.css': noise(LARGE_IN_BYTES),
@@ -78,7 +78,7 @@ test('adds the first script, the stylesheet, and the fonts into one first load b
 
 test('needs the page to load its first script', async () => {
   const root = writeTree({ 'assets/index-1.js': '', 'index.html': '<p>empty</p>' });
-  await expect(bundleProblems(root)).resolves.toEqual([
+  await expect(bundleProblems(root)).resolves.toStrictEqual([
     `${root}/index.html loads no script from assets`,
   ]);
 });
@@ -104,7 +104,7 @@ test('keeps a cache rule for each first file and none for a file that may be mis
     'index.html': PAGE,
   };
   const uncached = await bundleProblems(writeTree(files));
-  expect(uncached.map((problem) => problem.split(' ').at(0))).toEqual([
+  expect(uncached.map((problem) => problem.split(' ').at(0))).toStrictEqual([
     'index-1.js',
     'index-1.css',
     'latin.woff2',
@@ -117,7 +117,7 @@ test('keeps a cache rule for each first file and none for a file that may be mis
   const crowded = await bundleProblems(
     writeTree({
       ...files,
-      _headers: `${HEADERS}${Array.from({ length: HEADER_RULE_LIMIT }, (_, index) => `/page-${String(index)}\n`).join('')}`,
+      _headers: `${HEADERS}${Array.from({ length: HEADER_RULE_LIMIT }, (_item, index) => `/page-${String(index)}\n`).join('')}`,
     }),
   );
   expect(crowded).toHaveLength(1);

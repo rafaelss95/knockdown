@@ -19,7 +19,7 @@ export function Breadcrumb(props: BreadcrumbProps): ReactNode {
   );
 }
 
-export type BreadcrumbTrail = { current: string; steps: readonly BreadcrumbStep[] };
+export type BreadcrumbTrail = { current: string; steps: ReadonlyArray<BreadcrumbStep> };
 
 type BreadcrumbStep = { href: string; label: string };
 

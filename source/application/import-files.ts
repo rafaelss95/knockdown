@@ -1,4 +1,5 @@
-import type { ImportFile, Person, Ports } from '#source/application/ports';
+import type { ImportFile, Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup } from '#source/application/access';
 import { auditStamp } from '#source/application/audit';
@@ -50,7 +51,7 @@ export async function importFile(
   return file;
 }
 
-export async function keptImportFileIds(ports: Ports, groupId: string): Promise<readonly string[]> {
+export function keptImportFileIds(ports: Ports, groupId: string): Promise<ReadonlyArray<string>> {
   return ports.importFiles.idsFor(groupId, retentionStart(ports.clock()));
 }
 

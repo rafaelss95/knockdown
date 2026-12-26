@@ -24,7 +24,7 @@ enum BundlePart {
   STYLESHEET = 'the stylesheet',
 }
 
-export async function bundleProblems(distributionFolder: string): Promise<readonly string[]> {
+export async function bundleProblems(distributionFolder: string): Promise<ReadonlyArray<string>> {
   const page = readFileSync(join(distributionFolder, 'index.html'), 'utf8');
   const entry = entryScriptPattern.exec(page)?.groups?.name;
   if (entry == null) {
@@ -32,62 +32,90 @@ export async function bundleProblems(distributionFolder: string): Promise<readon
   }
   const firstScripts = new Set([entry, ...namesIn(page, preloadedScriptPattern)]);
   const stylesheets = new Set(namesIn(page, stylesheetPattern));
-  const assets = readdirSync(join(distributionFolder, ASSETS_FOLDER));
-  const fonts = assets.filter((name) => isFontFile(name));
-  const problems = [
-    ...headerProblems(distributionFolder, [...firstScripts, ...stylesheets, ...fonts]),
-  ];
-  let firstLoadInKilobytes = 0;
-  let firstScriptInKilobytes = 0;
-  for (const name of assets) {
+  const assetsFolder = join(distributionFolder, ASSETS_FOLDER);
+  const files: BundleFile[] = [];
+  for (const name of readdirSync(assetsFolder)) {
     const part = partOf(name, firstScripts, stylesheets);
-    const size = await gzippedKilobytes(join(distributionFolder, ASSETS_FOLDER, name));
-    switch (part) {
-      case BundlePart.CHUNK:
-        problems.push(...sizeProblems(name, size, CHUNK_BUDGET_IN_KILOBYTES, part));
-        break;
-      case BundlePart.FIRST_SCRIPT:
-        firstLoadInKilobytes += size;
-        firstScriptInKilobytes += size;
-        break;
-      case BundlePart.OTHER:
-        break;
-      case BundlePart.STYLESHEET:
-        firstLoadInKilobytes += size;
-        problems.push(...sizeProblems(name, size, STYLESHEET_BUDGET_IN_KILOBYTES, part));
-        break;
-    }
+    files.push({ name, part, size: await gzippedKilobytes(join(assetsFolder, name)) });
   }
-  problems.push(
+  const fonts = readdirSync(assetsFolder)
+    .filter((name) => isFontFile(name))
+    .map((name) => ({ name, size: kilobytes(join(assetsFolder, name)) }));
+  const firstFiles = [...firstScripts, ...stylesheets, ...fonts.map((font) => font.name)];
+  return [
+    ...headerProblems(distributionFolder, firstFiles),
+    ...files.flatMap((file) => partProblems(file)),
     ...sizeProblems(
       [...firstScripts].join(' and '),
-      firstScriptInKilobytes,
+      sizeOf(files, BundlePart.FIRST_SCRIPT),
       FIRST_SCRIPT_BUDGET_IN_KILOBYTES,
       BundlePart.FIRST_SCRIPT,
     ),
-  );
-  for (const name of fonts) {
-    const size =
-      readFileSync(join(distributionFolder, ASSETS_FOLDER, name)).byteLength / BYTES_PER_KILOBYTE;
-    firstLoadInKilobytes += size;
-    if (size > FONT_BUDGET_IN_KILOBYTES) {
-      problems.push(
-        `${name} is ${size.toFixed(1)} kB, over the ${String(FONT_BUDGET_IN_KILOBYTES)} kB budget of a font; keep fewer characters or weights in it`,
-      );
-    }
+    ...fontProblems(fonts),
+    ...firstLoadProblems(files, fonts),
+  ];
+}
+
+function partProblems({ name, part, size }: BundleFile): ReadonlyArray<string> {
+  switch (part) {
+    case BundlePart.CHUNK:
+      return sizeProblems(name, size, CHUNK_BUDGET_IN_KILOBYTES, part);
+    case BundlePart.FIRST_SCRIPT:
+    case BundlePart.OTHER:
+      return [];
+    case BundlePart.STYLESHEET:
+      return sizeProblems(name, size, STYLESHEET_BUDGET_IN_KILOBYTES, part);
   }
-  if (firstLoadInKilobytes > FIRST_LOAD_BUDGET_IN_KILOBYTES) {
+}
+
+function fontProblems(fonts: ReadonlyArray<SizedFile>): ReadonlyArray<string> {
+  const problems: string[] = [];
+  for (const { name, size } of fonts) {
+    if (size <= FONT_BUDGET_IN_KILOBYTES) {
+      continue;
+    }
     problems.push(
-      `the first load is ${firstLoadInKilobytes.toFixed(1)} kB, over its ${String(FIRST_LOAD_BUDGET_IN_KILOBYTES)} kB budget: the first script and the stylesheets gzipped, plus the fonts`,
+      `${name} is ${size.toFixed(1)} kB, over the ${String(FONT_BUDGET_IN_KILOBYTES)} kB budget of a font; keep fewer characters or weights in it`,
     );
   }
   return problems;
 }
 
+function firstLoadProblems(
+  files: ReadonlyArray<BundleFile>,
+  fonts: ReadonlyArray<SizedFile>,
+): ReadonlyArray<string> {
+  const size =
+    sizeOf(files, BundlePart.FIRST_SCRIPT) +
+    sizeOf(files, BundlePart.STYLESHEET) +
+    totalSize(fonts);
+  return size > FIRST_LOAD_BUDGET_IN_KILOBYTES
+    ? [
+        `the first load is ${size.toFixed(1)} kB, over its ${String(FIRST_LOAD_BUDGET_IN_KILOBYTES)} kB budget: the first script and the stylesheets gzipped, plus the fonts`,
+      ]
+    : [];
+}
+
+function sizeOf(files: ReadonlyArray<BundleFile>, part: BundlePart): number {
+  return totalSize(files.filter((file) => file.part === part));
+}
+
+function totalSize(files: ReadonlyArray<SizedFile>): number {
+  let size = 0;
+  for (const file of files) {
+    size += file.size;
+  }
+  return size;
+}
+
+function kilobytes(path: string): number {
+  return readFileSync(path).byteLength / BYTES_PER_KILOBYTE;
+}
+
 function headerProblems(
   distributionFolder: string,
-  firstFiles: readonly string[],
-): readonly string[] {
+  firstFiles: ReadonlyArray<string>,
+): ReadonlyArray<string> {
   const path = join(distributionFolder, HEADERS_FILE);
   const headers = existsSync(path) ? readFileSync(path, 'utf8') : '';
   const rules = new Set(
@@ -111,7 +139,7 @@ function headerProblems(
   return problems;
 }
 
-function namesIn(page: string, pattern: RegExp): readonly string[] {
+function namesIn(page: string, pattern: RegExp): ReadonlyArray<string> {
   return [...page.matchAll(pattern)].map((match) => match.groups?.name ?? '');
 }
 
@@ -134,7 +162,7 @@ function sizeProblems(
   size: number,
   budget: number,
   part: BundlePart,
-): readonly string[] {
+): ReadonlyArray<string> {
   return size > budget
     ? [
         `${name} is ${size.toFixed(1)} kB gzipped, over the ${String(budget)} kB budget of ${part}; load more of it on demand`,
@@ -149,3 +177,9 @@ async function gzippedKilobytes(path: string): Promise<number> {
   const bytes = await new Response(compressed).arrayBuffer();
   return bytes.byteLength / BYTES_PER_KILOBYTE;
 }
+
+type BundleFile = PlacedFile & SizedFile;
+
+type PlacedFile = { part: BundlePart };
+
+type SizedFile = { name: string; size: number };

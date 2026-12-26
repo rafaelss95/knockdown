@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { TextField } from '#source/client/design-system/text-field';
 import { shownTooltip } from '#tests/client/controls';
 import { fakeLabel, sampleCity, sampleStreetAddress } from '#tests/support/fake';
+import { required } from '#tests/support/required';
 
 const FIELD_LENGTH = 60;
 const STREET_VALUE = sampleStreetAddress;
@@ -41,11 +42,11 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
   expect(screen.getByLabelText(STREET_LABEL)).toBeDisabled();
   expect(screen.getByLabelText(STREET_LABEL)).toHaveAccessibleDescription(LOCK_REASON);
   expect(screen.queryByText(STREET_HINT)).toBeNull();
-  const form = container.querySelector('form') ?? document.createElement('form');
+  const form = required(container.querySelector('form'));
   const sent = new FormData(form);
   expect(sent.get('address')).toBe(STREET_VALUE);
   expect(sent.get('neighborhood')).toBe('');
   expect(sent.get('city')).toBe(sampleCity);
   const street = screen.getByLabelText(STREET_LABEL);
-  await shownTooltip(street.closest('.disabled-control') ?? street, LOCK_REASON);
+  await shownTooltip(required(street.closest('.disabled-control')), LOCK_REASON);
 });

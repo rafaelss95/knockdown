@@ -126,5 +126,5 @@ test('names every value of every list with its own label in words', () => {
     labelProblems('task', TaskKind, taskLabel),
     labelProblems('timing', CostTiming, timingLabel),
   ].flat();
-  expect(problems).toEqual([]);
+  expect(problems).toStrictEqual([]);
 });

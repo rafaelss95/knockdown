@@ -1,4 +1,5 @@
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 
 export function parameter(context: ApiContext, name: string): string {
   return context.parameters[name] ?? '';

@@ -47,7 +47,7 @@ export function referenceScenario(overrides: Partial<Scenario> = {}): Scenario {
 }
 
 export function referenceMembers(
-  contributions: readonly number[] = [
+  contributions: ReadonlyArray<number> = [
     FIRST_CONTRIBUTION_IN_CENTS,
     SECOND_CONTRIBUTION_IN_CENTS,
     THIRD_CONTRIBUTION_IN_CENTS,

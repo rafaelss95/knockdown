@@ -1,14 +1,14 @@
 import type { JudgingRecords } from '#source/application/lot-judgment';
+import type { Ports } from '#source/application/ports';
 import type {
   DealMember,
   GroupAssumptions,
   LotVersion,
   Opportunity,
-  Ports,
   StoredCostLine,
   StoredReview,
   StoredScenario,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { FieldVersion } from '#source/domain/lot-evidence';
 import { emptyAssumptions, usesGroupAssumptions } from '#source/application/assumptions';
@@ -154,7 +154,7 @@ function defaultCostLines(identifiers: () => string): StoredCostLine[] {
 
 function defaultScenario(
   opportunity: Opportunity,
-  costLines: readonly StoredCostLine[],
+  costLines: ReadonlyArray<StoredCostLine>,
 ): StoredScenario {
   return {
     costLines,
@@ -169,13 +169,16 @@ function defaultScenario(
 type GroupRecords<Records> = { recordsOf: (opportunity: Opportunity) => Records };
 
 type DiligenceRecords = {
-  answers: readonly ChecklistAnswer[];
-  reviews: readonly StoredReview[];
-  versions: readonly LotVersion[];
+  answers: ReadonlyArray<ChecklistAnswer>;
+  reviews: ReadonlyArray<StoredReview>;
+  versions: ReadonlyArray<LotVersion>;
 };
 
 type ListedRecords = JudgingRecords & MemberRecords;
 
-type MemberRecords = { fieldRecords: readonly FieldVersion[]; members: readonly DealMember[] };
+type MemberRecords = {
+  fieldRecords: ReadonlyArray<FieldVersion>;
+  members: ReadonlyArray<DealMember>;
+};
 
 export type LotRecords = DiligenceRecords & ListedRecords;

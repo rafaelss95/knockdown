@@ -61,7 +61,7 @@ export function isAggregateKind(kind: CostLineKind): boolean {
   }
 }
 
-export const rateKinds: readonly CostLineKind[] = [
+export const rateKinds: ReadonlyArray<CostLineKind> = [
   CostLineKind.INCOME_TAX,
   CostLineKind.PERCENTAGE_OF_BID,
   CostLineKind.PERCENTAGE_OF_SALE,

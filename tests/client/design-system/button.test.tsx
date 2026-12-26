@@ -14,7 +14,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 
 test('shows a button as busy while the work its click started is running', async () => {
   const { promise, resolve } = Promise.withResolvers<boolean>();
-  render(<Button onClick={async () => promise}>{screenCopy.deal.join}</Button>);
+  render(<Button onClick={() => promise}>{screenCopy.deal.join}</Button>);
   const button = screen.getByRole('button', { name: screenCopy.deal.join });
   expect(button).not.toHaveAttribute('aria-busy', 'true');
   fireEvent.click(button);
@@ -40,7 +40,7 @@ test('shows an icon button as busy while its click is running', async () => {
     <IconButton
       icon={CloseIcon}
       label={copy.action.remove}
-      onClick={async () => promise}
+      onClick={() => promise}
       shape={IconButtonShape.SQUARE}
     />,
   );

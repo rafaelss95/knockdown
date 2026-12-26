@@ -15,7 +15,7 @@ import { formatCalendarDate } from '#source/client/format';
 import { contentKey } from '#source/client/keys';
 import { afterAuctionStepLabel, resaleDocumentLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { afterAuctionStepText } from '#source/client/texts/sentences';
+import { afterAuctionStepText } from '#source/client/texts/task-texts';
 import { resaleChecklist } from '#source/domain/after-auction';
 
 export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
@@ -26,14 +26,14 @@ export function AfterAuctionPanel(props: AfterAuctionPanelProps): ReactNode {
           <List.Item key={contentKey(entry)}>
             <Paragraph size={TextSize.BODY} weight={TextWeight.SEMIBOLD}>
               {afterAuctionStepLabel(entry.step)}
-              {entry.dueOn != null ? (
+              {entry.dueOn == null ? null : (
                 <>
                   {' '}
                   <Badge tone={Tone.NEUTRAL}>
                     {screenCopy.debt.dueOn} {formatCalendarDate(entry.dueOn)}
                   </Badge>
                 </>
-              ) : null}
+              )}
             </Paragraph>
             <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
               {afterAuctionStepText(entry.step)}

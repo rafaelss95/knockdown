@@ -4,7 +4,7 @@ import { formatList } from '#source/checks/format-list';
 
 const BOOLEAN_PREFIXES = ['can', 'has', 'is', 'should'] as const;
 
-export function booleanPrefixProblems(filePath: string, text: string): readonly string[] {
+export function booleanPrefixProblems(filePath: string, text: string): ReadonlyArray<string> {
   const names = everyNodeProblems(filePath, text, (node) =>
     booleanNames(node).filter((name) => !hasAllowedPrefix(name)),
   );
@@ -14,7 +14,7 @@ export function booleanPrefixProblems(filePath: string, text: string): readonly 
   );
 }
 
-function booleanNames(node: ts.Node): readonly string[] {
+function booleanNames(node: ts.Node): ReadonlyArray<string> {
   if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && isBoolean(node)) {
     return [node.name.text];
   }
@@ -28,7 +28,7 @@ function isBoolean(node: ts.VariableDeclaration | ts.ParameterDeclaration): bool
   if (node.type != null) {
     return node.type.kind === ts.SyntaxKind.BooleanKeyword;
   }
-  const initializer = node.initializer;
+  const { initializer } = node;
   if (initializer == null) {
     return false;
   }
@@ -42,6 +42,6 @@ function isBoolean(node: ts.VariableDeclaration | ts.ParameterDeclaration): bool
 }
 
 function hasAllowedPrefix(name: string): boolean {
-  const lower = name.replace(/([A-Z])/gu, '_$1').toLowerCase();
+  const lower = name.replaceAll(/([A-Z])/gu, '_$1').toLowerCase();
   return BOOLEAN_PREFIXES.some((prefix) => lower.startsWith(`${prefix}_`) || lower === prefix);
 }

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { isValidSelection, MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 
-function lotIds(count: number): readonly string[] {
+function lotIds(count: number): ReadonlyArray<string> {
   return Array.from({ length: count }, (_value, index) => `lot-${String(index)}`);
 }
 

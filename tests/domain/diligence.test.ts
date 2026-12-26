@@ -14,18 +14,20 @@ const SHARED_ITEM_COUNT = 11;
 test('builds the judicial checklist with its lawyer items', () => {
   const items = checklist(SaleType.JUDICIAL);
   expect(items).toHaveLength(SHARED_ITEM_COUNT + specificItems(SaleType.JUDICIAL).length);
-  expect(items.find((entry) => entry.item === ChecklistItem.COURT_CASE)).toEqual({
+  expect(items.find((entry) => entry.item === ChecklistItem.COURT_CASE)).toStrictEqual({
     item: ChecklistItem.COURT_CASE,
     needsLawyer: true,
   });
-  expect(items.find((entry) => entry.item === ChecklistItem.FINANCING)).toEqual({
+  expect(items.find((entry) => entry.item === ChecklistItem.FINANCING)).toStrictEqual({
     item: ChecklistItem.FINANCING,
     needsLawyer: false,
   });
 });
 
 test('adds the items of each sale type', () => {
-  expect(Object.values(SaleType).map((saleType) => [saleType, specificItems(saleType)])).toEqual([
+  expect(
+    Object.values(SaleType).map((saleType) => [saleType, specificItems(saleType)]),
+  ).toStrictEqual([
     [SaleType.DIRECT_SALE, [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES]],
     [
       SaleType.EXTRAJUDICIAL,
@@ -53,24 +55,22 @@ test('adds the items of each sale type', () => {
 });
 
 test('keeps the answers to shared items and drops the items of another sale type', () => {
-  const answer = (item: ChecklistItem): ChecklistAnswer => ({
-    answerStatus: ChecklistAnswerStatus.CONCERN,
-    item,
-    note: '',
-    source: 'Property record',
-  });
   const answers = [
     answer(ChecklistItem.COURT_CASE),
     answer(ChecklistItem.EVICTION_STEPS),
     answer(ChecklistItem.LIENS),
   ];
-  expect(applicableAnswers(answers, SaleType.JUDICIAL)).toEqual([
+  expect(applicableAnswers(answers, SaleType.JUDICIAL)).toStrictEqual([
     answer(ChecklistItem.COURT_CASE),
     answer(ChecklistItem.LIENS),
   ]);
-  expect(applicableAnswers(answers, SaleType.EXTRAJUDICIAL)).toEqual([
+  expect(applicableAnswers(answers, SaleType.EXTRAJUDICIAL)).toStrictEqual([
     answer(ChecklistItem.EVICTION_STEPS),
     answer(ChecklistItem.LIENS),
   ]);
-  expect(applicableAnswers(answers, null)).toEqual([answer(ChecklistItem.LIENS)]);
+  expect(applicableAnswers(answers, null)).toStrictEqual([answer(ChecklistItem.LIENS)]);
 });
+
+function answer(item: ChecklistItem): ChecklistAnswer {
+  return { answerStatus: ChecklistAnswerStatus.CONCERN, item, note: '', source: 'Property record' };
+}

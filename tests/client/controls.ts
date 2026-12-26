@@ -18,7 +18,7 @@ export function containing(part: string): RegExp {
   return new RegExp(escapedPattern(part), 'u');
 }
 
-export function anyOf(texts: readonly string[]): RegExp {
+export function anyOf(texts: ReadonlyArray<string>): RegExp {
   return new RegExp(texts.map((text) => escapedPattern(text)).join('|'), 'u');
 }
 
@@ -56,7 +56,10 @@ export async function chooseSuggestion(field: HTMLElement, name: string): Promis
   fireEvent.click(screen.getByRole('option', { name }));
 }
 
-export async function toggleOptions(trigger: HTMLElement, names: readonly string[]): Promise<void> {
+export async function toggleOptions(
+  trigger: HTMLElement,
+  names: ReadonlyArray<string>,
+): Promise<void> {
   fireEvent.click(trigger);
   for (const name of names) {
     press(await screen.findByRole('option', { name }));
@@ -83,7 +86,7 @@ function press(element: HTMLElement): void {
   fireEvent.click(element);
 }
 
-export async function openAlertDialog(
+export function openAlertDialog(
   container: HTMLElement,
   name: string,
   title: string,
@@ -150,7 +153,7 @@ export async function dialogClosed(): Promise<void> {
   });
 }
 
-export async function shownToast(): Promise<HTMLElement> {
+export function shownToast(): Promise<HTMLElement> {
   return waitFor(() => {
     const toast = document.querySelector<HTMLElement>('.toast');
     if (toast == null) {

@@ -63,7 +63,7 @@ export function SessionExpiredPage(): ReactNode {
       >
         <Button
           onClick={() => {
-            window.location.reload();
+            location.reload();
           }}
         >
           {copy.account.signInWithGoogle}

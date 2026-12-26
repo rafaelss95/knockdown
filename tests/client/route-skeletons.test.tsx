@@ -33,7 +33,7 @@ test('draws the cards of the stored view from the first skeleton of the lots', a
   const shapes = watchSkeletons();
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
-  expect(shapes).toEqual({ hasCards: true, hasTable: false });
+  expect(shapes).toStrictEqual({ hasCards: true, hasTable: false });
 });
 
 test('draws the table of the stored view from the first skeleton of the lots', async () => {
@@ -42,7 +42,7 @@ test('draws the table of the stored view from the first skeleton of the lots', a
   const shapes = watchSkeletons();
   openApplication(`/groups/${groupId}`);
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
-  expect(shapes).toEqual({ hasCards: false, hasTable: true });
+  expect(shapes).toStrictEqual({ hasCards: false, hasTable: true });
 });
 
 test('replays the rows the lots showed on the last visit', async () => {
@@ -64,16 +64,13 @@ test('replays the rows the lots showed on the last visit', async () => {
   openApplication(groupPath.replace('/api', ''));
   await expect(screen.findAllByRole('row')).resolves.toHaveLength(LOT_PRICES_IN_CENTS.length + 1);
   cleanup();
-  let firstRowCount: number | null = null;
+  const rowCounts = new Set<number>();
   new MutationObserver(() => {
-    const rows = document.querySelectorAll('.skeleton .skeleton-item');
-    if (firstRowCount == null && rows.length > 0) {
-      firstRowCount = rows.length;
-    }
+    rowCounts.add(document.querySelectorAll('.skeleton .skeleton-item').length);
   }).observe(document.body, { childList: true, subtree: true });
   openApplication(groupPath.replace('/api', ''));
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
-  expect(firstRowCount).toBe(LOT_PRICES_IN_CENTS.length);
+  expect([...rowCounts].find((count) => count > 0)).toBe(LOT_PRICES_IN_CENTS.length);
 });
 
 test('keeps only the stored parts of a shape that make sense', () => {
@@ -92,13 +89,13 @@ test('keeps only the stored parts of a shape that make sense', () => {
     unmount();
     return rowCount;
   };
-  window.localStorage.setItem(
+  localStorage.setItem(
     key,
     JSON.stringify({ hasActions: 'yes', rowCount: 2, sections: ['nowhere'], variant: 'grid' }),
   );
   expect(draw()).toBe(STORED_ROW_COUNT);
   for (const stored of ['{', 'null', '{"rowCount": -1}']) {
-    window.localStorage.setItem(key, stored);
+    localStorage.setItem(key, stored);
     expect(draw()).toBe(route.shape.rowCount);
   }
 });

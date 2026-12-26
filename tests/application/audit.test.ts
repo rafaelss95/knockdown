@@ -46,7 +46,7 @@ test('records who changed each part of a lot and keeps what a member removed', a
       ActivityKind.REVIEW_RECORDED,
       ActivityKind.SCENARIO_CHANGED,
     ].filter((kind) => !kinds.has(kind)),
-  ).toEqual([]);
+  ).toStrictEqual([]);
   expect(activities.find((activity) => activity.kind === ActivityKind.DEBT_REMOVED)).toMatchObject({
     createdBy: first.id,
     detail: { source: debt.source, totalInCents: debt.principalInCents, year: debt.year },
@@ -73,7 +73,7 @@ test('records each change of the group settings in the feed', async () => {
     [ActivityKind.SETTINGS_CHANGED],
     FEED_LENGTH,
   );
-  expect(settings.map((activity) => activity.detail)).toEqual([
+  expect(settings.map((activity) => activity.detail)).toStrictEqual([
     { part: 'member', person: fourth.displayName },
     { part: 'invitation', person: fourth.email },
     { part: 'rule', rule: DecisionRule.EVERYONE, subject: DecisionSubject.TRIAGE },

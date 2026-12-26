@@ -15,7 +15,7 @@ export function useCurrentGroup(groupId: string | null): void {
   const show = useContext(ShowGroupContext);
   useEffect(() => {
     show(groupId);
-    return () => {
+    return (): void => {
       show(null);
     };
   }, [groupId, show]);

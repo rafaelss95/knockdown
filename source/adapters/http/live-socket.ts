@@ -79,9 +79,9 @@ export async function announceToEveryone(
   await announce(hubs, await everyMember(dependencies.ports));
 }
 
-async function announce(hubs: HubNamespace, personIds: readonly string[]): Promise<void> {
+async function announce(hubs: HubNamespace, personIds: ReadonlyArray<string>): Promise<void> {
   await Promise.all(
-    personIds.map(async (personId) =>
+    personIds.map((personId) =>
       hubs
         .get(hubs.idFromName(personId))
         .fetch(new Request(`${HUB_ORIGIN}/changed`, { method: 'POST' })),

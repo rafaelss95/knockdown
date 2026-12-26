@@ -1,6 +1,6 @@
 import { isAbbreviationCheckedFile, isCopyFile } from '#source/checks/file-kinds';
 
-const forbiddenWords = [
+const forbiddenWords = new Set([
   'act',
   'bg',
   'btn',
@@ -27,13 +27,13 @@ const forbiddenWords = [
   'sm',
   'wa',
   'wpp',
-];
+]);
 
 const htmlTags = new Set(['img', 'nav']);
 const packageNamePattern = /\bfaker-js\b/gu;
 const sqlitePragmaPattern = /\bpragma_(?:index|table)_info\b/gu;
 
-export function abbreviationProblems(filePath: string, text: string): readonly string[] {
+export function abbreviationProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (
     !isAbbreviationCheckedFile(filePath) ||
     filePath.endsWith('abbreviation-rules.ts') ||
@@ -53,20 +53,20 @@ export function abbreviationProblems(filePath: string, text: string): readonly s
   return problems;
 }
 
-function forbiddenWordsIn(text: string): readonly string[] {
+function forbiddenWordsIn(text: string): ReadonlyArray<string> {
   const withoutAddresses = text
-    .replace(packageNamePattern, ' ')
-    .replace(sqlitePragmaPattern, ' ')
-    .replace(/https?:\/\/\S+/gu, ' ')
-    .replace(/\.(?:cjs|css|html|js|json|jsx|md|mjs|svg|ts|tsx)\b/gu, ' ')
-    .replace(/\bimg-src\b/gu, ' ');
+    .replaceAll(packageNamePattern, ' ')
+    .replaceAll(sqlitePragmaPattern, ' ')
+    .replaceAll(/https?:\/\/\S+/gu, ' ')
+    .replaceAll(/\.(?:cjs|css|html|js|json|jsx|md|mjs|svg|ts|tsx)\b/gu, ' ')
+    .replaceAll(/\bimg-src\b/gu, ' ');
   const words: string[] = [];
   for (const token of withoutAddresses.match(/[A-Za-z][A-Za-z0-9_-]*/gu) ?? []) {
     if (htmlTags.has(token)) {
       continue;
     }
     for (const word of tokenWords(token)) {
-      if (!forbiddenWords.includes(word)) {
+      if (!forbiddenWords.has(word)) {
         continue;
       }
       if (word === 'init' && !isInitAbbreviation(token)) {
@@ -82,7 +82,7 @@ function isInitAbbreviation(token: string): boolean {
   return /^init[A-Z]/u.test(token) || token === 'init';
 }
 
-function tokenWords(token: string): readonly string[] {
+function tokenWords(token: string): ReadonlyArray<string> {
   const words: string[] = [];
   for (const piece of token.split(/[_-]/u)) {
     if (/^[0-9a-f]{3,8}$/iu.test(piece) && /\d/u.test(piece)) {

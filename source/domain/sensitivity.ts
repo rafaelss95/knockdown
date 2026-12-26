@@ -20,7 +20,7 @@ export function salePriceSensitivity(scenario: Scenario, bidInCents: number): Se
   for (let step = -SALE_PRICE_STEPS_BELOW_BASE; step <= SALE_PRICE_STEPS_ABOVE_BASE; step += 1) {
     const shareInBasisPoints = WHOLE_IN_BASIS_POINTS + step * SALE_PRICE_STEP_IN_BASIS_POINTS;
     const salePriceInCents = percentageOfAmount(basePriceInCents, shareInBasisPoints);
-    const result = evaluateScenario(withSalePrice(scenario, salePriceInCents), bidInCents).result;
+    const { result } = evaluateScenario(withSalePrice(scenario, salePriceInCents), bidInCents);
     if (result == null) {
       return [];
     }
@@ -36,7 +36,7 @@ export function monthsSensitivity(scenario: Scenario, bidInCents: number): Sensi
   const rows: SensitivityRow[] = [];
   for (let step = 1; step <= MONTH_STEP_COUNT; step += 1) {
     const monthsToSale = step * MONTHS_PER_STEP;
-    const result = evaluateScenario({ ...scenario, monthsToSale }, bidInCents).result;
+    const { result } = evaluateScenario({ ...scenario, monthsToSale }, bidInCents);
     if (result == null) {
       return [];
     }

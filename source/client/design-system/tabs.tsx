@@ -26,7 +26,7 @@ export function Tabs<T extends string>(props: TabsProps<T>): ReactNode {
 type TabsProps<T extends string> = {
   label: string;
   onChoose: (value: T) => void;
-  tabs: readonly TabItem<T>[];
+  tabs: ReadonlyArray<TabItem<T>>;
   value: T;
 };
 

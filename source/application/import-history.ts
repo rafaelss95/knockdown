@@ -1,10 +1,12 @@
 import type { InferOutput } from 'valibot';
-import { array, nullable, object, pipe, readonly, string } from 'valibot';
-import type { Person, Ports } from '#source/application/ports';
+import { nullable, object, string } from 'valibot';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import { requireGroup } from '#source/application/access';
 import { keptImportFileIds } from '#source/application/import-files';
-import { activitySchema } from '#source/application/ports';
+import { activitySchema } from '#source/application/stored-records';
 import { ActivityKind } from '#source/domain/activity';
+import { listSchema } from '#source/domain/list-schema';
 
 const RUN_COUNT = 20;
 
@@ -24,10 +26,10 @@ export async function importHistory(
 }
 
 export const importHistorySchema = object({
-  fileIds: pipe(array(string()), readonly()),
+  fileIds: listSchema(string()),
   lastCheck: nullable(activitySchema),
-  runs: pipe(array(activitySchema), readonly()),
-  states: pipe(array(string()), readonly()),
+  runs: listSchema(activitySchema),
+  states: listSchema(string()),
 });
 
 export type ImportHistory = InferOutput<typeof importHistorySchema>;

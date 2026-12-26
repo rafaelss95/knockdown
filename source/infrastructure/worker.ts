@@ -3,6 +3,7 @@ import type {
   ExecutionContext,
   ScheduledController,
 } from '#source/infrastructure/cloudflare';
+import { logFailureEvent } from '#source/adapters/failure-log';
 import { handleRequest } from '#source/adapters/http/application-handler';
 import {
   announceChange,
@@ -32,22 +33,26 @@ const worker = {
     }
     return response;
   },
-  scheduled: async (
+  scheduled: (
     _controller: ScheduledController,
     environment: Environment,
     context: ExecutionContext,
   ): Promise<void> => {
-    const built = dependencies(environment);
-    context.waitUntil(
-      runDailyJob(built.ports).then(async (result) => {
-        for (const failure of result.failures) {
-          console.error(JSON.stringify({ event: 'daily-run-failed', ...failure }));
-        }
-        await announceToEveryone(environment.LIVE, built);
-        return result;
-      }),
-    );
+    context.waitUntil(runDay(environment, dependencies(environment)));
+    return Promise.resolve();
   },
 };
 
 export default worker;
+
+async function runDay(
+  environment: Environment,
+  built: ReturnType<typeof dependencies>,
+): ReturnType<typeof runDailyJob> {
+  const run = await runDailyJob(built.ports);
+  for (const failure of run.failures) {
+    logFailureEvent('daily-run-failed', failure);
+  }
+  await announceToEveryone(environment.LIVE, built);
+  return run;
+}

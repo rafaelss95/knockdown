@@ -4,19 +4,17 @@ import ts from 'typescript';
 import {
   isJavaScriptFile,
   isJsonFile,
-  isOxlintConfigFile,
   isPackageLockJsonFile,
   isTypeScriptSourceFile,
   parsedScript,
 } from '#source/checks/file-kinds';
 import { listFiles, relativePathOf } from '#source/checks/files';
-import { jsonWithComments } from '#source/checks/oxlint-rules';
 
 const LIST_MARKER = '- ';
 const MIN_SORTABLE_LITERAL_COUNT = 2;
 const sortedLiteralRoots = new Set(['scripts', 'source']);
 
-export function checkSorted(root: string): readonly string[] {
+export function checkSorted(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
     if (isJsonFile(filePath) && !isPackageLockJsonFile(filePath)) {
@@ -33,19 +31,21 @@ export function checkSorted(root: string): readonly string[] {
   if (existsSync(packagePath)) {
     problems.push(...checkScriptProblems(readFileSync(packagePath, 'utf8')));
   }
-  problems.push(...stepProblems(join(root, '.github', 'workflows')));
-  problems.push(...pathTextProblems(join(root, '.gitignore'), gitignoreProblems));
-  problems.push(...pathTextProblems(join(root, 'README.md'), readmeListProblems));
+  problems.push(
+    ...stepProblems(join(root, '.github', 'workflows')),
+    ...pathTextProblems(join(root, '.gitignore'), gitignoreProblems),
+    ...pathTextProblems(join(root, 'README.md'), readmeListProblems),
+  );
   return problems;
 }
 
-export function checkScriptProblems(text: string): readonly string[] {
+export function checkScriptProblems(text: string): ReadonlyArray<string> {
   const check = /"check": "(?<steps>[^"]+)"/u.exec(text)?.groups?.steps ?? '';
   const steps = check.split(' && ');
   return isInOrder(steps) ? [] : [`package.json check runs ${steps.join(', ')} out of order`];
 }
 
-export function workflowStepProblems(filePath: string, text: string): readonly string[] {
+export function workflowStepProblems(filePath: string, text: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const block of text
     .split(/^ {6}- (?:run: npm ci|uses: \.\/\.github\/actions\/setup)$/mu)
@@ -65,7 +65,7 @@ export function workflowStepProblems(filePath: string, text: string): readonly s
   return problems;
 }
 
-function stepProblems(folder: string): readonly string[] {
+function stepProblems(folder: string): ReadonlyArray<string> {
   if (!existsSync(folder)) {
     return [];
   }
@@ -74,26 +74,24 @@ function stepProblems(folder: string): readonly string[] {
   );
 }
 
-function isInOrder(steps: readonly string[]): boolean {
+function isInOrder(steps: ReadonlyArray<string>): boolean {
   return steps.every((step, index) => index === 0 || (steps[index - 1] ?? '') <= step);
 }
 
 function pathTextProblems(
   filePath: string,
-  inspect: (text: string) => readonly string[],
-): readonly string[] {
+  inspect: (text: string) => ReadonlyArray<string>,
+): ReadonlyArray<string> {
   if (!existsSync(filePath)) {
     return [`${filePath} is missing`];
   }
   return inspect(readFileSync(filePath, 'utf8'));
 }
 
-function jsonFileProblems(filePath: string): readonly string[] {
+function jsonFileProblems(filePath: string): ReadonlyArray<string> {
   const text = readFileSync(filePath, 'utf8');
   try {
-    const value: unknown = isOxlintConfigFile(filePath)
-      ? jsonWithComments(filePath, text)
-      : JSON.parse(text);
+    const value: unknown = JSON.parse(text);
     return jsonKeyProblems(filePath, value, '$');
   } catch {
     return [`${filePath} is not valid JSON`];
@@ -149,7 +147,7 @@ function structureProblems(filePath: string, text: string): string[] {
   return problems;
 }
 
-function classListOf(node: ts.Node): readonly string[] | null {
+function classListOf(node: ts.Node): ReadonlyArray<string> | null {
   const isClassAttribute = ts.isJsxAttribute(node) && node.name.getText() === 'className';
   const isClassProperty =
     ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === 'className';
@@ -230,7 +228,7 @@ function isConst(node: ts.VariableStatement): boolean {
 function literalCollectionBindingProblems(
   filePath: string,
   declaration: ts.VariableDeclaration,
-): readonly string[] {
+): ReadonlyArray<string> {
   if (!ts.isIdentifier(declaration.name) || declaration.initializer == null) {
     return [];
   }
@@ -259,7 +257,7 @@ function literalStringValues(initializer: ts.Expression): string[] | null {
   if (!ts.isIdentifier(expression.expression) || expression.expression.text !== 'Set') {
     return null;
   }
-  const argument = expression.arguments[0];
+  const [argument] = expression.arguments;
   if (argument == null || !ts.isArrayLiteralExpression(argument)) {
     return null;
   }
@@ -284,7 +282,7 @@ function stringLiteralElements(node: ts.ArrayLiteralExpression): string[] {
   return values;
 }
 
-function isSortableLiteralList(values: readonly string[]): boolean {
+function isSortableLiteralList(values: ReadonlyArray<string>): boolean {
   if (values.some((value) => value.startsWith('--'))) {
     return false;
   }
@@ -294,7 +292,7 @@ function isSortableLiteralList(values: readonly string[]): boolean {
 function enumMemberProblems(
   filePath: string,
   enumName: string,
-  members: readonly ts.EnumMember[],
+  members: ReadonlyArray<ts.EnumMember>,
 ): string[] {
   const names = members.map((member) => staticPropertyName(member.name));
   if (!isSorted(names)) {
@@ -324,7 +322,7 @@ function staticPropertyName(name: ts.PropertyName): string {
   return name.getText();
 }
 
-function gitignoreProblems(text: string): readonly string[] {
+function gitignoreProblems(text: string): ReadonlyArray<string> {
   const entries = text.split('\n').filter((line) => {
     const trimmed = line.trim();
     return trimmed.length > 0 && !trimmed.startsWith('#');
@@ -335,7 +333,7 @@ function gitignoreProblems(text: string): readonly string[] {
   return [];
 }
 
-function readmeListProblems(text: string): readonly string[] {
+function readmeListProblems(text: string): ReadonlyArray<string> {
   const problems: string[] = [];
   const pattern = /<!-- sort:([a-z0-9-]+) -->/gu;
   let cursor = 0;
@@ -357,7 +355,7 @@ function readmeListProblems(text: string): readonly string[] {
   return problems;
 }
 
-function readmeItems(body: string): readonly string[] {
+function readmeItems(body: string): ReadonlyArray<string> {
   return body
     .split('\n')
     .map((line) => line.trim())
@@ -365,13 +363,6 @@ function readmeItems(body: string): readonly string[] {
     .map((line) => line.slice(LIST_MARKER.length).trim());
 }
 
-function isSorted(values: readonly string[]): boolean {
-  let previous: string | undefined;
-  for (const current of values) {
-    if (previous != null && previous > current) {
-      return false;
-    }
-    previous = current;
-  }
-  return true;
+function isSorted(values: ReadonlyArray<string>): boolean {
+  return values.every((value, index) => index === 0 || (values[index - 1] ?? '') <= value);
 }

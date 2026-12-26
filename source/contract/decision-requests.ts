@@ -41,22 +41,20 @@ export const parseBidProgressStatusRequest: RequestReader<BidProgressStatusReque
   object({ progressStatus: enumField(BidProgressStatus, BidProblem.PROGRESS_STATUS) }),
 );
 
+const bidTermsFields = object(
+  {
+    depositInCents: optionalNumberField(NumberKind.AMOUNT, BidProblem.DEPOSIT),
+    paymentMethod: optionalEnumField(PaymentMethod),
+    stageNumber: optionalNumberField(NumberKind.COUNT, BidProblem.STAGE),
+  },
+  BODY_PROBLEM,
+);
 export const parseBidRequest: RequestReader<BidRequest> = requestReader(
   object({
     amountInCents: numberField(NumberKind.AMOUNT, BID_PROBLEM),
     isConfirmed: checkField(),
     progressStatus: enumField(BidProgressStatus, BID_PROBLEM),
-    terms: nullish(
-      object(
-        {
-          depositInCents: optionalNumberField(NumberKind.AMOUNT, BidProblem.DEPOSIT),
-          paymentMethod: optionalEnumField(PaymentMethod),
-          stageNumber: optionalNumberField(NumberKind.COUNT, BidProblem.STAGE),
-        },
-        BODY_PROBLEM,
-      ),
-      {},
-    ),
+    terms: nullish(bidTermsFields, {}),
   }),
   (fields) => {
     if (fields.progressStatus === BidProgressStatus.PLACED && !fields.isConfirmed) {
@@ -102,7 +100,7 @@ export const parseVoteRequest: RequestReader<VoteRequest> = fieldsReader(
   }),
 );
 
-function checkedSelection(opportunityIds: readonly string[]): readonly string[] {
+function checkedSelection(opportunityIds: ReadonlyArray<string>): ReadonlyArray<string> {
   if (!isValidSelection(opportunityIds)) {
     throw new ValidationError([SelectionProblem.SELECTION]);
   }

@@ -49,7 +49,7 @@ export function flooredQuotient(numerator: bigint, denominator: bigint): bigint 
   return quotient;
 }
 
-export function medianInCents(amounts: readonly number[]): number {
+export function medianInCents(amounts: ReadonlyArray<number>): number {
   const sorted = amounts.toSorted((one, other) => one - other);
   const middle = Math.floor(sorted.length / PAIR_COUNT);
   const upper = sorted[middle] ?? 0;
@@ -60,8 +60,8 @@ export function medianInCents(amounts: readonly number[]): number {
   return Math.round((lower + upper) / PAIR_COUNT);
 }
 
-export function splitByWeights(amountInCents: number, weights: readonly number[]): number[] {
-  const total = weights.reduce((accumulator, weight) => accumulator + BigInt(weight), ZERO_CENTS);
+export function splitByWeights(amountInCents: number, weights: ReadonlyArray<number>): number[] {
+  const total = wholeTotal(weights.map(BigInt));
   if (weights.length === 0 || total <= ZERO_CENTS || weights.some((weight) => weight < 0)) {
     throw new RangeError('weights must be non-negative and add up to more than zero');
   }
@@ -71,7 +71,7 @@ export function splitByWeights(amountInCents: number, weights: readonly number[]
     const floor = flooredQuotient(product, total);
     return { floor, index, remainder: product - floor * total };
   });
-  const assigned = parts.reduce((accumulator, part) => accumulator + part.floor, ZERO_CENTS);
+  const assigned = wholeTotal(parts.map((part) => part.floor));
   const leftoverCount = Number(amount - assigned);
   const receivers = new Set(
     parts
@@ -80,6 +80,14 @@ export function splitByWeights(amountInCents: number, weights: readonly number[]
       .map((part) => part.index),
   );
   return parts.map((part) => Number(part.floor) + (receivers.has(part.index) ? 1 : 0));
+}
+
+function wholeTotal(values: ReadonlyArray<bigint>): bigint {
+  let total = ZERO_CENTS;
+  for (const value of values) {
+    total += value;
+  }
+  return total;
 }
 
 function compareRemainders(one: SplitPart, other: SplitPart): number {

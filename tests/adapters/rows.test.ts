@@ -31,7 +31,13 @@ test('reads typed columns and refuses the wrong type', () => {
     missingInteger: nullableIntegerColumn(row, 'nothing'),
     missingText: nullableTextColumn(row, 'nothing'),
     name: textColumn(row, 'name'),
-  }).toEqual({ count: 3, flag: true, missingInteger: null, missingText: null, name: 'knockdown' });
+  }).toStrictEqual({
+    count: 3,
+    flag: true,
+    missingInteger: null,
+    missingText: null,
+    name: 'knockdown',
+  });
   expect(() => textColumn(row, 'count')).toThrow(TypeError);
   expect(() => integerColumn(row, 'fraction')).toThrow(TypeError);
   expect(() => integerColumn(row, 'name')).toThrow(TypeError);
@@ -39,7 +45,7 @@ test('reads typed columns and refuses the wrong type', () => {
 
 test('reads enums and lists and refuses unknown values', () => {
   const members = Object.values(EvidenceClass);
-  expect(enumArray(members, row, 'items')).toEqual([
+  expect(enumArray(members, row, 'items')).toStrictEqual([
     EvidenceClass.CONFIRMED,
     EvidenceClass.MISSING,
   ]);
@@ -47,11 +53,11 @@ test('reads enums and lists and refuses unknown values', () => {
   expect(() => enumMember(members, 'unknown')).toThrow(TypeError);
   expect(() => textArray(row, 'name')).toThrow(TypeError);
   expect(() => textArray(row, 'mixed')).toThrow(TypeError);
-  expect(parseTextArray('["a","b"]')).toEqual(['a', 'b']);
+  expect(parseTextArray('["a","b"]')).toStrictEqual(['a', 'b']);
 });
 
 test('parses only JSON objects', () => {
-  expect(parseObject('{"a":1}')).toEqual({ a: 1 });
+  expect(parseObject('{"area":1}')).toStrictEqual({ area: 1 });
   expect(() => parseObject('[]')).toThrow(TypeError);
   expect(() => parseObject('null')).toThrow(TypeError);
 });

@@ -7,6 +7,7 @@ import { ActivityKind } from '#source/domain/activity';
 import { MoveReason, FunnelColumn } from '#source/domain/funnel';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const DISCARDED_COUNT = 2;
 const ARCHIVED_COUNT = 2;
@@ -14,18 +15,18 @@ const SOURCE_IDENTIFIERS = ['2000000000001', '2000000000002', '2000000000003'] a
 
 test('says why each lot in the discarded column is there and leaves the others out', async () => {
   const { group, owner, ports } = await ownerGroup();
-  await importLots(
-    ports,
-    owner,
-    group.id,
-    SOURCE_IDENTIFIERS.map((sourceIdentifier) => sampleLot({ sourceIdentifier })),
-    'list.csv',
-  );
-  const [byMember, byVerdict, kept] = await ports.opportunities.forGroup(group.id);
-  if (byMember == null || byVerdict == null || kept == null) {
-    throw new RangeError('missing lots');
-  }
-  await moveCard(ports, owner, byMember.id, FunnelColumn.DISCARDED, 'Too far from the beach');
+  await importLots(ports, owner, group.id, {
+    lots: SOURCE_IDENTIFIERS.map((sourceIdentifier) => sampleLot({ sourceIdentifier })),
+    origin: 'list.csv',
+  });
+  const opportunities = await ports.opportunities.forGroup(group.id);
+  const byMember = required(opportunities[0]);
+  const byVerdict = required(opportunities[1]);
+  const kept = required(opportunities[2]);
+  await moveCard(ports, owner, byMember.id, {
+    reason: 'Too far from the beach',
+    to: FunnelColumn.DISCARDED,
+  });
   const now = ports.clock();
   await ports.opportunities.update(
     { ...byVerdict, funnelColumn: FunnelColumn.DISCARDED, updatedAt: now },
@@ -53,7 +54,7 @@ test('says why each lot in the discarded column is there and leaves the others o
   await expect(archivedLotCount(ports, owner, group.id)).resolves.toBe(0);
   await archiveLots(ports, owner, group.id, [byMember.id, kept.id]);
   await expect(archivedLotCount(ports, owner, group.id)).resolves.toBe(ARCHIVED_COUNT);
-  await expect(discardNotes(ports, owner, group.id)).resolves.toEqual([
+  await expect(discardNotes(ports, owner, group.id)).resolves.toStrictEqual([
     expect.objectContaining({ opportunityId: byVerdict.id }),
   ]);
 });

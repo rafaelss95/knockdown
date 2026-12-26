@@ -34,7 +34,7 @@ function measuredList(page: ParentNode): ListShape | null {
   return null;
 }
 
-function shownElements(page: ParentNode, selector: string): readonly Element[] {
+function shownElements(page: ParentNode, selector: string): ReadonlyArray<Element> {
   return [...page.querySelectorAll(selector)].filter(
     (element) => element.closest('.skeleton') == null,
   );

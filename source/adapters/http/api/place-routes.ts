@@ -7,7 +7,7 @@ import { route } from '#source/adapters/http/router';
 import { postalAddress, stateCities } from '#source/application/places';
 import { endpoints } from '#source/contract/endpoints';
 
-export const placeRoutes: readonly Route<ApiHandler>[] = [
+export const placeRoutes: ReadonlyArray<Route<ApiHandler>> = [
   route(endpoints.postalCode, address),
   route(endpoints.cities, cities),
 ];

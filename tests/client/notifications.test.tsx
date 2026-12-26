@@ -1,10 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import { notifications } from '#source/application/notifications';
 import { openSearch, saveSearch } from '#source/application/people';
 import { copy, notificationsLabel } from '#source/client/copy';
 import { activityLabel } from '#source/client/texts/group-labels';
-import { groupNamedText, notificationTitle } from '#source/client/texts/sentences';
+import { groupNamedText } from '#source/client/texts/group-texts';
+import { notificationTitle } from '#source/client/texts/sentences';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 import { ActivityKind } from '#source/contract/shared';
 import { containing, loadedDialog } from '#tests/client/controls';
@@ -12,6 +15,7 @@ import { liveSockets } from '#tests/client/live-socket';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { ReachedObserver } from '#tests/client/reached-observer';
 import { partnerGroup } from '#tests/support/lot-setup';
+import { required } from '#tests/support/required';
 
 const CHANGE_COUNT = 2;
 const FIRST_PAGE_COUNT = 30;
@@ -22,6 +26,12 @@ const REFRESH_SPACING_IN_MILLISECONDS = 3000;
 afterEach(() => {
   vi.useRealTimers();
 });
+
+async function unreadBecomes(ports: Ports, person: Person, unreadCount: number): Promise<void> {
+  await waitFor(async () => {
+    await expect(notifications(ports, person)).resolves.toMatchObject({ unreadCount });
+  });
+}
 
 test('counts what the others did, lists it in a sheet, and reads it one at a time', async () => {
   const worker = serveLocalWorker();
@@ -40,35 +50,26 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
     activityLabel(ActivityKind.SETTINGS_CHANGED),
   );
   expect(within(sheet).getAllByText(title)).toHaveLength(CHANGE_COUNT);
-  expect(within(sheet).getAllByText(containing(groupNamedText(group.name)))).toHaveLength(
-    CHANGE_COUNT,
-  );
-  expect(new URLSearchParams(window.location.search).get('dialog')).toBe('notifications');
+  const groupText = groupNamedText(group.name);
+  expect(within(sheet).getAllByText(containing(groupText))).toHaveLength(CHANGE_COUNT);
+  expect(new URLSearchParams(location.search).get('dialog')).toBe('notifications');
   await expect(notifications(worker.ports, owner)).resolves.toMatchObject({
     unreadCount: CHANGE_COUNT,
   });
   const [first] = within(sheet).getAllByRole('button', {
     name: `${copy.notification.markRead}: ${title}`,
   });
-  fireEvent.click(first ?? sheet);
-  await waitFor(async () => {
-    await expect(notifications(worker.ports, owner)).resolves.toMatchObject({ unreadCount: 1 });
-  });
+  fireEvent.click(required(first));
+  await unreadBecomes(worker.ports, owner, 1);
   const [unread] = await within(sheet).findAllByRole('button', {
     name: `${copy.notification.markUnread}: ${title}`,
   });
-  fireEvent.click(unread ?? sheet);
-  await waitFor(async () => {
-    await expect(notifications(worker.ports, owner)).resolves.toMatchObject({
-      unreadCount: CHANGE_COUNT,
-    });
-  });
+  fireEvent.click(required(unread));
+  await unreadBecomes(worker.ports, owner, CHANGE_COUNT);
   fireEvent.click(
     await within(sheet).findByRole('button', { name: copy.notification.markAllRead }),
   );
-  await waitFor(async () => {
-    await expect(notifications(worker.ports, owner)).resolves.toMatchObject({ unreadCount: 0 });
-  });
+  await unreadBecomes(worker.ports, owner, 0);
   expect(within(sheet).queryByRole('button', { name: copy.notification.markAllRead })).toBeNull();
   fireEvent.keyDown(sheet, { key: 'Escape' });
   await expect(
@@ -105,7 +106,7 @@ test('loads the older notifications at the end of the sheet and reads one of the
     true,
   );
   const oldest = within(sheet).getAllByRole('button', { name: markReadName }).at(-1);
-  fireEvent.click(oldest ?? sheet);
+  fireEvent.click(required(oldest));
   await waitFor(() => {
     expect(within(sheet).getAllByRole('button', { name: markReadName })).toHaveLength(
       MANY_CHANGE_COUNT - 1,
@@ -121,7 +122,7 @@ test('looks again as soon as the live socket says something changed', async () =
   openApplication(`/groups/${group.id}`);
   await screen.findByRole('button', { name: notificationsLabel(0) });
   const [socket] = liveSockets();
-  expect(socket?.address).toBe(`ws://${window.location.host}${LIVE_NOTIFICATIONS_PATH}`);
+  expect(socket?.address).toBe(`ws://${location.host}${LIVE_NOTIFICATIONS_PATH}`);
   await saveSearch(worker.ports, partner, group.id, openSearch());
   socket?.receive('changed');
   await expect(screen.findByRole('button', { name: notificationsLabel(1) })).resolves.toBeVisible();
@@ -174,5 +175,5 @@ test('opens the notifications from a shared address and closes them back to the 
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: copy.notification.title })).toBeNull();
   });
-  expect(new URLSearchParams(window.location.search).get('dialog')).toBeNull();
+  expect(new URLSearchParams(location.search).get('dialog')).toBeNull();
 });

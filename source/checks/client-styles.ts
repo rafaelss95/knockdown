@@ -27,12 +27,24 @@ export function clientStyleText(root: string): string {
     .join('\n');
 }
 
-export function styleEntryProblems(root: string): readonly string[] {
+export function styleEntryProblems(root: string): ReadonlyArray<string> {
   const entry = join(root, ENTRY_PATH);
   if (!existsSync(entry)) {
     return [];
   }
   const text = readFileSync(entry, 'utf8');
+  const imported = importedStylePaths(text);
+  return [
+    ...entryLineProblems(text),
+    ...imported.flatMap((path, index) => {
+      const isRepeated = imported.indexOf(path) < index;
+      return importedPathProblems(root, path, isRepeated);
+    }),
+    ...unloadedStyles(root, new Set(imported)),
+  ];
+}
+
+function entryLineProblems(text: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const line of text.split('\n')) {
     if (line.length === 0 || importPattern.test(line)) {
@@ -40,24 +52,33 @@ export function styleEntryProblems(root: string): readonly string[] {
     }
     problems.push(`${ENTRY_PATH} holds ${line}; it only imports the global style sheets`);
   }
-  const imported = importedStylePaths(text);
-  const seen = new Set<string>();
-  for (const path of imported) {
-    if (seen.has(path)) {
-      problems.push(`${ENTRY_PATH} imports ${path} twice`);
-    }
-    seen.add(path);
-    if (!existsSync(join(root, path))) {
-      problems.push(`${ENTRY_PATH} imports ${path}, which does not exist`);
-    }
-    if (dirname(path) !== GLOBAL_FOLDER) {
-      problems.push(`${ENTRY_PATH} imports ${path}; a component imports its own sheet`);
-    }
+  return problems;
+}
+
+function importedPathProblems(
+  root: string,
+  path: string,
+  isRepeated: boolean,
+): ReadonlyArray<string> {
+  const problems: string[] = [];
+  if (isRepeated) {
+    problems.push(`${ENTRY_PATH} imports ${path} twice`);
   }
-  const componentImports = scriptStyleImports(root);
+  if (!existsSync(join(root, path))) {
+    problems.push(`${ENTRY_PATH} imports ${path}, which does not exist`);
+  }
+  if (dirname(path) !== GLOBAL_FOLDER) {
+    problems.push(`${ENTRY_PATH} imports ${path}; a component imports its own sheet`);
+  }
+  return problems;
+}
+
+function unloadedStyles(root: string, imported: ReadonlySet<string>): ReadonlyArray<string> {
+  const loaded = new Set([ENTRY_PATH, ...imported, ...scriptStyleImports(root)]);
+  const problems: string[] = [];
   for (const stylesheet of listFiles(root).filter((filePath) => isClientStylesheet(filePath))) {
     const path = relative(root, stylesheet);
-    if (path === ENTRY_PATH || seen.has(path) || componentImports.has(path)) {
+    if (loaded.has(path)) {
       continue;
     }
     const owner = dirname(path) === GLOBAL_FOLDER ? ENTRY_PATH : 'a component';
@@ -66,7 +87,7 @@ export function styleEntryProblems(root: string): readonly string[] {
   return problems;
 }
 
-function importedStylePaths(text: string): readonly string[] {
+function importedStylePaths(text: string): ReadonlyArray<string> {
   const paths: string[] = [];
   for (const line of text.split('\n')) {
     const path = importPattern.exec(line)?.groups?.path;

@@ -18,7 +18,7 @@ test('accepts imports that follow the dependency rule', () => {
       'export { value } from "#source/adapters/repository";\nimport "#source/infrastructure/setup";\n',
     'tests/money.test.ts': 'import { money } from "#source/domain/money";\n',
   });
-  expect(architectureProblems(root)).toEqual([]);
+  expect(architectureProblems(root)).toStrictEqual([]);
 });
 
 test('rejects an inner layer that imports an outer layer', () => {
@@ -28,7 +28,7 @@ test('rejects an inner layer that imports an outer layer', () => {
     'source/domain/money.ts':
       'import { open } from "#source/application/open";\nexport const money = open;\n',
   });
-  expect(architectureProblems(root)).toEqual([
+  expect(architectureProblems(root)).toStrictEqual([
     'source/application/open.ts imports #source/adapters/route, but the application layer may only depend on application or domain',
     'source/domain/money.ts imports #source/application/open, but the domain layer may only depend on domain',
   ]);
@@ -47,7 +47,7 @@ test('rejects packages, built-ins, unknown layers, and other roots outside the c
     'source/infrastructure/worker.ts': 'import library from "library";\nexport default library;\n',
     'source/views/page.ts': 'export const page = 1;\n',
   });
-  expect(architectureProblems(root)).toEqual([
+  expect(architectureProblems(root)).toStrictEqual([
     'source/adapters/clock.ts imports node:timers, but only the checks layer may use Node built-ins',
     'source/client/ruler.ts imports #source/application/open, but the client layer may only depend on client, contract, or domain',
     'source/client/screen.tsx imports lodash, but the client layer may only use @base-ui/react/accordion, @base-ui/react/alert-dialog, @base-ui/react/autocomplete, @base-ui/react/checkbox, @base-ui/react/collapsible, @base-ui/react/dialog, @base-ui/react/drawer, @base-ui/react/field, @base-ui/react/input, @base-ui/react/menu, @base-ui/react/popover, @base-ui/react/select, @base-ui/react/slider, @base-ui/react/toast, @base-ui/react/tooltip, motion/react, react, react-dom/client, or react-router',

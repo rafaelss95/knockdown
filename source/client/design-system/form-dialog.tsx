@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
 import type { ButtonSize, ButtonLook } from '#source/client/design-system/button';
+import type { DiscardQuestion } from '#source/client/design-system/discard-question';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
@@ -8,26 +8,23 @@ import { Button } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import { Dialog, DialogForm } from '#source/client/design-system/dialog';
 import { DialogBody } from '#source/client/design-system/dialog-route';
+import { useDiscardQuestion } from '#source/client/design-system/discard-question';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { submittedForm } from '#source/client/forms';
 
 export function FormDialog(props: FormDialogProps): ReactNode {
-  const notify = useNotify();
-  const [isEdited, setIsEdited] = useState(false);
-  const [isAsking, setIsAsking] = useState(false);
+  const question = useDiscardQuestion();
   return (
     <Dialog
       description={props.description}
-      isCloseBlocked={isEdited}
+      isCloseBlocked={question.isEdited}
       isCloseShown={false}
       isOpen={props.isOpen}
       isTriggerIconOnly={props.isTriggerIconOnly}
-      onBlockedClose={() => {
-        setIsAsking(true);
-      }}
+      onBlockedClose={question.handleAsk}
       onClose={() => {
-        setIsEdited(false);
+        question.handleClosed();
         props.onClose?.();
       }}
       onOpenChange={props.onOpenChange}
@@ -41,52 +38,49 @@ export function FormDialog(props: FormDialogProps): ReactNode {
     >
       {(close) => (
         <>
-          <DialogForm.Root
-            actions={
-              <>
-                {props.secondaryAction}
-                <DialogForm.Cancel
-                  onClick={() => {
-                    if (isEdited) {
-                      setIsAsking(true);
-                    } else {
-                      close();
-                    }
-                  }}
-                />
-                <Button isBusy={props.isSaving} isSubmit>
-                  {props.submitLabel ?? designText().save}
-                </Button>
-              </>
-            }
-            isBusy={props.isSaving}
-            note={props.note}
-            onEdit={() => {
-              setIsEdited(true);
-            }}
-            onSubmit={async (event) => {
-              const isDone = await props.onSubmit(submittedForm(event));
-              if (isDone) {
-                close();
-                if (props.doneText !== null) {
-                  notify(props.doneText);
-                }
-              }
-            }}
-          >
-            <DialogBody>{props.children}</DialogBody>
-            <ProblemList problems={props.problems} />
-          </DialogForm.Root>
-          <DiscardDialog
-            isOpen={isAsking}
-            onDiscard={close}
-            onHide={() => {
-              setIsAsking(false);
-            }}
+          <EditedForm
+            form={props}
+            onCancel={question.isEdited ? question.handleAsk : close}
+            onDone={close}
+            onEdit={question.handleEdit}
           />
+          <DiscardDialog onDiscard={close} question={question} />
         </>
       )}
     </Dialog>
+  );
+}
+
+function EditedForm(props: EditedFormProps): ReactNode {
+  const { form } = props;
+  const notify = useNotify();
+  return (
+    <DialogForm.Root
+      actions={
+        <>
+          {form.secondaryAction}
+          <DialogForm.Cancel onClick={props.onCancel} />
+          <Button isBusy={form.isSaving} isSubmit>
+            {form.submitLabel ?? designText().save}
+          </Button>
+        </>
+      }
+      isBusy={form.isSaving}
+      note={form.note}
+      onEdit={props.onEdit}
+      onSubmit={async (event) => {
+        const isDone = await form.onSubmit(submittedForm(event));
+        if (isDone) {
+          props.onDone();
+          if (form.doneText != null) {
+            notify(form.doneText);
+          }
+        }
+      }}
+    >
+      <DialogBody>{form.children}</DialogBody>
+      <ProblemList problems={form.problems} />
+    </DialogForm.Root>
   );
 }
 
@@ -94,12 +88,12 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
   return (
     <AlertDialog
       isBusy={false}
-      isOpen={props.isOpen}
-      onCancel={props.onHide}
-      onConfirm={async () => {
-        props.onHide();
+      isOpen={props.question.isAsking}
+      onCancel={props.question.handleHide}
+      onConfirm={() => {
+        props.question.handleHide();
         props.onDiscard();
-        return true;
+        return Promise.resolve(true);
       }}
       text={designText().discardText}
       title={designText().discardTitle}
@@ -107,7 +101,14 @@ export function DiscardDialog(props: DiscardDialogProps): ReactNode {
   );
 }
 
-type DiscardDialogProps = { isOpen: boolean; onDiscard: () => void; onHide: () => void };
+type DiscardDialogProps = { onDiscard: () => void; question: DiscardQuestion };
+
+type EditedFormProps = {
+  form: FormDialogProps;
+  onCancel: () => void;
+  onDone: () => void;
+  onEdit: () => void;
+};
 
 type FormDialogProps = {
   children: ReactNode;
@@ -120,7 +121,7 @@ type FormDialogProps = {
   onClose?: (() => void) | undefined;
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   onSubmit: (form: FormData) => Promise<boolean>;
-  problems: readonly string[];
+  problems: ReadonlyArray<string>;
   route: string;
   secondaryAction?: ReactNode;
   submitLabel?: string | undefined;

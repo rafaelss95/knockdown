@@ -1,4 +1,5 @@
-import type { Activity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Activity, Person } from '#source/application/stored-records';
 import type { Evidence } from '#source/domain/evidence';
 import type { PilotMetrics, TimedEvent } from '#source/domain/pilot-metrics';
 import { requireGroup } from '#source/application/access';
@@ -64,7 +65,7 @@ function isTriageDecision(activity: Activity): boolean {
 }
 
 function timedEvents(
-  activities: readonly Activity[],
+  activities: ReadonlyArray<Activity>,
   isWanted: (activity: Activity) => boolean,
 ): TimedEvent[] {
   const events: TimedEvent[] = [];
@@ -77,7 +78,7 @@ function timedEvents(
   return events;
 }
 
-function firstEvents(events: readonly TimedEvent[]): TimedEvent[] {
+function firstEvents(events: ReadonlyArray<TimedEvent>): TimedEvent[] {
   const first = new Map<string, TimedEvent>();
   for (const event of events.toSorted((one, other) => one.at.localeCompare(other.at))) {
     if (first.has(event.opportunityId)) {

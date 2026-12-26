@@ -23,5 +23,5 @@ test('opens several sections of an accordion at once under their headings', asyn
   await expect(screen.findByText(copy.action.move)).resolves.toBeVisible();
   expect(first).toHaveAttribute('aria-expanded', 'true');
   expect(second).toHaveAttribute('aria-expanded', 'true');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

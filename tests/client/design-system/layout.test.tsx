@@ -54,5 +54,5 @@ test('stacks content in a row or a column with a gap from the spacing scale', ()
   expect(column).toHaveAttribute('data-direction', Direction.COLUMN);
   expect(column).toHaveAttribute('data-gap', Space.MEDIUM);
   expect(screen.getByRole('banner')).toHaveAttribute('data-gap', Space.MEDIUM);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

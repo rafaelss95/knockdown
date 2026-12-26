@@ -9,7 +9,7 @@ const submitPattern = /\bisSubmit\b/u;
 const disabledPattern = /\bdisabledReason\b/u;
 const submitSwitchPattern = /\bisSubmitDisabled\b/u;
 
-export function submitButtonProblems(filePath: string, text: string): readonly string[] {
+export function submitButtonProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isTsxFile(filePath) || !filePath.includes(CLIENT_FOLDER)) {
     return [];
   }

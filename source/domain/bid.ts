@@ -38,7 +38,7 @@ export function bidTermsProblems(terms: BidTerms): BidProblem[] {
 
 export function nextProgressStatuses(
   progressStatus: BidProgressStatus,
-): readonly BidProgressStatus[] {
+): ReadonlyArray<BidProgressStatus> {
   switch (progressStatus) {
     case BidProgressStatus.LOST:
     case BidProgressStatus.WITHDRAWN:

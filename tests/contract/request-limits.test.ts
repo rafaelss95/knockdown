@@ -2,30 +2,33 @@ import { array, maxLength, number, object, pipe, string, unknown } from 'valibot
 import { expect, test } from 'vitest';
 import { limitGaps } from '#source/contract/request-limits';
 import { requestParsers } from '#source/contract/request-parsers';
+import { schemasOf } from '#tests/support/parser-schemas';
 
 test('limits every field of every request by its kind', () => {
   const gaps = Object.entries(requestParsers).flatMap(([name, parser]) =>
-    'schema' in parser ? limitGaps(parser.schema, name) : [],
+    schemasOf(parser).flatMap((schema) => limitGaps(schema, name)),
   );
-  expect(gaps).toEqual([]);
+  expect(gaps).toStrictEqual([]);
 });
 
 test('reads every request through a schema but the empty and the file ones', () => {
   const unread = Object.entries(requestParsers)
     .filter(([, parser]) => !('schema' in parser))
     .map(([name]) => name);
-  expect(unread).toEqual(['parseEmptyRequest', 'parseFileRequest']);
+  expect(unread).toStrictEqual(['parseEmptyRequest', 'parseFileRequest']);
 });
 
 test('names each field that has no limit', () => {
+  const shortText = pipe(string(), maxLength(1));
+  const textList = array(string());
   const schema = object({
     count: number(),
-    names: pipe(array(string()), maxLength(1)),
+    names: pipe(textList, maxLength(1)),
     note: string(),
-    tags: array(pipe(string(), maxLength(1))),
+    tags: array(shortText),
     whatever: unknown(),
   });
-  expect(limitGaps(schema, 'request')).toEqual([
+  expect(limitGaps(schema, 'request')).toStrictEqual([
     'request.count has no range',
     'request.names[] has no maximum length',
     'request.note has no maximum length',

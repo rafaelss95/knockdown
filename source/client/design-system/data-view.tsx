@@ -48,14 +48,9 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
   const chooseRow = useLatestCallback((key: string, isChosen: boolean): void => {
     selection?.onChange(toggled(selection.chosenKeys, key, isChosen));
   });
-  const [first, ...rest] = columns;
-  if (first == null) {
+  if (columns.length === 0) {
     return null;
   }
-  const rowKeys = props.rows.map((row) => props.rowKey(row));
-  const badges = badgeColumns(rest);
-  const fields = fieldColumns(rest);
-  const actions = actionColumns(rest);
   return (
     <div className="data-view">
       {isCardsOnly || isTableOnly ? null : (
@@ -64,94 +59,115 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
         </div>
       )}
       {isTable(shown) ? (
-        <SheetFrame look={props.look ?? DataViewLook.SHEET}>
-          <thead>
-            <tr>
-              {selection == null ? null : (
-                <th className="sheet-cell sheet-column-head" data-width="check" scope="col">
-                  <SelectCheck
-                    isChecked={isEveryRowChosen(selection, rowKeys)}
-                    label={selection.allLabel}
-                    onChange={(isChecked) => {
-                      selection.onChange(new Set(isChecked ? rowKeys : []));
-                    }}
-                  />
-                </th>
-              )}
-              {columns.map((column) => (
-                <th
-                  className="sheet-cell sheet-column-head"
-                  data-align={alignmentOf(column)}
-                  data-width={column.width}
-                  key={column.label}
-                  scope="col"
-                >
-                  {column.isAction === true ? (
-                    <span className="visually-hidden">{column.label}</span>
-                  ) : (
-                    column.label
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {props.rows.map((row) => (
-              <SheetRow
-                checkLabel={selection?.rowLabel(row) ?? null}
-                columns={columns}
-                isChosen={selection?.chosenKeys.has(props.rowKey(row)) === true}
-                key={props.rowKey(row)}
-                onChoose={chooseRow}
-                row={row}
-                rowKey={props.rowKey(row)}
-                tone={props.rowTone?.(row) ?? null}
-              />
-            ))}
-          </tbody>
-        </SheetFrame>
+        <DataSheet onChoose={chooseRow} view={props} />
       ) : (
         <ul className="data-cards">
           {props.rows.map((row) => (
-            <li
-              className="data-card"
-              data-tone={props.rowTone?.(row) ?? undefined}
+            <DataCard
+              columns={columns}
               key={props.rowKey(row)}
-            >
-              <div className="data-card-title">
-                {first.value(row)}
-                {badges.map((column) => (
-                  <span className="data-card-badge" key={column.label}>
-                    {column.value(row)}
-                  </span>
-                ))}
-              </div>
-              <DefinitionList.Root look={DefinitionLook.GRID}>
-                {fields.map((column) => (
-                  <DefinitionList.Item
-                    key={column.label}
-                    term={
-                      <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
-                        {column.label}
-                      </Text>
-                    }
-                  >
-                    <Text isNumeric size={TextSize.BODY}>
-                      {cellValue(column, row)}
-                    </Text>
-                  </DefinitionList.Item>
-                ))}
-              </DefinitionList.Root>
-              {actions.map((column) => (
-                <div className="data-card-actions" key={column.label}>
-                  {column.value(row)}
-                </div>
-              ))}
-            </li>
+              row={row}
+              tone={props.rowTone?.(row) ?? null}
+            />
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function DataSheet<T>({ onChoose, view }: DataSheetProps<T>): ReactNode {
+  const { columns, rowKey, rows, selection } = view;
+  return (
+    <SheetFrame look={view.look ?? DataViewLook.SHEET}>
+      <SheetHead columns={columns} rowKeys={rows.map((row) => rowKey(row))} selection={selection} />
+      <tbody>
+        {rows.map((row) => (
+          <SheetRow
+            checkLabel={selection?.rowLabel(row) ?? null}
+            columns={columns}
+            isChosen={selection?.chosenKeys.has(rowKey(row)) === true}
+            key={rowKey(row)}
+            onChoose={onChoose}
+            row={row}
+            rowKey={rowKey(row)}
+            tone={view.rowTone?.(row) ?? null}
+          />
+        ))}
+      </tbody>
+    </SheetFrame>
+  );
+}
+
+function SheetHead<T>({ columns, rowKeys, selection }: SheetHeadProps<T>): ReactNode {
+  return (
+    <thead>
+      <tr>
+        {selection == null ? null : (
+          <th className="sheet-cell sheet-column-head" data-width="check" scope="col">
+            <SelectCheck
+              isChecked={isEveryRowChosen(selection, rowKeys)}
+              label={selection.allLabel}
+              onChange={(isChecked) => {
+                selection.onChange(new Set(isChecked ? rowKeys : []));
+              }}
+            />
+          </th>
+        )}
+        {columns.map((column) => (
+          <th
+            className="sheet-cell sheet-column-head"
+            data-align={alignmentOf(column)}
+            data-width={column.width}
+            key={column.label}
+            scope="col"
+          >
+            {column.isAction === true ? (
+              <span className="visually-hidden">{column.label}</span>
+            ) : (
+              column.label
+            )}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+function DataCard<T>({ columns, row, tone }: DataCardProps<T>): ReactNode {
+  const [first, ...rest] = columns;
+  return (
+    <li className="data-card" data-tone={tone ?? undefined}>
+      <div className="data-card-title">
+        {first?.value(row)}
+        {badgeColumns(rest).map((column) => (
+          <span className="data-card-badge" key={column.label}>
+            {column.value(row)}
+          </span>
+        ))}
+      </div>
+      <DefinitionList.Root look={DefinitionLook.GRID}>
+        {fieldColumns(rest).map((column) => (
+          <DefinitionList.Item
+            key={column.label}
+            term={
+              <Text size={TextSize.TINY} tone={Emphasis.SOFT}>
+                {column.label}
+              </Text>
+            }
+          >
+            <Text isNumeric size={TextSize.BODY}>
+              {cellValue(column, row)}
+            </Text>
+          </DefinitionList.Item>
+        ))}
+      </DefinitionList.Root>
+      {actionColumns(rest).map((column) => (
+        <div className="data-card-actions" key={column.label}>
+          {column.value(row)}
+        </div>
+      ))}
+    </li>
   );
 }
 
@@ -224,7 +240,7 @@ export function toggled(
   return next;
 }
 
-function isEveryRowChosen<T>(selection: RowSelection<T>, rowKeys: readonly string[]): boolean {
+function isEveryRowChosen<T>(selection: RowSelection<T>, rowKeys: ReadonlyArray<string>): boolean {
   return rowKeys.length > 0 && rowKeys.every((key) => selection.chosenKeys.has(key));
 }
 
@@ -252,15 +268,15 @@ function SheetFrame(props: SheetFrameProps): ReactNode {
   }
 }
 
-function badgeColumns<T>(columns: readonly DataColumn<T>[]): readonly DataColumn<T>[] {
+function badgeColumns<T>(columns: ReadonlyArray<DataColumn<T>>): ReadonlyArray<DataColumn<T>> {
   return columns.filter((column) => column.isCardBadge === true);
 }
 
-function fieldColumns<T>(columns: readonly DataColumn<T>[]): readonly DataColumn<T>[] {
+function fieldColumns<T>(columns: ReadonlyArray<DataColumn<T>>): ReadonlyArray<DataColumn<T>> {
   return columns.filter((column) => column.isCardBadge !== true && column.isAction !== true);
 }
 
-function actionColumns<T>(columns: readonly DataColumn<T>[]): readonly DataColumn<T>[] {
+function actionColumns<T>(columns: ReadonlyArray<DataColumn<T>>): ReadonlyArray<DataColumn<T>> {
   return columns.filter((column) => column.isAction === true);
 }
 
@@ -283,15 +299,22 @@ export type DataColumn<T> = {
   width?: ColumnWidth | undefined;
 };
 
+type DataCardProps<T> = { columns: ReadonlyArray<DataColumn<T>>; row: T; tone: Tone | null };
+
+type DataSheetProps<T> = {
+  onChoose: (rowKey: string, isChosen: boolean) => void;
+  view: DataViewProps<T>;
+};
+
 type DataViewProps<T> = {
-  columns: readonly DataColumn<T>[];
+  columns: ReadonlyArray<DataColumn<T>>;
   isCardsOnly?: boolean | undefined;
   isTableOnly?: boolean | undefined;
   look?: DataViewLook | undefined;
   name: string;
   rowKey: (row: T) => string;
   rowTone?: ((row: T) => Tone | null) | undefined;
-  rows: readonly T[];
+  rows: ReadonlyArray<T>;
   selection?: RowSelection<T> | undefined;
 };
 
@@ -302,9 +325,15 @@ type RowSelection<T> = {
   rowLabel: (row: T) => string;
 };
 
+type SheetHeadProps<T> = {
+  columns: ReadonlyArray<DataColumn<T>>;
+  rowKeys: ReadonlyArray<string>;
+  selection: RowSelection<T> | undefined;
+};
+
 type SheetRowProps<T> = {
   checkLabel: string | null;
-  columns: readonly DataColumn<T>[];
+  columns: ReadonlyArray<DataColumn<T>>;
   isChosen: boolean;
   onChoose: (rowKey: string, isChosen: boolean) => void;
   row: T;

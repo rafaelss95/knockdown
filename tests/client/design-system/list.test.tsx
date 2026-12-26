@@ -31,7 +31,7 @@ test('lists items with bullets or nothing, and announces an alert list', () => {
   const alert = screen.getByRole('alert');
   expect(alert.tagName).toBe('UL');
   expect(alert).toHaveTextContent(screenCopy.address.city);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('pairs terms with their values on a grid or as a divided list', () => {
@@ -58,7 +58,7 @@ test('pairs terms with their values on a grid or as a divided list', () => {
   expect(dividedValue).toHaveTextContent(copy.action.move);
   expect(container.querySelector('[data-look="grid"]')).not.toBeNull();
   expect(container.querySelector('[data-look="divided"]')).not.toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('links inline text and separates blocks with a rule', () => {
@@ -73,5 +73,5 @@ test('links inline text and separates blocks with a rule', () => {
     '/groups',
   );
   expect(screen.getByRole('separator')).toBeInTheDocument();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

@@ -12,7 +12,7 @@ test('names every design-system test after the design-system file it tests', () 
     'tests/client/design-system/notes.md': '',
     'tests/client/design-system/surface-parts.test.tsx': '',
   });
-  expect(filenameProblems(root)).toEqual([
+  expect(filenameProblems(root)).toStrictEqual([
     'tests/client/design-system/buttons.test.tsx must be named after the source/client/design-system/ file it tests, as in button.test.tsx for button.tsx',
     'tests/client/design-system/notes.md must be named after the source/client/design-system/ file it tests, as in button.test.tsx for button.tsx',
     'tests/client/design-system/surface-parts.test.tsx must be named after the source/client/design-system/ file it tests, as in button.test.tsx for button.tsx',
@@ -21,7 +21,7 @@ test('names every design-system test after the design-system file it tests', () 
 
 test('keeps Portuguese prepositions out of file names', () => {
   const root = writeTree({ 'source/client/lista-de-lotes.ts': '' });
-  expect(filenameProblems(root)).toEqual([
+  expect(filenameProblems(root)).toStrictEqual([
     'source/client/lista-de-lotes.ts must not include Portuguese prepositions in the file name',
   ]);
 });

@@ -5,7 +5,7 @@ const FILE_PATH = '/repository/source/adapters/database/sample-repository.ts';
 const fullInsert =
   "'INSERT INTO debts (id, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)'";
 
-function problemsOf(...queries: readonly string[]): readonly string[] {
+function problemsOf(...queries: ReadonlyArray<string>): ReadonlyArray<string> {
   return sqlAuditProblems(FILE_PATH, queries.map((query) => `run(${query});`).join('\n'));
 }
 
@@ -21,7 +21,7 @@ test('accepts stamped writes and reads that skip deleted rows', () => {
       `\`SELECT * FROM bids WHERE opportunity_id IN (\${GROUP}) AND is_deleted = 0\``,
       "'SELECT * FROM people WHERE id = ?'",
     ),
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });
 
 test('refuses deletes, unstamped writes, and reads that show deleted rows', () => {
@@ -33,7 +33,7 @@ test('refuses deletes, unstamped writes, and reads that show deleted rows', () =
       "'SELECT * FROM comparables WHERE opportunity_id = ?'",
       "'SELECT people.* FROM people JOIN memberships ON memberships.person_id = people.id'",
     ),
-  ).toEqual([
+  ).toStrictEqual([
     `${FILE_PATH} deletes rows of debts, so mark them with is_deleted instead`,
     `${FILE_PATH} inserts into votes without created_at, created_by, updated_at, updated_by`,
     `${FILE_PATH} updates purchase_groups without setting updated_at and updated_by`,
@@ -45,5 +45,5 @@ test('refuses deletes, unstamped writes, and reads that show deleted rows', () =
 test('reads only the database adapters', () => {
   expect(
     sqlAuditProblems('/repository/source/application/sample.ts', "run('DELETE FROM debts');"),
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });

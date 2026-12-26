@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DataColumn } from '#source/client/design-system/data-view';
+import type { ViewAction } from '#source/client/features/common/view-action';
 import type { SettingsView } from '#source/contract/api';
 import { initialsOf } from '#source/client/account';
 import {
@@ -44,7 +45,6 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatLocalDay } from '#source/client/format';
 import { formRequest } from '#source/client/forms';
-import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   bouncedInvitationText,
   cancelInvitationText,
@@ -52,7 +52,8 @@ import {
   inviteDescription,
   pendingInvitationsTitle,
   removeMemberText,
-} from '#source/client/texts/sentences';
+} from '#source/client/texts/group-texts';
+import { screenCopy } from '#source/client/texts/screen-copy';
 import { ApiProblem } from '#source/contract/api-problem';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';
@@ -75,9 +76,9 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
       <DataView
         columns={memberColumns(props.view.isAdmin, {
           isBusy: action.isSaving(),
-          remove: async (member) => action.run(async () => removeMember(props.groupId, member.id)),
+          remove: (member) => action.run(() => removeMember(props.groupId, member.id)),
           setRole: (member, role) => {
-            void action.run(async () => changeRole(props.groupId, member.id, role));
+            action.run(() => changeRole(props.groupId, member.id, role)).catch(reportError);
           },
         })}
         name="members"
@@ -93,8 +94,8 @@ export function MembersPanel(props: SettingsPartProps): ReactNode {
 
 export function EditGroupForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => renameGroup(props.groupId, formRequest(form, groupNameForm)));
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() => renameGroup(props.groupId, formRequest(form, groupNameForm)));
   return (
     <FormDialog
       description={copy.group.editNote}
@@ -120,8 +121,8 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
 
 export function InviteForm(props: SettingsPartProps): ReactNode {
   const action = useViewAction<SettingsView>(props.onView);
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => inviteMember(props.groupId, formRequest(form, memberForm)));
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() => inviteMember(props.groupId, formRequest(form, memberForm)));
   return (
     <FormDialog
       description={inviteDescription(props.view.details.group.name)}
@@ -151,7 +152,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   );
 }
 
-function invitationProblems(problems: readonly string[]): string[] {
+function invitationProblems(problems: ReadonlyArray<string>): string[] {
   return problems.map((problem) => invitationProblem(problem));
 }
 
@@ -189,51 +190,13 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
       <ProblemList problems={action.problems()} />
       <List.Root look={ListLook.DIVIDED}>
         {invitations.map((invitation) => (
-          <List.Item key={invitation.id}>
-            {hasBounced(invitation.delivery) ? (
-              <Callout icon={AlertIcon} tone={Tone.WARNING}>
-                {bouncedInvitationText(invitation.email)}
-              </Callout>
-            ) : null}
-            <Stack
-              align={Alignment.CENTER}
-              direction={Direction.ROW}
-              gap={Space.MEDIUM}
-              isWrapped
-              justify={Justification.BETWEEN}
-            >
-              <Stack gap={Space.XXSMALL}>
-                <Text weight={TextWeight.SEMIBOLD}>{invitation.email}</Text>
-                <Text size={TextSize.SMALL} tone={Emphasis.FAINT}>
-                  {invitationSentText(formatLocalDay(invitation.createdAt))}
-                </Text>
-              </Stack>
-              {props.view.isAdmin ? (
-                <RowActions>
-                  <Button
-                    disabledReason={action.isSaving() ? copy.action.wait : undefined}
-                    icon={MailPlusIcon}
-                    look={ButtonLook.SECONDARY}
-                    onClick={async () =>
-                      action.run(async () => resendInvitation(props.groupId, invitation.id))
-                    }
-                    size={ButtonSize.SMALL}
-                  >
-                    {screenCopy.invitation.resend}
-                  </Button>
-                  <AlertDialog
-                    isBusy={action.isSaving()}
-                    onConfirm={async () =>
-                      action.run(async () => cancelInvitation(props.groupId, invitation.id))
-                    }
-                    text={cancelInvitationText(invitation.email)}
-                    title={screenCopy.invitation.cancel}
-                    trigger={{ icon: CloseIcon, label: screenCopy.invitation.cancel }}
-                  />
-                </RowActions>
-              ) : null}
-            </Stack>
-          </List.Item>
+          <InvitationItem
+            action={action}
+            groupId={props.groupId}
+            invitation={invitation}
+            isAdmin={props.view.isAdmin}
+            key={invitation.id}
+          />
         ))}
       </List.Root>
     </Panel>
@@ -243,7 +206,7 @@ export function InvitationsPanel(props: SettingsPartProps): ReactNode {
 function memberColumns(
   isAdmin: boolean,
   handlers: MemberHandlers,
-): readonly DataColumn<GroupMember>[] {
+): ReadonlyArray<DataColumn<GroupMember>> {
   const columns: DataColumn<GroupMember>[] = [
     {
       label: screenCopy.member.partners,
@@ -283,7 +246,7 @@ function MemberActions(props: MemberActionsProps): ReactNode {
       </Button>
       <AlertDialog
         isBusy={handlers.isBusy}
-        onConfirm={async () => handlers.remove(member)}
+        onConfirm={() => handlers.remove(member)}
         text={removeMemberText(member.displayName)}
         title={screenCopy.member.remove}
         trigger={{ icon: TrashIcon, label: copy.action.remove }}
@@ -301,13 +264,66 @@ function MemberName(props: MemberNameProps): ReactNode {
   );
 }
 
+function InvitationItem(props: InvitationItemProps): ReactNode {
+  const { action, groupId, invitation, isAdmin } = props;
+  return (
+    <List.Item>
+      {hasBounced(invitation.delivery) ? (
+        <Callout icon={AlertIcon} tone={Tone.WARNING}>
+          {bouncedInvitationText(invitation.email)}
+        </Callout>
+      ) : null}
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.MEDIUM}
+        isWrapped
+        justify={Justification.BETWEEN}
+      >
+        <Stack gap={Space.XXSMALL}>
+          <Text weight={TextWeight.SEMIBOLD}>{invitation.email}</Text>
+          <Text size={TextSize.SMALL} tone={Emphasis.FAINT}>
+            {invitationSentText(formatLocalDay(invitation.createdAt))}
+          </Text>
+        </Stack>
+        {isAdmin ? (
+          <InvitationActions action={action} groupId={groupId} invitation={invitation} />
+        ) : null}
+      </Stack>
+    </List.Item>
+  );
+}
+
+function InvitationActions({ action, groupId, invitation }: InvitationActionsProps): ReactNode {
+  return (
+    <RowActions>
+      <Button
+        disabledReason={action.isSaving() ? copy.action.wait : undefined}
+        icon={MailPlusIcon}
+        look={ButtonLook.SECONDARY}
+        onClick={() => action.run(() => resendInvitation(groupId, invitation.id))}
+        size={ButtonSize.SMALL}
+      >
+        {screenCopy.invitation.resend}
+      </Button>
+      <AlertDialog
+        isBusy={action.isSaving()}
+        onConfirm={() => action.run(() => cancelInvitation(groupId, invitation.id))}
+        text={cancelInvitationText(invitation.email)}
+        title={screenCopy.invitation.cancel}
+        trigger={{ icon: CloseIcon, label: screenCopy.invitation.cancel }}
+      />
+    </RowActions>
+  );
+}
+
 type GroupMember = SettingsView['details']['members'][number];
 
 type MemberNameProps = { name: string };
 
 type RoleBadgeProps = { role: GroupRole };
 
-type SettingsPartProps = {
+export type SettingsPartProps = {
   groupId: string;
   onView: (view: SettingsView) => void;
   view: SettingsView;
@@ -319,4 +335,17 @@ type MemberHandlers = {
   isBusy: boolean;
   remove: (member: GroupMember) => Promise<boolean>;
   setRole: (member: GroupMember, role: GroupRole) => void;
+};
+
+type InvitationActionsProps = {
+  action: ViewAction<SettingsView>;
+  groupId: string;
+  invitation: SettingsView['invitations'][number];
+};
+
+type InvitationItemProps = {
+  action: ViewAction<SettingsView>;
+  groupId: string;
+  invitation: SettingsView['invitations'][number];
+  isAdmin: boolean;
 };

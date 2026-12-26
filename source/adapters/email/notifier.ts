@@ -1,15 +1,19 @@
 import type { Notifier } from '#source/application/ports';
 import { digestSubject, digestText } from '#source/adapters/email/digest-email';
 import { invitationSubject, invitationText } from '#source/adapters/email/invitation-email';
+import { logFailureEvent } from '#source/adapters/failure-log';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
 
 export function silentNotifier(): Notifier {
-  return { sendDigest: async () => 0, sendInvitation: async () => InvitationDeliveryStatus.UNSENT };
+  return {
+    sendDigest: () => Promise.resolve(0),
+    sendInvitation: () => Promise.resolve(InvitationDeliveryStatus.UNSENT),
+  };
 }
 
 export function emailNotifier(binding: EmailBinding, settings: EmailSettings): Notifier {
   return {
-    sendDigest: async (mail) => {
+    sendDigest: async (mail): Promise<number> => {
       const subject = digestSubject(mail.groupName, mail.digest);
       const text = digestText(mail.digest, settings.applicationUrl);
       let sentCount = 0;
@@ -18,15 +22,13 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
           await binding.send({ from: settings.sender, subject, text, to: recipient });
           sentCount += 1;
         } catch (error) {
-          console.error(
-            JSON.stringify({ event: 'digest-email-failed', message: messageOf(error) }),
-          );
+          logFailureEvent('digest-email-failed', { message: messageOf(error) });
           continue;
         }
       }
       return sentCount;
     },
-    sendInvitation: async (mail) => {
+    sendInvitation: async (mail): Promise<InvitationDeliveryStatus> => {
       try {
         await binding.send({
           from: settings.sender,
@@ -36,9 +38,7 @@ export function emailNotifier(binding: EmailBinding, settings: EmailSettings): N
         });
         return InvitationDeliveryStatus.DELIVERED;
       } catch (error) {
-        console.error(
-          JSON.stringify({ event: 'invitation-email-failed', message: messageOf(error) }),
-        );
+        logFailureEvent('invitation-email-failed', { message: messageOf(error) });
         return InvitationDeliveryStatus.FAILED;
       }
     },

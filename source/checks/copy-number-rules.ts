@@ -5,7 +5,7 @@ const numberPattern = /\d+(?:[.,:/]\d+)*/gu;
 const allowedBeforePattern = /(?:(?:\barts?\.|\bCPC|\bCTN|\bEx\.:|\bLei|§)\s|\p{L})$/u;
 const ordinalPattern = /^[ºª]/u;
 
-export function copyNumberProblems(filePath: string, text: string): readonly string[] {
+export function copyNumberProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isCopyFile(filePath)) {
     return [];
   }
@@ -30,7 +30,7 @@ export function copyNumberProblems(filePath: string, text: string): readonly str
   return problems;
 }
 
-function literalParts(node: ts.Node): readonly string[] {
+function literalParts(node: ts.Node): ReadonlyArray<string> {
   if (ts.isStringLiteralLike(node)) {
     return [node.text];
   }

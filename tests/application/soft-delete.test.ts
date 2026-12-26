@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Database, Row } from '#source/adapters/database/database';
-import type { Opportunity, Person, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person, PurchaseGroup } from '#source/application/stored-records';
 import { joinDeal } from '#source/application/deal';
 import { recordDebt, removeDebt } from '#source/application/debts';
 import { acceptInvitation, inviteMember } from '#source/application/invitations';
@@ -19,10 +20,10 @@ async function setup(): Promise<Setup> {
   return { database, first, group, opportunity, ports, second };
 }
 
-async function rowOf(
+function rowOf(
   database: Database,
   query: string,
-  ...values: readonly string[]
+  ...values: ReadonlyArray<string>
 ): Promise<Row | null> {
   return database
     .prepare(query)
@@ -35,7 +36,7 @@ test('keeps a removed debt as a deleted row with who removed it and when', async
   const debt = sampleDebt({ kind: DebtKind.CONDOMINIUM, year: null });
   const stored = await recordDebt(ports, first, opportunity.id, debt);
   await removeDebt(ports, first, opportunity.id, stored.id);
-  await expect(ports.debts.forOpportunity(opportunity.id)).resolves.toEqual([]);
+  await expect(ports.debts.forOpportunity(opportunity.id)).resolves.toStrictEqual([]);
   const row = await rowOf(database, 'SELECT * FROM debts WHERE id = ?', stored.id);
   expect(row).toMatchObject({
     created_by: first.id,
@@ -50,7 +51,7 @@ test('brings a removed member back to the group with a new place in line', async
   const { database, first, group, ports, second } = await setup();
   await removeMember(ports, first, group.id, second.id);
   const without = await showGroup(ports, first, group.id);
-  expect(without.members.map((member) => member.id)).toEqual([first.id]);
+  expect(without.members.map((member) => member.id)).toStrictEqual([first.id]);
   await expect(
     rowOf(
       database,
@@ -58,11 +59,11 @@ test('brings a removed member back to the group with a new place in line', async
       group.id,
       second.id,
     ),
-  ).resolves.toEqual({ is_deleted: 1, updated_by: first.id });
+  ).resolves.toStrictEqual({ is_deleted: 1, updated_by: first.id });
   const invitation = await inviteMember(ports, first, group.id, second.email);
   await acceptInvitation(ports, second, invitation.id);
   const back = await showGroup(ports, first, group.id);
-  expect(back.members.map((member) => member.id)).toEqual([first.id, second.id]);
+  expect(back.members.map((member) => member.id)).toStrictEqual([first.id, second.id]);
   await expect(
     rowOf(
       database,
@@ -70,7 +71,7 @@ test('brings a removed member back to the group with a new place in line', async
       group.id,
       second.id,
     ),
-  ).resolves.toEqual({ is_deleted: 0, join_order: 3 });
+  ).resolves.toStrictEqual({ is_deleted: 0, join_order: 3 });
 });
 
 test('brings a removed deal member back on the same row when they join again', async () => {
@@ -80,17 +81,17 @@ test('brings a removed deal member back on the same row when they join again', a
     .prepare('UPDATE deal_members SET is_deleted = 1 WHERE opportunity_id = ? AND person_id = ?')
     .bind(opportunity.id, second.id)
     .run();
-  await expect(ports.deals.members(opportunity.id)).resolves.toEqual([]);
+  await expect(ports.deals.members(opportunity.id)).resolves.toStrictEqual([]);
   await joinDeal(ports, second, opportunity.id);
   const members = await ports.deals.members(opportunity.id);
-  expect(members.map((member) => member.personId)).toEqual([second.id]);
+  expect(members.map((member) => member.personId)).toStrictEqual([second.id]);
   await expect(
     rowOf(
       database,
       'SELECT COUNT(*) AS count FROM deal_members WHERE opportunity_id = ?',
       opportunity.id,
     ),
-  ).resolves.toEqual({ count: 1 });
+  ).resolves.toStrictEqual({ count: 1 });
 });
 
 type Setup = {

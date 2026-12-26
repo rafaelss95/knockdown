@@ -88,26 +88,25 @@ export const parseDocumentsRequest: RequestReader<DocumentsRequest> = fieldsRead
   }),
 );
 
+const evidenceFields = object(
+  {
+    evidenceClass: enumField(EvidenceClass, FIELD_PROBLEM),
+    source: textField(TextKind.DESCRIPTION),
+  },
+  FIELD_PROBLEM,
+);
+const lotFieldValue = union(
+  [
+    numberField(NumberKind.AMOUNT, FieldProblem.VALUE_KIND, FieldProblem.VALUE_OUT_OF_RANGE),
+    enumField(SaleType, FieldProblem.VALUE_KIND),
+  ],
+  FieldProblem.VALUE_KIND,
+);
 export const parseFieldRequest: RequestReader<FieldRequest> = requestReader(
   object({
-    evidence: object(
-      {
-        evidenceClass: enumField(EvidenceClass, FIELD_PROBLEM),
-        source: textField(TextKind.DESCRIPTION),
-      },
-      FIELD_PROBLEM,
-    ),
+    evidence: evidenceFields,
     field: enumField(LotField, FIELD_PROBLEM),
-    value: nullish(
-      union(
-        [
-          numberField(NumberKind.AMOUNT, FieldProblem.VALUE_KIND, FieldProblem.VALUE_OUT_OF_RANGE),
-          enumField(SaleType, FieldProblem.VALUE_KIND),
-        ],
-        FieldProblem.VALUE_KIND,
-      ),
-      null,
-    ),
+    value: nullish(lotFieldValue, null),
   }),
   (fields) => ({ ...fields, value: fieldValueOf(fields.field, fields.value) }),
 );
@@ -141,15 +140,17 @@ export const parseNewLotRequest: RequestReader<NewLotRequest> = requestReader(
   },
 );
 
+const recordFlag = enumField(RecordFlag, BODY_PROBLEM);
+const readingAnswer = nullish(boolean(RECORD_READING_PROBLEM), null);
 export const parseRecordReadingRequest: RequestReader<RecordReadingRequest> = requestReader(
   object({
     appraisalDate: textField(TextKind.DATE, RecordProblem.APPRAISAL_DATE),
     attachmentCount: defaultNumberField(NumberKind.COUNT, 0, RecordProblem.ATTACHMENT_COUNT),
     contractBalanceInCents: optionalNumberField(NumberKind.AMOUNT, RecordProblem.CONTRACT_BALANCE),
-    flags: listField(enumField(RecordFlag, BODY_PROBLEM)),
-    isDebtorNotified: nullish(boolean(RECORD_READING_PROBLEM), null),
-    isDebtorToldOfDates: nullish(boolean(RECORD_READING_PROBLEM), null),
-    isMortgageCreditorNotified: nullish(boolean(RECORD_READING_PROBLEM), null),
+    flags: listField(recordFlag),
+    isDebtorNotified: readingAnswer,
+    isDebtorToldOfDates: readingAnswer,
+    isMortgageCreditorNotified: readingAnswer,
     noticeKind: optionalEnumField(NoticeKind),
     saleObject: enumField(SaleObject, RECORD_READING_PROBLEM),
     source: textField(TextKind.DESCRIPTION),
@@ -160,6 +161,7 @@ export const parseRecordReadingRequest: RequestReader<RecordReadingRequest> = re
   }),
 );
 
+const reviewSubject = picklist(allReviewSubjects(), BODY_PROBLEM);
 export const parseReviewRequest: RequestReader<ReviewRequest> = fieldsReader(
   object({
     profession: enumField(Profession, PROFESSION_PROBLEM),
@@ -167,10 +169,15 @@ export const parseReviewRequest: RequestReader<ReviewRequest> = fieldsReader(
     registrationNumber: textField(TextKind.CODE),
     reviewedOn: textField(TextKind.DATE, ReviewProblem.REVIEW_DATE),
     scope: textField(TextKind.DESCRIPTION),
-    subjects: listField(picklist(allReviewSubjects(), BODY_PROBLEM)),
+    subjects: listField(reviewSubject),
   }),
 );
 
+const saleStage = object({
+  minimumPriceInCents: optionalNumberField(NumberKind.AMOUNT, SaleTermsProblem.STAGE_PRICE),
+  startsAt: textField(TextKind.TIME, SaleTermsProblem.STAGE_TIME),
+  startsOn: textField(TextKind.DATE, SaleTermsProblem.STAGE_DATE),
+});
 export const parseSaleTermsRequest: RequestReader<SaleTermsRequest> = requestReader(
   object({
     auctioneer: textField(TextKind.NAME),
@@ -181,13 +188,7 @@ export const parseSaleTermsRequest: RequestReader<SaleTermsRequest> = requestRea
     occupancy: enumField(Occupancy, SALE_TERMS_PROBLEM),
     paymentRules: textField(TextKind.DESCRIPTION),
     source: textField(TextKind.DESCRIPTION),
-    stages: listField(
-      object({
-        minimumPriceInCents: optionalNumberField(NumberKind.AMOUNT, SaleTermsProblem.STAGE_PRICE),
-        startsAt: textField(TextKind.TIME, SaleTermsProblem.STAGE_TIME),
-        startsOn: textField(TextKind.DATE, SaleTermsProblem.STAGE_DATE),
-      }),
-    ),
+    stages: listField(saleStage),
   }),
   (fields) => ({
     ...fields,
@@ -203,19 +204,8 @@ function fieldValueOf(lotField: LotField, value: number | SaleType | null): LotF
   if (value == null) {
     return null;
   }
-  switch (lotField) {
-    case LotField.APPRAISAL_VALUE:
-    case LotField.BATHROOMS:
-    case LotField.DISCOUNT:
-    case LotField.ELEVATOR:
-    case LotField.FLOOR:
-    case LotField.PRICE:
-    case LotField.PRIVATE_AREA:
-    case LotField.TOTAL_AREA:
-      return countValueOf(value);
-    case LotField.SALE_TYPE:
-      return saleTypeValueOf(value);
-  }
+  const isSaleType = lotField === LotField.SALE_TYPE;
+  return isSaleType ? saleTypeValueOf(value) : countValueOf(value);
 }
 
 function countValueOf(value: number | SaleType): number {

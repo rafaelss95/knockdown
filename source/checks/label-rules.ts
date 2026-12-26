@@ -4,7 +4,7 @@ const fieldPattern = /<(?:input|select|textarea)\b[^>]*>/giu;
 const labelPattern = /<label\b([^>]*)>[\s\S]*?<\/label\s*>/giu;
 const labelFreeInputTypes = new Set(['button', 'hidden', 'image', 'reset', 'submit']);
 
-export function labelProblems(filePath: string, text: string): readonly string[] {
+export function labelProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isHtmlFile(filePath)) {
     return [];
   }
@@ -33,7 +33,7 @@ function isLabeled(
   field: string,
   position: number,
   labeledIds: ReadonlySet<string>,
-  labelRanges: readonly LabelRange[],
+  labelRanges: ReadonlyArray<LabelRange>,
 ): boolean {
   const type = attributeValue(field, 'type');
   if (type != null && labelFreeInputTypes.has(type)) {

@@ -4,7 +4,7 @@ import { listFiles, relativePathOf } from '#source/checks/files';
 const extensionEndsWithPattern = /\.endsWith\s*\(\s*["'`]\.[^"'`]+["'`]\s*\)/gu;
 const scopedPrefixes = ['scripts/', 'source/checks/'];
 
-export function fileExtensionProblems(root: string): readonly string[] {
+export function fileExtensionProblems(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const filePath of listFiles(root)) {
     const relativePath = relativePathOf(root, filePath);
@@ -12,8 +12,7 @@ export function fileExtensionProblems(root: string): readonly string[] {
       continue;
     }
     const text = readFileSync(filePath, 'utf8');
-    for (const match of text.matchAll(extensionEndsWithPattern)) {
-      const snippet = match[0];
+    for (const [snippet] of text.matchAll(extensionEndsWithPattern)) {
       problems.push(
         `${filePath} uses a raw extension test ${snippet}; use helpers from file-kinds.ts`,
       );

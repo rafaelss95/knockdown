@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import type { NavigateFunction } from 'react-router';
 import { useCallback, useEffect, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
 import type { DialogRouter } from '#source/client/design-system/dialog-route';
+import type { Navigate } from '#source/client/navigate';
 import { DialogRouterProvider } from '#source/client/design-system/dialog-route';
+import { useNavigate } from '#source/client/navigate';
 import { Store, useStore } from '#source/client/store';
 import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
 
@@ -20,11 +21,11 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
   const pendingCount = useStore(pendingWork);
   const router = useMemo<DialogRouter>(
     () => ({
-      close: (route) => {
+      close: (route): void => {
         changeDialogs(navigate, (routes) => routes.filter((each) => each !== route));
       },
       hold: holdAddress,
-      open: (route) => {
+      open: (route): void => {
         changeDialogs(navigate, (routes) => (routes.includes(route) ? routes : [...routes, route]));
       },
       openRoutes: openDialogRoutes(location.search),
@@ -36,24 +37,24 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
     if (pendingCount > 0) {
       return;
     }
-    const timer = window.setTimeout(() => {
+    const timer = setTimeout(() => {
       keepKnownAddress(navigate, location.pathname, location.search);
     }, SETTLE_DELAY_IN_MILLISECONDS);
-    return () => {
-      window.clearTimeout(timer);
+    return (): void => {
+      clearTimeout(timer);
     };
   }, [location.pathname, location.search, navigate, pendingCount]);
   return <DialogRouterProvider value={router}>{props.children}</DialogRouterProvider>;
 }
 
-export function useAcceptedParameters(names: readonly string[]): void {
+export function useAcceptedParameters(names: ReadonlyArray<string>): void {
   const key = names.join('\n');
   useEffect(() => {
     const accepted = key.split('\n');
     for (const name of accepted) {
       address.acceptedParameters.set(name, (address.acceptedParameters.get(name) ?? 0) + 1);
     }
-    return () => {
+    return (): void => {
       for (const name of accepted) {
         countDown(address.acceptedParameters, name);
       }
@@ -93,7 +94,7 @@ function countDown(counts: Map<string, number>, name: string): void {
   counts.delete(name);
 }
 
-function keepKnownAddress(navigate: NavigateFunction, pathname: string, search: string): void {
+function keepKnownAddress(navigate: Navigate, pathname: string, search: string): void {
   if (pendingWork.current() > 0) {
     return;
   }
@@ -116,7 +117,7 @@ function keepKnownAddress(navigate: NavigateFunction, pathname: string, search: 
   if (next === search) {
     return;
   }
-  void navigate({ hash: window.location.hash, pathname, search: next }, { replace: true });
+  navigate({ hash: location.hash, pathname, search: next }, { replace: true });
 }
 
 export function pageSearch(search: string): string {
@@ -130,7 +131,7 @@ export function dialogSearch(route: string): string {
   return `?${new URLSearchParams([[DIALOG_PARAMETER, route]]).toString()}`;
 }
 
-export function openDialogRoutes(search: string): readonly string[] {
+export function openDialogRoutes(search: string): ReadonlyArray<string> {
   return new URLSearchParams(search).getAll(DIALOG_PARAMETER);
 }
 
@@ -142,10 +143,10 @@ export function useCloseEveryDialog(): () => void {
 }
 
 function changeDialogs(
-  navigate: NavigateFunction,
-  change: (routes: readonly string[]) => readonly string[],
+  navigate: Navigate,
+  change: (routes: ReadonlyArray<string>) => ReadonlyArray<string>,
 ): void {
-  const parameters = new URLSearchParams(window.location.search);
+  const parameters = new URLSearchParams(location.search);
   const routes = parameters.getAll(DIALOG_PARAMETER);
   const next = change(routes);
   if (next.length === routes.length && next.every((route, index) => route === routes[index])) {
@@ -156,10 +157,10 @@ function changeDialogs(
     parameters.append(DIALOG_PARAMETER, route);
   }
   const search = parameters.toString();
-  void navigate(
+  navigate(
     {
-      hash: window.location.hash,
-      pathname: window.location.pathname,
+      hash: location.hash,
+      pathname: location.pathname,
       search: search.length === 0 ? '' : `?${search}`,
     },
     { replace: true },

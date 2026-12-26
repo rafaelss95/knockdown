@@ -23,7 +23,7 @@ const paymentOptions = [
 export function BidFields(props: BidFieldsProps): ReactNode {
   const stageOptions = [
     { label: copy.common.blankChoice, value: '' },
-    ...Array.from({ length: props.stageCount }, (_, index) => ({
+    ...Array.from({ length: props.stageCount }, (_item, index) => ({
       label: stageLabel(index + 1),
       value: String(index + 1),
     })),
@@ -70,7 +70,7 @@ export function BidFields(props: BidFieldsProps): ReactNode {
 type BidFieldsProps = {
   amountInCents: number | null;
   progressStatus: BidProgressStatus;
-  progressStatuses: readonly BidProgressStatus[];
+  progressStatuses: ReadonlyArray<BidProgressStatus>;
   stageCount: number;
   terms: BidTerms;
 };

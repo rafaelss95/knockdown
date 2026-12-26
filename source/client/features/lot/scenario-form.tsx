@@ -39,9 +39,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
       <FormDialog
         doneText={screenCopy.scenario.saved}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () => saveScenario(opportunity.id, scenarioFrom(form)))
-        }
+        onSubmit={(form) => action.run(() => saveScenario(opportunity.id, scenarioFrom(form)))}
         problems={action.problems()}
         route="scenario"
         title={screenCopy.scenario.edit}
@@ -49,32 +47,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         triggerLabel={screenCopy.scenario.edit}
         triggerSize={ButtonSize.SMALL}
       >
-        <MoneyField
-          defaultValue={centsToField(scenario.salePriceInCents)}
-          label={copy.lot.salePrice}
-          name="salePrice"
-        />
-        <EvidenceFields
-          evidenceClass={scenario.salePriceEvidence.evidenceClass}
-          source={scenario.salePriceEvidence.source}
-        />
-        <FieldRow>
-          <NumberField
-            defaultValue={countToField(scenario.monthsToSale)}
-            label={screenCopy.scenario.monthsToSale}
-            name="monthsToSale"
-          />
-          <MoneyField
-            defaultValue={centsToField(scenario.plannedBidInCents)}
-            label={copy.bid.planned}
-            name="plannedBid"
-          />
-        </FieldRow>
-        <MoneyField
-          defaultValue={centsToField(scenario.targetProfitInCents)}
-          label={screenCopy.verdict.targetProfit}
-          name="targetProfit"
-        />
+        <ScenarioFields scenario={scenario} />
       </FormDialog>
     </Panel>
   );
@@ -90,4 +63,39 @@ function scenarioFrom(form: FormData): ScenarioRequest {
   };
 }
 
+function ScenarioFields({ scenario }: ScenarioFieldsProps): ReactNode {
+  return (
+    <>
+      <MoneyField
+        defaultValue={centsToField(scenario.salePriceInCents)}
+        label={copy.lot.salePrice}
+        name="salePrice"
+      />
+      <EvidenceFields
+        evidenceClass={scenario.salePriceEvidence.evidenceClass}
+        source={scenario.salePriceEvidence.source}
+      />
+      <FieldRow>
+        <NumberField
+          defaultValue={countToField(scenario.monthsToSale)}
+          label={screenCopy.scenario.monthsToSale}
+          name="monthsToSale"
+        />
+        <MoneyField
+          defaultValue={centsToField(scenario.plannedBidInCents)}
+          label={copy.bid.planned}
+          name="plannedBid"
+        />
+      </FieldRow>
+      <MoneyField
+        defaultValue={centsToField(scenario.targetProfitInCents)}
+        label={screenCopy.verdict.targetProfit}
+        name="targetProfit"
+      />
+    </>
+  );
+}
+
 type ScenarioFormProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type ScenarioFieldsProps = { scenario: LotPageView['analysis']['scenario'] };

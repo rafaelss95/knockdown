@@ -12,25 +12,25 @@ const referenceAttributes = [
   'htmlFor',
 ] as const;
 
-export function identifierProblems(root: string): readonly string[] {
+export function identifierProblems(root: string): ReadonlyArray<string> {
   const texts = listFiles(root)
     .filter((filePath) => isChecked(filePath))
     .map((filePath) => ({ filePath, text: readFileSync(filePath, 'utf8') }));
   const allowed = referencedIdentifiers(texts);
   const problems: string[] = [];
-  texts.forEach((file) => {
+  for (const file of texts) {
     problems.push(...fileIdentifierProblems(file, allowed));
-  });
+  }
   return problems;
 }
 
-export function pageIdentifierProblems(filePath: string, text: string): readonly string[] {
+export function pageIdentifierProblems(filePath: string, text: string): ReadonlyArray<string> {
   const page = { filePath, text };
   const allowed = referencedIdentifiers([page]);
   return [fileIdentifierProblems(page, allowed), repeatedIdentifierProblems(page)].flat();
 }
 
-function repeatedIdentifierProblems(page: SourceText): readonly string[] {
+function repeatedIdentifierProblems(page: SourceText): ReadonlyArray<string> {
   const seen = new Set<string>();
   const problems: string[] = [];
   for (const [, name = ''] of page.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
@@ -43,22 +43,19 @@ function repeatedIdentifierProblems(page: SourceText): readonly string[] {
   return problems;
 }
 
-function referencedIdentifiers(texts: readonly SourceText[]): Set<string> {
+function referencedIdentifiers(texts: ReadonlyArray<SourceText>): Set<string> {
   const allowed = new Set<string>([skipLinkTarget]);
   const pattern = new RegExp(String.raw`\b(?:${referenceAttributes.join('|')})="([^"]*)"`, 'gu');
-  texts.forEach((file) => {
+  for (const file of texts) {
     addReferences(file.text, pattern, allowed);
     addSvgReferences(file.text, allowed);
-  });
+  }
   return allowed;
 }
 
 function addSvgReferences(text: string, allowed: Set<string>): void {
-  for (const match of text.matchAll(/(?:url\(#|href="#)([A-Za-z_][\w-]*)/gu)) {
-    const name = match[1];
-    if (name != null) {
-      allowed.add(name);
-    }
+  for (const [, name = ''] of text.matchAll(/(?:url\(#|href="#)([A-Za-z_][\w-]*)/gu)) {
+    allowed.add(name);
   }
 }
 
@@ -69,14 +66,15 @@ function addReferences(text: string, pattern: RegExp, allowed: Set<string>): voi
 }
 
 function addNames(value: string, allowed: Set<string>): void {
-  value.split(/\s+/u).forEach((name) => {
-    if (name.length > 0) {
-      allowed.add(name);
-    }
-  });
+  for (const name of value.split(/\s+/u).filter((word) => word.length > 0)) {
+    allowed.add(name);
+  }
 }
 
-function fileIdentifierProblems(file: SourceText, allowed: ReadonlySet<string>): readonly string[] {
+function fileIdentifierProblems(
+  file: SourceText,
+  allowed: ReadonlySet<string>,
+): ReadonlyArray<string> {
   const problems: string[] = [];
   if (isHtmlFile(file.filePath)) {
     for (const match of file.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {

@@ -4,7 +4,7 @@ const stateCall = /classList\.(?:add|remove|toggle|contains)\(\s*["'`](?:is|has)
 const stateSelector = /\.(?:is|has)-[a-z0-9-]+/u;
 const stateToken = /^(?:is|has)-[a-z0-9-]+$/u;
 
-export function classProblems(filePath: string, text: string): readonly string[] {
+export function classProblems(filePath: string, text: string): ReadonlyArray<string> {
   const problems: string[] = [];
   if (isHtmlFile(filePath) || isScriptFile(filePath)) {
     for (const match of text.matchAll(/\bclass(?:Name)?="([^"]*)"/gu)) {

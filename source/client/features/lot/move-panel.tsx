@@ -13,23 +13,22 @@ import { enumValue } from '#source/client/enums';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
 import { funnelColumnLabel } from '#source/client/texts/group-labels';
-import { moveLotsTitle } from '#source/client/texts/sentences';
+import { moveLotsTitle } from '#source/client/texts/selection-texts';
 import { funnelColumns } from '#source/domain/funnel';
 
-const MoveFields = lazy(async () =>
-  import('#source/client/features/lot/move-fields').then((module) => ({
-    default: module.MoveFields,
-  })),
-);
+const MoveFields = lazy(async () => {
+  const { MoveFields: shown } = await import('#source/client/features/lot/move-fields');
+  return { default: shown };
+});
 
 export function MovePanel(props: MovePanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const current = props.view.opportunity.funnelColumn;
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => {
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() => {
       const to = enumValue(funnelColumns, formText(form, 'to'));
       if (to == null) {
-        throw new FormError(['column']);
+        return Promise.reject(new FormError(['column']));
       }
       return moveCard(props.view.opportunity.id, { reason: formText(form, 'reason'), to });
     });

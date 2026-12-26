@@ -79,7 +79,7 @@ export function chargesCommission(saleType: SaleType | null): boolean {
   }
 }
 
-export function specificItems(saleType: SaleType): readonly ChecklistItem[] {
+export function specificItems(saleType: SaleType): ReadonlyArray<ChecklistItem> {
   switch (saleType) {
     case SaleType.DIRECT_SALE:
     case SaleType.OPEN_BIDDING:
@@ -113,7 +113,7 @@ export function checklist(saleType: SaleType): ChecklistEntry[] {
 }
 
 export function applicableAnswers(
-  answers: readonly ChecklistAnswer[],
+  answers: ReadonlyArray<ChecklistAnswer>,
   saleType: SaleType | null,
 ): ChecklistAnswer[] {
   const items = new Set<ChecklistItem>(
@@ -122,7 +122,7 @@ export function applicableAnswers(
   return answers.filter((answer) => items.has(answer.item));
 }
 
-export function concernsOf(answers: readonly ChecklistAnswer[]): ChecklistItem[] {
+export function concernsOf(answers: ReadonlyArray<ChecklistAnswer>): ChecklistItem[] {
   const concerns: ChecklistItem[] = [];
   for (const answer of answers) {
     switch (answer.answerStatus) {

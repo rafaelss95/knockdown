@@ -1,17 +1,35 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Field } from '@base-ui/react/field';
 import { Input } from '@base-ui/react/input';
-import { Tooltip } from '#source/client/design-system/tooltip';
+import { LockedControl } from '#source/client/design-system/locked-control';
 import '#source/client/design-system/field.css';
 import '#source/client/design-system/typography.css';
 
 export function TextInput(props: TextInputProps): ReactNode {
   const { field, format } = props;
-  const maximumLength = field.maximumLength ?? format.maximumLength ?? undefined;
-  const clean = (text: string): string => format.clean(text).slice(0, maximumLength);
   const disabledReason = field.disabledReason ?? null;
   const hint = disabledReason ?? field.hint;
-  const input = (
+  return (
+    <Field.Root className="field" disabled={disabledReason != null} name={field.name}>
+      <Field.Label className={field.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
+        {field.label}
+      </Field.Label>
+      <LockedControl
+        disabledReason={disabledReason}
+        name={field.name}
+        value={field.value ?? field.defaultValue ?? ''}
+      >
+        <CleanInput field={field} format={format} />
+      </LockedControl>
+      {hint == null ? null : <Field.Description className="field-hint">{hint}</Field.Description>}
+    </Field.Root>
+  );
+}
+
+function CleanInput({ field, format }: TextInputProps): ReactNode {
+  const maximumLength = field.maximumLength ?? format.maximumLength ?? undefined;
+  const clean = (text: string): string => format.clean(text).slice(0, maximumLength);
+  return (
     <Input
       autoComplete={field.autoComplete}
       className="field-control"
@@ -32,24 +50,6 @@ export function TextInput(props: TextInputProps): ReactNode {
       type={format.type}
       value={field.value == null ? undefined : clean(field.value)}
     />
-  );
-  return (
-    <Field.Root className="field" disabled={disabledReason != null} name={field.name}>
-      <Field.Label className={field.isLabelHidden === true ? 'visually-hidden' : 'field-label'}>
-        {field.label}
-      </Field.Label>
-      {disabledReason == null ? (
-        input
-      ) : (
-        <>
-          <Tooltip label={disabledReason}>
-            <div className="disabled-control">{input}</div>
-          </Tooltip>
-          <input name={field.name} type="hidden" value={field.value ?? field.defaultValue ?? ''} />
-        </>
-      )}
-      {hint == null ? null : <Field.Description className="field-hint">{hint}</Field.Description>}
-    </Field.Root>
   );
 }
 

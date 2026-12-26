@@ -9,10 +9,10 @@ import { exampleGroupName } from '#tests/support/fake';
 const EMAIL_PROBLEM = 'email';
 
 test('reads every field of a form from the body, trimmed', () => {
-  expect(parseNewGroupRequest({ extra: true, name: `  ${exampleGroupName}  ` })).toEqual({
+  expect(parseNewGroupRequest({ extra: true, name: `  ${exampleGroupName}  ` })).toStrictEqual({
     name: exampleGroupName,
   });
-  expect(parseMemberRequest({ email: ' pessoa@exemplo.test ' })).toEqual({
+  expect(parseMemberRequest({ email: ' pessoa@exemplo.test ' })).toStrictEqual({
     email: 'pessoa@exemplo.test',
   });
 });
@@ -32,10 +32,10 @@ test('answers the problem of each field the body leaves empty or too long', () =
 });
 
 test('describes each field of a form for the screens to draw', () => {
-  expect(formFields(groupNameForm)).toEqual([
+  expect(formFields(groupNameForm)).toStrictEqual([
     { isRequired: true, kind: FieldKind.TEXT, maximumLength: maximumGroupNameLength, name: 'name' },
   ]);
-  expect(formFields(memberForm)).toEqual([
+  expect(formFields(memberForm)).toStrictEqual([
     {
       isRequired: true,
       kind: FieldKind.EMAIL,

@@ -26,13 +26,13 @@ test('draws the header, the lead sections, and the table head the screen will sh
     'true',
   );
   expect(container.querySelector('.page-header .page-title')).not.toBeNull();
-  const sizes = [...container.querySelectorAll('.skeleton > .skeleton-bar')].map((bar) =>
-    bar.getAttribute('data-size'),
+  const sizes = [...container.querySelectorAll<HTMLElement>('.skeleton > .skeleton-bar')].map(
+    (bar) => bar.dataset.size,
   );
-  expect(sizes).toEqual([SkeletonSection.PANEL, SkeletonSection.TOOLBAR]);
+  expect(sizes).toStrictEqual([SkeletonSection.PANEL, SkeletonSection.TOOLBAR]);
   expect(container.querySelectorAll('.skeleton-head > .skeleton-bar')).toHaveLength(COLUMN_COUNT);
   expect(container.querySelectorAll('.skeleton-item')).toHaveLength(ROW_COUNT);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('drops the table head when a small screen shows the rows as a form', () => {
@@ -58,5 +58,5 @@ test('draws cards on the card grid when the screen shows cards', () => {
   );
   expect(container.querySelectorAll('.card-grid > .skeleton-card')).toHaveLength(ROW_COUNT);
   expect(container.querySelector('.skeleton-head')).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

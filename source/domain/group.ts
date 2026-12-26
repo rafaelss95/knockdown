@@ -1,12 +1,14 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, nullable, number, object, pipe, readonly } from 'valibot';
+import { enum_, nullable, number, object } from 'valibot';
 import type { Scenario, ScenarioResult } from '#source/domain/scenario';
 import { largestSatisfying } from '#source/domain/bisection';
 import { returnCeiling } from '#source/domain/ceiling';
 import { isPaidBeforeSale } from '#source/domain/cost-line';
 import { TextKind, textLimits } from '#source/domain/field-limits';
+import { listSchema } from '#source/domain/list-schema';
 import { flooredQuotient, splitByWeights, WHOLE_IN_BASIS_POINTS } from '#source/domain/money';
 import { evaluateScenario } from '#source/domain/scenario';
+import { totalOf } from '#source/domain/total';
 
 export const maximumGroupNameLength = textLimits[TextKind.NAME].maximumLength;
 export const MINIMUM_MEMBER_COUNT = 2;
@@ -72,7 +74,7 @@ export function isGroupName(name: string): boolean {
   return trimmed.length > 0 && trimmed.length <= maximumGroupNameLength;
 }
 
-export function groupProblems(members: readonly Member[], mode: ShareMode): GroupProblem[] {
+export function groupProblems(members: ReadonlyArray<Member>, mode: ShareMode): GroupProblem[] {
   const problems: GroupProblem[] = [];
   if (members.length < MINIMUM_MEMBER_COUNT) {
     problems.push(GroupProblem.MEMBER_COUNT);
@@ -89,15 +91,12 @@ export function groupProblems(members: readonly Member[], mode: ShareMode): Grou
   return problems;
 }
 
-export function typedShareGap(members: readonly Member[]): number {
-  const typedTotal = members.reduce(
-    (accumulator, member) => accumulator + (member.typedShareInBasisPoints ?? 0),
-    0,
-  );
+export function typedShareGap(members: ReadonlyArray<Member>): number {
+  const typedTotal = totalOf(members.map((member) => member.typedShareInBasisPoints ?? 0));
   return WHOLE_IN_BASIS_POINTS - typedTotal;
 }
 
-export function shareWeights(members: readonly Member[], mode: ShareMode): number[] | null {
+export function shareWeights(members: ReadonlyArray<Member>, mode: ShareMode): number[] | null {
   switch (mode) {
     case ShareMode.EQUAL:
       return members.map(() => 1);
@@ -108,15 +107,15 @@ export function shareWeights(members: readonly Member[], mode: ShareMode): numbe
   }
 }
 
-function sharesInBasisPoints(weights: readonly number[]): number[] {
+function sharesInBasisPoints(weights: ReadonlyArray<number>): number[] {
   return splitByWeights(WHOLE_IN_BASIS_POINTS, weights);
 }
 
 export function pocketCeiling(
-  members: readonly Member[],
-  weights: readonly number[],
+  members: ReadonlyArray<Member>,
+  weights: ReadonlyArray<number>,
 ): number | null {
-  const totalWeight = sum(weights);
+  const totalWeight = totalOf(weights);
   let ceiling: number | null = null;
   for (const [index, member] of members.entries()) {
     const weight = weights[index] ?? 0;
@@ -135,12 +134,15 @@ export function pocketCeiling(
   return ceiling;
 }
 
-export function limitingMembers(members: readonly Member[], weights: readonly number[]): number[] {
+export function limitingMembers(
+  members: ReadonlyArray<Member>,
+  weights: ReadonlyArray<number>,
+): number[] {
   const ceiling = pocketCeiling(members, weights);
   if (ceiling == null) {
     return [];
   }
-  const totalWeight = BigInt(sum(weights));
+  const totalWeight = BigInt(totalOf(weights));
   const limiting: number[] = [];
   for (const [index, member] of members.entries()) {
     const weight = BigInt(weights[index] ?? 0);
@@ -157,8 +159,8 @@ export function limitingMembers(members: readonly Member[], weights: readonly nu
 
 export function pocketBidLimit(
   scenario: Scenario,
-  members: readonly Member[],
-  weights: readonly number[],
+  members: ReadonlyArray<Member>,
+  weights: ReadonlyArray<number>,
 ): number | null {
   const ceiling = pocketCeiling(members, weights);
   if (ceiling == null) {
@@ -172,11 +174,11 @@ export function pocketBidLimit(
 export function groupPlan(
   scenario: Scenario,
   bidInCents: number,
-  members: readonly Member[],
+  members: ReadonlyArray<Member>,
   mode: ShareMode,
 ): GroupPlan | null {
   const weights = shareWeights(members, mode);
-  const result = evaluateScenario(scenario, bidInCents).result;
+  const { result } = evaluateScenario(scenario, bidInCents);
   if (weights == null || result == null) {
     return null;
   }
@@ -196,8 +198,8 @@ export function groupPlan(
 function memberPlans(
   scenario: Scenario,
   result: ScenarioResult,
-  members: readonly Member[],
-  weights: readonly number[],
+  members: ReadonlyArray<Member>,
+  weights: ReadonlyArray<number>,
 ): MemberPlan[] {
   const bidShares = splitByWeights(result.bidInCents, weights);
   const profitShares = splitByWeights(result.profitInCents, weights);
@@ -226,13 +228,13 @@ function memberPlans(
 
 function fitsEveryPocket(
   result: ScenarioResult | null,
-  members: readonly Member[],
-  weights: readonly number[],
+  members: ReadonlyArray<Member>,
+  weights: ReadonlyArray<number>,
 ): boolean {
   if (result == null) {
     return false;
   }
-  const totalWeight = BigInt(sum(weights));
+  const totalWeight = BigInt(totalOf(weights));
   const cash = BigInt(result.cashBeforeSaleInCents);
   return members.every(
     (member, index) =>
@@ -258,7 +260,7 @@ function lowerLimit(returnLimit: number | null, pocketLimit: number | null): num
   return Math.min(returnLimit, pocketLimit);
 }
 
-function weightsFrom(values: readonly (number | null)[]): number[] | null {
+function weightsFrom(values: ReadonlyArray<number | null>): number[] | null {
   const weights: number[] = [];
   for (const weight of values) {
     if (weight == null || weight < 0) {
@@ -266,17 +268,13 @@ function weightsFrom(values: readonly (number | null)[]): number[] | null {
     }
     weights.push(weight);
   }
-  return sum(weights) > 0 ? weights : null;
+  return totalOf(weights) > 0 ? weights : null;
 }
 
-function hasEveryContribution(members: readonly Member[]): boolean {
+function hasEveryContribution(members: ReadonlyArray<Member>): boolean {
   return members.every(
     (member) => member.maximumContributionInCents != null && member.maximumContributionInCents > 0,
   );
-}
-
-function sum(values: readonly number[]): number {
-  return values.reduce((accumulator, item) => accumulator + item, 0);
 }
 
 const memberPlanSchema = object({
@@ -288,11 +286,11 @@ const memberPlanSchema = object({
 export const groupPlanSchema = object({
   bindingLimit: enum_(BindingLimit),
   groupBidCeilingInCents: nullable(number()),
-  limitingMemberIndexes: pipe(array(number()), readonly()),
-  members: pipe(array(memberPlanSchema), readonly()),
+  limitingMemberIndexes: listSchema(number()),
+  members: listSchema(memberPlanSchema),
   pocketBidLimitInCents: nullable(number()),
   pocketCeilingInCents: nullable(number()),
-  sharesInBasisPoints: pipe(array(number()), readonly()),
+  sharesInBasisPoints: listSchema(number()),
 });
 
 export type Member = {

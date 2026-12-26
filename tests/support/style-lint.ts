@@ -13,17 +13,20 @@ export async function fixedStyle(code: string): Promise<string> {
 async function styleWarnings(
   code: string,
   sheet: string = SAMPLE_SHEET,
-): Promise<readonly stylelint.Warning[]> {
+): Promise<ReadonlyArray<stylelint.Warning>> {
   const outcome = await lintStyle(code, sheet, false);
   return outcome.results.flatMap((result) => result.warnings);
 }
 
-export async function ruleMessages(code: string, rule: string): Promise<readonly string[]> {
+export async function ruleMessages(code: string, rule: string): Promise<ReadonlyArray<string>> {
   const warnings = await styleWarnings(code);
   return warnings.flatMap((warning) => (warning.rule === rule ? [warning.text] : []));
 }
 
-export async function styleRulesBroken(code: string, sheet?: string): Promise<readonly string[]> {
+export async function styleRulesBroken(
+  code: string,
+  sheet?: string,
+): Promise<ReadonlyArray<string>> {
   const warnings = await styleWarnings(code, sheet);
   return [...new Set(warnings.map((warning) => warning.rule))].toSorted();
 }

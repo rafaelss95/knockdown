@@ -11,7 +11,7 @@ const skippedNames = new Set([
   'node_modules',
 ]);
 
-function collectRelativePaths(root: string, prefix: string): readonly string[] {
+function collectRelativePaths(root: string, prefix: string): ReadonlyArray<string> {
   const collected: string[] = [];
   for (const entry of readdirSync(join(root, prefix), { encoding: 'utf8', withFileTypes: true })) {
     if (skippedNames.has(entry.name)) {
@@ -27,7 +27,7 @@ function collectRelativePaths(root: string, prefix: string): readonly string[] {
   return collected;
 }
 
-export function listFiles(root: string): readonly string[] {
+export function listFiles(root: string): ReadonlyArray<string> {
   const found: string[] = [];
   for (const relativePath of collectRelativePaths(root, '')) {
     const fullPath = join(root, relativePath);

@@ -45,7 +45,7 @@ test('writes paragraphs and inline text on the type scale', () => {
   expect(text).toHaveAttribute('data-numeric', 'true');
   expect(text).toHaveAttribute('data-wrap', 'none');
   expect(text).toHaveAttribute('data-visibility', 'reader');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('ranks headings from the page title down and gives them a semibold default', () => {

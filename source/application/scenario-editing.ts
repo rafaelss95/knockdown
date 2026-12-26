@@ -1,17 +1,27 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, intersect, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { enum_, intersect, nullable, number, object, string } from 'valibot';
 import type { LotAnalysis } from '#source/application/analysis';
 import type { DetailEntries } from '#source/application/audit';
 import type {
-  Opportunity,
-  Person,
   Ports,
   SaleTermsVersion,
+  CheckedSaleTerms,
+  StoredComparable,
+} from '#source/application/ports';
+import type {
+  Opportunity,
+  Person,
   StoredCostLine,
   StoredInputs,
-} from '#source/application/ports';
+  Bid,
+  Activity,
+  LotVersion,
+} from '#source/application/stored-records';
+import type { DecisionView } from '#source/application/votes';
+import type { AfterAuctionEntry } from '#source/domain/after-auction';
 import type { CostLine } from '#source/domain/cost-line';
-import type { UpcomingStage } from '#source/domain/sale-terms';
+import type { ApprovedAmount } from '#source/domain/decision';
+import type { UpcomingStage, Occupancy } from '#source/domain/sale-terms';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireOpportunity } from '#source/application/access';
 import { analyzeOpportunity, lotAnalysisSchema } from '#source/application/analysis';
@@ -26,7 +36,7 @@ import {
   lotVersionSchema,
   opportunitySchema,
   personSchema,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import { ValidationError } from '#source/application/validation-error';
 import { approvedCeiling, decisionViews, decisionViewSchema } from '#source/application/votes';
 import { ActivityKind } from '#source/domain/activity';
@@ -43,6 +53,7 @@ import { canItemize } from '#source/domain/cost-line';
 import { approvedAmountSchema } from '#source/domain/decision';
 import { evidenceProblem } from '#source/domain/evidence';
 import { isActiveColumn } from '#source/domain/funnel';
+import { listSchema } from '#source/domain/list-schema';
 import { areaOf } from '#source/domain/lot';
 import { lotLock, lotLockSchema } from '#source/domain/lot-edit';
 import { lotPhotos, lotPhotoSchema, photoCandidates } from '#source/domain/lot-photo';
@@ -61,68 +72,95 @@ export async function showLot(
   opportunityId: string,
 ): Promise<LotView> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
-  const [
-    activities,
-    amountApproved,
-    analysis,
-    bids,
-    comparables,
-    decisions,
-    history,
-    people,
-    checkedTerms,
-    versions,
-  ] = await Promise.all([
-    ports.activities.forOpportunity(opportunity.id),
-    approvedCeiling(ports, opportunity),
-    analyzeOpportunity(ports, opportunity, actor.id, null),
-    ports.bids.forOpportunity(opportunity.id),
-    ports.comparables.forOpportunity(opportunity.id),
-    decisionViews(ports, opportunity),
-    ports.saleTerms.history(opportunity.id),
-    ports.groups.members(opportunity.groupId),
-    ports.saleTerms.checked(opportunity.id),
-    ports.opportunities.versions(opportunity.id),
-  ]);
+  const { lot } = opportunity;
+  const { analysis, bids, checkedTerms, comparables, history, ...shown } = await viewedRecords(
+    ports,
+    opportunity,
+    actor.id,
+  );
   const saleTerms = checkedTerms?.terms ?? emptySaleTerms();
   const won = bids.findLast((bid) => bid.progressStatus === BidProgressStatus.WON) ?? null;
   const acquisitionYear = won == null ? null : new Date(won.updatedAt).getUTCFullYear();
   return {
-    activities,
-    afterAuction:
-      won == null
-        ? null
-        : afterAuctionSteps({
-            hasLease: opportunity.recordReading.flags.includes(RecordFlag.LEASE),
-            occupancy: saleTerms.occupancy,
-            saleType: opportunity.lot.saleType,
-            wonAt: won.updatedAt,
-          }),
+    ...shown,
+    afterAuction: won == null ? null : stepsAfter(won, opportunity, saleTerms.occupancy),
     analysis,
-    approvedCeiling: amountApproved,
     bids: bids.map((bid) => bidView(bid)),
     clashingLots: await clashingLots(ports, opportunity, analysis.upcomingStage),
     comparableSummary: comparableSummary(
       comparables.map((entry) => entry.comparable),
-      areaOf(opportunity.lot),
+      areaOf(lot),
     ),
     comparables: comparables.map((entry) => ({
       comparable: entry.comparable,
       id: entry.id,
       pricePerSquareMeterInCents: pricePerSquareMeter(entry.comparable),
     })),
-    debtGroups: debtGroups(analysis.debts, acquisitionYear, opportunity.lot.saleType),
-    decisions,
-    lock: lotLock(opportunity.lot),
+    debtGroups: debtGroups(analysis.debts, acquisitionYear, lot.saleType),
+    lock: lotLock(lot),
     opportunity,
-    people,
-    photoCandidates: photoCandidates(opportunity.lot, opportunity.createdAt),
-    photos: lotPhotos(opportunity.lot, opportunity.createdAt),
+    photoCandidates: photoCandidates(lot, opportunity.createdAt),
+    photos: lotPhotos(lot, opportunity.createdAt),
     saleTerms,
     saleTermsHistory: changedVersions(history),
     today: auctionDateOf(ports.clock()),
+  };
+}
+
+async function viewedRecords(
+  ports: Ports,
+  opportunity: Opportunity,
+  actorId: string,
+): Promise<ViewedRecords> {
+  const { groupId, id } = opportunity;
+  const [
+    activities,
+    amountApproved,
+    analysis,
+    bids,
+    checkedTerms,
+    comparables,
+    decisions,
+    history,
+    people,
+    versions,
+  ] = await Promise.all([
+    ports.activities.forOpportunity(id),
+    approvedCeiling(ports, opportunity),
+    analyzeOpportunity(ports, opportunity, actorId, null),
+    ports.bids.forOpportunity(id),
+    ports.saleTerms.checked(id),
+    ports.comparables.forOpportunity(id),
+    decisionViews(ports, opportunity),
+    ports.saleTerms.history(id),
+    ports.groups.members(groupId),
+    ports.opportunities.versions(id),
+  ]);
+  return {
+    activities,
+    analysis,
+    approvedCeiling: amountApproved,
+    bids,
+    checkedTerms,
+    comparables,
+    decisions,
+    history,
+    people,
     versions,
   };
+}
+
+function stepsAfter(
+  won: Bid,
+  { lot, recordReading }: Opportunity,
+  occupancy: Occupancy,
+): ReadonlyArray<AfterAuctionEntry> {
+  return afterAuctionSteps({
+    hasLease: recordReading.flags.includes(RecordFlag.LEASE),
+    occupancy,
+    saleType: lot.saleType,
+    wonAt: won.updatedAt,
+  });
 }
 
 export async function simulateBid(
@@ -135,7 +173,7 @@ export async function simulateBid(
   return analyzeOpportunity(ports, opportunity, actor.id, requestedBidInCents);
 }
 
-function changedVersions(history: readonly SaleTermsVersion[]): readonly SaleTermsChange[] {
+function changedVersions(history: ReadonlyArray<SaleTermsVersion>): ReadonlyArray<SaleTermsChange> {
   const changes: SaleTermsChange[] = [];
   let previous = emptySaleTerms();
   for (const version of history) {
@@ -189,13 +227,17 @@ export async function saveScenarioInputs(
   const now = ports.clock();
   await ports.scenarios.saveInputs(opportunity.id, inputs, { at: now, by: actor.id });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.SCENARIO_CHANGED, now, {
-      monthsToSale: inputs.monthsToSale,
-      plannedBidInCents: inputs.plannedBidInCents,
-      salePriceEvidence: inputs.salePriceEvidence.evidenceClass,
-      salePriceInCents: inputs.salePriceInCents,
-      salePriceSource: inputs.salePriceEvidence.source,
-      targetProfitInCents: inputs.targetProfitInCents,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: {
+        monthsToSale: inputs.monthsToSale,
+        plannedBidInCents: inputs.plannedBidInCents,
+        salePriceEvidence: inputs.salePriceEvidence.evidenceClass,
+        salePriceInCents: inputs.salePriceInCents,
+        salePriceSource: inputs.salePriceEvidence.source,
+        targetProfitInCents: inputs.targetProfitInCents,
+      },
+      kind: ActivityKind.SCENARIO_CHANGED,
     }),
   );
   return settleOpportunity(ports, opportunity);
@@ -205,8 +247,7 @@ export async function saveCostLine(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  line: CostLine,
-  costLineId: string | null,
+  { costLineId, line }: CostLineSave,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const problems = costLineProblems(line);
@@ -221,7 +262,11 @@ export async function saveCostLine(
   const now = ports.clock();
   await ports.scenarios.saveCostLine(opportunity.id, saved, { at: now, by: actor.id });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.COST_LINE_SAVED, now, costLineEntries(saved)),
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: costLineEntries(saved),
+      kind: ActivityKind.COST_LINE_SAVED,
+    }),
   );
   return settleOpportunity(ports, opportunity);
 }
@@ -241,13 +286,11 @@ export async function removeCostLine(
   const now = ports.clock();
   await ports.scenarios.removeCostLine(opportunity.id, costLineId, { at: now, by: actor.id });
   await ports.activities.add(
-    memberActivity(
-      actor,
-      opportunity,
-      ActivityKind.COST_LINE_REMOVED,
-      now,
-      costLineEntries(removed),
-    ),
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: costLineEntries(removed),
+      kind: ActivityKind.COST_LINE_REMOVED,
+    }),
   );
   return settleOpportunity(ports, opportunity);
 }
@@ -307,30 +350,30 @@ const pricedComparableSchema = object({
 });
 const saleTermsChangeSchema = object({
   authorName: string(),
-  changedParts: pipe(array(enum_(SaleTermsPart)), readonly()),
+  changedParts: listSchema(enum_(SaleTermsPart)),
   createdAt: string(),
   terms: saleTermsSchema,
 });
 export const lotViewSchema = object({
-  activities: pipe(array(activitySchema), readonly()),
-  afterAuction: nullable(pipe(array(afterAuctionEntrySchema), readonly())),
+  activities: listSchema(activitySchema),
+  afterAuction: nullable(listSchema(afterAuctionEntrySchema)),
   analysis: lotAnalysisSchema,
   approvedCeiling: nullable(approvedAmountSchema),
-  bids: pipe(array(intersect([bidSchema, bidVerdictSchema])), readonly()),
-  clashingLots: pipe(array(clashingLotSchema), readonly()),
+  bids: listSchema(intersect([bidSchema, bidVerdictSchema])),
+  clashingLots: listSchema(clashingLotSchema),
   comparableSummary: nullable(comparableSummarySchema),
-  comparables: pipe(array(pricedComparableSchema), readonly()),
-  debtGroups: pipe(array(debtGroupViewSchema), readonly()),
-  decisions: pipe(array(decisionViewSchema), readonly()),
+  comparables: listSchema(pricedComparableSchema),
+  debtGroups: listSchema(debtGroupViewSchema),
+  decisions: listSchema(decisionViewSchema),
   lock: lotLockSchema,
   opportunity: opportunitySchema,
-  people: pipe(array(personSchema), readonly()),
-  photoCandidates: pipe(array(lotPhotoSchema), readonly()),
-  photos: pipe(array(lotPhotoSchema), readonly()),
+  people: listSchema(personSchema),
+  photoCandidates: listSchema(lotPhotoSchema),
+  photos: listSchema(lotPhotoSchema),
   saleTerms: saleTermsSchema,
-  saleTermsHistory: pipe(array(saleTermsChangeSchema), readonly()),
+  saleTermsHistory: listSchema(saleTermsChangeSchema),
   today: string(),
-  versions: pipe(array(lotVersionSchema), readonly()),
+  versions: listSchema(lotVersionSchema),
 });
 
 type ClashingLot = InferOutput<typeof clashingLotSchema>;
@@ -338,3 +381,18 @@ type ClashingLot = InferOutput<typeof clashingLotSchema>;
 export type LotView = InferOutput<typeof lotViewSchema>;
 
 export type SaleTermsChange = InferOutput<typeof saleTermsChangeSchema>;
+
+type CostLineSave = { costLineId: string | null; line: CostLine };
+
+type ViewedRecords = {
+  activities: ReadonlyArray<Activity>;
+  analysis: LotAnalysis;
+  approvedCeiling: ApprovedAmount | null;
+  bids: ReadonlyArray<Bid>;
+  checkedTerms: CheckedSaleTerms | null;
+  comparables: ReadonlyArray<StoredComparable>;
+  decisions: ReadonlyArray<DecisionView>;
+  history: ReadonlyArray<SaleTermsVersion>;
+  people: ReadonlyArray<Person>;
+  versions: ReadonlyArray<LotVersion>;
+};

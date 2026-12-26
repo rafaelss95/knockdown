@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, nullable, number, object, pipe, readonly } from 'valibot';
-import type { Person, Ports } from '#source/application/ports';
+import { enum_, nullable, number, object } from 'valibot';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import type { Member, ShareMode } from '#source/domain/group';
 import { requireOpportunity } from '#source/application/access';
 import { opportunityScenario } from '#source/application/analysis';
@@ -12,6 +13,7 @@ import {
   groupProblems,
   MemberRole,
 } from '#source/domain/group';
+import { listSchema } from '#source/domain/list-schema';
 import { isShareInBasisPoints } from '#source/domain/money';
 
 export async function simulateGroup(
@@ -45,13 +47,13 @@ export async function simulateGroup(
 export const simulatedGroupSchema = object({
   bidInCents: number(),
   plan: nullable(groupPlanSchema),
-  problems: pipe(array(enum_(GroupProblem)), readonly()),
+  problems: listSchema(enum_(GroupProblem)),
 });
 
 export type GroupSimulation = {
-  contributionsInCents: readonly number[];
+  contributionsInCents: ReadonlyArray<number>;
   shareMode: ShareMode;
-  typedSharesInBasisPoints: readonly (number | null)[];
+  typedSharesInBasisPoints: ReadonlyArray<number | null>;
 };
 
 export type SimulatedGroup = InferOutput<typeof simulatedGroupSchema>;

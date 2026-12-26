@@ -1,41 +1,36 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { Tooltip } from '#source/client/design-system/tooltip';
+import { LockedControl } from '#source/client/design-system/locked-control';
 import '#source/client/design-system/field.css';
 
 export function TextAreaField(props: TextAreaFieldProps): ReactNode {
   const id = useId();
   const disabledReason = props.disabledReason ?? null;
   const hint = disabledReason ?? props.hint;
-  const control = (
-    <textarea
-      className="field-area field-control"
-      defaultValue={props.value == null ? (props.defaultValue ?? undefined) : undefined}
-      disabled={disabledReason != null}
-      id={id}
-      maxLength={props.maximumLength}
-      name={disabledReason == null ? props.name : undefined}
-      onChange={(event) => props.onChange?.(event.currentTarget.value)}
-      required={props.isRequired}
-      rows={props.rowCount}
-      value={props.value ?? undefined}
-    />
-  );
+  const defaultValue = props.defaultValue ?? undefined;
   return (
     <div className="field">
       <label className="field-label" htmlFor={id}>
         {props.label}
       </label>
-      {disabledReason == null ? (
-        control
-      ) : (
-        <>
-          <Tooltip label={disabledReason}>
-            <div className="disabled-control">{control}</div>
-          </Tooltip>
-          <input name={props.name} type="hidden" value={props.value ?? props.defaultValue ?? ''} />
-        </>
-      )}
+      <LockedControl
+        disabledReason={disabledReason}
+        name={props.name}
+        value={props.value ?? defaultValue ?? ''}
+      >
+        <textarea
+          className="field-area field-control"
+          defaultValue={props.value == null ? defaultValue : undefined}
+          disabled={disabledReason != null}
+          id={id}
+          maxLength={props.maximumLength}
+          name={disabledReason == null ? props.name : undefined}
+          onChange={(event) => props.onChange?.(event.currentTarget.value)}
+          required={props.isRequired}
+          rows={props.rowCount}
+          value={props.value}
+        />
+      </LockedControl>
       {hint == null ? null : <p className="field-hint">{hint}</p>}
     </div>
   );

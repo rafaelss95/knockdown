@@ -3,7 +3,7 @@ import type {
   GroupAssumptions,
   StoredCostLine,
   StoredScenario,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import type { Evidence } from '#source/domain/evidence';
 import type { Lot } from '#source/domain/lot';
 import {
@@ -27,6 +27,20 @@ import { Occupancy } from '#source/domain/sale-terms';
 
 const AMOUNT_PROBLEM = 'amount';
 const CITY_PRICE_PROBLEM = 'city-price';
+const assumptionNames = {
+  [TemplateItem.AUCTIONEER_COMMISSION]: 'auctioneerCommissionInBasisPoints',
+  [TemplateItem.BROKERAGE]: 'brokerageInBasisPoints',
+  [TemplateItem.CONDOMINIUM_FEE]: 'condominiumFeePerMonthInCents',
+  [TemplateItem.DEED_AND_REGISTRATION]: 'deedAndRegistrationInCents',
+  [TemplateItem.DOCUMENTS]: 'documentsInCents',
+  [TemplateItem.EVICTION]: 'evictionInCents',
+  [TemplateItem.EVICTION_FEES]: 'evictionFeesInCents',
+  [TemplateItem.INCOME_TAX]: 'incomeTaxInBasisPoints',
+  [TemplateItem.LEGAL_ADVISORY]: 'legalAdvisoryInBasisPoints',
+  [TemplateItem.MUNICIPAL_PROPERTY_TAX]: 'municipalPropertyTaxPerMonthInCents',
+  [TemplateItem.PROPERTY_TRANSFER_TAX]: 'propertyTransferTaxInBasisPoints',
+  [TemplateItem.RENOVATION]: 'renovationInCents',
+} as const;
 const percentageAssumptions = [
   'appraisalShareInBasisPoints',
   'auctioneerCommissionInBasisPoints',
@@ -35,7 +49,7 @@ const percentageAssumptions = [
   'legalAdvisoryInBasisPoints',
   'propertyTransferTaxInBasisPoints',
   'targetReturnInBasisPoints',
-] as const satisfies readonly (keyof GroupAssumptions)[];
+] as const satisfies ReadonlyArray<keyof GroupAssumptions>;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const statePattern = /^[A-Z]{2}$/u;
 export const DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS = 500;
@@ -201,30 +215,27 @@ function estimatedSalePriceOf(lot: Lot, assumptions: GroupAssumptions): AssumedV
   return lowest;
 }
 
-function cityPriceOf(lot: Lot, cityPrices: readonly CityPrice[]): CityPrice | null {
+function cityPriceOf(lot: Lot, cityPrices: ReadonlyArray<CityPrice>): CityPrice | null {
   if (cityPrices.length === 0) {
     return null;
   }
   const city = normalizedPlaceName(lot.city ?? '');
+  const neighborhood = normalizedPlaceName(lot.neighborhood);
   if (city.length === 0) {
     return null;
   }
-  const neighborhood = normalizedPlaceName(lot.neighborhood);
-  let cityWide: CityPrice | null = null;
-  for (const price of cityPrices) {
-    if (price.state !== lot.state || normalizedPlaceName(price.city) !== city) {
-      continue;
-    }
-    const priceNeighborhood = normalizedPlaceName(price.neighborhood);
-    if (priceNeighborhood.length === 0) {
-      cityWide ??= price;
-      continue;
-    }
-    if (neighborhood.length > 0 && priceNeighborhood === neighborhood) {
-      return price;
-    }
-  }
-  return cityWide;
+  const prices = cityPrices.filter(
+    (price) => price.state === lot.state && normalizedPlaceName(price.city) === city,
+  );
+  const ownPrice = neighborhood.length === 0 ? null : priceOfNeighborhood(prices, neighborhood);
+  return ownPrice ?? priceOfNeighborhood(prices, '');
+}
+
+function priceOfNeighborhood(
+  prices: ReadonlyArray<CityPrice>,
+  neighborhood: string,
+): CityPrice | null {
+  return prices.find((price) => normalizedPlaceName(price.neighborhood) === neighborhood) ?? null;
 }
 
 function areaAmount(perSquareMeterInCents: number, lot: Lot): number | null {
@@ -267,30 +278,12 @@ function defaultParameter(item: TemplateItem, facts: LineFacts): AssumedValue | 
 }
 
 function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
-  const { lot } = facts;
-  switch (item) {
-    case TemplateItem.AUCTIONEER_COMMISSION:
-      return chargesCommission(lot.saleType) ? systemDefaults.auctioneerCommissionInBasisPoints : 0;
-    case TemplateItem.CONDOMINIUM_FEE:
-      return isApartment(lot.kind) ? systemDefaults.condominiumFeePerMonthInCents : 0;
-    case TemplateItem.RENOVATION: {
-      const perSquareMeterInCents = systemDefaults.renovationPerSquareMeterInCents;
-      if (!usesUrbanAreaPrices(lot.kind)) {
-        return 0;
-      }
-      return perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
-    }
-    case TemplateItem.BROKERAGE:
-    case TemplateItem.DEED_AND_REGISTRATION:
-    case TemplateItem.DOCUMENTS:
-    case TemplateItem.EVICTION:
-    case TemplateItem.EVICTION_FEES:
-    case TemplateItem.INCOME_TAX:
-    case TemplateItem.LEGAL_ADVISORY:
-    case TemplateItem.MUNICIPAL_PROPERTY_TAX:
-    case TemplateItem.PROPERTY_TRANSFER_TAX:
-      return assumedParameter(systemDefaults, item, facts);
-  }
+  const { kind, saleType } = facts.lot;
+  const isFree =
+    (item === TemplateItem.AUCTIONEER_COMMISSION && !chargesCommission(saleType)) ||
+    (item === TemplateItem.CONDOMINIUM_FEE && !isApartment(kind)) ||
+    (item === TemplateItem.RENOVATION && !usesUrbanAreaPrices(kind));
+  return isFree ? 0 : assumedParameter(systemDefaults, item, facts);
 }
 
 function templateItemOf(line: StoredCostLine): TemplateItem | null {
@@ -309,38 +302,19 @@ function assumedParameter(
   facts: LineFacts,
 ): number | null {
   const isVacant = facts.occupancy === Occupancy.VACANT;
-  switch (item) {
-    case TemplateItem.AUCTIONEER_COMMISSION:
-      return assumptions.auctioneerCommissionInBasisPoints;
-    case TemplateItem.BROKERAGE:
-      return assumptions.brokerageInBasisPoints;
-    case TemplateItem.CONDOMINIUM_FEE:
-      return assumptions.condominiumFeePerMonthInCents;
-    case TemplateItem.DEED_AND_REGISTRATION:
-      return assumptions.deedAndRegistrationInCents;
-    case TemplateItem.DOCUMENTS:
-      return assumptions.documentsInCents;
-    case TemplateItem.EVICTION:
-      return isVacant ? 0 : assumptions.evictionInCents;
-    case TemplateItem.EVICTION_FEES:
-      return isVacant ? 0 : assumptions.evictionFeesInCents;
-    case TemplateItem.INCOME_TAX:
-      return assumptions.incomeTaxInBasisPoints;
-    case TemplateItem.LEGAL_ADVISORY:
-      return assumptions.legalAdvisoryInBasisPoints;
-    case TemplateItem.MUNICIPAL_PROPERTY_TAX:
-      return assumptions.municipalPropertyTaxPerMonthInCents;
-    case TemplateItem.PROPERTY_TRANSFER_TAX:
-      return assumptions.propertyTransferTaxInBasisPoints;
-    case TemplateItem.RENOVATION: {
-      const perSquareMeterInCents = usesUrbanAreaPrices(facts.lot.kind)
-        ? assumptions.renovationPerSquareMeterInCents
-        : null;
-      const byArea =
-        perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, facts.lot);
-      return byArea ?? assumptions.renovationInCents;
-    }
+  if (isVacant && (item === TemplateItem.EVICTION || item === TemplateItem.EVICTION_FEES)) {
+    return 0;
   }
+  const ownAmount =
+    item === TemplateItem.RENOVATION && usesUrbanAreaPrices(facts.lot.kind)
+      ? renovationAmount(assumptions, facts.lot)
+      : null;
+  return ownAmount ?? assumptions[assumptionNames[item]];
+}
+
+function renovationAmount(assumptions: GroupAssumptions, lot: Lot): number | null {
+  const perSquareMeterInCents = assumptions.renovationPerSquareMeterInCents;
+  return perSquareMeterInCents == null ? null : areaAmount(perSquareMeterInCents, lot);
 }
 
 function assumedEvidence(isDefault: boolean): Evidence {

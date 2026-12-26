@@ -6,36 +6,36 @@ import { useInfiniteList } from '#source/client/design-system/infinite-list';
 const PAGE_COUNT = 2;
 
 function sourceOf(
-  firstItems: readonly string[],
-  load: () => Promise<readonly string[]>,
+  firstItems: ReadonlyArray<string>,
+  load: () => Promise<ReadonlyArray<string>>,
 ): InfiniteSource<string> {
   return { firstItems, firstPageNumber: 1, load, pageCount: PAGE_COUNT };
 }
 
 test('adds the next page to the items and stops at the last page', async () => {
-  const source = sourceOf(['first'], async () => ['second']);
+  const source = sourceOf(['first'], () => Promise.resolve(['second']));
   const list = renderHook(useInfiniteList<string>, { initialProps: source });
   expect(list.result.current.hasMore).toBe(true);
   await list.result.current.handleReached();
   await waitFor(() => {
-    expect(list.result.current.items).toEqual(['first', 'second']);
+    expect(list.result.current.items).toStrictEqual(['first', 'second']);
   });
   expect(list.result.current.hasMore).toBe(false);
   expect(list.result.current.isLoading).toBe(false);
 });
 
 test('drops a page that arrives after the first items changed', async () => {
-  const late = Promise.withResolvers<readonly string[]>();
+  const late = Promise.withResolvers<ReadonlyArray<string>>();
   const list = renderHook(useInfiniteList<string>, {
-    initialProps: sourceOf(['old'], async () => late.promise),
+    initialProps: sourceOf(['old'], () => late.promise),
   });
   const reached = list.result.current.handleReached();
-  list.rerender(sourceOf(['new'], async () => ['next']));
+  list.rerender(sourceOf(['new'], () => Promise.resolve(['next'])));
   late.resolve(['late']);
   await reached;
   await waitFor(() => {
     expect(list.result.current.isLoading).toBe(false);
   });
-  expect(list.result.current.items).toEqual(['new']);
+  expect(list.result.current.items).toStrictEqual(['new']);
   expect(list.result.current.hasMore).toBe(true);
 });

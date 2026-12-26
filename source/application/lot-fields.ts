@@ -1,4 +1,5 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import type { Evidence } from '#source/domain/evidence';
 import type { LotField, LotFieldValue } from '#source/domain/lot';
 import { requireOpportunity } from '#source/application/access';
@@ -13,9 +14,7 @@ export async function recordLotField(
   ports: Ports,
   actor: Person,
   opportunityId: string,
-  field: LotField,
-  value: LotFieldValue,
-  evidence: Evidence,
+  { evidence, field, value }: FieldRecord,
 ): Promise<Opportunity> {
   const opportunity = await requireOpportunity(ports, actor.id, opportunityId);
   const cleaned = { evidenceClass: evidence.evidenceClass, source: evidence.source.trim() };
@@ -38,7 +37,13 @@ export async function recordLotField(
     value,
   });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.LOT_CHANGED, now, { fields: field }),
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: { fields: field },
+      kind: ActivityKind.LOT_CHANGED,
+    }),
   );
   return settleOpportunity(ports, updated);
 }
+
+type FieldRecord = { evidence: Evidence; field: LotField; value: LotFieldValue };

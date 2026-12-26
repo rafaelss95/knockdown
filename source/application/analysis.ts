@@ -1,9 +1,14 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, enum_, nullable, number, object, pipe, readonly, union } from 'valibot';
-import type { PricedRecords } from '#source/application/lot-judgment';
+import { boolean, enum_, nullable, number, object, union } from 'valibot';
+import type { PricedRecords, LotJudgment } from '#source/application/lot-judgment';
 import type { LotRecords } from '#source/application/lot-records';
-import type { Opportunity, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, DealMember } from '#source/application/stored-records';
+import type { BreakEvenPoints } from '#source/domain/ceiling';
+import type { ShareMode, GroupPlan } from '#source/domain/group';
 import type { NeighborhoodBenchmarks } from '#source/domain/neighborhood';
+import type { CaseRow } from '#source/domain/scenario-cases';
+import type { SensitivityRow } from '#source/domain/sensitivity';
 import { usesDefaultTarget } from '#source/application/assumptions';
 import {
   AnalysisDepth,
@@ -19,7 +24,7 @@ import {
   storedDebtSchema,
   storedReviewSchema,
   storedScenarioSchema,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import { breakEvenPoints, breakEvenPointsSchema, returnCeiling } from '#source/domain/ceiling';
 import { costLineSchema } from '#source/domain/cost-line';
 import {
@@ -29,6 +34,7 @@ import {
   ChecklistItem,
 } from '#source/domain/diligence';
 import { groupPlan, groupPlanSchema, GroupProblem, typedShareGap } from '#source/domain/group';
+import { listSchema } from '#source/domain/list-schema';
 import { fieldViews, fieldViewSchema } from '#source/domain/lot-evidence';
 import {
   compareWithNeighborhood,
@@ -93,91 +99,123 @@ function analyzeRecords(
 ): LotAnalysis {
   const { debts, members } = records;
   const judged = judgeRecords(opportunity, records, requestedBidInCents, AnalysisDepth.FULL);
-  const { bidInCents, evaluation, scenario } = judged;
+  const { bidInCents, evaluation } = judged;
   const fields = fieldViews(records.versions, records.fieldRecords);
   const work = openWork(opportunity, records, judged, fields);
   const comparison = compareWithNeighborhood(opportunity.lot, benchmarks);
-  const planMembers = domainMembers(members);
-  const hasDeal = members.length > 0;
-  const plan = hasDeal ? groupPlan(scenario, bidInCents, planMembers, opportunity.shareMode) : null;
-  const returnLimit = returnCeiling(scenario);
   return {
-    annualizedReturnInBasisPoints: annualizedReturn(
-      evaluation.result?.returnOnTotalCostInBasisPoints ?? null,
-      scenario.monthsToSale,
-    ),
+    ...sharedNumbers(judged, members, opportunity.shareMode),
+    ...scenarioNumbers(judged),
     bidInCents,
-    breakEven: breakEvenPoints(scenario, bidInCents),
-    ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
     checklist: opportunity.lot.saleType == null ? [] : checklist(opportunity.lot.saleType),
     checklistAnswers: work.answers,
     debtLine: judged.debtLine,
     debts,
     evaluation,
     fields,
-    groupPlan: plan,
     groupProblems: work.groupProblems,
     isWellAboveNeighborhood: comparison != null && isWellAboveNeighborhood(comparison),
     judgment: judged.judgment,
     members,
-    monthsRows: monthsSensitivity(scenario, bidInCents),
     neededReviews: work.neededReviews,
     neighborhoodComparison: comparison,
     recordAlerts: judged.recordAlerts,
     recordRiskLevel: recordRiskLevel(judged.recordAlerts),
-    returnCeilingInCents: returnLimit,
     reviewOptions: reviewSubjects(opportunity.lot.saleType).map((subject) => ({
       profession: professionFor(subject),
       subject,
     })),
     reviews: records.reviews,
-    salePriceRows: salePriceSensitivity(scenario, bidInCents),
     scenario: judged.stored,
-    scenarioCases: scenarioCases(scenario, bidInCents),
     stageJudgments: judged.stageJudgments,
     stageWait: judged.stageWait,
     tasks: work.tasks,
-    typedShareGapInBasisPoints: typedShareGap(planMembers),
     uncoveredReviews: work.uncoveredReviews,
     upcomingStage: judged.upcomingStage,
     usesDefaultTarget: usesDefaultTarget(records.assumptions),
   };
 }
 
+function sharedNumbers(
+  { bidInCents, scenario }: LotJudgment,
+  members: ReadonlyArray<DealMember>,
+  shareMode: ShareMode,
+): SharedNumbers {
+  const planMembers = domainMembers(members);
+  const hasDeal = members.length > 0;
+  const plan = hasDeal ? groupPlan(scenario, bidInCents, planMembers, shareMode) : null;
+  const returnLimit = returnCeiling(scenario);
+  return {
+    ceilingInCents: hasDeal ? (plan?.groupBidCeilingInCents ?? null) : returnLimit,
+    groupPlan: plan,
+    returnCeilingInCents: returnLimit,
+    typedShareGapInBasisPoints: typedShareGap(planMembers),
+  };
+}
+
+function scenarioNumbers({ bidInCents, evaluation, scenario }: LotJudgment): ScenarioNumbers {
+  return {
+    annualizedReturnInBasisPoints: annualizedReturn(
+      evaluation.result?.returnOnTotalCostInBasisPoints ?? null,
+      scenario.monthsToSale,
+    ),
+    breakEven: breakEvenPoints(scenario, bidInCents),
+    monthsRows: monthsSensitivity(scenario, bidInCents),
+    salePriceRows: salePriceSensitivity(scenario, bidInCents),
+    scenarioCases: scenarioCases(scenario, bidInCents),
+  };
+}
+
+const reviewSubjectSchema = union([enum_(ChecklistItem), enum_(DealAssumption)]);
 export const lotAnalysisSchema = object({
   annualizedReturnInBasisPoints: nullable(number()),
   bidInCents: number(),
   breakEven: nullable(breakEvenPointsSchema),
   ceilingInCents: nullable(number()),
-  checklist: pipe(array(checklistEntrySchema), readonly()),
-  checklistAnswers: pipe(array(checklistAnswerSchema), readonly()),
+  checklist: listSchema(checklistEntrySchema),
+  checklistAnswers: listSchema(checklistAnswerSchema),
   debtLine: nullable(costLineSchema),
-  debts: pipe(array(storedDebtSchema), readonly()),
+  debts: listSchema(storedDebtSchema),
   evaluation: scenarioEvaluationSchema,
-  fields: pipe(array(fieldViewSchema), readonly()),
+  fields: listSchema(fieldViewSchema),
   groupPlan: nullable(groupPlanSchema),
-  groupProblems: pipe(array(enum_(GroupProblem)), readonly()),
+  groupProblems: listSchema(enum_(GroupProblem)),
   isWellAboveNeighborhood: boolean(),
   judgment: judgmentSchema,
-  members: pipe(array(dealMemberSchema), readonly()),
-  monthsRows: pipe(array(sensitivityRowSchema), readonly()),
-  neededReviews: pipe(array(union([enum_(ChecklistItem), enum_(DealAssumption)])), readonly()),
+  members: listSchema(dealMemberSchema),
+  monthsRows: listSchema(sensitivityRowSchema),
+  neededReviews: listSchema(reviewSubjectSchema),
   neighborhoodComparison: nullable(neighborhoodComparisonSchema),
-  recordAlerts: pipe(array(alertEntrySchema), readonly()),
+  recordAlerts: listSchema(alertEntrySchema),
   recordRiskLevel: enum_(RiskLevel),
   returnCeilingInCents: nullable(number()),
-  reviewOptions: pipe(array(reviewOptionSchema), readonly()),
-  reviews: pipe(array(storedReviewSchema), readonly()),
-  salePriceRows: pipe(array(sensitivityRowSchema), readonly()),
+  reviewOptions: listSchema(reviewOptionSchema),
+  reviews: listSchema(storedReviewSchema),
+  salePriceRows: listSchema(sensitivityRowSchema),
   scenario: storedScenarioSchema,
-  scenarioCases: pipe(array(caseRowSchema), readonly()),
-  stageJudgments: pipe(array(stageJudgmentSchema), readonly()),
+  scenarioCases: listSchema(caseRowSchema),
+  stageJudgments: listSchema(stageJudgmentSchema),
   stageWait: nullable(stageWaitSchema),
-  tasks: pipe(array(analyzedTaskSchema), readonly()),
+  tasks: listSchema(analyzedTaskSchema),
   typedShareGapInBasisPoints: number(),
-  uncoveredReviews: pipe(array(union([enum_(ChecklistItem), enum_(DealAssumption)])), readonly()),
+  uncoveredReviews: listSchema(reviewSubjectSchema),
   upcomingStage: nullable(upcomingStageSchema),
   usesDefaultTarget: boolean(),
 });
 
 export type LotAnalysis = InferOutput<typeof lotAnalysisSchema>;
+
+type ScenarioNumbers = {
+  annualizedReturnInBasisPoints: number | null;
+  breakEven: BreakEvenPoints | null;
+  monthsRows: ReadonlyArray<SensitivityRow>;
+  salePriceRows: ReadonlyArray<SensitivityRow>;
+  scenarioCases: ReadonlyArray<CaseRow>;
+};
+
+type SharedNumbers = {
+  ceilingInCents: number | null;
+  groupPlan: GroupPlan | null;
+  returnCeilingInCents: number | null;
+  typedShareGapInBasisPoints: number;
+};

@@ -4,7 +4,7 @@ import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListMarker } from '#source/client/design-system/list';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
-import { destinationText, moreLotsText } from '#source/client/texts/sentences';
+import { destinationText, moreLotsText } from '#source/client/texts/selection-texts';
 
 const SHOWN_LOT_COUNT = 3;
 
@@ -32,8 +32,8 @@ export function LotNames(props: LotNamesProps): ReactNode {
   );
 }
 
-type MovedLotsProps = { column: FunnelColumn; lots: readonly NamedLot[] };
+type MovedLotsProps = { column: FunnelColumn; lots: ReadonlyArray<NamedLot> };
 
-type LotNamesProps = { lots: readonly NamedLot[] };
+type LotNamesProps = { lots: ReadonlyArray<NamedLot> };
 
 export type NamedLot = { id: string; title: string };

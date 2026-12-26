@@ -2,7 +2,7 @@ import type { Container, Declaration } from 'postcss';
 import { styleContainers, styleRule } from '#source/checks/stylelint/style-rule';
 
 const maximumOrderPasses = 8;
-const shorthandLonghands: Readonly<Record<string, readonly string[]>> = {
+const shorthandLonghands: Readonly<Record<string, ReadonlyArray<string>>> = {
   animation: ['animation-delay', 'animation-name', 'animation-play-state'],
   background: ['background-color'],
   border: [
@@ -57,7 +57,7 @@ export const propertyOrderRule = styleRule('property-order', (root, report) => {
   }
 });
 
-function orderedDeclarations(declarations: readonly Declaration[]): readonly Declaration[] {
+function orderedDeclarations(declarations: ReadonlyArray<Declaration>): ReadonlyArray<Declaration> {
   let current = declarations;
   for (let pass = 0; pass < maximumOrderPasses; pass += 1) {
     const next = withSafeOrder(withSortedCustomProperties(current));
@@ -69,11 +69,13 @@ function orderedDeclarations(declarations: readonly Declaration[]): readonly Dec
   return current;
 }
 
-function isSameOrder(one: readonly Declaration[], other: readonly Declaration[]): boolean {
+function isSameOrder(one: ReadonlyArray<Declaration>, other: ReadonlyArray<Declaration>): boolean {
   return one.every((declaration, index) => declaration === other[index]);
 }
 
-function withSortedCustomProperties(declarations: readonly Declaration[]): readonly Declaration[] {
+function withSortedCustomProperties(
+  declarations: ReadonlyArray<Declaration>,
+): ReadonlyArray<Declaration> {
   const custom = declarations
     .filter((declaration) => declaration.prop.startsWith('--'))
     .toSorted((one, other) => compareNames(one.prop, other.prop));
@@ -88,7 +90,7 @@ function withSortedCustomProperties(declarations: readonly Declaration[]): reado
   });
 }
 
-function withSafeOrder(declarations: readonly Declaration[]): readonly Declaration[] {
+function withSafeOrder(declarations: ReadonlyArray<Declaration>): ReadonlyArray<Declaration> {
   const ordered: Declaration[] = [];
   let segment: Declaration[] = [];
   for (const declaration of declarations) {
@@ -104,30 +106,30 @@ function withSafeOrder(declarations: readonly Declaration[]): readonly Declarati
 
 function placeDeclarations(
   container: Container,
-  declarations: readonly Declaration[],
-  ordered: readonly Declaration[],
+  declarations: ReadonlyArray<Declaration>,
+  ordered: ReadonlyArray<Declaration>,
 ): void {
   const positions = declarations.map((declaration) => container.index(declaration));
   const spacings = declarations.map((declaration) => declaration.raws.before ?? '');
   for (const declaration of declarations) {
     declaration.remove();
   }
-  ordered.forEach((declaration, index) => {
+  for (const [index, declaration] of ordered.entries()) {
     declaration.assign({ raws: { ...declaration.raws, before: spacings[index] ?? '' } });
     const anchor = container.nodes?.[positions[index] ?? -1];
     if (anchor == null) {
       container.append(declaration);
-      return;
+      continue;
     }
     anchor.before(declaration);
-  });
+  }
 }
 
 function propertiesConflict(one: string, other: string): boolean {
   return one === other || expandsTo(one).includes(other) || expandsTo(other).includes(one);
 }
 
-function expandsTo(name: string): readonly string[] {
+function expandsTo(name: string): ReadonlyArray<string> {
   const found = new Set<string>();
   const pending = [...(shorthandLonghands[name] ?? [])];
   for (let next = pending.pop(); next != null; next = pending.pop()) {

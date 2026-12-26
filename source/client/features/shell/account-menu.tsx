@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazy, Suspense, useState } from 'react';
+import type { GroupsView } from '#source/contract/api';
 import { initialsOf, useAccount } from '#source/client/account';
 import { copy } from '#source/client/copy';
 import { AvatarMenu } from '#source/client/design-system/avatar-menu';
@@ -46,7 +47,6 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(props.isOpenAtStart);
-  const isSmallScreen = useSmallScreen();
   const close = (): void => {
     setIsOpen(false);
   };
@@ -57,36 +57,7 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
       label={person?.displayName ?? copy.account.accessIdentity}
       onOpenChange={setIsOpen}
     >
-      {person == null ? null : (
-        <IdentityCard
-          action={
-            <Suspense
-              fallback={
-                <PendingDialogTrigger
-                  icon={PenIcon}
-                  label={copy.action.edit}
-                  route={DISPLAY_NAME_ROUTE}
-                />
-              }
-            >
-              <NameDialog
-                displayName={person.displayName}
-                onClosed={close}
-                onRenamed={(renamed) => {
-                  if (account.view != null) {
-                    account.show({ ...account.view, person: renamed });
-                  }
-                }}
-                route={DISPLAY_NAME_ROUTE}
-              />
-            </Suspense>
-          }
-          avatarText={initialsOf(person.displayName)}
-          detail={person.email}
-          name={person.displayName}
-          note={copy.account.accessIdentity}
-        />
-      )}
+      {person == null ? null : <PersonCard onClosed={close} person={person} />}
       <Divider look={DividerLook.MENU} />
       <SegmentedControl
         label={copy.theme.title}
@@ -95,8 +66,51 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
         value={theme}
       />
       <Divider look={DividerLook.MENU} />
+      <MenuLinks onFollow={close} />
+    </AvatarMenu>
+  );
+}
+
+function PersonCard({ onClosed, person }: PersonCardProps): ReactNode {
+  const account = useAccount();
+  return (
+    <IdentityCard
+      action={
+        <Suspense
+          fallback={
+            <PendingDialogTrigger
+              icon={PenIcon}
+              label={copy.action.edit}
+              route={DISPLAY_NAME_ROUTE}
+            />
+          }
+        >
+          <NameDialog
+            displayName={person.displayName}
+            onClosed={onClosed}
+            onRenamed={(renamed) => {
+              if (account.view != null) {
+                account.show({ ...account.view, person: renamed });
+              }
+            }}
+            route={DISPLAY_NAME_ROUTE}
+          />
+        </Suspense>
+      }
+      avatarText={initialsOf(person.displayName)}
+      detail={person.email}
+      name={person.displayName}
+      note={copy.account.accessIdentity}
+    />
+  );
+}
+
+function MenuLinks({ onFollow }: MenuLinksProps): ReactNode {
+  const isSmallScreen = useSmallScreen();
+  return (
+    <>
       {isSmallScreen ? (
-        <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={close}>
+        <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={onFollow}>
           {copy.vocabulary.title}
         </PopoverLink>
       ) : null}
@@ -105,23 +119,27 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
         icon={ResetIcon}
         onFollow={() => {
           restartOnboarding();
-          close();
+          onFollow();
         }}
       >
         {copy.account.restartOnboarding}
       </PopoverLink>
-      <PopoverLink href={termsPath()} icon={FileIcon} onFollow={close}>
+      <PopoverLink href={termsPath()} icon={FileIcon} onFollow={onFollow}>
         {copy.terms.title}
       </PopoverLink>
-      <PopoverLink href={accountDeletionPath()} icon={TrashIcon} onFollow={close}>
+      <PopoverLink href={accountDeletionPath()} icon={TrashIcon} onFollow={onFollow}>
         {copy.account.deleteAccount}
       </PopoverLink>
       <Divider look={DividerLook.MENU} />
       <PopoverLink href={signOutPath()} icon={LogOutIcon}>
         {copy.account.signOut}
       </PopoverLink>
-    </AvatarMenu>
+    </>
   );
 }
 
 type AccountMenuProps = { isOpenAtStart: boolean };
+
+type PersonCardProps = { onClosed: () => void; person: GroupsView['person'] };
+
+type MenuLinksProps = { onFollow: () => void };

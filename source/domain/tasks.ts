@@ -1,10 +1,11 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, enum_, object, pipe, readonly, string } from 'valibot';
+import { boolean, enum_, object, string } from 'valibot';
 import type { ChecklistItem } from '#source/domain/diligence';
 import type { GroupProblem } from '#source/domain/group';
 import type { LotField } from '#source/domain/lot';
 import type { Profession } from '#source/domain/review';
 import type { MissingInput } from '#source/domain/scenario';
+import { listSchema } from '#source/domain/list-schema';
 import { ScenarioInput } from '#source/domain/scenario';
 
 export enum TaskEffect {
@@ -32,76 +33,89 @@ export enum TaskKind {
   RESOLVE_SOURCE_CONFLICT = 'resolve-source-conflict',
 }
 
+const evidenceEffects = [TaskEffect.EVIDENCE] as const;
+const moneyEffects = [TaskEffect.BID_CEILING, TaskEffect.PROFIT] as const;
+const shareEffects = [TaskEffect.BID_CEILING, TaskEffect.GROUP_SHARES] as const;
+const effectsByKind: Readonly<Record<TaskKind, ReadonlyArray<TaskEffect>>> = {
+  [TaskKind.ADD_NOTICE_LINK]: [],
+  [TaskKind.ADD_PROPERTY_RECORD_LINK]: [],
+  [TaskKind.ADD_SOURCE_LINK]: evidenceEffects,
+  [TaskKind.CHECK_PROPERTY_TAX]: moneyEffects,
+  [TaskKind.CHOOSE_PURCHASE_STRUCTURE]: shareEffects,
+  [TaskKind.FILL_COST_LINE]: moneyEffects,
+  [TaskKind.FILL_MONTHS_TO_SALE]: moneyEffects,
+  [TaskKind.FILL_SALE_PRICE]: moneyEffects,
+  [TaskKind.FIX_PURCHASE_GROUP]: shareEffects,
+  [TaskKind.RECHECK_SALE_TERMS]: evidenceEffects,
+  [TaskKind.RECORD_AUCTION_DATES]: [],
+  [TaskKind.REQUEST_REVIEW]: evidenceEffects,
+  [TaskKind.RESOLVE_CONCERN]: [],
+  [TaskKind.RESOLVE_SOURCE_CONFLICT]: evidenceEffects,
+};
+
 export function derivedTasks(facts: TaskFacts): Task[] {
+  return [criticalTasks(facts), lighterTasks(facts)].flat();
+}
+
+function criticalTasks(facts: TaskFacts): Task[] {
   const tasks: Task[] = [];
-  const dealOwnerId = facts.bidderId ?? facts.lotOwnerId;
-  const add = (kind: TaskKind, isCritical: boolean, subject: string, personId: string): void => {
-    tasks.push({ isCritical, kind, subject, suggestedPersonId: personId });
+  const add = (kind: TaskKind, subject = '', personId = facts.lotOwnerId): void => {
+    tasks.push({ isCritical: true, kind, subject, suggestedPersonId: personId });
   };
   if (!facts.hasNoticeLink) {
-    add(TaskKind.ADD_NOTICE_LINK, true, '', facts.lotOwnerId);
+    add(TaskKind.ADD_NOTICE_LINK);
   }
   if (!facts.hasPropertyRecordLink) {
-    add(TaskKind.ADD_PROPERTY_RECORD_LINK, true, '', facts.lotOwnerId);
+    add(TaskKind.ADD_PROPERTY_RECORD_LINK);
   }
   for (const missing of facts.missingInputs) {
-    add(taskKindFor(missing.input), true, missing.label, facts.lotOwnerId);
+    add(taskKindFor(missing.input), missing.label);
   }
   for (const concern of facts.concerns) {
-    add(TaskKind.RESOLVE_CONCERN, true, concern, facts.lotOwnerId);
+    add(TaskKind.RESOLVE_CONCERN, concern);
   }
   for (const field of facts.conflictingFields) {
-    add(TaskKind.RESOLVE_SOURCE_CONFLICT, true, field, facts.lotOwnerId);
+    add(TaskKind.RESOLVE_SOURCE_CONFLICT, field);
   }
   if (!facts.hasAuctionDates) {
-    add(TaskKind.RECORD_AUCTION_DATES, true, '', facts.lotOwnerId);
+    add(TaskKind.RECORD_AUCTION_DATES);
   }
   if (facts.needsSaleTermsCheck) {
-    add(TaskKind.RECHECK_SALE_TERMS, true, '', dealOwnerId);
+    add(TaskKind.RECHECK_SALE_TERMS, '', facts.bidderId ?? facts.lotOwnerId);
   }
+  return tasks;
+}
+
+function lighterTasks(facts: TaskFacts): Task[] {
+  const tasks: Task[] = [];
+  const dealOwnerId = facts.bidderId ?? facts.lotOwnerId;
+  const add = (kind: TaskKind, subject = '', personId = dealOwnerId): void => {
+    tasks.push({ isCritical: false, kind, subject, suggestedPersonId: personId });
+  };
   if (!facts.hasSourceLink) {
-    add(TaskKind.ADD_SOURCE_LINK, false, '', facts.lotOwnerId);
+    add(TaskKind.ADD_SOURCE_LINK, '', facts.lotOwnerId);
   }
   if (facts.needsPropertyTaxCheck) {
-    add(TaskKind.CHECK_PROPERTY_TAX, false, '', facts.lotOwnerId);
+    add(TaskKind.CHECK_PROPERTY_TAX, '', facts.lotOwnerId);
   }
   if (facts.needsPurchaseStructure) {
-    add(TaskKind.CHOOSE_PURCHASE_STRUCTURE, false, '', dealOwnerId);
+    add(TaskKind.CHOOSE_PURCHASE_STRUCTURE);
   }
   for (const profession of facts.professionsToAsk) {
-    add(TaskKind.REQUEST_REVIEW, false, profession, dealOwnerId);
+    add(TaskKind.REQUEST_REVIEW, profession);
   }
   for (const problem of facts.groupProblems) {
-    add(TaskKind.FIX_PURCHASE_GROUP, false, problem, dealOwnerId);
+    add(TaskKind.FIX_PURCHASE_GROUP, problem);
   }
   return tasks;
 }
 
 export function taskEffects(task: Task): TaskEffect[] {
-  const effects = task.isCritical ? [TaskEffect.READY_TO_BID] : [];
-  switch (task.kind) {
-    case TaskKind.ADD_NOTICE_LINK:
-    case TaskKind.ADD_PROPERTY_RECORD_LINK:
-    case TaskKind.RECORD_AUCTION_DATES:
-    case TaskKind.RESOLVE_CONCERN:
-      return effects;
-    case TaskKind.ADD_SOURCE_LINK:
-    case TaskKind.RECHECK_SALE_TERMS:
-    case TaskKind.REQUEST_REVIEW:
-    case TaskKind.RESOLVE_SOURCE_CONFLICT:
-      return [effects, [TaskEffect.EVIDENCE]].flat();
-    case TaskKind.CHECK_PROPERTY_TAX:
-    case TaskKind.FILL_COST_LINE:
-    case TaskKind.FILL_MONTHS_TO_SALE:
-    case TaskKind.FILL_SALE_PRICE:
-      return [effects, [TaskEffect.BID_CEILING, TaskEffect.PROFIT]].flat();
-    case TaskKind.CHOOSE_PURCHASE_STRUCTURE:
-    case TaskKind.FIX_PURCHASE_GROUP:
-      return [effects, [TaskEffect.BID_CEILING, TaskEffect.GROUP_SHARES]].flat();
-  }
+  const readiness = task.isCritical ? [TaskEffect.READY_TO_BID] : [];
+  return [readiness, effectsByKind[task.kind]].flat();
 }
 
-export function criticalTaskCount(tasks: readonly Task[]): number {
+export function criticalTaskCount(tasks: ReadonlyArray<Task>): number {
   return tasks.filter((task) => task.isCritical).length;
 }
 
@@ -117,7 +131,7 @@ function taskKindFor(input: ScenarioInput): TaskKind {
 }
 
 export const analyzedTaskSchema = object({
-  effects: pipe(array(enum_(TaskEffect)), readonly()),
+  effects: listSchema(enum_(TaskEffect)),
   isCritical: boolean(),
   kind: enum_(TaskKind),
   subject: string(),
@@ -126,21 +140,26 @@ export const analyzedTaskSchema = object({
 
 export type Task = Omit<AnalyzedTask, 'effects'>;
 
-export type TaskFacts = {
+export type OpportunityFacts = {
   bidderId: string | null;
-  concerns: readonly ChecklistItem[];
-  conflictingFields: readonly LotField[];
-  groupProblems: readonly GroupProblem[];
   hasAuctionDates: boolean;
   hasNoticeLink: boolean;
   hasPropertyRecordLink: boolean;
   hasSourceLink: boolean;
   lotOwnerId: string;
-  missingInputs: readonly MissingInput[];
-  needsPropertyTaxCheck: boolean;
   needsPurchaseStructure: boolean;
   needsSaleTermsCheck: boolean;
-  professionsToAsk: readonly Profession[];
+};
+
+export type TaskFacts = OpportunityFacts & WorkFacts;
+
+type WorkFacts = {
+  concerns: ReadonlyArray<ChecklistItem>;
+  conflictingFields: ReadonlyArray<LotField>;
+  groupProblems: ReadonlyArray<GroupProblem>;
+  missingInputs: ReadonlyArray<MissingInput>;
+  needsPropertyTaxCheck: boolean;
+  professionsToAsk: ReadonlyArray<Profession>;
 };
 
 export type AnalyzedTask = InferOutput<typeof analyzedTaskSchema>;

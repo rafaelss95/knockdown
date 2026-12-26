@@ -6,14 +6,14 @@ import { databaseIdFrom, DATABASE_NAME, deployConfiguration } from '#source/chec
 const DEPLOY_CONFIGURATION_FILE = 'wrangler.deploy.json';
 const DATABASE_LOCATION = 'enam';
 
-export function wrangler(commandArguments: readonly string[]): string {
+export function wrangler(commandArguments: ReadonlyArray<string>): string {
   return execFileSync('npx', ['wrangler', ...commandArguments], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   });
 }
 
-export function interactiveWrangler(commandArguments: readonly string[]): void {
+export function interactiveWrangler(commandArguments: ReadonlyArray<string>): void {
   execFileSync('npx', ['wrangler', ...commandArguments], { stdio: 'inherit' });
 }
 

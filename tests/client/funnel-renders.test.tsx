@@ -4,8 +4,10 @@ import type { LocalWorker } from '#tests/client/local-worker';
 import { copy } from '#source/client/copy';
 import { noop } from '#source/client/design-system/noop';
 import { lotPath } from '#source/client/paths';
-import { movedText } from '#source/client/texts/sentences';
+import { movedText } from '#source/client/texts/selection-texts';
+import { HttpMethod } from '#source/contract/endpoints';
 import { FunnelColumn } from '#source/domain/funnel';
+import { answerCalls } from '#tests/client/answer-calls';
 import { pointAt, shownToast } from '#tests/client/controls';
 import { holdCalls, openApplication } from '#tests/client/local-worker';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
@@ -30,15 +32,15 @@ test('renders only the dragged card while the pointer moves', async () => {
   vi.mocked(lotPath).mockClear();
   fireEvent.pointerDown(handleOf(dragged), { button: 0, clientX: 0, clientY: 0 });
   for (let count = 1; count <= MOVE_COUNT; count += 1) {
-    fireEvent.pointerMove(window, { clientX: count * STEP_IN_PIXELS, clientY: 0 });
+    fireEvent.pointerMove(document, { clientX: count * STEP_IN_PIXELS, clientY: 0 });
   }
   await expect(screen.findByText(copy.import.dropHere)).resolves.toBeVisible();
-  expect(renderedCards()).toEqual([cardId(dragged)]);
-  fireEvent.pointerCancel(window);
+  expect(renderedCards()).toStrictEqual([cardId(dragged)]);
+  fireEvent.pointerCancel(document);
   await waitFor(() => {
     expect(screen.queryByText(copy.import.dropHere)).toBeNull();
   });
-  expect(renderedCards()).toEqual([cardId(dragged)]);
+  expect(renderedCards()).toStrictEqual([cardId(dragged)]);
 });
 
 test('renders only the card whose menu opens and closes', async () => {
@@ -51,7 +53,7 @@ test('renders only the card whose menu opens and closes', async () => {
   await waitFor(() => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
-  expect(renderedCards()).toEqual([cardId(chosen)]);
+  expect(renderedCards()).toStrictEqual([cardId(chosen)]);
 });
 
 test('renders only the moved card while its move waits for the answer', async () => {
@@ -59,7 +61,7 @@ test('renders only the moved card while its move waits for the answer', async ()
   const [moved] = cards;
   vi.stubGlobal(
     'fetch',
-    vi.fn<typeof fetch>(async () => new Promise(noop)),
+    vi.fn<typeof fetch>(() => new Promise(noop)),
   );
   vi.mocked(lotPath).mockClear();
   fireEvent.click(handleOf(moved));
@@ -68,7 +70,7 @@ test('renders only the moved card while its move waits for the answer', async ()
     expect(cardIn(FunnelColumn.IN_ANALYSIS)).toHaveAttribute('aria-busy', 'true');
   });
   expect(cardId(cardIn(FunnelColumn.IN_ANALYSIS))).toBe(cardId(moved));
-  expect(renderedCards()).toEqual([cardId(moved)]);
+  expect(renderedCards()).toStrictEqual([cardId(moved)]);
 });
 
 test('renders only the moved card and what others changed when the board loads again', async () => {
@@ -80,7 +82,7 @@ test('renders only the moved card and what others changed when the board loads a
   await waitFor(() => {
     expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(theirs));
   });
-  expect(renderedCards()).toEqual([cardId(mine), cardId(theirs)]);
+  expect(renderedCards()).toStrictEqual([cardId(mine), cardId(theirs)]);
 });
 
 test('shows a moved card where another member put it later', async () => {
@@ -105,8 +107,9 @@ test('keeps a card in its new lane while its move waits and the board loads agai
   });
   expect(laneOf(waiting)).toBe(FunnelColumn.IN_ANALYSIS);
   release();
+  const waitingTitle = cardTitle(waiting);
   await expect(
-    screen.findByText(movedText(cardTitle(waiting), FunnelColumn.IN_ANALYSIS)),
+    screen.findByText(movedText(waitingTitle, FunnelColumn.IN_ANALYSIS)),
   ).resolves.toBeDefined();
   expect(laneOf(waiting)).toBe(FunnelColumn.IN_ANALYSIS);
 });
@@ -149,11 +152,8 @@ test('puts a refused move back in the lane of the move before it', async () => {
   const { cards } = await openedBoard();
   const [moved] = cards;
   await moveToAnalysis(moved);
-  const workerFetch = window.fetch;
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) =>
-    options?.method === 'POST'
-      ? Response.json({ problems: [] }, { status: REFUSED_STATUS })
-      : workerFetch(input, options),
+  answerCalls({ method: HttpMethod.POST, path: '' }, () =>
+    Promise.resolve(Response.json({ problems: [] }, { status: REFUSED_STATUS })),
   );
   await chooseLane(moved, copy.funnel.laneReady);
   await expect(shownToast()).resolves.toBeVisible();
@@ -166,7 +166,7 @@ test('stops offering a lane once the dragged card leaves the board', async () =>
   const release = await heldMoveToAnalysis(moved);
   pointAt(FunnelColumn.READY_TO_BID);
   fireEvent.pointerDown(handleOf(dragged), { button: 0, clientX: 0, clientY: 0 });
-  fireEvent.pointerMove(window, { clientX: STEP_IN_PIXELS, clientY: 0 });
+  fireEvent.pointerMove(document, { clientX: STEP_IN_PIXELS, clientY: 0 });
   await expect(screen.findByText(copy.import.dropHere)).resolves.toBeVisible();
   await apiClient(worker.ports).post(`/api/groups/${groupId}/archive`, {
     opportunityIds: [cardId(dragged)],
@@ -180,16 +180,16 @@ test('stops offering a lane once the dragged card leaves the board', async () =>
   });
 });
 
-async function heldMoveToAnalysis(card: Element | undefined): Promise<() => void> {
+async function heldMoveToAnalysis(card: HTMLElement | undefined): Promise<() => void> {
   const release = holdCalls((path) => path.includes(cardId(card)));
   await chooseLane(card, copy.funnel.laneAnalysis);
   return release;
 }
 
-function heldRefusalsOf(card: Element | undefined): (() => void)[] {
-  const workerFetch = window.fetch;
+function heldRefusalsOf(card: HTMLElement | undefined): (() => void)[] {
+  const workerFetch = fetch;
   const refusals: (() => void)[] = [];
-  vi.stubGlobal('fetch', async (input: string, options?: RequestInit) => {
+  vi.stubGlobal('fetch', (input: string, options?: RequestInit) => {
     if (!input.includes(cardId(card))) {
       return workerFetch(input, options);
     }
@@ -202,24 +202,25 @@ function heldRefusalsOf(card: Element | undefined): (() => void)[] {
   return refusals;
 }
 
-async function chooseLane(card: Element | undefined, name: string): Promise<void> {
-  const shown = document.querySelector(`[data-card="${cardId(card)}"]`) ?? undefined;
+async function chooseLane(card: HTMLElement | undefined, name: string): Promise<void> {
+  const shown = document.querySelector<HTMLElement>(`[data-card="${cardId(card)}"]`) ?? undefined;
   fireEvent.click(handleOf(shown));
   fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
 
 async function moveForOthers(
   worker: LocalWorker,
-  card: Element | undefined,
+  card: HTMLElement | undefined,
   to: FunnelColumn,
 ): Promise<void> {
   await apiClient(worker.ports).post(`/api/opportunities/${cardId(card)}/move`, { reason: '', to });
 }
 
-async function moveToAnalysis(card: Element | undefined): Promise<void> {
+async function moveToAnalysis(card: HTMLElement | undefined): Promise<void> {
   await chooseLane(card, copy.funnel.laneAnalysis);
+  const title = cardTitle(card);
   await expect(
-    screen.findByText(movedText(cardTitle(card), FunnelColumn.IN_ANALYSIS)),
+    screen.findByText(movedText(title, FunnelColumn.IN_ANALYSIS)),
   ).resolves.toBeDefined();
 }
 
@@ -227,36 +228,36 @@ async function openedBoard(): Promise<OpenedBoard> {
   const { groupId, worker } = await workerGroupWithLots(addressedLots(fakeAddresses(CARD_COUNT)));
   openApplication(`/groups/${groupId}/funnel`);
   const cards = await waitFor(() => {
-    const shown = [...document.querySelectorAll('[data-card]')];
+    const shown = [...document.querySelectorAll<HTMLElement>('[data-card]')];
     expect(shown).toHaveLength(CARD_COUNT);
     return shown;
   });
   return { cards, groupId, worker };
 }
 
-function cardIn(column: FunnelColumn): Element | null {
+function cardIn(column: FunnelColumn): HTMLElement | null {
   return document.querySelector(`[data-column="${column}"] [data-card]`);
 }
 
-function renderedCards(): readonly string[] {
+function renderedCards(): ReadonlyArray<string> {
   return [...new Set(vi.mocked(lotPath).mock.calls.map(([opportunityId]) => opportunityId))];
 }
 
-function laneOf(card: Element | undefined): string | null {
+function laneOf(card: HTMLElement | undefined): string | null {
   const shown = document.querySelector(`[data-card="${cardId(card)}"]`);
-  return shown?.closest('[data-column]')?.getAttribute('data-column') ?? null;
+  return shown?.closest<HTMLElement>('[data-column]')?.dataset.column ?? null;
 }
 
-function cardTitle(card: Element | undefined): string {
+function cardTitle(card: HTMLElement | undefined): string {
   return card?.querySelector('a')?.textContent ?? '';
 }
 
-function cardId(card: Element | null | undefined): string {
-  return card?.getAttribute('data-card') ?? '';
+function cardId(card: HTMLElement | null | undefined): string {
+  return card?.dataset.card ?? '';
 }
 
-function handleOf(card: Element | undefined): Element {
+function handleOf(card: HTMLElement | undefined): Element {
   return card?.querySelector('button') ?? document.body;
 }
 
-type OpenedBoard = { cards: readonly Element[]; groupId: string; worker: LocalWorker };
+type OpenedBoard = { cards: ReadonlyArray<HTMLElement>; groupId: string; worker: LocalWorker };

@@ -9,35 +9,40 @@ import { ValidationError } from '#source/application/validation-error';
 import { coastCity, otherNeighborhood, sampleCity, sampleNeighborhood } from '#tests/support/fake';
 import { ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
-import { requestAddress } from '#tests/support/request-address';
+import { required } from '#tests/support/required';
 
 const CITY_PRICE_IN_CENTS = 250_000;
 
 test('looks up a CEP and the cities of a state through the providers', async () => {
-  const fetcher = vi.fn<typeof fetch>(async (input) =>
-    requestAddress(input).includes('viacep')
-      ? Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua A', uf: 'to' })
-      : Response.json([{ nome: sampleCity }]),
-  );
+  const answers = [
+    Response.json({ bairro: 'Centro', localidade: sampleCity, logradouro: 'Rua A', uf: 'to' }),
+    Response.json([{ nome: sampleCity }]),
+  ];
+  const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(required(answers.shift())));
   const places = placeLookup(fetcher);
-  await expect(places.address('49000000')).resolves.toEqual({
+  await expect(places.address('49000000')).resolves.toStrictEqual({
     city: sampleCity,
     neighborhood: 'Centro',
     state: 'TO',
     street: 'Rua A',
   });
-  await expect(places.cities('TO')).resolves.toEqual([sampleCity]);
+  await expect(places.cities('TO')).resolves.toStrictEqual([sampleCity]);
 });
 
 test('checks the CEP and the state before asking the providers', async () => {
   const ports = {
     ...testPorts(),
-    places: { address: async () => null, cities: async (state: string) => [state] },
+    places: {
+      address: (): Promise<null> => Promise.resolve(null),
+      cities: (state: string): Promise<string[]> => Promise.resolve([state]),
+    },
   };
   await expect(postalAddress(ports, '49000-000')).resolves.toBeNull();
-  await expect(postalAddress(ports, '4900')).rejects.toEqual(new ValidationError(['postal-code']));
-  await expect(stateCities(ports, 'to')).resolves.toEqual(['TO']);
-  await expect(stateCities(ports, 'XX')).rejects.toEqual(new ValidationError(['state']));
+  await expect(postalAddress(ports, '4900')).rejects.toStrictEqual(
+    new ValidationError(['postal-code']),
+  );
+  await expect(stateCities(ports, 'to')).resolves.toStrictEqual(['TO']);
+  await expect(stateCities(ports, 'XX')).rejects.toStrictEqual(new ValidationError(['state']));
 });
 
 test('suggests the neighborhoods of a city from the lots and the prices of the group', async () => {
@@ -62,20 +67,20 @@ test('suggests the neighborhoods of a city from the lots and the prices of the g
     ],
   });
   const place = { city: sampleCity, state: 'to' };
-  await expect(groupNeighborhoods(ports, owner, group.id, place)).resolves.toEqual(
+  await expect(groupNeighborhoods(ports, owner, group.id, place)).resolves.toStrictEqual(
     [otherNeighborhood, sampleNeighborhood].toSorted((one, other) =>
       one.localeCompare(other, 'pt-BR'),
     ),
   );
   await expect(
     groupNeighborhoods(ports, owner, group.id, { city: coastCity, state: 'TO' }),
-  ).resolves.toEqual(['Centro']);
+  ).resolves.toStrictEqual(['Centro']);
   await expect(
     groupNeighborhoods(ports, owner, group.id, { city: sampleCity, state: 'XX' }),
-  ).rejects.toEqual(new ValidationError(['state']));
+  ).rejects.toStrictEqual(new ValidationError(['state']));
   await expect(
     groupNeighborhoods(ports, owner, group.id, { city: '  ', state: 'TO' }),
-  ).rejects.toEqual(new ValidationError(['city']));
+  ).rejects.toStrictEqual(new ValidationError(['city']));
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(groupNeighborhoods(ports, stranger, group.id, place)).rejects.toThrow(
     AbsentResourceError,

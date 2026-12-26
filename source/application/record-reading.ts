@@ -1,4 +1,5 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import type { RecordReading } from '#source/domain/record-reading';
 import { requireOpportunity } from '#source/application/access';
 import { memberActivity } from '#source/application/audit';
@@ -21,6 +22,12 @@ export async function saveRecordReading(
   }
   const now = ports.clock();
   await ports.opportunities.saveRecordReading(opportunity.id, cleaned, { at: now, by: actor.id });
-  await ports.activities.add(memberActivity(actor, opportunity, ActivityKind.RECORD_READ, now, {}));
+  await ports.activities.add(
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: {},
+      kind: ActivityKind.RECORD_READ,
+    }),
+  );
   return settleOpportunity(ports, { ...opportunity, recordReading: cleaned, updatedAt: now });
 }

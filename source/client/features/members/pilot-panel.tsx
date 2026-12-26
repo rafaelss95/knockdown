@@ -10,7 +10,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { hoursText } from '#source/client/texts/sentences';
 
 export function PilotPanel(props: PilotPanelProps): ReactNode {
-  const figures = (): readonly PilotFigure[] => {
+  const figures = (): ReadonlyArray<PilotFigure> => {
     const { metrics } = props.view;
     return [
       {

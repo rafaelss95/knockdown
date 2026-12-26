@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import { readListing } from '#source/application/listing-readings';
 import { ValidationError } from '#source/application/validation-error';
 import { ListingField, ListingReadingResultStatus } from '#source/domain/listing-reading';
@@ -9,7 +10,10 @@ import { testPorts } from '#tests/support/ports';
 const PAGE_TEXT = 'Apartamento com 2 quartos. Valor de Avaliação: R$ 150.000,00';
 
 async function owned(pageText: string | null): Promise<Setup> {
-  const ports = { ...testPorts(), listingPages: { text: async () => pageText } };
+  const ports = {
+    ...testPorts(),
+    listingPages: { text: (): Promise<string | null> => Promise.resolve(pageText) },
+  };
   const { group, owner } = await ownerGroup(ports);
   return { groupId: group.id, owner, ports };
 }
@@ -28,11 +32,11 @@ test('tells a page that did not open from a page without values', async () => {
   const failed = await owned(null);
   await expect(
     readListing(failed.ports, failed.owner, failed.groupId, { link: 'https://a.test/x', text: '' }),
-  ).resolves.toEqual({ resultStatus: ListingReadingResultStatus.FAILED, suggestions: [] });
+  ).resolves.toStrictEqual({ resultStatus: ListingReadingResultStatus.FAILED, suggestions: [] });
   const empty = await owned('Página inicial');
   await expect(
     readListing(empty.ports, empty.owner, empty.groupId, { link: 'https://a.test/x', text: '' }),
-  ).resolves.toEqual({ resultStatus: ListingReadingResultStatus.EMPTY, suggestions: [] });
+  ).resolves.toStrictEqual({ resultStatus: ListingReadingResultStatus.EMPTY, suggestions: [] });
 });
 
 test('reads pasted text without the link and refuses private or broken links', async () => {
@@ -45,7 +49,7 @@ test('reads pasted text without the link and refuses private or broken links', a
     'ftp://a.test/x',
     'texto',
   ]) {
-    await expect(readListing(ports, owner, groupId, { link, text: '' })).rejects.toEqual(
+    await expect(readListing(ports, owner, groupId, { link, text: '' })).rejects.toStrictEqual(
       new ValidationError(['link']),
     );
   }

@@ -33,7 +33,7 @@ test('draws every table and foreign key with its cardinality and leaves the audi
 
 test('fails when the written diagram differs from the migrations', () => {
   const root = writeTree({ 'docs/domain-model.md': 'old', 'migrations/0001_start.sql': MIGRATION });
-  expect(diagramProblems(root)).toEqual([
+  expect(diagramProblems(root)).toStrictEqual([
     'docs/domain-model.md is out of date with the migrations; run npm run diagram',
   ]);
 });
@@ -41,7 +41,7 @@ test('fails when the written diagram differs from the migrations', () => {
 test('keeps the diagram of the repository up to date and every stored type on a real column', () => {
   const root = repositoryRoot();
   expect(readFileSync(diagramPath(root), 'utf8')).toBe(domainDiagram(root));
-  expect(diagramProblems(root)).toEqual([]);
+  expect(diagramProblems(root)).toStrictEqual([]);
   expect(domainDiagram(root)).toContain('TEXT lot "JSON Lot"');
 });
 

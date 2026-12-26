@@ -15,9 +15,9 @@ const STARTED_READ_LIFETIME_IN_MILLISECONDS = 10_000;
 const startedReads = new Map<string, Promise<Response>>();
 
 export class ApiCallError extends Error {
-  readonly problems: readonly string[];
+  readonly problems: ReadonlyArray<string>;
 
-  constructor(problems: readonly string[]) {
+  constructor(problems: ReadonlyArray<string>) {
     super(problems.join(', '));
     this.name = 'ApiCallError';
     this.problems = problems;
@@ -36,13 +36,20 @@ export function startRead<Path extends string>(
     }
   };
   startedReads.set(target, sent);
-  sent.then((response) => {
+  forgetFailure(sent, forget).catch(reportError);
+  setTimeout(forget, STARTED_READ_LIFETIME_IN_MILLISECONDS);
+  import('#source/contract/answer-schemas').catch(reportError);
+}
+
+async function forgetFailure(sent: Promise<Response>, forget: () => void): Promise<void> {
+  try {
+    const response = await sent;
     if (response.status >= FIRST_FAILURE_STATUS) {
       forget();
     }
-  }, forget);
-  window.setTimeout(forget, STARTED_READ_LIFETIME_IN_MILLISECONDS);
-  import('#source/contract/answer-schemas').catch(noop);
+  } catch {
+    forget();
+  }
 }
 
 function targetOf<Body, Answer, Path extends string>(
@@ -54,7 +61,7 @@ function targetOf<Body, Answer, Path extends string>(
   return search.length === 0 ? path : `${path}?${search}`;
 }
 
-async function sendRead(target: string): Promise<Response> {
+function sendRead(target: string): Promise<Response> {
   const started = startedReads.get(target);
   startedReads.delete(target);
   return started ?? send(target, { method: 'GET' });
@@ -123,7 +130,7 @@ export function linkOf<Path extends string>(
   return pathOf(endpoint, parameters);
 }
 
-export function problemsOf(error: unknown): readonly string[] {
+export function problemsOf(error: unknown): ReadonlyArray<string> {
   if (error instanceof ApiCallError || error instanceof FormError) {
     return error.problems;
   }
@@ -161,15 +168,15 @@ async function readResponse<T>(response: Response, answer: AnswerPick<T>): Promi
 
 function reloadForSignIn(): boolean {
   try {
-    const reloadedAt = Number(window.sessionStorage.getItem(SIGN_IN_RELOAD_KEY) ?? 0);
+    const reloadedAt = Number(sessionStorage.getItem(SIGN_IN_RELOAD_KEY) ?? 0);
     if (Date.now() - reloadedAt < SIGN_IN_RELOAD_PAUSE_IN_MILLISECONDS) {
       return false;
     }
-    window.sessionStorage.setItem(SIGN_IN_RELOAD_KEY, String(Date.now()));
+    sessionStorage.setItem(SIGN_IN_RELOAD_KEY, String(Date.now()));
   } catch {
     return false;
   }
-  window.location.reload();
+  location.reload();
   return true;
 }
 
@@ -182,7 +189,7 @@ async function bodyOf(response: Response): Promise<unknown> {
   }
 }
 
-function problemsFrom(body: unknown): readonly string[] {
+function problemsFrom(body: unknown): ReadonlyArray<string> {
   if (typeof body !== 'object' || body == null || !('problems' in body)) {
     return [ApiProblem.FAILED];
   }

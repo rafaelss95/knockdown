@@ -74,39 +74,34 @@ export function funnelLot(item: OpportunityListItem): FunnelLot {
   };
 }
 
+const listedResultSchema = pick(scenarioResultSchema, [
+  'bidInCents',
+  'profitInCents',
+  'salePriceInCents',
+  'totalCostInCents',
+]);
+const listedFactsSchema = pick(lotSchema, [
+  'address',
+  'city',
+  'kind',
+  'neighborhood',
+  'photoLink',
+  'priceInCents',
+  'privateAreaInSquareDecimeters',
+  'sourceIdentifier',
+  'state',
+]);
+const listedEvaluationSchema = object({ result: nullable(listedResultSchema) });
 export const listedLotSchema = object({
   analysis: object({
-    evaluation: object({
-      result: nullable(
-        pick(scenarioResultSchema, [
-          'bidInCents',
-          'profitInCents',
-          'salePriceInCents',
-          'totalCostInCents',
-        ]),
-      ),
-    }),
+    evaluation: listedEvaluationSchema,
     judgment: judgmentSchema,
     stageWait: nullable(stageWaitSchema),
     upcomingStage: nullable(upcomingStageSchema),
   }),
   archive: nullable(archiveNoteSchema),
   confirmedFieldCount: number(),
-  opportunity: object({
-    funnelColumn: enum_(FunnelColumn),
-    id: string(),
-    lot: pick(lotSchema, [
-      'address',
-      'city',
-      'kind',
-      'neighborhood',
-      'photoLink',
-      'priceInCents',
-      'privateAreaInSquareDecimeters',
-      'sourceIdentifier',
-      'state',
-    ]),
-  }),
+  opportunity: object({ funnelColumn: enum_(FunnelColumn), id: string(), lot: listedFactsSchema }),
   triage: pick(tallySchema, ['outcome']),
 });
 export const funnelLotSchema = object({

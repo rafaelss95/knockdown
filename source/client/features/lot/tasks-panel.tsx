@@ -10,7 +10,7 @@ import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/ty
 import { contentKey } from '#source/client/keys';
 import { taskEffectLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { taskEvidenceText, taskReasonText, taskText } from '#source/client/texts/sentences';
+import { taskEvidenceText, taskReasonText, taskText } from '#source/client/texts/task-texts';
 
 export function TasksPanel(props: TasksPanelProps): ReactNode {
   const nameOf = (personId: string): string =>

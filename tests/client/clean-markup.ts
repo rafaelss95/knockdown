@@ -15,7 +15,7 @@ const hiddenLibraryInput =
 const libraryCloseButton =
   /<span role="button" aria-label="Dismiss" style="clip-path: inset\(50%\);[^"]*">(?=<\/span>)/gu;
 
-export function markupProblems(markup: string): readonly string[] {
+export function markupProblems(markup: string): ReadonlyArray<string> {
   const authored = authoredMarkup(markup);
   const inlineStyles = /\sstyle="/u.test(authored) ? ['page.html has an inline style'] : [];
   return [

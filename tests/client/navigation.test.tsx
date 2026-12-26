@@ -11,6 +11,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, startingWith } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
+import { required } from '#tests/support/required';
 
 const SECONDARY_BUTTON = 1;
 const FIRST_VALUE = 1;
@@ -31,10 +32,11 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
     'aria-pressed',
     'true',
   );
-  const card =
+  const card = required(
     screen
       .getAllByRole('listitem')
-      .find((item) => item.querySelector('a[href*="/opportunities/"]') != null) ?? document.body;
+      .find((item) => item.querySelector('a[href*="/opportunities/"]') != null),
+  );
   const title = within(card).getByRole('link').textContent;
   expect(within(card).getByText(title, { selector: 'p' })).toBeInTheDocument();
   expect(card.querySelectorAll('a')).toHaveLength(1);
@@ -42,8 +44,8 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
     'href',
     expect.stringContaining('/opportunities/'),
   );
-  expect(window.localStorage.getItem('view:lots')).toBe('cards');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(localStorage.getItem('view:lots')).toBe('cards');
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(screen.getByRole('button', { name: copy.view.table }));
   await expect(screen.findByRole('table')).resolves.toBeVisible();
 });
@@ -52,16 +54,15 @@ test('follows a link inside the app without reloading the page', async () => {
   const groupId = await openLots();
   fireEvent.click(within(appBar()).getByRole('link', { name: copy.funnel.title }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/groups/${groupId}/funnel`);
+    expect(location.pathname).toBe(`/groups/${groupId}/funnel`);
   });
 });
 
 test('keeps the navigation of the group while a lot of it loads', async () => {
   const groupId = await openLots();
-  fireEvent.click(
-    await screen.findByRole('link', { name: startingWith(propertyKindLabel(PropertyKind.HOUSE)) }),
-  );
-  expect(window.location.pathname).toMatch(/^\/opportunities\//u);
+  const houseName = startingWith(propertyKindLabel(PropertyKind.HOUSE));
+  fireEvent.click(await screen.findByRole('link', { name: houseName }));
+  expect(location.pathname).toMatch(/^\/opportunities\//u);
   expect(within(appBar()).getByRole('link', { name: copy.funnel.title })).toHaveAttribute(
     'href',
     `/groups/${groupId}/funnel`,
@@ -83,7 +84,7 @@ test('leaves the browser to open a link with a modifier key, another button, or 
   link.setAttribute('download', '');
   link.removeAttribute('target');
   fireEvent.click(link);
-  expect(window.location.pathname).toBe(`/groups/${groupId}`);
+  expect(location.pathname).toBe(`/groups/${groupId}`);
 });
 
 test('leaves the server links, the other sites, and the anchors of the page to the browser', async () => {
@@ -104,7 +105,7 @@ test('leaves the server links, the other sites, and the anchors of the page to t
   });
   fireEvent.click(link);
   fireEvent.click(document.body);
-  expect(window.location.pathname).toBe(`/groups/${groupId}`);
+  expect(location.pathname).toBe(`/groups/${groupId}`);
 });
 
 test('keys a value by its content and tells listeners only about a real change', () => {
@@ -129,15 +130,15 @@ test('writes an open dialog into the address and opens the dialog an address nam
   const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.create }));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
-    expect(window.location.search).toBe('');
+    expect(location.search).toBe('');
   });
   expect(screen.queryByRole('dialog', { name: copy.group.create })).toBeNull();
   const requestCount = worker.requests.length;
   fireEvent.click(screen.getByRole('button', { name: copy.group.create }));
   await expect(screen.findByRole('dialog', { name: copy.group.create })).resolves.toBeVisible();
   await waitFor(() => {
-    expect(window.location.search).toBe(dialogSearch('new-group'));
+    expect(location.search).toBe(dialogSearch('new-group'));
   });
-  expect(window.location.pathname).toBe(groupsPath());
+  expect(location.pathname).toBe(groupsPath());
   expect(worker.requests).toHaveLength(requestCount);
 });

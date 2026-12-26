@@ -20,6 +20,7 @@ const NOW = '2026-12-09T12:00:00.000Z';
 const APPRAISAL_IN_CENTS = 20_000_000;
 const LOW_BID_IN_CENTS = 9_000_000;
 const FAIR_BID_IN_CENTS = 12_000_000;
+const blockingFlags = new Set([RecordFlag.ADVERSE_POSSESSION, RecordFlag.MORTGAGE]);
 const judicial = {
   appraisalValueInCents: APPRAISAL_IN_CENTS,
   bidInCents: FAIR_BID_IN_CENTS,
@@ -28,21 +29,25 @@ const judicial = {
 };
 
 test('raises no alert for full ownership with a clean record', () => {
-  expect(recordAlerts(emptyRecordReading(), judicial)).toEqual([]);
-  expect(recordProblems(emptyRecordReading())).toEqual([]);
+  expect(recordAlerts(emptyRecordReading(), judicial)).toStrictEqual([]);
+  expect(recordProblems(emptyRecordReading())).toStrictEqual([]);
 });
 
 test('blocks rights, ideal fractions, bare ownership, an unnotified mortgage, and adverse possession', () => {
-  const blocking = (reading: Partial<ReturnType<typeof emptyRecordReading>>): RecordAlert[] =>
-    recordAlerts({ ...emptyRecordReading(), ...reading }, judicial)
-      .filter((entry) => entry.weight === AlertWeight.BLOCKING)
-      .map((entry) => entry.alert);
-  expect(blocking({ saleObject: SaleObject.RIGHTS })).toEqual([RecordAlert.RIGHTS]);
-  expect(blocking({ saleObject: SaleObject.IDEAL_FRACTION })).toEqual([RecordAlert.IDEAL_FRACTION]);
-  expect(blocking({ saleObject: SaleObject.BARE_OWNERSHIP })).toEqual([RecordAlert.BARE_OWNERSHIP]);
-  expect(blocking({ flags: [RecordFlag.MORTGAGE] })).toEqual([RecordAlert.MORTGAGE_UNNOTIFIED]);
-  expect(blocking({ flags: [RecordFlag.MORTGAGE], isMortgageCreditorNotified: true })).toEqual([]);
-  expect(blocking({ flags: [RecordFlag.ADVERSE_POSSESSION] })).toEqual([
+  expect(blocking({ saleObject: SaleObject.RIGHTS })).toStrictEqual([RecordAlert.RIGHTS]);
+  expect(blocking({ saleObject: SaleObject.IDEAL_FRACTION })).toStrictEqual([
+    RecordAlert.IDEAL_FRACTION,
+  ]);
+  expect(blocking({ saleObject: SaleObject.BARE_OWNERSHIP })).toStrictEqual([
+    RecordAlert.BARE_OWNERSHIP,
+  ]);
+  expect(blocking({ flags: [RecordFlag.MORTGAGE] })).toStrictEqual([
+    RecordAlert.MORTGAGE_UNNOTIFIED,
+  ]);
+  expect(
+    blocking({ flags: [RecordFlag.MORTGAGE], isMortgageCreditorNotified: true }),
+  ).toStrictEqual([]);
+  expect(blocking({ flags: [RecordFlag.ADVERSE_POSSESSION] })).toStrictEqual([
     RecordAlert.ADVERSE_POSSESSION,
   ]);
 });
@@ -53,14 +58,12 @@ test('warns and notes the other findings of the record and the notice', () => {
       ...emptyRecordReading(),
       appraisalDate: '2025-06-30',
       attachmentCount: 2,
-      flags: Object.values(RecordFlag).filter(
-        (flag) => flag !== RecordFlag.MORTGAGE && flag !== RecordFlag.ADVERSE_POSSESSION,
-      ),
+      flags: Object.values(RecordFlag).filter((flag) => !blockingFlags.has(flag)),
       noticeKind: NoticeKind.OTHER_DEBTS_TO_BUYER,
     },
     { ...judicial, bidInCents: LOW_BID_IN_CENTS },
   );
-  expect(alerts.map((entry) => entry.alert)).toEqual([
+  expect(alerts.map((entry) => entry.alert)).toStrictEqual([
     RecordAlert.ATTACHMENTS,
     RecordAlert.FIDUCIARY_LIEN,
     RecordAlert.FOREIRO,
@@ -76,7 +79,7 @@ test('warns and notes the other findings of the record and the notice', () => {
   ]);
   expect(hasBlockingAlert(alerts)).toBe(false);
   const single = recordAlerts({ ...emptyRecordReading(), attachmentCount: 1 }, judicial);
-  expect(single).toEqual([{ alert: RecordAlert.ATTACHMENTS, weight: AlertWeight.NOTE }]);
+  expect(single).toStrictEqual([{ alert: RecordAlert.ATTACHMENTS, weight: AlertWeight.NOTE }]);
   const kinds = [
     NoticeKind.CREDITORS_RANKING,
     NoticeKind.PAID_FROM_PRICE,
@@ -86,7 +89,7 @@ test('warns and notes the other findings of the record and the notice', () => {
     kinds.map((noticeKind) =>
       recordAlerts({ ...emptyRecordReading(), noticeKind }, judicial).map((entry) => entry.alert),
     ),
-  ).toEqual([[RecordAlert.CREDITORS_RANKING], [RecordAlert.PAID_FROM_PRICE], []]);
+  ).toStrictEqual([[RecordAlert.CREDITORS_RANKING], [RecordAlert.PAID_FROM_PRICE], []]);
   expect(
     recordAlerts(
       {
@@ -97,7 +100,7 @@ test('warns and notes the other findings of the record and the notice', () => {
       },
       { ...judicial, appraisalValueInCents: null, saleType: SaleType.EXTRAJUDICIAL },
     ),
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });
 
 test('refuses a broken count, date, or balance', () => {
@@ -108,7 +111,7 @@ test('refuses a broken count, date, or balance', () => {
       attachmentCount: -1,
       contractBalanceInCents: -1,
     }),
-  ).toEqual(['attachment-count', 'appraisal-date', 'contract-balance']);
+  ).toStrictEqual(['attachment-count', 'appraisal-date', 'contract-balance']);
 });
 
 test('turns a profitable verdict into a risk to weigh and leaves the others', () => {
@@ -131,14 +134,14 @@ test('checks the notices to the debtor in an extrajudicial sale', () => {
   const extrajudicial = { ...judicial, saleType: SaleType.EXTRAJUDICIAL };
   const alertsOf = (reading: Partial<RecordReading>): AlertEntry[] =>
     recordAlerts({ ...emptyRecordReading(), ...reading }, extrajudicial);
-  expect(alertsOf({})).toEqual([
+  expect(alertsOf({})).toStrictEqual([
     { alert: RecordAlert.DEBTOR_NOTICES_UNKNOWN, weight: AlertWeight.NOTE },
   ]);
-  expect(alertsOf({ isDebtorNotified: false, isDebtorToldOfDates: false })).toEqual([
+  expect(alertsOf({ isDebtorNotified: false, isDebtorToldOfDates: false })).toStrictEqual([
     { alert: RecordAlert.DEBTOR_UNNOTIFIED, weight: AlertWeight.BLOCKING },
     { alert: RecordAlert.DATES_UNNOTIFIED, weight: AlertWeight.WARNING },
   ]);
-  expect(alertsOf({ isDebtorNotified: true, isDebtorToldOfDates: true })).toEqual([]);
+  expect(alertsOf({ isDebtorNotified: true, isDebtorToldOfDates: true })).toStrictEqual([]);
 });
 
 test('sums up the alerts in one risk level', () => {
@@ -156,3 +159,9 @@ test('sums up the alerts in one risk level', () => {
     ]),
   ).toBe(RiskLevel.HIGH);
 });
+
+function blocking(reading: Partial<ReturnType<typeof emptyRecordReading>>): RecordAlert[] {
+  return recordAlerts({ ...emptyRecordReading(), ...reading }, judicial)
+    .filter((entry) => entry.weight === AlertWeight.BLOCKING)
+    .map((entry) => entry.alert);
+}

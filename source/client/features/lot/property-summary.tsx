@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LotPageView } from '#source/contract/api';
+import type { Lot } from '#source/domain/lot';
 import { copy } from '#source/client/copy';
 import { RowButton } from '#source/client/design-system/button';
 import { AlertIcon, LinkIcon } from '#source/client/design-system/icon';
@@ -23,28 +24,6 @@ import { LotField } from '#source/domain/lot';
 
 export function PropertySummary(props: PropertySummaryProps): ReactNode {
   const { lot } = props.view.opportunity;
-  const area = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
-  const facts = [
-    { label: lotFieldLabel(LotField.PRIVATE_AREA), value: area == null ? null : formatArea(area) },
-    { label: screenCopy.filter.bedrooms, value: countText(lot.bedroomCount) },
-    { label: screenCopy.filter.bathrooms, value: countText(lot.bathroomCount) },
-    { label: screenCopy.property.garage, value: countText(lot.parkingSpaceCount) },
-    {
-      label: screenCopy.property.floor,
-      value: lot.floorNumber == null ? null : floorText(lot.floorNumber),
-    },
-    { label: lotFieldLabel(LotField.ELEVATOR), value: answerText(lot.hasElevator) },
-    { label: screenCopy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
-    { label: copy.lot.appraisal, value: moneyOrDash(lot.appraisalValueInCents) },
-    {
-      label: screenCopy.verdict.discount,
-      value: lot.discountInBasisPoints == null ? null : formatPercent(lot.discountInBasisPoints),
-    },
-    {
-      label: screenCopy.reading.recordNumberLabel,
-      value: lot.recordNumber.length === 0 ? null : lot.recordNumber,
-    },
-  ];
   return (
     <Panel
       look={PanelLook.PLAIN}
@@ -52,7 +31,7 @@ export function PropertySummary(props: PropertySummaryProps): ReactNode {
       title={copy.lot.summary}
     >
       <DefinitionList.Root look={DefinitionLook.GRID}>
-        {facts.map((fact) => (
+        {propertyFacts(lot).map((fact) => (
           <DefinitionList.Item
             key={fact.label}
             term={
@@ -127,6 +106,33 @@ function countText(count: number | null): string | null {
   return count == null ? null : String(count);
 }
 
+function propertyFacts(lot: Lot): ReadonlyArray<PropertyFact> {
+  const area = lot.privateAreaInSquareDecimeters ?? lot.totalAreaInSquareDecimeters;
+  return [
+    { label: lotFieldLabel(LotField.PRIVATE_AREA), value: area == null ? null : formatArea(area) },
+    { label: screenCopy.filter.bedrooms, value: countText(lot.bedroomCount) },
+    { label: screenCopy.filter.bathrooms, value: countText(lot.bathroomCount) },
+    { label: screenCopy.property.garage, value: countText(lot.parkingSpaceCount) },
+    {
+      label: screenCopy.property.floor,
+      value: lot.floorNumber == null ? null : floorText(lot.floorNumber),
+    },
+    { label: lotFieldLabel(LotField.ELEVATOR), value: answerText(lot.hasElevator) },
+    { label: screenCopy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
+    { label: copy.lot.appraisal, value: moneyOrDash(lot.appraisalValueInCents) },
+    {
+      label: screenCopy.verdict.discount,
+      value: lot.discountInBasisPoints == null ? null : formatPercent(lot.discountInBasisPoints),
+    },
+    {
+      label: screenCopy.reading.recordNumberLabel,
+      value: lot.recordNumber.length === 0 ? null : lot.recordNumber,
+    },
+  ];
+}
+
 type PendingPanelProps = { onCheck: (anchor: LotAnchor) => void; view: LotPageView };
 
 type PropertySummaryProps = { view: LotPageView };
+
+type PropertyFact = { label: string; value: string | null };

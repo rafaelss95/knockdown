@@ -12,7 +12,7 @@ export enum ListView {
 
 export function storedListView(screen: string): ListView {
   try {
-    const stored = window.localStorage.getItem(`${VIEW_STORAGE_PREFIX}${screen}`);
+    const stored = localStorage.getItem(`${VIEW_STORAGE_PREFIX}${screen}`);
     return Object.values(ListView).find((view) => view === stored) ?? ListView.TABLE;
   } catch {
     return ListView.TABLE;
@@ -41,14 +41,14 @@ export function isSmallScreen(): boolean {
 }
 
 export function matchesMedia(query: string): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+  return typeof matchMedia === 'function' && matchMedia(query).matches;
 }
 
 function listenToSmallScreen(listener: () => void): () => void {
-  if (typeof window.matchMedia !== 'function') {
+  if (typeof matchMedia !== 'function') {
     return noop;
   }
-  const query = window.matchMedia(SMALL_SCREEN_QUERY);
+  const query = matchMedia(SMALL_SCREEN_QUERY);
   query.addEventListener('change', listener);
   return () => {
     query.removeEventListener('change', listener);

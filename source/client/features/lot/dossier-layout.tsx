@@ -54,22 +54,30 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
             triggerLook={ButtonLook.SECONDARY}
             triggerSize={ButtonSize.SMALL}
           >
-            <CheckboxField
-              isDefaultChecked={props.printed.isCostSheetPrinted}
-              label={screenCopy.dossier.includeCostSheet}
-              name={PrintedPart.COST_SHEET}
-            />
-            <CheckboxField
-              isDefaultChecked={props.printed.isHistoryPrinted}
-              label={screenCopy.dossier.includeHistory}
-              name={PrintedPart.HISTORY}
-            />
+            <PartChoices printed={props.printed} />
           </FormDialog>
         </>
       }
       subtitle={`${lot.neighborhood}, ${lot.city ?? copy.lot.locationPending} - ${lot.state}`}
       title={`${screenCopy.dossier.title} · ${lotTitle(lot)}`}
     />
+  );
+}
+
+function PartChoices({ printed }: PartChoicesProps): ReactNode {
+  return (
+    <>
+      <CheckboxField
+        isDefaultChecked={printed.isCostSheetPrinted}
+        label={screenCopy.dossier.includeCostSheet}
+        name={PrintedPart.COST_SHEET}
+      />
+      <CheckboxField
+        isDefaultChecked={printed.isHistoryPrinted}
+        label={screenCopy.dossier.includeHistory}
+        name={PrintedPart.HISTORY}
+      />
+    </>
   );
 }
 
@@ -80,3 +88,5 @@ type DossierHeaderProps = {
 };
 
 export type PrintedParts = { isCostSheetPrinted: boolean; isHistoryPrinted: boolean };
+
+type PartChoicesProps = { printed: PrintedParts };

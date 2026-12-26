@@ -7,20 +7,20 @@ const screen = join('/repo', 'source', 'client', 'features', 'lots', 'new-lot-sc
 test('lets a submit button be busy while saving and a plain button be disabled', () => {
   expect(
     submitButtonProblems(screen, '<Button isBusy={isSaving} isSubmit>Salvar</Button>'),
-  ).toEqual([]);
+  ).toStrictEqual([]);
   expect(
     submitButtonProblems(
       screen,
       '<Button disabledReason={reason} onClick={() => go()}>Ir</Button>',
     ),
-  ).toEqual([]);
+  ).toStrictEqual([]);
   expect(
     submitButtonProblems(
       join('/repo', 'tests', 'page.tsx'),
       '<Button disabledReason={reason} isSubmit />',
     ),
-  ).toEqual([]);
-  expect(submitButtonProblems(screen.replace('.tsx', '.ts'), 'isSubmitDisabled')).toEqual([]);
+  ).toStrictEqual([]);
+  expect(submitButtonProblems(screen.replace('.tsx', '.ts'), 'isSubmitDisabled')).toStrictEqual([]);
 });
 
 test('reports a submit button that cannot be pressed', () => {
@@ -29,16 +29,16 @@ test('reports a submit button that cannot be pressed', () => {
       screen,
       '<Button\n  disabledReason={isReady ? undefined : reason}\n  onClick={() => (isOpen ? close() : open())}\n  isSubmit\n>',
     ),
-  ).toEqual([
+  ).toStrictEqual([
     `${screen} disables a submit button: keep it pressable, show the problems, and use isBusy while saving`,
   ]);
-  expect(submitButtonProblems(screen, '<Button isSubmit disabledReason')).toEqual([
+  expect(submitButtonProblems(screen, '<Button isSubmit disabledReason')).toStrictEqual([
     `${screen} disables a submit button: keep it pressable, show the problems, and use isBusy while saving`,
   ]);
 });
 
 test('reports a way to disable the save button of a dialog', () => {
-  expect(submitButtonProblems(screen, '<FormDialog isSubmitDisabled={!isReady} />')).toEqual([
+  expect(submitButtonProblems(screen, '<FormDialog isSubmitDisabled={!isReady} />')).toStrictEqual([
     `${screen} offers a way to disable a save button: keep it pressable and show the problems`,
   ]);
 });

@@ -48,8 +48,8 @@ export type BarMark = { isStrong: boolean; position: number; width: number };
 
 type SegmentBarProps = {
   height: number;
-  marks: readonly BarMark[];
-  segments: readonly BarSegment[];
+  marks: ReadonlyArray<BarMark>;
+  segments: ReadonlyArray<BarSegment>;
   size: SegmentBarSize;
   width: number;
 };

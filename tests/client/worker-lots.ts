@@ -18,10 +18,10 @@ export async function workerGroupWithHouse(): Promise<WorkerGroupWithHouse> {
   return { ...(await groupWithHouse(worker.ports)), worker };
 }
 
-export async function workerGroupWithLots(lots: readonly Lot[]): Promise<WorkerGroup> {
+export async function workerGroupWithLots(lots: ReadonlyArray<Lot>): Promise<WorkerGroup> {
   const { groupId, worker } = await workerGroup();
   const owner = await signIn(worker.ports, 'owner@example.test');
-  await importLots(worker.ports, owner, groupId, lots, 'list.csv');
+  await importLots(worker.ports, owner, groupId, { lots, origin: 'list.csv' });
   return { groupId, worker };
 }
 

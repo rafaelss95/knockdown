@@ -21,5 +21,6 @@ test('reads the text fields of the submitted form and nothing else', () => {
   expect(formText(fields, 'name')).toBe(sampleGroupName);
   expect(formText(fields, 'missing')).toBe('');
   expect(formText(fields, 'file')).toBe('');
-  expect(formText(submittedForm(new SubmitEvent('submit')), 'name')).toBe('');
+  const bareSubmit = new SubmitEvent('submit');
+  expect(formText(submittedForm(bareSubmit), 'name')).toBe('');
 });

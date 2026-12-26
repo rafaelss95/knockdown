@@ -7,6 +7,7 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText } from '#source/client/texts/sentences';
 import { markupProblems } from '#tests/client/clean-markup';
 import { containing } from '#tests/client/controls';
+import { required } from '#tests/support/required';
 
 const labels = galleryLabels;
 const photos = ['living-room', 'kitchen', 'bedroom'].map((room) => ({
@@ -16,6 +17,7 @@ const photos = ['living-room', 'kitchen', 'bedroom'].map((room) => ({
 }));
 
 const PLAIN_ROUTE = 'plain';
+
 test('opens the photos over the page, moves with the arrows, and skips a photo that fails', async () => {
   render(
     <PhotoGallery
@@ -33,7 +35,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   fireEvent.click(trigger);
   const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
   expect(within(viewer).getByText(captionOf('living-room'))).toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.keyDown(document, { key: 'ArrowRight' });
   expect(within(viewer).getByText(captionOf('kitchen'))).toBeVisible();
   expect(within(viewer).getByRole('button', { name: '2 / 3' })).toHaveAttribute(
@@ -66,13 +68,12 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
 });
 
 test('shows one photo without arrows and nothing when every photo fails', async () => {
-  const [first] = photos;
   const view = render(
     <PhotoGallery
       candidates={[]}
       labels={labels}
       originalHref=""
-      photos={first == null ? [] : [first]}
+      photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
     />,
   );
@@ -87,21 +88,19 @@ test('shows one photo without arrows and nothing when every photo fails', async 
 });
 
 test('adds the next photos while their addresses load and stops at the first that fails', () => {
-  const [first, ...candidates] = photos;
   render(
     <PhotoGallery
-      candidates={candidates}
+      candidates={photos.slice(1)}
       labels={labels}
       originalHref=""
-      photos={first == null ? [] : [first]}
+      photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
     />,
   );
   expect(screen.getByText('1 / 1')).toBeVisible();
-  const probe = (): Element | null => document.querySelector('img[hidden]');
-  fireEvent.load(probe() ?? document.body);
+  fireEvent.load(required(probe()));
   expect(screen.getByText('1 / 2')).toBeVisible();
-  fireEvent.error(probe() ?? document.body);
+  fireEvent.error(required(probe()));
   expect(probe()).toBeNull();
   expect(screen.getByText('1 / 2')).toBeVisible();
 });
@@ -112,4 +111,8 @@ function altOf(room: string): string {
 
 function captionOf(room: string): string {
   return `${room} caption`;
+}
+
+function probe(): Element | null {
+  return document.querySelector('img[hidden]');
 }

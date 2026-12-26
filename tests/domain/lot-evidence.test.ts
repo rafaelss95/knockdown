@@ -24,32 +24,31 @@ const missing = { evidenceClass: EvidenceClass.MISSING, source: '' };
 test('accepts a value with its evidence and names every mismatch', () => {
   expect(
     fieldProblems(LotField.PRIVATE_AREA, MEASURED_AREA_IN_SQUARE_DECIMETERS, confirmed),
-  ).toEqual([]);
-  expect(fieldProblems(LotField.TOTAL_AREA, null, missing)).toEqual([]);
-  expect(fieldProblems(LotField.SALE_TYPE, SaleType.JUDICIAL, confirmed)).toEqual([]);
-  expect(fieldProblems(LotField.PRICE, SaleType.JUDICIAL, { ...confirmed, source: ' ' })).toEqual([
-    EvidenceProblem.CONFIRMATION_WITHOUT_SOURCE,
-    FieldProblem.VALUE_KIND,
-  ]);
-  expect(fieldProblems(LotField.SALE_TYPE, null, confirmed)).toEqual([
+  ).toStrictEqual([]);
+  expect(fieldProblems(LotField.TOTAL_AREA, null, missing)).toStrictEqual([]);
+  expect(fieldProblems(LotField.SALE_TYPE, SaleType.JUDICIAL, confirmed)).toStrictEqual([]);
+  expect(
+    fieldProblems(LotField.PRICE, SaleType.JUDICIAL, { ...confirmed, source: ' ' }),
+  ).toStrictEqual([EvidenceProblem.CONFIRMATION_WITHOUT_SOURCE, FieldProblem.VALUE_KIND]);
+  expect(fieldProblems(LotField.SALE_TYPE, null, confirmed)).toStrictEqual([
     FieldProblem.CLASS_WITHOUT_VALUE,
   ]);
-  expect(fieldProblems(LotField.PRICE, -1, missing)).toEqual([
+  expect(fieldProblems(LotField.PRICE, -1, missing)).toStrictEqual([
     FieldProblem.VALUE_WITHOUT_CLASS,
     FieldProblem.VALUE_OUT_OF_RANGE,
   ]);
-  expect(fieldProblems(LotField.DISCOUNT, WHOLE_DISCOUNT_IN_BASIS_POINTS + 1, confirmed)).toEqual([
+  expect(
+    fieldProblems(LotField.DISCOUNT, WHOLE_DISCOUNT_IN_BASIS_POINTS + 1, confirmed),
+  ).toStrictEqual([FieldProblem.VALUE_OUT_OF_RANGE]);
+  expect(fieldProblems(LotField.ELEVATOR, 1, confirmed)).toStrictEqual([]);
+  expect(fieldProblems(LotField.ELEVATOR, HALF_ROOM + HALF_ROOM, confirmed)).toStrictEqual([
     FieldProblem.VALUE_OUT_OF_RANGE,
   ]);
-  expect(fieldProblems(LotField.ELEVATOR, 1, confirmed)).toEqual([]);
-  expect(fieldProblems(LotField.ELEVATOR, HALF_ROOM + HALF_ROOM, confirmed)).toEqual([
+  expect(fieldProblems(LotField.BATHROOMS, HALF_ROOM, confirmed)).toStrictEqual([
     FieldProblem.VALUE_OUT_OF_RANGE,
   ]);
-  expect(fieldProblems(LotField.BATHROOMS, HALF_ROOM, confirmed)).toEqual([
-    FieldProblem.VALUE_OUT_OF_RANGE,
-  ]);
-  expect(fieldProblems(LotField.FLOOR, HIGHEST_FLOOR_NUMBER, confirmed)).toEqual([]);
-  expect(fieldProblems(LotField.FLOOR, HIGHEST_FLOOR_NUMBER + 1, confirmed)).toEqual([
+  expect(fieldProblems(LotField.FLOOR, HIGHEST_FLOOR_NUMBER, confirmed)).toStrictEqual([]);
+  expect(fieldProblems(LotField.FLOOR, HIGHEST_FLOOR_NUMBER + 1, confirmed)).toStrictEqual([
     FieldProblem.VALUE_OUT_OF_RANGE,
   ]);
 });
@@ -81,7 +80,7 @@ test('lists every version of a value from the lists and from the members in time
     fieldHistory(LotField.PRIVATE_AREA, [first, second], [correction]).map(
       (version) => version.value,
     ),
-  ).toEqual([sampleLot().privateAreaInSquareDecimeters, MEASURED_AREA_IN_SQUARE_DECIMETERS]);
+  ).toStrictEqual([sampleLot().privateAreaInSquareDecimeters, MEASURED_AREA_IN_SQUARE_DECIMETERS]);
   expect(fieldHistory(LotField.PRICE, [first, second], [correction])).toMatchObject([
     { evidence: { evidenceClass: EvidenceClass.REPORTED, source: 'first.csv' } },
     { evidence: { source: 'second.csv' }, value: LOWER_PRICE_IN_CENTS },
@@ -116,13 +115,13 @@ test('keeps a confirmed value current and flags a later list that contradicts it
   };
   const views = fieldViews([first, contradiction], [confirmation]);
   const price = views.find((view) => view.field === LotField.PRICE);
-  expect(price?.current).toEqual(confirmation);
-  expect(price?.history.map((entry) => entry.value)).toEqual([
+  expect(price?.current).toStrictEqual(confirmation);
+  expect(price?.history.map((entry) => entry.value)).toStrictEqual([
     sampleLot().priceInCents,
     sampleLot().priceInCents,
     LOWER_PRICE_IN_CENTS,
   ]);
-  expect(conflictingFields(views)).toEqual([LotField.PRICE]);
-  expect(confirmedFields([confirmation])).toEqual([LotField.PRICE]);
-  expect(conflictingFields(fieldViews([first], [confirmation]))).toEqual([]);
+  expect(conflictingFields(views)).toStrictEqual([LotField.PRICE]);
+  expect(confirmedFields([confirmation])).toStrictEqual([LotField.PRICE]);
+  expect(conflictingFields(fieldViews([first], [confirmation]))).toStrictEqual([]);
 });

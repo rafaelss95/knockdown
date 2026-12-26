@@ -1,6 +1,7 @@
 import type { InferOutput } from 'valibot';
 import { enum_, nullable, object, string } from 'valibot';
-import type { Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person, Activity, Opportunity } from '#source/application/stored-records';
 import { requireGroup } from '#source/application/access';
 import { namesAmong } from '#source/application/names';
 import { ActivityKind } from '#source/domain/activity';
@@ -21,7 +22,7 @@ export async function discardNotes(
   ports: Ports,
   actor: Person,
   groupId: string,
-): Promise<readonly DiscardNote[]> {
+): Promise<ReadonlyArray<DiscardNote>> {
   const group = await requireGroup(ports, actor.id, groupId);
   const [everyone, latestMoves, opportunities] = await Promise.all([
     ports.groups.everyone(group.id),
@@ -36,22 +37,30 @@ export async function discardNotes(
   const notes: DiscardNote[] = [];
   for (const opportunity of opportunities) {
     const move = latestMoves.get(opportunity.id);
-    if (
-      opportunity.archive != null ||
-      opportunity.funnelColumn !== FunnelColumn.DISCARDED ||
-      move?.detail.to !== FunnelColumn.DISCARDED
-    ) {
+    if (!isDiscarded(opportunity) || move?.detail.to !== FunnelColumn.DISCARDED) {
       continue;
     }
-    const reason = String(move.detail.reason ?? '');
-    notes.push({
-      automaticReason: move.isAutomatic ? memberNamed(Object.values(MoveReason), reason) : null,
-      movedByName: move.createdBy == null ? null : (names.get(move.createdBy) ?? null),
-      opportunityId: opportunity.id,
-      reasonText: move.isAutomatic ? null : reason,
-    });
+    notes.push(discardNote(opportunity.id, move, names));
   }
   return notes;
+}
+
+function isDiscarded(opportunity: Opportunity): boolean {
+  return opportunity.archive == null && opportunity.funnelColumn === FunnelColumn.DISCARDED;
+}
+
+function discardNote(
+  opportunityId: string,
+  move: Activity,
+  names: ReadonlyMap<string, string>,
+): DiscardNote {
+  const reason = String(move.detail.reason ?? '');
+  return {
+    automaticReason: move.isAutomatic ? memberNamed(Object.values(MoveReason), reason) : null,
+    movedByName: move.createdBy == null ? null : (names.get(move.createdBy) ?? null),
+    opportunityId,
+    reasonText: move.isAutomatic ? null : reason,
+  };
 }
 
 export const discardNoteSchema = object({

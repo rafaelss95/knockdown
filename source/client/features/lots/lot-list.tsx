@@ -46,17 +46,53 @@ import {
   verdictLabel,
 } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { selectLotText } from '#source/client/texts/selection-texts';
 import {
   archivedLineText,
   confirmedCountText,
   lotNumberText,
-  selectLotText,
 } from '#source/client/texts/sentences';
 import { stageWaitSummary, verdictReason } from '#source/client/verdict-summary';
 import { LotField } from '#source/domain/lot';
 
 const lotFields = Object.values(LotField);
 const LotCard = memo(LotCardContent);
+const lotFactColumns: ReadonlyArray<DataColumn<ListedLot>> = [
+  {
+    label: screenCopy.verdict.column,
+    value: (item) => <LotVerdict item={item} />,
+    width: ColumnWidth.LARGE,
+  },
+  {
+    emphasis: ColumnEmphasis.SOFT,
+    label: copy.lot.notes,
+    value: (item) => notesText(item),
+    width: ColumnWidth.LARGE,
+  },
+  {
+    emphasis: ColumnEmphasis.STRONG,
+    isNumeric: true,
+    label: copy.bid.highest,
+    value: (item) => moneyOrDash(item.analysis.judgment.maximumBidInCents),
+    width: ColumnWidth.MEDIUM,
+  },
+  {
+    isNumeric: true,
+    label: screenCopy.auction.minimumBid,
+    value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
+    width: ColumnWidth.MEDIUM,
+  },
+  {
+    label: screenCopy.auction.stage,
+    value: (item) => <StageCell item={item} />,
+    width: ColumnWidth.SMALL,
+  },
+  {
+    label: screenCopy.verdict.rulerColumn,
+    value: (item) => <MiniRuler analysis={item.analysis} />,
+    width: ColumnWidth.MEDIUM,
+  },
+];
 
 export function LotTable(props: LotListProps): ReactNode {
   const { onAction, selection } = props;
@@ -87,68 +123,9 @@ export function LotTable(props: LotListProps): ReactNode {
 function lotColumns(
   onAction: LotActionHandler,
   isSelecting: boolean,
-): readonly DataColumn<ListedLot>[] {
-  const columns: DataColumn<ListedLot>[] = [
-    {
-      label: copy.lot.description,
-      value: (item) => <LotIdentity isSelecting={isSelecting} item={item} />,
-      width: ColumnWidth.XLARGE,
-    },
-    {
-      label: screenCopy.verdict.column,
-      value: (item) => <LotVerdict item={item} />,
-      width: ColumnWidth.LARGE,
-    },
-    {
-      emphasis: ColumnEmphasis.SOFT,
-      label: copy.lot.notes,
-      value: (item) => notesText(item),
-      width: ColumnWidth.LARGE,
-    },
-    {
-      emphasis: ColumnEmphasis.STRONG,
-      isNumeric: true,
-      label: copy.bid.highest,
-      value: (item) => moneyOrDash(item.analysis.judgment.maximumBidInCents),
-      width: ColumnWidth.MEDIUM,
-    },
-    {
-      isNumeric: true,
-      label: screenCopy.auction.minimumBid,
-      value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
-      width: ColumnWidth.MEDIUM,
-    },
-    {
-      label: screenCopy.auction.stage,
-      value: (item) => <StageCell item={item} />,
-      width: ColumnWidth.SMALL,
-    },
-    {
-      label: screenCopy.verdict.rulerColumn,
-      value: (item) => <MiniRuler analysis={item.analysis} />,
-      width: ColumnWidth.MEDIUM,
-    },
-  ];
-  if (isSelecting) {
-    return columns;
-  }
-  columns.push({
-    isAction: true,
-    label: copy.lot.actions,
-    value: (item) => (
-      <Stack
-        align={Alignment.CENTER}
-        direction={Direction.ROW}
-        gap={Space.SMALL}
-        justify={Justification.END}
-      >
-        {item.archive == null ? null : <ArchivedLine archive={item.archive} />}
-        <LotMenu item={item} onAction={onAction} />
-      </Stack>
-    ),
-    width: ColumnWidth.SMALL,
-  });
-  return columns;
+): ReadonlyArray<DataColumn<ListedLot>> {
+  const columns = [identityColumn(isSelecting), ...lotFactColumns];
+  return isSelecting ? columns : [...columns, actionColumn(onAction)];
 }
 
 function LotIdentity(props: LotIdentityProps): ReactNode {
@@ -256,7 +233,7 @@ function LotCardContent(props: LotCardProps): ReactNode {
           ? {
               isChecked: props.isChecked,
               label: selectLotText(lotTitle(lot)),
-              onChange: (isChecked) => {
+              onChange: (isChecked): void => {
                 props.onChoose(opportunity.id, isChecked);
               },
             }
@@ -267,31 +244,7 @@ function LotCardContent(props: LotCardProps): ReactNode {
         badge={<VerdictBadge verdict={analysis.judgment.verdict} />}
         sourceIdentifier={lot.sourceIdentifier}
       />
-      <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
-        {lotHeadline(lot)}
-      </Paragraph>
-      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-        {lotPlace(lot)} · {confirmedCountText(props.item.confirmedFieldCount, lotFields.length)}
-      </Paragraph>
-      <FigureList
-        figures={[
-          { label: copy.bid.highest, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
-          { label: screenCopy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
-        ]}
-      />
-      {analysis.upcomingStage == null ? null : (
-        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {stageLine(analysis.upcomingStage)}
-        </Paragraph>
-      )}
-      <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
-        {verdictReason(analysis.judgment, false)}
-      </Paragraph>
-      {analysis.stageWait == null ? null : (
-        <Paragraph size={TextSize.SMALL} tone={Tone.WARNING} weight={TextWeight.SEMIBOLD}>
-          {stageWaitSummary(analysis.stageWait)}
-        </Paragraph>
-      )}
+      <CardFacts item={props.item} />
       <MediaCardFooter>
         <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
           {copy.common.notesPrefix} {notesText(props.item)}
@@ -350,6 +303,67 @@ function notesText(item: ListedLot): string {
   return `${outcomeLabel(item.triage.outcome)} · ${funnelColumnLabel(item.opportunity.funnelColumn)}`;
 }
 
+function identityColumn(isSelecting: boolean): DataColumn<ListedLot> {
+  return {
+    label: copy.lot.description,
+    value: (item) => <LotIdentity isSelecting={isSelecting} item={item} />,
+    width: ColumnWidth.XLARGE,
+  };
+}
+
+function actionColumn(onAction: LotActionHandler): DataColumn<ListedLot> {
+  return {
+    isAction: true,
+    label: copy.lot.actions,
+    value: (item) => (
+      <Stack
+        align={Alignment.CENTER}
+        direction={Direction.ROW}
+        gap={Space.SMALL}
+        justify={Justification.END}
+      >
+        {item.archive == null ? null : <ArchivedLine archive={item.archive} />}
+        <LotMenu item={item} onAction={onAction} />
+      </Stack>
+    ),
+    width: ColumnWidth.SMALL,
+  };
+}
+
+function CardFacts({ item }: LotItemViewProps): ReactNode {
+  const { analysis, opportunity } = item;
+  const { lot } = opportunity;
+  return (
+    <>
+      <Paragraph size={TextSize.LARGE} weight={TextWeight.SEMIBOLD}>
+        {lotHeadline(lot)}
+      </Paragraph>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {lotPlace(lot)} · {confirmedCountText(item.confirmedFieldCount, lotFields.length)}
+      </Paragraph>
+      <FigureList
+        figures={[
+          { label: copy.bid.highest, value: moneyOrDash(analysis.judgment.maximumBidInCents) },
+          { label: screenCopy.auction.minimumBid, value: moneyOrDash(lot.priceInCents) },
+        ]}
+      />
+      {analysis.upcomingStage == null ? null : (
+        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+          {stageLine(analysis.upcomingStage)}
+        </Paragraph>
+      )}
+      <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
+        {verdictReason(analysis.judgment, false)}
+      </Paragraph>
+      {analysis.stageWait == null ? null : (
+        <Paragraph size={TextSize.SMALL} tone={Tone.WARNING} weight={TextWeight.SEMIBOLD}>
+          {stageWaitSummary(analysis.stageWait)}
+        </Paragraph>
+      )}
+    </>
+  );
+}
+
 type ArchivedMarkProps = { archive: ArchiveNote };
 
 type CardActionProps = { isSelecting: boolean; item: ListedLot; onAction: LotActionHandler };
@@ -367,7 +381,7 @@ type LotIdentityProps = { isSelecting: boolean; item: ListedLot };
 type LotItemViewProps = { item: ListedLot };
 
 type LotListProps = {
-  items: readonly ListedLot[];
+  items: ReadonlyArray<ListedLot>;
   onAction: LotActionHandler;
   selection: LotSelection | null;
 };

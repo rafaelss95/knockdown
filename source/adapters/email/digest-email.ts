@@ -1,4 +1,4 @@
-import type { Digest } from '#source/application/ports';
+import type { Digest } from '#source/application/stored-records';
 import { Verdict } from '#source/domain/verdict';
 
 const LISTED_LOT_COUNT = 5;

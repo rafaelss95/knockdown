@@ -6,8 +6,8 @@ import { copy } from '#source/client/copy';
 import { loadFonts } from '#source/client/fonts';
 import { finishOnboarding, hasFinishedOnboarding } from '#source/client/onboarding';
 import { onboardingStepLabel } from '#source/client/texts/group-labels';
+import { joinedGroupText } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { joinedGroupText } from '#source/client/texts/sentences';
 import { markupProblems } from '#tests/client/clean-markup';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 
@@ -30,7 +30,7 @@ test('opens the onboarding from the start page on the first visit', async () => 
   await expect(
     screen.findByRole('heading', { name: joinedGroupText(GROUP_NAME) }),
   ).resolves.toBeVisible();
-  expect(window.location.pathname).toBe('/onboarding');
+  expect(location.pathname).toBe('/onboarding');
   expect(
     screen.getByText(onboardingStepLabel(1, STEP_COUNT, screenCopy.onboarding.identity)),
   ).toBeVisible();
@@ -40,7 +40,7 @@ test('opens the onboarding from the start page on the first visit', async () => 
     '/cdn-cgi/access/logout',
   );
   expect(document.querySelector('.app-bar')).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('walks the four steps and ends on the assumptions of the group', async () => {
@@ -60,7 +60,7 @@ test('walks the four steps and ends on the assumptions of the group', async () =
   ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: screenCopy.assumption.open }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
+    expect(location.pathname).toBe(`/groups/${groupId}/settings`);
   });
   expect(hasFinishedOnboarding()).toBe(true);
 });
@@ -70,7 +70,7 @@ test('skips to the lots of the group and does not open the onboarding again', as
   openApplication('/onboarding');
   fireEvent.click(await screen.findByRole('button', { name: screenCopy.onboarding.skip }));
   await waitFor(() => {
-    expect(window.location.pathname).toBe(`/groups/${groupId}`);
+    expect(location.pathname).toBe(`/groups/${groupId}`);
   });
   expect(hasFinishedOnboarding()).toBe(true);
 });
@@ -86,16 +86,13 @@ test('offers to create a group when the person is in none', async () => {
     'aria-disabled',
     'true',
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('keeps the onboarding finished only while the browser allows storage', () => {
   expect(hasFinishedOnboarding()).toBe(false);
   expect(finishOnboarding()).toBe(true);
   expect(hasFinishedOnboarding()).toBe(true);
-  const refuse = (): never => {
-    throw new DOMException('refused', 'SecurityError');
-  };
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse);
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse);
   expect(hasFinishedOnboarding()).toBe(true);
@@ -127,3 +124,7 @@ test('loads the two files of the font when the browser can', () => {
   expect(loadFonts()).toBe(FONT_FILE_COUNT);
   expect(added).toHaveLength(FONT_FILE_COUNT);
 });
+
+function refuse(): never {
+  throw new DOMException('refused', 'SecurityError');
+}

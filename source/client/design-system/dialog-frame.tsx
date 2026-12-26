@@ -3,6 +3,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { useRef, useState } from 'react';
 import type { ButtonClasses, ButtonLook, ButtonSize } from '#source/client/design-system/button';
+import type { DialogOpen } from '#source/client/design-system/dialog-route';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
 import { ButtonContent, buttonClasses } from '#source/client/design-system/button';
@@ -28,97 +29,90 @@ export function DialogFrame(props: DialogFrameProps): ReactNode {
     onOpenChange: props.onOpenChange,
     route: props.route,
   });
-  const { isOpen } = open;
   const [isLocked, setIsLocked] = useState(false);
   const isSmallScreen = useSmallScreen();
-  const look = triggerLook(props);
+  const { close, requestOpen } = frameActions(props, open, isLocked);
+  const content = (
+    <>
+      {props.triggerLabel == null ? null : (
+        <FrameTrigger frame={props} isSmallScreen={isSmallScreen} label={props.triggerLabel} />
+      )}
+      <DialogPopup
+        description={props.description}
+        isCloseShown={props.isCloseShown !== false}
+        isSmallScreen={isSmallScreen}
+        title={props.title}
+      >
+        <DialogLock value={setIsLocked}>
+          <DialogBody>
+            {typeof props.children === 'function' ? props.children(close) : props.children}
+          </DialogBody>
+        </DialogLock>
+      </DialogPopup>
+    </>
+  );
+  return isSmallScreen ? (
+    <Drawer.Root onOpenChange={requestOpen} open={open.isOpen} swipeDirection="down">
+      {content}
+    </Drawer.Root>
+  ) : (
+    <BaseDialog.Root onOpenChange={requestOpen} open={open.isOpen}>
+      {content}
+    </BaseDialog.Root>
+  );
+}
+
+function frameActions(frame: DialogFrameProps, open: DialogOpen, isLocked: boolean): FrameActions {
   const changeOpen = (isNowOpen: boolean): void => {
     open.setOpen(isNowOpen);
-    props.onOpenChange?.(isNowOpen);
+    frame.onOpenChange?.(isNowOpen);
     if (!isNowOpen) {
-      props.onClose?.();
+      frame.onClose?.();
     }
   };
-  const close = (): void => {
-    changeOpen(false);
+  return {
+    close: (): void => {
+      changeOpen(false);
+    },
+    requestOpen: (isNowOpen): void => {
+      if (!isNowOpen && isLocked) {
+        return;
+      }
+      if (!isNowOpen && frame.isCloseBlocked === true) {
+        frame.onBlockedClose?.();
+        return;
+      }
+      changeOpen(isNowOpen);
+    },
   };
-  const requestOpen = (isNowOpen: boolean): void => {
-    if (!isNowOpen && isLocked) {
-      return;
-    }
-    if (!isNowOpen && props.isCloseBlocked === true) {
-      props.onBlockedClose?.();
-      return;
-    }
-    changeOpen(isNowOpen);
-  };
-  const triggerLabel = props.triggerLabel ?? '';
-  const label =
-    props.triggerRow == null ? (
-      <ButtonContent icon={props.triggerIcon}>{triggerLabel}</ButtonContent>
-    ) : (
-      <TriggerRowContent row={props.triggerRow} />
-    );
-  const popup = (
-    <DialogPopup
-      description={props.description}
-      isCloseShown={props.isCloseShown !== false}
-      isSmallScreen={isSmallScreen}
-      title={props.title}
-    >
-      <DialogLock value={setIsLocked}>
-        <DialogBody>
-          {typeof props.children === 'function' ? props.children(close) : props.children}
-        </DialogBody>
-      </DialogLock>
-    </DialogPopup>
-  );
-  const triggerIcon =
-    props.isTriggerIconOnly === true && props.triggerIcon != null
-      ? { icon: props.triggerIcon }
-      : null;
-  if (isSmallScreen) {
-    const trigger =
-      triggerIcon == null ? (
-        <Drawer.Trigger className={look.className} data-size={look.size}>
-          {label}
-        </Drawer.Trigger>
-      ) : (
-        <Tooltip label={triggerLabel}>
-          <Drawer.Trigger aria-label={triggerLabel} className="icon-action">
-            <triggerIcon.icon />
-          </Drawer.Trigger>
-        </Tooltip>
-      );
+}
+
+function FrameTrigger({ frame, isSmallScreen, label }: FrameTriggerProps): ReactNode {
+  const Trigger = isSmallScreen ? Drawer.Trigger : BaseDialog.Trigger;
+  if (frame.isTriggerIconOnly === true && frame.triggerIcon != null) {
     return (
-      <Drawer.Root onOpenChange={requestOpen} open={isOpen} swipeDirection="down">
-        {props.triggerLabel == null ? null : trigger}
-        {popup}
-      </Drawer.Root>
-    );
-  }
-  const trigger =
-    triggerIcon == null ? (
-      <BaseDialog.Trigger className={look.className} data-size={look.size}>
-        {label}
-      </BaseDialog.Trigger>
-    ) : (
-      <Tooltip label={triggerLabel}>
-        <BaseDialog.Trigger aria-label={triggerLabel} className="icon-action">
-          <triggerIcon.icon />
-        </BaseDialog.Trigger>
+      <Tooltip label={label}>
+        <Trigger aria-label={label} className="icon-action">
+          <frame.triggerIcon />
+        </Trigger>
       </Tooltip>
     );
+  }
+  const look = triggerLook(frame);
   return (
-    <BaseDialog.Root onOpenChange={requestOpen} open={isOpen}>
-      {props.triggerLabel == null ? null : trigger}
-      {popup}
-    </BaseDialog.Root>
+    <Trigger className={look.className} data-size={look.size}>
+      {frame.triggerRow == null ? (
+        <ButtonContent icon={frame.triggerIcon}>{label}</ButtonContent>
+      ) : (
+        <TriggerRowContent row={frame.triggerRow} />
+      )}
+    </Trigger>
   );
 }
 
 function DialogPopup(props: DialogPopupProps): ReactNode {
   const popupReference = useRef<HTMLDivElement>(null);
+  const { Backdrop, Popup, Portal, Viewport } = props.isSmallScreen ? Drawer : BaseDialog;
   const body = (
     <DialogPopupContext value={popupReference}>
       {props.description == null ? null : (
@@ -129,55 +123,44 @@ function DialogPopup(props: DialogPopupProps): ReactNode {
       <div className="dialog-body">{props.children}</div>
     </DialogPopupContext>
   );
-  if (props.isSmallScreen) {
-    return (
-      <Drawer.Portal>
-        <Drawer.Backdrop className="dialog-backdrop" />
-        <Drawer.Viewport className="dialog-viewport">
-          <Drawer.Popup
-            className="dialog"
-            initialFocus={() => firstField(popupReference.current) ?? popupReference.current}
-            ref={popupReference}
-          >
-            <header className="dialog-head">
-              <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
-              {props.isCloseShown ? (
-                <Tooltip label={designText().close}>
-                  <Drawer.Close aria-label={designText().close} className="dialog-close">
-                    <CloseIcon />
-                  </Drawer.Close>
-                </Tooltip>
-              ) : null}
-            </header>
-            <Drawer.Content className="dialog-content">{body}</Drawer.Content>
-          </Drawer.Popup>
-        </Drawer.Viewport>
-      </Drawer.Portal>
-    );
-  }
   return (
-    <BaseDialog.Portal>
-      <BaseDialog.Backdrop className="dialog-backdrop" />
-      <BaseDialog.Viewport className="dialog-viewport">
-        <BaseDialog.Popup
+    <Portal>
+      <Backdrop className="dialog-backdrop" />
+      <Viewport className="dialog-viewport">
+        <Popup
           className="dialog"
           initialFocus={() => firstField(popupReference.current) ?? popupReference.current}
           ref={popupReference}
         >
-          <header className="dialog-head">
-            <BaseDialog.Title className="dialog-title">{props.title}</BaseDialog.Title>
-            {props.isCloseShown ? (
-              <Tooltip label={designText().close}>
-                <BaseDialog.Close aria-label={designText().close} className="dialog-close">
-                  <CloseIcon />
-                </BaseDialog.Close>
-              </Tooltip>
-            ) : null}
-          </header>
-          {body}
-        </BaseDialog.Popup>
-      </BaseDialog.Viewport>
-    </BaseDialog.Portal>
+          <DialogHead
+            isCloseShown={props.isCloseShown}
+            isSmallScreen={props.isSmallScreen}
+            title={props.title}
+          />
+          {props.isSmallScreen ? (
+            <Drawer.Content className="dialog-content">{body}</Drawer.Content>
+          ) : (
+            body
+          )}
+        </Popup>
+      </Viewport>
+    </Portal>
+  );
+}
+
+function DialogHead(props: DialogHeadProps): ReactNode {
+  const { Close, Title } = props.isSmallScreen ? Drawer : BaseDialog;
+  return (
+    <header className="dialog-head">
+      <Title className="dialog-title">{props.title}</Title>
+      {props.isCloseShown ? (
+        <Tooltip label={designText().close}>
+          <Close aria-label={designText().close} className="dialog-close">
+            <CloseIcon />
+          </Close>
+        </Tooltip>
+      ) : null}
+    </header>
   );
 }
 
@@ -206,6 +189,12 @@ export type DialogFrameProps = {
   triggerRow?: TriggerRow | undefined;
   triggerSize?: ButtonSize | undefined;
 };
+
+type DialogHeadProps = { isCloseShown: boolean; isSmallScreen: boolean; title: string };
+
+type FrameActions = { close: () => void; requestOpen: (isOpen: boolean) => void };
+
+type FrameTriggerProps = { frame: DialogFrameProps; isSmallScreen: boolean; label: string };
 
 type DialogPopupProps = {
   children: ReactNode;

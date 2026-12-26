@@ -24,7 +24,7 @@ function staticFileHeaders(path: string): Map<string, string> {
 test('sends the app with the same security headers as the API', () => {
   const apiHeaders = jsonResponse({}).headers;
   const headers = staticFileHeaders('/*');
-  expect([...headers.keys()]).toEqual([
+  expect([...headers.keys()]).toStrictEqual([
     'content-security-policy',
     'referrer-policy',
     'x-content-type-options',

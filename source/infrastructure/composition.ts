@@ -24,15 +24,14 @@ const authentications = new Map<string, Authenticate>();
 export function dependencies(environment: Environment): Dependencies {
   return {
     authenticate: authentication(environment),
-    ports: databasePorts(
-      environment.DATABASE,
-      () => new Date().toISOString(),
-      () => crypto.randomUUID(),
-      notifier(environment),
-      caixaListProbe(fetch),
-      listingPageSource(fetch),
-      placeLookup(fetch),
-    ),
+    ports: databasePorts(environment.DATABASE, {
+      clock: () => new Date().toISOString(),
+      identifiers: () => crypto.randomUUID(),
+      listProbe: caixaListProbe(fetch),
+      listingPages: listingPageSource(fetch),
+      notifier: notifier(environment),
+      places: placeLookup(fetch),
+    }),
   };
 }
 
@@ -86,7 +85,7 @@ export function keyFetcher(fetcher: typeof fetch): KeyFetcher {
       if (!response.ok) {
         throw new AccessKeysFetchError(`The Access keys answered ${String(response.status)}`);
       }
-      const keys = parseObject(await response.text()).keys;
+      const { keys } = parseObject(await response.text());
       if (!Array.isArray(keys)) {
         throw new AccessKeysFetchError('The Access keys came without a key list');
       }

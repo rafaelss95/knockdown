@@ -1,26 +1,30 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { castVote } from '#source/application/votes';
-import { copy, problemTexts } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { dialogSearch } from '#source/client/dialog-routing';
 import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatMoney } from '#source/client/format';
+import {
+  decisionOutcomeText,
+  decisionRuleText,
+  groupDecisionTitle,
+  voteNamesText,
+} from '#source/client/texts/decision-texts';
 import { decisionRuleLabel } from '#source/client/texts/group-labels';
-import { screenCopy } from '#source/client/texts/screen-copy';
 import {
   adminLinkText,
   bouncedInvitationText,
   cancelInvitationText,
-  decisionOutcomeText,
-  decisionRuleText,
-  groupDecisionTitle,
   groupSummaryText,
   invitationSentText,
   inviteDescription,
   pendingInvitationsTitle,
   removeMemberText,
-  voteNamesText,
-} from '#source/client/texts/sentences';
+} from '#source/client/texts/group-texts';
+import { problemTexts } from '#source/client/texts/problem-texts';
+import { screenCopy } from '#source/client/texts/screen-copy';
+import { HttpMethod } from '#source/contract/endpoints';
 import {
   DecisionOutcome,
   DecisionRule,
@@ -28,6 +32,7 @@ import {
   VoteChoice,
 } from '#source/domain/decision';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
+import { answerCalls } from '#tests/client/answer-calls';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   dialogClosed,
@@ -44,6 +49,7 @@ import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { exampleGroupName, sampleGroupName } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const ADMIN_NAMES = 'owner, partner';
 const BOUNCED_EMAIL = 'claudio@example.test';
@@ -66,7 +72,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   const groupId = await openMembers();
   const members = panelSection(screenCopy.member.partners);
   expect(members).toHaveTextContent('owner@example.test');
-  expect(window.location.pathname).toBe(`/groups/${groupId}/settings`);
+  expect(location.pathname).toBe(`/groups/${groupId}/settings`);
   expect(screen.queryByRole('heading', { name: PENDING_TITLE })).toBeNull();
   const invite = await openDialog(document.body, screenCopy.invitation.byEmail);
   expect(within(invite).getByText(inviteDescription(sampleGroupName))).toBeVisible();
@@ -74,16 +80,16 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   const email = within(invite).getByLabelText(copy.account.email);
   expect(email).toHaveAttribute('placeholder', copy.account.emailPlaceholder);
   typeInto(email, 'nobody');
-  fireEvent.submit(email.closest('form') ?? invite);
+  fireEvent.submit(required(email.closest('form')));
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts.email ?? '',
+    required(problemTexts.email),
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   typeInto(email, 'partner@example.test');
   fireEvent.click(within(invite).getByRole('button', { name: screenCopy.invitation.send }));
   await dialogClosed();
   const toast = await screen.findByText(screenCopy.invitation.sent);
-  fireEvent.click(toast.closest('.toast')?.querySelector('.toast-close') ?? toast);
+  fireEvent.click(required(toast.closest('.toast')?.querySelector('.toast-close')));
   const pending = panelSection(pendingInvitationsTitle(1));
   expect(pending).toHaveTextContent('partner@example.test');
   expect(pending).toHaveTextContent(withAnyShortDate(invitationSentText));
@@ -94,17 +100,8 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   expect(panelSection(copy.funnel.pilotMetrics)).toHaveTextContent(
     screenCopy.verdict.calculationPending,
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const again = await openDialog(document.body, screenCopy.invitation.byEmail);
-  typeInto(within(again).getByLabelText(copy.account.email), 'partner@example.test');
-  fireEvent.click(within(again).getByRole('button', { name: screenCopy.invitation.send }));
-  await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['already-invited'] ?? '',
-  );
-  fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
-  const discard = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
-  fireEvent.click(within(discard).getByRole('button', { name: copy.action.confirm }));
-  await dialogClosed();
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
+  await refusedAsInvited('partner@example.test');
   const confirm = await openAlertDialog(
     pending,
     screenCopy.invitation.cancel,
@@ -117,21 +114,31 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   });
 });
 
+async function refusedAsInvited(address: string): Promise<void> {
+  const again = await openDialog(document.body, screenCopy.invitation.byEmail);
+  typeInto(within(again).getByLabelText(copy.account.email), address);
+  fireEvent.click(within(again).getByRole('button', { name: screenCopy.invitation.send }));
+  await expect(within(again).findByRole('alert')).resolves.toHaveTextContent(
+    required(problemTexts['already-invited']),
+  );
+  fireEvent.click(within(again).getByRole('button', { name: copy.action.cancel }));
+  const discard = await screen.findByRole('alertdialog', { name: copy.common.discardTitle });
+  fireEvent.click(within(discard).getByRole('button', { name: copy.action.confirm }));
+  await dialogClosed();
+}
+
 test('says no invitation went out when the request to invite fails', async () => {
   await openMembers();
-  const served = globalThis.fetch;
-  vi.stubGlobal('fetch', async (input: string, options: RequestInit = {}) =>
-    options.method === 'POST' && input.endsWith('/invitations')
-      ? Promise.reject(new TypeError('offline'))
-      : served(input, options),
+  answerCalls({ method: HttpMethod.POST, path: '/invitations' }, () =>
+    Promise.reject(new TypeError('offline')),
   );
   const invite = await openDialog(document.body, screenCopy.invitation.byEmail);
   typeInto(within(invite).getByLabelText(copy.account.email), 'partner@example.test');
   fireEvent.click(within(invite).getByRole('button', { name: screenCopy.invitation.send }));
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['invitation-failed'] ?? '',
+    required(problemTexts['invitation-failed']),
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(screen.queryByRole('heading', { name: PENDING_TITLE })).toBeNull();
 });
 
@@ -144,9 +151,9 @@ test('lets the admin rename the group and shows the admin in the summary', async
   expect(name).toHaveValue(sampleGroupName);
   expect(within(edit).getByText(copy.group.nameHint)).toBeVisible();
   typeInto(name, ' ');
-  fireEvent.submit(name.closest('form') ?? edit);
+  fireEvent.submit(required(name.closest('form')));
   await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts['group-name'] ?? '',
+    required(problemTexts['group-name']),
   );
   typeInto(name, exampleGroupName);
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
@@ -179,14 +186,14 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(screen.findByText(groupSummaryText(TRIO_COUNT, OWNER_NAME))).resolves.toBeVisible();
   const members = panelSection(screenCopy.member.partners);
-  const partnerRow = within(members).getByText(PARTNER_EMAIL).closest('tr') ?? members;
+  const partnerRow = required(within(members).getByText(PARTNER_EMAIL).closest('tr'));
   fireEvent.click(within(partnerRow).getByRole('button', { name: screenCopy.member.makeAdmin }));
   await expect(screen.findByText(groupSummaryText(TRIO_COUNT, ADMIN_NAMES))).resolves.toBeVisible();
   const thirdRow = within(panelSection(screenCopy.member.partners))
     .getByText('third@example.test')
     .closest('tr');
   const confirm = await openAlertDialog(
-    thirdRow ?? document.body,
+    required(thirdRow),
     copy.action.remove,
     screenCopy.member.remove,
   );
@@ -197,13 +204,13 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
     .getByText('owner@example.test')
     .closest('tr');
   fireEvent.click(
-    within(ownerRow ?? document.body).getByRole('button', { name: screenCopy.member.makePartner }),
+    within(required(ownerRow)).getByRole('button', { name: screenCopy.member.makePartner }),
   );
   await expect(screen.findByText(screenCopy.member.roleNowPartner)).resolves.toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.edit })).toBeNull();
   expect(screen.queryByRole('button', { name: screenCopy.invitation.byEmail })).toBeNull();
   expect(screen.queryByRole('button', { name: screenCopy.member.makePartner })).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('opens the admin action of a link and tells a partner the link is for admins', async () => {
@@ -234,7 +241,7 @@ test('warns when the invitation e-mail came back and sends it again', async () =
   let delivery = InvitationDeliveryStatus.FAILED;
   const worker = serveLocalWorker({
     ...ports,
-    notifier: { ...ports.notifier, sendInvitation: async () => delivery },
+    notifier: { ...ports.notifier, sendInvitation: () => Promise.resolve(delivery) },
   });
   const owner = apiClient(worker.ports);
   const groupPath = await newGroupPath(owner);
@@ -252,19 +259,21 @@ test('warns when the invitation e-mail came back and sends it again', async () =
 test('lists the decisions of the group with their rule, votes, and outcome', async () => {
   const { opportunity, people, ports } = await referenceDeal();
   for (const person of people) {
-    await castVote(ports, person, opportunity.id, DecisionSubject.SET_CEILING, VoteChoice.FOR);
+    await castVote(ports, person, opportunity.id, {
+      choice: VoteChoice.FOR,
+      subject: DecisionSubject.SET_CEILING,
+    });
   }
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/settings`);
   const decisions = await screen.findByText(screenCopy.decision.note);
-  const panel = decisions.closest('section') ?? document.body;
-  expect(
-    within(panel).getByRole('link', {
-      name: startingWith(
-        groupDecisionTitle(DecisionSubject.SET_CEILING, '', formatMoney(CEILING_IN_CENTS)),
-      ),
-    }),
-  ).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
+  const panel = required(decisions.closest('section'));
+  const ceilingText = formatMoney(CEILING_IN_CENTS);
+  const ceilingTitle = groupDecisionTitle(DecisionSubject.SET_CEILING, '', ceilingText);
+  expect(within(panel).getByRole('link', { name: startingWith(ceilingTitle) })).toHaveAttribute(
+    'href',
+    `/opportunities/${opportunity.id}`,
+  );
   expect(panel).toHaveTextContent(decisionRuleText(decisionRuleLabel(DecisionRule.EVERYONE)));
   expect(panel).toHaveTextContent(voteNamesText(VOTER_NAMES, [], []));
   expect(panel).toHaveTextContent(

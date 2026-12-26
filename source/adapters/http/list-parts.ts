@@ -18,6 +18,9 @@ const MAXIMUM_PART_BODY_LENGTH = 1_200_000;
 const MAXIMUM_ORIGIN_LENGTH = 255;
 const MAXIMUM_LISTED_COUNT = 50_000;
 const STATE_COUNT = 27;
+const fileIdPattern = /^[\w-]{0,64}$/u;
+const identifierPattern = /^\d{1,40}$/u;
+const statePattern = /^[A-Z]{2}$/u;
 const PART_PROBLEM = 'list-part';
 const REPORT_PROBLEM = 'list-report';
 
@@ -82,21 +85,8 @@ export function finishedListFromJson(body: JsonBody): FinishedList {
 }
 
 function checkedList(list: SubmittedList): FinishedList {
-  const { changed, created, skipped, unchanged } = list.counts;
-  if (
-    list.origin == null ||
-    list.listedIdentifiers.length > MAXIMUM_LISTED_COUNT ||
-    list.rejectedRows.length > MAXIMUM_LISTED_COUNT ||
-    list.states.length > STATE_COUNT ||
-    !/^[\w-]{0,64}$/u.test(list.fileId) ||
-    !list.listedIdentifiers.every((identifier) => /^\d{1,40}$/u.test(identifier)) ||
-    !list.states.every((state) => /^[A-Z]{2}$/u.test(state)) ||
-    changed == null ||
-    created == null ||
-    skipped == null ||
-    unchanged == null ||
-    Math.min(changed, created, skipped, unchanged) < 0
-  ) {
+  const counts = checkedCounts(list.counts);
+  if (list.origin == null || counts == null || !isListWithinLimits(list)) {
     throw new ValidationError([REPORT_PROBLEM]);
   }
   const report: ListReport = {
@@ -105,9 +95,31 @@ function checkedList(list: SubmittedList): FinishedList {
     origin: list.origin,
     rejectedRowCount: list.rejectedRows.length,
     states: list.states,
-    summary: { changed, created, delisted: 0, skipped, unchanged },
+    summary: { ...counts, delisted: 0 },
   };
   return { rejectedRows: list.rejectedRows, report };
+}
+
+function checkedCounts(counts: PartCounts): ListCounts | null {
+  const { changed, created, skipped, unchanged } = counts;
+  if (changed == null || created == null || skipped == null || unchanged == null) {
+    return null;
+  }
+  const lowest = Math.min(changed, created, skipped, unchanged);
+  return lowest < 0 ? null : { changed, created, skipped, unchanged };
+}
+
+function isListWithinLimits(list: SubmittedList): boolean {
+  const isSmall =
+    list.listedIdentifiers.length <= MAXIMUM_LISTED_COUNT &&
+    list.rejectedRows.length <= MAXIMUM_LISTED_COUNT &&
+    list.states.length <= STATE_COUNT;
+  return (
+    isSmall &&
+    fileIdPattern.test(list.fileId) &&
+    list.listedIdentifiers.every((identifier) => identifierPattern.test(identifier)) &&
+    list.states.every((state) => statePattern.test(state))
+  );
 }
 
 function parsedObject(body: string): object {
@@ -145,7 +157,7 @@ function originFrom(value: unknown): string | null {
   return origin.length === 0 || origin.length > MAXIMUM_ORIGIN_LENGTH ? null : origin;
 }
 
-type FinishedList = { rejectedRows: readonly RejectedRow[]; report: ListReport };
+type FinishedList = { rejectedRows: ReadonlyArray<RejectedRow>; report: ListReport };
 
 type PartCounts = {
   changed: number | null;
@@ -157,8 +169,10 @@ type PartCounts = {
 type SubmittedList = {
   counts: PartCounts;
   fileId: string;
-  listedIdentifiers: readonly string[];
+  listedIdentifiers: ReadonlyArray<string>;
   origin: string | null;
-  rejectedRows: readonly RejectedRow[];
-  states: readonly string[];
+  rejectedRows: ReadonlyArray<RejectedRow>;
+  states: ReadonlyArray<string>;
 };
+
+type ListCounts = Omit<ImportSummary, 'delisted'>;

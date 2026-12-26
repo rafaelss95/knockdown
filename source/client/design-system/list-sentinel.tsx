@@ -17,11 +17,11 @@ export function ListSentinel(props: ListSentinelProps): ReactNode {
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         observer.unobserve(element);
-        void reach();
+        reach().catch(reportError);
       }
     });
     observer.observe(element);
-    return () => {
+    return (): void => {
       observer.unobserve(element);
     };
   }, [isWatching, reach]);

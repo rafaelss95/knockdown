@@ -7,13 +7,14 @@ import { loadedDialog, withAnyShortDate } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { sampleLot } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
 
 test('shows the CAIXA photo of a lot with its origin and opens it larger', async () => {
   const { groupId, worker } = await workerGroupWithLots([sampleLot({ photoLink: PHOTO_LINK })]);
   const [imported] = await worker.ports.opportunities.forGroup(groupId);
-  openApplication(`/opportunities/${imported?.id ?? ''}`);
+  openApplication(`/opportunities/${required(imported?.id)}`);
   const open = await screen.findByRole('button', { name: openPhotosText(1) });
   expect(screen.getByText('1 / 1')).toBeVisible();
   fireEvent.click(open);

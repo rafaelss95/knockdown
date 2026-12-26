@@ -12,6 +12,7 @@ import {
   REFERENCE_SALE_PRICE_IN_CENTS,
   referenceScenario,
 } from '#tests/support/reference-example';
+import { required } from '#tests/support/required';
 
 const TWENTY_PERCENT_IN_BASIS_POINTS = 2000;
 const TWENTY_FIVE_PERCENT_IN_BASIS_POINTS = 2500;
@@ -24,7 +25,7 @@ const EVALUATION_LIMIT = 15;
 test('calls the reference example worthwhile at a target of 20%', () => {
   expect(
     judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, TWENTY_PERCENT_IN_BASIS_POINTS),
-  ).toEqual({
+  ).toStrictEqual({
     bidInCents: REFERENCE_BID_IN_CENTS,
     isPessimisticLoss: false,
     maximumBidInCents: 7_893_057,
@@ -42,7 +43,7 @@ test('calls the reference example below the target at 25%', () => {
     REFERENCE_BID_IN_CENTS,
     TWENTY_FIVE_PERCENT_IN_BASIS_POINTS,
   );
-  expect({ maximum: judgment.maximumBidInCents, verdict: judgment.verdict }).toEqual({
+  expect({ maximum: judgment.maximumBidInCents, verdict: judgment.verdict }).toStrictEqual({
     maximum: 7_443_021,
     verdict: Verdict.BELOW_TARGET,
   });
@@ -85,7 +86,7 @@ test('finds the largest bid whose rounded return reaches the target, in a few ev
     expect(judgment.maximumBidInCents).toBe(
       largestSatisfying(0, REFERENCE_SALE_PRICE_IN_CENTS, (bidInCents) => {
         const { result } = evaluateScenario(scenario, bidInCents);
-        return (result?.returnOnTotalCostInBasisPoints ?? -1) >= target;
+        return required(result?.returnOnTotalCostInBasisPoints) >= target;
       }),
     );
   }
@@ -134,7 +135,7 @@ test('orders worthwhile lots first and losses last', () => {
     [Verdict.LOSS, Verdict.INCOMPLETE, Verdict.WORTHWHILE, Verdict.BELOW_TARGET].toSorted(
       (one, other) => verdictRank(one) - verdictRank(other),
     ),
-  ).toEqual([Verdict.WORTHWHILE, Verdict.BELOW_TARGET, Verdict.INCOMPLETE, Verdict.LOSS]);
+  ).toStrictEqual([Verdict.WORTHWHILE, Verdict.BELOW_TARGET, Verdict.INCOMPLETE, Verdict.LOSS]);
 });
 
 type CountedScenario = { count: () => number; scenario: Scenario };

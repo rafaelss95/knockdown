@@ -1,13 +1,15 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { copy, problemTexts } from '#source/client/copy';
+import { copy } from '#source/client/copy';
 import { leaveFor } from '#source/client/navigation';
 import { signOutPath } from '#source/client/paths';
+import { blockingGroupsText, deletedPersonText } from '#source/client/texts/group-texts';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { blockingGroupsText, deletedPersonText } from '#source/client/texts/sentences';
 import { AccountProblem } from '#source/domain/group';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { groupWithPeople, testPorts } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 vi.mock(import('#source/client/navigation'), () => ({ leaveFor: vi.fn<(path: string) => void>() }));
 
@@ -17,10 +19,7 @@ const PARTNER_EMAIL = 'partner@example.test';
 test('deletes the account of a partner, keeps the marked name, and signs out', async () => {
   const ports = testPorts();
   const { people } = await groupWithPeople(ports, [OWNER_EMAIL, PARTNER_EMAIL]);
-  const [, partner] = people;
-  if (partner == null) {
-    throw new RangeError('the test needs the partner');
-  }
+  const partner = required(people[1]);
   serveLocalWorker(ports, PARTNER_EMAIL);
   openApplication('/account/delete');
   await expect(screen.findByText(screenCopy.accountDeletion.effect)).resolves.toBeVisible();
@@ -47,7 +46,7 @@ test('tells the last admin which groups need another admin first', async () => {
   const confirm = await screen.findByRole('alertdialog', { name: copy.account.deleteAccount });
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(
-    screen.findByText(problemTexts[AccountProblem.LAST_ADMIN] ?? ''),
+    screen.findByText(required(problemTexts[AccountProblem.LAST_ADMIN])),
   ).resolves.toBeVisible();
   await expect(ports.people.findByEmail(OWNER_EMAIL)).resolves.not.toBeNull();
 });

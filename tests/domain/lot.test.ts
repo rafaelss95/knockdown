@@ -55,7 +55,7 @@ test('matches a lot against each saved search filter', () => {
     price: matchesSearch(lot, { ...open, maximumPriceInCents: PRICE_IN_CENTS }),
     saleType: matchesSearch(lot, { ...open, saleTypes: [SaleType.EXTRAJUDICIAL] }),
     state: matchesSearch(lot, { ...open, states: ['to'] }),
-  }).toEqual({
+  }).toStrictEqual({
     city: true,
     discount: true,
     kind: true,
@@ -92,7 +92,7 @@ test('rejects a lot that misses a filter or lacks the value a filter needs', () 
 });
 
 test('lists the tracked fields that changed between two versions', () => {
-  expect(lotChanges(lot, lot)).toEqual([]);
+  expect(lotChanges(lot, lot)).toStrictEqual([]);
   expect(
     lotChanges(lot, {
       ...lot,
@@ -101,32 +101,31 @@ test('lists the tracked fields that changed between two versions', () => {
       priceInCents: APPRAISAL_IN_CENTS,
       saleType: SaleType.DIRECT_SALE,
     }),
-  ).toEqual([LotField.APPRAISAL_VALUE, LotField.DISCOUNT, LotField.PRICE, LotField.SALE_TYPE]);
+  ).toStrictEqual([
+    LotField.APPRAISAL_VALUE,
+    LotField.DISCOUNT,
+    LotField.PRICE,
+    LotField.SALE_TYPE,
+  ]);
 });
 
 test('reads and writes every tracked field of a lot', () => {
   const values = [
-    PRICE_IN_CENTS,
-    0,
-    APPRAISAL_IN_CENTS,
-    MEASURED_AREA_IN_SQUARE_DECIMETERS,
-    SaleType.JUDICIAL,
-    null,
+    { field: LotField.APPRAISAL_VALUE, value: PRICE_IN_CENTS },
+    { field: LotField.DISCOUNT, value: 0 },
+    { field: LotField.PRICE, value: APPRAISAL_IN_CENTS },
+    { field: LotField.PRIVATE_AREA, value: MEASURED_AREA_IN_SQUARE_DECIMETERS },
+    { field: LotField.SALE_TYPE, value: SaleType.JUDICIAL },
+    { field: LotField.TOTAL_AREA, value: null },
   ];
-  const fields = [
-    LotField.APPRAISAL_VALUE,
-    LotField.DISCOUNT,
-    LotField.PRICE,
-    LotField.PRIVATE_AREA,
-    LotField.SALE_TYPE,
-    LotField.TOTAL_AREA,
-  ];
-  const written = fields.reduce(
-    (accumulator, field, index) => withFieldValue(accumulator, field, values[index] ?? null),
-    lot,
-  );
-  expect(fields.map((field) => lotFieldValue(written, field))).toEqual(values);
-  expect(lotChanges(lot, written)).toEqual([
+  let written = lot;
+  for (const { field, value } of values) {
+    written = withFieldValue(written, field, value);
+  }
+  expect(
+    values.map(({ field }) => ({ field, value: lotFieldValue(written, field) })),
+  ).toStrictEqual(values);
+  expect(lotChanges(lot, written)).toStrictEqual([
     LotField.APPRAISAL_VALUE,
     LotField.DISCOUNT,
     LotField.PRICE,
@@ -139,7 +138,7 @@ test('reads and writes every tracked field of a lot', () => {
 test('keeps a member correction when a later list changes another field', () => {
   const corrected = withFieldValue(lot, LotField.PRIVATE_AREA, MEASURED_AREA_IN_SQUARE_DECIMETERS);
   const reported = { ...lot, description: 'New text', priceInCents: LOWER_PRICE_IN_CENTS };
-  expect(mergeReportedLot(corrected, reported, [LotField.PRICE])).toEqual({
+  expect(mergeReportedLot(corrected, reported, [LotField.PRICE])).toStrictEqual({
     ...reported,
     privateAreaInSquareDecimeters: MEASURED_AREA_IN_SQUARE_DECIMETERS,
   });
@@ -150,7 +149,7 @@ test('prices only built urban kinds by the area', () => {
     Object.values(PropertyKind)
       .filter((kind) => usesUrbanAreaPrices(kind))
       .toSorted(),
-  ).toEqual(
+  ).toStrictEqual(
     [
       PropertyKind.APARTMENT,
       PropertyKind.COMMERCIAL,
@@ -163,11 +162,11 @@ test('prices only built urban kinds by the area', () => {
 
 test('lists the photo of a lot with where it came from and when it was read', () => {
   const readAt = '2026-02-28T09:00:00.000Z';
-  expect(lotPhotos(sampleLot({ photoLink: ' https://example.test/f.jpg ' }), readAt)).toEqual([
-    { link: 'https://example.test/f.jpg', readAt, source: LotSource.CAIXA },
-  ]);
-  expect(lotPhotos(sampleLot({ photoLink: null }), readAt)).toEqual([]);
-  expect(lotPhotos(sampleLot({ photoLink: '  ' }), readAt)).toEqual([]);
+  expect(lotPhotos(sampleLot({ photoLink: ' https://example.test/f.jpg ' }), readAt)).toStrictEqual(
+    [{ link: 'https://example.test/f.jpg', readAt, source: LotSource.CAIXA }],
+  );
+  expect(lotPhotos(sampleLot({ photoLink: null }), readAt)).toStrictEqual([]);
+  expect(lotPhotos(sampleLot({ photoLink: '  ' }), readAt)).toStrictEqual([]);
 });
 
 test('lists the next photo addresses of a CAIXA photo to try, and none for another address', () => {
@@ -175,12 +174,12 @@ test('lists the next photo addresses of a CAIXA photo to try, and none for anoth
   const series = 'https://venda-imoveis.caixa.gov.br/fotos/F8444411400276';
   const candidates = photoCandidates(sampleLot({ photoLink: `${series}21.jpg` }), readAt);
   const [next] = candidates;
-  expect(next).toEqual({ link: `${series}22.jpg`, readAt, source: LotSource.CAIXA });
+  expect(next).toStrictEqual({ link: `${series}22.jpg`, readAt, source: LotSource.CAIXA });
   expect(candidates.at(-1)?.link).toBe(`${series}40.jpg`);
-  expect(photoCandidates(sampleLot({ photoLink: 'https://example.test/f.jpg' }), readAt)).toEqual(
-    [],
-  );
+  expect(
+    photoCandidates(sampleLot({ photoLink: 'https://example.test/f.jpg' }), readAt),
+  ).toStrictEqual([]);
   expect(
     photoCandidates(sampleLot({ photoLink: `${series}21.jpg`, source: LotSource.MANUAL }), readAt),
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });

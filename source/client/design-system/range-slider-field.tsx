@@ -7,7 +7,7 @@ import '#source/client/design-system/field.css';
 import '#source/client/design-system/slider.css';
 
 export function RangeSliderField(props: RangeSliderFieldProps): ReactNode {
-  const [values, setValues] = useState<readonly number[]>([props.low, props.high]);
+  const [values, setValues] = useState<ReadonlyArray<number>>([props.low, props.high]);
   const [low = props.minimum, high = props.maximum] = values;
   const labelId = useId();
   return (

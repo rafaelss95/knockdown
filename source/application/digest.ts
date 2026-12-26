@@ -1,66 +1,71 @@
 import type { InferOutput } from 'valibot';
-import { array, number, object, pipe, readonly, string } from 'valibot';
+import { number, object, string } from 'valibot';
 import type { LotJudgment } from '#source/application/lot-judgment';
-import type { Digest, DigestAuction, DigestLot, Opportunity } from '#source/application/ports';
+import type {
+  Digest,
+  DigestAuction,
+  DigestLot,
+  Opportunity,
+} from '#source/application/stored-records';
 import { shiftedDate } from '#source/domain/calendar';
 import { isActiveColumn } from '#source/domain/funnel';
+import { listSchema } from '#source/domain/list-schema';
 import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 import { Verdict } from '#source/domain/verdict';
 
-export function buildDigest(entries: readonly DigestEntry[], today: string): Digest {
+export function buildDigest(entries: ReadonlyArray<DigestEntry>, today: string): Digest {
   const lastDay = shiftedDate(today, AUCTION_WINDOW_DAY_COUNT);
-  const worthwhile: DigestLot[] = [];
-  const auctions: DigestAuction[] = [];
-  let belowTargetCount = 0;
-  for (const { analysis, opportunity } of entries) {
-    if (!isActiveColumn(opportunity.funnelColumn)) {
-      continue;
-    }
-    const { judgment } = analysis;
-    switch (judgment.verdict) {
-      case Verdict.AT_RISK:
-      case Verdict.INCOMPLETE:
-      case Verdict.LOSS:
-        break;
-      case Verdict.BELOW_TARGET:
-        belowTargetCount += 1;
-        break;
-      case Verdict.WORTHWHILE:
-        worthwhile.push({
-          address: opportunity.lot.address,
-          bidInCents: judgment.bidInCents,
-          city: opportunity.lot.city,
-          laterStageNumber: analysis.stageWait?.worthwhileStageNumber ?? null,
-          maximumBidInCents: judgment.maximumBidInCents,
-          opportunityId: opportunity.id,
-          returnOnTotalCostInBasisPoints: judgment.returnOnTotalCostInBasisPoints,
-        });
-        break;
-    }
-    for (const stage of analysis.stageJudgments) {
-      if (stage.startsOn > lastDay || stage.judgment.verdict === Verdict.LOSS) {
-        continue;
-      }
-      auctions.push({
-        address: opportunity.lot.address,
-        bidInCents: stage.judgment.bidInCents,
-        opportunityId: opportunity.id,
-        startsAt: stage.startsAt,
-        startsOn: stage.startsOn,
-        verdict: stage.judgment.verdict,
-      });
-    }
-  }
+  const active = entries.filter((entry) => isActiveColumn(entry.opportunity.funnelColumn));
+  const auctions = active.flatMap((entry) => upcomingAuctions(entry, lastDay));
+  const worthwhile = withVerdict(active, Verdict.WORTHWHILE).map((entry) => digestLot(entry));
   return {
     auctions: auctions.toSorted((one, other) =>
       auctionMoment(one).localeCompare(auctionMoment(other)),
     ),
-    belowTargetCount,
+    belowTargetCount: withVerdict(active, Verdict.BELOW_TARGET).length,
     worthwhile: worthwhile.toSorted(
       (one, other) =>
         (other.returnOnTotalCostInBasisPoints ?? 0) - (one.returnOnTotalCostInBasisPoints ?? 0),
     ),
   };
+}
+
+function withVerdict(entries: ReadonlyArray<DigestEntry>, verdict: Verdict): DigestEntry[] {
+  return entries.filter((entry) => entry.analysis.judgment.verdict === verdict);
+}
+
+function digestLot({ analysis, opportunity }: DigestEntry): DigestLot {
+  const { judgment } = analysis;
+  return {
+    address: opportunity.lot.address,
+    bidInCents: judgment.bidInCents,
+    city: opportunity.lot.city,
+    laterStageNumber: analysis.stageWait?.worthwhileStageNumber ?? null,
+    maximumBidInCents: judgment.maximumBidInCents,
+    opportunityId: opportunity.id,
+    returnOnTotalCostInBasisPoints: judgment.returnOnTotalCostInBasisPoints,
+  };
+}
+
+function upcomingAuctions(
+  { analysis, opportunity }: DigestEntry,
+  lastDay: string,
+): DigestAuction[] {
+  const auctions: DigestAuction[] = [];
+  for (const stage of analysis.stageJudgments) {
+    if (stage.startsOn > lastDay || stage.judgment.verdict === Verdict.LOSS) {
+      continue;
+    }
+    auctions.push({
+      address: opportunity.lot.address,
+      bidInCents: stage.judgment.bidInCents,
+      opportunityId: opportunity.id,
+      startsAt: stage.startsAt,
+      startsOn: stage.startsOn,
+      verdict: stage.judgment.verdict,
+    });
+  }
+  return auctions;
 }
 
 function auctionMoment(auction: DigestAuction): string {
@@ -91,7 +96,7 @@ const todayAuctionSchema = object({
   startsOn: string(),
 });
 export const todaySummarySchema = object({
-  auctions: pipe(array(todayAuctionSchema), readonly()),
+  auctions: listSchema(todayAuctionSchema),
   belowTargetCount: number(),
   worthwhileCount: number(),
   worthwhileLaterCount: number(),

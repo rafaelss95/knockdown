@@ -1,162 +1,45 @@
-import type { InferOutput } from 'valibot';
-import {
-  array,
-  boolean,
-  enum_,
-  intersect,
-  nullable,
-  number,
-  object,
-  pipe,
-  readonly,
-  record,
-  string,
-  union,
-} from 'valibot';
+import type {
+  Activity,
+  Bid,
+  DealMember,
+  Digest,
+  GroupAssumptions,
+  GroupRule,
+  LotArchive,
+  LotVersion,
+  Opportunity,
+  Person,
+  PurchaseGroup,
+  RoleHolder,
+  StoredCostLine,
+  StoredDebt,
+  StoredInputs,
+  StoredReview,
+  StoredScenario,
+} from '#source/application/stored-records';
+import type { ActivityKind } from '#source/domain/activity';
+import type { BidProgressStatus } from '#source/domain/bid';
 import type { Comparable } from '#source/domain/comparable';
-import type { CostLine } from '#source/domain/cost-line';
-import type { VoteChoice } from '#source/domain/decision';
+import type { DecisionRule, DecisionSubject, VoteChoice } from '#source/domain/decision';
 import type { ChecklistAnswer } from '#source/domain/diligence';
 import type { Evidence } from '#source/domain/evidence';
+import type { FunnelColumn } from '#source/domain/funnel';
+import type { GroupRole } from '#source/domain/group';
 import type { InvitationDeliveryStatus, InvitationResponseStatus } from '#source/domain/invitation';
 import type { ListSearch } from '#source/domain/list-search';
-import type { Lot, LotFieldValue, SavedSearch } from '#source/domain/lot';
+import type { Lot, LotField, LotFieldValue, SavedSearch } from '#source/domain/lot';
 import type { FieldVersion } from '#source/domain/lot-evidence';
 import type { PricedLot } from '#source/domain/neighborhood';
 import type { PostalAddress } from '#source/domain/place';
 import type { RecordReading } from '#source/domain/record-reading';
 import type { SaleTerms } from '#source/domain/sale-terms';
-import type { Verdict } from '#source/domain/verdict';
-import { ActivityKind } from '#source/domain/activity';
-import { BidProgressStatus, PaymentMethod } from '#source/domain/bid';
-import { costLineSchema } from '#source/domain/cost-line';
-import { debtSchema } from '#source/domain/debt';
-import { DecisionRule, DecisionSubject } from '#source/domain/decision';
-import { evidenceSchema } from '#source/domain/evidence';
-import { FunnelColumn } from '#source/domain/funnel';
-import { GroupRole, MemberRole, PurchaseStructure, ShareMode } from '#source/domain/group';
-import { LotField, lotSchema, savedSearchSchema } from '#source/domain/lot';
-import { recordReadingSchema } from '#source/domain/record-reading';
-import { professionalReviewSchema } from '#source/domain/review';
-
-export const activitySchema = object({
-  createdAt: string(),
-  createdBy: nullable(string()),
-  detail: record(string(), union([string(), number()])),
-  groupId: string(),
-  isAutomatic: boolean(),
-  kind: enum_(ActivityKind),
-  opportunityId: nullable(string()),
-});
-export const storedDebtSchema = object({ debt: debtSchema, id: string() });
-export const dealMemberSchema = object({
-  displayName: string(),
-  joinOrder: number(),
-  maximumContributionInCents: nullable(number()),
-  personId: string(),
-  role: enum_(MemberRole),
-  typedShareInBasisPoints: nullable(number()),
-});
-export const storedReviewSchema = object({
-  authorName: string(),
-  id: string(),
-  review: professionalReviewSchema,
-});
-const identifiedSchema = object({ id: string() });
-export const storedScenarioSchema = object({
-  costLines: pipe(array(intersect([costLineSchema, identifiedSchema])), readonly()),
-  monthsToSale: nullable(number()),
-  plannedBidInCents: nullable(number()),
-  salePriceEvidence: evidenceSchema,
-  salePriceInCents: nullable(number()),
-  targetProfitInCents: number(),
-});
-export const bidSchema = object({
-  amountInCents: number(),
-  ceilingInCents: nullable(number()),
-  createdAt: string(),
-  createdBy: string(),
-  depositInCents: nullable(number()),
-  id: string(),
-  paymentMethod: nullable(enum_(PaymentMethod)),
-  profitInCents: nullable(number()),
-  progressStatus: enum_(BidProgressStatus),
-  stageNumber: nullable(number()),
-  updatedAt: string(),
-});
-const lotArchiveSchema = object({ archivedAt: string(), archivedBy: string() });
-export const opportunitySchema = object({
-  archive: nullable(lotArchiveSchema),
-  createdAt: string(),
-  createdBy: string(),
-  exitRule: string(),
-  funnelColumn: enum_(FunnelColumn),
-  groupId: string(),
-  id: string(),
-  isHeld: boolean(),
-  isInLatestList: boolean(),
-  lot: lotSchema,
-  noticeLink: string(),
-  propertyRecordLink: string(),
-  purchaseStructure: nullable(enum_(PurchaseStructure)),
-  recordReading: recordReadingSchema,
-  shareMode: enum_(ShareMode),
-  updatedAt: string(),
-});
-export const personSchema = object({ displayName: string(), email: string(), id: string() });
-export const lotVersionSchema = object({
-  authorName: string(),
-  changedFields: pipe(array(enum_(LotField)), readonly()),
-  createdAt: string(),
-  createdBy: string(),
-  lot: lotSchema,
-  origin: string(),
-});
-const cityPriceSchema = object({
-  city: string(),
-  neighborhood: string(),
-  pricePerSquareMeterInCents: number(),
-  state: string(),
-});
-const groupAssumptionsSchema = object({
-  appraisalShareInBasisPoints: nullable(number()),
-  auctioneerCommissionInBasisPoints: nullable(number()),
-  brokerageInBasisPoints: nullable(number()),
-  cityPrices: pipe(array(cityPriceSchema), readonly()),
-  condominiumFeePerMonthInCents: nullable(number()),
-  deedAndRegistrationInCents: nullable(number()),
-  documentsInCents: nullable(number()),
-  evictionFeesInCents: nullable(number()),
-  evictionInCents: nullable(number()),
-  incomeTaxInBasisPoints: nullable(number()),
-  legalAdvisoryInBasisPoints: nullable(number()),
-  monthsToSale: nullable(number()),
-  municipalPropertyTaxPerMonthInCents: nullable(number()),
-  propertyTransferTaxInBasisPoints: nullable(number()),
-  renovationInCents: nullable(number()),
-  renovationPerSquareMeterInCents: nullable(number()),
-  targetReturnInBasisPoints: nullable(number()),
-});
-export const purchaseGroupSchema = object({
-  assumptions: groupAssumptionsSchema,
-  id: string(),
-  name: string(),
-  savedSearch: savedSearchSchema,
-});
-export const roleHolderSchema = object({ role: enum_(GroupRole) });
-export const groupRuleSchema = object({
-  rule: enum_(DecisionRule),
-  subject: enum_(DecisionSubject),
-});
 
 type AccountRemoval = {
-  activities: readonly Activity[];
+  activities: ReadonlyArray<Activity>;
   keptName: string;
   personId: string;
-  removedGroupIds: readonly string[];
+  removedGroupIds: ReadonlyArray<string>;
 };
-
-export type ActivityDetail = Readonly<Record<string, number | string>>;
 
 export type AuditStamp = { at: string; by: string | null };
 
@@ -169,32 +52,32 @@ type ActivityPage = { beforeNumber: number | null; limit: number };
 export type ActivityRepository = {
   add: (activity: Activity) => Promise<void>;
   byOthers: (
-    groupIds: readonly string[],
-    kinds: readonly ActivityKind[],
+    groupIds: ReadonlyArray<string>,
+    kinds: ReadonlyArray<ActivityKind>,
     personId: string,
     page: ActivityPage,
-  ) => Promise<readonly LoggedActivity[]>;
+  ) => Promise<ReadonlyArray<LoggedActivity>>;
   feed: (
     groupId: string,
-    kinds: readonly ActivityKind[],
+    kinds: ReadonlyArray<ActivityKind>,
     limit: number,
-  ) => Promise<readonly Activity[]>;
-  forOpportunity: (opportunityId: string) => Promise<readonly Activity[]>;
+  ) => Promise<ReadonlyArray<Activity>>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<Activity>>;
   latest: (opportunityId: string, kind: ActivityKind) => Promise<Activity | null>;
   latestForGroup: (groupId: string, kind: ActivityKind) => Promise<ReadonlyMap<string, Activity>>;
 };
 
 type ArchiveChange = {
-  activities: readonly Activity[];
+  activities: ReadonlyArray<Activity>;
   archive: LotArchive | null;
-  opportunityIds: readonly string[];
+  opportunityIds: ReadonlyArray<string>;
   stamp: AuditStamp;
 };
 
 export type BidRepository = {
   add: (opportunityId: string, bid: Bid) => Promise<void>;
-  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly Bid[]>>;
-  forOpportunity: (opportunityId: string) => Promise<readonly Bid[]>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<Bid>>>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<Bid>>;
   remove: (bidId: string, stamp: AuditStamp) => Promise<void>;
   update: (bid: Bid, stamp: AuditStamp) => Promise<void>;
   updateProgressStatus: (
@@ -207,33 +90,39 @@ export type BidRepository = {
 export type CheckedSaleTerms = { checkedAt: string; terms: SaleTerms };
 
 export type ChecklistRepository = {
-  answers: (opportunityId: string) => Promise<readonly ChecklistAnswer[]>;
-  answersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly ChecklistAnswer[]>>;
+  answers: (opportunityId: string) => Promise<ReadonlyArray<ChecklistAnswer>>;
+  answersForGroup: (
+    groupId: string,
+  ) => Promise<ReadonlyMap<string, ReadonlyArray<ChecklistAnswer>>>;
   save: (opportunityId: string, answer: ChecklistAnswer, stamp: AuditStamp) => Promise<void>;
 };
 
 export type Clock = () => string;
 
 export type DealRepository = {
-  members: (opportunityId: string) => Promise<readonly DealMember[]>;
-  membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly DealMember[]>>;
-  save: (opportunityId: string, members: readonly DealMember[], stamp: AuditStamp) => Promise<void>;
+  members: (opportunityId: string) => Promise<ReadonlyArray<DealMember>>;
+  membersForGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<DealMember>>>;
+  save: (
+    opportunityId: string,
+    members: ReadonlyArray<DealMember>,
+    stamp: AuditStamp,
+  ) => Promise<void>;
 };
 
 export type ComparableRepository = {
   add: (opportunityId: string, comparable: StoredComparable, stamp: AuditStamp) => Promise<void>;
-  forOpportunity: (opportunityId: string) => Promise<readonly StoredComparable[]>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<StoredComparable>>;
   remove: (opportunityId: string, comparableId: string, stamp: AuditStamp) => Promise<void>;
 };
 
 export type DebtRepository = {
   add: (opportunityId: string, debt: StoredDebt, stamp: AuditStamp) => Promise<void>;
-  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredDebt[]>>;
-  forOpportunity: (opportunityId: string) => Promise<readonly StoredDebt[]>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<StoredDebt>>>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<StoredDebt>>;
   remove: (opportunityId: string, debtId: string, stamp: AuditStamp) => Promise<void>;
 };
 
-export type DigestMail = { digest: Digest; groupName: string; recipients: readonly string[] };
+export type DigestMail = { digest: Digest; groupName: string; recipients: ReadonlyArray<string> };
 
 export type GroupMember = Person & RoleHolder;
 
@@ -244,16 +133,16 @@ export type GroupRepository = {
     role: GroupRole,
     stamp: AuditStamp,
   ) => Promise<void>;
-  all: () => Promise<readonly PurchaseGroup[]>;
+  all: () => Promise<ReadonlyArray<PurchaseGroup>>;
   create: (group: PurchaseGroup, stamp: AuditStamp) => Promise<void>;
-  everyone: (groupId: string) => Promise<readonly Person[]>;
-  fellowMembers: (personId: string) => Promise<ReadonlyMap<string, readonly GroupMember[]>>;
+  everyone: (groupId: string) => Promise<ReadonlyArray<Person>>;
+  fellowMembers: (personId: string) => Promise<ReadonlyMap<string, ReadonlyArray<GroupMember>>>;
   find: (groupId: string) => Promise<PurchaseGroup | null>;
-  forPerson: (personId: string) => Promise<readonly PurchaseGroup[]>;
-  members: (groupId: string) => Promise<readonly GroupMember[]>;
+  forPerson: (personId: string) => Promise<ReadonlyArray<PurchaseGroup>>;
+  members: (groupId: string) => Promise<ReadonlyArray<GroupMember>>;
   removeMember: (groupId: string, personId: string, stamp: AuditStamp) => Promise<void>;
   rename: (groupId: string, name: string, stamp: AuditStamp) => Promise<void>;
-  rules: (groupId: string) => Promise<readonly GroupRule[]>;
+  rules: (groupId: string) => Promise<ReadonlyArray<GroupRule>>;
   saveAssumptions: (
     groupId: string,
     assumptions: GroupAssumptions,
@@ -267,17 +156,17 @@ export type GroupRepository = {
 export type IdentifierSource = () => string;
 
 export type ImportChanges = {
-  activities: readonly Activity[];
-  createdOpportunities: readonly Opportunity[];
-  listingChanges: readonly ListingChange[];
-  versions: readonly VersionRecord[];
+  activities: ReadonlyArray<Activity>;
+  createdOpportunities: ReadonlyArray<Opportunity>;
+  listingChanges: ReadonlyArray<ListingChange>;
+  versions: ReadonlyArray<VersionRecord>;
 };
 
 export type ImportFile = { content: Uint8Array<ArrayBuffer>; fileName: string };
 
 export type ImportFileRepository = {
   find: (groupId: string, fileId: string, since: string) => Promise<ImportFile | null>;
-  idsFor: (groupId: string, since: string) => Promise<readonly string[]>;
+  idsFor: (groupId: string, since: string) => Promise<ReadonlyArray<string>>;
   removeBefore: (cutoff: string, stamp: AuditStamp) => Promise<void>;
   save: (groupId: string, fileId: string, file: ImportFile, stamp: AuditStamp) => Promise<void>;
 };
@@ -309,11 +198,11 @@ export type InvitationRepository = {
     delivery: InvitationDeliveryStatus,
     stamp: AuditStamp,
   ) => Promise<void>;
-  pendingForEmail: (email: string) => Promise<readonly Invitation[]>;
-  pendingForGroup: (groupId: string) => Promise<readonly Invitation[]>;
+  pendingForEmail: (email: string) => Promise<ReadonlyArray<Invitation>>;
+  pendingForGroup: (groupId: string) => Promise<ReadonlyArray<Invitation>>;
 };
 
-type ListCheck = { httpStatus: number; isAvailable: boolean };
+export type ListCheck = { httpStatus: number; isAvailable: boolean };
 
 export type ListingChange = {
   id: string;
@@ -328,7 +217,7 @@ export type ListProbe = { check: (state: string) => Promise<ListCheck> };
 export type ListingPages = { text: (link: string) => Promise<string | null> };
 
 export type ListSearchRepository = {
-  forPerson: (groupId: string, personId: string) => Promise<readonly StoredListSearch[]>;
+  forPerson: (groupId: string, personId: string) => Promise<ReadonlyArray<StoredListSearch>>;
   remove: (groupId: string, personId: string, searchId: string, stamp: AuditStamp) => Promise<void>;
   save: (
     groupId: string,
@@ -340,11 +229,11 @@ export type ListSearchRepository = {
 
 export type LotFieldRepository = {
   add: (opportunityId: string, record: StoredFieldRecord) => Promise<void>;
-  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<FieldVersion>>>;
   forOpportunities: (
-    opportunityIds: readonly string[],
-  ) => Promise<ReadonlyMap<string, readonly FieldVersion[]>>;
-  forOpportunity: (opportunityId: string) => Promise<readonly FieldVersion[]>;
+    opportunityIds: ReadonlyArray<string>,
+  ) => Promise<ReadonlyMap<string, ReadonlyArray<FieldVersion>>>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<FieldVersion>>;
 };
 
 export type Notifier = {
@@ -357,24 +246,28 @@ export type OpportunityRepository = {
   changeArchive: (change: ArchiveChange) => Promise<void>;
   create: (opportunity: Opportunity, createdBy: string) => Promise<void>;
   find: (opportunityId: string) => Promise<Opportunity | null>;
-  forGroup: (groupId: string) => Promise<readonly Opportunity[]>;
+  forGroup: (groupId: string) => Promise<ReadonlyArray<Opportunity>>;
   forSourceIdentifiers: (
     groupId: string,
-    sourceIdentifiers: readonly string[],
-  ) => Promise<readonly Opportunity[]>;
-  identified: (opportunityIds: readonly string[]) => Promise<readonly Opportunity[]>;
-  latestVersions: (opportunityIds: readonly string[]) => Promise<ReadonlyMap<string, LotVersion>>;
-  moveCards: (cards: readonly MovedCard[], stamp: AuditStamp) => Promise<void>;
-  pricedLots: (groupId: string) => Promise<readonly PricedLot[]>;
+    sourceIdentifiers: ReadonlyArray<string>,
+  ) => Promise<ReadonlyArray<Opportunity>>;
+  identified: (opportunityIds: ReadonlyArray<string>) => Promise<ReadonlyArray<Opportunity>>;
+  latestVersions: (
+    opportunityIds: ReadonlyArray<string>,
+  ) => Promise<ReadonlyMap<string, LotVersion>>;
+  moveCards: (cards: ReadonlyArray<MovedCard>, stamp: AuditStamp) => Promise<void>;
+  pricedLots: (groupId: string) => Promise<ReadonlyArray<PricedLot>>;
   saveRecordReading: (
     opportunityId: string,
     reading: RecordReading,
     stamp: AuditStamp,
   ) => Promise<void>;
-  settleCards: (cards: readonly SettledCard[]) => Promise<void>;
+  settleCards: (cards: ReadonlyArray<SettledCard>) => Promise<void>;
   update: (opportunity: Opportunity, stamp: AuditStamp) => Promise<void>;
-  versions: (opportunityId: string) => Promise<readonly LotVersion[]>;
-  versionsOfRecordedLots: (groupId: string) => Promise<ReadonlyMap<string, readonly LotVersion[]>>;
+  versions: (opportunityId: string) => Promise<ReadonlyArray<LotVersion>>;
+  versionsOfRecordedLots: (
+    groupId: string,
+  ) => Promise<ReadonlyMap<string, ReadonlyArray<LotVersion>>>;
 };
 
 export type PeopleRepository = {
@@ -388,7 +281,7 @@ export type PeopleRepository = {
     stamp: AuditStamp,
   ) => Promise<void>;
   markNotificationsRead: (personId: string, stamp: AuditStamp) => Promise<void>;
-  named: (personIds: readonly string[]) => Promise<readonly Person[]>;
+  named: (personIds: ReadonlyArray<string>) => Promise<ReadonlyArray<Person>>;
   notificationStates: (personId: string) => Promise<ReadonlyMap<number, boolean>>;
   notificationsReadAt: (personId: string) => Promise<string | null>;
   save: (person: Person, stamp: AuditStamp) => Promise<void>;
@@ -396,7 +289,7 @@ export type PeopleRepository = {
 
 export type PlaceLookup = {
   address: (postalCode: string) => Promise<PostalAddress | null>;
-  cities: (state: string) => Promise<readonly string[]>;
+  cities: (state: string) => Promise<ReadonlyArray<string>>;
 };
 
 export type Ports = {
@@ -428,14 +321,14 @@ export type Ports = {
 
 export type ReviewRepository = {
   add: (opportunityId: string, review: StoredReview, stamp: AuditStamp) => Promise<void>;
-  forGroup: (groupId: string) => Promise<ReadonlyMap<string, readonly StoredReview[]>>;
-  forOpportunity: (opportunityId: string) => Promise<readonly StoredReview[]>;
+  forGroup: (groupId: string) => Promise<ReadonlyMap<string, ReadonlyArray<StoredReview>>>;
+  forOpportunity: (opportunityId: string) => Promise<ReadonlyArray<StoredReview>>;
 };
 
 export type SaleTermsRepository = {
   checked: (opportunityId: string) => Promise<CheckedSaleTerms | null>;
   checkedForGroup: (groupId: string) => Promise<ReadonlyMap<string, CheckedSaleTerms>>;
-  history: (opportunityId: string) => Promise<readonly SaleTermsVersion[]>;
+  history: (opportunityId: string) => Promise<ReadonlyArray<SaleTermsVersion>>;
   save: (opportunityId: string, terms: SaleTerms, stamp: AuditStamp) => Promise<void>;
 };
 
@@ -458,13 +351,11 @@ export type MovedCard = {
 };
 
 export type SettledCard = {
-  activities: readonly Activity[];
+  activities: ReadonlyArray<Activity>;
   funnelColumn: FunnelColumn;
   id: string;
   updatedAt: string;
 };
-
-export type StoredCostLine = CostLine & Identified;
 
 export type StoredComparable = { comparable: Comparable; id: string };
 
@@ -491,73 +382,14 @@ export type VersionRecord = { opportunityId: string; version: LotVersion };
 
 export type VoteRepository = {
   add: (opportunityId: string, vote: StoredVote) => Promise<void>;
-  history: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
+  history: (opportunityId: string, subject: DecisionSubject) => Promise<ReadonlyArray<StoredVote>>;
   historyForGroup: (
     groupId: string,
     subject: DecisionSubject,
-  ) => Promise<ReadonlyMap<string, readonly StoredVote[]>>;
-  latest: (opportunityId: string, subject: DecisionSubject) => Promise<readonly StoredVote[]>;
+  ) => Promise<ReadonlyMap<string, ReadonlyArray<StoredVote>>>;
+  latest: (opportunityId: string, subject: DecisionSubject) => Promise<ReadonlyArray<StoredVote>>;
   latestForGroup: (
     groupId: string,
     subject: DecisionSubject,
-  ) => Promise<ReadonlyMap<string, readonly StoredVote[]>>;
+  ) => Promise<ReadonlyMap<string, ReadonlyArray<StoredVote>>>;
 };
-
-export type Activity = InferOutput<typeof activitySchema>;
-
-export type Bid = InferOutput<typeof bidSchema>;
-
-export type CityPrice = InferOutput<typeof cityPriceSchema>;
-
-export type DealMember = InferOutput<typeof dealMemberSchema>;
-
-export type Digest = {
-  auctions: readonly DigestAuction[];
-  belowTargetCount: number;
-  worthwhile: readonly DigestLot[];
-};
-
-export type DigestAuction = {
-  address: string;
-  bidInCents: number | null;
-  opportunityId: string;
-  startsAt: string | null;
-  startsOn: string;
-  verdict: Verdict;
-};
-
-export type DigestLot = {
-  address: string;
-  bidInCents: number | null;
-  city: string | null;
-  laterStageNumber: number | null;
-  maximumBidInCents: number | null;
-  opportunityId: string;
-  returnOnTotalCostInBasisPoints: number | null;
-};
-
-export type GroupAssumptions = InferOutput<typeof groupAssumptionsSchema>;
-
-export type GroupRule = InferOutput<typeof groupRuleSchema>;
-
-type Identified = InferOutput<typeof identifiedSchema>;
-
-type LotArchive = InferOutput<typeof lotArchiveSchema>;
-
-export type LotVersion = InferOutput<typeof lotVersionSchema>;
-
-export type Opportunity = InferOutput<typeof opportunitySchema>;
-
-export type Person = InferOutput<typeof personSchema>;
-
-export type PurchaseGroup = InferOutput<typeof purchaseGroupSchema>;
-
-type RoleHolder = InferOutput<typeof roleHolderSchema>;
-
-export type StoredDebt = InferOutput<typeof storedDebtSchema>;
-
-export type StoredReview = InferOutput<typeof storedReviewSchema>;
-
-export type StoredInputs = Omit<StoredScenario, 'costLines'>;
-
-export type StoredScenario = InferOutput<typeof storedScenarioSchema>;

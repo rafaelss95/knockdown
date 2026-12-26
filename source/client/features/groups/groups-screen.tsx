@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import type { CreatedGroup } from '#source/contract/api';
 import { useAccount } from '#source/client/account';
 import { createGroup } from '#source/client/api/groups';
@@ -14,9 +13,10 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { GroupList } from '#source/client/features/groups/group-list';
 import { JoinDialog } from '#source/client/features/groups/join-dialog';
 import { formRequest } from '#source/client/forms';
+import { useNavigate } from '#source/client/navigate';
 import { usePageTitle } from '#source/client/page-title';
 import { membersPath } from '#source/client/paths';
-import { groupsSubtitleText } from '#source/client/texts/sentences';
+import { groupsSubtitleText } from '#source/client/texts/group-texts';
 import { groupNameForm } from '#source/contract/forms';
 
 export function GroupsScreen(): ReactNode {
@@ -44,10 +44,10 @@ function NewGroupDialog(): ReactNode {
   const account = useAccount();
   const action = useViewAction<CreatedGroup>((created) => {
     account.reload();
-    void navigate(membersPath(created.group.id));
+    navigate(membersPath(created.group.id));
   });
-  const submit = async (form: FormData): Promise<boolean> =>
-    action.run(async () => createGroup(formRequest(form, groupNameForm)));
+  const submit = (form: FormData): Promise<boolean> =>
+    action.run(() => createGroup(formRequest(form, groupNameForm)));
   return (
     <FormDialog
       description={copy.group.createHelp}

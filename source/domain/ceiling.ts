@@ -12,7 +12,7 @@ import {
 } from '#source/domain/scenario';
 
 export function returnCeiling(scenario: Scenario): number | null {
-  const salePriceInCents = scenario.salePriceInCents;
+  const { salePriceInCents } = scenario;
   if (salePriceInCents == null || missingInputs(scenario).length > 0) {
     return null;
   }
@@ -30,7 +30,7 @@ export function bidLimit(scenario: Scenario): number | null {
 }
 
 export function breakEvenPoints(scenario: Scenario, bidInCents: number): BreakEvenPoints | null {
-  const result = evaluateScenario(scenario, bidInCents).result;
+  const { result } = evaluateScenario(scenario, bidInCents);
   if (result == null) {
     return null;
   }

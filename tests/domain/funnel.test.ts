@@ -50,7 +50,7 @@ test('discards an open triage card whose verdict is a loss, but never against th
     inAnalysis: automaticMove(FunnelColumn.IN_ANALYSIS, loss),
     open: automaticMove(FunnelColumn.DISCOVERED, loss),
     worthwhile: automaticMove(FunnelColumn.DISCOVERED, { ...quiet, verdict: Verdict.WORTHWHILE }),
-  }).toEqual({
+  }).toStrictEqual({
     approved: { reason: MoveReason.TRIAGE_APPROVED, to: FunnelColumn.IN_ANALYSIS },
     belowTarget: null,
     inAnalysis: null,
@@ -78,7 +78,7 @@ test('brings back a card the verdict discarded once it stops losing money', () =
       verdict: Verdict.WORTHWHILE,
     }),
     worthwhile: settleColumn(FunnelColumn.DISCARDED, { ...discarded, verdict: Verdict.WORTHWHILE }),
-  }).toEqual({
+  }).toStrictEqual({
     belowTarget: {
       column: FunnelColumn.DISCOVERED,
       moves: [{ reason: MoveReason.VERDICT_RECOVERED, to: FunnelColumn.DISCOVERED }],
@@ -97,7 +97,7 @@ test('brings back a card the verdict discarded once it stops losing money', () =
 });
 
 test('lists the columns in funnel order', () => {
-  expect(funnelColumns).toEqual([
+  expect(funnelColumns).toStrictEqual([
     FunnelColumn.DISCOVERED,
     FunnelColumn.IN_ANALYSIS,
     FunnelColumn.DILIGENCE,
@@ -125,7 +125,7 @@ test('moves a card forward when the entry rule of the next column passes', () =>
       ...quiet,
       triageOutcome: DecisionOutcome.REJECTED,
     }),
-  }).toEqual({
+  }).toStrictEqual({
     approved: { reason: MoveReason.TRIAGE_APPROVED, to: FunnelColumn.IN_ANALYSIS },
     bidPlaced: { reason: MoveReason.BID_PLACED, to: FunnelColumn.BID_PLACED },
     bidWon: { reason: MoveReason.BID_WON, to: FunnelColumn.WON },
@@ -158,7 +158,7 @@ test('settles a card through every rule that passes', () => {
       ...ready,
       bidProgressStatus: BidProgressStatus.PLACED,
     }),
-  ).toEqual({
+  ).toStrictEqual({
     column: FunnelColumn.BID_PLACED,
     moves: [
       { reason: MoveReason.TRIAGE_APPROVED, to: FunnelColumn.IN_ANALYSIS },
@@ -167,7 +167,7 @@ test('settles a card through every rule that passes', () => {
       { reason: MoveReason.BID_PLACED, to: FunnelColumn.BID_PLACED },
     ],
   });
-  expect(settleColumn(FunnelColumn.DISCOVERED, quiet)).toEqual({
+  expect(settleColumn(FunnelColumn.DISCOVERED, quiet)).toStrictEqual({
     column: FunnelColumn.DISCOVERED,
     moves: [],
   });
@@ -185,7 +185,7 @@ test('asks for a reason to move back or to discard', () => {
     forward: manualMoveProblem(FunnelColumn.DISCOVERED, FunnelColumn.DILIGENCE, ''),
     restore: manualMoveProblem(FunnelColumn.DISCARDED, FunnelColumn.IN_ANALYSIS, ''),
     same: manualMoveProblem(FunnelColumn.WON, FunnelColumn.WON, 'Again'),
-  }).toEqual({
+  }).toStrictEqual({
     back: ManualMoveProblem.REASON_REQUIRED,
     backWithReason: null,
     discard: ManualMoveProblem.REASON_REQUIRED,
@@ -200,8 +200,8 @@ test('holds a card after a move back or out and reads a column from its name', (
     isHoldingMove(FunnelColumn.DILIGENCE, FunnelColumn.IN_ANALYSIS),
     isHoldingMove(FunnelColumn.DISCOVERED, FunnelColumn.DISCARDED),
     isHoldingMove(FunnelColumn.IN_ANALYSIS, FunnelColumn.DILIGENCE),
-  ]).toEqual([true, true, false]);
-  expect([funnelColumnNamed('won'), funnelColumnNamed('nowhere')]).toEqual([
+  ]).toStrictEqual([true, true, false]);
+  expect([funnelColumnNamed('won'), funnelColumnNamed('nowhere')]).toStrictEqual([
     FunnelColumn.WON,
     null,
   ]);
@@ -212,6 +212,6 @@ test('lists exactly the manual moves that ask for a reason', () => {
     const asking = funnelColumns.filter(
       (to) => manualMoveProblem(from, to, '') === ManualMoveProblem.REASON_REQUIRED,
     );
-    expect(movesAskingReason[from].toSorted()).toEqual(asking.toSorted());
+    expect(movesAskingReason[from].toSorted()).toStrictEqual(asking.toSorted());
   }
 });

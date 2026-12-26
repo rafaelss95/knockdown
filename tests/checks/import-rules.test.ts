@@ -6,7 +6,7 @@ const filePath = 'sample.ts';
 test('flags relative import specifiers', () => {
   const relativeSpecifier = ['.', '/', 'relative.ts'].join('');
   const source = [`import { value } from "${relativeSpecifier}";`, ''].join('\n');
-  expect(relativeImportProblems(filePath, source)).toEqual([
+  expect(relativeImportProblems(filePath, source)).toStrictEqual([
     `${filePath} uses a relative import ${relativeSpecifier}`,
   ]);
 });
@@ -18,7 +18,7 @@ test('asks for imports without the file extension', () => {
     "import { other } from '#source/catalog';",
     `vi.mock('${extended}x');`,
   ].join('\n');
-  expect(importExtensionProblems(filePath, source)).toEqual([
+  expect(importExtensionProblems(filePath, source)).toStrictEqual([
     `${filePath} imports ${extended} with its extension; drop the .ts or .tsx`,
     `${filePath} imports ${extended}x with its extension; drop the .ts or .tsx`,
   ]);

@@ -1,7 +1,8 @@
 import type { InferOutput } from 'valibot';
 import { object, string } from 'valibot';
 import type { LotJudgment } from '#source/application/lot-judgment';
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import type { Tally, VoteChoice } from '#source/domain/decision';
 import type { Lot } from '#source/domain/lot';
 import type { LotEdit } from '#source/domain/lot-edit';
@@ -52,8 +53,10 @@ export async function createOpportunity(
     origin: MANUAL_ORIGIN,
   });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.LOT_CREATED, opportunity.createdAt, {
-      origin: MANUAL_ORIGIN,
+    memberActivity(actor, opportunity, {
+      createdAt: opportunity.createdAt,
+      entries: { origin: MANUAL_ORIGIN },
+      kind: ActivityKind.LOT_CREATED,
     }),
   );
   return opportunity;
@@ -91,9 +94,10 @@ export async function editLot(
     origin: EDIT_ORIGIN,
   });
   await ports.activities.add(
-    memberActivity(actor, opportunity, ActivityKind.LOT_CHANGED, now, {
-      edited: changed.join(' '),
-      origin: EDIT_ORIGIN,
+    memberActivity(actor, opportunity, {
+      createdAt: now,
+      entries: { edited: changed.join(' '), origin: EDIT_ORIGIN },
+      kind: ActivityKind.LOT_CHANGED,
     }),
   );
   return settleOpportunity(ports, updated);
@@ -118,8 +122,10 @@ export async function updateDocuments(
   const changed = changedLinks(opportunity, updated);
   if (changed.length > 0) {
     await ports.activities.add(
-      memberActivity(actor, opportunity, ActivityKind.DOCUMENTS_CHANGED, now, {
-        documents: changed.join(' '),
+      memberActivity(actor, opportunity, {
+        createdAt: now,
+        entries: { documents: changed.join(' ') },
+        kind: ActivityKind.DOCUMENTS_CHANGED,
       }),
     );
   }
@@ -130,7 +136,7 @@ export async function listOpportunities(
   ports: Ports,
   actor: Person,
   groupId: string,
-  statuses: readonly LotStatus[] = activeStandings,
+  statuses: ReadonlyArray<LotStatus> = activeStandings,
 ): Promise<OpportunityListItem[]> {
   await requireGroup(ports, actor.id, groupId);
   const [everyone, opportunities, people, records, triageRule, triageVotes] = await Promise.all([

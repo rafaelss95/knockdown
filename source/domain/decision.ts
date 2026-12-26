@@ -1,5 +1,7 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, number, object, pipe, readonly, string } from 'valibot';
+import { enum_, number, object, string } from 'valibot';
+import { listSchema } from '#source/domain/list-schema';
+import { totalOf } from '#source/domain/total';
 
 export enum DecisionOutcome {
   APPROVED = 'approved',
@@ -51,7 +53,7 @@ export function isCeilingSubject(subject: DecisionSubject): boolean {
   }
 }
 
-export function decisionSubjects(): readonly DecisionSubject[] {
+export function decisionSubjects(): ReadonlyArray<DecisionSubject> {
   return subjectOrder;
 }
 
@@ -70,8 +72,8 @@ export function defaultRule(subject: DecisionSubject): DecisionRule {
 
 export function tallyVotes(
   rule: DecisionRule,
-  voters: readonly Voter[],
-  votes: readonly Vote[],
+  voters: ReadonlyArray<Voter>,
+  votes: ReadonlyArray<Vote>,
 ): Tally {
   const choices = new Map(votes.map((vote) => [vote.personId, vote.choice]));
   const pendingPersonIds: string[] = [];
@@ -96,7 +98,7 @@ export function tallyVotes(
         break;
     }
   }
-  const totalWeight = voters.reduce((accumulator, voter) => accumulator + voter.weight, 0);
+  const totalWeight = totalOf(voters.map((voter) => voter.weight));
   const counts = { againstCount, againstWeight, forCount, forWeight, totalWeight };
   return { outcome: outcomeFor(rule, voters.length, counts), pendingPersonIds };
 }
@@ -135,7 +137,7 @@ function isApprovedOutcome(outcome: DecisionOutcome): boolean {
   }
 }
 
-export function proposalVotes<T extends PricedVote>(votes: readonly T[]): readonly T[] {
+export function proposalVotes<T extends PricedVote>(votes: ReadonlyArray<T>): ReadonlyArray<T> {
   const latest = votes.at(-1);
   if (latest?.amountInCents == null) {
     return [];
@@ -145,8 +147,8 @@ export function proposalVotes<T extends PricedVote>(votes: readonly T[]): readon
 
 export function approvedAmount(
   currentRule: DecisionRule,
-  voters: readonly Voter[],
-  votes: readonly RuledVote[],
+  voters: ReadonlyArray<Voter>,
+  votes: ReadonlyArray<RuledVote>,
 ): ApprovedAmount | null {
   const amounts: number[] = [];
   for (const vote of votes.toReversed()) {
@@ -161,16 +163,25 @@ export function approvedAmount(
     if (!isApprovedOutcome(tallyVotes(rule, voters, counted).outcome)) {
       continue;
     }
-    const approvedAt = counted.reduce(
-      (accumulator, vote) => (vote.createdAt > accumulator ? vote.createdAt : accumulator),
-      '',
-    );
+    const approvedAt = lastVotedAt(counted);
     return { amountInCents, approvedAt };
   }
   return null;
 }
 
-export function proposalRule(votes: readonly RuledVote[], currentRule: DecisionRule): DecisionRule {
+export function lastVotedAt(votes: ReadonlyArray<Pick<RuledVote, 'createdAt'>>): string {
+  return (
+    votes
+      .map((vote) => vote.createdAt)
+      .toSorted()
+      .at(-1) ?? ''
+  );
+}
+
+export function proposalRule(
+  votes: ReadonlyArray<RuledVote>,
+  currentRule: DecisionRule,
+): DecisionRule {
   let earliest: RuledVote | null = null;
   for (const vote of votes) {
     if (earliest != null && earliest.createdAt <= vote.createdAt) {
@@ -181,7 +192,7 @@ export function proposalRule(votes: readonly RuledVote[], currentRule: DecisionR
   return earliest?.rule ?? currentRule;
 }
 
-function latestByPerson<T extends PricedVote>(votes: readonly T[]): readonly T[] {
+function latestByPerson<T extends PricedVote>(votes: ReadonlyArray<T>): ReadonlyArray<T> {
   const byPerson = new Map<string, T>();
   for (const vote of votes) {
     byPerson.set(vote.personId, vote);
@@ -192,7 +203,7 @@ function latestByPerson<T extends PricedVote>(votes: readonly T[]): readonly T[]
 export const approvedAmountSchema = object({ amountInCents: number(), approvedAt: string() });
 export const tallySchema = object({
   outcome: enum_(DecisionOutcome),
-  pendingPersonIds: pipe(array(string()), readonly()),
+  pendingPersonIds: listSchema(string()),
 });
 
 type Counts = {

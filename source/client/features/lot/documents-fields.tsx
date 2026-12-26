@@ -22,4 +22,4 @@ export function DocumentsFields(props: DocumentsFieldsProps): ReactNode {
 
 type DocumentLink = { label: string; link: string; name: string };
 
-type DocumentsFieldsProps = { documents: readonly DocumentLink[] };
+type DocumentsFieldsProps = { documents: ReadonlyArray<DocumentLink> };

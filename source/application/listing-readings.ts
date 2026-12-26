@@ -1,8 +1,10 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, object, pipe, readonly } from 'valibot';
-import type { Person, Ports } from '#source/application/ports';
+import { enum_, object } from 'valibot';
+import type { Ports } from '#source/application/ports';
+import type { Person } from '#source/application/stored-records';
 import { requireGroup } from '#source/application/access';
 import { ValidationError } from '#source/application/validation-error';
+import { listSchema } from '#source/domain/list-schema';
 import {
   ListingReadingResultStatus,
   listingSuggestions,
@@ -51,7 +53,7 @@ function publicLink(text: string): string | null {
 
 export const listingReadingSchema = object({
   resultStatus: enum_(ListingReadingResultStatus),
-  suggestions: pipe(array(listingSuggestionSchema), readonly()),
+  suggestions: listSchema(listingSuggestionSchema),
 });
 
 export type ListingRequest = { link: string; text: string };

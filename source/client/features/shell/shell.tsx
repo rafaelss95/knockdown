@@ -50,16 +50,14 @@ const arrivals = {
   [NavigationType.Push]: Arrival.STEP,
   [NavigationType.Replace]: Arrival.REPLACEMENT,
 } as const;
-const AccountMenu = lazy(async () =>
-  import('#source/client/features/shell/account-menu').then((module) => ({
-    default: module.AccountMenu,
-  })),
-);
-const GroupMenu = lazy(async () =>
-  import('#source/client/features/shell/group-menu').then((module) => ({
-    default: module.GroupMenu,
-  })),
-);
+const AccountMenu = lazy(async () => {
+  const { AccountMenu: shown } = await import('#source/client/features/shell/account-menu');
+  return { default: shown };
+});
+const GroupMenu = lazy(async () => {
+  const { GroupMenu: shown } = await import('#source/client/features/shell/group-menu');
+  return { default: shown };
+});
 
 export function Shell(props: ShellProps): ReactNode {
   const account = useAccountState();
@@ -172,7 +170,7 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
   const pathFor = (path: (id: string) => string): string =>
     groupId == null ? groupsPath() : path(groupId);
   const isOnGroups = isOnMembers || isOnGroupList;
-  const links: readonly NavigationLink[] = [
+  const links: ReadonlyArray<NavigationLink> = [
     { href: pathFor(groupLotsPath), isCurrent: isOnList || isOnLot, label: copy.lot.title },
     { href: pathFor(funnelPath), isCurrent: isOnBoard, label: copy.funnel.title },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bid.title },

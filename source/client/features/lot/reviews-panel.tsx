@@ -37,8 +37,8 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
       <FormDialog
         doneText={screenCopy.review.added}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () =>
+        onSubmit={(form) =>
+          action.run(() =>
             recordReview(
               props.view.opportunity.id,
               reviewFrom(form, props.view.analysis.reviewOptions),
@@ -50,41 +50,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
         title={screenCopy.review.add}
         triggerLabel={screenCopy.review.add}
       >
-        <SelectField
-          defaultValue={Profession.LAWYER}
-          label={screenCopy.review.profession}
-          name="profession"
-          options={professionOptions}
-        />
-        <FieldRow>
-          <TextField
-            isRequired
-            label={screenCopy.review.professionalName}
-            maximumLength={textLimits[TextKind.NAME].maximumLength}
-            name="professionalName"
-          />
-          <TextField
-            isRequired
-            label={screenCopy.reading.registrationNumber}
-            maximumLength={textLimits[TextKind.CODE].maximumLength}
-            name="registrationNumber"
-          />
-        </FieldRow>
-        <DateField isRequired label={screenCopy.review.reviewedOn} name="reviewedOn" />
-        <TextAreaField
-          isRequired
-          label={screenCopy.review.scope}
-          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
-          name="scope"
-        />
-        <CheckboxGroupField
-          label={screenCopy.assumption.covered}
-          name="subjects"
-          options={props.view.analysis.reviewOptions.map((option) => ({
-            label: `${reviewSubjectLabel(option.subject)} (${professionLabel(option.profession)})`,
-            value: option.subject,
-          }))}
-        />
+        <ReviewFields options={props.view.analysis.reviewOptions} />
       </FormDialog>
     </Panel>
   );
@@ -135,12 +101,12 @@ export function ReviewsSummary(props: ReviewsSummaryProps): ReactNode {
   );
 }
 
-function professionText(subject: ReviewSubject, options: readonly ReviewOption[]): string {
+function professionText(subject: ReviewSubject, options: ReadonlyArray<ReviewOption>): string {
   const option = options.find((entry) => entry.subject === subject);
   return option == null ? '' : professionLabel(option.profession);
 }
 
-function reviewFrom(form: FormData, options: readonly ReviewOption[]): ReviewRequest {
+function reviewFrom(form: FormData, options: ReadonlyArray<ReviewOption>): ReviewRequest {
   const profession = enumValue(Object.values(Profession), formText(form, 'profession'));
   if (profession == null) {
     throw new FormError(['profession']);
@@ -166,6 +132,50 @@ function reviewFrom(form: FormData, options: readonly ReviewOption[]): ReviewReq
   };
 }
 
+function ReviewFields({ options }: ReviewFieldsProps): ReactNode {
+  return (
+    <>
+      <SelectField
+        defaultValue={Profession.LAWYER}
+        label={screenCopy.review.profession}
+        name="profession"
+        options={professionOptions}
+      />
+      <FieldRow>
+        <TextField
+          isRequired
+          label={screenCopy.review.professionalName}
+          maximumLength={textLimits[TextKind.NAME].maximumLength}
+          name="professionalName"
+        />
+        <TextField
+          isRequired
+          label={screenCopy.reading.registrationNumber}
+          maximumLength={textLimits[TextKind.CODE].maximumLength}
+          name="registrationNumber"
+        />
+      </FieldRow>
+      <DateField isRequired label={screenCopy.review.reviewedOn} name="reviewedOn" />
+      <TextAreaField
+        isRequired
+        label={screenCopy.review.scope}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+        name="scope"
+      />
+      <CheckboxGroupField
+        label={screenCopy.assumption.covered}
+        name="subjects"
+        options={options.map((option) => ({
+          label: `${reviewSubjectLabel(option.subject)} (${professionLabel(option.profession)})`,
+          value: option.subject,
+        }))}
+      />
+    </>
+  );
+}
+
 type ReviewsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type ReviewsSummaryProps = { view: LotPageView };
+
+type ReviewFieldsProps = { options: ReadonlyArray<ReviewOption> };

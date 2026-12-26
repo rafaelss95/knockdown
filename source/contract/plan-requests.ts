@@ -1,3 +1,4 @@
+import type { NullishSchema, ObjectSchema } from 'valibot';
 import { nullish, object } from 'valibot';
 import type {
   AssumptionsRequest,
@@ -7,7 +8,7 @@ import type {
   GroupSimulationRequest,
   ScenarioRequest,
 } from '#source/contract/api';
-import type { RequestReader } from '#source/contract/request-fields';
+import type { DefaultEnumField, RequestReader, TextField } from '#source/contract/request-fields';
 import {
   BODY_PROBLEM,
   checkField,
@@ -34,39 +35,39 @@ const MEMBER_PROBLEM = 'member';
 const MONTHS_TO_SALE_PROBLEM = 'months-to-sale';
 const SHARE_MODE_PROBLEM = 'share-mode';
 const TARGET_PROFIT_PROBLEM = 'target-profit';
+const cityPrice = object(
+  {
+    city: textField(TextKind.LINE, CITY_PRICE_PROBLEM),
+    neighborhood: textField(TextKind.LINE, CITY_PRICE_PROBLEM),
+    pricePerSquareMeterInCents: numberField(
+      NumberKind.AMOUNT,
+      CITY_PRICE_PROBLEM,
+      CITY_PRICE_PROBLEM,
+    ),
+    state: textField(TextKind.STATE, CITY_PRICE_PROBLEM),
+  },
+  CITY_PRICE_PROBLEM,
+);
+const percentageInBasisPoints = optionalNumberField(NumberKind.PERCENTAGE);
 export const parseAssumptionsRequest: RequestReader<AssumptionsRequest> = fieldsReader(
   object({
-    appraisalShareInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
-    auctioneerCommissionInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
-    brokerageInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
-    cityPrices: listField(
-      object(
-        {
-          city: textField(TextKind.LINE, CITY_PRICE_PROBLEM),
-          neighborhood: textField(TextKind.LINE, CITY_PRICE_PROBLEM),
-          pricePerSquareMeterInCents: numberField(
-            NumberKind.AMOUNT,
-            CITY_PRICE_PROBLEM,
-            CITY_PRICE_PROBLEM,
-          ),
-          state: textField(TextKind.STATE, CITY_PRICE_PROBLEM),
-        },
-        CITY_PRICE_PROBLEM,
-      ),
-    ),
+    appraisalShareInBasisPoints: percentageInBasisPoints,
+    auctioneerCommissionInBasisPoints: percentageInBasisPoints,
+    brokerageInBasisPoints: percentageInBasisPoints,
+    cityPrices: listField(cityPrice),
     condominiumFeePerMonthInCents: optionalNumberField(NumberKind.AMOUNT),
     deedAndRegistrationInCents: optionalNumberField(NumberKind.AMOUNT),
     documentsInCents: optionalNumberField(NumberKind.AMOUNT),
     evictionFeesInCents: optionalNumberField(NumberKind.AMOUNT),
     evictionInCents: optionalNumberField(NumberKind.AMOUNT),
-    incomeTaxInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
-    legalAdvisoryInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
+    incomeTaxInBasisPoints: percentageInBasisPoints,
+    legalAdvisoryInBasisPoints: percentageInBasisPoints,
     monthsToSale: optionalNumberField(NumberKind.COUNT, AMOUNT_PROBLEM),
     municipalPropertyTaxPerMonthInCents: optionalNumberField(NumberKind.AMOUNT),
-    propertyTransferTaxInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
+    propertyTransferTaxInBasisPoints: percentageInBasisPoints,
     renovationInCents: optionalNumberField(NumberKind.AMOUNT),
     renovationPerSquareMeterInCents: optionalNumberField(NumberKind.AMOUNT),
-    targetReturnInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
+    targetReturnInBasisPoints: percentageInBasisPoints,
   }),
 );
 
@@ -78,7 +79,7 @@ export const parseCostLineRequest: RequestReader<CostLineRequest> = requestReade
     isItemized: checkField(),
     kind: defaultEnumField(CostLineKind, CostLineKind.FIXED),
     label: textField(TextKind.LINE),
-    rateInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
+    rateInBasisPoints: percentageInBasisPoints,
     timing: defaultEnumField(CostTiming, CostTiming.BEFORE_SALE),
   }),
   (fields) => ({
@@ -92,7 +93,7 @@ export const parseDealMemberRequest: RequestReader<DealMemberRequest> = fieldsRe
   object({
     maximumContributionInCents: optionalNumberField(NumberKind.AMOUNT, MEMBER_PROBLEM),
     role: defaultEnumField(MemberRole, MemberRole.MEMBER),
-    typedShareInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
+    typedShareInBasisPoints: percentageInBasisPoints,
   }),
 );
 
@@ -103,13 +104,16 @@ export const parseDealTermsRequest: RequestReader<DealTermsRequest> = fieldsRead
   }),
 );
 
+const contributionInCents = numberField(
+  NumberKind.AMOUNT,
+  CONTRIBUTIONS_PROBLEM,
+  CONTRIBUTIONS_PROBLEM,
+);
 export const parseGroupSimulationRequest: RequestReader<GroupSimulationRequest> = fieldsReader(
   object({
-    contributionsInCents: listField(
-      numberField(NumberKind.AMOUNT, CONTRIBUTIONS_PROBLEM, CONTRIBUTIONS_PROBLEM),
-    ),
+    contributionsInCents: listField(contributionInCents),
     shareMode: enumField(ShareMode, SHARE_MODE_PROBLEM),
-    typedSharesInBasisPoints: listField(optionalNumberField(NumberKind.PERCENTAGE)),
+    typedSharesInBasisPoints: listField(percentageInBasisPoints),
   }),
 );
 
@@ -123,7 +127,7 @@ export const parseScenarioRequest: RequestReader<ScenarioRequest> = fieldsReader
   }),
 );
 
-function evidencePart(fallbackClass: EvidenceClass) {
+function evidencePart(fallbackClass: EvidenceClass): EvidencePart {
   return nullish(
     object(
       {
@@ -135,3 +139,10 @@ function evidencePart(fallbackClass: EvidenceClass) {
     {},
   );
 }
+
+type EvidenceFields = { evidenceClass: DefaultEnumField<typeof EvidenceClass>; source: TextField };
+
+type EvidencePart = NullishSchema<
+  ObjectSchema<EvidenceFields, typeof BODY_PROBLEM>,
+  Record<string, never>
+>;

@@ -1,4 +1,4 @@
-import type { ListProbe } from '#source/application/ports';
+import type { ListCheck, ListProbe } from '#source/application/ports';
 import { caixaListUrl } from '#source/adapters/caixa/caixa-format';
 import { hasCaixaHeader } from '#source/adapters/caixa/caixa-list';
 import { decodeListFile } from '#source/contract/list-import';
@@ -9,7 +9,7 @@ const UNANSWERED_STATUS = 0;
 
 export function caixaListProbe(fetcher: typeof fetch): ListProbe {
   return {
-    check: async (state) => {
+    check: async (state): Promise<ListCheck> => {
       try {
         const response = await fetcher(caixaListUrl(state), {
           headers: { 'User-Agent': 'Knockdown' },

@@ -14,11 +14,11 @@ test('refuses a request body past its size before it reads the whole body', asyn
     note: 'a'.repeat(OVERSIZED_LENGTH),
   });
   expect(response.status).toBe(HttpResponseStatus.BAD_REQUEST);
-  await expect(response.json()).resolves.toEqual({ problems: ['request-body'] });
+  await expect(response.json()).resolves.toStrictEqual({ problems: ['request-body'] });
 });
 
 test('answers a malformed path with a JSON not found', async () => {
   const response = await apiClient(testPorts()).get('/api/opportunities/%E0');
   expect(response.status).toBe(HttpResponseStatus.MISSING);
-  await expect(response.json()).resolves.toEqual({ problems: [ApiProblem.MISSING] });
+  await expect(response.json()).resolves.toStrictEqual({ problems: [ApiProblem.MISSING] });
 });

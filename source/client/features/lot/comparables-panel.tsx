@@ -39,80 +39,19 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
   const opportunityId: string = props.view.opportunity.id;
   return (
     <Panel look={PanelLook.PLAIN} title={screenCopy.comparable.title}>
-      {props.view.comparableSummary ? (
-        <>
-          <Paragraph size={TextSize.BODY}>
-            {comparableSummaryText(
-              props.view.comparableSummary.count,
-              formatMoney(props.view.comparableSummary.medianPerSquareMeterInCents),
-              formatMoney(props.view.comparableSummary.lowestPerSquareMeterInCents),
-              formatMoney(props.view.comparableSummary.highestPerSquareMeterInCents),
-            )}
-          </Paragraph>
-          {!props.view.comparableSummary.isStrong ? (
-            <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
-              {screenCopy.comparable.weak}
-            </Paragraph>
-          ) : null}
-          {props.view.comparableSummary.suggestedSalePriceInCents != null &&
-          props.view.comparableSummary.suggestedSalePriceInCents !== 0 ? (
-            <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
-              <Stack gap={Space.XXSMALL}>
-                <Paragraph size={TextSize.BODY}>
-                  {screenCopy.scenario.suggestedSale}:{' '}
-                  <Text weight={TextWeight.SEMIBOLD}>
-                    {formatMoney(props.view.comparableSummary.suggestedSalePriceInCents)}
-                  </Text>
-                </Paragraph>
-                <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
-                  {suggestedSaleNote(props.view.comparableSummary.negotiationDiscountInBasisPoints)}
-                </Paragraph>
-              </Stack>
-              <Button
-                disabledReason={action.isSaving() ? copy.action.wait : undefined}
-                look={ButtonLook.SECONDARY}
-                onClick={() => action.run(async () => adoptComparablePrice(opportunityId))}
-              >
-                {screenCopy.comparable.adoptPrice}
-              </Button>
-            </Stack>
-          ) : (
-            <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-              {screenCopy.comparable.needArea}
-            </Paragraph>
-          )}
-        </>
-      ) : (
-        <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-          {screenCopy.comparable.empty}
-        </Paragraph>
-      )}
+      <ComparableSummary
+        isSaving={action.isSaving()}
+        onAdopt={() => action.run(() => adoptComparablePrice(opportunityId))}
+        summary={props.view.comparableSummary}
+      />
       {props.view.comparables.length > 0 ? (
         <List.Root gap={Space.LARGE}>
           {props.view.comparables.map((entry) => (
-            <List.Item key={entry.id}>
-              <Paragraph size={TextSize.BODY}>
-                <Text weight={TextWeight.SEMIBOLD}>
-                  {comparableReachLabel(entry.comparable.reach)}
-                </Text>{' '}
-                · {formatMoney(entry.comparable.priceInCents)} ·{' '}
-                {formatArea(entry.comparable.areaInSquareDecimeters)} ·{' '}
-                {formatMoney(entry.pricePerSquareMeterInCents)}
-                {copy.common.perSquareMeter}
-              </Paragraph>
-              <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
-                {formatCalendarDate(entry.comparable.observedOn)} ·{' '}
-                <TextLink href={entry.comparable.link} isExternal>
-                  {screenCopy.comparable.open}
-                </TextLink>
-              </Paragraph>
-              <Button
-                look={ButtonLook.SECONDARY}
-                onClick={() => action.run(async () => removeComparable(opportunityId, entry.id))}
-              >
-                {copy.action.remove}
-              </Button>
-            </List.Item>
+            <ComparableItem
+              entry={entry}
+              key={entry.id}
+              onRemove={() => action.run(() => removeComparable(opportunityId, entry.id))}
+            />
           ))}
         </List.Root>
       ) : null}
@@ -120,39 +59,15 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
       <FormDialog
         doneText={screenCopy.comparable.added}
         isSaving={formAction.isSaving()}
-        onSubmit={async (form) =>
-          formAction.run(async () => recordComparable(opportunityId, comparableFrom(form)))
+        onSubmit={(form) =>
+          formAction.run(() => recordComparable(opportunityId, comparableFrom(form)))
         }
         problems={formAction.problems()}
         route="new-comparable"
         title={screenCopy.comparable.add}
         triggerLabel={screenCopy.comparable.add}
       >
-        <LinkField
-          hint={screenCopy.comparable.linkHint}
-          isRequired
-          label={screenCopy.comparable.link}
-          maximumLength={textLimits[TextKind.LINK].maximumLength}
-          name="link"
-        />
-        <FieldRow>
-          <MoneyField isRequired label={screenCopy.comparable.price} name="price" />
-          <DecimalField isRequired label={screenCopy.comparable.area} name="area" />
-        </FieldRow>
-        <FieldRow>
-          <SelectField
-            defaultValue={ComparableReach.BUILDING}
-            label={screenCopy.comparable.reach}
-            name="reach"
-            options={reachOptions}
-          />
-          <DateField
-            defaultValue={props.view.today}
-            isRequired
-            label={screenCopy.comparable.observedOn}
-            name="observedOn"
-          />
-        </FieldRow>
+        <ComparableFields today={props.view.today} />
       </FormDialog>
     </Panel>
   );
@@ -170,4 +85,139 @@ function comparableFrom(form: FormData): ComparableRequest {
   };
 }
 
+function ComparableSummary({ isSaving, onAdopt, summary }: ComparableSummaryProps): ReactNode {
+  if (summary == null) {
+    return (
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {screenCopy.comparable.empty}
+      </Paragraph>
+    );
+  }
+  return (
+    <>
+      <Paragraph size={TextSize.BODY}>
+        {comparableSummaryText(
+          summary.count,
+          formatMoney(summary.medianPerSquareMeterInCents),
+          formatMoney(summary.lowestPerSquareMeterInCents),
+          formatMoney(summary.highestPerSquareMeterInCents),
+        )}
+      </Paragraph>
+      {summary.isStrong ? null : (
+        <Paragraph size={TextSize.BODY} tone={Tone.WARNING}>
+          {screenCopy.comparable.weak}
+        </Paragraph>
+      )}
+      <SuggestedSale isSaving={isSaving} onAdopt={onAdopt} summary={summary} />
+    </>
+  );
+}
+
+function SuggestedSale({ isSaving, onAdopt, summary }: SuggestedSaleProps): ReactNode {
+  const price = summary.suggestedSalePriceInCents ?? 0;
+  if (price === 0) {
+    return (
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {screenCopy.comparable.needArea}
+      </Paragraph>
+    );
+  }
+  return (
+    <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
+      <Stack gap={Space.XXSMALL}>
+        <Paragraph size={TextSize.BODY}>
+          {screenCopy.scenario.suggestedSale}:{' '}
+          <Text weight={TextWeight.SEMIBOLD}>{formatMoney(price)}</Text>
+        </Paragraph>
+        <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
+          {suggestedSaleNote(summary.negotiationDiscountInBasisPoints)}
+        </Paragraph>
+      </Stack>
+      <Button
+        disabledReason={isSaving ? copy.action.wait : undefined}
+        look={ButtonLook.SECONDARY}
+        onClick={onAdopt}
+      >
+        {screenCopy.comparable.adoptPrice}
+      </Button>
+    </Stack>
+  );
+}
+
+function ComparableItem({ entry, onRemove }: ComparableItemProps): ReactNode {
+  return (
+    <List.Item>
+      <Paragraph size={TextSize.BODY}>
+        <Text weight={TextWeight.SEMIBOLD}>{comparableReachLabel(entry.comparable.reach)}</Text> ·{' '}
+        {formatMoney(entry.comparable.priceInCents)} ·{' '}
+        {formatArea(entry.comparable.areaInSquareDecimeters)} ·{' '}
+        {formatMoney(entry.pricePerSquareMeterInCents)}
+        {copy.common.perSquareMeter}
+      </Paragraph>
+      <Paragraph size={TextSize.BODY} tone={Emphasis.SOFT}>
+        {formatCalendarDate(entry.comparable.observedOn)} ·{' '}
+        <TextLink href={entry.comparable.link} isExternal>
+          {screenCopy.comparable.open}
+        </TextLink>
+      </Paragraph>
+      <Button look={ButtonLook.SECONDARY} onClick={onRemove}>
+        {copy.action.remove}
+      </Button>
+    </List.Item>
+  );
+}
+
+function ComparableFields({ today }: ComparableFieldsProps): ReactNode {
+  return (
+    <>
+      <LinkField
+        hint={screenCopy.comparable.linkHint}
+        isRequired
+        label={screenCopy.comparable.link}
+        maximumLength={textLimits[TextKind.LINK].maximumLength}
+        name="link"
+      />
+      <FieldRow>
+        <MoneyField isRequired label={screenCopy.comparable.price} name="price" />
+        <DecimalField isRequired label={screenCopy.comparable.area} name="area" />
+      </FieldRow>
+      <FieldRow>
+        <SelectField
+          defaultValue={ComparableReach.BUILDING}
+          label={screenCopy.comparable.reach}
+          name="reach"
+          options={reachOptions}
+        />
+        <DateField
+          defaultValue={today}
+          isRequired
+          label={screenCopy.comparable.observedOn}
+          name="observedOn"
+        />
+      </FieldRow>
+    </>
+  );
+}
+
 type ComparablesPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type ComparableSummaryProps = {
+  isSaving: boolean;
+  onAdopt: () => Promise<boolean>;
+  summary: LotPageView['comparableSummary'];
+};
+
+type SuggestedSaleProps = {
+  isSaving: boolean;
+  onAdopt: () => Promise<boolean>;
+  summary: SaleSummary;
+};
+
+type SaleSummary = Exclude<LotPageView['comparableSummary'], null>;
+
+type ComparableItemProps = {
+  entry: LotPageView['comparables'][number];
+  onRemove: () => Promise<boolean>;
+};
+
+type ComparableFieldsProps = { today: string };

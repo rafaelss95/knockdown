@@ -1,24 +1,17 @@
 import type { InferOutput } from 'valibot';
-import {
-  array,
-  boolean,
-  enum_,
-  literal,
-  nullable,
-  number,
-  object,
-  pipe,
-  readonly,
-  string,
-  union,
-} from 'valibot';
+import { boolean, enum_, literal, nullable, number, object, string, union } from 'valibot';
 import type { Evidence } from '#source/domain/evidence';
-import type { NumberLimit } from '#source/domain/field-limits';
 import type { Lot, LotFieldValue } from '#source/domain/lot';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass, evidenceProblem, evidenceSchema } from '#source/domain/evidence';
 import { NumberKind, numberLimits } from '#source/domain/field-limits';
-import { isFloorNumber, LotField, lotFieldValue } from '#source/domain/lot';
+import { listSchema } from '#source/domain/list-schema';
+import {
+  GROUND_FLOOR_NUMBER,
+  LotField,
+  lotFieldValue,
+  MAXIMUM_FLOOR_NUMBER,
+} from '#source/domain/lot';
 
 export enum FieldProblem {
   CLASS_WITHOUT_VALUE = 'class-without-value',
@@ -26,6 +19,18 @@ export enum FieldProblem {
   VALUE_OUT_OF_RANGE = 'value-out-of-range',
   VALUE_WITHOUT_CLASS = 'value-without-class',
 }
+
+const fieldLimits: Readonly<Record<LotField, ValueRange | null>> = {
+  [LotField.APPRAISAL_VALUE]: numberLimits[NumberKind.AMOUNT],
+  [LotField.BATHROOMS]: numberLimits[NumberKind.COUNT],
+  [LotField.DISCOUNT]: numberLimits[NumberKind.PERCENTAGE],
+  [LotField.ELEVATOR]: { maximum: 1, minimum: 0 },
+  [LotField.FLOOR]: { maximum: MAXIMUM_FLOOR_NUMBER, minimum: GROUND_FLOOR_NUMBER },
+  [LotField.PRICE]: numberLimits[NumberKind.AMOUNT],
+  [LotField.PRIVATE_AREA]: numberLimits[NumberKind.AREA],
+  [LotField.SALE_TYPE]: null,
+  [LotField.TOTAL_AREA]: numberLimits[NumberKind.AREA],
+};
 
 export function fieldProblems(field: LotField, value: LotFieldValue, evidence: Evidence): string[] {
   const problems: string[] = [];
@@ -40,6 +45,11 @@ export function fieldProblems(field: LotField, value: LotFieldValue, evidence: E
   if (value != null && isMissing) {
     problems.push(FieldProblem.VALUE_WITHOUT_CLASS);
   }
+  return [problems, valueProblems(field, value)].flat();
+}
+
+function valueProblems(field: LotField, value: LotFieldValue): FieldProblem[] {
+  const problems: FieldProblem[] = [];
   if (value != null && (field === LotField.SALE_TYPE) !== (typeof value === 'string')) {
     problems.push(FieldProblem.VALUE_KIND);
   }
@@ -50,8 +60,8 @@ export function fieldProblems(field: LotField, value: LotFieldValue, evidence: E
 }
 
 export function fieldViews(
-  reported: readonly ReportedVersion[],
-  recorded: readonly FieldVersion[],
+  reported: ReadonlyArray<ReportedVersion>,
+  recorded: ReadonlyArray<FieldVersion>,
 ): FieldView[] {
   return Object.values(LotField).map((field) => {
     const history = fieldHistory(field, reported, recorded);
@@ -72,7 +82,7 @@ export function fieldViews(
   });
 }
 
-export function confirmedFields(recorded: readonly FieldVersion[]): LotField[] {
+export function confirmedFields(recorded: ReadonlyArray<FieldVersion>): LotField[] {
   return Object.values(LotField).filter(
     (field) =>
       recorded.findLast((entry) => entry.field === field)?.evidence.evidenceClass ===
@@ -80,7 +90,7 @@ export function confirmedFields(recorded: readonly FieldVersion[]): LotField[] {
   );
 }
 
-export function conflictingFields(views: readonly FieldView[]): LotField[] {
+export function conflictingFields(views: ReadonlyArray<FieldView>): LotField[] {
   const fields: LotField[] = [];
   for (const view of views) {
     if (!view.hasConflict) {
@@ -93,8 +103,8 @@ export function conflictingFields(views: readonly FieldView[]): LotField[] {
 
 export function fieldHistory(
   field: LotField,
-  reported: readonly ReportedVersion[],
-  recorded: readonly FieldVersion[],
+  reported: ReadonlyArray<ReportedVersion>,
+  recorded: ReadonlyArray<FieldVersion>,
 ): FieldVersion[] {
   const history: FieldVersion[] = [];
   for (const [index, version] of reported.entries()) {
@@ -112,7 +122,7 @@ export function fieldHistory(
   return history.toSorted((one, other) => one.createdAt.localeCompare(other.createdAt));
 }
 
-function latestConfirmation(history: readonly FieldVersion[]): FieldVersion | null {
+function latestConfirmation(history: ReadonlyArray<FieldVersion>): FieldVersion | null {
   const latest = history.findLast((entry) => !entry.isFromList) ?? null;
   if (latest == null) {
     return null;
@@ -146,57 +156,36 @@ function isOutOfRange(field: LotField, value: number): boolean {
   if (!Number.isSafeInteger(value)) {
     return true;
   }
-  switch (field) {
-    case LotField.APPRAISAL_VALUE:
-    case LotField.PRICE:
-      return isOutside(value, numberLimits[NumberKind.AMOUNT]);
-    case LotField.BATHROOMS:
-      return isOutside(value, numberLimits[NumberKind.COUNT]);
-    case LotField.DISCOUNT:
-      return isOutside(value, numberLimits[NumberKind.PERCENTAGE]);
-    case LotField.ELEVATOR:
-      return value < 0 || value > 1;
-    case LotField.FLOOR:
-      return !isFloorNumber(value);
-    case LotField.PRIVATE_AREA:
-    case LotField.TOTAL_AREA:
-      return isOutside(value, numberLimits[NumberKind.AREA]);
-    case LotField.SALE_TYPE:
-      return false;
-  }
+  const limit = fieldLimits[field];
+  return limit != null && (value < limit.minimum || value > limit.maximum);
 }
 
-function isOutside(value: number, limit: NumberLimit): boolean {
-  return value < limit.minimum || value > limit.maximum;
-}
-
+const fieldValueSchema = union([
+  number(),
+  literal(SaleType.DIRECT_SALE),
+  literal(SaleType.EXTRAJUDICIAL),
+  literal(SaleType.ISOLATED_PRODUCTIVE_UNIT),
+  literal(SaleType.JUDICIAL),
+  literal(SaleType.OPEN_BIDDING),
+]);
 const fieldVersionSchema = object({
   authorName: string(),
   createdAt: string(),
   evidence: evidenceSchema,
   field: enum_(LotField),
   isFromList: boolean(),
-  value: nullable(
-    union([
-      number(),
-      literal(SaleType.DIRECT_SALE),
-      literal(SaleType.EXTRAJUDICIAL),
-      literal(SaleType.ISOLATED_PRODUCTIVE_UNIT),
-      literal(SaleType.JUDICIAL),
-      literal(SaleType.OPEN_BIDDING),
-    ]),
-  ),
+  value: nullable(fieldValueSchema),
 });
 export const fieldViewSchema = object({
   current: nullable(fieldVersionSchema),
   field: enum_(LotField),
   hasConflict: boolean(),
-  history: pipe(array(fieldVersionSchema), readonly()),
+  history: listSchema(fieldVersionSchema),
 });
 
 export type ReportedVersion = {
   authorName: string;
-  changedFields: readonly LotField[];
+  changedFields: ReadonlyArray<LotField>;
   createdAt: string;
   lot: Lot;
   origin: string;
@@ -205,3 +194,5 @@ export type ReportedVersion = {
 export type FieldVersion = InferOutput<typeof fieldVersionSchema>;
 
 export type FieldView = InferOutput<typeof fieldViewSchema>;
+
+type ValueRange = { maximum: number; minimum: number };

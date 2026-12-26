@@ -4,7 +4,7 @@ import { lookUpPostalCode } from '#source/adapters/places/postal-codes';
 
 export function placeLookup(fetcher: typeof fetch): PlaceLookup {
   return {
-    address: async (postalCode) => lookUpPostalCode(postalCode, fetcher),
-    cities: async (state) => loadCities(state, fetcher),
+    address: (postalCode) => lookUpPostalCode(postalCode, fetcher),
+    cities: (state) => loadCities(state, fetcher),
   };
 }

@@ -1,13 +1,15 @@
 import type { InferOutput } from 'valibot';
-import { array, boolean, nullable, number, object, pipe, readonly, string } from 'valibot';
-import type { Activity, GroupMember, Opportunity, Person, Ports } from '#source/application/ports';
+import { boolean, nullable, number, object, string } from 'valibot';
+import type { GroupMember, Ports, LoggedActivity } from '#source/application/ports';
+import type { Activity, Opportunity, Person } from '#source/application/stored-records';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { auditStamp } from '#source/application/audit';
 import { isUndoableMove } from '#source/application/funnel-moves';
 import { namesAmong } from '#source/application/names';
-import { activitySchema } from '#source/application/ports';
+import { activitySchema } from '#source/application/stored-records';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { GroupRole } from '#source/domain/group';
+import { listSchema } from '#source/domain/list-schema';
 
 const NOTIFICATION_LIMIT = 30;
 const adminOnlyParts = [SettingsPart.INVITATION, SettingsPart.ROLE] as const;
@@ -50,29 +52,41 @@ export async function notifications(
     opportunitiesOf(ports, activities),
     rosterOf(ports, membersByGroup, activities, actor.id),
   ]);
-  const movedIds = new Set<string>();
-  const entries: NotificationEntry[] = [];
-  for (const activity of activities) {
-    if (isAdminOnly(activity) && !roster.adminGroupIds.has(activity.groupId)) {
-      continue;
-    }
-    const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
-    const state = states.get(activity.activityNumber);
-    entries.push({
-      activity,
-      activityNumber: activity.activityNumber,
-      actorName: activity.createdBy == null ? null : (roster.names.get(activity.createdBy) ?? null),
-      canUndo: isUndoableMove(activity, opportunity, movedIds),
-      groupName: groupNames.get(activity.groupId) ?? '',
-      isUnread: state == null ? readAt == null || activity.createdAt > readAt : !state,
-      lotAddress: opportunity?.lot.address ?? null,
-    });
-  }
+  const entries = notificationEntries(activities, {
+    groupNames,
+    isUnread: (activity) => isUnread(activity, readAt, states),
+    opportunities,
+    roster,
+  });
   return {
     entries,
     hasMore: fetched.length > NOTIFICATION_LIMIT,
     unreadCount: entries.filter((entry) => entry.isUnread).length,
   };
+}
+
+function notificationEntries(
+  activities: ReadonlyArray<LoggedActivity>,
+  { groupNames, isUnread: isStillUnread, opportunities, roster }: EntryFacts,
+): NotificationEntry[] {
+  const movedIds = new Set<string>();
+  const entries: NotificationEntry[] = [];
+  for (const activity of activities) {
+    if (isHidden(activity, roster)) {
+      continue;
+    }
+    const opportunity = opportunities.get(activity.opportunityId ?? '') ?? null;
+    entries.push({
+      activity,
+      activityNumber: activity.activityNumber,
+      actorName: roster.names.get(activity.createdBy ?? '') ?? null,
+      canUndo: isUndoableMove(activity, opportunity, movedIds),
+      groupName: groupNames.get(activity.groupId) ?? '',
+      isUnread: isStillUnread(activity),
+      lotAddress: opportunity?.lot.address ?? null,
+    });
+  }
+  return entries;
 }
 
 export async function readNotifications(ports: Ports, actor: Person): Promise<NotificationList> {
@@ -94,46 +108,31 @@ export async function markNotification(
   return notifications(ports, actor);
 }
 
+function isHidden(activity: Activity, { adminGroupIds }: Roster): boolean {
+  return isAdminOnly(activity) && !adminGroupIds.has(activity.groupId);
+}
+
 function isAdminOnly(activity: Activity): boolean {
-  switch (activity.kind) {
-    case ActivityKind.BID_EDITED:
-    case ActivityKind.BID_RECORDED:
-    case ActivityKind.BID_UNDONE:
-    case ActivityKind.CARD_MOVED:
-    case ActivityKind.CHECKLIST_ANSWERED:
-    case ActivityKind.COMPARABLE_ADDED:
-    case ActivityKind.COMPARABLE_REMOVED:
-    case ActivityKind.COST_LINE_REMOVED:
-    case ActivityKind.COST_LINE_SAVED:
-    case ActivityKind.DAILY_RUN:
-    case ActivityKind.DEAL_CHANGED:
-    case ActivityKind.DEBT_RECORDED:
-    case ActivityKind.DEBT_REMOVED:
-    case ActivityKind.DOCUMENTS_CHANGED:
-    case ActivityKind.LIST_CHECKED:
-    case ActivityKind.LIST_IMPORTED:
-    case ActivityKind.LOT_ARCHIVED:
-    case ActivityKind.LOT_CHANGED:
-    case ActivityKind.LOT_CREATED:
-    case ActivityKind.LOT_RESTORED:
-    case ActivityKind.RECORD_READ:
-    case ActivityKind.REVIEW_RECORDED:
-    case ActivityKind.SALE_TERMS_CHANGED:
-    case ActivityKind.SALE_TERMS_CHECKED:
-    case ActivityKind.SCENARIO_CHANGED:
-    case ActivityKind.VOTE_CAST:
-      return false;
-    case ActivityKind.SETTINGS_CHANGED: {
-      const part = activity.detail.part;
-      return adminOnlyParts.some((adminPart) => adminPart === part);
-    }
-  }
+  const { part } = activity.detail;
+  return (
+    activity.kind === ActivityKind.SETTINGS_CHANGED &&
+    adminOnlyParts.some((adminPart) => adminPart === part)
+  );
+}
+
+function isUnread(
+  activity: LoggedActivity,
+  readAt: string | null,
+  states: ReadonlyMap<number, boolean>,
+): boolean {
+  const isRead = states.get(activity.activityNumber);
+  return isRead == null ? readAt == null || activity.createdAt > readAt : !isRead;
 }
 
 async function rosterOf(
   ports: Ports,
-  membersByGroup: ReadonlyMap<string, readonly GroupMember[]>,
-  activities: readonly Activity[],
+  membersByGroup: ReadonlyMap<string, ReadonlyArray<GroupMember>>,
+  activities: ReadonlyArray<Activity>,
   personId: string,
 ): Promise<Roster> {
   const adminGroupIds = new Set<string>();
@@ -152,7 +151,7 @@ async function rosterOf(
 
 async function opportunitiesOf(
   ports: Ports,
-  activities: readonly Activity[],
+  activities: ReadonlyArray<Activity>,
 ): Promise<ReadonlyMap<string, Opportunity>> {
   const opportunityIds = new Set<string>();
   for (const activity of activities) {
@@ -174,10 +173,17 @@ const notificationEntrySchema = object({
   lotAddress: nullable(string()),
 });
 export const notificationListSchema = object({
-  entries: pipe(array(notificationEntrySchema), readonly()),
+  entries: listSchema(notificationEntrySchema),
   hasMore: boolean(),
   unreadCount: number(),
 });
+
+type EntryFacts = {
+  groupNames: ReadonlyMap<string, string>;
+  isUnread: (activity: LoggedActivity) => boolean;
+  opportunities: ReadonlyMap<string, Opportunity>;
+  roster: Roster;
+};
 
 type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };
 

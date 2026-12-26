@@ -1,8 +1,9 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, object, pipe, readonly, string, union } from 'valibot';
+import { enum_, object, string, union } from 'valibot';
 import type { SaleType } from '#source/domain/diligence';
 import { isCalendarDate } from '#source/domain/calendar';
 import { checklist, ChecklistItem } from '#source/domain/diligence';
+import { listSchema } from '#source/domain/list-schema';
 
 export enum DealAssumption {
   DEBT_PAYER = 'debt-payer',
@@ -68,21 +69,21 @@ export function neededReviews(facts: ReviewFacts): ReviewSubject[] {
 }
 
 export function uncoveredSubjects(
-  needed: readonly ReviewSubject[],
-  reviews: readonly ProfessionalReview[],
+  needed: ReadonlyArray<ReviewSubject>,
+  reviews: ReadonlyArray<ProfessionalReview>,
 ): ReviewSubject[] {
   const covered = new Set(reviews.flatMap((review) => review.subjects));
   return needed.filter((subject) => !covered.has(subject));
 }
 
-export function professionsToAsk(uncovered: readonly ReviewSubject[]): Profession[] {
+export function professionsToAsk(uncovered: ReadonlyArray<ReviewSubject>): Profession[] {
   const professions = new Set(uncovered.map((subject) => professionFor(subject)));
   return Object.values(Profession).filter((profession) => professions.has(profession));
 }
 
 export function reviewProblems(
   review: ProfessionalReview,
-  allowed: readonly ReviewSubject[],
+  allowed: ReadonlyArray<ReviewSubject>,
 ): ReviewProblem[] {
   const problems: ReviewProblem[] = [];
   if (review.professionalName.trim().length === 0) {
@@ -117,9 +118,10 @@ function lawyerItems(saleType: SaleType | null): ReviewSubject[] {
   return items;
 }
 
+const reviewSubjectSchema = union([enum_(ChecklistItem), enum_(DealAssumption)]);
 export const reviewOptionSchema = object({
   profession: enum_(Profession),
-  subject: union([enum_(ChecklistItem), enum_(DealAssumption)]),
+  subject: reviewSubjectSchema,
 });
 export const professionalReviewSchema = object({
   profession: enum_(Profession),
@@ -127,7 +129,7 @@ export const professionalReviewSchema = object({
   registrationNumber: string(),
   reviewedOn: string(),
   scope: string(),
-  subjects: pipe(array(union([enum_(ChecklistItem), enum_(DealAssumption)])), readonly()),
+  subjects: listSchema(reviewSubjectSchema),
 });
 
 export type ReviewFacts = {

@@ -1,4 +1,4 @@
-import type { DealMember, Person } from '#source/application/ports';
+import type { DealMember, Person } from '#source/application/stored-records';
 import type { Voter } from '#source/domain/decision';
 import type { ShareMode } from '#source/domain/group';
 import { shareWeights } from '#source/domain/group';
@@ -6,10 +6,10 @@ import { shareWeights } from '#source/domain/group';
 const EQUAL_WEIGHT = 1;
 
 export function votersFor(
-  people: readonly Person[],
-  members: readonly DealMember[],
+  people: ReadonlyArray<Person>,
+  members: ReadonlyArray<DealMember>,
   shareMode: ShareMode,
-): readonly Voter[] {
+): ReadonlyArray<Voter> {
   const weights = members.length === 0 ? null : shareWeights(members, shareMode);
   if (weights == null) {
     return people.map((person) => ({ personId: person.id, weight: EQUAL_WEIGHT }));

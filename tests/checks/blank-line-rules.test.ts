@@ -39,7 +39,7 @@ test('a blank line inside a function, method, arrow, and test fails', () => {
   const problems = blankLineInsideFunctionProblems(filePath, source);
   expect(problems).toHaveLength(EXPECTED_BLANK_LINE_COUNT);
   const stripped = stripBlankLinesInsideFunctions(filePath, source);
-  expect(blankLineInsideFunctionProblems(filePath, stripped)).toEqual([]);
+  expect(blankLineInsideFunctionProblems(filePath, stripped)).toStrictEqual([]);
   expect(stripped).toContain('function read() {\n  const value = 1;\n  return value;\n}');
   expect(stripped).toContain('const reader = {');
 });
@@ -55,11 +55,11 @@ test('a blank line between functions stays', () => {
     '}',
     '',
   ].join('\n');
-  expect(blankLineInsideFunctionProblems(filePath, source)).toEqual([]);
+  expect(blankLineInsideFunctionProblems(filePath, source)).toStrictEqual([]);
   expect(stripBlankLinesInsideFunctions(filePath, source)).toBe(source);
 });
 
 test('a blank line inside a template stays', () => {
   const source = ['function read() {', '  return `one', '', 'two`;', '}', ''].join('\n');
-  expect(blankLineInsideFunctionProblems(filePath, source)).toEqual([]);
+  expect(blankLineInsideFunctionProblems(filePath, source)).toStrictEqual([]);
 });

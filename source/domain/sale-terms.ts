@@ -1,5 +1,5 @@
 import type { InferOutput } from 'valibot';
-import { array, enum_, nullable, number, object, pipe, readonly, string } from 'valibot';
+import { enum_, nullable, number, object, string } from 'valibot';
 import {
   auctionDateOf,
   auctionInstant,
@@ -8,6 +8,7 @@ import {
   isClockTime,
   shiftedDate,
 } from '#source/domain/calendar';
+import { listSchema } from '#source/domain/list-schema';
 
 export const AUCTION_WINDOW_DAY_COUNT = 7;
 const FRESH_CHECK_DAY_COUNT = 7;
@@ -127,7 +128,7 @@ export function nextStage(terms: SaleTerms, today: string): AuctionStage | null 
   return terms.stages.find((stage) => stage.startsOn >= today) ?? null;
 }
 
-export function upcomingStages(stages: readonly AuctionStage[], now: string): UpcomingStage[] {
+export function upcomingStages(stages: ReadonlyArray<AuctionStage>, now: string): UpcomingStage[] {
   const nowInstant = Date.parse(now);
   const today = auctionDateOf(now);
   const upcoming: UpcomingStage[] = [];
@@ -168,7 +169,7 @@ export const saleTermsSchema = object({
   occupancy: enum_(Occupancy),
   paymentRules: string(),
   source: string(),
-  stages: pipe(array(auctionStageSchema), readonly()),
+  stages: listSchema(auctionStageSchema),
 });
 
 export type AuctionStage = InferOutput<typeof auctionStageSchema>;

@@ -600,7 +600,7 @@ Why: the app and the Worker share the contract, but during a release an open tab
 
 ### D-101 Data types come from their Valibot schemas
 
-Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/ports.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script carries the schemas of the domain modules it loads for their enums, within the budget of D-103.
+Every type that travels in an answer of the API is a Valibot schema, and the type is `InferOutput<typeof schema>` next to it, in the module that owns it: a lot in `domain/lot.ts`, an opportunity in `application/stored-records.ts`, a view in `contract/api.ts`. The domain and application layers may import Valibot for this. A list that the code must not change is `pipe(array(item), readonly())`, and an optional field is `exactOptional` unless it also accepts `undefined`. The first script carries the schemas of the domain modules it loads for their enums, within the budget of D-103.
 
 Why: a type and its schema written apart said the same thing twice and could drift. With the schema as the source, the check of an answer and the type the code uses cannot differ.
 

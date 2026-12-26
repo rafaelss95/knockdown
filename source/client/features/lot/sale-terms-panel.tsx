@@ -57,8 +57,8 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
       <FormDialog
         doneText={screenCopy.saleTerms.saved}
         isSaving={action.isSaving()}
-        onSubmit={async (form) =>
-          action.run(async () => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
+        onSubmit={(form) =>
+          action.run(() => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
         }
         problems={action.problems()}
         route="sale-terms"
@@ -67,59 +67,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
         triggerLabel={screenCopy.saleTerms.change}
         triggerSize={ButtonSize.SMALL}
       >
-        <TextField
-          defaultValue={terms.auctioneer}
-          label={screenCopy.auction.auctioneer}
-          maximumLength={textLimits[TextKind.NAME].maximumLength}
-          name="auctioneer"
-        />
-        {stageNames.map((stageName, index) => (
-          <StageFields key={stageName} number={index + 1} stage={terms.stages[index] ?? null} />
-        ))}
-        <TextField
-          defaultValue={terms.commissionRule}
-          label={screenCopy.deal.commissionRule}
-          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
-          name="commissionRule"
-        />
-        <TextAreaField
-          defaultValue={terms.paymentRules}
-          label={screenCopy.saleTerms.paymentRules}
-          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
-          name="paymentRules"
-        />
-        <FieldRow>
-          <SelectField
-            defaultValue={terms.financingAcceptance}
-            label={screenCopy.saleTerms.financingAcceptance}
-            name="financing"
-            options={acceptanceOptions}
-          />
-          <SelectField
-            defaultValue={terms.fgtsAcceptance}
-            label={screenCopy.saleTerms.fgtsAcceptance}
-            name="fgts"
-            options={acceptanceOptions}
-          />
-        </FieldRow>
-        <SelectField
-          defaultValue={terms.occupancy}
-          label={screenCopy.saleTerms.occupancy}
-          name="occupancy"
-          options={occupancyOptions}
-        />
-        <TextAreaField
-          defaultValue={terms.declaredDebts}
-          label={screenCopy.debt.declaredTitle}
-          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
-          name="declaredDebts"
-        />
-        <TextField
-          defaultValue={terms.source}
-          label={copy.lot.source}
-          maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
-          name="source"
-        />
+        <SaleTermsFields terms={terms} />
       </FormDialog>
       {props.view.saleTermsHistory.length > 0 ? (
         <SaleTermsHistory history={props.view.saleTermsHistory} />
@@ -265,10 +213,80 @@ function stagesFrom(form: FormData): AuctionStage[] {
   return stages;
 }
 
+function SaleTermsFields({ terms }: SaleTermsFieldsProps): ReactNode {
+  return (
+    <>
+      <TextField
+        defaultValue={terms.auctioneer}
+        label={screenCopy.auction.auctioneer}
+        maximumLength={textLimits[TextKind.NAME].maximumLength}
+        name="auctioneer"
+      />
+      {stageNames.map((stageName, index) => (
+        <StageFields key={stageName} number={index + 1} stage={terms.stages[index] ?? null} />
+      ))}
+      <TextField
+        defaultValue={terms.commissionRule}
+        label={screenCopy.deal.commissionRule}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+        name="commissionRule"
+      />
+      <TextAreaField
+        defaultValue={terms.paymentRules}
+        label={screenCopy.saleTerms.paymentRules}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+        name="paymentRules"
+      />
+      <AcceptanceFields terms={terms} />
+      <TextAreaField
+        defaultValue={terms.declaredDebts}
+        label={screenCopy.debt.declaredTitle}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+        name="declaredDebts"
+      />
+      <TextField
+        defaultValue={terms.source}
+        label={copy.lot.source}
+        maximumLength={textLimits[TextKind.DESCRIPTION].maximumLength}
+        name="source"
+      />
+    </>
+  );
+}
+
+function AcceptanceFields({ terms }: SaleTermsFieldsProps): ReactNode {
+  return (
+    <>
+      <FieldRow>
+        <SelectField
+          defaultValue={terms.financingAcceptance}
+          label={screenCopy.saleTerms.financingAcceptance}
+          name="financing"
+          options={acceptanceOptions}
+        />
+        <SelectField
+          defaultValue={terms.fgtsAcceptance}
+          label={screenCopy.saleTerms.fgtsAcceptance}
+          name="fgts"
+          options={acceptanceOptions}
+        />
+      </FieldRow>
+      <SelectField
+        defaultValue={terms.occupancy}
+        label={screenCopy.saleTerms.occupancy}
+        name="occupancy"
+        options={occupancyOptions}
+      />
+    </>
+  );
+}
+
 type SaleTermsFiguresProps = { terms: SaleTerms };
 
-type SaleTermsHistoryProps = { history: readonly SaleTermsChange[] };
+type SaleTermsHistoryProps = { history: ReadonlyArray<SaleTermsChange> };
 
 type StageFieldsProps = { number: number; stage: AuctionStage | null };
 
 type SaleTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type SaleTermsFieldsProps = { terms: SaleTerms };

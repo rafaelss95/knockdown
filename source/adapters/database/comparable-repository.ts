@@ -5,7 +5,7 @@ import { ComparableReach } from '#source/domain/comparable';
 
 export function comparableRepository(database: Database): ComparableRepository {
   return {
-    add: async (opportunityId, stored, stamp) => {
+    add: async (opportunityId, stored, stamp): Promise<void> => {
       const { comparable } = stored;
       await database
         .prepare(
@@ -26,7 +26,7 @@ export function comparableRepository(database: Database): ComparableRepository {
         )
         .run();
     },
-    forOpportunity: async (opportunityId) => {
+    forOpportunity: async (opportunityId): Promise<ReadonlyArray<StoredComparable>> => {
       const { results } = await database
         .prepare(
           'SELECT * FROM comparables WHERE opportunity_id = ? AND is_deleted = 0 ORDER BY created_at, id',
@@ -35,7 +35,7 @@ export function comparableRepository(database: Database): ComparableRepository {
         .all();
       return results.map((row) => comparableFrom(row));
     },
-    remove: async (opportunityId, comparableId, stamp) => {
+    remove: async (opportunityId, comparableId, stamp): Promise<void> => {
       await database
         .prepare(
           'UPDATE comparables SET is_deleted = 1, updated_at = ?, updated_by = ? WHERE opportunity_id = ? AND id = ?',

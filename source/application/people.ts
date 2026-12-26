@@ -1,13 +1,12 @@
 import type { InferOutput } from 'valibot';
-import { array, intersect, object, pipe, readonly } from 'valibot';
+import { intersect, object } from 'valibot';
+import type { GroupMember, Ports } from '#source/application/ports';
 import type {
-  GroupMember,
   GroupAssumptions,
   GroupRule,
   Person,
-  Ports,
   PurchaseGroup,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import type { DecisionRule, DecisionSubject } from '#source/domain/decision';
 import type { SavedSearch } from '#source/domain/lot';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
@@ -19,12 +18,13 @@ import {
   personSchema,
   purchaseGroupSchema,
   roleHolderSchema,
-} from '#source/application/ports';
+} from '#source/application/stored-records';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind, SettingsPart } from '#source/domain/activity';
 import { decisionSubjects, defaultRule } from '#source/domain/decision';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { AccountProblem, GroupRole, GroupSettingsProblem, isGroupName } from '#source/domain/group';
+import { listSchema } from '#source/domain/list-schema';
 import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
@@ -113,8 +113,10 @@ export async function renameGroup(
   const stamp = auditStamp(ports, actor);
   await ports.groups.rename(group.id, trimmed, stamp);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.NAME,
+    groupActivity(actor, group.id, {
+      createdAt: stamp.at,
+      entries: { part: SettingsPart.NAME },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
 }
@@ -140,10 +142,10 @@ export async function changeMemberRole(
   const stamp = auditStamp(ports, actor);
   await ports.groups.setRole(group.id, member.id, change.role, stamp);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.ROLE,
-      person: member.displayName,
-      role: change.role,
+    groupActivity(actor, group.id, {
+      createdAt: stamp.at,
+      entries: { part: SettingsPart.ROLE, person: member.displayName, role: change.role },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
 }
@@ -166,9 +168,10 @@ export async function removeMember(
   const stamp = auditStamp(ports, actor);
   await ports.groups.removeMember(group.id, member.id, stamp);
   await ports.activities.add(
-    groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.REMOVAL,
-      person: member.displayName,
+    groupActivity(actor, group.id, {
+      createdAt: stamp.at,
+      entries: { part: SettingsPart.REMOVAL, person: member.displayName },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
 }
@@ -194,9 +197,10 @@ export async function deleteAccount(
   await ports.people.forget(
     {
       activities: plan.sharedGroups.map((group) =>
-        groupActivity(actor, group.id, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-          part: SettingsPart.ACCOUNT_DELETION,
-          person: keptName,
+        groupActivity(actor, group.id, {
+          createdAt: stamp.at,
+          entries: { part: SettingsPart.ACCOUNT_DELETION, person: keptName },
+          kind: ActivityKind.SETTINGS_CHANGED,
         }),
       ),
       keptName,
@@ -230,7 +234,7 @@ async function deletionPlan(ports: Ports, actor: Person): Promise<DeletionPlan> 
   return plan;
 }
 
-function isLastAdmin(members: readonly GroupMember[], member: GroupMember): boolean {
+function isLastAdmin(members: ReadonlyArray<GroupMember>, member: GroupMember): boolean {
   const adminCount = members.filter((each) => each.role === GroupRole.ADMIN).length;
   return member.role === GroupRole.ADMIN && adminCount === 1;
 }
@@ -253,7 +257,7 @@ export async function showGroup(
   return { group, members, rules };
 }
 
-export async function groupsOf(ports: Ports, actor: Person): Promise<readonly PurchaseGroup[]> {
+export function groupsOf(ports: Ports, actor: Person): Promise<ReadonlyArray<PurchaseGroup>> {
   return ports.groups.forPerson(actor.id);
 }
 
@@ -265,7 +269,7 @@ export async function ruleFor(
   return ruleAmong(await ports.groups.rules(groupId), subject);
 }
 
-export function ruleAmong(rules: readonly GroupRule[], subject: DecisionSubject): DecisionRule {
+export function ruleAmong(rules: ReadonlyArray<GroupRule>, subject: DecisionSubject): DecisionRule {
   return rules.find((item) => item.subject === subject)?.rule ?? defaultRule(subject);
 }
 
@@ -279,8 +283,10 @@ export async function saveAssumptions(
   const stamp = auditStamp(ports, actor);
   await ports.groups.saveAssumptions(groupId, checkedAssumptions(assumptions), stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.ASSUMPTIONS,
+    groupActivity(actor, groupId, {
+      createdAt: stamp.at,
+      entries: { part: SettingsPart.ASSUMPTIONS },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
 }
@@ -295,10 +301,10 @@ export async function saveDecisionRule(
   const stamp = auditStamp(ports, actor);
   await ports.groups.saveRule(groupId, rule, stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.RULE,
-      rule: rule.rule,
-      subject: rule.subject,
+    groupActivity(actor, groupId, {
+      createdAt: stamp.at,
+      entries: { part: SettingsPart.RULE, rule: rule.rule, subject: rule.subject },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
 }
@@ -320,21 +326,23 @@ export async function saveSearch(
   const stamp = auditStamp(ports, actor);
   await ports.groups.saveSearch(groupId, search, stamp);
   await ports.activities.add(
-    groupActivity(actor, groupId, ActivityKind.SETTINGS_CHANGED, stamp.at, {
-      part: SettingsPart.SEARCH,
+    groupActivity(actor, groupId, {
+      createdAt: stamp.at,
+      entries: { part: SettingsPart.SEARCH },
+      kind: ActivityKind.SETTINGS_CHANGED,
     }),
   );
 }
 
 export const groupDetailsSchema = object({
   group: purchaseGroupSchema,
-  members: pipe(array(intersect([personSchema, roleHolderSchema])), readonly()),
-  rules: pipe(array(groupRuleSchema), readonly()),
+  members: listSchema(intersect([personSchema, roleHolderSchema])),
+  rules: listSchema(groupRuleSchema),
 });
 
 export type AccountDeletion = {
-  blockingGroupNames: readonly string[];
-  soloGroupNames: readonly string[];
+  blockingGroupNames: ReadonlyArray<string>;
+  soloGroupNames: ReadonlyArray<string>;
 };
 
 type DeletionPlan = {

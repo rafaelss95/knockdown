@@ -21,10 +21,9 @@ test('reads every activity through an index, newest first, without sorting the t
   await activities.latestForGroup(GROUP_ID, ActivityKind.CARD_MOVED);
   expect(plans.length).toBeGreaterThan(0);
   for (const plan of plans) {
-    expect({ query: plan.query, steps: plan.steps.filter((step) => isCostly(step)) }).toEqual({
-      query: plan.query,
-      steps: [],
-    });
+    expect({ query: plan.query, steps: plan.steps.filter((step) => isCostly(step)) }).toStrictEqual(
+      { query: plan.query, steps: [] },
+    );
   }
 });
 

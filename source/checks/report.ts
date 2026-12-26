@@ -1,4 +1,4 @@
-export function reportProblems(problems: readonly string[]): number {
+export function reportProblems(problems: ReadonlyArray<string>): number {
   if (problems.length === 0) {
     return 0;
   }

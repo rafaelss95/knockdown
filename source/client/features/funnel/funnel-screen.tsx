@@ -7,11 +7,8 @@ import { ButtonSize } from '#source/client/design-system/button';
 import { PageHeader } from '#source/client/design-system/page-header';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
-import {
-  FunnelLanes,
-  FunnelPause,
-  DiscardedLots,
-} from '#source/client/features/funnel/funnel-lanes';
+import { DiscardedLots } from '#source/client/features/funnel/discarded-lots';
+import { FunnelLanes, FunnelPause } from '#source/client/features/funnel/funnel-lanes';
 import { funnelLanes, useFunnelMoves } from '#source/client/features/funnel/funnel-moves';
 import { TriageRules } from '#source/client/features/funnel/triage-rules';
 import { useLoadedView } from '#source/client/loaded-view';
@@ -21,7 +18,7 @@ import { funnelSummaryText } from '#source/client/texts/sentences';
 export function FunnelScreen(): ReactNode {
   const params = useParams();
   const groupId = params.groupId ?? '';
-  const loaded = useLoadedView(async () => loadFunnel(groupId), groupId);
+  const loaded = useLoadedView(() => loadFunnel(groupId), groupId);
   const handleChanged = loaded.reload;
   usePageTitle(copy.funnel.title);
   return (

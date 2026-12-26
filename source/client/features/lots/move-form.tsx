@@ -44,10 +44,10 @@ export function MoveForm(props: MoveFormProps): ReactNode {
 }
 
 type MoveFormProps = {
-  columns: readonly FunnelColumn[];
+  columns: ReadonlyArray<FunnelColumn>;
   isBusy: boolean;
-  lots: readonly NamedLot[];
+  lots: ReadonlyArray<NamedLot>;
   onCancel: () => void;
   onSubmit: (event: FormSubmit) => Promise<void>;
-  problems: readonly string[];
+  problems: ReadonlyArray<string>;
 };

@@ -25,7 +25,7 @@ test('formats money, percentages, areas, and dates for the interface', () => {
     emptyPercent: formatPercent(null),
     money: formatMoney(AMOUNT_IN_CENTS),
     percent: formatPercent(RATE_IN_BASIS_POINTS),
-  }).toEqual({
+  }).toStrictEqual({
     area: '44,25\u00A0m²',
     date: '9 de dez. de 2026, 06:00',
     emptyArea: '',
@@ -49,7 +49,7 @@ test('reads and writes the amounts typed in forms', () => {
     thousands: parseCents('12.345'),
     whole: parseWholeNumber(' 12 '),
     wrongWhole: parseWholeNumber('1.5'),
-  }).toEqual({
+  }).toStrictEqual({
     comma: 123_450,
     empty: '',
     grouped: 123_456,

@@ -1,10 +1,16 @@
 import { useRef, useState } from 'react';
+import type { ListingReadingRequest, ListingReadingView } from '#source/contract/api';
 import type { ListingSuggestion } from '#source/domain/listing-reading';
 import { readListing } from '#source/client/api/groups';
 import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 
 const READ_DELAY_IN_MILLISECONDS = 700;
 const webLink = /^https?:\/\/\S+\.\S+/u;
+const emptyResult: ReadingResult = { isFromText: false, resultStatus: null, suggestions: [] };
+const failedReading: ListingReadingView = {
+  resultStatus: ListingReadingResultStatus.FAILED,
+  suggestions: [],
+};
 
 export enum ReadingState {
   IDLE = 'idle',
@@ -13,63 +19,66 @@ export enum ReadingState {
 
 export function useListingReading(
   groupId: string,
-  onRead: (suggestions: readonly ListingSuggestion[], isFromText: boolean) => void,
+  onRead: (suggestions: ReadonlyArray<ListingSuggestion>, isFromText: boolean) => void,
 ): ListingReading {
   const [state, setState] = useState(ReadingState.IDLE);
-  const [resultStatus, setResultStatus] = useState<ListingReadingResultStatus | null>(null);
-  const [suggestions, setSuggestions] = useState<readonly ListingSuggestion[]>([]);
-  const [isFromText, setIsFromText] = useState(false);
+  const [result, setResult] = useState(emptyResult);
   const [text, setText] = useState('');
   const asked = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const later = useDelayedCall(READ_DELAY_IN_MILLISECONDS);
   const read = async (link: string, pasted: string): Promise<void> => {
     asked.current += 1;
     const turn = asked.current;
     setState(ReadingState.READING);
-    try {
-      const reading = await readListing(groupId, { link, text: pasted });
-      if (turn === asked.current) {
-        setResultStatus(reading.resultStatus);
-        setSuggestions(reading.suggestions);
-        setIsFromText(pasted.length > 0);
-        onRead(reading.suggestions, pasted.length > 0);
-      }
-    } catch {
-      if (turn === asked.current) {
-        setResultStatus(ListingReadingResultStatus.FAILED);
-        setSuggestions([]);
-        onRead([], pasted.length > 0);
-      }
-    } finally {
-      if (turn === asked.current) {
-        setState(ReadingState.IDLE);
-      }
+    const isFromText = pasted.length > 0;
+    const reading = await settledReading(groupId, { link, text: pasted });
+    if (turn === asked.current) {
+      setResult({ ...reading, isFromText });
+      onRead(reading.suggestions, isFromText);
+      setState(ReadingState.IDLE);
     }
   };
   return {
-    isFromText: () => isFromText,
-    readLink: (link) => {
-      if (timer.current != null) {
-        clearTimeout(timer.current);
-      }
+    isFromText: () => result.isFromText,
+    readLink: (link): void => {
       const trimmed = link.trim();
-      if (!webLink.test(trimmed)) {
-        return;
-      }
-      timer.current = setTimeout(() => {
-        void read(trimmed, '');
-      }, READ_DELAY_IN_MILLISECONDS);
+      later(() => {
+        if (webLink.test(trimmed)) {
+          read(trimmed, '').catch(reportError);
+        }
+      });
     },
-    readText: () => {
+    readText: (): void => {
       if (text.trim().length > 0) {
-        void read('', text.trim());
+        read('', text.trim()).catch(reportError);
       }
     },
-    resultStatus: () => resultStatus,
+    resultStatus: () => result.resultStatus,
     setText,
     state: () => state,
-    suggestions: () => suggestions,
+    suggestions: () => result.suggestions,
     text: () => text,
+  };
+}
+
+async function settledReading(
+  groupId: string,
+  request: ListingReadingRequest,
+): Promise<ListingReadingView> {
+  try {
+    return await readListing(groupId, request);
+  } catch {
+    return failedReading;
+  }
+}
+
+function useDelayedCall(delayInMilliseconds: number): (call: () => void) => void {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  return (call) => {
+    if (timer.current != null) {
+      clearTimeout(timer.current);
+    }
+    timer.current = setTimeout(call, delayInMilliseconds);
   };
 }
 
@@ -80,6 +89,12 @@ export type ListingReading = {
   resultStatus: () => ListingReadingResultStatus | null;
   setText: (text: string) => void;
   state: () => ReadingState;
-  suggestions: () => readonly ListingSuggestion[];
+  suggestions: () => ReadonlyArray<ListingSuggestion>;
   text: () => string;
+};
+
+type ReadingResult = {
+  isFromText: boolean;
+  resultStatus: ListingReadingResultStatus | null;
+  suggestions: ReadonlyArray<ListingSuggestion>;
 };

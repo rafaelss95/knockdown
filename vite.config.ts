@@ -14,7 +14,7 @@ const controlsPattern = /node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/u;
 const designSystemPattern = /source[\\/]client[\\/]design-system[\\/]/u;
 const headersFile = fileURLToPath(new URL('dist/_headers', import.meta.url));
 const headerRulePattern = /^\//gmu;
-const importsByFile = new Map<string, readonly string[]>();
+const importsByFile = new Map<string, ReadonlyArray<string>>();
 
 export default defineConfig({
   base: '/',
@@ -54,7 +54,7 @@ export default defineConfig({
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'design-system',
               priority: 3,
-              test: (file) => designSystemPattern.test(file) && !usesControls(file),
+              test: (file): boolean => designSystemPattern.test(file) && !usesControls(file),
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
@@ -98,7 +98,7 @@ function usesControls(file: string, visited: Set<string> = new Set<string>()): b
 function importGraph(): Plugin {
   return {
     apply: 'build',
-    moduleParsed: (parsed) => {
+    moduleParsed: (parsed): void => {
       importsByFile.set(parsed.id, parsed.importedIds);
     },
     name: 'import-graph',
@@ -109,7 +109,7 @@ function assetCache(): Plugin {
   return {
     apply: 'build',
     name: 'asset-cache',
-    writeBundle: (_options, bundle) => {
+    writeBundle: (_options, bundle): void => {
       const ruleCount = readFileSync(headersFile, 'utf8').match(headerRulePattern)?.length ?? 0;
       const files = Object.values(bundle)
         .filter((file) => file.fileName.startsWith(ASSETS_FOLDER))

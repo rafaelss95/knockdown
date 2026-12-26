@@ -6,14 +6,13 @@ import { sampleLot } from '#tests/support/ports';
 const PRICE_PER_SQUARE_METER_IN_CENTS = 500_000;
 
 test('reads the neighborhood of a lot saved before the rename', () => {
-  const { neighborhood, ...saved } = sampleLot({ neighborhood: 'Centro' });
+  const inCenter = sampleLot({ neighborhood: 'Centro' });
+  const { neighborhood, ...saved } = inCenter;
   expect(neighborhood).toBe('Centro');
   expect(lotFromJson(JSON.stringify({ ...saved, district: otherNeighborhood })).neighborhood).toBe(
     otherNeighborhood,
   );
-  expect(lotFromJson(JSON.stringify(sampleLot({ neighborhood: 'Centro' }))).neighborhood).toBe(
-    'Centro',
-  );
+  expect(lotFromJson(JSON.stringify(inCenter)).neighborhood).toBe('Centro');
 });
 
 test('reads the neighborhood of a city price saved before the rename', () => {
@@ -27,7 +26,7 @@ test('reads the neighborhood of a city price saved before the rename', () => {
       ],
     }),
   );
-  expect(assumptions.cityPrices.map((entry) => entry.neighborhood)).toEqual([
+  expect(assumptions.cityPrices.map((entry) => entry.neighborhood)).toStrictEqual([
     otherNeighborhood,
     'Centro',
     '',

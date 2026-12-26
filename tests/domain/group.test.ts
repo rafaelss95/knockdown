@@ -36,7 +36,7 @@ const LAST_REFERENCE_MEMBER_INDEX = 2;
 test('reproduces the group example of the requirements to the cent', () => {
   expect(
     groupPlan(referenceScenario(), REFERENCE_BID_IN_CENTS, referenceMembers(), ShareMode.EQUAL),
-  ).toEqual({
+  ).toStrictEqual({
     bindingLimit: BindingLimit.POCKET,
     groupBidCeilingInCents: 5_642_589,
     limitingMemberIndexes: [1],
@@ -135,12 +135,12 @@ test('reads typed shares and reports the gap to a whole', () => {
   ];
   const members = typedShares.map((typedShareInBasisPoints, index) => ({
     maximumContributionInCents: null,
-    role: index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
+    role: roleAt(index),
     typedShareInBasisPoints,
   }));
   expect(typedShareGap(members)).toBe(1);
-  expect(groupProblems(members, ShareMode.TYPED)).toEqual([GroupProblem.TYPED_SHARES_TOTAL]);
-  expect(shareWeights(members, ShareMode.TYPED)).toEqual([
+  expect(groupProblems(members, ShareMode.TYPED)).toStrictEqual([GroupProblem.TYPED_SHARES_TOTAL]);
+  expect(shareWeights(members, ShareMode.TYPED)).toStrictEqual([
     HALF_SHARE_IN_BASIS_POINTS,
     THIRD_OF_TYPED_SHARES_IN_BASIS_POINTS,
     FIFTH_SHARE_IN_BASIS_POINTS - 1,
@@ -155,10 +155,12 @@ test('reports group problems', () => {
   };
   const member = { ...bidder, role: MemberRole.MEMBER };
   const missing = { ...member, maximumContributionInCents: null };
-  expect(groupProblems([bidder, member], ShareMode.EQUAL)).toEqual([]);
-  expect(groupProblems([bidder], ShareMode.EQUAL)).toEqual([GroupProblem.MEMBER_COUNT]);
-  expect(groupProblems([member, member], ShareMode.EQUAL)).toEqual([GroupProblem.BIDDER_COUNT]);
-  expect(groupProblems([bidder, missing], ShareMode.PROPORTIONAL)).toEqual([
+  expect(groupProblems([bidder, member], ShareMode.EQUAL)).toStrictEqual([]);
+  expect(groupProblems([bidder], ShareMode.EQUAL)).toStrictEqual([GroupProblem.MEMBER_COUNT]);
+  expect(groupProblems([member, member], ShareMode.EQUAL)).toStrictEqual([
+    GroupProblem.BIDDER_COUNT,
+  ]);
+  expect(groupProblems([bidder, missing], ShareMode.PROPORTIONAL)).toStrictEqual([
     GroupProblem.MISSING_CONTRIBUTION,
   ]);
 });
@@ -171,7 +173,7 @@ test('cannot plan without every contribution or a complete scenario', () => {
   const weights = [1, 1, 1, 1];
   expect(shareWeights(members, ShareMode.PROPORTIONAL)).toBeNull();
   expect(pocketCeiling(members, weights)).toBeNull();
-  expect(limitingMembers(members, weights)).toEqual([]);
+  expect(limitingMembers(members, weights)).toStrictEqual([]);
   expect(pocketBidLimit(referenceScenario(), members, weights)).toBeNull();
   expect(
     groupPlan(referenceScenario(), REFERENCE_BID_IN_CENTS, members, ShareMode.PROPORTIONAL),
@@ -182,9 +184,15 @@ test('cannot plan without every contribution or a complete scenario', () => {
 });
 
 test('ignores a member with no share in the pocket ceiling', () => {
-  expect({ ceiling: pocketCeiling(referenceMembers(), [0, 1, 1]) }).toEqual({ ceiling: 6_000_000 });
+  expect({ ceiling: pocketCeiling(referenceMembers(), [0, 1, 1]) }).toStrictEqual({
+    ceiling: 6_000_000,
+  });
 });
 
 test('rejects shares that add up to nothing', () => {
   expect(shareWeights(referenceMembers(), ShareMode.TYPED)).toBeNull();
 });
+
+function roleAt(index: number): MemberRole {
+  return index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER;
+}

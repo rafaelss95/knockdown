@@ -20,7 +20,7 @@ const OWNER_EMAIL = 'owner@example.test';
 
 async function fiveHundredLots(): Promise<LongList> {
   const { group, owner, ports } = await ownerGroup();
-  await importLots(ports, owner, group.id, numberedLots(LOT_COUNT), 'list.csv');
+  await importLots(ports, owner, group.id, { lots: numberedLots(LOT_COUNT), origin: 'list.csv' });
   return { groupPath: `/api/groups/${group.id}`, ports };
 }
 
@@ -63,11 +63,11 @@ test(
     const client = apiClient(ports, OWNER_EMAIL);
     const list = await client.get(groupPath);
     const listText = await list.text();
-    expect(JSON.parse(listText)).toEqual(parse(groupLotsViewSchema, JSON.parse(listText)));
+    expect(JSON.parse(listText)).toStrictEqual(parse(groupLotsViewSchema, JSON.parse(listText)));
     expect(listText.length).toBeLessThan(MAXIMUM_LIST_CHARACTER_COUNT);
     const funnel = await client.get(`${groupPath}/funnel`);
     const funnelText = await funnel.text();
-    expect(JSON.parse(funnelText)).toEqual(parse(funnelViewSchema, JSON.parse(funnelText)));
+    expect(JSON.parse(funnelText)).toStrictEqual(parse(funnelViewSchema, JSON.parse(funnelText)));
     expect(funnelText.length).toBeLessThan(MAXIMUM_CARD_CHARACTER_COUNT * LOT_COUNT);
   },
   TEST_TIMEOUT_IN_MILLISECONDS,

@@ -8,7 +8,10 @@ import {
 
 type LineSpan = { end: number; start: number };
 
-export function blankLineInsideFunctionProblems(filePath: string, text: string): readonly string[] {
+export function blankLineInsideFunctionProblems(
+  filePath: string,
+  text: string,
+): ReadonlyArray<string> {
   if (!isScriptFile(filePath)) {
     return [];
   }
@@ -22,11 +25,14 @@ export function stripBlankLinesInsideFunctions(filePath: string, text: string): 
   const blank = new Set(interiorBlankLines(parsedScript(filePath, text)));
   return text
     .split('\n')
-    .filter((_, index) => !blank.has(index))
+    .filter((_item, index) => !blank.has(index))
     .join('\n');
 }
 
-export function blankLineBetweenMemberProblems(filePath: string, text: string): readonly string[] {
+export function blankLineBetweenMemberProblems(
+  filePath: string,
+  text: string,
+): ReadonlyArray<string> {
   return everyNodeProblems(filePath, text, (node, source) => {
     if (ts.isSourceFile(node) || ts.isModuleBlock(node)) {
       return siblingMemberGapProblems(filePath, source, node.statements);
@@ -41,7 +47,7 @@ function siblingMemberGapProblems(
   filePath: string,
   source: ts.SourceFile,
   statements: ts.NodeArray<ts.Statement>,
-): readonly string[] {
+): ReadonlyArray<string> {
   const problems: string[] = [];
   let previous: ts.FunctionDeclaration | null = null;
   for (const statement of statements) {
@@ -63,7 +69,7 @@ function objectMemberGapProblems(
   filePath: string,
   source: ts.SourceFile,
   object: ts.ObjectLiteralExpression,
-): readonly string[] {
+): ReadonlyArray<string> {
   const problems: string[] = [];
   let previous: ts.MethodDeclaration | null = null;
   for (const property of object.properties) {
@@ -91,7 +97,7 @@ function hasBlankLineBetween(source: ts.SourceFile, left: ts.Node, right: ts.Nod
   return false;
 }
 
-export function formatterBlankLineProblems(filePath: string, text: string): readonly string[] {
+export function formatterBlankLineProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isPackageJsonFile(filePath)) {
     return [];
   }
@@ -101,13 +107,13 @@ export function formatterBlankLineProblems(filePath: string, text: string): read
   return [`${filePath} does not check blank lines inside functions`];
 }
 
-function problemsInSource(filePath: string, source: ts.SourceFile): readonly string[] {
+function problemsInSource(filePath: string, source: ts.SourceFile): ReadonlyArray<string> {
   return interiorBlankLines(source).map(
     (line) => `${filePath} has a blank line inside a function at line ${String(line + 1)}`,
   );
 }
 
-function interiorBlankLines(source: ts.SourceFile): readonly number[] {
+function interiorBlankLines(source: ts.SourceFile): ReadonlyArray<number> {
   const { text } = source;
   const textLines = text.split('\n');
   const strings = stringSpans(source);
@@ -152,7 +158,7 @@ function functionBody(node: ts.Node): ts.Node | null {
   return null;
 }
 
-function stringSpans(source: ts.SourceFile): readonly LineSpan[] {
+function stringSpans(source: ts.SourceFile): ReadonlyArray<LineSpan> {
   const spans: LineSpan[] = [];
   const visit = (node: ts.Node): void => {
     if (
@@ -186,7 +192,7 @@ function lineStart(text: string, line: number): number {
   return offset;
 }
 
-function insideSpan(offset: number, spans: readonly LineSpan[]): boolean {
+function insideSpan(offset: number, spans: ReadonlyArray<LineSpan>): boolean {
   for (const span of spans) {
     if (offset >= span.start && offset < span.end) {
       return true;

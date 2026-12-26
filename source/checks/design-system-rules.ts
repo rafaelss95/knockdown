@@ -49,6 +49,7 @@ export const fieldPrimitiveFiles = [
   'checkbox-field.tsx',
   'checkbox-group-field.tsx',
   'file-field.tsx',
+  'locked-control.tsx',
   'multiple-select-field.tsx',
   'range-slider-field.tsx',
   'search-box.tsx',
@@ -67,6 +68,7 @@ const primitiveFiles = [
   'breadcrumb.tsx',
   'button.tsx',
   'cell-meter.tsx',
+  'chip-button.tsx',
   'collapsible.tsx',
   'data-view.tsx',
   'dialog-frame.tsx',
@@ -102,6 +104,7 @@ const primitiveFiles = [
   'text-link.tsx',
   'thumbnail.tsx',
   'toast-viewport.tsx',
+  'toggle-button.tsx',
   'trigger-row.tsx',
   'typography.tsx',
   'vector.tsx',
@@ -116,7 +119,7 @@ const textPrimitiveFiles = [
   'typography.tsx',
 ] as const;
 
-export function designSystemProblems(filePath: string, text: string): readonly string[] {
+export function designSystemProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!filePath.includes(CLIENT_FOLDER) || !isTypeScriptSourceFile(filePath)) {
     return [];
   }
@@ -129,7 +132,7 @@ export function designSystemProblems(filePath: string, text: string): readonly s
   return [];
 }
 
-function featureProblems(filePath: string, text: string): readonly string[] {
+function featureProblems(filePath: string, text: string): ReadonlyArray<string> {
   const source = parsedScript(filePath, text);
   const problems = new Set<string>();
   const ownFeature = featureOf(filePath);
@@ -163,7 +166,7 @@ function featureProblems(filePath: string, text: string): readonly string[] {
   return [...problems];
 }
 
-function partProblems(filePath: string, text: string): readonly string[] {
+function partProblems(filePath: string, text: string): ReadonlyArray<string> {
   const source = parsedScript(filePath, text);
   const problems = new Set<string>();
   for (const specifier of moduleSpecifiers(source)) {
@@ -213,7 +216,7 @@ export function isDesignSystemMarkup(filePath: string): boolean {
   return filePath.includes(DESIGN_SYSTEM_FOLDER) || filePath.endsWith(INDEX_PAGE);
 }
 
-export function strayClassProblems(css: string, markup: string): readonly string[] {
+export function strayClassProblems(css: string, markup: string): ReadonlyArray<string> {
   const used = new Set<string>();
   for (const literal of markup.match(stringLiteralPattern) ?? []) {
     for (const token of literal.match(classTokenPattern) ?? []) {
@@ -258,4 +261,4 @@ function visitJsx(source: ts.SourceFile, onElement: JsxVisitor): void {
   visit(source);
 }
 
-type JsxVisitor = (name: string, attributes: readonly string[]) => void;
+type JsxVisitor = (name: string, attributes: ReadonlyArray<string>) => void;

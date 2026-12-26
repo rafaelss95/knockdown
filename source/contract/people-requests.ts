@@ -26,8 +26,9 @@ import { NumberKind, TextKind } from '#source/domain/field-limits';
 import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { PropertyKind } from '#source/domain/lot';
 
+const searchedCity = textField(TextKind.LINE);
 export const parseAccountDeletionRequest: RequestReader<AccountDeletionRequest> = fieldsReader(
-  object({ keptName: textField(TextKind.LINE) }),
+  object({ keptName: searchedCity }),
 );
 
 export const parseDisplayNameRequest: RequestReader<DisplayNameRequest> = fieldsReader(
@@ -52,14 +53,17 @@ export const parseRoleRequest: RequestReader<RoleRequest> = fieldsReader(
   object({ role: enumField(GroupRole, GroupSettingsProblem.ROLE) }),
 );
 
+const searchedKind = enumField(PropertyKind, BODY_PROBLEM);
+const searchedSaleType = enumField(SaleType, BODY_PROBLEM);
+const searchedState = textField(TextKind.STATE);
 export const parseSearchRequest: RequestReader<SearchRequest> = requestReader(
   object({
-    cities: listField(textField(TextKind.LINE)),
-    kinds: listField(enumField(PropertyKind, BODY_PROBLEM)),
+    cities: listField(searchedCity),
+    kinds: listField(searchedKind),
     maximumPriceInCents: optionalNumberField(NumberKind.AMOUNT),
     minimumDiscountInBasisPoints: optionalNumberField(NumberKind.PERCENTAGE),
-    saleTypes: listField(enumField(SaleType, BODY_PROBLEM)),
-    states: listField(textField(TextKind.STATE)),
+    saleTypes: listField(searchedSaleType),
+    states: listField(searchedState),
   }),
   (fields) => ({
     ...fields,

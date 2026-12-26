@@ -10,7 +10,7 @@ const caixaPhotoPattern = new RegExp(
   'u',
 );
 
-export function lotPhotos(lot: Lot, readAt: string): readonly LotPhoto[] {
+export function lotPhotos(lot: Lot, readAt: string): ReadonlyArray<LotPhoto> {
   const link = lot.photoLink?.trim() ?? '';
   if (link.length === 0) {
     return [];
@@ -18,12 +18,12 @@ export function lotPhotos(lot: Lot, readAt: string): readonly LotPhoto[] {
   return [{ link, readAt, source: lot.source }];
 }
 
-export function photoCandidates(lot: Lot, readAt: string): readonly LotPhoto[] {
+export function photoCandidates(lot: Lot, readAt: string): ReadonlyArray<LotPhoto> {
   const series = caixaPhotoPattern.exec(lot.photoLink?.trim() ?? '')?.groups?.series;
   if (lot.source !== LotSource.CAIXA || series == null) {
     return [];
   }
-  return Array.from({ length: MAXIMUM_PHOTO_COUNT - 1 }, (_, offset) => ({
+  return Array.from({ length: MAXIMUM_PHOTO_COUNT - 1 }, (_item, offset) => ({
     link: `${series}${String(FIRST_CAIXA_PHOTO_NUMBER + offset + 1)}.jpg`,
     readAt,
     source: lot.source,

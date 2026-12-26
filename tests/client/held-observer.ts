@@ -1,25 +1,25 @@
 export const watching = new Set<HeldObserver>();
 
 export class HeldObserver {
-  private readonly callback: ObserverCallback;
+  private readonly notify: ObserverCallback;
 
-  public constructor(callback: ObserverCallback) {
-    this.callback = callback;
+  constructor(notify: ObserverCallback) {
+    this.notify = notify;
   }
 
-  public leave(): void {
-    this.callback([{ isIntersecting: false }]);
+  leave(): void {
+    this.notify([{ isIntersecting: false }]);
   }
 
-  public observe(): void {
+  observe(): void {
     watching.add(this);
   }
 
-  public reach(): void {
-    this.callback([{ isIntersecting: true }]);
+  reach(): void {
+    this.notify([{ isIntersecting: true }]);
   }
 
-  public unobserve(): void {
+  unobserve(): void {
     watching.delete(this);
   }
 }
@@ -30,6 +30,6 @@ export function reachListEnd(): void {
   }
 }
 
-type ObserverCallback = (entries: readonly ObserverEntry[]) => void;
+type ObserverCallback = (entries: ReadonlyArray<ObserverEntry>) => void;
 
 type ObserverEntry = { isIntersecting: boolean };

@@ -27,7 +27,7 @@ export function nullableTextColumn(row: Row, column: string): string | null {
 export const GROUP_OPPORTUNITIES = 'SELECT id FROM opportunities WHERE group_id = ?';
 
 export function groupedBy<T>(
-  rows: readonly Row[],
+  rows: ReadonlyArray<Row>,
   column: string,
   mapper: (row: Row) => T,
 ): Map<string, T[]> {
@@ -45,7 +45,7 @@ export function booleanColumn(row: Row, column: string): boolean {
   return integerColumn(row, column) === 1;
 }
 
-export function enumMember<T extends string>(members: readonly T[], raw: string): T {
+export function enumMember<T extends string>(members: ReadonlyArray<T>, raw: string): T {
   const member = members.find((item) => item === raw) ?? null;
   if (member == null) {
     throw new TypeError(`${raw} is not one of ${members.join(', ')}`);
@@ -53,12 +53,16 @@ export function enumMember<T extends string>(members: readonly T[], raw: string)
   return member;
 }
 
-export function enumColumn<T extends string>(members: readonly T[], row: Row, column: string): T {
+export function enumColumn<T extends string>(
+  members: ReadonlyArray<T>,
+  row: Row,
+  column: string,
+): T {
   return enumMember(members, textColumn(row, column));
 }
 
 export function nullableEnumColumn<T extends string>(
-  members: readonly T[],
+  members: ReadonlyArray<T>,
   row: Row,
   column: string,
 ): T | null {
@@ -90,7 +94,11 @@ export function textArray(row: Row, column: string): string[] {
   });
 }
 
-export function enumArray<T extends string>(members: readonly T[], row: Row, column: string): T[] {
+export function enumArray<T extends string>(
+  members: ReadonlyArray<T>,
+  row: Row,
+  column: string,
+): T[] {
   return textArray(row, column).map((item) => enumMember(members, item));
 }
 

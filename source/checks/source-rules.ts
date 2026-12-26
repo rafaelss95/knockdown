@@ -41,7 +41,6 @@ import { lazyRouteProblems } from '#source/checks/lazy-route-rules';
 import { markupProblems } from '#source/checks/markup-rules';
 import { migrationProblems } from '#source/checks/migration-rules';
 import { nativeControlProblems } from '#source/checks/native-control-rules';
-import { oxlintConfigProblems } from '#source/checks/oxlint-rules';
 import { polarityProblems } from '#source/checks/polarity-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
 import { quoteProblems } from '#source/checks/quote-rules';
@@ -54,78 +53,95 @@ import { typescriptProblems } from '#source/checks/typescript-rules';
 import { valueProblems } from '#source/checks/value-rules';
 import { workflowProblems } from '#source/checks/workflow-rules';
 
-export function checkSourceRules(root: string): readonly string[] {
-  const problems: string[] = [];
-  let css = '';
-  let markup = '';
-  let clientCss = '';
-  problems.push(...architectureProblems(root));
-  problems.push(...clientDomainProblems(root));
-  problems.push(...testTextProblems(root));
-  problems.push(...lazyDialogProblems(root));
-  problems.push(...fileExtensionProblems(root));
-  problems.push(...filenameProblems(root));
-  problems.push(...colorTokenProblems(root));
-  problems.push(...cssVariableProblems(root));
-  problems.push(...customPropertyNameProblems(root));
-  problems.push(...identifierProblems(root));
-  problems.push(...statusNamingProblems(root));
-  problems.push(...hoverTransformProblems(clientStyleText(root)));
-  problems.push(...styleEntryProblems(root));
-  problems.push(...folderDepthProblems(root));
-  for (const filePath of listFiles(root)) {
-    const text = readFileSync(filePath, 'utf8');
-    if (isDesignSystemMarkup(filePath)) {
-      markup += text;
-    }
-    if (isClientStylesheet(filePath)) {
-      clientCss += text;
-    }
-    if (isModuleImportFile(filePath)) {
-      problems.push(...relativeImportProblems(filePath, text));
-      problems.push(...importExtensionProblems(filePath, text));
-    }
-    problems.push(...abbreviationProblems(filePath, text));
-    problems.push(...fileSizeProblems(filePath, text));
-    problems.push(...deviceWordProblems(filePath, text));
-    problems.push(...lazyRouteProblems(filePath, text));
-    problems.push(...blankLineInsideFunctionProblems(filePath, text));
-    problems.push(...blankLineBetweenMemberProblems(filePath, text));
-    problems.push(...booleanPrefixProblems(filePath, text));
-    problems.push(...polarityProblems(filePath, text));
-    problems.push(...controlFlowProblems(filePath, text));
-    problems.push(...hrefProblems(filePath, text));
-    problems.push(...labelProblems(filePath, text));
-    problems.push(...nativeControlProblems(filePath, text));
-    problems.push(...submitButtonProblems(filePath, text));
-    problems.push(...quoteProblems(filePath, text));
-    problems.push(...endpointProblems(filePath, text));
-    problems.push(...sqlAuditProblems(filePath, text));
-    problems.push(...migrationProblems(filePath, text));
-    problems.push(...markupProblems(filePath, text));
-    problems.push(...designSystemProblems(filePath, text));
-    problems.push(...valueProblems(filePath, text));
-    problems.push(...classProblems(filePath, text));
-    problems.push(...languageProblems(filePath, text));
-    problems.push(...copyNumberProblems(filePath, text));
-    problems.push(...copyWordProblems(filePath, text));
-    problems.push(...workflowProblems(filePath, text));
-    problems.push(...quantityNameProblems(filePath, text));
-    problems.push(...oxlintConfigProblems(filePath, text));
-    problems.push(...referenceProblems(filePath, text));
-    if (isTypeScriptSourceFile(filePath)) {
-      problems.push(...typescriptProblems(filePath, text));
-      continue;
-    }
-    problems.push(...formatterCssProblems(filePath, text));
-    problems.push(...formatterBlankLineProblems(filePath, text));
-    if (isCssFile(filePath)) {
-      css += text;
-    }
-  }
-  problems.push(...strayClassProblems(clientCss, markup));
-  for (const name of missingKeyframeNames(css)) {
-    problems.push(`CSS animation ${name} has no keyframes`);
-  }
-  return problems;
+const fileInspections: ReadonlyArray<FileInspection> = [
+  abbreviationProblems,
+  blankLineBetweenMemberProblems,
+  blankLineInsideFunctionProblems,
+  booleanPrefixProblems,
+  classProblems,
+  controlFlowProblems,
+  copyNumberProblems,
+  copyWordProblems,
+  designSystemProblems,
+  deviceWordProblems,
+  endpointProblems,
+  fileSizeProblems,
+  hrefProblems,
+  labelProblems,
+  languageProblems,
+  lazyRouteProblems,
+  markupProblems,
+  migrationProblems,
+  nativeControlProblems,
+  polarityProblems,
+  quantityNameProblems,
+  quoteProblems,
+  referenceProblems,
+  sqlAuditProblems,
+  submitButtonProblems,
+  valueProblems,
+  workflowProblems,
+];
+const moduleInspections: ReadonlyArray<FileInspection> = [
+  importExtensionProblems,
+  relativeImportProblems,
+];
+const rootInspections: ReadonlyArray<(root: string) => ReadonlyArray<string>> = [
+  architectureProblems,
+  clientDomainProblems,
+  colorTokenProblems,
+  cssVariableProblems,
+  customPropertyNameProblems,
+  fileExtensionProblems,
+  filenameProblems,
+  folderDepthProblems,
+  identifierProblems,
+  lazyDialogProblems,
+  statusNamingProblems,
+  styleEntryProblems,
+  testTextProblems,
+];
+const styleInspections: ReadonlyArray<FileInspection> = [
+  formatterBlankLineProblems,
+  formatterCssProblems,
+];
+
+export function checkSourceRules(root: string): ReadonlyArray<string> {
+  const files = listFiles(root).map((filePath) => ({
+    filePath,
+    text: readFileSync(filePath, 'utf8'),
+  }));
+  const clientCss = textOf(files.filter((file) => isClientStylesheet(file.filePath)));
+  const markup = textOf(files.filter((file) => isDesignSystemMarkup(file.filePath)));
+  return [
+    ...rootProblems(root),
+    ...files.flatMap((file) => fileProblems(file.filePath, file.text)),
+    ...strayClassProblems(clientCss, markup),
+    ...missingKeyframeNames(textOf(files.filter((file) => isCssFile(file.filePath)))).map(
+      (name) => `CSS animation ${name} has no keyframes`,
+    ),
+  ];
 }
+
+function textOf(files: ReadonlyArray<SourceFile>): string {
+  return files.map((file) => file.text).join('');
+}
+
+function rootProblems(root: string): ReadonlyArray<string> {
+  return [
+    ...rootInspections.flatMap((inspect) => inspect(root)),
+    ...hoverTransformProblems(clientStyleText(root)),
+  ];
+}
+
+function fileProblems(filePath: string, text: string): ReadonlyArray<string> {
+  return [
+    ...(isModuleImportFile(filePath) ? moduleInspections : []),
+    ...fileInspections,
+    ...(isTypeScriptSourceFile(filePath) ? [typescriptProblems] : styleInspections),
+  ].flatMap((inspect) => inspect(filePath, text));
+}
+
+type FileInspection = (filePath: string, text: string) => ReadonlyArray<string>;
+
+type SourceFile = { filePath: string; text: string };

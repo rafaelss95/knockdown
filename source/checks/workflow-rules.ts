@@ -3,7 +3,7 @@ import { isWorkflowFile } from '#source/checks/file-kinds';
 const draftCondition = 'github.event.pull_request.draft == false';
 const pullRequestTypes = ['opened', 'ready_for_review', 'reopened', 'synchronize'];
 
-export function workflowProblems(filePath: string, text: string): readonly string[] {
+export function workflowProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isWorkflowFile(filePath)) {
     return [];
   }
@@ -35,7 +35,7 @@ function hasPullRequestType(text: string, type: string): boolean {
   return new RegExp(`^[ \\t]*-[ \\t]+${type}[ \\t]*$`, 'mu').test(text);
 }
 
-function jobNames(text: string): readonly string[] {
+function jobNames(text: string): ReadonlyArray<string> {
   const jobs = text.split(/^jobs:\s*$/mu)[1] ?? '';
   const names: string[] = [];
   for (const line of jobs.split('\n')) {

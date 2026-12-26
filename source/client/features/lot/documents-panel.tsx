@@ -13,15 +13,18 @@ import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { formText } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
 
-const DocumentsFields = lazy(async () =>
-  import('#source/client/features/lot/documents-fields').then((module) => ({
-    default: module.DocumentsFields,
-  })),
-);
+const DocumentsFields = lazy(async () => {
+  const { DocumentsFields: shown } = await import('#source/client/features/lot/documents-fields');
+  return { default: shown };
+});
+
 export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const [isEditing, setIsEditing] = useState(false);
   const { opportunity } = props.view;
+  const openForm = (): void => {
+    setIsEditing(true);
+  };
   const documents = [
     { label: copy.lot.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
     { label: screenCopy.reading.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },
@@ -33,31 +36,14 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   ] as const;
   return (
     <Panel anchorId={LotAnchor.DOCUMENTS} look={PanelLook.PLAIN} title={copy.common.documents}>
-      <List.Root look={ListLook.DIVIDED}>
-        {documents.map((document) => (
-          <List.Item key={document.name}>
-            {document.link.length > 0 ? (
-              <RowLink href={document.link} icon={FileIcon} label={document.label} />
-            ) : (
-              <RowButton
-                icon={FileIcon}
-                label={document.label}
-                note={copy.lot.linkPending}
-                onClick={() => {
-                  setIsEditing(true);
-                }}
-              />
-            )}
-          </List.Item>
-        ))}
-      </List.Root>
+      <DocumentList documents={documents} onMissing={openForm} />
       <FormDialog
         doneText={copy.lot.linksSaved}
         isOpen={isEditing}
         isSaving={action.isSaving()}
         onOpenChange={setIsEditing}
-        onSubmit={async (form) =>
-          action.run(async () =>
+        onSubmit={(form) =>
+          action.run(() =>
             saveDocuments(opportunity.id, {
               noticeLink: formText(form, 'noticeLink'),
               propertyRecordLink: formText(form, 'propertyRecordLink'),
@@ -78,4 +64,29 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   );
 }
 
+function DocumentList({ documents, onMissing }: DocumentListProps): ReactNode {
+  return (
+    <List.Root look={ListLook.DIVIDED}>
+      {documents.map((document) => (
+        <List.Item key={document.name}>
+          {document.link.length > 0 ? (
+            <RowLink href={document.link} icon={FileIcon} label={document.label} />
+          ) : (
+            <RowButton
+              icon={FileIcon}
+              label={document.label}
+              note={copy.lot.linkPending}
+              onClick={onMissing}
+            />
+          )}
+        </List.Item>
+      ))}
+    </List.Root>
+  );
+}
+
 type DocumentsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type DocumentListProps = { documents: ReadonlyArray<LotDocument>; onMissing: () => void };
+
+type LotDocument = { label: string; link: string; name: string };

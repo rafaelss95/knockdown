@@ -6,8 +6,8 @@ export const HAMMER_WIDTH_IN_PIXELS = 6;
 const HAMMER_HALF_WIDTH_IN_PIXELS = 3;
 export const TICK_WIDTH_IN_PIXELS = 2;
 
-export function tickPositions(analysis: LotAnalysis): readonly number[] {
-  const result = analysis.evaluation.result;
+export function tickPositions(analysis: LotAnalysis): ReadonlyArray<number> {
+  const { result } = analysis.evaluation;
   if (result == null) {
     return [];
   }
@@ -31,7 +31,7 @@ export function hammerPosition(geometry: RulerGeometry): number {
 }
 
 export function rulerGeometry(analysis: RuledAnalysis): RulerGeometry | null {
-  const result = analysis.evaluation.result;
+  const { result } = analysis.evaluation;
   if (result == null) {
     return null;
   }

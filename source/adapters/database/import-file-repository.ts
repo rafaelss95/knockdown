@@ -6,7 +6,7 @@ const BYTES_PER_CHUNK = 32_768;
 
 export function importFileRepository(database: Database): ImportFileRepository {
   return {
-    find: async (groupId, fileId, since) => {
+    find: async (groupId, fileId, since): Promise<ImportFile | null> => {
       const row = await database
         .prepare(
           'SELECT content, file_name FROM import_files WHERE group_id = ? AND id = ? AND created_at >= ? AND is_deleted = 0',
@@ -15,7 +15,7 @@ export function importFileRepository(database: Database): ImportFileRepository {
         .first();
       return row == null ? null : importFileFrom(row);
     },
-    idsFor: async (groupId, since) => {
+    idsFor: async (groupId, since): Promise<ReadonlyArray<string>> => {
       const { results } = await database
         .prepare(
           'SELECT id FROM import_files WHERE group_id = ? AND created_at >= ? AND is_deleted = 0',
@@ -24,7 +24,7 @@ export function importFileRepository(database: Database): ImportFileRepository {
         .all();
       return results.map((row) => textColumn(row, 'id'));
     },
-    removeBefore: async (cutoff, stamp) => {
+    removeBefore: async (cutoff, stamp): Promise<void> => {
       await database
         .prepare(
           "UPDATE import_files SET is_deleted = 1, content = '', updated_at = ?, updated_by = ? WHERE created_at < ? AND is_deleted = 0",
@@ -32,7 +32,7 @@ export function importFileRepository(database: Database): ImportFileRepository {
         .bind(stamp.at, stamp.by, cutoff)
         .run();
     },
-    save: async (groupId, fileId, file, stamp) => {
+    save: async (groupId, fileId, file, stamp): Promise<void> => {
       await database
         .prepare(
           'INSERT INTO import_files (id, group_id, file_name, content, created_at, created_by, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',

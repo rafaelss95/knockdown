@@ -50,15 +50,15 @@ export function useFailureRetry(): FailureRetry {
     if (!hasFailed) {
       return;
     }
-    const timer = window.setTimeout(() => {
+    const timer = setTimeout(() => {
       setHasFailed(false);
     }, RETRY_DELAY_IN_MILLISECONDS);
-    return () => {
-      window.clearTimeout(timer);
+    return (): void => {
+      clearTimeout(timer);
     };
   }, [hasFailed]);
   return {
-    fail: () => {
+    fail: (): void => {
       setHasFailed(true);
     },
     hasFailed,
@@ -72,14 +72,14 @@ export type InfiniteList<T> = {
   hasMore: boolean;
   isLoading: boolean;
   isWatching: boolean;
-  items: readonly T[];
+  items: ReadonlyArray<T>;
 };
 
 export type InfiniteSource<T> = {
-  firstItems: readonly T[];
+  firstItems: ReadonlyArray<T>;
   firstPageNumber: number;
-  load: (pageNumber: number) => Promise<readonly T[]>;
+  load: (pageNumber: number) => Promise<ReadonlyArray<T>>;
   pageCount: number;
 };
 
-type LoadedPages<T> = { firstItems: readonly T[]; items: readonly T[]; pageNumber: number };
+type LoadedPages<T> = { firstItems: ReadonlyArray<T>; items: ReadonlyArray<T>; pageNumber: number };

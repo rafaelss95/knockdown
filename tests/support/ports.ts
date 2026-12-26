@@ -1,5 +1,6 @@
 import type { Database } from '#source/adapters/database/database';
-import type { Person, Ports, PurchaseGroup } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Person, PurchaseGroup } from '#source/application/stored-records';
 import type { Lot } from '#source/domain/lot';
 import { databasePorts } from '#source/adapters/database/ports';
 import { silentNotifier } from '#source/adapters/email/notifier';
@@ -28,21 +29,20 @@ const SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS = 4425;
 export function testPorts(database: Database = sqliteDatabase()): Ports {
   let tick = 0;
   let sequence = 0;
-  return databasePorts(
-    database,
-    () => {
+  return databasePorts(database, {
+    clock: () => {
       tick += 1;
       return new Date(START_IN_MILLISECONDS + tick * SECOND_IN_MILLISECONDS).toISOString();
     },
-    () => {
+    identifiers: () => {
       sequence += 1;
       return `id-${String(sequence)}`;
     },
-    silentNotifier(),
-    { check: async () => ({ httpStatus: 0, isAvailable: false }) },
-    { text: async () => null },
-    { address: async () => null, cities: async () => [] },
-  );
+    listProbe: { check: () => Promise.resolve({ httpStatus: 0, isAvailable: false }) },
+    listingPages: { text: () => Promise.resolve(null) },
+    notifier: silentNotifier(),
+    places: { address: () => Promise.resolve(null), cities: () => Promise.resolve([]) },
+  });
 }
 
 export function sampleLot(overrides: Partial<Lot> = {}): Lot {
@@ -73,13 +73,13 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
   };
 }
 
-export function numberedLots(count: number, overrides: Partial<Lot> = {}): readonly Lot[] {
-  return Array.from({ length: count }, (_, index) =>
+export function numberedLots(count: number, overrides: Partial<Lot> = {}): ReadonlyArray<Lot> {
+  return Array.from({ length: count }, (_item, index) =>
     sampleLot({ ...overrides, sourceIdentifier: `lot-${String(index)}` }),
   );
 }
 
-export function addressedLots(addresses: readonly string[]): readonly Lot[] {
+export function addressedLots(addresses: ReadonlyArray<string>): ReadonlyArray<Lot> {
   return addresses.map((address, index) =>
     sampleLot({ address, sourceIdentifier: `lot-${String(index)}` }),
   );
@@ -87,7 +87,7 @@ export function addressedLots(addresses: readonly string[]): readonly Lot[] {
 
 export async function groupWithPeople(
   ports: Ports,
-  emails: readonly string[],
+  emails: ReadonlyArray<string>,
 ): Promise<GroupSetup> {
   const people: Person[] = [];
   for (const email of emails) {
@@ -107,4 +107,4 @@ export async function groupWithPeople(
   return { group, people };
 }
 
-export type GroupSetup = { group: PurchaseGroup; people: readonly Person[] };
+export type GroupSetup = { group: PurchaseGroup; people: ReadonlyArray<Person> };

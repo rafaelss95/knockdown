@@ -1,5 +1,5 @@
 import type { RecordFlag } from '#source/domain/record-reading';
-import { attachmentPatterns, recordFlagPatterns } from '#source/client/texts/sentences';
+import { attachmentPatterns, recordFlagPatterns } from '#source/client/texts/record-texts';
 
 export function readRecordText(text: string): RecordTextReading {
   const normalized = text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
@@ -16,4 +16,4 @@ export function readRecordText(text: string): RecordTextReading {
   return { attachmentCount: Math.max(0, mentionCount - canceledCount), flags };
 }
 
-export type RecordTextReading = { attachmentCount: number; flags: readonly RecordFlag[] };
+export type RecordTextReading = { attachmentCount: number; flags: ReadonlyArray<RecordFlag> };

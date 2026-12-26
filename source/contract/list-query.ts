@@ -52,6 +52,38 @@ const MAXIMUM_PERCENT = 100;
 
 export function listQuery(filter: ListFilter, pageNumber = FIRST_PAGE_NUMBER): URLSearchParams {
   const query = new URLSearchParams();
+  appendLabels(query, filter);
+  appendRanges(query, filter);
+  appendNumber(query, ListQueryName.BEDROOMS, filter.minimumBedroomCount, 1);
+  appendNumber(query, ListQueryName.BATHROOMS, filter.minimumBathroomCount, 1);
+  appendNumber(query, ListQueryName.PARKING, filter.minimumParkingSpaceCount, 1);
+  appendNumber(query, ListQueryName.FLOOR, filter.floorNumber, 1);
+  appendNumber(query, ListQueryName.AUCTION_DAYS, filter.auctionDayCount, 1);
+  appendCheck(query, ListQueryName.ELEVATOR, filter.hasElevator);
+  appendCheck(query, ListQueryName.UNKNOWN_KEPT, filter.isUnknownKept);
+  appendCheck(query, ListQueryName.AWAITING_MY_VOTE, filter.isAwaitingMyVote);
+  appendOrder(query, filter.order);
+  if (pageNumber > FIRST_PAGE_NUMBER) {
+    query.set(ListQueryName.PAGE, String(pageNumber));
+  }
+  return query;
+}
+
+function appendOrder(query: URLSearchParams, order: LotOrder): void {
+  switch (order) {
+    case LotOrder.AUCTION:
+    case LotOrder.DISCOUNT:
+    case LotOrder.NEWEST:
+    case LotOrder.PRICE:
+    case LotOrder.RETURN:
+      query.set(ListQueryName.ORDER, order);
+      break;
+    case LotOrder.VERDICT:
+      break;
+  }
+}
+
+function appendLabels(query: URLSearchParams, filter: ListFilter): void {
   appendAll(query, ListQueryName.VERDICT, filter.verdicts);
   appendAll(query, ListQueryName.COLUMN, filter.columns);
   appendAll(query, ListQueryName.KIND, filter.kinds);
@@ -63,6 +95,9 @@ export function listQuery(filter: ListFilter, pageNumber = FIRST_PAGE_NUMBER): U
   appendAll(query, ListQueryName.CITY, filter.cities);
   appendAll(query, ListQueryName.NEIGHBORHOOD, filter.neighborhoods);
   appendText(query, ListQueryName.SEARCH, filter.searchText.trim());
+}
+
+function appendRanges(query: URLSearchParams, filter: ListFilter): void {
   appendNumber(query, ListQueryName.MINIMUM_PRICE, filter.minimumPriceInCents, CENTS_PER_REAL);
   appendNumber(query, ListQueryName.MAXIMUM_PRICE, filter.maximumPriceInCents, CENTS_PER_REAL);
   appendNumber(
@@ -83,29 +118,6 @@ export function listQuery(filter: ListFilter, pageNumber = FIRST_PAGE_NUMBER): U
     filter.minimumDiscountInBasisPoints,
     BASIS_POINTS_PER_PERCENT,
   );
-  appendNumber(query, ListQueryName.BEDROOMS, filter.minimumBedroomCount, 1);
-  appendNumber(query, ListQueryName.BATHROOMS, filter.minimumBathroomCount, 1);
-  appendNumber(query, ListQueryName.PARKING, filter.minimumParkingSpaceCount, 1);
-  appendNumber(query, ListQueryName.FLOOR, filter.floorNumber, 1);
-  appendNumber(query, ListQueryName.AUCTION_DAYS, filter.auctionDayCount, 1);
-  appendCheck(query, ListQueryName.ELEVATOR, filter.hasElevator);
-  appendCheck(query, ListQueryName.UNKNOWN_KEPT, filter.isUnknownKept);
-  appendCheck(query, ListQueryName.AWAITING_MY_VOTE, filter.isAwaitingMyVote);
-  switch (filter.order) {
-    case LotOrder.AUCTION:
-    case LotOrder.DISCOUNT:
-    case LotOrder.NEWEST:
-    case LotOrder.PRICE:
-    case LotOrder.RETURN:
-      query.set(ListQueryName.ORDER, filter.order);
-      break;
-    case LotOrder.VERDICT:
-      break;
-  }
-  if (pageNumber > FIRST_PAGE_NUMBER) {
-    query.set(ListQueryName.PAGE, String(pageNumber));
-  }
-  return query;
 }
 
 export function listFilterFrom(query: URLSearchParams): ListFilter {
@@ -148,7 +160,11 @@ export function pageNumberFrom(query: URLSearchParams): number {
   return Number(query.get(ListQueryName.PAGE) ?? FIRST_PAGE_NUMBER) || FIRST_PAGE_NUMBER;
 }
 
-function appendAll(query: URLSearchParams, name: ListQueryName, values: readonly string[]): void {
+function appendAll(
+  query: URLSearchParams,
+  name: ListQueryName,
+  values: ReadonlyArray<string>,
+): void {
   for (const value of values) {
     query.append(name, value);
   }
@@ -195,7 +211,10 @@ function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number):
   return /^\d+$/u.test(text) ? Number(text) * unit : null;
 }
 
-function membersNamed<T extends string>(members: readonly T[], texts: readonly string[]): T[] {
+function membersNamed<T extends string>(
+  members: ReadonlyArray<T>,
+  texts: ReadonlyArray<string>,
+): T[] {
   const named: T[] = [];
   for (const text of texts) {
     const member = memberNamed(members, text);
@@ -207,12 +226,12 @@ function membersNamed<T extends string>(members: readonly T[], texts: readonly s
   return named;
 }
 
-function neighborhoodsFrom(query: URLSearchParams): readonly string[] {
+function neighborhoodsFrom(query: URLSearchParams): ReadonlyArray<string> {
   const named = placeNames(query.getAll(ListQueryName.NEIGHBORHOOD));
   return named.length > 0 ? named : placeNames(query.getAll(ListQueryName.OLD_NEIGHBORHOOD));
 }
 
-function placeNames(texts: readonly string[]): readonly string[] {
+function placeNames(texts: ReadonlyArray<string>): ReadonlyArray<string> {
   const names: string[] = [];
   for (const text of texts.slice(0, MAXIMUM_LIST_LENGTH)) {
     const name = limitedText(text.replaceAll(/\s+/gu, ' '), TextKind.LINE);
@@ -229,10 +248,12 @@ function limitedText(text: string, kind: TextKind): string {
   return text.trim().slice(0, textLimits[kind].maximumLength).trim();
 }
 
-function statusesFrom(query: URLSearchParams): readonly LotStatus[] {
-  const texts = [query.getAll(ListQueryName.STATUS), query.getAll(ListQueryName.OLD_STATUS)].flat();
-  const statuses: readonly LotStatus[] = lotStatuses.filter((status: LotStatus) =>
-    texts.includes(status),
+function statusesFrom(query: URLSearchParams): ReadonlyArray<LotStatus> {
+  const texts = new Set(
+    [query.getAll(ListQueryName.STATUS), query.getAll(ListQueryName.OLD_STATUS)].flat(),
+  );
+  const statuses: ReadonlyArray<LotStatus> = lotStatuses.filter((status: LotStatus) =>
+    texts.has(status),
   );
   return statuses;
 }

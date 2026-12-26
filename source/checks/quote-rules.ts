@@ -6,7 +6,7 @@ const curlyQuotePattern = /[\u2018\u2019\u201C\u201D]/u;
 const commentPattern = /\/\*[\s\S]*?\*\//gu;
 const CSS_EXTENSION = '.css';
 
-export function quoteProblems(filePath: string, text: string): readonly string[] {
+export function quoteProblems(filePath: string, text: string): ReadonlyArray<string> {
   const isCheckedFile =
     checkedExtensions.some((extension) => extname(filePath) === extension) &&
     checkedFolders.some((folder) => filePath.includes(folder));

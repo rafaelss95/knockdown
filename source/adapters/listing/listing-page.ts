@@ -26,7 +26,7 @@ const entities: Readonly<Record<string, string>> = {
 
 export function listingPageSource(fetcher: typeof fetch): ListingPages {
   return {
-    text: async (link) => {
+    text: async (link): Promise<string | null> => {
       try {
         const response = await publicResponse(fetcher, link);
         if (response == null || !response.ok || !isPageType(response)) {
@@ -42,12 +42,10 @@ export function listingPageSource(fetcher: typeof fetch): ListingPages {
 }
 
 function isPublicAddress(address: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(address);
-  } catch {
+  if (!URL.canParse(address)) {
     return false;
   }
+  const url = new URL(address);
   const host = url.hostname.toLowerCase();
   const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
   return (

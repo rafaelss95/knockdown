@@ -77,8 +77,14 @@ function ShapedRows(props: RowsShape): ReactNode {
   const isSmallScreen = useSmallScreen();
   const variant =
     isSmallScreen && props.variant === SkeletonVariant.TABLE ? SkeletonVariant.FORM : props.variant;
-  const rows: readonly number[] = Array.from({ length: props.rowCount }, (_, index) => index);
-  const columns: readonly number[] = Array.from({ length: props.columnCount }, (_, index) => index);
+  const rows: ReadonlyArray<number> = Array.from(
+    { length: props.rowCount },
+    (_item, index) => index,
+  );
+  const columns: ReadonlyArray<number> = Array.from(
+    { length: props.columnCount },
+    (_item, index) => index,
+  );
   return <SkeletonRows columns={columns} rows={rows} variant={variant} />;
 }
 
@@ -160,13 +166,13 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   }
 }
 
-type SkeletonColumnsProps = { columns: readonly number[]; rows: readonly number[] };
+type SkeletonColumnsProps = { columns: ReadonlyArray<number>; rows: ReadonlyArray<number> };
 
-type SkeletonHeadProps = { columns: readonly number[]; variant: SkeletonVariant };
+type SkeletonHeadProps = { columns: ReadonlyArray<number>; variant: SkeletonVariant };
 
 type SkeletonRowsProps = {
-  columns: readonly number[];
-  rows: readonly number[];
+  columns: ReadonlyArray<number>;
+  rows: ReadonlyArray<number>;
   variant: SkeletonVariant;
 };
 
@@ -177,7 +183,7 @@ export type SkeletonShape = {
   hasDetails?: boolean | undefined;
   hasSubtitle?: boolean | undefined;
   rowCount: number;
-  sections?: readonly SkeletonSection[] | undefined;
+  sections?: ReadonlyArray<SkeletonSection> | undefined;
   variant: SkeletonVariant;
 };
 

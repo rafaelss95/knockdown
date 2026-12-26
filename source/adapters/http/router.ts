@@ -5,7 +5,7 @@ export function route<T>(endpoint: Endpoint<unknown, unknown, string>, handler: 
 }
 
 export function matchRoute<T>(
-  routes: readonly Route<T>[],
+  routes: ReadonlyArray<Route<T>>,
   method: HttpMethod | null,
   pathname: string,
 ): RouteMatch<T> | null {
@@ -23,8 +23,8 @@ export function matchRoute<T>(
 }
 
 function matchPattern(
-  pattern: readonly string[],
-  parts: readonly string[],
+  pattern: ReadonlyArray<string>,
+  parts: ReadonlyArray<string>,
 ): Record<string, string> | null {
   if (pattern.length !== parts.length) {
     return null;

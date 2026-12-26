@@ -13,6 +13,7 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { apiClient, jsonOf } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const COLUMN_COUNT = 4;
 const HIGH_BID_IN_CENTS = 12_000_000;
@@ -25,6 +26,7 @@ async function placeHighBid(ports: Ports, opportunityId: string): Promise<void> 
     terms: { depositInCents: null, paymentMethod: null, stageNumber: null },
   });
 }
+
 test('shows every lane of the triage with the lot in its own', async () => {
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);
@@ -32,7 +34,7 @@ test('shows every lane of the triage with the lot in its own', async () => {
   const card = await screen.findByRole('link', { name: containing(sampleAddress) });
   expect(card).toHaveAttribute('href', `/opportunities/${opportunity.id}`);
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(COLUMN_COUNT);
-  const column = card.closest('section') ?? document.body;
+  const column = required(card.closest('section'));
   expect(within(column).getByRole('heading', { level: 2 })).toHaveTextContent(
     copy.funnel.laneTriage,
   );
@@ -41,7 +43,7 @@ test('shows every lane of the triage with the lot in its own', async () => {
     'href',
     `/groups/${opportunity.groupId}/funnel`,
   );
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('lists no bid at first and then the bids of the group with my share', async () => {
@@ -59,8 +61,17 @@ test('lists no bid at first and then the bids of the group with my share', async
   expect(row).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.PLACED));
   expect(row).toHaveTextContent(copy.bid.aboveCeiling);
   expect(document.title).toBe(pageTitle(copy.bid.title));
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
-  const edit = await openDialog(row ?? document.body, copy.action.edit, copy.bid.edit);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
+});
+
+test('edits the amount and the progress status of a bid from the list', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  await placeHighBid(ports, opportunity.id);
+  openApplication(`/groups/${opportunity.groupId}/bids`);
+  const link = await screen.findByRole('link', { name: containing(sampleAddress) });
+  const row = link.closest('tr');
+  const edit = await openDialog(required(row), copy.action.edit, copy.bid.edit);
   typeInto(within(edit).getByLabelText(moneyLabel(copy.bid.amount)), '110.000,00');
   await chooseOption(
     within(edit).getByLabelText(copy.bid.progressStatus),
@@ -77,6 +88,12 @@ test('lists no bid at first and then the bids of the group with my share', async
       screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr'),
     ).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.WON));
   });
+});
+
+test('removes a withdrawn bid and then the last one', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  await placeHighBid(ports, opportunity.id);
   const second = await jsonOf(
     lotViewSchema,
     apiClient(ports, FIRST_EMAIL).post(`/api/opportunities/${opportunity.id}/bids`, {
@@ -88,32 +105,24 @@ test('lists no bid at first and then the bids of the group with my share', async
   );
   const planned = second.bids.find((bid) => bid.progressStatus === BidProgressStatus.PLANNED);
   await apiClient(ports, FIRST_EMAIL).post(
-    `/api/opportunities/${opportunity.id}/bids/${planned?.id ?? ''}/progress-status`,
+    `/api/opportunities/${opportunity.id}/bids/${required(planned?.id)}/progress-status`,
     { progressStatus: 'withdrawn' },
   );
-  cleanup();
   openApplication(`/groups/${opportunity.groupId}/bids`);
-  await expect(
-    screen.findByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN)),
-  ).resolves.toBeVisible();
-  fireEvent.click(
-    within(
-      screen.getByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN)).closest('tr') ??
-        document.body,
-    ).getByRole('button', { name: copy.action.remove }),
-  );
+  const withdrawnLabel = bidProgressStatusLabel(BidProgressStatus.WITHDRAWN);
+  await expect(screen.findByText(withdrawnLabel)).resolves.toBeVisible();
+  const withdrawn = required(screen.getByText(withdrawnLabel).closest('tr'));
+  fireEvent.click(within(withdrawn).getByRole('button', { name: copy.action.remove }));
   fireEvent.click(
     within(await screen.findByRole('alertdialog', { name: copy.bid.remove })).getByRole('button', {
       name: copy.action.confirm,
     }),
   );
   await waitFor(() => {
-    expect(screen.queryByText(bidProgressStatusLabel(BidProgressStatus.WITHDRAWN))).toBeNull();
+    expect(screen.queryByText(withdrawnLabel)).toBeNull();
   });
   const current = screen.getByRole('link', { name: containing(sampleAddress) }).closest('tr');
-  fireEvent.click(
-    within(current ?? document.body).getByRole('button', { name: copy.action.remove }),
-  );
+  fireEvent.click(within(required(current)).getByRole('button', { name: copy.action.remove }));
   const confirm = await screen.findByRole('alertdialog', { name: copy.bid.remove });
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText(copy.bid.empty)).resolves.toBeVisible();
@@ -126,12 +135,12 @@ test('shows each bid as a lot card with its status beside the lot number', async
   openApplication(`/groups/${opportunity.groupId}/bids`);
   fireEvent.click(await screen.findByRole('button', { name: copy.view.cards }));
   const link = await screen.findByRole('link', { name: containing(sampleAddress) });
-  const card = link.closest('li') ?? document.body;
+  const card = required(link.closest('li'));
   expect(within(card).getByText(screenCopy.photo.missing)).toBeVisible();
   const progressStatus = within(card).getByText(bidProgressStatusLabel(BidProgressStatus.PLACED));
   const number = within(card).getByText(lotNumberText(opportunity.lot.sourceIdentifier));
   expect(progressStatus.closest('.stack')).toBe(number.closest('.stack'));
   expect(card).toHaveTextContent(copy.bid.aboveCeiling);
   expect(within(card).getByRole('button', { name: copy.action.remove })).toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

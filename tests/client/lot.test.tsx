@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { runDailyJob } from '#source/application/funnel-automation';
-import { copy, pageTitle, problemTexts } from '#source/client/copy';
+import { copy, pageTitle } from '#source/client/copy';
 import { funnelColumnLabel } from '#source/client/texts/group-labels';
 import { propertyKindLabel, scenarioCaseLabel } from '#source/client/texts/lot-labels';
+import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
@@ -24,6 +25,7 @@ import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { sampleAddress } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const CASE_NAMES = [ScenarioCase.OPTIMISTIC, ScenarioCase.LIKELY, ScenarioCase.PESSIMISTIC].map(
   (scenarioCase) => scenarioCaseLabel(scenarioCase),
@@ -73,24 +75,19 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   }
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabCheck }));
   const breakEven = await screen.findByText(screenCopy.scenario.breakEvenTitle);
-  const results = breakEven.textContent ?? '';
+  const results = required(breakEven.textContent);
   expect(document.body).toHaveTextContent('16,94%');
   expect(document.body).toHaveTextContent('68,12%');
   expect(document.body).toHaveTextContent('R$ 101.425,89');
   expect(results.length).toBeGreaterThan(0);
-  const cases = screen.getByRole('heading', {
-    level: 3,
-    name: screenCopy.scenario.cases,
-  }).nextElementSibling;
-  if (!(cases instanceof HTMLElement)) {
-    throw new TypeError('The cases heading has no section after it');
-  }
+  const casesHeading = screen.getByRole('heading', { level: 3, name: screenCopy.scenario.cases });
+  const cases = required(casesHeading.parentElement?.querySelector<HTMLElement>('h3 + *'));
   expect(within(cases).queryByRole('table')).toBeNull();
   for (const name of CASE_NAMES) {
     expect(within(cases).getByText(name)).toBeInTheDocument();
   }
   expect(screen.getAllByText(screenCopy.verdict.annualizedReturn).length).toBeGreaterThan(0);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('tests another bid on the ruler and uses it in the scenario', async () => {
@@ -126,13 +123,13 @@ test('saves the scenario and shows what is missing to calculate', async () => {
     screenCopy.scenario.edit,
   );
   typeInto(within(scenario).getByLabelText(moneyLabel(copy.lot.salePrice)), '');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(scenario).getByRole('button', { name: copy.action.save }));
   await expect(
     screen.findByText(startingWith(screenCopy.scenario.missingInput)),
   ).resolves.toHaveTextContent(copy.lot.salePrice);
   expect(screen.getAllByText(screenCopy.verdict.calculationPending).length).toBeGreaterThan(0);
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('adds, edits, and removes a cost line', async () => {
@@ -145,11 +142,11 @@ test('adds, edits, and removes a cost line', async () => {
     screenCopy.onboarding.classConfirmed,
   );
   typeInto(within(form).getByLabelText(copy.lot.source), 'Orçamento');
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const added = await within(sectionNamed(screenCopy.cost.sheet)).findByText(COST_LINE);
-  const item = added.closest('li') ?? document.body;
+  const item = required(added.closest('li'));
   expect(item).toHaveTextContent('R$ 10.000,00');
   expect(item).toHaveTextContent(screenCopy.onboarding.classConfirmed);
   fireEvent.click(within(item).getByRole('button'));
@@ -158,7 +155,8 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const painted = await within(sectionNamed(screenCopy.cost.sheet)).findByText('Pintura');
-  fireEvent.click(within(painted.closest('li') ?? document.body).getByRole('button'));
+  const paintedItem = required(painted.closest('li'));
+  fireEvent.click(within(paintedItem).getByRole('button'));
   const removal = await loadedDialog(await screen.findByRole('dialog', { name: 'Pintura' }));
   fireEvent.click(within(removal).getByRole('button', { name: copy.action.remove }));
   fireEvent.keyDown(removal, { key: 'Escape' });
@@ -168,10 +166,10 @@ test('adds, edits, and removes a cost line', async () => {
   });
   const blank = await openDialog(sectionNamed(screenCopy.cost.sheet), screenCopy.cost.addLine);
   fireEvent.submit(
-    within(blank).getByRole('button', { name: copy.action.save }).closest('form') ?? blank,
+    required(within(blank).getByRole('button', { name: copy.action.save }).closest('form')),
   );
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
-    problemTexts.label ?? '',
+    required(problemTexts.label),
   );
 });
 
@@ -197,7 +195,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   expect(
     screen.getByText(funnelColumnLabel(FunnelColumn.DILIGENCE), { selector: '.pill' }),
   ).toBeVisible();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 type ReferenceLot = { groupId: string; opportunityId: string; requests: string[] };

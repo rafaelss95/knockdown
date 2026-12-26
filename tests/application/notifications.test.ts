@@ -33,7 +33,7 @@ test('lists what the others did in the groups of the person and counts it until 
   await saveSearch(ports, partner, group.id, openSearch());
   const later = await notifications(ports, owner);
   expect(later.unreadCount).toBe(1);
-  expect(later.entries.map((entry) => entry.isUnread)).toEqual([true, false]);
+  expect(later.entries.map((entry) => entry.isUnread)).toStrictEqual([true, false]);
   await expect(notifications(ports, partner)).resolves.toMatchObject({
     entries: [{ actorName: owner.displayName, isUnread: true }],
     unreadCount: 1,
@@ -48,11 +48,11 @@ test('reads and unreads one notification at a time and clears every choice when 
   const [newest = 0, older = 0] = listed.entries.map((entry) => entry.activityNumber);
   const oneRead = await markNotification(ports, owner, newest, true);
   expect(oneRead.unreadCount).toBe(1);
-  expect(oneRead.entries.map((entry) => entry.isUnread)).toEqual([false, true]);
+  expect(oneRead.entries.map((entry) => entry.isUnread)).toStrictEqual([false, true]);
   const allRead = await readNotifications(ports, owner);
   expect(allRead.unreadCount).toBe(0);
   const oneUnread = await markNotification(ports, owner, older, false);
-  expect(oneUnread.entries.map((entry) => entry.isUnread)).toEqual([false, true]);
+  expect(oneUnread.entries.map((entry) => entry.isUnread)).toStrictEqual([false, true]);
   await expect(readNotifications(ports, owner)).resolves.toMatchObject({ unreadCount: 0 });
   await expect(markNotification(ports, partner, newest, true)).rejects.toThrow(AbsentResourceError);
 });
@@ -62,18 +62,18 @@ test('keeps invitations and role changes for the admins of the group', async () 
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await saveSearch(ports, owner, group.id, openSearch());
   const seenByPartner = await notifications(ports, partner);
-  expect(seenByPartner.entries.map((entry) => entry.activity.detail.part)).toEqual([
+  expect(seenByPartner.entries.map((entry) => entry.activity.detail.part)).toStrictEqual([
     SettingsPart.SEARCH,
   ]);
   await changeMemberRole(ports, owner, group.id, { personId: third.id, role: GroupRole.ADMIN });
   const seenByAdmin = await notifications(ports, third);
-  expect(seenByAdmin.entries.map((entry) => entry.activity.detail.part)).toEqual([
+  expect(seenByAdmin.entries.map((entry) => entry.activity.detail.part)).toStrictEqual([
     SettingsPart.ROLE,
     SettingsPart.SEARCH,
     SettingsPart.INVITATION,
   ]);
   const seenAgainByPartner = await notifications(ports, partner);
-  expect(seenAgainByPartner.entries.map((entry) => entry.activity.detail.part)).toEqual([
+  expect(seenAgainByPartner.entries.map((entry) => entry.activity.detail.part)).toStrictEqual([
     SettingsPart.SEARCH,
   ]);
 });

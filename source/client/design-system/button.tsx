@@ -49,13 +49,13 @@ export function Button(props: ButtonProps): ReactNode {
   const button = (
     <button
       aria-busy={isBusy}
-      aria-disabled={props.isExample === true || isDisabled ? 'true' : undefined}
+      aria-disabled={flag(props.isExample === true || isDisabled)}
       aria-expanded={props.isExpanded}
       aria-label={props.label}
       aria-pressed={props.isPressed}
       className={buttonClass(props.look ?? ButtonLook.PRIMARY)}
-      data-disabled={isDisabled ? 'true' : undefined}
-      data-example={props.isExample === true ? 'true' : undefined}
+      data-disabled={flag(isDisabled)}
+      data-example={flag(props.isExample === true)}
       data-size={props.size}
       disabled={isBusy}
       onClick={() => {
@@ -78,26 +78,8 @@ export function Button(props: ButtonProps): ReactNode {
   );
 }
 
-export function ChipButton(props: ChipButtonProps): ReactNode {
-  return (
-    <button
-      aria-expanded={props.isExpanded}
-      aria-label={props.label}
-      className="filter-button"
-      data-state={props.isActive ? 'active' : undefined}
-      onClick={() => {
-        props.onClick();
-      }}
-      type="button"
-    >
-      {props.children}
-      {props.badge == null ? null : (
-        <span aria-hidden="true" className="count-badge">
-          {props.badge}
-        </span>
-      )}
-    </button>
-  );
+function flag(isOn: boolean): 'true' | undefined {
+  return isOn ? 'true' : undefined;
 }
 
 export function RowButton(props: RowButtonProps): ReactNode {
@@ -129,13 +111,18 @@ export function RowLink(props: RowLinkProps): ReactNode {
 
 function usePendingClick(onClick: (() => unknown) | undefined): PendingClick {
   const [isPending, setIsPending] = useState(false);
+  const settle = async (work: Promise<unknown>): Promise<void> => {
+    setIsPending(true);
+    try {
+      await work;
+    } finally {
+      setIsPending(false);
+    }
+  };
   const click = (): void => {
     const result = onClick?.();
     if (result instanceof Promise) {
-      setIsPending(true);
-      void result.finally(() => {
-        setIsPending(false);
-      });
+      settle(result).catch(reportError);
     }
   };
   return { click, isPending };
@@ -231,6 +218,58 @@ function iconButtonClass(shape: IconButtonShape): string {
   }
 }
 
+export function IconLink(props: IconLinkProps): ReactNode {
+  return (
+    <Tooltip label={props.label}>
+      <a aria-label={props.label} className="icon-action" href={props.href}>
+        <props.icon />
+      </a>
+    </Tooltip>
+  );
+}
+
+export function ButtonContent(props: ButtonContentProps): ReactNode {
+  return (
+    <>
+      {props.icon ? <props.icon /> : null}
+      {props.children}
+      {props.trailingIcon ? <props.trailingIcon /> : null}
+    </>
+  );
+}
+
+export function ZoomButton(props: ZoomButtonProps): ReactNode {
+  return (
+    <button
+      aria-label={props.label}
+      className="zoom-button"
+      onClick={() => {
+        props.onClick();
+      }}
+      type="button"
+    >
+      {props.children}
+    </button>
+  );
+}
+
+export function buttonClasses(look: ButtonLook | undefined, size?: ButtonSize): ButtonClasses {
+  return { className: buttonClass(look ?? ButtonLook.SECONDARY), size: size ?? null };
+}
+
+function buttonClass(look: ButtonLook): string {
+  switch (look) {
+    case ButtonLook.DANGER:
+      return 'button button-danger';
+    case ButtonLook.PRIMARY:
+      return 'button';
+    case ButtonLook.SECONDARY:
+      return 'button button-quiet';
+    case ButtonLook.TEXT:
+      return 'text-link';
+  }
+}
+
 export function SelectorFace(props: SelectorFaceProps): ReactNode {
   return (
     <>
@@ -271,87 +310,7 @@ export function PendingAvatarTrigger(props: PendingAvatarTriggerProps): ReactNod
   );
 }
 
-export function IconLink(props: IconLinkProps): ReactNode {
-  return (
-    <Tooltip label={props.label}>
-      <a aria-label={props.label} className="icon-action" href={props.href}>
-        <props.icon />
-      </a>
-    </Tooltip>
-  );
-}
-
-export function ButtonContent(props: ButtonContentProps): ReactNode {
-  return (
-    <>
-      {props.icon ? <props.icon /> : null}
-      {props.children}
-      {props.trailingIcon ? <props.trailingIcon /> : null}
-    </>
-  );
-}
-
-export enum ToggleLook {
-  SEGMENT = 'segment',
-  VIEW = 'view',
-}
-
-export function ToggleButton(props: ToggleButtonProps): ReactNode {
-  return (
-    <button
-      aria-pressed={props.isPressed}
-      className="toggle"
-      data-look={props.look}
-      onClick={props.onClick}
-      type="button"
-    >
-      {props.children}
-    </button>
-  );
-}
-
-export function ZoomButton(props: ZoomButtonProps): ReactNode {
-  return (
-    <button
-      aria-label={props.label}
-      className="zoom-button"
-      onClick={() => {
-        props.onClick();
-      }}
-      type="button"
-    >
-      {props.children}
-    </button>
-  );
-}
-
-export function buttonClasses(look: ButtonLook | undefined, size?: ButtonSize): ButtonClasses {
-  return { className: buttonClass(look ?? ButtonLook.SECONDARY), size: size ?? null };
-}
-
-function buttonClass(look: ButtonLook): string {
-  switch (look) {
-    case ButtonLook.DANGER:
-      return 'button button-danger';
-    case ButtonLook.PRIMARY:
-      return 'button';
-    case ButtonLook.SECONDARY:
-      return 'button button-quiet';
-    case ButtonLook.TEXT:
-      return 'text-link';
-  }
-}
-
 export type ButtonClasses = { className: string; size: string | null };
-
-type ChipButtonProps = {
-  badge?: string | null | undefined;
-  children: ReactNode;
-  isActive: boolean;
-  isExpanded: boolean;
-  label?: string | undefined;
-  onClick: () => void;
-};
 
 type PendingClick = { click: () => void; isPending: boolean };
 
@@ -403,12 +362,6 @@ type ButtonProps = {
 
 type IconLinkProps = { href: string; icon: IconComponent; label: string };
 
-type PendingAvatarTriggerProps = { avatarText: string; label: string; onPress: () => void };
-
-type PendingSelectorTriggerProps = { label: string; onPress: () => void };
-
-type SelectorFaceProps = { label: string };
-
 type IconButtonProps = {
   badge?: string | null | undefined;
   icon: IconComponent;
@@ -426,11 +379,10 @@ type ButtonLinkProps = {
   size?: ButtonSize | undefined;
 };
 
-type ToggleButtonProps = {
-  children: ReactNode;
-  isPressed: boolean;
-  look: ToggleLook;
-  onClick: () => void;
-};
-
 type ZoomButtonProps = { children: ReactNode; label: string; onClick: () => void };
+
+type PendingAvatarTriggerProps = { avatarText: string; label: string; onPress: () => void };
+
+type PendingSelectorTriggerProps = { label: string; onPress: () => void };
+
+type SelectorFaceProps = { label: string };

@@ -19,5 +19,5 @@ test('names a panel region by a title that only screen readers hear', () => {
     'reader',
   );
   expect(region.querySelector('.panel-head')).toBeNull();
-  expect(markupProblems(document.body.innerHTML)).toEqual([]);
+  expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

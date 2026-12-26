@@ -1,5 +1,5 @@
 import type { Row } from '#source/adapters/database/database';
-import type { CityPrice, GroupAssumptions } from '#source/application/ports';
+import type { CityPrice, GroupAssumptions } from '#source/application/stored-records';
 import type { Lot, SavedSearch } from '#source/domain/lot';
 import type { RecordReading } from '#source/domain/record-reading';
 import { caixaPhotoUrl } from '#source/adapters/caixa/caixa-format';
@@ -64,7 +64,7 @@ function cityPricesOf(value: unknown): CityPrice[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  const items: readonly unknown[] = value;
+  const items: ReadonlyArray<unknown> = value;
   const prices: CityPrice[] = [];
   for (const item of items) {
     if (typeof item !== 'object' || item == null) {

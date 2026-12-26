@@ -37,7 +37,7 @@ const MAXIMUM_TEXT_LENGTH = textLimits[TextKind.LINE].maximumLength;
 const MAXIMUM_DESCRIPTION_LENGTH = textLimits[TextKind.DESCRIPTION].maximumLength;
 const money = String.raw`R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)`;
 const area = String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*m(?:²|2)`;
-const kindWords: readonly KindWord[] = [
+const kindWords: ReadonlyArray<KindWord> = [
   { kind: PropertyKind.APARTMENT, pattern: /\bapartamento\b/iu },
   { kind: PropertyKind.HOUSE, pattern: /\bcasa\b/iu },
   { kind: PropertyKind.RURAL, pattern: /\b(?:im[óo]vel\s+rural|ch[áa]cara|s[íi]tio|fazenda)\b/iu },
@@ -49,12 +49,12 @@ const kindWords: readonly KindWord[] = [
       /\b(?:vaga\s+(?:de\s+)?garagem|box\s+(?:de\s+)?garagem|vaga\s+de\s+estacionamento)\b/iu,
   },
 ];
-const saleTypeWords: readonly SaleTypeWord[] = [
+const saleTypeWords: ReadonlyArray<SaleTypeWord> = [
   { pattern: /\bleil[ãa]o\s+extrajudicial\b/iu, saleType: SaleType.EXTRAJUDICIAL },
   { pattern: /\b(?:leil[ãa]o\s+judicial|hasta\s+p[úu]blica)\b/iu, saleType: SaleType.JUDICIAL },
   { pattern: /\bvenda\s+direta\b/iu, saleType: SaleType.DIRECT_SALE },
 ];
-const amountPatterns: readonly AmountPattern[] = [
+const amountPatterns: ReadonlyArray<FieldPattern> = [
   {
     field: ListingField.APPRAISAL,
     pattern: new RegExp(String.raw`valor\s+de\s+avalia[çc][ãa]o\s*:?\s*${money}`, 'iu'),
@@ -67,7 +67,7 @@ const amountPatterns: readonly AmountPattern[] = [
     ),
   },
 ];
-const areaPatterns: readonly AmountPattern[] = [
+const areaPatterns: ReadonlyArray<FieldPattern> = [
   {
     field: ListingField.PRIVATE_AREA,
     pattern: new RegExp(
@@ -83,13 +83,13 @@ const areaPatterns: readonly AmountPattern[] = [
     ),
   },
 ];
-const countPatterns: readonly AmountPattern[] = [
+const countPatterns: ReadonlyArray<FieldPattern> = [
   { field: ListingField.BEDROOMS, pattern: /\b(\d{1,2})\s*(?:quartos?|dormit[óo]rios?)\b/iu },
   { field: ListingField.BATHROOMS, pattern: /\b(\d{1,2})\s*banheiros?\b/iu },
   { field: ListingField.PARKING, pattern: /\b(\d{1,2})\s*vagas?\b/iu },
   { field: ListingField.FLOOR, pattern: /\b(\d{1,2})\s*[º°o]\s*andar\b/iu },
 ];
-const textPatterns: readonly AmountPattern[] = [
+const textPatterns: ReadonlyArray<FieldPattern> = [
   { field: ListingField.ADDRESS, pattern: /\bendere[çc]o\s*:\s*([^\n]+)/iu },
   { field: ListingField.NEIGHBORHOOD, pattern: /\bbairro\s*:\s*([^\n,]+)/iu },
   {
@@ -97,100 +97,118 @@ const textPatterns: readonly AmountPattern[] = [
     pattern: /\bmatr[íi]cula\s*(?:n[º°o.]*)?\s*:?\s*([\d.]+[^\n]*)/iu,
   },
 ];
-const descriptionPattern = /\bdescri[çc][ãa]o\s*:\s*([^\n]+)/iu;
+const descriptionPatterns: ReadonlyArray<FieldPattern> = [
+  { field: ListingField.DESCRIPTION, pattern: /\bdescri[çc][ãa]o\s*:\s*([^\n]+)/iu },
+];
 const cityPattern = /\b[Cc]idade\s*:\s*([A-Za-zÀ-ÿ' ]+?)\s*[/-]\s*([A-Z]{2})\b/u;
 const headingCityPattern = /\b([A-ZÀ-Ý][A-ZÀ-Ý' ]{2,})\s*\/\s*([A-Z]{2})\b/u;
-const groundFloorPattern = /\bt[ée]rreo\b/iu;
+const groundFloorPatterns: ReadonlyArray<FieldPattern> = [
+  { field: ListingField.FLOOR, pattern: /\bt[ée]rreo\b/iu },
+];
 
 export function listingSuggestions(text: string): ListingSuggestion[] {
-  const suggestions: ListingSuggestion[] = [];
-  for (const entry of amountPatterns) {
-    const match = entry.pattern.exec(text);
-    const cents = centsOf(match?.[1] ?? '');
-    if (match != null && cents != null) {
-      suggestions.push({ field: entry.field, quote: quoteOf(match[0]), value: cents });
-    }
-  }
-  for (const entry of areaPatterns) {
-    const match = entry.pattern.exec(text);
-    const squareMeters = decimalOf(match?.[1] ?? match?.[2] ?? '');
-    if (match != null && squareMeters != null) {
-      suggestions.push({
-        field: entry.field,
-        quote: quoteOf(match[0]),
-        value: Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER),
-      });
-    }
-  }
-  for (const entry of countPatterns) {
-    const match = entry.pattern.exec(text);
-    if (match != null) {
-      suggestions.push({ field: entry.field, quote: quoteOf(match[0]), value: Number(match[1]) });
-    }
-  }
-  const groundFloor = groundFloorPattern.exec(text);
-  if (groundFloor != null && !suggestions.some((entry) => entry.field === ListingField.FLOOR)) {
-    suggestions.push({ field: ListingField.FLOOR, quote: quoteOf(groundFloor[0]), value: 0 });
-  }
-  suggestions.push(...wordSuggestions(text), ...placeSuggestions(text));
-  return suggestions;
+  const amounts = [
+    patternSuggestions(amountPatterns, text, centsOf),
+    patternSuggestions(areaPatterns, text, squareDecimetersOf),
+    patternSuggestions(countPatterns, text, Number),
+  ].flat();
+  const hasFloor = amounts.some((entry) => entry.field === ListingField.FLOOR);
+  return [
+    amounts,
+    hasFloor ? [] : patternSuggestions(groundFloorPatterns, text, () => 0),
+    kindSuggestions(text),
+    saleTypeSuggestions(text),
+    patternSuggestions(textPatterns, text, lineOf),
+    patternSuggestions(descriptionPatterns, text, descriptionOf),
+    citySuggestions(text),
+  ].flat();
 }
 
-function wordSuggestions(text: string): ListingSuggestion[] {
+function patternSuggestions(
+  patterns: ReadonlyArray<FieldPattern>,
+  text: string,
+  valueOf: (captured: string) => number | string | null,
+): ListingSuggestion[] {
   const suggestions: ListingSuggestion[] = [];
-  const kind = kindWords
-    .map((entry) => ({ entry, match: entry.pattern.exec(text) }))
-    .filter((found) => found.match != null)
-    .toSorted((one, other) => (one.match?.index ?? 0) - (other.match?.index ?? 0))
-    .at(0);
-  if (kind?.match != null) {
-    suggestions.push({
-      field: ListingField.KIND,
-      quote: quoteOf(kind.match[0]),
-      value: kind.entry.kind,
-    });
-  }
-  for (const entry of saleTypeWords) {
-    const match = entry.pattern.exec(text);
-    if (match != null) {
-      suggestions.push({
-        field: ListingField.SALE_TYPE,
-        quote: quoteOf(match[0]),
-        value: entry.saleType,
-      });
-      break;
+  for (const { field, pattern } of patterns) {
+    const match = pattern.exec(text);
+    if (match == null) {
+      continue;
     }
+    const [quote, ...groups] = match;
+    const value = valueOf(capturedIn(groups));
+    if (value == null) {
+      continue;
+    }
+    suggestions.push({ field, quote: quoteOf(quote), value });
   }
   return suggestions;
 }
 
-function placeSuggestions(text: string): ListingSuggestion[] {
-  const suggestions: ListingSuggestion[] = [];
-  for (const entry of textPatterns) {
-    const match = entry.pattern.exec(text);
-    const value = (match?.[1] ?? '').trim().slice(0, MAXIMUM_TEXT_LENGTH);
-    if (match != null && value.length > 0) {
-      suggestions.push({ field: entry.field, quote: quoteOf(match[0]), value });
+function capturedIn(groups: ReadonlyArray<string | undefined>): string {
+  return groups.find((group) => group != null) ?? '';
+}
+
+function kindSuggestions(text: string): ListingSuggestion[] {
+  const found: FoundWord[] = [];
+  for (const { kind, pattern } of kindWords) {
+    const match = pattern.exec(text);
+    if (match == null) {
+      continue;
     }
+    const [quote] = match;
+    found.push({ index: match.index, quote, value: kind });
   }
-  const description = descriptionPattern.exec(text);
-  if (description != null) {
-    const [quote, value = ''] = description;
-    suggestions.push({
-      field: ListingField.DESCRIPTION,
-      quote: quoteOf(quote),
-      value: value.trim().slice(0, MAXIMUM_DESCRIPTION_LENGTH),
-    });
+  return firstWord(
+    ListingField.KIND,
+    found.toSorted((one, other) => one.index - other.index),
+  );
+}
+
+function saleTypeSuggestions(text: string): ListingSuggestion[] {
+  const found: FoundWord[] = [];
+  for (const { pattern, saleType } of saleTypeWords) {
+    const match = pattern.exec(text);
+    if (match == null) {
+      continue;
+    }
+    const [quote] = match;
+    found.push({ index: match.index, quote, value: saleType });
   }
+  return firstWord(ListingField.SALE_TYPE, found);
+}
+
+function firstWord(field: ListingField, found: ReadonlyArray<FoundWord>): ListingSuggestion[] {
+  const [first] = found;
+  return first == null ? [] : [{ field, quote: quoteOf(first.quote), value: first.value }];
+}
+
+function citySuggestions(text: string): ListingSuggestion[] {
   const city = cityPattern.exec(text) ?? headingCityPattern.exec(text);
-  if (city != null) {
-    const [quote, name = '', state = ''] = city;
-    suggestions.push(
-      { field: ListingField.CITY, quote: quoteOf(quote), value: titleCase(name.trim()) },
-      { field: ListingField.STATE, quote: quoteOf(quote), value: state },
-    );
+  if (city == null) {
+    return [];
   }
-  return suggestions;
+  const [quote, name = '', state = ''] = city;
+  return [
+    { field: ListingField.CITY, quote: quoteOf(quote), value: titleCase(name.trim()) },
+    { field: ListingField.STATE, quote: quoteOf(quote), value: state },
+  ];
+}
+
+function lineOf(text: string): string | null {
+  const line = text.trim().slice(0, MAXIMUM_TEXT_LENGTH);
+  return line.length === 0 ? null : line;
+}
+
+function descriptionOf(text: string): string {
+  return text.trim().slice(0, MAXIMUM_DESCRIPTION_LENGTH);
+}
+
+function squareDecimetersOf(text: string): number | null {
+  const squareMeters = decimalOf(text);
+  return squareMeters == null
+    ? null
+    : Math.round(squareMeters * SQUARE_DECIMETERS_PER_SQUARE_METER);
 }
 
 function centsOf(text: string): number | null {
@@ -229,7 +247,9 @@ export const listingSuggestionSchema = object({
   value: union([string(), number()]),
 });
 
-type AmountPattern = { field: ListingField; pattern: RegExp };
+type FieldPattern = { field: ListingField; pattern: RegExp };
+
+type FoundWord = { index: number; quote: string; value: PropertyKind | SaleType };
 
 type KindWord = { kind: PropertyKind; pattern: RegExp };
 

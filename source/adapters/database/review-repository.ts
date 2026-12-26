@@ -1,5 +1,6 @@
 import type { Database, Row } from '#source/adapters/database/database';
-import type { ReviewRepository, StoredReview } from '#source/application/ports';
+import type { ReviewRepository } from '#source/application/ports';
+import type { StoredReview } from '#source/application/stored-records';
 import {
   enumColumn,
   enumMember,
@@ -12,7 +13,7 @@ import { allReviewSubjects, Profession } from '#source/domain/review';
 
 export function reviewRepository(database: Database): ReviewRepository {
   return {
-    add: async (opportunityId, stored, stamp) => {
+    add: async (opportunityId, stored, stamp): Promise<void> => {
       const { review } = stored;
       await database
         .prepare(
@@ -34,7 +35,7 @@ export function reviewRepository(database: Database): ReviewRepository {
         )
         .run();
     },
-    forGroup: async (groupId) => {
+    forGroup: async (groupId): Promise<ReadonlyMap<string, ReadonlyArray<StoredReview>>> => {
       const { results } = await database
         .prepare(
           `SELECT professional_reviews.*, people.display_name FROM professional_reviews JOIN people ON people.id = professional_reviews.created_by WHERE opportunity_id IN (${GROUP_OPPORTUNITIES}) ORDER BY professional_reviews.created_at, professional_reviews.id`,
@@ -43,7 +44,7 @@ export function reviewRepository(database: Database): ReviewRepository {
         .all();
       return groupedBy(results, 'opportunity_id', (row) => reviewFrom(row));
     },
-    forOpportunity: async (opportunityId) => {
+    forOpportunity: async (opportunityId): Promise<ReadonlyArray<StoredReview>> => {
       const { results } = await database
         .prepare(
           'SELECT professional_reviews.*, people.display_name FROM professional_reviews JOIN people ON people.id = professional_reviews.created_by WHERE opportunity_id = ? ORDER BY professional_reviews.created_at, professional_reviews.id',

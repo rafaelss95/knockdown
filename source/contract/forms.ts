@@ -19,9 +19,10 @@ enum CheckType {
   MINIMUM_LENGTH = 'min_length',
 }
 
+const textSchema = nullish(string(), EMPTY_TEXT);
 export const groupNameForm = object({
   name: pipe(
-    nullish(string(), EMPTY_TEXT),
+    textSchema,
     trim(),
     minLength(MINIMUM_TEXT_LENGTH, GroupSettingsProblem.NAME),
     maxLength(maximumGroupNameLength, GroupSettingsProblem.NAME),
@@ -30,7 +31,7 @@ export const groupNameForm = object({
 
 export const memberForm = object({
   email: pipe(
-    nullish(string(), EMPTY_TEXT),
+    textSchema,
     trim(),
     minLength(MINIMUM_TEXT_LENGTH, EMAIL_PROBLEM),
     maxLength(textLimits[TextKind.EMAIL].maximumLength, EMAIL_PROBLEM),
@@ -38,7 +39,7 @@ export const memberForm = object({
   ),
 });
 
-export function formFields(form: FormSchema): readonly FormField[] {
+export function formFields(form: FormSchema): ReadonlyArray<FormField> {
   return Object.entries(form.entries).map(([name, entry]) => {
     const checks = checksOf(entry);
     return {
@@ -68,11 +69,11 @@ export function formValues<Form extends FormSchema>(
   return values;
 }
 
-function checksOf(entry: object): readonly Check[] {
+function checksOf(entry: object): ReadonlyArray<Check> {
   if (!('pipe' in entry) || !Array.isArray(entry.pipe)) {
     return [];
   }
-  const pipeEntries: readonly unknown[] = entry.pipe;
+  const pipeEntries: ReadonlyArray<unknown> = entry.pipe;
   const checks: Check[] = [];
   for (const item of pipeEntries) {
     if (typeof item !== 'object' || item == null || !('type' in item)) {
@@ -86,7 +87,7 @@ function checksOf(entry: object): readonly Check[] {
   return checks;
 }
 
-function maximumLengthIn(name: string, checks: readonly Check[]): number {
+function maximumLengthIn(name: string, checks: ReadonlyArray<Check>): number {
   for (const check of checks) {
     if (check.type === CheckType.MAXIMUM_LENGTH && typeof check.requirement === 'number') {
       return check.requirement;

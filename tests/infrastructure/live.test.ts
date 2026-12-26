@@ -25,9 +25,9 @@ function recordingHubs(): RecordingHubs {
   const reached: string[] = [];
   const hubs: HubNamespace = {
     get: (identifier) => ({
-      fetch: async () => {
+      fetch: (): Promise<Response> => {
         reached.push(identifier.toString());
-        return new Response(null, { status: SWITCHING_STATUS });
+        return Promise.resolve(new Response(null, { status: SWITCHING_STATUS }));
       },
     }),
     idFromName: (name) => ({ toString: () => name }),
@@ -59,11 +59,10 @@ test('tells the other members of the groups when someone changes something', asy
     hubs,
     dependencies(environment),
   );
-  expect(reached).toEqual([partnerId]);
+  expect(reached).toStrictEqual([partnerId]);
   reached.length = 0;
   await announceToEveryone(hubs, dependencies(environment));
-  const byText = (one = '', other = ''): number => one.localeCompare(other);
-  expect(reached.toSorted(byText)).toEqual([ownerId, partnerId].toSorted(byText));
+  expect(reached.toSorted(byText)).toStrictEqual([ownerId, partnerId].toSorted(byText));
 });
 
 test('opens the live socket of the signed-in person only', async () => {
@@ -78,7 +77,7 @@ test('opens the live socket of the signed-in person only', async () => {
   expect(refused.status).toBe(HttpResponseStatus.UNAUTHORIZED);
   const opened = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, built);
   expect(opened.status).toBe(SWITCHING_STATUS);
-  expect(reached).toEqual([personIds[0]]);
+  expect(reached).toStrictEqual([personIds[0]]);
   const unbound = await openLiveSocket(new Request(LIVE_URL, upgrade), undefined, built);
   expect(unbound.status).toBe(HttpResponseStatus.MISSING);
 });
@@ -87,7 +86,7 @@ test('announces after a change that worked and not after a reading', async () =>
   const { hubs } = recordingHubs();
   const { environment } = await seededEnvironment(hubs);
   const waited: Promise<unknown>[] = [];
-  const context = { waitUntil: (promise: Promise<unknown>) => waited.push(promise) };
+  const context = { waitUntil: (promise: Promise<unknown>): number => waited.push(promise) };
   await worker.fetch(new Request('http://localhost/api/groups'), environment, context);
   expect(waited).toHaveLength(0);
   await worker.fetch(
@@ -109,8 +108,6 @@ test('announces after a change that worked and not after a reading', async () =>
 });
 
 test('announces no request that changes nothing for the other members', () => {
-  const isPostAnnounced = (path: string): boolean =>
-    isAnnounced(new Request(`http://localhost${path}`, { method: 'POST' }));
   expect(isPostAnnounced('/api/opportunities/lot/group-simulation')).toBe(false);
   expect(isPostAnnounced('/api/notifications/read')).toBe(false);
   expect(isPostAnnounced('/api/notifications/1/read')).toBe(false);
@@ -121,39 +118,45 @@ test('sends a change to every socket of the hub', async () => {
   const sent: string[] = [];
   const sockets: HubSocket[] = [
     {
-      send: (message) => {
+      send: (message): void => {
         sent.push(`first ${message}`);
       },
     },
     {
-      send: (message) => {
+      send: (message): void => {
         sent.push(`second ${message}`);
       },
     },
   ];
-  const hub = new LiveHub({ acceptWebSocket: noop, getWebSockets: () => sockets });
+  const hub = new LiveHub({
+    acceptWebSocket: noop,
+    getWebSockets: (): ReadonlyArray<HubSocket> => sockets,
+  });
   const answer = await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
   expect(answer.status).toBe(HttpResponseStatus.EMPTY);
-  expect(sent).toEqual(['first changed', 'second changed']);
+  expect(sent).toStrictEqual(['first changed', 'second changed']);
 });
 
 test('goes on to the next socket when one cannot take the change', async () => {
   const sent: string[] = [];
   const sockets: HubSocket[] = [
     {
-      send: () => {
+      send: (): void => {
         throw new TypeError('closed');
       },
     },
     {
-      send: (message) => {
+      send: (message): void => {
         sent.push(message);
       },
     },
   ];
-  const hub = new LiveHub({ acceptWebSocket: noop, getWebSockets: () => sockets });
+  const hub = new LiveHub({
+    acceptWebSocket: noop,
+    getWebSockets: (): ReadonlyArray<HubSocket> => sockets,
+  });
   await hub.fetch(new Request('https://live.knockdown/changed', { method: 'POST' }));
-  expect(sent).toEqual(['changed']);
+  expect(sent).toStrictEqual(['changed']);
 });
 
 test('refuses a live socket opened from another site', async () => {
@@ -165,9 +168,17 @@ test('refuses a live socket opened from another site', async () => {
     dependencies(environment),
   );
   expect(answer.status).toBe(HttpResponseStatus.FORBIDDEN);
-  expect(reached).toEqual([]);
+  expect(reached).toStrictEqual([]);
 });
+
+function byText(one = '', other = ''): number {
+  return one.localeCompare(other);
+}
+
+function isPostAnnounced(path: string): boolean {
+  return isAnnounced(new Request(`http://localhost${path}`, { method: 'POST' }));
+}
 
 type RecordingHubs = { hubs: HubNamespace; reached: string[] };
 
-type SeededEnvironment = { environment: Environment; personIds: readonly string[] };
+type SeededEnvironment = { environment: Environment; personIds: ReadonlyArray<string> };

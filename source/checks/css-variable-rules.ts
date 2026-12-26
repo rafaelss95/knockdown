@@ -10,7 +10,7 @@ const usagePattern = /var\(\s*(--[a-z0-9-]+)/giu;
 const namedAfterTokenPattern = /--[a-z0-9-]*token[a-z0-9-]*\s*:/iu;
 const radiusWithoutPrefixPattern = /--(?!radius-)[a-z0-9-]*radius[a-z0-9-]*\s*:/iu;
 
-export function cssVariableProblems(root: string): readonly string[] {
+export function cssVariableProblems(root: string): ReadonlyArray<string> {
   const sources = styleSources(root);
   const declared = new Set<string>();
   for (const source of sources) {
@@ -34,7 +34,7 @@ export function cssVariableProblems(root: string): readonly string[] {
   return problems;
 }
 
-export function customPropertyNameProblems(root: string): readonly string[] {
+export function customPropertyNameProblems(root: string): ReadonlyArray<string> {
   const style = clientStyleText(root);
   if (namedAfterTokenPattern.test(style)) {
     return ["The style sheets must not declare custom properties whose names contain 'token'"];
@@ -45,7 +45,7 @@ export function customPropertyNameProblems(root: string): readonly string[] {
   return [];
 }
 
-function styleSources(root: string): readonly StyleSource[] {
+function styleSources(root: string): ReadonlyArray<StyleSource> {
   const sources: StyleSource[] = [];
   for (const filePath of listFiles(root)) {
     const text = readFileSync(filePath, 'utf8');

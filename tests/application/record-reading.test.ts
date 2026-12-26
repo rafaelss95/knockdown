@@ -46,7 +46,7 @@ test('saves the reading, flags the risk, and adds the contract balance as a cost
     source: 'Edital',
   });
   expect(after.analysis.judgment.verdict).toBe(Verdict.AT_RISK);
-  expect(after.analysis.recordAlerts.map((entry) => entry.alert)).toEqual([
+  expect(after.analysis.recordAlerts.map((entry) => entry.alert)).toStrictEqual([
     RecordAlert.RIGHTS,
     RecordAlert.DEBTOR_NOTICES_UNKNOWN,
   ]);

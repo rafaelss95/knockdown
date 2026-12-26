@@ -14,7 +14,7 @@ export async function lookUpPostalCode(digits: string): Promise<PostalAddress | 
   }
 }
 
-export async function loadCities(state: string): Promise<readonly string[]> {
+export async function loadCities(state: string): Promise<ReadonlyArray<string>> {
   try {
     const view = await callApi(endpoints.cities, { body: null, parameters: { state } });
     return view.cities;
@@ -26,7 +26,7 @@ export async function loadCities(state: string): Promise<readonly string[]> {
 export async function loadNeighborhoods(
   groupId: string,
   place: NeighborhoodPlace,
-): Promise<readonly string[]> {
+): Promise<ReadonlyArray<string>> {
   try {
     const view = await callApi(endpoints.neighborhoods, {
       body: null,

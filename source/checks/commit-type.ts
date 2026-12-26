@@ -11,12 +11,12 @@ enum CommitType {
   TEST = 'test',
 }
 
-export function commitTypeTokens(): readonly string[] {
+export function commitTypeTokens(): ReadonlyArray<string> {
   return Object.values(CommitType);
 }
 
 export function isConventionalCommitSubject(subject: string): boolean {
   const tokens = commitTypeTokens().join('|');
-  const pattern = new RegExp(`^(?:${tokens})(?:\\([a-z0-9-]+\\))?!?: .+`);
+  const pattern = new RegExp(`^(?:${tokens})(?:\\([a-z0-9-]+\\))?!?: .+`, 'u');
   return pattern.test(subject);
 }

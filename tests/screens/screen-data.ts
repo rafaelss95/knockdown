@@ -1,4 +1,5 @@
-import type { Opportunity, Person, Ports } from '#source/application/ports';
+import type { Ports } from '#source/application/ports';
+import type { Opportunity, Person } from '#source/application/stored-records';
 import type { Lot } from '#source/domain/lot';
 import type { TrioGroup } from '#tests/support/lot-setup';
 import { recordBid } from '#source/application/bids';
@@ -51,7 +52,11 @@ const propertyKinds = Object.values(PropertyKind);
 export async function recordScreenData(ports: Ports): Promise<ScreenData> {
   const trio = await trioGroup(ports);
   const { group, owner, partner } = trio;
-  await importLots(ports, owner, group.id, screenLots(), 'list.csv', REJECTED_ROW_COUNT);
+  await importLots(ports, owner, group.id, {
+    lots: screenLots(),
+    origin: 'list.csv',
+    rejectedRowCount: REJECTED_ROW_COUNT,
+  });
   const [first, second, third, fourth, fifth, sixth] = await ports.opportunities.forGroup(group.id);
   if (
     first == null ||
@@ -68,17 +73,20 @@ export async function recordScreenData(ports: Ports): Promise<ScreenData> {
   }
   await recordAnalysis(trio, first.id);
   await recordDecisions(trio, first.id);
-  await recordBid(ports, partner, second.id, BID_IN_CENTS, BidProgressStatus.PLACED);
-  await moveCard(ports, partner, third.id, FunnelColumn.DILIGENCE, fakeSource());
-  await moveCard(ports, partner, fourth.id, FunnelColumn.DISCARDED, fakeSource());
-  await moveCard(ports, partner, fifth.id, FunnelColumn.IN_ANALYSIS, '');
+  await recordBid(ports, partner, second.id, {
+    amountInCents: BID_IN_CENTS,
+    progressStatus: BidProgressStatus.PLACED,
+  });
+  await moveCard(ports, partner, third.id, { reason: fakeSource(), to: FunnelColumn.DILIGENCE });
+  await moveCard(ports, partner, fourth.id, { reason: fakeSource(), to: FunnelColumn.DISCARDED });
+  await moveCard(ports, partner, fifth.id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
   await archiveLots(ports, owner, group.id, [sixth.id]);
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await inviteToOtherGroup(ports, owner.email);
   return { groupId: group.id, opportunityId: first.id, ownerEmail: owner.email };
 }
 
-function screenLots(): readonly Lot[] {
+function screenLots(): ReadonlyArray<Lot> {
   return fakeAddresses(LOT_COUNT).map((address, index) =>
     sampleLot({
       address,
@@ -103,7 +111,7 @@ async function saveNumbers(ports: Ports, owner: Person, opportunity: Opportunity
 async function recordAnalysis(trio: TrioGroup, opportunityId: string): Promise<void> {
   const { owner, partner, ports } = trio;
   const today = calendarDateOf(ports.clock());
-  await saveCostLine(ports, owner, opportunityId, aggregateLine(), null);
+  await saveCostLine(ports, owner, opportunityId, { costLineId: null, line: aggregateLine() });
   await saveSaleTerms(ports, owner, opportunityId, {
     auctioneer: fakeCompany(),
     commissionRule: fakeSource(),
@@ -154,13 +162,22 @@ async function recordDecisions(trio: TrioGroup, opportunityId: string): Promise<
     await joinDeal(ports, person, opportunityId);
     await updateDealMember(ports, owner, opportunityId, { ...member, personId: person.id });
   }
-  await castVote(ports, partner, opportunityId, DecisionSubject.TRIAGE, VoteChoice.FOR);
-  await castVote(ports, third, opportunityId, DecisionSubject.TRIAGE, VoteChoice.AGAINST);
-  await castVote(ports, partner, opportunityId, DecisionSubject.ENTER_AUCTION, VoteChoice.FOR);
-  await recordBid(ports, owner, opportunityId, BID_IN_CENTS, BidProgressStatus.PLANNED, {
-    depositInCents: 500_000,
-    paymentMethod: PaymentMethod.CASH,
-    stageNumber: 1,
+  await castVote(ports, partner, opportunityId, {
+    choice: VoteChoice.FOR,
+    subject: DecisionSubject.TRIAGE,
+  });
+  await castVote(ports, third, opportunityId, {
+    choice: VoteChoice.AGAINST,
+    subject: DecisionSubject.TRIAGE,
+  });
+  await castVote(ports, partner, opportunityId, {
+    choice: VoteChoice.FOR,
+    subject: DecisionSubject.ENTER_AUCTION,
+  });
+  await recordBid(ports, owner, opportunityId, {
+    amountInCents: BID_IN_CENTS,
+    progressStatus: BidProgressStatus.PLANNED,
+    terms: { depositInCents: 500_000, paymentMethod: PaymentMethod.CASH, stageNumber: 1 },
   });
 }
 

@@ -28,7 +28,7 @@ const lotsShape: SkeletonShape = {
 };
 const funnelShape: SkeletonShape = { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE };
 const readingShape: SkeletonShape = { columnCount: 1, rowCount: 6, variant: SkeletonVariant.FORM };
-const routeShapes: readonly RouteShape[] = [
+const routeShapes: ReadonlyArray<RouteShape> = [
   { path: '/', shape: { columnCount: 4, rowCount: 5, variant: SkeletonVariant.TABLE } },
   { path: '/groups', shape: { columnCount: 1, rowCount: 3, variant: SkeletonVariant.TABLE } },
   { listScreen: ListScreen.LOTS, path: '/groups/:groupId', shape: lotsShape },
@@ -56,86 +56,75 @@ const routeShapes: readonly RouteShape[] = [
   { path: '/terms', shape: readingShape },
   { path: '/vocabulary', shape: readingShape },
 ];
-const ArchivedRedirect = lazy(async () =>
-  import('#source/client/features/lots/archived-redirect').then((module) => ({
-    default: module.ArchivedRedirect,
-  })),
-);
-const BidsScreen = lazy(async () =>
-  import('#source/client/features/bids/bids-screen').then((module) => ({
-    default: module.BidsScreen,
-  })),
-);
-const GroupsScreen = lazy(async () =>
-  import('#source/client/features/groups/groups-screen').then((module) => ({
-    default: module.GroupsScreen,
-  })),
-);
-const HomeScreen = lazy(async () =>
-  import('#source/client/features/home/home-screen').then((module) => ({
-    default: module.HomeScreen,
-  })),
-);
-const ImportScreen = lazy(async () =>
-  import('#source/client/features/imports/imports-screen').then((module) => ({
-    default: module.ImportScreen,
-  })),
-);
-const DossierScreen = lazy(async () =>
-  import('#source/client/features/lot/dossier-screen').then((module) => ({
-    default: module.DossierScreen,
-  })),
-);
-const EditLotRedirect = lazy(async () =>
-  import('#source/client/features/lot/edit-lot-redirect').then((module) => ({
-    default: module.EditLotRedirect,
-  })),
-);
-const GroupSimulationScreen = lazy(async () =>
-  import('#source/client/features/lot/group-simulation-screen').then((module) => ({
-    default: module.GroupSimulationScreen,
-  })),
-);
-const LotScreen = lazy(async () =>
-  import('#source/client/features/lot/lot-screen').then((module) => ({
-    default: module.LotScreen,
-  })),
-);
-const GroupLotsScreen = lazy(async () =>
-  import('#source/client/features/lots/lots-screen').then((module) => ({
-    default: module.GroupLotsScreen,
-  })),
-);
-const MembersScreen = lazy(async () =>
-  import('#source/client/features/members/members-screen').then((module) => ({
-    default: module.MembersScreen,
-  })),
-);
-const OnboardingScreen = lazy(async () =>
-  import('#source/client/features/onboarding/onboarding-screen').then((module) => ({
-    default: module.OnboardingScreen,
-  })),
-);
-const FunnelScreen = lazy(async () =>
-  import('#source/client/features/funnel/funnel-screen').then((module) => ({
-    default: module.FunnelScreen,
-  })),
-);
-const AccountDeletionScreen = lazy(async () =>
-  import('#source/client/features/account/account-deletion-screen').then((module) => ({
-    default: module.AccountDeletionScreen,
-  })),
-);
-const TermsScreen = lazy(async () =>
-  import('#source/client/features/terms/terms-screen').then((module) => ({
-    default: module.TermsScreen,
-  })),
-);
-const VocabularyScreen = lazy(async () =>
-  import('#source/client/features/vocabulary/vocabulary-screen').then((module) => ({
-    default: module.VocabularyScreen,
-  })),
-);
+const ArchivedRedirect = lazy(async () => {
+  const { ArchivedRedirect: shown } =
+    await import('#source/client/features/lots/archived-redirect');
+  return { default: shown };
+});
+const BidsScreen = lazy(async () => {
+  const { BidsScreen: shown } = await import('#source/client/features/bids/bids-screen');
+  return { default: shown };
+});
+const GroupsScreen = lazy(async () => {
+  const { GroupsScreen: shown } = await import('#source/client/features/groups/groups-screen');
+  return { default: shown };
+});
+const HomeScreen = lazy(async () => {
+  const { HomeScreen: shown } = await import('#source/client/features/home/home-screen');
+  return { default: shown };
+});
+const ImportScreen = lazy(async () => {
+  const { ImportScreen: shown } = await import('#source/client/features/imports/imports-screen');
+  return { default: shown };
+});
+const DossierScreen = lazy(async () => {
+  const { DossierScreen: shown } = await import('#source/client/features/lot/dossier-screen');
+  return { default: shown };
+});
+const EditLotRedirect = lazy(async () => {
+  const { EditLotRedirect: shown } = await import('#source/client/features/lot/edit-lot-redirect');
+  return { default: shown };
+});
+const GroupSimulationScreen = lazy(async () => {
+  const { GroupSimulationScreen: shown } =
+    await import('#source/client/features/lot/group-simulation-screen');
+  return { default: shown };
+});
+const LotScreen = lazy(async () => {
+  const { LotScreen: shown } = await import('#source/client/features/lot/lot-screen');
+  return { default: shown };
+});
+const GroupLotsScreen = lazy(async () => {
+  const { GroupLotsScreen: shown } = await import('#source/client/features/lots/lots-screen');
+  return { default: shown };
+});
+const MembersScreen = lazy(async () => {
+  const { MembersScreen: shown } = await import('#source/client/features/members/members-screen');
+  return { default: shown };
+});
+const OnboardingScreen = lazy(async () => {
+  const { OnboardingScreen: shown } =
+    await import('#source/client/features/onboarding/onboarding-screen');
+  return { default: shown };
+});
+const FunnelScreen = lazy(async () => {
+  const { FunnelScreen: shown } = await import('#source/client/features/funnel/funnel-screen');
+  return { default: shown };
+});
+const AccountDeletionScreen = lazy(async () => {
+  const { AccountDeletionScreen: shown } =
+    await import('#source/client/features/account/account-deletion-screen');
+  return { default: shown };
+});
+const TermsScreen = lazy(async () => {
+  const { TermsScreen: shown } = await import('#source/client/features/terms/terms-screen');
+  return { default: shown };
+});
+const VocabularyScreen = lazy(async () => {
+  const { VocabularyScreen: shown } =
+    await import('#source/client/features/vocabulary/vocabulary-screen');
+  return { default: shown };
+});
 
 function LoadingScreen(): ReactNode {
   usePendingWork(true);

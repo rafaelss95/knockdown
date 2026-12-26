@@ -30,12 +30,7 @@ import { voteRepository } from '#source/adapters/database/vote-repository';
 
 export function databasePorts(
   database: Database,
-  clock: Clock,
-  identifiers: IdentifierSource,
-  notifier: Notifier,
-  listProbe: ListProbe,
-  listingPages: ListingPages,
-  places: PlaceLookup,
+  { clock, identifiers, listProbe, listingPages, notifier, places }: OutsidePorts,
 ): Ports {
   const gathered = gatheredDatabase(database);
   return {
@@ -65,3 +60,12 @@ export function databasePorts(
     votes: voteRepository(gathered),
   };
 }
+
+type OutsidePorts = {
+  clock: Clock;
+  identifiers: IdentifierSource;
+  listProbe: ListProbe;
+  listingPages: ListingPages;
+  notifier: Notifier;
+  places: PlaceLookup;
+};

@@ -41,10 +41,10 @@ test('accepts a restore between the counts before and after the export, and name
     ['activities', LATER_ACTIVITY_COUNT],
     ['people', PEOPLE_COUNT],
   ]);
-  expect(restoreProblems({ after, before, restored: after })).toEqual([]);
+  expect(restoreProblems({ after, before, restored: after })).toStrictEqual([]);
   expect(
     restoreProblems({ after, before, restored: new Map([['activities', ACTIVITY_COUNT]]) }),
-  ).toEqual(['people is missing from the restored database']);
+  ).toStrictEqual(['people is missing from the restored database']);
   expect(
     restoreProblems({
       after,
@@ -54,7 +54,7 @@ test('accepts a restore between the counts before and after the export, and name
         ['people', PEOPLE_COUNT - 1],
       ]),
     }),
-  ).toEqual([
+  ).toStrictEqual([
     `people has ${String(PEOPLE_COUNT - 1)} rows restored, outside the ${String(PEOPLE_COUNT)} to ${String(PEOPLE_COUNT)} production had`,
   ]);
 });

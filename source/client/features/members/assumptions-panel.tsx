@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { SettingsPartProps } from '#source/client/features/members/members-panel';
 import type { AssumptionsRequest, SettingsView } from '#source/contract/api';
 import type { CityPrice } from '#source/contract/shared';
 import { saveAssumptions, settleFunnel } from '#source/client/api/groups';
@@ -36,7 +37,7 @@ enum AssumptionUnit {
   PERCENT = 'percent',
 }
 
-const assumptionFields: readonly AssumptionField[] = [
+const assumptionFields: ReadonlyArray<AssumptionField> = [
   {
     label: screenCopy.verdict.targetReturn,
     name: 'targetReturnInBasisPoints',
@@ -109,76 +110,11 @@ const assumptionFields: readonly AssumptionField[] = [
 
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
-  const action = useViewAction<SettingsView>(props.onView);
-  const submit = async (form: FormData): Promise<boolean> => {
-    const values: AssumptionsRequest = { ...saved };
-    for (const field of assumptionFields) {
-      values[field.name] = typedAssumption(form, field);
-    }
-    const request: AssumptionsRequest = { ...values, cityPrices: typedCityPrices(form) };
-    const isSaved = await action.run(async () => saveAssumptions(props.groupId, request));
-    if (isSaved) {
-      await settleFunnel(props.groupId);
-    }
-    return isSaved;
-  };
   return (
     <Panel
       action={
         props.view.isAdmin ? (
-          <FormDialog
-            doneText={screenCopy.assumption.saved}
-            isSaving={action.isSaving()}
-            onSubmit={submit}
-            problems={action.problems()}
-            route={AdminAction.ASSUMPTIONS}
-            title={screenCopy.assumption.edit}
-            triggerIcon={PenIcon}
-            triggerLabel={screenCopy.assumption.edit}
-            triggerSize={ButtonSize.SMALL}
-          >
-            <FieldRow>
-              {assumptionFields.map((field) => (
-                <AssumptionInput
-                  defaultValue={assumptionText(saved[field.name], field.unit)}
-                  key={field.name}
-                  label={field.label}
-                  name={field.name}
-                  placeholder={defaultText(field) ?? undefined}
-                  unit={field.unit}
-                />
-              ))}
-            </FieldRow>
-            <Fieldset legend={screenCopy.assumption.cityPrices}>
-              {[...saved.cityPrices, null].map((price) => (
-                <FieldRow key={contentKey(price)}>
-                  <TextField
-                    defaultValue={price?.city ?? ''}
-                    label={screenCopy.address.city}
-                    maximumLength={textLimits[TextKind.LINE].maximumLength}
-                    name="pricedCity"
-                  />
-                  <TextField
-                    defaultValue={price?.state ?? ''}
-                    label={screenCopy.address.state}
-                    maximumLength={textLimits[TextKind.STATE].maximumLength}
-                    name="pricedState"
-                  />
-                  <TextField
-                    defaultValue={price?.neighborhood ?? ''}
-                    label={screenCopy.address.neighborhood}
-                    maximumLength={textLimits[TextKind.LINE].maximumLength}
-                    name="pricedNeighborhood"
-                  />
-                  <MoneyField
-                    defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
-                    label={copy.common.pricePerSquareMeter}
-                    name="cityPricePerSquareMeter"
-                  />
-                </FieldRow>
-              ))}
-            </Fieldset>
-          </FormDialog>
+          <AssumptionsForm groupId={props.groupId} onView={props.onView} view={props.view} />
         ) : null
       }
       look={PanelLook.PLAIN}
@@ -278,6 +214,90 @@ function AssumptionInput(props: AssumptionInputProps): ReactNode {
   }
 }
 
+function AssumptionFields({ saved }: AssumptionFieldsProps): ReactNode {
+  return (
+    <FieldRow>
+      {assumptionFields.map((field) => (
+        <AssumptionInput
+          defaultValue={assumptionText(saved[field.name], field.unit)}
+          key={field.name}
+          label={field.label}
+          name={field.name}
+          placeholder={defaultText(field) ?? undefined}
+          unit={field.unit}
+        />
+      ))}
+    </FieldRow>
+  );
+}
+
+function CityPriceFields({ cityPrices }: CityPriceFieldsProps): ReactNode {
+  return (
+    <Fieldset legend={screenCopy.assumption.cityPrices}>
+      {[...cityPrices, null].map((price) => (
+        <FieldRow key={contentKey(price)}>
+          <TextField
+            defaultValue={price?.city ?? ''}
+            label={screenCopy.address.city}
+            maximumLength={textLimits[TextKind.LINE].maximumLength}
+            name="pricedCity"
+          />
+          <TextField
+            defaultValue={price?.state ?? ''}
+            label={screenCopy.address.state}
+            maximumLength={textLimits[TextKind.STATE].maximumLength}
+            name="pricedState"
+          />
+          <TextField
+            defaultValue={price?.neighborhood ?? ''}
+            label={screenCopy.address.neighborhood}
+            maximumLength={textLimits[TextKind.LINE].maximumLength}
+            name="pricedNeighborhood"
+          />
+          <MoneyField
+            defaultValue={centsToField(price?.pricePerSquareMeterInCents ?? null)}
+            label={copy.common.pricePerSquareMeter}
+            name="cityPricePerSquareMeter"
+          />
+        </FieldRow>
+      ))}
+    </Fieldset>
+  );
+}
+
+function AssumptionsForm(props: SettingsPartProps): ReactNode {
+  const saved = props.view.details.group.assumptions;
+  const action = useViewAction<SettingsView>(props.onView);
+  const submit = async (form: FormData): Promise<boolean> => {
+    const values: AssumptionsRequest = { ...saved };
+    for (const field of assumptionFields) {
+      values[field.name] = typedAssumption(form, field);
+    }
+    const request: AssumptionsRequest = { ...values, cityPrices: typedCityPrices(form) };
+    const isSaved = await action.run(() => saveAssumptions(props.groupId, request));
+    if (isSaved) {
+      await settleFunnel(props.groupId);
+    }
+    return isSaved;
+  };
+  return (
+    <FormDialog
+      doneText={screenCopy.assumption.saved}
+      isSaving={action.isSaving()}
+      onSubmit={submit}
+      problems={action.problems()}
+      route={AdminAction.ASSUMPTIONS}
+      title={screenCopy.assumption.edit}
+      triggerIcon={PenIcon}
+      triggerLabel={screenCopy.assumption.edit}
+      triggerSize={ButtonSize.SMALL}
+    >
+      <AssumptionFields saved={saved} />
+      <CityPriceFields cityPrices={saved.cityPrices} />
+    </FormDialog>
+  );
+}
+
 type AssumptionInputProps = {
   defaultValue: string;
   label: string;
@@ -290,8 +310,6 @@ type AssumptionField = { label: string; name: NumericAssumption; unit: Assumptio
 
 type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
 
-type SettingsPartProps = {
-  groupId: string;
-  onView: (view: SettingsView) => void;
-  view: SettingsView;
-};
+type AssumptionFieldsProps = { saved: AssumptionsRequest };
+
+type CityPriceFieldsProps = { cityPrices: ReadonlyArray<CityPrice> };

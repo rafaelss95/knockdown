@@ -17,10 +17,10 @@ test('sends the reads one step asks for together in one round trip', async () =>
         read('second').first(),
         gathered.prepare('SELECT id FROM people').first(),
       ]),
-    ).resolves.toEqual([{ results: [{ text: 'first' }] }, { text: 'second' }, null]);
+    ).resolves.toStrictEqual([{ results: [{ text: 'first' }] }, { text: 'second' }, null]);
   });
   expect(queryCount).toBe(1);
-  await expect(read('later').first()).resolves.toEqual({ text: 'later' });
+  await expect(read('later').first()).resolves.toStrictEqual({ text: 'later' });
   expect(counter.queryCount).toBe(queryCount + 1);
 });
 
@@ -31,7 +31,7 @@ test('refuses only the read that fails among the ones sent together', async () =
     gathered.prepare(TEXT_QUERY).bind('kept').first(),
   ]);
   expect(failed.status).toBe('rejected');
-  expect(answered).toEqual({ status: 'fulfilled', value: { text: 'kept' } });
+  expect(answered).toStrictEqual({ status: 'fulfilled', value: { text: 'kept' } });
 });
 
 test('writes in the order of a batch, also with statements it prepared', async () => {
@@ -41,7 +41,7 @@ test('writes in the order of a batch, also with statements it prepared', async (
     gathered.prepare('INSERT INTO notes (text) VALUES (?)').bind('one'),
     gathered.prepare('UPDATE notes SET text = ?').bind('two'),
   ]);
-  await expect(gathered.prepare('SELECT text FROM notes').all()).resolves.toEqual({
+  await expect(gathered.prepare('SELECT text FROM notes').all()).resolves.toStrictEqual({
     results: [{ text: 'two' }],
   });
 });

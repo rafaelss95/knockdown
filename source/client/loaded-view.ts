@@ -17,21 +17,15 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
   const request = useMemo(() => ({ key, round }), [key, round]);
   useEffect(() => {
     let isCurrent = true;
-    latestLoad().then(
-      (view) => {
-        if (isCurrent) {
-          setLoaded({ error: null, key: request.key, view });
-          setIsRefreshing(false);
-        }
-      },
-      (error: unknown) => {
-        if (isCurrent) {
-          setLoaded({ error, key: request.key, view: null });
-          setIsRefreshing(false);
-        }
-      },
-    );
-    return () => {
+    const loadView = async (): Promise<void> => {
+      const state = await settledState(latestLoad, request.key);
+      if (isCurrent) {
+        setLoaded(state);
+        setIsRefreshing(false);
+      }
+    };
+    loadView().catch(reportError);
+    return (): void => {
       isCurrent = false;
     };
   }, [latestLoad, request]);
@@ -48,12 +42,7 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
     setIsRefreshing(true);
     setRound((current) => current + 1);
   }, []);
-  useEffect(() => {
-    reloads.addEventListener(RELOAD_EVENT, reload);
-    return () => {
-      reloads.removeEventListener(RELOAD_EVENT, reload);
-    };
-  }, [reload]);
+  useReloadOfEveryView(reload);
   const isCurrentKey = loaded.key === key;
   usePendingWork(!isCurrentKey);
   return {
@@ -65,6 +54,23 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
     show,
     view: isCurrentKey ? loaded.view : null,
   };
+}
+
+async function settledState<T>(load: () => Promise<T>, key: string): Promise<LoadedState<T>> {
+  try {
+    return { error: null, key, view: await load() };
+  } catch (error) {
+    return { error, key, view: null };
+  }
+}
+
+function useReloadOfEveryView(reload: () => void): void {
+  useEffect(() => {
+    reloads.addEventListener(RELOAD_EVENT, reload);
+    return (): void => {
+      reloads.removeEventListener(RELOAD_EVENT, reload);
+    };
+  }, [reload]);
 }
 
 type LoadedState<T> = { error: unknown; key: string | null; view: T | null };

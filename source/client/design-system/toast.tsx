@@ -5,11 +5,10 @@ import { Tone } from '#source/client/design-system/tone';
 
 export const TOAST_TIMEOUT_IN_MILLISECONDS = 5000;
 const TOAST_LIMIT = 3;
-const ToastViewport = lazy(async () =>
-  import('#source/client/design-system/toast-viewport').then((module) => ({
-    default: module.ToastViewport,
-  })),
-);
+const ToastViewport = lazy(async () => {
+  const { ToastViewport: shown } = await import('#source/client/design-system/toast-viewport');
+  return { default: shown };
+});
 
 export function ToastProvider(props: ToastProviderProps): ReactNode {
   return (
