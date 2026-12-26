@@ -27,11 +27,13 @@ async function openScrolledLots(): Promise<HTMLElement> {
 }
 
 async function openHouse(): Promise<void> {
+  const listTitle = screen.getByRole('heading', { level: 1, name: copy.lot.title });
   const houseName = startingWith(propertyKindLabel(PropertyKind.HOUSE));
   fireEvent.click(await screen.findByRole('link', { name: houseName }));
   await waitFor(() => {
-    expect(location.pathname).toMatch(/^\/opportunities\//u);
+    expect(listTitle).not.toBeInTheDocument();
   });
+  expect(location.pathname).toMatch(/^\/opportunities\//u);
 }
 
 async function goBackToLots(entryCount = 1): Promise<void> {
