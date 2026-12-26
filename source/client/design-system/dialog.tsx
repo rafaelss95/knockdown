@@ -1,190 +1,205 @@
-import type { ReactNode, SubmitEvent, SyntheticEvent } from 'react';
+import type { ReactNode } from 'react';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
-import { useContext, useEffect, useRef, useState } from 'react';
-import type { DialogFrameProps } from '#source/client/design-system/dialog-frame';
-import { Button, ButtonLook } from '#source/client/design-system/button';
+import { useRef, useState } from 'react';
+import type { ButtonClasses, ButtonLook, ButtonSize } from '#source/client/design-system/button';
+import type { DialogOpen } from '#source/client/design-system/dialog-route';
+import type { IconComponent } from '#source/client/design-system/icon';
+import type { TriggerRow } from '#source/client/design-system/trigger-row';
+import { ButtonContent, buttonClasses } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
-import { DialogFrame } from '#source/client/design-system/dialog-frame';
 import {
   DialogBody,
   DialogPopupContext,
   firstField,
   useDialogOpen,
 } from '#source/client/design-system/dialog-route';
-import { Form, FormLook } from '#source/client/design-system/form';
-import { FormEdit } from '#source/client/design-system/form-edit';
-import { DialogLock, useIsFormBusy } from '#source/client/design-system/form-scope';
+import { DialogLock } from '#source/client/design-system/form-scope';
 import { CloseIcon } from '#source/client/design-system/icon';
-import '#source/client/design-system/dialog.css';
-import { Emphasis } from '#source/client/design-system/tone';
 import { Tooltip } from '#source/client/design-system/tooltip';
-import { Paragraph, TextSize } from '#source/client/design-system/typography';
+import { TriggerRowContent } from '#source/client/design-system/trigger-row';
+import { Paragraph } from '#source/client/design-system/typography';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
+import '#source/client/design-system/button.css';
+import '#source/client/design-system/dialog.css';
 
-export const Dialog: (props: DialogFrameProps) => ReactNode = DialogFrame;
-
-function DialogFormRoot(props: DialogFormProps): ReactNode {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const submitting = useRef(false);
-  const lock = useContext(DialogLock);
-  const isBusy = isSubmitting || props.isBusy === true;
-  useEffect(() => {
-    lock?.(isBusy);
-  }, [isBusy, lock]);
-  const edit = (event: SyntheticEvent<HTMLFormElement>): void => {
-    const { target } = event;
-    if (target instanceof Node && event.currentTarget.contains(target)) {
-      props.onEdit?.();
-    }
-  };
-  const submit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (submitting.current) {
-      return;
-    }
-    submitting.current = true;
-    setIsSubmitting(true);
-    try {
-      await props.onSubmit(event);
-    } finally {
-      submitting.current = false;
-      setIsSubmitting(false);
-    }
-  };
-  return (
-    <Form isBusy={isBusy} look={FormLook.DIALOG} onEdit={edit} onSubmit={submit}>
-      <FormEdit value={props.onEdit ?? null}>
-        <div className="dialog-scroll" inert={isBusy}>
-          {props.children}
-        </div>
-      </FormEdit>
-      <div className="dialog-footer">
-        {props.note == null ? null : (
-          <div className="dialog-note">
-            <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
-              {props.note}
-            </Paragraph>
-          </div>
-        )}
-        <div className="dialog-actions">{props.actions}</div>
-      </div>
-    </Form>
-  );
-}
-
-function DialogCancel(props: DialogCancelProps): ReactNode {
-  const isBusy = useIsFormBusy();
-  return (
-    <Button
-      disabledReason={isBusy ? designText().wait : undefined}
-      look={ButtonLook.SECONDARY}
-      onClick={props.onClick}
-    >
-      {designText().cancel}
-    </Button>
-  );
-}
-
-function DialogActions(props: DialogActionsProps): ReactNode {
-  return <div className="dialog-actions">{props.children}</div>;
-}
-
-export function SheetForm(props: SheetFormProps): ReactNode {
-  return (
-    <Form look={FormLook.SHEET} onSubmit={props.onSubmit}>
-      <div className="sheet-form-fields">{props.children}</div>
-      <div className="dialog-actions sheet-form-actions">{props.actions}</div>
-    </Form>
-  );
-}
-
-export enum SheetSide {
-  LEFT = 'left',
-  RIGHT = 'right',
-}
-
-export function Sheet(props: SheetProps): ReactNode {
-  const sheetReference = useRef<HTMLDivElement>(null);
-  const isSmallScreen = useSmallScreen();
-  const side = props.side ?? SheetSide.RIGHT;
+export function Dialog(props: DialogProps): ReactNode {
   const open = useDialogOpen({
     isOpen: props.isOpen,
     onOpenChange: props.onOpenChange,
     route: props.route,
   });
-  return (
-    <Drawer.Root
-      onOpenChange={props.onOpenChange}
-      open={open.isOpen}
-      swipeDirection={isSmallScreen ? 'down' : side}
-    >
-      <Drawer.Portal>
-        <Drawer.Backdrop className="sheet-backdrop" />
-        <Drawer.Viewport className="sheet-viewport" data-side={side}>
-          <Drawer.Popup
-            className="side-sheet"
-            data-layout={props.hasFooter === true ? 'footer' : undefined}
-            data-side={side}
-            initialFocus={() => firstField(sheetReference.current) ?? sheetReference.current}
-            ref={sheetReference}
-          >
-            <header className="dialog-head">
-              <Drawer.Title className="dialog-title">{props.title}</Drawer.Title>
-              {props.headAction}
-              {props.isCloseShown === false ? null : (
-                <Tooltip label={designText().close}>
-                  <Drawer.Close aria-label={designText().close} className="dialog-close">
-                    <CloseIcon />
-                  </Drawer.Close>
-                </Tooltip>
-              )}
-            </header>
-            <Drawer.Content className="sheet-content">
-              <DialogPopupContext value={sheetReference}>
-                <DialogBody>{props.children}</DialogBody>
-              </DialogPopupContext>
-            </Drawer.Content>
-          </Drawer.Popup>
-        </Drawer.Viewport>
-      </Drawer.Portal>
+  const [isLocked, setIsLocked] = useState(false);
+  const isSmallScreen = useSmallScreen();
+  const { close, requestOpen } = frameActions(props, open, isLocked);
+  const content = (
+    <>
+      {props.triggerLabel == null ? null : (
+        <FrameTrigger frame={props} isSmallScreen={isSmallScreen} label={props.triggerLabel} />
+      )}
+      <DialogPopup
+        description={props.description}
+        isCloseShown={props.isCloseShown !== false}
+        isSmallScreen={isSmallScreen}
+        title={props.title}
+      >
+        <DialogLock value={setIsLocked}>
+          <DialogBody>
+            {typeof props.children === 'function' ? props.children(close) : props.children}
+          </DialogBody>
+        </DialogLock>
+      </DialogPopup>
+    </>
+  );
+  return isSmallScreen ? (
+    <Drawer.Root onOpenChange={requestOpen} open={open.isOpen} swipeDirection="down">
+      {content}
     </Drawer.Root>
+  ) : (
+    <BaseDialog.Root onOpenChange={requestOpen} open={open.isOpen}>
+      {content}
+    </BaseDialog.Root>
   );
 }
 
-export const DialogForm = {
-  Actions: DialogActions,
-  Cancel: DialogCancel,
-  Root: DialogFormRoot,
-} as const;
+function frameActions(frame: DialogProps, open: DialogOpen, isLocked: boolean): FrameActions {
+  const changeOpen = (isNowOpen: boolean): void => {
+    open.setOpen(isNowOpen);
+    frame.onOpenChange?.(isNowOpen);
+    if (!isNowOpen) {
+      frame.onClose?.();
+    }
+  };
+  return {
+    close: (): void => {
+      changeOpen(false);
+    },
+    requestOpen: (isNowOpen): void => {
+      if (!isNowOpen && isLocked) {
+        return;
+      }
+      if (!isNowOpen && frame.isCloseBlocked === true) {
+        frame.onBlockedClose?.();
+        return;
+      }
+      changeOpen(isNowOpen);
+    },
+  };
+}
 
-type DialogCancelProps = { onClick: () => void };
+function FrameTrigger({ frame, isSmallScreen, label }: FrameTriggerProps): ReactNode {
+  const Trigger = isSmallScreen ? Drawer.Trigger : BaseDialog.Trigger;
+  if (frame.isTriggerIconOnly === true && frame.triggerIcon != null) {
+    return (
+      <Tooltip label={label}>
+        <Trigger aria-label={label} className="icon-action">
+          <frame.triggerIcon />
+        </Trigger>
+      </Tooltip>
+    );
+  }
+  const look = triggerLook(frame);
+  return (
+    <Trigger className={look.className} data-size={look.size}>
+      {frame.triggerRow == null ? (
+        <ButtonContent icon={frame.triggerIcon}>{label}</ButtonContent>
+      ) : (
+        <TriggerRowContent row={frame.triggerRow} />
+      )}
+    </Trigger>
+  );
+}
 
-type DialogFormProps = {
-  actions: ReactNode;
-  children: ReactNode;
-  isBusy?: boolean | undefined;
-  note?: string | undefined;
-  onEdit?: (() => void) | undefined;
-  onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<unknown> | void;
-};
+function DialogPopup(props: DialogPopupProps): ReactNode {
+  const popupReference = useRef<HTMLDivElement>(null);
+  const { Backdrop, Popup, Portal, Viewport } = props.isSmallScreen ? Drawer : BaseDialog;
+  const body = (
+    <DialogPopupContext value={popupReference}>
+      {props.description == null ? null : (
+        <div className="dialog-description">
+          <Paragraph>{props.description}</Paragraph>
+        </div>
+      )}
+      <div className="dialog-body">{props.children}</div>
+    </DialogPopupContext>
+  );
+  return (
+    <Portal>
+      <Backdrop className="dialog-backdrop" />
+      <Viewport className="dialog-viewport">
+        <Popup
+          className="dialog"
+          initialFocus={() => firstField(popupReference.current) ?? popupReference.current}
+          ref={popupReference}
+        >
+          <DialogHead
+            isCloseShown={props.isCloseShown}
+            isSmallScreen={props.isSmallScreen}
+            title={props.title}
+          />
+          {props.isSmallScreen ? (
+            <Drawer.Content className="dialog-content">{body}</Drawer.Content>
+          ) : (
+            body
+          )}
+        </Popup>
+      </Viewport>
+    </Portal>
+  );
+}
 
-type DialogActionsProps = { children: ReactNode };
+function DialogHead(props: DialogHeadProps): ReactNode {
+  const { Close, Title } = props.isSmallScreen ? Drawer : BaseDialog;
+  return (
+    <header className="dialog-head">
+      <Title className="dialog-title">{props.title}</Title>
+      {props.isCloseShown ? (
+        <Tooltip label={designText().close}>
+          <Close aria-label={designText().close} className="dialog-close">
+            <CloseIcon />
+          </Close>
+        </Tooltip>
+      ) : null}
+    </header>
+  );
+}
 
-type SheetFormProps = {
-  actions: ReactNode;
-  children: ReactNode;
-  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
-};
+function triggerLook(props: DialogProps): ButtonClasses {
+  if (props.triggerRow != null) {
+    return { className: 'row-trigger', size: null };
+  }
+  return buttonClasses(props.triggerLook, props.triggerSize);
+}
 
-type SheetProps = {
-  children: ReactNode;
-  hasFooter?: boolean | undefined;
-  headAction?: ReactNode;
+export type DialogProps = {
+  children: ReactNode | ((close: () => void) => ReactNode);
+  description?: string | undefined;
+  isCloseBlocked?: boolean | undefined;
   isCloseShown?: boolean | undefined;
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
+  isOpen?: boolean | undefined;
+  isTriggerIconOnly?: boolean | undefined;
+  onBlockedClose?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   route: string;
-  side?: SheetSide | undefined;
+  title: string;
+  triggerIcon?: IconComponent | undefined;
+  triggerLabel?: string | undefined;
+  triggerLook?: ButtonLook | undefined;
+  triggerRow?: TriggerRow | undefined;
+  triggerSize?: ButtonSize | undefined;
+};
+
+type DialogHeadProps = { isCloseShown: boolean; isSmallScreen: boolean; title: string };
+
+type FrameActions = { close: () => void; requestOpen: (isOpen: boolean) => void };
+
+type FrameTriggerProps = { frame: DialogProps; isSmallScreen: boolean; label: string };
+
+type DialogPopupProps = {
+  children: ReactNode;
+  description?: string | undefined;
+  isCloseShown: boolean;
+  isSmallScreen: boolean;
   title: string;
 };

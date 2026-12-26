@@ -1,9 +1,9 @@
 const CENTS_PER_REAL = 100;
 const FRACTION_DIGIT_COUNT = 2;
 
-export function centsToInput(amountInCents: number | null): string {
+export function centsToInput(amountInCents: number | null): string | null {
   if (amountInCents == null) {
-    return '';
+    return null;
   }
   const sign = amountInCents < 0 ? '-' : '';
   const magnitude = Math.abs(amountInCents);

@@ -286,7 +286,8 @@ function alignmentOf<T>(column: DataColumn<T>): string | undefined {
 
 function cellValue<T>(column: DataColumn<T>, row: T): ReactNode {
   const value = column.value(row);
-  return value == null || value === '' ? designText().emptyCell : value;
+  const isEmpty = value == null || (typeof value === 'string' && value.length === 0);
+  return isEmpty ? designText().emptyCell : value;
 }
 
 export type DataColumn<T> = {

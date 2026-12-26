@@ -143,7 +143,7 @@ const builtInRules = [
   ['value-no-vendor-prefix', true],
 ] as const satisfies ReadonlyArray<BuiltInRule>;
 const sharedPluginNames = new Set(
-  plugins.flatMap((plugin) => (plugin !== breakpointRule ? [styleRuleName(plugin)] : [])),
+  plugins.flatMap((plugin) => (plugin === breakpointRule ? [] : [styleRuleName(plugin)])),
 );
 
 export function styleConfig(): stylelint.Config {
@@ -163,7 +163,7 @@ export function styleConfig(): stylelint.Config {
     plugins,
     rules: {
       ...Object.fromEntries([...sharedPluginNames].map((name) => [name, true])),
-      ...Object.fromEntries(builtInRules),
+      ...Object.fromEntries<unknown>(builtInRules),
     },
   };
 }

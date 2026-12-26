@@ -38,10 +38,10 @@ export const parseListingReadingRequest: RequestReader<ListingReadingRequest> = 
 );
 export const parseListSearchRequest: RequestReader<ListSearchRequest> = requestReader(
   object({ name: textField(TextKind.NAME), query: textField(TextKind.LINK) }),
-  (fields) => ({
-    name: fields.name,
-    query: String(listQuery(listFilterFrom(new URLSearchParams(fields.query)))),
-  }),
+  (fields) => {
+    const filter = listFilterFrom(new URLSearchParams(fields.query));
+    return { name: fields.name, query: String(listQuery(filter)) };
+  },
 );
 export const parseMemberRequest: RequestReader<MemberRequest> = fieldsReader(memberForm);
 export const parseNewGroupRequest: RequestReader<NewGroupRequest> = fieldsReader(groupNameForm);

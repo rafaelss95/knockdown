@@ -281,8 +281,9 @@ test('records a planned bid and moves the card by hand', async () => {
 
 test('votes on the group ceiling and shows it frozen once everyone approves', async () => {
   const { opportunity, people, ports } = await referenceDeal();
-  const second = required(people[1]);
-  const third = required(people[2]);
+  const [, secondPerson, thirdPerson] = people;
+  const second = required(secondPerson);
+  const third = required(thirdPerson);
   await castVote(ports, second, opportunity.id, {
     choice: VoteChoice.FOR,
     subject: DecisionSubject.SET_CEILING,

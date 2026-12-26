@@ -31,6 +31,7 @@ import {
   REFERENCE_SALE_PRICE_IN_CENTS,
   referenceMembers,
 } from '#tests/support/reference-example';
+import { required } from '#tests/support/required';
 import { sampleDebt } from '#tests/support/sample-debt';
 import { lawyerReview } from '#tests/support/sample-review';
 
@@ -57,32 +58,28 @@ export async function recordScreenData(ports: Ports): Promise<ScreenData> {
     rejectedRowCount: 2,
   });
   const [first, second, third, fourth, fifth, sixth] = await ports.opportunities.forGroup(group.id);
-  if (
-    first == null ||
-    second == null ||
-    third == null ||
-    fourth == null ||
-    fifth == null ||
-    sixth == null
-  ) {
-    throw new RangeError('The screens need six lots.');
-  }
-  for (const opportunity of [first, second, third]) {
+  const analyzed = required(first);
+  const bidden = required(second);
+  const visited = required(third);
+  for (const opportunity of [analyzed, bidden, visited]) {
     await saveNumbers(ports, owner, opportunity);
   }
-  await recordAnalysis(trio, first.id);
-  await recordDecisions(trio, first.id);
-  await recordBid(ports, partner, second.id, {
+  await recordAnalysis(trio, analyzed.id);
+  await recordDecisions(trio, analyzed.id);
+  await recordBid(ports, partner, bidden.id, {
     amountInCents: BID_IN_CENTS,
     progressStatus: BidProgressStatus.PLACED,
   });
-  await moveCard(ports, partner, third.id, { reason: fakeSource(), to: FunnelColumn.DILIGENCE });
-  await moveCard(ports, partner, fourth.id, { reason: fakeSource(), to: FunnelColumn.DISCARDED });
-  await moveCard(ports, partner, fifth.id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
-  await archiveLots(ports, owner, group.id, [sixth.id]);
+  await moveCard(ports, partner, visited.id, { reason: fakeSource(), to: FunnelColumn.DILIGENCE });
+  await moveCard(ports, partner, required(fourth).id, {
+    reason: fakeSource(),
+    to: FunnelColumn.DISCARDED,
+  });
+  await moveCard(ports, partner, required(fifth).id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
+  await archiveLots(ports, owner, group.id, [required(sixth).id]);
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await inviteToOtherGroup(ports, owner.email);
-  return { groupId: group.id, opportunityId: first.id, ownerEmail: owner.email };
+  return { groupId: group.id, opportunityId: analyzed.id, ownerEmail: owner.email };
 }
 
 function screenLots(): ReadonlyArray<Lot> {

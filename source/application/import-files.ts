@@ -21,13 +21,8 @@ export async function keepImportFile(
 ): Promise<string> {
   await requireGroup(ports, actor.id, groupId);
   const fileName = upload.fileName.trim();
-  if (
-    fileName.length === 0 ||
-    fileName.length > MAXIMUM_FILE_NAME_LENGTH ||
-    upload.content.length > MAXIMUM_COMPRESSED_BYTE_COUNT ||
-    upload.content[0] !== GZIP_FIRST_BYTE ||
-    upload.content[1] !== GZIP_SECOND_BYTE
-  ) {
+  const isNamed = fileName.length > 0 && fileName.length <= MAXIMUM_FILE_NAME_LENGTH;
+  if (!isNamed || !isGzip(upload.content)) {
     throw new ValidationError([FILE_PROBLEM]);
   }
   const stamp = auditStamp(ports, actor);
@@ -35,6 +30,15 @@ export async function keepImportFile(
   const id = ports.identifiers();
   await ports.importFiles.save(groupId, id, { content: upload.content, fileName }, stamp);
   return id;
+}
+
+function isGzip(content: Uint8Array): boolean {
+  const [firstByte, secondByte] = content;
+  return (
+    content.length <= MAXIMUM_COMPRESSED_BYTE_COUNT &&
+    firstByte === GZIP_FIRST_BYTE &&
+    secondByte === GZIP_SECOND_BYTE
+  );
 }
 
 export async function importFile(

@@ -64,7 +64,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
       progressStatus: BidProgressStatus.PLANNED,
       terms: { depositInCents: -1, paymentMethod: null, stageNumber: null },
     }),
-  ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
+  ).rejects.toStrictEqual(new ValidationError([BidProblem.DEPOSIT]));
 });
 
 test('lets the author edit the amount, the progress status, and the terms of a bid', async () => {
@@ -107,25 +107,25 @@ test('refuses the edit of a bid by another member or with a value it cannot take
     progressStatus: BidProgressStatus.PLACED,
     terms,
   };
-  await expect(editBid(ports, second, opportunity.id, { bidId: bid.id, change })).rejects.toThrow(
-    new ValidationError(['bid-owner']),
-  );
+  await expect(
+    editBid(ports, second, opportunity.id, { bidId: bid.id, change }),
+  ).rejects.toStrictEqual(new ValidationError(['bid-owner']));
   await expect(
     editBid(ports, first, opportunity.id, {
       bidId: bid.id,
       change: { ...change, amountInCents: 0 },
     }),
-  ).rejects.toThrow(new ValidationError(['amount']));
+  ).rejects.toStrictEqual(new ValidationError(['amount']));
   await expect(
     editBid(ports, first, opportunity.id, {
       bidId: bid.id,
       change: { ...change, progressStatus: BidProgressStatus.PLANNED },
     }),
-  ).rejects.toThrow(new ValidationError([BidProblem.PROGRESS_STATUS]));
+  ).rejects.toStrictEqual(new ValidationError([BidProblem.PROGRESS_STATUS]));
   await expect(
     editBid(ports, first, opportunity.id, {
       bidId: bid.id,
       change: { ...change, terms: { ...terms, depositInCents: -1 } },
     }),
-  ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
+  ).rejects.toStrictEqual(new ValidationError([BidProblem.DEPOSIT]));
 });

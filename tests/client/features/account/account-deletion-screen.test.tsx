@@ -19,7 +19,8 @@ const PARTNER_EMAIL = 'partner@example.test';
 test('deletes the account of a partner, keeps the marked name, and signs out', async () => {
   const ports = testPorts();
   const { people } = await groupWithPeople(ports, [OWNER_EMAIL, PARTNER_EMAIL]);
-  const partner = required(people[1]);
+  const [, secondPerson] = people;
+  const partner = required(secondPerson);
   serveLocalWorker(ports, PARTNER_EMAIL);
   openApplication('/account/delete');
   await expect(screen.findByText(screenCopy.accountDeletion.effect)).resolves.toBeVisible();

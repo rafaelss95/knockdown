@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { provideDesignText } from '#source/client/design-system/design-text';
 import { noop } from '#source/client/design-system/noop';
 import { applicationDesignText } from '#source/client/features/common/design-text';
+import { forgetSession } from '#source/client/session';
 import { FakeSocket } from '#tests/client/live-socket';
 
 const consoleMethods = ['error', 'warn'] as const;
@@ -36,7 +37,12 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
   sessionStorage.clear();
+  forgetSession();
   if (consoleMessages.length > 0) {
-    throw new Error(`The test wrote to the console:\n${consoleMessages.join('\n')}.`);
+    throw new ConsoleMessageError(`The test wrote to the console:\n${consoleMessages.join('\n')}.`);
   }
 });
+
+class ConsoleMessageError extends Error {
+  override name = 'ConsoleMessageError';
+}

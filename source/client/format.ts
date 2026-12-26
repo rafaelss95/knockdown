@@ -74,10 +74,7 @@ export function formatWholeArea(squareDecimeters: number): string {
   return `${wholeFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)}${JOINING_SPACE}m²`;
 }
 
-export function formatArea(squareDecimeters: number | null): string {
-  if (squareDecimeters == null) {
-    return '';
-  }
+export function formatArea(squareDecimeters: number): string {
   return `${decimalFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)}${JOINING_SPACE}m²`;
 }
 
@@ -106,7 +103,7 @@ export function formatCalendarDate(isoDate: string): string {
 }
 
 export function centsToField(amountInCents: number | null): string {
-  return centsToInput(amountInCents).replace('.', ',');
+  return (centsToInput(amountInCents) ?? '').replace('.', ',');
 }
 
 export function countToField(count: number | null): string {

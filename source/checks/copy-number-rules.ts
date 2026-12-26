@@ -17,7 +17,7 @@ export function copyNumberProblems(filePath: string, text: string): ReadonlyArra
     }
     for (const part of literalParts(node)) {
       const number = writtenNumber(part);
-      if (number.length > 0) {
+      if (number != null) {
         const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
         problems.push(
           `${filePath}:${String(line + 1)} writes the number ${number} in the copy; interpolate the constant or limit it comes from`,
@@ -40,13 +40,14 @@ function literalParts(node: ts.Node): ReadonlyArray<string> {
   return [];
 }
 
-function writtenNumber(text: string): string {
+function writtenNumber(text: string): string | null {
   for (const match of text.matchAll(numberPattern)) {
+    const [number] = match;
     const before = text.slice(0, match.index);
-    const after = text.slice(match.index + match[0].length);
+    const after = text.slice(match.index + number.length);
     if (!allowedBeforePattern.test(before) && !ordinalPattern.test(after)) {
-      return match[0];
+      return number;
     }
   }
-  return '';
+  return null;
 }

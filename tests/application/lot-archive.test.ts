@@ -14,6 +14,7 @@ import { SelectionProblem } from '#source/domain/lot-selection';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const FEED_LENGTH = 20;
 const LOT_COUNT = 3;
@@ -191,9 +192,9 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
   const [first = '', second = ''] = opportunityIds;
   const moveCards = vi
     .spyOn(ports.opportunities, 'moveCards')
-    .mockRejectedValueOnce(new Error('Database unavailable.'));
+    .mockRejectedValueOnce(new TypeError('Database unavailable.'));
   const request = { opportunityIds: [first, second], reason: '', to: FunnelColumn.IN_ANALYSIS };
-  await expect(moveLots(ports, owner, groupId, request)).rejects.toThrow('database unavailable');
+  await expect(moveLots(ports, owner, groupId, request)).rejects.toThrow(TypeError);
   const untouched = await Promise.all(
     [first, second].map((opportunityId) => ports.opportunities.find(opportunityId)),
   );
@@ -203,5 +204,6 @@ test('moves every chosen lot in one write, so a failure moves none of them', asy
   ]);
   await moveLots(ports, owner, groupId, request);
   expect(moveCards).toHaveBeenCalledTimes(MOVE_ATTEMPT_COUNT);
-  expect(moveCards.mock.calls.at(-1)?.[0]).toHaveLength(request.opportunityIds.length);
+  const [movedCards] = required(moveCards.mock.lastCall);
+  expect(movedCards).toHaveLength(request.opportunityIds.length);
 });

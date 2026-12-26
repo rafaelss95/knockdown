@@ -36,7 +36,7 @@ export function listingPageSource(fetcher: typeof fetch): ListingPages {
           return null;
         }
         const html = await boundedText(response);
-        return pageText(html.slice(0, MAXIMUM_PAGE_LENGTH));
+        return html == null ? '' : pageText(html.slice(0, MAXIMUM_PAGE_LENGTH));
       } catch {
         return null;
       }
@@ -49,12 +49,16 @@ function isPublicAddress(address: string): boolean {
     return false;
   }
   const url = new URL(address);
-  const host = url.hostname.toLowerCase();
+  return isPlainWebAddress(url) && isPublicHost(url.hostname.toLowerCase());
+}
+
+function isPlainWebAddress(url: URL): boolean {
   const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
+  return isWeb && url.port.length === 0 && url.username.length === 0;
+}
+
+function isPublicHost(host: string): boolean {
   return (
-    isWeb &&
-    url.port.length === 0 &&
-    url.username.length === 0 &&
     host.includes('.') &&
     !host.startsWith('[') &&
     !numericHostPattern.test(host) &&
@@ -90,10 +94,10 @@ function isPageType(response: Response): boolean {
   return pageTypes.some((pageType) => contentType.startsWith(pageType));
 }
 
-async function boundedText(response: Response): Promise<string> {
+async function boundedText(response: Response): Promise<string | null> {
   const reader = response.body?.getReader();
   if (reader == null) {
-    return '';
+    return null;
   }
   const decoder = new TextDecoder();
   let text = '';
@@ -111,16 +115,19 @@ async function boundedText(response: Response): Promise<string> {
 }
 
 export function pageText(html: string): string {
-  const meta = [...html.matchAll(metaContent)].map((match) => match[1] ?? '');
+  const meta = [...html.matchAll(metaContent)].map(([, content = '']) => content);
   const body = html
     .replaceAll(hiddenBlocks, ' ')
     .replaceAll(blockTags, '\n')
     .replaceAll(TAG_PATTERN, ' ');
-  return decoded([...meta, body].join('\n'))
-    .split('\n')
-    .map((line) => line.replaceAll(INLINE_SPACE_PATTERN, ' ').trim())
-    .filter((line) => line.length > 0)
-    .join('\n');
+  const lines: string[] = [];
+  for (const text of decoded([...meta, body].join('\n')).split('\n')) {
+    const line = text.replaceAll(INLINE_SPACE_PATTERN, ' ').trim();
+    if (line.length > 0) {
+      lines.push(line);
+    }
+  }
+  return lines.join('\n');
 }
 
 function decoded(text: string): string {

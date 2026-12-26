@@ -77,23 +77,32 @@ export function filterOpportunities(
   return items.filter(
     (item) =>
       matchesLabels(item, filter) &&
-      matchesPlace(item.opportunity.lot, filter) &&
-      isSearched(item.opportunity.lot, filter.searchText) &&
-      (!filter.isAwaitingMyVote || isAwaitingVote(item)) &&
-      matchesRanges(item, filter) &&
-      matchesApartment(item.opportunity.lot, filter),
+      matchesLot(item.opportunity.lot, filter) &&
+      matchesVote(item, filter) &&
+      matchesRanges(item, filter),
   );
+}
+
+function matchesLot(lot: Lot, filter: ListFilter): boolean {
+  return (
+    matchesPlace(lot, filter) && isSearched(lot, filter.searchText) && matchesApartment(lot, filter)
+  );
+}
+
+function matchesVote(item: OpportunityListItem, filter: ListFilter): boolean {
+  return !filter.isAwaitingMyVote || isAwaitingVote(item);
 }
 
 function matchesLabels(
   { analysis, opportunity }: OpportunityListItem,
   filter: ListFilter,
 ): boolean {
+  const { kind, saleType } = opportunity.lot;
+  const isKindListed = isListed(kind, filter.kinds) && isListed(saleType, filter.saleTypes);
   return (
+    isKindListed &&
     isListed(statusOf(opportunity), filter.statuses) &&
     isListed(opportunity.funnelColumn, filter.columns) &&
-    isListed(opportunity.lot.kind, filter.kinds) &&
-    isListed(opportunity.lot.saleType, filter.saleTypes) &&
     isListed(analysis.judgment.verdict, filter.verdicts)
   );
 }
@@ -143,18 +152,33 @@ function rangeOf(values: ReadonlyArray<number>): NumberRange {
 
 function matchesRanges(item: OpportunityListItem, filter: ListFilter): boolean {
   const { lot } = item.opportunity;
-  const area = areaOf(lot);
   const kept = filter.isUnknownKept;
   return (
-    isAtLeast(priceOf(item), filter.minimumPriceInCents, kept) &&
-    isAtMost(priceOf(item), filter.maximumPriceInCents, kept) &&
-    isAtLeast(area, filter.minimumAreaInSquareDecimeters, kept) &&
-    isAtMost(area, filter.maximumAreaInSquareDecimeters, kept) &&
+    matchesPriceAndArea(item, filter) &&
+    matchesRooms(lot, filter) &&
     isAtLeast(lot.discountInBasisPoints, filter.minimumDiscountInBasisPoints, kept) &&
+    isAtMost(daysToAuction(item), filter.auctionDayCount, kept)
+  );
+}
+
+function matchesPriceAndArea(item: OpportunityListItem, filter: ListFilter): boolean {
+  const area = areaOf(item.opportunity.lot);
+  const price = priceOf(item);
+  const kept = filter.isUnknownKept;
+  return (
+    isAtLeast(price, filter.minimumPriceInCents, kept) &&
+    isAtMost(price, filter.maximumPriceInCents, kept) &&
+    isAtLeast(area, filter.minimumAreaInSquareDecimeters, kept) &&
+    isAtMost(area, filter.maximumAreaInSquareDecimeters, kept)
+  );
+}
+
+function matchesRooms(lot: Lot, filter: ListFilter): boolean {
+  const kept = filter.isUnknownKept;
+  return (
     isAtLeast(lot.bedroomCount, filter.minimumBedroomCount, kept) &&
     isAtLeast(lot.bathroomCount, filter.minimumBathroomCount, kept) &&
-    isAtLeast(lot.parkingSpaceCount, filter.minimumParkingSpaceCount, kept) &&
-    isAtMost(daysToAuction(item), filter.auctionDayCount, kept)
+    isAtLeast(lot.parkingSpaceCount, filter.minimumParkingSpaceCount, kept)
   );
 }
 

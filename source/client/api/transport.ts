@@ -57,7 +57,7 @@ function targetOf<Body, Answer, Path extends string>(
   call: ApiCall<Body, Path>,
 ): string {
   const path = pathOf(endpoint, call.parameters);
-  const search = call.query?.toString() ?? '';
+  const search = String(call.query ?? '');
   return search.length === 0 ? path : `${path}?${search}`;
 }
 

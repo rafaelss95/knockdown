@@ -1,3 +1,5 @@
+import { MissingDesignTextError } from '#source/client/design-system/missing-design-text-error';
+
 const store: DesignTextStore = { text: null };
 
 export function provideDesignText(text: DesignText): void {
@@ -6,7 +8,7 @@ export function provideDesignText(text: DesignText): void {
 
 export function designText(): DesignText {
   if (store.text == null) {
-    throw new Error('Provide the design-system text before rendering its parts.');
+    throw new MissingDesignTextError('Provide the design-system text before rendering its parts.');
   }
   return store.text;
 }

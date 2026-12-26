@@ -188,7 +188,7 @@ test('refuses an assumed percentage above 100 percent', async () => {
         group.id,
         groupAssumptions({ [name]: WHOLE_APPRAISAL_IN_BASIS_POINTS + 1 }),
       ),
-    ).rejects.toThrow(new ValidationError(['percentage']));
+    ).rejects.toStrictEqual(new ValidationError(['percentage']));
   }
 });
 
@@ -199,10 +199,10 @@ test('refuses a saved search with a discount above 100 percent or a negative pri
       ...openSearch(),
       minimumDiscountInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS + 1,
     }),
-  ).rejects.toThrow(new ValidationError(['percentage']));
+  ).rejects.toStrictEqual(new ValidationError(['percentage']));
   await expect(
     saveSearch(ports, owner, group.id, { ...openSearch(), maximumPriceInCents: -1 }),
-  ).rejects.toThrow(new ValidationError(['amount']));
+  ).rejects.toStrictEqual(new ValidationError(['amount']));
   await saveSearch(ports, owner, group.id, {
     ...openSearch(),
     minimumDiscountInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
@@ -227,10 +227,11 @@ test('judges every upcoming auction stage and heads with the cheapest one', asyn
     bidInCents: SECOND_STAGE_PRICE_IN_CENTS,
     verdict: Verdict.WORTHWHILE,
   });
+  const [nextStage, worthwhileStage] = analysis.stageJudgments;
   expect(analysis.stageWait).toStrictEqual({
     gapInCents: FIRST_STAGE_PRICE_IN_CENTS - required(analysis.judgment.maximumBidInCents),
-    nextStageNumber: analysis.stageJudgments[0]?.stageNumber,
-    worthwhileStageNumber: analysis.stageJudgments[1]?.stageNumber,
+    nextStageNumber: nextStage?.stageNumber,
+    worthwhileStageNumber: worthwhileStage?.stageNumber,
     worthwhileStartsAt: null,
     worthwhileStartsOn: '2027-01-05',
   });

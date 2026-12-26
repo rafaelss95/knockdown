@@ -6,7 +6,7 @@ import { pageSearch } from '#source/client/dialog-routing';
 
 const screens = [
   {
-    load: () =>
+    load: (): Promise<unknown> =>
       Promise.all([
         import('#source/client/features/home/home-screen'),
         import('#source/client/features/lots/lots-screen'),
@@ -15,19 +15,19 @@ const screens = [
     read: noop,
   },
   {
-    load: () => import('#source/client/features/lots/lots-screen'),
+    load: (): Promise<unknown> => import('#source/client/features/lots/lots-screen'),
     path: '/groups/:groupId',
     read: (groupId, search): void => {
       startGroupLots(groupId, new URLSearchParams(pageSearch(search)));
     },
   },
   {
-    load: () => import('#source/client/features/funnel/funnel-screen'),
+    load: (): Promise<unknown> => import('#source/client/features/funnel/funnel-screen'),
     path: '/groups/:groupId/funnel',
     read: startFunnel,
   },
   {
-    load: () => import('#source/client/features/lot/lot-screen'),
+    load: (): Promise<unknown> => import('#source/client/features/lot/lot-screen'),
     path: '/opportunities/:opportunityId',
     read: startLot,
   },

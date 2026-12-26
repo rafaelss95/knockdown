@@ -38,8 +38,9 @@ export function CardMenu(props: CardMenuProps): ReactNode {
       }}
     >
       {funnelColumns.flatMap((column) =>
-        column !== shown.column
-          ? [
+        column === shown.column
+          ? []
+          : [
               <Menu.Action
                 key={column}
                 onClick={() => {
@@ -48,8 +49,7 @@ export function CardMenu(props: CardMenuProps): ReactNode {
               >
                 {funnelColumnLabel(column)}
               </Menu.Action>,
-            ]
-          : [],
+            ],
       )}
     </Menu.Anchored>
   );

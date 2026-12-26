@@ -115,7 +115,8 @@ test('runs the daily job of every group within the D1 queries of one run', async
   const ports = testPorts(database);
   for (let index = 0; index < DAILY_GROUP_COUNT; index += 1) {
     const { group, people } = await groupWithPeople(ports, [`owner-${String(index)}@example.test`]);
-    const owner = required(people[0]);
+    const [firstPerson] = people;
+    const owner = required(firstPerson);
     await saveSearch(ports, owner, group.id, { ...openSearch(), states: ['SP', 'TO'] });
     await importLots(ports, owner, group.id, {
       lots: numberedLots(MANY_LOT_COUNT),

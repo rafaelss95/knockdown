@@ -96,7 +96,7 @@ test('reloads for Access without showing the end of the session, once in a while
 
 test('names a failure that did not come from the Worker', () => {
   expect(problemsOf(new ApiCallError(['missing']))).toStrictEqual(['missing']);
-  expect(problemsOf(new Error('Boom.'))).toStrictEqual(['failed']);
+  expect(problemsOf(new TypeError('Boom.'))).toStrictEqual(['failed']);
 });
 
 test('fills the path, adds the query, and sends bytes as gzip', async () => {
@@ -121,7 +121,8 @@ test('fills the path, adds the query, and sends bytes as gzip', async () => {
     '/api/groups/a%20b/import-files?name=list.csv',
     '/api/postal-codes/77000-000',
   ]);
-  expect(sent[0]?.options.headers).toStrictEqual({ 'Content-Type': 'application/gzip' });
+  const [keptFile] = sent;
+  expect(keptFile?.options.headers).toStrictEqual({ 'Content-Type': 'application/gzip' });
   expect(linkOf(endpoints.importFile, { fileId: 'f/1', groupId: 'g' })).toBe(
     '/api/groups/g/import-files/f%2F1',
   );
@@ -175,9 +176,8 @@ test.each([
 ])('asks again when the read that started early %s', async (_outcome, firstAnswer) => {
   vi.stubGlobal('fetch', firstAnswer);
   startRead(endpoints.cities, CITIES_CALL);
-  await new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
+  vi.useFakeTimers();
+  await vi.advanceTimersByTimeAsync(0);
   const sent = sentPaths();
   await expect(loadCities()).resolves.toStrictEqual({ cities: [] });
   expect(sent).toStrictEqual([CITIES_PATH]);

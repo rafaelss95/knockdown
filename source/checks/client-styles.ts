@@ -12,12 +12,8 @@ const scriptImportPattern = /^import '#source\/(?<path>[^']+\.css)';$/gmu;
 
 export function clientStyleText(root: string): string {
   const entry = join(root, ENTRY_PATH);
-  if (!existsSync(entry)) {
-    return '';
-  }
-  const globalSheets = importedStylePaths(readFileSync(entry, 'utf8')).map((path) =>
-    join(root, path),
-  );
+  const entryText = existsSync(entry) ? readFileSync(entry, 'utf8') : '';
+  const globalSheets = importedStylePaths(entryText).map((path) => join(root, path));
   const componentSheets = listFiles(root).filter(
     (path) => isCssFile(path) && relative(root, dirname(path)) === COMPONENT_FOLDER,
   );

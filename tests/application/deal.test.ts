@@ -63,7 +63,7 @@ test('lets a partner change only their own contribution and share, never a role 
   ];
   await Promise.all(
     refused.map((attempt) =>
-      expect(attempt).rejects.toThrow(new ValidationError([GroupSettingsProblem.ADMIN_ONLY])),
+      expect(attempt).rejects.toStrictEqual(new ValidationError([GroupSettingsProblem.ADMIN_ONLY])),
     ),
   );
   const members = await ports.deals.members(opportunity.id);
@@ -101,7 +101,7 @@ test('refuses a negative contribution and a share above the whole', async () => 
       role: MemberRole.MEMBER,
       typedShareInBasisPoints: WHOLE_SHARE_IN_BASIS_POINTS + 1,
     }),
-  ).rejects.toThrow(new ValidationError(['percentage']));
+  ).rejects.toStrictEqual(new ValidationError(['percentage']));
 });
 
 test('records the purchase structure and the exit rule and asks for them while missing', async () => {
@@ -249,7 +249,9 @@ test('asks for another review when the purchase structure is set', async () => {
       scope: 'Structure',
       subjects: [DealAssumption.PURCHASE_STRUCTURE],
     }),
-  ).rejects.toThrow(new ValidationError([ReviewProblem.PROFESSIONAL_NAME, ReviewProblem.SUBJECTS]));
+  ).rejects.toStrictEqual(
+    new ValidationError([ReviewProblem.PROFESSIONAL_NAME, ReviewProblem.SUBJECTS]),
+  );
 });
 
 test('simulates another share mode or member count and keeps the saved deal', async () => {
@@ -290,5 +292,5 @@ test('simulates another share mode or member count and keeps the saved deal', as
       shareMode: ShareMode.TYPED,
       typedSharesInBasisPoints: [WHOLE_SHARE_IN_BASIS_POINTS + 1, null, null],
     }),
-  ).rejects.toThrow(new ValidationError(['percentage']));
+  ).rejects.toStrictEqual(new ValidationError(['percentage']));
 });

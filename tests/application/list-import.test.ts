@@ -29,7 +29,7 @@ const PART_QUERY_COUNT = 5;
 const FINISH_QUERY_COUNT = 3;
 
 function refuseGroupRead(): Promise<never> {
-  return Promise.reject(new Error('A part read the whole group.'));
+  return Promise.reject(new TypeError('A part read the whole group.'));
 }
 
 function addedSummaries(one: ImportSummary, other: ImportSummary): ImportSummary {
@@ -186,7 +186,8 @@ test('keeps one opportunity for a lot listed twice in the same file', async () =
   expect(opportunities.map((opportunity) => opportunity.lot.priceInCents)).toStrictEqual([
     NEW_PRICE_IN_CENTS,
   ]);
-  const versions = await ports.opportunities.versions(required(opportunities[0]?.id));
+  const [onlyLot] = opportunities;
+  const versions = await ports.opportunities.versions(required(onlyLot?.id));
   expect(versions.map((version) => version.changedFields)).toStrictEqual([[], [LotField.PRICE]]);
 });
 
@@ -202,7 +203,7 @@ test('writes nothing when an import fails partway', async () => {
   failure.insert = 'INSERT INTO absent_table';
   await expect(
     importLots(ports, owner, group.id, { lots: numberedLots(FEW_LOT_COUNT), origin: 'list.csv' }),
-  ).rejects.toThrow('absent_table');
+  ).rejects.toMatchObject({ message: 'no such table: absent_table' });
   failure.insert = 'INSERT INTO activities';
   await expect(ports.opportunities.forGroup(group.id)).resolves.toStrictEqual([]);
   await expect(recentActivities(ports, group.id, RECENT_ACTIVITY_COUNT)).resolves.toStrictEqual([]);

@@ -7,7 +7,8 @@ import { copy } from '#source/client/copy';
 import { Accordion } from '#source/client/design-system/accordion';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxGroupField } from '#source/client/design-system/checkbox-group-field';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { useDiscardQuestion } from '#source/client/design-system/discard-question';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { DiscardDialog, FormDialog } from '#source/client/design-system/form-dialog';
@@ -199,25 +200,22 @@ function VoteRules(props: VoteRulesProps): ReactNode {
 }
 
 function ColumnRule(props: ColumnRuleProps): ReactNode {
+  const rule = (
+    <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
+      {funnelRuleLabel(props.column)}
+    </Paragraph>
+  );
   switch (props.column) {
     case FunnelColumn.BID_PLACED:
     case FunnelColumn.DILIGENCE:
     case FunnelColumn.DISCARDED:
-      return (
-        <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
-          {funnelRuleLabel(props.column)}
-        </Paragraph>
-      );
+      return rule;
     case FunnelColumn.DISCOVERED:
       return <SearchDialog groupId={props.groupId} onView={props.onView} search={props.search} />;
     case FunnelColumn.IN_ANALYSIS:
     case FunnelColumn.READY_TO_BID:
     case FunnelColumn.WON:
-      return (
-        <Paragraph size={TextSize.CAPTION} tone={Emphasis.SOFT}>
-          {funnelRuleLabel(props.column)}
-        </Paragraph>
-      );
+      return rule;
   }
 }
 
@@ -304,10 +302,10 @@ function SearchFields({ search }: SearchFieldsProps): ReactNode {
 }
 
 function listOf(text: string): string[] {
-  return text
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
+  return text.split(',').flatMap((part) => {
+    const item = part.trim();
+    return item.length > 0 ? [item] : [];
+  });
 }
 
 function membersOf<T extends string>(members: ReadonlyArray<T>, texts: ReadonlyArray<string>): T[] {

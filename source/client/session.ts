@@ -21,3 +21,8 @@ export function markSignedIn(): void {
   sessionEnd.change(false);
   earlierSignIn.change(true);
 }
+
+export function forgetSession(): void {
+  sessionEnd.change(false);
+  earlierSignIn.change(false);
+}

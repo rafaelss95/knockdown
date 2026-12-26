@@ -157,10 +157,8 @@ test('sums up the lots worth buying at the top of the list', async () => {
   expect(within(digest).getByText(screenCopy.today.belowTarget).closest('div')).toHaveTextContent(
     `${screenCopy.today.belowTarget}1`,
   );
-  expect(within(digest).getAllByRole('link', { name: otherStreetAddress })[0]).toHaveAttribute(
-    'href',
-    `/opportunities/${created.opportunity.id}`,
-  );
+  const [lotLink] = within(digest).getAllByRole('link', { name: otherStreetAddress });
+  expect(lotLink).toHaveAttribute('href', `/opportunities/${created.opportunity.id}`);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -246,12 +244,10 @@ test('saves a sale price per square meter for a city', async () => {
   expect(within(saved).getAllByLabelText(screenCopy.address.state)).toHaveLength(CITY_ROW_COUNT);
   const [state] = within(saved).getAllByLabelText(screenCopy.address.state);
   expect(state).toHaveValue('TO');
-  expect(within(saved).getAllByLabelText(screenCopy.address.neighborhood)[0]).toHaveValue(
-    sampleNeighborhood,
-  );
-  expect(within(saved).getAllByLabelText(copy.common.pricePerSquareMeter)[0]).toHaveValue(
-    '2.500,00',
-  );
+  const [neighborhood] = within(saved).getAllByLabelText(screenCopy.address.neighborhood);
+  expect(neighborhood).toHaveValue(sampleNeighborhood);
+  const [price] = within(saved).getAllByLabelText(copy.common.pricePerSquareMeter);
+  expect(price).toHaveValue('2.500,00');
   expect(within(saved).getByLabelText(screenCopy.assumption.renovationPerSquareMeter)).toHaveValue(
     '300,00',
   );

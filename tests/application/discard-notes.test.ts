@@ -20,9 +20,10 @@ test('says why each lot in the discarded column is there and leaves the others o
     origin: 'list.csv',
   });
   const opportunities = await ports.opportunities.forGroup(group.id);
-  const byMember = required(opportunities[0]);
-  const byVerdict = required(opportunities[1]);
-  const kept = required(opportunities[2]);
+  const [firstLot, secondLot, thirdLot] = opportunities;
+  const byMember = required(firstLot);
+  const byVerdict = required(secondLot);
+  const kept = required(thirdLot);
   await moveCard(ports, owner, byMember.id, {
     reason: 'Too far from the beach',
     to: FunnelColumn.DISCARDED,

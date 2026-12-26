@@ -1,14 +1,14 @@
 export const watching = new Set<HeldObserver>();
 
 export class HeldObserver {
-  private readonly notify: ObserverCallback;
+  readonly #notify: ObserverCallback;
 
   constructor(notify: ObserverCallback) {
-    this.notify = notify;
+    this.#notify = notify;
   }
 
   leave(): void {
-    this.notify([{ isIntersecting: false }]);
+    this.#notify([{ isIntersecting: false }]);
   }
 
   observe(): void {
@@ -16,7 +16,7 @@ export class HeldObserver {
   }
 
   reach(): void {
-    this.notify([{ isIntersecting: true }]);
+    this.#notify([{ isIntersecting: true }]);
   }
 
   unobserve(): void {

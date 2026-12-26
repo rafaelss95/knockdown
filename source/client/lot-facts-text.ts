@@ -8,9 +8,9 @@ import { dayCountText } from '#source/client/texts/sentences';
 import { EvidenceClass } from '#source/domain/evidence';
 
 export function lotHeadline(lot: HeadlineLot): string {
-  const area = formatArea(lot.privateAreaInSquareDecimeters);
+  const area = lot.privateAreaInSquareDecimeters;
   const kind = propertyKindLabel(lot.kind);
-  return area.length === 0 ? kind : `${kind} ${area}`;
+  return area == null ? kind : `${kind} ${formatArea(area)}`;
 }
 
 export function lotPlace(lot: PlacedLot): string {

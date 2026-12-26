@@ -24,6 +24,7 @@ import {
   DATABASE_NAME,
   deploySettings,
 } from '#source/checks/deployment';
+import { MissingDatabaseError } from '#source/checks/missing-database-error';
 
 const EXPORT_FILE = 'knockdown-backup.sql';
 const COMPRESSED_FILE = `${EXPORT_FILE}.gz`;
@@ -98,12 +99,14 @@ function restoredProblems(
 ): ReadonlyArray<string> {
   wrangler(['r2', 'object', 'get', objectPath, '--file', DOWNLOADED_FILE, '--remote']);
   execFileSync('gzip', ['--decompress', '--force', DOWNLOADED_FILE]);
-  const name = RESTORE_CHECK_DATABASE_NAME;
-  removeDatabase(name);
-  createDatabase(name);
-  const databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']), name);
+  removeDatabase(RESTORE_CHECK_DATABASE_NAME);
+  createDatabase(RESTORE_CHECK_DATABASE_NAME);
+  const databaseId = databaseIdFrom(
+    wrangler(['d1', 'list', '--json']),
+    RESTORE_CHECK_DATABASE_NAME,
+  );
   if (databaseId == null) {
-    throw new Error('The restore check database could not be created.');
+    throw new MissingDatabaseError('The restore check database could not be created.');
   }
   writeFileSync(
     RESTORE_CONFIGURATION_FILE,
@@ -113,7 +116,7 @@ function restoredProblems(
     wrangler([
       'd1',
       'execute',
-      name,
+      RESTORE_CHECK_DATABASE_NAME,
       '--remote',
       '--yes',
       '--file',
@@ -121,10 +124,12 @@ function restoredProblems(
       '--config',
       RESTORE_CONFIGURATION_FILE,
     ]);
-    const restored = rowCountsFrom(executed(name, RESTORE_CONFIGURATION_FILE, countQuery));
+    const restored = rowCountsFrom(
+      executed(RESTORE_CHECK_DATABASE_NAME, RESTORE_CONFIGURATION_FILE, countQuery),
+    );
     return restoreProblems({ ...production, restored });
   } finally {
-    removeDatabase(name);
+    removeDatabase(RESTORE_CHECK_DATABASE_NAME);
   }
 }
 

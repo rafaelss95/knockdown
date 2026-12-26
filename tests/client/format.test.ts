@@ -20,7 +20,6 @@ test('formats money, percentages, areas, and dates for the interface', () => {
   expect({
     area: formatArea(AREA_IN_SQUARE_DECIMETERS),
     date: formatDateTime('2026-12-09T09:00:00.000Z'),
-    emptyArea: formatArea(null),
     emptyMoney: formatMoney(null),
     emptyPercent: formatPercent(null),
     money: formatMoney(AMOUNT_IN_CENTS),
@@ -28,7 +27,6 @@ test('formats money, percentages, areas, and dates for the interface', () => {
   }).toStrictEqual({
     area: '44,25\u00A0m²',
     date: '9 de dez. de 2026, 06:00',
-    emptyArea: '',
     emptyMoney: '',
     emptyPercent: '',
     money: 'R$\u00A022.869,11',
@@ -51,7 +49,7 @@ test('reads and writes the amounts typed in forms', () => {
     wrongWhole: parseWholeNumber('1.5'),
   }).toStrictEqual({
     comma: 123_450,
-    empty: '',
+    empty: null,
     grouped: 123_456,
     invalid: null,
     negative: -105,

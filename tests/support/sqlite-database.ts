@@ -152,7 +152,9 @@ function migratedSchema(): string {
     (table) => database.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get() != null,
   );
   if (filled.length > 0) {
-    throw new Error(`The test databases copy no rows, and a migration fills ${filled.join(', ')}.`);
+    throw new FilledTableError(
+      `The test databases copy no rows, and a migration fills ${filled.join(', ')}.`,
+    );
   }
   return schemaOf(database);
 }
@@ -191,3 +193,7 @@ type QueryObserver = (
 type QueryPlan = { query: string; steps: ReadonlyArray<string> };
 
 type StatementSource = { query: string; values: ReadonlyArray<BoundValue> };
+
+class FilledTableError extends Error {
+  override name = 'FilledTableError';
+}

@@ -29,21 +29,18 @@ export function listPartFrom(body: string): ImportPartRequest {
     throw new ValidationError([PART_PROBLEM]);
   }
   const values = new Map<string, unknown>(Object.entries(parsedObject(body)));
-  const firstLineNumber = values.get('firstLineNumber');
+  const firstLineNumber = lineNumberFrom(values.get('firstLineNumber'));
   const head = textLines(values.get('head'), HEAD_LINE_COUNT);
   const lines = textLines(values.get('lines'), MAXIMUM_PART_LINE_COUNT);
   const origin = originFrom(values.get('origin'));
-  if (
-    typeof firstLineNumber !== 'number' ||
-    !Number.isSafeInteger(firstLineNumber) ||
-    firstLineNumber < 1 ||
-    head == null ||
-    lines == null ||
-    origin == null
-  ) {
+  if (firstLineNumber == null || head == null || lines == null || origin == null) {
     throw new ValidationError([PART_PROBLEM]);
   }
   return { firstLineNumber, head, lines, origin };
+}
+
+function lineNumberFrom(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 ? value : null;
 }
 
 export function partResult(list: CaixaList, summary: ImportSummary): ImportPartView {

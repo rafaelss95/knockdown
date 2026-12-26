@@ -40,9 +40,9 @@ export function TasksPanel(props: TasksPanelProps): ReactNode {
   );
 }
 
-function taskEffectsText(task: AnalyzedTask): string {
+function taskEffectsText(task: AnalyzedTask): string | null {
   if (task.effects.length === 0) {
-    return '';
+    return null;
   }
   return `${screenCopy.task.affects}: ${task.effects.map((effect) => taskEffectLabel(effect)).join(', ')}.`;
 }

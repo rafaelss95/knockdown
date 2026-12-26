@@ -53,7 +53,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
   const totals = totalsOf(parts);
   const result = await finishListImport(job.groupId, {
     ...totals,
-    fileId: await keptFileId(job),
+    fileId: (await keptFileId(job)) ?? '',
     origin: job.origin,
     states: [...new Set(totals.states)],
   });
@@ -69,7 +69,7 @@ async function sentPart(job: ListImportJob, part: SentPart): Promise<ImportPartV
   }
 }
 
-async function keptFileId(job: ListImportJob): Promise<string> {
+async function keptFileId(job: ListImportJob): Promise<string | null> {
   try {
     const compressed = await new Response(
       new Response(job.bytes).body?.pipeThrough(new CompressionStream('gzip')),
@@ -77,7 +77,7 @@ async function keptFileId(job: ListImportJob): Promise<string> {
     const kept = await keepImportFile(job.groupId, job.origin, new Uint8Array(compressed));
     return kept.fileId;
   } catch {
-    return '';
+    return null;
   }
 }
 

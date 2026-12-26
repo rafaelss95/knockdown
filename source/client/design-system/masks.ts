@@ -1,8 +1,8 @@
-const NON_DIGIT_PATTERN = /\D/gu;
-const NON_DECIMAL_PATTERN = /[^\d,]/gu;
+const DIGIT_GAP_PATTERN = /\D/gu;
+const DECIMAL_GAP_PATTERN = /[^\d,]/gu;
 const LEADING_ZERO_PATTERN = /^0+(?=\d)/u;
 const THOUSAND_GAP_PATTERN = /\B(?=(?:\d{3})+(?!\d))/gu;
-const NON_ZERO_DIGIT_PATTERN = /[1-9]/u;
+const SIGNIFICANT_DIGIT_PATTERN = /[1-9]/u;
 const POSTAL_CODE_LENGTH = 8;
 const POSTAL_CODE_PREFIX_LENGTH = 5;
 const DECIMAL_DIGIT_COUNT = 2;
@@ -13,11 +13,11 @@ export function keptText(text: string): string {
 }
 
 export function digitsOnly(text: string): string {
-  return text.replaceAll(NON_DIGIT_PATTERN, '');
+  return text.replaceAll(DIGIT_GAP_PATTERN, '');
 }
 
 export function groupedDecimal(text: string): string {
-  const kept = text.replaceAll(NON_DECIMAL_PATTERN, '');
+  const kept = text.replaceAll(DECIMAL_GAP_PATTERN, '');
   const [whole = '', ...rest] = kept.split(',');
   const trimmed = whole.replace(LEADING_ZERO_PATTERN, '');
   const digits = trimmed.length === 0 && kept.includes(',') ? '0' : trimmed;
@@ -29,7 +29,7 @@ export function percentText(text: string): string {
   const grouped = groupedDecimal(text);
   const [whole = '', decimals = ''] = grouped.replaceAll('.', '').split(',');
   const wholeNumber = Number(whole);
-  const isOverWhole = wholeNumber === MAXIMUM_PERCENT && NON_ZERO_DIGIT_PATTERN.test(decimals);
+  const isOverWhole = wholeNumber === MAXIMUM_PERCENT && SIGNIFICANT_DIGIT_PATTERN.test(decimals);
   return wholeNumber > MAXIMUM_PERCENT || isOverWhole ? String(MAXIMUM_PERCENT) : grouped;
 }
 

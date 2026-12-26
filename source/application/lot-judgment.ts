@@ -62,6 +62,7 @@ export function judgeRecords(
   for (const stage of plainStages) {
     stageJudgments.push(Object.assign(stage, { judgment: withRisk(stage.judgment, isRisky) }));
   }
+  const [upcomingStage = null] = stages;
   return {
     bidInCents,
     debtLine,
@@ -72,7 +73,7 @@ export function judgeRecords(
     stageJudgments,
     stageWait: stageWaitOf(stageJudgments, headline),
     stored,
-    upcomingStage: stages[0] ?? null,
+    upcomingStage,
   };
 }
 

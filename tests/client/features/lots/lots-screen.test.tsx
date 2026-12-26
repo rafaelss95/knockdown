@@ -42,6 +42,7 @@ const LONG_LIST_COUNT = 52;
 const NEXT_PAGE_TIMEOUT_IN_MILLISECONDS = 3000;
 const RETRY_DELAY_IN_MILLISECONDS = 2000;
 const RETRY_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
+const CEILING_PART_INDEX = 2;
 const RULER_PART_COUNT = 4;
 const PHOTO_LINK = 'https://venda-imoveis.caixa.gov.br/fotos/F100000000000121.jpg';
 
@@ -254,8 +255,10 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
   const apartmentName = startingWith(propertyKindLabel(PropertyKind.APARTMENT));
   await screen.findByRole('link', { name: apartmentName });
   const ruler = document.querySelector('svg[data-size="small"]');
-  expect(ruler?.querySelectorAll('rect')).toHaveLength(RULER_PART_COUNT);
-  expect(ruler?.querySelectorAll('rect')[2]).toHaveAttribute('data-tone', 'success');
+  const parts = [...required(ruler).querySelectorAll('rect')];
+  expect(parts).toHaveLength(RULER_PART_COUNT);
+  const ceilingPart = parts.at(CEILING_PART_INDEX);
+  expect(ceilingPart).toHaveAttribute('data-tone', 'success');
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 

@@ -92,10 +92,15 @@ test('every screen of the router has a page in the screen checks', async () => {
   const configurationPath = join(repositoryRoot(), 'toolkit.config.json');
   const configuration: unknown = JSON.parse(readFileSync(configurationPath, 'utf8'));
   const checkedPaths = new Set(parse(pagesSchema, configuration).pages.map((page) => page.path));
-  const screenPaths = [...router.matchAll(routePattern)]
-    .filter((route) => !redirectPattern.test(required(route.groups?.screen)))
-    .map((route) => required(route.groups?.path))
-    .map((path) => path.replace(':groupId', groupId).replace(':opportunityId', opportunityId));
+  const screenPaths = routedPaths(router).map((path) =>
+    path.replace(':groupId', groupId).replace(':opportunityId', opportunityId),
+  );
   expect(screenPaths.length).toBeGreaterThan(0);
   expect(screenPaths.filter((path) => !checkedPaths.has(path))).toStrictEqual([]);
 });
+
+function routedPaths(router: string): ReadonlyArray<string> {
+  return [...router.matchAll(routePattern)].flatMap(({ groups }) =>
+    redirectPattern.test(required(groups?.screen)) ? [] : [required(groups?.path)],
+  );
+}

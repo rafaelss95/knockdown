@@ -31,7 +31,8 @@ export function gatheredDatabase(database: Database): Database {
       bind: (...values: ReadonlyArray<BoundValue>) => gathered(statement.bind(...values)),
       first: async () => {
         const { results } = await resultOf(statement);
-        return results[0] ?? null;
+        const [row = null] = results;
+        return row;
       },
       run: () => statement.run(),
     };

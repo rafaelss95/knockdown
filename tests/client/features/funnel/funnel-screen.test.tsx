@@ -155,12 +155,13 @@ test('asks why before a card is discarded and lists it with the discarded lots',
     .getByRole('link', { name: containing(sampleAddress) })
     .closest('li');
   expect(discardedCard?.querySelector('.thumbnail')).not.toBeNull();
+  const [owner] = people;
   await waitFor(() => {
     expect(
       within(sheet)
         .getByRole('link', { name: containing(sampleAddress) })
         .closest('li'),
-    ).toHaveTextContent(discardedByText(required(people[0]?.displayName), DISCARD_REASON));
+    ).toHaveTextContent(discardedByText(required(owner?.displayName), DISCARD_REASON));
   });
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

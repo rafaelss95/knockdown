@@ -64,8 +64,11 @@ test('gives every table who created and who last changed each row, and when', ()
 });
 
 test('marks deleted rows instead of removing them in the tables people delete from', () => {
-  const marked = [...migratedColumns()]
-    .filter(([, names]) => names.includes(DELETED_COLUMN))
-    .map(([table]) => table);
-  expect(marked).toStrictEqual(softDeletedTables);
+  expect(markedTables()).toStrictEqual(softDeletedTables);
 });
+
+function markedTables(): ReadonlyArray<string> {
+  return [...migratedColumns()].flatMap(([table, names]) =>
+    names.includes(DELETED_COLUMN) ? [table] : [],
+  );
+}

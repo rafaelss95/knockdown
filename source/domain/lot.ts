@@ -116,11 +116,19 @@ export function normalizedPlaceName(text: string): string {
 
 export function matchesSearch(lot: Lot, search: SavedSearch): boolean {
   return (
-    matchesState(lot, search) &&
-    matchesCity(lot, search) &&
+    matchesPlace(lot, search) &&
     matchesList(lot.kind, search.kinds) &&
-    (search.saleTypes.length === 0 ||
-      (lot.saleType != null && search.saleTypes.includes(lot.saleType))) &&
+    matchesList(lot.saleType, search.saleTypes) &&
+    matchesFigures(lot, search)
+  );
+}
+
+function matchesPlace(lot: Lot, search: SavedSearch): boolean {
+  return matchesState(lot, search) && matchesCity(lot, search);
+}
+
+function matchesFigures(lot: Lot, search: SavedSearch): boolean {
+  return (
     isWithinMaximum(lot.priceInCents, search.maximumPriceInCents) &&
     isAtLeastMinimum(lot.discountInBasisPoints, search.minimumDiscountInBasisPoints)
   );
@@ -205,8 +213,8 @@ function matchesCity(lot: Lot, search: SavedSearch): boolean {
   return search.cities.some((candidate) => normalizedPlaceName(candidate) === name);
 }
 
-function matchesList<T>(item: T, allowed: ReadonlyArray<T>): boolean {
-  return allowed.length === 0 || allowed.includes(item);
+function matchesList<T>(item: T | null, allowed: ReadonlyArray<T>): boolean {
+  return allowed.length === 0 || (item != null && allowed.includes(item));
 }
 
 function isWithinMaximum(amount: number | null, maximum: number | null): boolean {

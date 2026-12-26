@@ -36,7 +36,7 @@ export function listFiles(root: string): ReadonlyArray<string> {
     }
     found.push(fullPath);
   }
-  found.sort((left, right) => (left < right ? -1 : 1));
+  found.sort((one, other) => (one < other ? -1 : 1));
   return found;
 }
 

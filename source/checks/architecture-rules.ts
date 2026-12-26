@@ -86,7 +86,7 @@ function importProblems(
   const problems: string[] = [];
   for (const specifier of moduleSpecifiers(source)) {
     const problem = specifierProblem(relativePath, layer, specifier);
-    if (problem.length > 0) {
+    if (problem != null) {
       problems.push(problem);
     }
   }
@@ -97,17 +97,18 @@ function layerFromName(name: string): Layer | null {
   return memberNamed(Object.values(Layer), name);
 }
 
-function specifierProblem(relativePath: string, layer: Layer, specifier: string): string {
+function specifierProblem(relativePath: string, layer: Layer, specifier: string): string | null {
   if (specifier.startsWith(SOURCE_IMPORT_PREFIX)) {
-    const target = layerFromName(specifier.split('/')[1] ?? '');
+    const [, folder = ''] = specifier.split('/');
+    const target = layerFromName(folder);
     const allowedLayers = allowedLayersByLayer[layer];
     if (target != null && allowedLayers.includes(target)) {
-      return '';
+      return null;
     }
     return `${relativePath} imports ${specifier}, but the ${layer} layer may only depend on ${formatList(allowedLayers)}`;
   }
   if (layer === Layer.CHECKS || allowedPackagesByLayer[layer].includes(specifier)) {
-    return '';
+    return null;
   }
   if (specifier.startsWith(BUILTIN_IMPORT_PREFIX)) {
     return `${relativePath} imports ${specifier}, but only the checks layer may use Node built-ins`;

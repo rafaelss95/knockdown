@@ -1,5 +1,6 @@
 import type { ErrorMessage, InferOutput, ObjectEntries, ObjectIssue, ObjectSchema } from 'valibot';
 import { email, maxLength, minLength, nullish, object, pipe, string, trim } from 'valibot';
+import { UnlimitedFieldError } from '#source/contract/unlimited-field-error';
 import { memberNamed } from '#source/domain/enum-member';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
@@ -92,7 +93,7 @@ function maximumLengthIn(name: string, checks: ReadonlyArray<Check>): number {
       return check.requirement;
     }
   }
-  throw new Error(`The form field ${name} has no maximum length.`);
+  throw new UnlimitedFieldError(`The form field ${name} has no maximum length.`);
 }
 
 export type FormField = {

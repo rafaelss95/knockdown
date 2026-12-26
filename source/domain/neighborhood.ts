@@ -139,7 +139,7 @@ function preferredSpelling(spellings: ReadonlyMap<string, number>): string {
   let chosen = '';
   let chosenCount = 0;
   for (const [spelling, count] of spellings) {
-    if (chosen.length !== 0 && spellingOrder([spelling, count], [chosen, chosenCount]) >= 0) {
+    if (chosen.length > 0 && spellingOrder([spelling, count], [chosen, chosenCount]) >= 0) {
       continue;
     }
     chosen = spelling;

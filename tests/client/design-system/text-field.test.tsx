@@ -6,7 +6,6 @@ import { fakeLabel, sampleCity, sampleStreetAddress } from '#tests/support/fake'
 import { required } from '#tests/support/required';
 
 const FIELD_LENGTH = 60;
-const STREET_VALUE = sampleStreetAddress;
 const STREET_HINT = fakeLabel();
 const LOCK_REASON = fakeLabel();
 const STREET_LABEL = fakeLabel();
@@ -22,7 +21,7 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
         label={STREET_LABEL}
         maximumLength={FIELD_LENGTH}
         name="address"
-        value={STREET_VALUE}
+        value={sampleStreetAddress}
       />
       <TextField
         disabledReason={LOCK_REASON}
@@ -44,7 +43,7 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
   expect(screen.queryByText(STREET_HINT)).toBeNull();
   const form = required(container.querySelector('form'));
   const sent = new FormData(form);
-  expect(sent.get('address')).toBe(STREET_VALUE);
+  expect(sent.get('address')).toBe(sampleStreetAddress);
   expect(sent.get('neighborhood')).toBe('');
   expect(sent.get('city')).toBe(sampleCity);
   const street = screen.getByLabelText(STREET_LABEL);

@@ -131,21 +131,27 @@ function isDataArgument(call: ts.CallExpression, index: number): boolean {
 
 function isKeyOrModule(literal: ts.Node): boolean {
   const { parent } = literal;
+  return isModuleReference(parent) || (ts.isPropertyAssignment(parent) && parent.name === literal);
+}
+
+function isModuleReference(node: ts.Node): boolean {
   return (
-    (ts.isPropertyAssignment(parent) && parent.name === literal) ||
-    ts.isImportDeclaration(parent) ||
-    ts.isExportDeclaration(parent) ||
-    (ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword)
+    ts.isImportDeclaration(node) ||
+    ts.isExportDeclaration(node) ||
+    (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
   );
 }
 
-function isLiteral(node: ts.Node): boolean {
+function isLiteral(node: ts.Node): node is ts.RegularExpressionLiteral | TextPart {
+  return isTextPart(node) || ts.isRegularExpressionLiteral(node);
+}
+
+function isTextPart(node: ts.Node): node is TextPart {
   return (
     ts.isStringLiteralLike(node) ||
     ts.isTemplateHead(node) ||
     ts.isTemplateMiddle(node) ||
-    ts.isTemplateTail(node) ||
-    ts.isRegularExpressionLiteral(node)
+    ts.isTemplateTail(node)
   );
 }
 
@@ -182,19 +188,11 @@ function isVisibleText(text: string, vocabulary: ReadonlySet<string>): boolean {
   return accentPattern.test(text) || wordsOf(text).some((word) => vocabulary.has(word));
 }
 
-function literalText(node: ts.Node): string {
+function literalText(node: ts.RegularExpressionLiteral | TextPart): string {
   if (ts.isRegularExpressionLiteral(node)) {
     return node.text.slice(1, node.text.lastIndexOf('/'));
   }
-  if (
-    ts.isStringLiteralLike(node) ||
-    ts.isTemplateHead(node) ||
-    ts.isTemplateMiddle(node) ||
-    ts.isTemplateTail(node)
-  ) {
-    return node.text;
-  }
-  return '';
+  return node.text;
 }
 
 function wordsOf(text: string): ReadonlyArray<string> {
@@ -207,3 +205,5 @@ function wordsOf(text: string): ReadonlyArray<string> {
   }
   return words;
 }
+
+type TextPart = ts.StringLiteralLike | ts.TemplateHead | ts.TemplateMiddle | ts.TemplateTail;

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import type { ListFilter } from '#source/contract/shared';
 import {
   emptyListFilter,
   listFilterFrom,
@@ -57,63 +58,49 @@ test('writes every filter and the page into the query and reads them back', () =
 });
 
 test('lists every status unless the query names some, and the app asks for active lots', () => {
-  expect(listFilterFrom(new URLSearchParams('')).statuses).toStrictEqual([]);
-  expect(String(withActiveDefault(new URLSearchParams('kind=house')))).toBe(
-    'kind=house&status=active',
-  );
-  expect(String(withActiveDefault(new URLSearchParams('status=archived')))).toBe('status=archived');
-  expect(listFilterFrom(new URLSearchParams('standing=archived')).statuses).toStrictEqual([
+  expect(filterOf('').statuses).toStrictEqual([]);
+  expect(defaultQueryText('kind=house')).toBe('kind=house&status=active');
+  expect(defaultQueryText('status=archived')).toBe('status=archived');
+  expect(filterOf('standing=archived').statuses).toStrictEqual([LotStatus.ARCHIVED]);
+  expect(filterOf('status=gone').statuses).toStrictEqual([]);
+  expect(filterOf('status=active&status=archived').statuses).toStrictEqual([
+    LotStatus.ACTIVE,
     LotStatus.ARCHIVED,
   ]);
-  expect(listFilterFrom(new URLSearchParams('status=gone')).statuses).toStrictEqual([]);
-  expect(
-    listFilterFrom(new URLSearchParams('status=active&status=archived')).statuses,
-  ).toStrictEqual([LotStatus.ACTIVE, LotStatus.ARCHIVED]);
-  const archived = listFilterFrom(new URLSearchParams('status=archived&status=archived'));
+  const archived = filterOf('status=archived&status=archived');
   expect(archived.statuses).toStrictEqual([LotStatus.ARCHIVED]);
-  expect(String(listQuery(archived, 1))).toBe('status=archived');
-  expect(String(listQuery(emptyListFilter(), 1))).toBe('');
+  expect(queryText(archived)).toBe('status=archived');
+  expect(queryText(emptyListFilter())).toBe('');
 });
 
 test('trims the search text and leaves a blank one out of the query', () => {
   const neighborhoodQuery = encoded(sampleNeighborhood);
-  expect(listFilterFrom(new URLSearchParams(`search=%20${neighborhoodQuery}%20`)).searchText).toBe(
-    sampleNeighborhood,
-  );
-  expect(String(listQuery({ ...emptyListFilter(), searchText: ' 0231 ' }, 1))).toBe('search=0231');
-  expect(String(listQuery({ ...emptyListFilter(), searchText: '   ' }, 1))).toBe('');
+  expect(filterOf(`search=%20${neighborhoodQuery}%20`).searchText).toBe(sampleNeighborhood);
+  expect(queryText({ ...emptyListFilter(), searchText: ' 0231 ' })).toBe('search=0231');
+  expect(queryText({ ...emptyListFilter(), searchText: '   ' })).toBe('');
 });
 
 test('ignores a floor outside zero to ninety-nine', () => {
-  expect(listFilterFrom(new URLSearchParams('floor=100')).floorNumber).toBeNull();
-  expect(listFilterFrom(new URLSearchParams('floor=99')).floorNumber).toBe(MAXIMUM_FLOOR_NUMBER);
+  expect(filterOf('floor=100').floorNumber).toBeNull();
+  expect(filterOf('floor=99').floorNumber).toBe(MAXIMUM_FLOOR_NUMBER);
 });
 
 test('ignores a minimum discount above 100 percent', () => {
-  expect(
-    listFilterFrom(new URLSearchParams('minimumDiscount=101')).minimumDiscountInBasisPoints,
-  ).toBeNull();
-  expect(
-    listFilterFrom(new URLSearchParams('minimumDiscount=100')).minimumDiscountInBasisPoints,
-  ).toBe(WHOLE_IN_BASIS_POINTS);
+  expect(filterOf('minimumDiscount=101').minimumDiscountInBasisPoints).toBeNull();
+  expect(filterOf('minimumDiscount=100').minimumDiscountInBasisPoints).toBe(WHOLE_IN_BASIS_POINTS);
 });
 
 test('reads the old ground floor check as floor zero', () => {
-  expect(listFilterFrom(new URLSearchParams('groundFloor=true')).floorNumber).toBe(0);
-  expect(listFilterFrom(new URLSearchParams('floor=4&groundFloor=true')).floorNumber).toBe(
-    FOURTH_FLOOR_NUMBER,
-  );
+  expect(filterOf('groundFloor=true').floorNumber).toBe(0);
+  expect(filterOf('floor=4&groundFloor=true').floorNumber).toBe(FOURTH_FLOOR_NUMBER);
 });
 
 test('reads the old district parameter as the neighborhood', () => {
-  expect(listFilterFrom(new URLSearchParams('district=Centro')).neighborhoods).toStrictEqual([
-    'Centro',
-  ]);
-  expect(
-    listFilterFrom(new URLSearchParams(`neighborhood=${otherNeighborhood}&district=Centro`))
-      .neighborhoods,
-  ).toStrictEqual([otherNeighborhood]);
-  expect(String(listQuery({ ...emptyListFilter(), neighborhoods: ['Centro'] }, 1))).toBe(
+  expect(filterOf('district=Centro').neighborhoods).toStrictEqual(['Centro']);
+  expect(filterOf(`neighborhood=${otherNeighborhood}&district=Centro`).neighborhoods).toStrictEqual(
+    [otherNeighborhood],
+  );
+  expect(queryText({ ...emptyListFilter(), neighborhoods: ['Centro'] })).toBe(
     'neighborhood=Centro',
   );
 });
@@ -129,7 +116,7 @@ test('reads each place once, without blanks or extra spaces', () => {
 });
 
 test('leaves the empty filter and the first page out of the query', () => {
-  expect(String(listQuery(emptyListFilter(), 1))).toBe('');
+  expect(queryText(emptyListFilter())).toBe('');
   const unknown = new URLSearchParams(
     'column=nowhere&kind=castle&order=random&page=none&bedrooms=many&minimumPrice=-5',
   );
@@ -152,3 +139,15 @@ test('keeps the texts and lists of the address within their limits', () => {
   expect(filter.state).toBe('TO');
   expect(filter.cities).toHaveLength(MAXIMUM_LIST_LENGTH);
 });
+
+function defaultQueryText(query: string): string {
+  return String(withActiveDefault(new URLSearchParams(query)));
+}
+
+function filterOf(query: string): ListFilter {
+  return listFilterFrom(new URLSearchParams(query));
+}
+
+function queryText(filter: ListFilter): string {
+  return String(listQuery(filter, 1));
+}

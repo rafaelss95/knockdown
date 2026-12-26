@@ -18,7 +18,7 @@ const storedTypes: ReadonlyMap<string, string> = new Map([
   ['sale_terms.stages', 'AuctionStage list'],
   ['sale_terms_versions.stages', 'AuctionStage list'],
 ]);
-const header = [
+const headerLines = [
   '# Domain model',
   '',
   '`npm run diagram` writes this file from the migrations, and `npm run check:diagram` fails when it is out of date. Do not edit it by hand.',
@@ -32,7 +32,7 @@ export function domainDiagram(root: string): string {
   const tables = tableNames(database);
   const entities = tables.map((table) => entityText(database, table));
   const relations = tables.flatMap((table) => relationLines(database, table));
-  return [header, ['```mermaid', 'erDiagram'], relations, entities.flat(), ['```', '']]
+  return [headerLines, ['```mermaid', 'erDiagram'], relations, entities.flat(), ['```', '']]
     .flat()
     .join('\n');
 }
@@ -148,11 +148,11 @@ function typeText(type: string): string {
 
 function relationLines(database: DatabaseSync, table: string): ReadonlyArray<string> {
   const columns = columnsOf(database, table);
-  const primaryKeys = columns.filter((column) => column.isPrimaryKey);
+  const [primaryKey, ...otherPrimaryKeys] = columns.filter((column) => column.isPrimaryKey);
   return foreignKeysOf(database, table).map((key) => {
     const column = columns.find((one) => one.name === key.column);
     const parentSide = column?.isRequired === true || column?.isPrimaryKey === true ? '||' : '|o';
-    const isOnlyKey = primaryKeys.length === 1 && primaryKeys[0]?.name === key.column;
+    const isOnlyKey = otherPrimaryKeys.length === 0 && primaryKey?.name === key.column;
     const childSide = isOnlyKey || isUniqueColumn(database, table, key.column) ? 'o|' : 'o{';
     return `  ${key.parent} ${parentSide}--${childSide} ${table} : "${key.column}"`;
   });
@@ -165,11 +165,11 @@ function isUniqueColumn(database: DatabaseSync, table: string, column: string): 
     if (Number(index.is_unique) !== 1) {
       continue;
     }
-    const names = database
+    const [name, ...otherNames] = database
       .prepare('SELECT name FROM pragma_index_info(?)')
       .all(String(index.name))
       .map((row) => String(row.name));
-    if (names.length === 1 && names[0] === column) {
+    if (otherNames.length === 0 && name === column) {
       return true;
     }
   }

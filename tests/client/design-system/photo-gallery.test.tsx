@@ -9,7 +9,6 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { containing } from '#tests/client/controls';
 import { required } from '#tests/support/required';
 
-const labels = galleryLabels;
 const photos = ['living-room', 'kitchen', 'bedroom'].map((room) => ({
   alt: altOf(room),
   caption: captionOf(room),
@@ -21,7 +20,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   render(
     <PhotoGallery
       candidates={[]}
-      labels={labels}
+      labels={galleryLabels}
       originalHref="https://example.test/lote"
       photos={photos}
       route={PLAIN_ROUTE}
@@ -70,7 +69,7 @@ test('shows one photo without arrows and nothing when every photo fails', async 
   const view = render(
     <PhotoGallery
       candidates={[]}
-      labels={labels}
+      labels={galleryLabels}
       originalHref=""
       photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
@@ -90,7 +89,7 @@ test('adds the next photos while their addresses load and stops at the first tha
   render(
     <PhotoGallery
       candidates={photos.slice(1)}
-      labels={labels}
+      labels={galleryLabels}
       originalHref=""
       photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}

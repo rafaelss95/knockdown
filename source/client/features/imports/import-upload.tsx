@@ -6,7 +6,7 @@ import type { ImportResultView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { Callout } from '#source/client/design-system/callout';
-import { DialogForm } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { FileField } from '#source/client/design-system/file-field';
 import { Space, Stack } from '#source/client/design-system/layout';
@@ -60,7 +60,7 @@ function useListUpload(props: UploadFormProps): ListUpload {
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = event.currentTarget;
     const input = form instanceof HTMLFormElement ? form.querySelector('input') : null;
-    const file = input?.files?.[0] ?? null;
+    const [file = null] = input?.files ?? [];
     if (file == null || isRunning) {
       return;
     }

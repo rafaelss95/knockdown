@@ -29,7 +29,7 @@ function csvLine(line: CostLine, amountInCents: number | null): string[] {
     line.timing,
     line.evidence.evidenceClass,
     inertText(line.evidence.source),
-    centsToInput(amountInCents),
+    centsToInput(amountInCents) ?? '',
   ];
 }
 

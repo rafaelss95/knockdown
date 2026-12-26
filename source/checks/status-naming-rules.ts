@@ -82,7 +82,7 @@ function statusDeclarationProblems(
       );
     }
     if (
-      (ts.isParameter(node) || ts.isPropertySignature(node) || ts.isVariableDeclaration(node)) &&
+      isTypedDeclaration(node) &&
       isStatusName(node.name) &&
       (node.type == null || !mentionsLifecycle(node.type, lifecycleNames))
     ) {
@@ -94,6 +94,12 @@ function statusDeclarationProblems(
   };
   visit(tree);
   return problems;
+}
+
+function isTypedDeclaration(
+  node: ts.Node,
+): node is ts.ParameterDeclaration | ts.PropertySignature | ts.VariableDeclaration {
+  return ts.isParameter(node) || ts.isPropertySignature(node) || ts.isVariableDeclaration(node);
 }
 
 function statusEnums(tree: ts.SourceFile): ReadonlyArray<ts.EnumDeclaration> {

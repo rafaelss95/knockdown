@@ -40,7 +40,12 @@ const assumptionNames = {
   [TemplateItem.MUNICIPAL_PROPERTY_TAX]: 'municipalPropertyTaxPerMonthInCents',
   [TemplateItem.PROPERTY_TRANSFER_TAX]: 'propertyTransferTaxInBasisPoints',
   [TemplateItem.RENOVATION]: 'renovationInCents',
-} as const;
+} as const satisfies Record<TemplateItem, keyof GroupAssumptions>;
+const freeItemChecks: Readonly<Partial<Record<TemplateItem, (lot: Lot) => boolean>>> = {
+  [TemplateItem.AUCTIONEER_COMMISSION]: (lot) => !chargesCommission(lot.saleType),
+  [TemplateItem.CONDOMINIUM_FEE]: (lot) => !isApartment(lot.kind),
+  [TemplateItem.RENOVATION]: (lot) => !usesUrbanAreaPrices(lot.kind),
+};
 const percentageAssumptions = [
   'appraisalShareInBasisPoints',
   'auctioneerCommissionInBasisPoints',
@@ -279,12 +284,11 @@ function defaultParameter(item: TemplateItem, facts: LineFacts): AssumedValue | 
 }
 
 function defaultValue(item: TemplateItem, facts: LineFacts): number | null {
-  const { kind, saleType } = facts.lot;
-  const isFree =
-    (item === TemplateItem.AUCTIONEER_COMMISSION && !chargesCommission(saleType)) ||
-    (item === TemplateItem.CONDOMINIUM_FEE && !isApartment(kind)) ||
-    (item === TemplateItem.RENOVATION && !usesUrbanAreaPrices(kind));
-  return isFree ? 0 : assumedParameter(systemDefaults, item, facts);
+  return isFreeFor(item, facts.lot) ? 0 : assumedParameter(systemDefaults, item, facts);
+}
+
+function isFreeFor(item: TemplateItem, lot: Lot): boolean {
+  return freeItemChecks[item]?.(lot) ?? false;
 }
 
 function templateItemOf(line: StoredCostLine): TemplateItem | null {

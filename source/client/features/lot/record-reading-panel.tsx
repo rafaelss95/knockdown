@@ -126,9 +126,9 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
   );
 }
 
-function answerText(answer: boolean | null): string {
+function answerText(answer: boolean | null): string | null {
   if (answer == null) {
-    return '';
+    return null;
   }
   return answer ? NOTIFIED : UNNOTIFIED;
 }
@@ -273,19 +273,19 @@ function NoticeFields({ reading }: ReadingFieldsProps): ReactNode {
   return (
     <>
       <SelectField
-        defaultValue={answerText(reading.isDebtorNotified)}
+        defaultValue={answerText(reading.isDebtorNotified) ?? ''}
         label={screenCopy.checklist.debtorNotified}
         name="record-debtor-notified"
         options={answerOptions}
       />
       <SelectField
-        defaultValue={answerText(reading.isDebtorToldOfDates)}
+        defaultValue={answerText(reading.isDebtorToldOfDates) ?? ''}
         label={screenCopy.checklist.debtorToldOfDates}
         name="record-dates-notified"
         options={answerOptions}
       />
       <SelectField
-        defaultValue={answerText(reading.isMortgageCreditorNotified)}
+        defaultValue={answerText(reading.isMortgageCreditorNotified) ?? ''}
         label={screenCopy.checklist.mortgageCreditorNotified}
         name="notified"
         options={answerOptions}

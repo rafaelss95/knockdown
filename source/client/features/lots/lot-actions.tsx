@@ -166,6 +166,7 @@ function ArchiveDialog({ flow, groupId, isOpen }: ArchiveDialogProps): ReactNode
 function MoveDialog({ flow, groupId, isOpen, problems }: MoveDialogProps): ReactNode {
   const { request } = flow.asked;
   const { items } = request;
+  const [firstItem, ...otherItems] = items;
   const lots = namedLots(items);
   const submit = async (event: FormSubmit): Promise<void> => {
     const form = submittedForm(event);
@@ -194,7 +195,7 @@ function MoveDialog({ flow, groupId, isOpen, problems }: MoveDialogProps): React
     >
       <MoveForm
         columns={moveColumns.filter(
-          (column) => items.length > 1 || column !== items[0]?.opportunity.funnelColumn,
+          (column) => otherItems.length > 0 || column !== firstItem?.opportunity.funnelColumn,
         )}
         isBusy={flow.busyRequest === request}
         key={contentKey(lots)}

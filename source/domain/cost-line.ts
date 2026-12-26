@@ -88,14 +88,15 @@ export function canItemize(kind: CostLineKind): boolean {
 }
 
 export function lineParameter(line: CostLine): number | null {
+  const parameter = isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
   switch (line.evidence.evidenceClass) {
     case EvidenceClass.CONFIRMED:
     case EvidenceClass.HYPOTHESIS:
-      return isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
+      return parameter;
     case EvidenceClass.MISSING:
       return null;
     case EvidenceClass.REPORTED:
-      return isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
+      return parameter;
   }
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { evenShares, weightedSize } from '#tests/support/size-sequencer';
+import { evenShares, weightedSize } from '#source/checks/size-sequencer';
 
 const FILE_LENGTH_IN_BYTES = 100;
 const SHARE_COUNT = 2;

@@ -21,7 +21,7 @@ export function markupProblems(filePath: string, text: string): ReadonlyArray<st
       if (
         name === 'a' &&
         !filePath.endsWith(BUTTON_FILE) &&
-        buttonClassPattern.test(classNameOf(node, source))
+        buttonClassPattern.test(classNameOf(node, source) ?? '')
       ) {
         problems.add(`${filePath} styles a link as a button instead of using ButtonLink`);
       }
@@ -35,11 +35,11 @@ export function markupProblems(filePath: string, text: string): ReadonlyArray<st
 function classNameOf(
   node: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
   source: ts.SourceFile,
-): string {
+): string | null {
   for (const attribute of node.attributes.properties) {
     if (ts.isJsxAttribute(attribute) && attribute.name.getText(source) === 'className') {
-      return attribute.initializer?.getText(source) ?? '';
+      return attribute.initializer?.getText(source) ?? null;
     }
   }
-  return '';
+  return null;
 }

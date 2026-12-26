@@ -38,6 +38,10 @@ function copyTexts(): ReadonlyArray<CopyText> {
   );
 }
 
+function isQuestionTitle(entry: CopyText): boolean {
+  return TITLE_PATH_PATTERN.test(entry.path) && entry.text.endsWith('?');
+}
+
 test('groups every text of the copy under its subject', () => {
   const flat = [Object.entries(copy), Object.entries(screenCopy)]
     .flat()
@@ -51,10 +55,7 @@ test('keeps each subject in one of the two copy objects', () => {
 });
 
 test('names an operation in every title and leaves the question to the text', () => {
-  const questions = copyTexts()
-    .filter((entry) => TITLE_PATH_PATTERN.test(entry.path))
-    .filter((entry) => entry.text.endsWith('?'));
-  expect(questions).toStrictEqual([]);
+  expect(copyTexts().filter((entry) => isQuestionTitle(entry))).toStrictEqual([]);
 });
 
 test('uses every text of the copy somewhere in the app', () => {
@@ -131,13 +132,11 @@ function labelsOf(
 }
 
 function isEnumObject(value: unknown): value is Readonly<Record<string, string>> {
-  return (
-    typeof value === 'object' &&
-    value != null &&
-    !Array.isArray(value) &&
-    Object.values(value).length > 0 &&
-    Object.values(value).every((member) => typeof member === 'string')
-  );
+  if (typeof value !== 'object' || value == null || Array.isArray(value)) {
+    return false;
+  }
+  const members: ReadonlyArray<unknown> = Object.values(value);
+  return members.length > 0 && members.every((member) => typeof member === 'string');
 }
 
 function namesKnownText(pattern: string, texts: ReadonlySet<string>): boolean {
@@ -152,7 +151,11 @@ function isRoleOrModule(node: ts.StringLiteralLike): boolean {
   if (ts.isImportDeclaration(parent) || ts.isExternalModuleReference(parent)) {
     return true;
   }
-  if (!ts.isCallExpression(parent) || parent.arguments[0] !== node) {
+  if (!ts.isCallExpression(parent)) {
+    return false;
+  }
+  const [firstArgument] = parent.arguments;
+  if (firstArgument !== node) {
     return false;
   }
   const callee = parent.expression;

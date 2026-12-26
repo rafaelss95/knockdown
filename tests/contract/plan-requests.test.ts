@@ -24,7 +24,8 @@ test('joins the deal and changes its members, share mode, and terms', async () =
       typedShareInBasisPoints: null,
     }),
   );
-  expect(updated.analysis.members[0]).toMatchObject({
+  const [updatedMember] = updated.analysis.members;
+  expect(updatedMember).toMatchObject({
     maximumContributionInCents: MAXIMUM_CONTRIBUTION_IN_CENTS,
     role: 'bidder',
   });
@@ -123,7 +124,8 @@ test('changes the progress status of a bid and undoes it', async () => {
     lotViewSchema,
     client.post(`${bidPath}/progress-status`, { progressStatus: 'outbid' }),
   );
-  expect(outbid.bids[0]?.progressStatus).toBe('outbid');
+  const [lostBid] = outbid.bids;
+  expect(lostBid?.progressStatus).toBe('outbid');
   await expect(
     problemsOf(client.post(`${bidPath}/progress-status`, { progressStatus: 'sideways' })),
   ).resolves.toStrictEqual(['bid-progress-status']);

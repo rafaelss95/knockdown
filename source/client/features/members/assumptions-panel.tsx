@@ -126,9 +126,9 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
       </Paragraph>
       <FigureList
         figures={assumptionFields.flatMap((field) =>
-          saved[field.name] != null
-            ? [{ label: field.label, value: assumptionText(saved[field.name], field.unit) }]
-            : [],
+          saved[field.name] == null
+            ? []
+            : [{ label: field.label, value: assumptionText(saved[field.name], field.unit) }],
         )}
       />
     </Panel>

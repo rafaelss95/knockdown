@@ -118,10 +118,10 @@ test('renames the account from the account menu', async () => {
   expect(edit.parentElement).toHaveTextContent(/^owner/u);
   expect(edit.parentElement).not.toHaveTextContent('owner@example.test');
   fireEvent.click(edit);
-  const cancelled = await loadedDialog(
+  const canceled = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.account.yourName }),
   );
-  fireEvent.click(within(cancelled).getByRole('button', { name: copy.action.cancel }));
+  fireEvent.click(within(canceled).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   });

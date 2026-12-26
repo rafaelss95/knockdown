@@ -11,6 +11,13 @@ export enum ExportKind {
 
 const CLIENT_FOLDER = 'source/client/';
 const DOMAIN_PREFIX = '#source/domain/';
+const fixedValueKinds: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.ArrayLiteralExpression,
+  ts.SyntaxKind.NumericLiteral,
+  ts.SyntaxKind.ObjectLiteralExpression,
+  ts.SyntaxKind.StringLiteral,
+]);
+
 export function clientDomainProblems(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   const exportedKinds = new Map<string, ReadonlyMap<string, ExportKind>>();
@@ -130,14 +137,8 @@ function kindOfValue(initializer: ts.Expression | undefined): ExportKind {
 }
 
 function isFixedValue(value: ts.Expression): boolean {
-  switch (value.kind) {
-    case ts.SyntaxKind.ArrayLiteralExpression:
-    case ts.SyntaxKind.NumericLiteral:
-    case ts.SyntaxKind.ObjectLiteralExpression:
-    case ts.SyntaxKind.StringLiteral:
-      return true;
-  }
-  return ts.isNewExpression(value) && value.expression.getText() === 'Set';
+  const isSet = ts.isNewExpression(value) && value.expression.getText() === 'Set';
+  return isSet || fixedValueKinds.has(value.kind);
 }
 
 function withoutAssertions(value: ts.Expression): ts.Expression {

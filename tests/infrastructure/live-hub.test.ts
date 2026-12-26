@@ -77,7 +77,8 @@ test('opens the live socket of the signed-in person only', async () => {
   expect(refused.status).toBe(HttpResponseStatus.UNAUTHORIZED);
   const opened = await openLiveSocket(new Request(LIVE_URL, upgrade), hubs, built);
   expect(opened.status).toBe(SWITCHING_STATUS);
-  expect(reached).toStrictEqual([personIds[0]]);
+  const [ownerId] = personIds;
+  expect(reached).toStrictEqual([ownerId]);
   const unbound = await openLiveSocket(new Request(LIVE_URL, upgrade), undefined, built);
   expect(unbound.status).toBe(HttpResponseStatus.MISSING);
 });

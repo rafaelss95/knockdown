@@ -3,6 +3,7 @@ import type { ListingSuggestion } from '#source/domain/listing-reading';
 import type { Lot } from '#source/domain/lot';
 import { lookUpPostalCode } from '#source/client/api/places';
 import { copy } from '#source/client/copy';
+import { digitsOnly } from '#source/client/design-system/masks';
 import { enumValue } from '#source/client/enums';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
 import { centsToField, countToField } from '#source/client/format';
@@ -13,7 +14,6 @@ import { ListingField } from '#source/domain/listing-reading';
 import { PropertyKind } from '#source/domain/lot';
 import { POSTAL_CODE_LENGTH } from '#source/domain/place';
 
-const NON_DIGIT_PATTERN = /\D/gu;
 const centsFields: ReadonlySet<ListingField> = new Set([
   ListingField.APPRAISAL,
   ListingField.PRICE,
@@ -142,7 +142,7 @@ function usePlaceEntry(saved: Lot | null, forget: SourceEntry['forget']): PlaceE
       setPlace((current) => changedPlace(current, part, value));
     },
     choosePostalCode: (typed): void => {
-      const digits = typed.replaceAll(NON_DIGIT_PATTERN, '');
+      const digits = digitsOnly(typed);
       if (digits === asked.current) {
         return;
       }

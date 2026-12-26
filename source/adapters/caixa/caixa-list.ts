@@ -8,13 +8,13 @@ import {
   saleTypeFromText,
 } from '#source/adapters/caixa/caixa-format';
 import { ListProblem, RowProblem } from '#source/contract/list-import';
+import { digitsOf } from '#source/domain/digits';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { isApartment, isLand, LotSource, normalizedPlaceName } from '#source/domain/lot';
 
 const LINE_BREAK_PATTERN = /\r?\n/u;
 const PUNCTUATION_PATTERN = /[^a-z ]/gu;
 const STATE_CODE_PATTERN = /^[A-Z]{2}$/u;
-const NON_DIGIT_PATTERN = /\D/gu;
 const AMOUNT_PATTERN = /^(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})$/u;
 const DISCOUNT_PATTERN = /^(\d{1,3})(?:[.,](\d{1,2}))?$/u;
 const CENTS_PER_REAL = 100;
@@ -91,7 +91,7 @@ function rowProblem(
 }
 
 function identifierOf(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): string {
-  return cellOf(row, columns, CaixaColumn.IDENTIFIER).replaceAll(NON_DIGIT_PATTERN, '');
+  return digitsOf(cellOf(row, columns, CaixaColumn.IDENTIFIER));
 }
 
 function stateOf(row: ReadonlyArray<string>, columns: ReadonlyMap<string, number>): string {
@@ -166,7 +166,7 @@ function percentage(text: string): number | null {
 }
 
 function area(description: string, pattern: RegExp): number | null {
-  const value = pattern.exec(description)?.[1] ?? null;
+  const [, value = null] = pattern.exec(description) ?? [];
   if (value == null) {
     return null;
   }
@@ -190,7 +190,7 @@ function floorOf(address: string): number | null {
 }
 
 function wholeNumber(description: string, pattern: RegExp): number | null {
-  const digits = pattern.exec(description)?.[1] ?? null;
+  const [, digits = null] = pattern.exec(description) ?? [];
   return digits == null ? null : Number(digits);
 }
 

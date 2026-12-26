@@ -303,9 +303,8 @@ export const copy = {
 export function notificationsLabel(unreadCount: number): string {
   if (unreadCount === 0) {
     return copy.notification.title;
-  }
-  if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
-    return `${copy.notification.title}, mais de ${String(MAXIMUM_SHOWN_UNREAD_COUNT)} novas`;
+  } else if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
+    return `${copy.notification.title}, mais de ${countedText(MAXIMUM_SHOWN_UNREAD_COUNT, 'nova', 'novas')}`;
   }
   return `${copy.notification.title}, ${countedText(unreadCount, 'nova', 'novas')}`;
 }
@@ -313,10 +312,10 @@ export function notificationsLabel(unreadCount: number): string {
 export function unreadBadgeText(unreadCount: number): string | null {
   if (unreadCount === 0) {
     return null;
+  } else if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
+    return `${groupedNumber(MAXIMUM_SHOWN_UNREAD_COUNT)}+`;
   }
-  return unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT
-    ? `${String(MAXIMUM_SHOWN_UNREAD_COUNT)}+`
-    : String(unreadCount);
+  return groupedNumber(unreadCount);
 }
 
 export function pageTitle(title: string): string {

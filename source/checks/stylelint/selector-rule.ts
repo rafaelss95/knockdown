@@ -106,7 +106,10 @@ function splitCompounds(selector: string): string[] {
     buffer += character;
   }
   parts.push(buffer);
-  return parts.map((part) => part.trim()).filter((part) => part.length > 0);
+  return parts.flatMap((part) => {
+    const compound = part.trim();
+    return compound.length > 0 ? [compound] : [];
+  });
 }
 
 function compoundIsAnchored(compound: string): boolean {

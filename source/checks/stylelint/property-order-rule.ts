@@ -145,8 +145,7 @@ function expandsTo(name: string): ReadonlyArray<string> {
 function compareNames(one: string, other: string): number {
   if (one < other) {
     return -1;
-  }
-  if (one > other) {
+  } else if (one > other) {
     return 1;
   }
   return 0;

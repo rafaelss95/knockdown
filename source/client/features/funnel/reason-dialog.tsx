@@ -7,7 +7,8 @@ import type {
 import type { FormSubmit } from '#source/client/forms';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextField } from '#source/client/design-system/text-field';
 import { MovedLots } from '#source/client/features/common/moved-lots';

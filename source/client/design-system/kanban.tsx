@@ -29,24 +29,22 @@ const NEAR_END_IN_PIXELS = 400;
 const scrollingOverflow = /auto|scroll/u;
 const cardTransition = { duration: 0.18, ease: 'easeOut' } as const;
 const liftedCard = { opacity: 1, rotate: 2, scale: 1.04 } as const;
-const restingCard = {
-  opacity: 1,
-  rotate: 0,
-  scale: 1,
-  [MotionAxis.LEFT]: 0,
-  [MotionAxis.TOP]: 0,
-} as const;
-const followTransition = {
-  ...cardTransition,
+const restingPlace = { [MotionAxis.LEFT]: 0, [MotionAxis.TOP]: 0 } as const satisfies Record<
+  MotionAxis,
+  number
+>;
+const restingCard = { ...restingPlace, opacity: 1, rotate: 0, scale: 1 } as const;
+const followAxes = {
   [MotionAxis.LEFT]: { duration: 0 },
   [MotionAxis.TOP]: { duration: 0 },
-} as const;
+} as const satisfies Record<MotionAxis, object>;
+const followTransition = { ...cardTransition, ...followAxes } as const;
 const settleSpring = { damping: 28, stiffness: 420, type: 'spring' } as const;
-const settleTransition = {
-  ...cardTransition,
+const settleAxes = {
   [MotionAxis.LEFT]: settleSpring,
   [MotionAxis.TOP]: settleSpring,
-} as const;
+} as const satisfies Record<MotionAxis, object>;
+const settleTransition = { ...cardTransition, ...settleAxes } as const;
 
 export function Kanban(props: KanbanProps): ReactNode {
   return (

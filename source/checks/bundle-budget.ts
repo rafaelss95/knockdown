@@ -122,9 +122,9 @@ function headerProblems(
     [...headers.matchAll(headerRulePattern)].map((match) => match.groups?.path),
   );
   const problems = firstFiles.flatMap((name) =>
-    !rules.has(`${ASSETS_FOLDER}/${name}`)
-      ? [`${name} has no cache rule in ${HEADERS_FILE}, so every visit asks for it again`]
-      : [],
+    rules.has(`${ASSETS_FOLDER}/${name}`)
+      ? []
+      : [`${name} has no cache rule in ${HEADERS_FILE}, so every visit asks for it again`],
   );
   if (rules.has(`${ASSETS_FOLDER}/*`)) {
     problems.push(

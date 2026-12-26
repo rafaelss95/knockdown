@@ -100,7 +100,7 @@ function listingValueOf(lot: Lot, field: ListingField): number | string | null {
 }
 
 function isFilled(value: number | string | null): boolean {
-  return value != null && value !== '' && value !== PropertyKind.UNIDENTIFIED;
+  return value != null && String(value).length > 0 && value !== PropertyKind.UNIDENTIFIED;
 }
 
 export const lotLockSchema = object({

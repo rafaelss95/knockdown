@@ -78,8 +78,8 @@ test('names the part of the form when a problem has no text', () => {
 });
 
 test('explains every problem a request schema can answer', () => {
-  const codes = Object.values(requestParsers)
-    .flatMap((parser) => schemasOf(parser))
-    .flatMap((schema) => answeredCodes(schema));
+  const codes = Object.values(requestParsers).flatMap((parser) =>
+    schemasOf(parser).flatMap((schema) => answeredCodes(schema)),
+  );
   expect([...new Set(codes)].filter((code) => problemTexts[code] == null)).toStrictEqual([]);
 });

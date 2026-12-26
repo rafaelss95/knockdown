@@ -3,8 +3,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
-import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
+import { Dialog } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
+import { Sheet } from '#source/client/design-system/sheet';
 import { TextField } from '#source/client/design-system/text-field';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { smallScreen } from '#tests/client/small-screen';

@@ -13,25 +13,25 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
 
 const resultColumns = [
-  { label: screenCopy.scenario.metric, value: (line) => line.metric },
-  { label: screenCopy.scenario.formula, value: (line) => line.formula },
-  { isNumeric: true, label: copy.common.result, value: (line) => line.value },
+  { label: screenCopy.scenario.metric, value: (line): string | null => line.metric },
+  { label: screenCopy.scenario.formula, value: (line): string | null => line.formula },
+  { isNumeric: true, label: copy.common.result, value: (line): string | null => line.value },
 ] as const satisfies ReadonlyArray<DataColumn<ResultLine>>;
 const caseNameColumn: DataColumn<CaseLine> = {
   label: screenCopy.scenario.case,
-  value: (line) => scenarioCaseLabel(line.scenarioCase),
+  value: (line): string => scenarioCaseLabel(line.scenarioCase),
 };
 const profitColumn: DataColumn<ProfitLine> = {
   isNumeric: true,
   label: screenCopy.verdict.profit,
-  value: (line) => formatMoney(line.profitInCents),
+  value: (line): string => formatMoney(line.profitInCents),
 };
 const caseColumns = [
   caseNameColumn,
   {
     isNumeric: true,
     label: screenCopy.scenario.monthsColumn,
-    value: (line) => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
+    value: (line): string => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
   },
   ...caseFigureColumns({
     returnLabel: screenCopy.verdict.returnOnTotalCost,
@@ -48,12 +48,12 @@ const shortCaseColumns = [
   }),
 ] as const satisfies ReadonlyArray<DataColumn<CaseLine>>;
 const sensitivityColumns = [
-  { label: copy.lot.salePrice, value: (line) => line.heading },
+  { label: copy.lot.salePrice, value: (line): string => line.heading },
   profitColumn,
   {
     isNumeric: true,
     label: screenCopy.verdict.returnOnTotalCost,
-    value: (line) => formatPercent(line.returnInBasisPoints),
+    value: (line): string => formatPercent(line.returnInBasisPoints),
   },
 ] as const satisfies ReadonlyArray<DataColumn<SensitivityLine>>;
 
@@ -221,9 +221,9 @@ function caseTone(line: CaseLine): Tone | null {
 function annualizedFormula(
   returnInBasisPoints: number | null,
   monthsToSale: number | null,
-): string {
+): string | null {
   if (returnInBasisPoints == null || monthsToSale == null) {
-    return '';
+    return null;
   }
   return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }
@@ -269,7 +269,7 @@ type CasesTableProps = { analysis: LotAnalysis; columns: ReadonlyArray<DataColum
 
 type ProfitLine = { profitInCents: number | null };
 
-type ResultLine = { formula: string; metric: string; value: string };
+type ResultLine = { formula: string | null; metric: string; value: string };
 
 type ResultsPanelProps = { analysis: LotAnalysis };
 

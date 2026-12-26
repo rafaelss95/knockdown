@@ -10,14 +10,10 @@ export function HomeScreen(): ReactNode {
   const account = useAccount();
   return (
     <LoadedScreen loaded={account}>
-      {(view) => (
+      {({ groups: [firstGroup], pendingInvitationCount }) => (
         <Navigate
           replace
-          to={
-            view.pendingInvitationCount > 0
-              ? invitationsAddress()
-              : firstPath(view.groups[0]?.id ?? null)
-          }
+          to={pendingInvitationCount > 0 ? invitationsAddress() : firstPath(firstGroup?.id ?? null)}
         />
       )}
     </LoadedScreen>

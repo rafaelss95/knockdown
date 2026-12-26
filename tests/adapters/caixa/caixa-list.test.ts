@@ -41,7 +41,8 @@ test('reads every lot of the state list and rejects lines without an identifier'
     ['2000000000003', PropertyKind.COMMERCIAL, SaleType.OPEN_BIDDING],
     ['2000000000004', PropertyKind.LAND, SaleType.DIRECT_SALE],
   ]);
-  expect(result.lots[0]).toMatchObject({
+  const [apartment, house, shop, land] = result.lots;
+  expect(apartment).toMatchObject({
     appraisalValueInCents: 13_093_000,
     bedroomCount: 2,
     city: 'CIDADE EXEMPLO',
@@ -53,12 +54,9 @@ test('reads every lot of the state list and rejects lines without an identifier'
     state: 'TO',
     totalAreaInSquareDecimeters: null,
   });
-  expect(result.lots[1]).toMatchObject({
-    discountInBasisPoints: 3667,
-    totalAreaInSquareDecimeters: 12_000,
-  });
-  expect(result.lots[2]).toMatchObject({ priceInCents: 120_000_000 });
-  expect(result.lots[3]).toMatchObject({ bedroomCount: null, city: null, priceInCents: null });
+  expect(house).toMatchObject({ discountInBasisPoints: 3667, totalAreaInSquareDecimeters: 12_000 });
+  expect(shop).toMatchObject({ priceInCents: 120_000_000 });
+  expect(land).toMatchObject({ bedroomCount: null, city: null, priceInCents: null });
 });
 
 test('reads a list saved as UTF-8 as well', () => {

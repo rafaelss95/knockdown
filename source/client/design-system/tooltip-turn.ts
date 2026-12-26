@@ -5,11 +5,11 @@ const group: TooltipGroup = { closedAtInMilliseconds: 0, shown: null };
 
 export class TooltipTurn {
   isClosedAway = false;
-  private readonly onChange: (isOpen: boolean) => void;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  readonly #onChange: (isOpen: boolean) => void;
+  #timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(onChange: (isOpen: boolean) => void) {
-    this.onChange = onChange;
+    this.#onChange = onChange;
   }
 
   close(): void {
@@ -18,19 +18,19 @@ export class TooltipTurn {
       group.shown = null;
       group.closedAtInMilliseconds = Date.now();
     }
-    this.onChange(false);
+    this.#onChange(false);
   }
 
   closeSoon(): void {
-    this.schedule(() => {
+    this.#schedule(() => {
       this.close();
     }, CLOSE_DELAY_IN_MILLISECONDS);
   }
 
   keep(): void {
-    if (this.timer != null) {
-      clearTimeout(this.timer);
-      this.timer = null;
+    if (this.#timer != null) {
+      clearTimeout(this.#timer);
+      this.#timer = null;
     }
   }
 
@@ -45,7 +45,7 @@ export class TooltipTurn {
       group.shown?.close();
       group.shown = this;
     }
-    this.onChange(true);
+    this.#onChange(true);
   }
 
   openSoon(): void {
@@ -54,15 +54,15 @@ export class TooltipTurn {
       this.open();
       return;
     }
-    this.schedule(() => {
+    this.#schedule(() => {
       this.open();
     }, OPEN_DELAY_IN_MILLISECONDS);
   }
 
-  private schedule(work: () => void, delayInMilliseconds: number): void {
+  #schedule(work: () => void, delayInMilliseconds: number): void {
     this.keep();
-    this.timer = setTimeout(() => {
-      this.timer = null;
+    this.#timer = setTimeout(() => {
+      this.#timer = null;
       work();
     }, delayInMilliseconds);
   }

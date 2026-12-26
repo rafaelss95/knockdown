@@ -64,13 +64,13 @@ function identifierProblems(markup: string): ReadonlyArray<string> {
 }
 
 function isLabeled(field: string, labeledNames: ReadonlySet<string>): boolean {
-  const type = attributeValue(field, 'type');
-  const id = attributeValue(field, 'id');
+  const type = attributeValue(field, 'type') ?? '';
+  const id = attributeValue(field, 'id') ?? '';
   return (
-    (type != null && labelFreeInputTypes.has(type)) ||
+    labelFreeInputTypes.has(type) ||
+    labeledNames.has(id) ||
     attributeValue(field, 'aria-label') != null ||
-    attributeValue(field, 'aria-labelledby') != null ||
-    (id != null && labeledNames.has(id))
+    attributeValue(field, 'aria-labelledby') != null
   );
 }
 
