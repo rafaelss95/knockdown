@@ -14,10 +14,7 @@ import { referenceDeal } from '#tests/support/deal-setup';
 import { REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 import { required } from '#tests/support/required';
 
-const LARGER_BID_SHARE_IN_CENTS = 2_618_560;
-const SMALLER_BID_SHARE_IN_CENTS = 2_618_559;
 const DEPOSIT_IN_CENTS = 500_000;
-const SECOND_STAGE_NUMBER = 2;
 
 test('shows each member the bidder and their own share of a group bid', async () => {
   const { first, opportunity, ports, second } = await referenceDeal();
@@ -36,12 +33,9 @@ test('shows each member the bidder and their own share of a group bid', async ()
   expect(seenByFirst).toMatchObject({
     bidderName: first.displayName,
     isInDeal: true,
-    myShareInCents: LARGER_BID_SHARE_IN_CENTS,
+    myShareInCents: 2_618_560,
   });
-  expect(seenBySecond).toMatchObject({
-    bidderName: first.displayName,
-    myShareInCents: SMALLER_BID_SHARE_IN_CENTS,
-  });
+  expect(seenBySecond).toMatchObject({ bidderName: first.displayName, myShareInCents: 2_618_559 });
   expect(seenByOutsider).toMatchObject({ isInDeal: false, myShareInCents: null });
   expect(seenByFirst?.bid).toMatchObject({
     isAboveCeiling: true,
@@ -55,7 +49,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
   const terms = {
     depositInCents: DEPOSIT_IN_CENTS,
     paymentMethod: PaymentMethod.FINANCING,
-    stageNumber: SECOND_STAGE_NUMBER,
+    stageNumber: 2,
   };
   const recorded = await recordBid(ports, first, opportunity.id, {
     amountInCents: REFERENCE_BID_IN_CENTS,
@@ -70,7 +64,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
       progressStatus: BidProgressStatus.PLANNED,
       terms: { depositInCents: -1, paymentMethod: null, stageNumber: null },
     }),
-  ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
+  ).rejects.toStrictEqual(new ValidationError([BidProblem.DEPOSIT]));
 });
 
 test('lets the author edit the amount, the progress status, and the terms of a bid', async () => {
@@ -113,25 +107,25 @@ test('refuses the edit of a bid by another member or with a value it cannot take
     progressStatus: BidProgressStatus.PLACED,
     terms,
   };
-  await expect(editBid(ports, second, opportunity.id, { bidId: bid.id, change })).rejects.toThrow(
-    new ValidationError(['bid-owner']),
-  );
+  await expect(
+    editBid(ports, second, opportunity.id, { bidId: bid.id, change }),
+  ).rejects.toStrictEqual(new ValidationError(['bid-owner']));
   await expect(
     editBid(ports, first, opportunity.id, {
       bidId: bid.id,
       change: { ...change, amountInCents: 0 },
     }),
-  ).rejects.toThrow(new ValidationError(['amount']));
+  ).rejects.toStrictEqual(new ValidationError(['amount']));
   await expect(
     editBid(ports, first, opportunity.id, {
       bidId: bid.id,
       change: { ...change, progressStatus: BidProgressStatus.PLANNED },
     }),
-  ).rejects.toThrow(new ValidationError([BidProblem.PROGRESS_STATUS]));
+  ).rejects.toStrictEqual(new ValidationError([BidProblem.PROGRESS_STATUS]));
   await expect(
     editBid(ports, first, opportunity.id, {
       bidId: bid.id,
       change: { ...change, terms: { ...terms, depositInCents: -1 } },
     }),
-  ).rejects.toThrow(new ValidationError([BidProblem.DEPOSIT]));
+  ).rejects.toStrictEqual(new ValidationError([BidProblem.DEPOSIT]));
 });

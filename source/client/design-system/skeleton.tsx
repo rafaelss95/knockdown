@@ -90,10 +90,10 @@ function ShapedRows(props: RowsShape): ReactNode {
 
 function SkeletonRows(props: SkeletonRowsProps): ReactNode {
   switch (props.variant) {
-    case SkeletonVariant.COLUMNS:
-      return <SkeletonColumns columns={props.columns} rows={props.rows} />;
     case SkeletonVariant.CARDS:
       return <SkeletonCards columns={props.columns} rows={props.rows} />;
+    case SkeletonVariant.COLUMNS:
+      return <SkeletonColumns columns={props.columns} rows={props.rows} />;
     case SkeletonVariant.FORM:
     case SkeletonVariant.TABLE:
       return <SkeletonList columns={props.columns} rows={props.rows} variant={props.variant} />;
@@ -166,6 +166,8 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
   }
 }
 
+type RowsShape = { columnCount: number; rowCount: number; variant: SkeletonVariant };
+
 type SkeletonColumnsProps = { columns: ReadonlyArray<number>; rows: ReadonlyArray<number> };
 
 type SkeletonHeadProps = { columns: ReadonlyArray<number>; variant: SkeletonVariant };
@@ -186,5 +188,3 @@ export type SkeletonShape = {
   sections?: ReadonlyArray<SkeletonSection> | undefined;
   variant: SkeletonVariant;
 };
-
-type RowsShape = { columnCount: number; rowCount: number; variant: SkeletonVariant };

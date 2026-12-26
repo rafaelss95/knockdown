@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { DeploySettings } from '#source/checks/deployment';
 import { databaseIdFrom, DATABASE_NAME, deployConfiguration } from '#source/checks/deployment';
+import { MissingDatabaseError } from '#source/checks/missing-database-error';
 
 const DEPLOY_CONFIGURATION_FILE = 'wrangler.deploy.json';
 const DATABASE_LOCATION = 'enam';
@@ -42,7 +43,7 @@ export function writtenDeployConfiguration(settings: DeploySettings, isCreating:
     databaseId = databaseIdFrom(wrangler(['d1', 'list', '--json']));
   }
   if (databaseId == null) {
-    throw new Error('The D1 database could not be found or created.');
+    throw new MissingDatabaseError('The D1 database could not be found or created.');
   }
   writeFileSync(
     DEPLOY_CONFIGURATION_FILE,

@@ -91,10 +91,11 @@ function checklistParts(activity: Activity): string[] {
 }
 
 function comparableParts(activity: Activity): string[] {
+  const area = amountOf(activity, 'areaInSquareDecimeters');
   return [
     labelOf(activity, 'reach', Object.values(ComparableReach), comparableReachLabel),
     formatMoney(amountOf(activity, 'priceInCents')),
-    formatArea(amountOf(activity, 'areaInSquareDecimeters')),
+    area == null ? '' : formatArea(area),
     textOf(activity, 'link'),
   ];
 }

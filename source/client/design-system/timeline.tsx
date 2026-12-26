@@ -60,8 +60,6 @@ function TimelineItem(props: TimelineItemProps): ReactNode {
 
 export const Timeline = { Item: TimelineItem, Root: TimelineRoot } as const;
 
-type TimelineProps = { children: ReactNode };
-
 type TimelineItemProps = {
   actions?: ReactNode;
   dateTime: string;
@@ -72,3 +70,5 @@ type TimelineItemProps = {
   title: string;
   titleLink?: ReactNode;
 };
+
+type TimelineProps = { children: ReactNode };

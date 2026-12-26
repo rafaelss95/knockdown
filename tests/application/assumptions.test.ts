@@ -32,15 +32,10 @@ import { ownerGroup } from '#tests/support/lot-setup';
 import { recentActivities } from '#tests/support/recent-activities';
 import { required } from '#tests/support/required';
 
-const LOSING_PRICE_IN_CENTS = 13_093_000;
 const TYPED_SALE_PRICE_IN_CENTS = 20_000_000;
-const LOSING_SHARE_IN_BASIS_POINTS = 5000;
 const FIRST_STAGE_PRICE_IN_CENTS = 15_000_000;
 const SECOND_STAGE_PRICE_IN_CENTS = 7_000_000;
-const LEGAL_ADVISORY_IN_BASIS_POINTS = 500;
-const DOCUMENTS_IN_CENTS = 50_000;
 const EVICTION_IN_CENTS = 300_000;
-const EVICTION_FEES_IN_CENTS = 100_000;
 const OWN_DOCUMENTS_IN_CENTS = 80_000;
 
 test('fills every missing input of a new lot from the group assumptions', async () => {
@@ -89,7 +84,7 @@ test('keeps the values a member typed over the group assumptions', async () => {
 
 test('calls a lot a loss when the estimated sale price does not cover the costs', async () => {
   const { opportunityId, owner, ports } = await importedLot(
-    groupAssumptions({ appraisalShareInBasisPoints: LOSING_SHARE_IN_BASIS_POINTS }),
+    groupAssumptions({ appraisalShareInBasisPoints: 5000 }),
   );
   const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
@@ -125,7 +120,7 @@ test('skips the commission of a direct sale and the condominium of a house by de
 
 test('keeps the cards still while the verdict rests on the default target', async () => {
   const { groupId, opportunityId, owner, ports } = await importedLot(emptyAssumptions(), {
-    priceInCents: LOSING_PRICE_IN_CENTS,
+    priceInCents: 13_093_000,
   });
   const { analysis } = await showLot(ports, owner, opportunityId);
   expect(analysis.judgment.verdict).toBe(Verdict.LOSS);
@@ -193,7 +188,7 @@ test('refuses an assumed percentage above 100 percent', async () => {
         group.id,
         groupAssumptions({ [name]: WHOLE_APPRAISAL_IN_BASIS_POINTS + 1 }),
       ),
-    ).rejects.toThrow(new ValidationError(['percentage']));
+    ).rejects.toStrictEqual(new ValidationError(['percentage']));
   }
 });
 
@@ -204,10 +199,10 @@ test('refuses a saved search with a discount above 100 percent or a negative pri
       ...openSearch(),
       minimumDiscountInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS + 1,
     }),
-  ).rejects.toThrow(new ValidationError(['percentage']));
+  ).rejects.toStrictEqual(new ValidationError(['percentage']));
   await expect(
     saveSearch(ports, owner, group.id, { ...openSearch(), maximumPriceInCents: -1 }),
-  ).rejects.toThrow(new ValidationError(['amount']));
+  ).rejects.toStrictEqual(new ValidationError(['amount']));
   await saveSearch(ports, owner, group.id, {
     ...openSearch(),
     minimumDiscountInBasisPoints: WHOLE_APPRAISAL_IN_BASIS_POINTS,
@@ -232,10 +227,11 @@ test('judges every upcoming auction stage and heads with the cheapest one', asyn
     bidInCents: SECOND_STAGE_PRICE_IN_CENTS,
     verdict: Verdict.WORTHWHILE,
   });
+  const [nextStage, worthwhileStage] = analysis.stageJudgments;
   expect(analysis.stageWait).toStrictEqual({
     gapInCents: FIRST_STAGE_PRICE_IN_CENTS - required(analysis.judgment.maximumBidInCents),
-    nextStageNumber: analysis.stageJudgments[0]?.stageNumber,
-    worthwhileStageNumber: analysis.stageJudgments[1]?.stageNumber,
+    nextStageNumber: nextStage?.stageNumber,
+    worthwhileStageNumber: worthwhileStage?.stageNumber,
     worthwhileStartsAt: null,
     worthwhileStartsOn: '2027-01-05',
   });
@@ -304,9 +300,9 @@ test('adds the legal advisor, the documents, and the eviction to every new lot',
     return amounts;
   };
   await expect(amountsOf()).resolves.toMatchObject({
-    'Assessoria jurídica': LEGAL_ADVISORY_IN_BASIS_POINTS,
-    'Certidões e documentos': DOCUMENTS_IN_CENTS,
-    'Custas e notificações da desocupação': EVICTION_FEES_IN_CENTS,
+    'Assessoria jurídica': 500,
+    'Certidões e documentos': 50_000,
+    'Custas e notificações da desocupação': 100_000,
     'Desocupação (acordo ou advogado)': EVICTION_IN_CENTS,
   });
   await saveSaleTerms(ports, owner, opportunityId, {

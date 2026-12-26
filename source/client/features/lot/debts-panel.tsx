@@ -280,6 +280,8 @@ function DebtAmountFields(): ReactNode {
   );
 }
 
+type DebtFieldsProps = { kind: DebtKind | null; onKindChange: (kind: DebtKind | null) => void };
+
 type DebtItemProps = { entry: DebtView; onRemove: ((debtId: string) => Promise<boolean>) | null };
 
 type DebtsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
@@ -290,5 +292,3 @@ type DebtsSummaryProps = {
 };
 
 type OtherDebtFieldProps = { kind: DebtKind | null };
-
-type DebtFieldsProps = { kind: DebtKind | null; onKindChange: (kind: DebtKind | null) => void };

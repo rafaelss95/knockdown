@@ -59,7 +59,7 @@ export function GroupLotsScreen(): ReactNode {
     for (const route of openDialogRoutes(location.search)) {
       canonical.append(DIALOG_PARAMETER, route);
     }
-    const search = canonical.toString();
+    const search = String(canonical);
     navigate(
       { pathname: location.pathname, search: search.length === 0 ? '' : `?${search}` },
       { replace: true },

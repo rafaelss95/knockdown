@@ -1,23 +1,22 @@
 import { base, en, Faker, pt_BR as brazilianPortuguese } from '@faker-js/faker';
 
 const LABEL_WORD_COUNT = 2;
-const SEED = 95;
-const faker = new Faker({ locale: [brazilianPortuguese, en, base], seed: SEED });
+const faker = new Faker({ locale: [brazilianPortuguese, en, base], seed: 95 });
 const usedValues = new Set<string>();
-export const coastCity = fakeCity();
-export const exampleGroupName = fakeGroupName();
-export const familyGroupName = fakeGroupName();
-export const nearbyCity = fakeCity();
-export const otherCity = fakeCity();
-export const otherNeighborhood = fakeNeighborhood();
-export const otherStreetAddress = fakeAddress();
-export const partnersGroupName = fakeGroupName();
-export const sampleCity = fakeCity();
-export const sampleFirstName = fakeFirstName();
-export const sampleGroupName = fakeGroupName();
-export const sampleNeighborhood = fakeNeighborhood();
-export const sampleStreetAddress = fakeAddress();
-export const thirdNeighborhood = fakeNeighborhood();
+export const COAST_CITY = fakeCity();
+export const EXAMPLE_GROUP_NAME = fakeGroupName();
+export const FAMILY_GROUP_NAME = fakeGroupName();
+export const NEARBY_CITY = fakeCity();
+export const OTHER_CITY = fakeCity();
+export const OTHER_NEIGHBORHOOD = fakeNeighborhood();
+export const OTHER_STREET_ADDRESS = fakeAddress();
+export const PARTNERS_GROUP_NAME = fakeGroupName();
+export const SAMPLE_CITY = fakeCity();
+export const SAMPLE_FIRST_NAME = fakeFirstName();
+export const SAMPLE_GROUP_NAME = fakeGroupName();
+export const SAMPLE_NEIGHBORHOOD = fakeNeighborhood();
+export const SAMPLE_STREET_ADDRESS = fakeAddress();
+export const THIRD_NEIGHBORHOOD = fakeNeighborhood();
 
 export function fakeAddress(): string {
   return `${faker.location.street()}, ${faker.location.buildingNumber()}`;

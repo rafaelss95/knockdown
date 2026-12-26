@@ -16,13 +16,13 @@ export enum TemplateItem {
 }
 
 const BASIS_POINTS_PER_PERCENT = 100;
-const assumptionSourceText = 'Premissas do grupo';
-const defaultSourceText = 'Padrão do sistema, ajuste nas premissas do grupo';
-const debtLineLabel = 'Dívidas que o comprador paga';
-const contractLineLabel = 'Saldo do contrato (leilão de direitos)';
-const contractLineSource = 'Leitura da matrícula e do edital';
-const debtLineSource = 'Dívidas registradas';
-const templateLines: ReadonlyArray<TemplateLine> = [
+const ASSUMPTION_SOURCE_TEXT = 'Premissas do grupo';
+const DEFAULT_SOURCE_TEXT = 'Padrão do sistema, ajuste nas premissas do grupo';
+const DEBT_LINE_LABEL = 'Dívidas que o comprador paga';
+const CONTRACT_LINE_LABEL = 'Saldo do contrato (leilão de direitos)';
+const CONTRACT_LINE_SOURCE = 'Leitura da matrícula e do edital';
+const DEBT_LINE_SOURCE = 'Dívidas registradas';
+const templateLines = [
   {
     group: CostGroup.ACQUISITION,
     item: TemplateItem.AUCTIONEER_COMMISSION,
@@ -107,18 +107,18 @@ const templateLines: ReadonlyArray<TemplateLine> = [
     label: 'Imposto de renda sobre o ganho',
     timing: CostTiming.AT_SALE,
   },
-];
+] as const satisfies ReadonlyArray<TemplateLine>;
 
 export function costTemplate(): ReadonlyArray<TemplateLine> {
   return templateLines;
 }
 
 export function assumptionSource(): string {
-  return assumptionSourceText;
+  return ASSUMPTION_SOURCE_TEXT;
 }
 
 export function defaultSource(): string {
-  return defaultSourceText;
+  return DEFAULT_SOURCE_TEXT;
 }
 
 export function comparablesSource(count: number, discountInBasisPoints: number): string {
@@ -126,11 +126,11 @@ export function comparablesSource(count: number, discountInBasisPoints: number):
 }
 
 export function contractLineText(): DebtLineText {
-  return { label: contractLineLabel, source: contractLineSource };
+  return { label: CONTRACT_LINE_LABEL, source: CONTRACT_LINE_SOURCE };
 }
 
 export function debtLineText(): DebtLineText {
-  return { label: debtLineLabel, source: debtLineSource };
+  return { label: DEBT_LINE_LABEL, source: DEBT_LINE_SOURCE };
 }
 
 type DebtLineText = { label: string; source: string };

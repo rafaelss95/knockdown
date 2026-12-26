@@ -4,7 +4,9 @@ Version 1.0. This document replaces the Portuguese PRD v0.6. Every requirement b
 
 ## 1. Summary
 
-Knockdown helps a small invited group of partners buy real estate at Brazilian auctions. It brings lots in from the CAIXA state list or by hand, keeps the evidence behind every number, turns the group's cost spreadsheet into a cost sheet with visible formulas, finds the bid ceiling and the break-even points, splits every amount between the partners to the cent, and moves each lot across a funnel on its own when a rule is met. People only step in for what a machine must not do: legal or tax judgment, inspections, group votes, and the bid itself.
+Knockdown helps a small invited group of partners buy real estate at Brazilian auctions. It brings lots in from the CAIXA state list or by hand, keeps the evidence behind every number, turns the group's cost spreadsheet into a cost sheet with visible formulas, finds the bid ceiling and the break-even points, splits every amount between the partners to the cent, and moves each lot across a funnel on its own when a rule is met.
+
+People only step in for what a machine must not do: legal or tax judgment, inspections, group votes, and the bid itself.
 
 Knockdown never places bids, never holds money, and never gives legal, tax, or investment advice.
 
@@ -81,9 +83,16 @@ A member creates an opportunity from any source by typing the fields of FR-04 an
 An opportunity holds the source and its identifier, the address, neighborhood, city, state, property kind, private and total areas, bedrooms, bathrooms, the floor of an apartment, whether it has an elevator, parking spaces, sale type, auctioneer, auction dates and stages, the appraisal value, the minimum price per stage, the discount, the commission rule, payment rules, financing and FGTS acceptance, declared occupancy, declared debts, and the links to the auction notice and the property record.
 
 - Financing and FGTS acceptance stay "not confirmed" unless a source for that specific lot says otherwise.
-- A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded. The lot page, every row of the lot list, and every funnel card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
+- A member records the sale terms with their source: the auctioneer, the date, time, and minimum price of each auction stage, the commission rule, the payment rules, financing and FGTS acceptance, the declared occupancy, and the declared debts. A stage stays open until its time in Brazilian official time (UTC-3), or until the end of its day when no time is recorded.
+
+  The lot page, every row of the lot list, and every funnel card show the next open stage with its date, time, and the days left, marked when two days or fewer remain. Until a stage is recorded, a critical task asks for the auction dates, so a lot cannot be ready to bid without them. The dossier lists the terms.
+
 - The original address text is kept next to any normalized city.
-- The lot page shows the photos of the lot that load, with a counter, where each photo came from, and when it was read (D-87). The viewer opens over the page, the arrow keys move between photos, Escape closes it and returns to the cover, and a photo that fails to load leaves the list instead of showing an empty box. A lot from the CAIXA list shows the first photo of the CAIXA listing and the next photos of the same address series that load in the browser, and "Abrir no site original" opens the CAIXA page, because Knockdown does not copy the files. The cover sits at the top of the property summary card and shows "Ampliar" on the left and the counter on the right, and the pointer becomes a magnifier over it. The viewer shows the photo at its own proportion and the full width of the dialog, keeps the counter in the same corner of the photo, puts the arrows over it, and shows the origin on the left and the link to the original page on the right.
+- The lot page shows the photos of the lot that load, with a counter, where each photo came from, and when it was read (D-87). The viewer opens over the page, the arrow keys move between photos, Escape closes it and returns to the cover, and a photo that fails to load leaves the list instead of showing an empty box.
+
+  A lot from the CAIXA list shows the first photo of the CAIXA listing and the next photos of the same address series that load in the browser, and "Abrir no site original" opens the CAIXA page, because Knockdown does not copy the files. The cover sits at the top of the property summary card and shows "Ampliar" on the left and the counter on the right, and the pointer becomes a magnifier over it.
+
+  The viewer shows the photo at its own proportion and the full width of the dialog, keeps the counter in the same corner of the photo, puts the arrows over it, and shows the origin on the left and the link to the original page on the right.
 
 ### FR-05 Evidence on every value
 
@@ -127,14 +136,16 @@ A member records the IPTU debt per year with principal, fine, interest, referenc
 
 ### FR-10 Cost sheet
 
-Each scenario has a cost sheet with one line per item and three columns: metric, formula, and result. A line belongs to a group: acquisition, regularization and possession, renovation, carrying, exit, or tax. A line is fixed, a percentage of the bid, a percentage of the sale price, a monthly amount, an income tax rate on the gain, or an aggregate to itemize (D-21). A line is paid before the sale or at the sale. Each line keeps its evidence.
+Each scenario has a cost sheet with one line per item and these columns: metric, formula, and result. A line belongs to a group: acquisition, regularization and possession, renovation, carrying, exit, or tax. A line is fixed, a percentage of the bid, a percentage of the sale price, a monthly amount, an income tax rate on the gain, or an aggregate to itemize (D-21). A line is paid before the sale or at the sale. Each line keeps its evidence.
 
 - The reference example shows the R$ 33,574.11 as one line "to itemize" and states how much is itemized and how much is left.
 - Adding a line of R$ 1,000.00 to the itemized part lowers the amount left to itemize by R$ 1,000.00 when the group chooses to split the aggregate.
 
 ### FR-11 Scenario results
 
-A scenario shows the bid, every cost line, the total cost, the profit before income tax, the income tax, the profit, the return on total cost, the return on the bid, and the return on total cost compounded to a year over the months to the sale. It also shows an optimistic, a likely, and a pessimistic case (D-73). Every result shows its formula and inputs. The income tax falls on the gain without deducting the carrying costs, such as the condominium fee and the IPTU, and the scenario lists the exemptions an accountant should confirm (D-69).
+A scenario shows the bid, every cost line, the total cost, the profit before income tax, the income tax, the profit, the return on total cost, the return on the bid, and the return on total cost compounded to a year over the months to the sale.
+
+It also shows an optimistic, a likely, and a pessimistic case (D-73). Every result shows its formula and inputs. The income tax falls on the gain without deducting the carrying costs, such as the condominium fee and the IPTU, and the scenario lists the exemptions an accountant should confirm (D-69).
 
 - The reference example shows a total cost of R$ 112,130.89, a profit of R$ 22,869.11, a return on total cost of 20.40%, and a return on the bid of 29.11%.
 - Over 12 months the reference example returns 20.40% a year. Its optimistic case (R$ 141,750.00 in 9 months) returns 26.41%, or 36.68% a year, and its pessimistic case (R$ 121,500.00 in 18 months) returns 8.36%, or 5.50% a year, so it stays worthwhile.
@@ -173,13 +184,21 @@ An opportunity can have a purchase group with two or more invited members (D-30)
 - Typed percentages that add up to 99.99% are rejected with the missing amount.
 - Exactly one member is the bidder.
 
-Each member of a group is an admin or a partner, and the person who creates a group starts as its admin (D-84). Only an admin renames the group, invites a person, makes a member admin or partner, removes a member, changes the group assumptions, including the target, and changes the decision rules. A link to an admin action (`?action=invite`, `edit`, or `assumptions` on the group page) opens that form for an admin and tells a partner that the link is for admins and who the admins are. A group always keeps at least one admin, so the last admin can neither step down nor be removed. A removed member loses access, and what that member recorded stays in the history. An admin invites a person by e-mail, and the invitation stays pending on the group page until the person accepts it, declines it, or an admin cancels it (D-85). A person who signs in with that e-mail sees the invitations under Entrar com convite, with the group, who invited, the count of partners, and the date, and accepting opens the group page as a partner. A second pending invitation for the same e-mail, or an invitation to a member, is refused. When the daily summary e-mail is set up, Knockdown also e-mails the invitation, and the group page warns when that e-mail came back, so an admin can correct the address or send it again with Reenviar convite. The group page names the admins next to the count of members and shows the admin actions only to admins. An admin who steps down is told that the admin actions left the screen. A group name has from 1 to 60 characters, both when the group is created and when it is renamed. Creating a group opens its page and says it was created. A person deletes their own account from the account menu: the name stays in the history of every group with a deleted mark, the e-mail leaves the account, the person stops being a member and a voter, and the groups with nobody else are deleted. The last admin of a group with other members first makes someone else admin, and the page names those groups.
+Each member of a group is an admin or a partner, and the person who creates a group starts as its admin (D-84). Only an admin renames the group, invites a person, makes a member admin or partner, removes a member, changes the group assumptions, including the target, and changes the decision rules. A link to an admin action (`?action=invite`, `assumptions`, or `edit` on the group page) opens that form for an admin and tells a partner that the link is for admins and who the admins are.
+
+A group always keeps at least one admin, so the last admin can neither step down nor be removed. A removed member loses access, and what that member recorded stays in the history. An admin invites a person by e-mail, and the invitation stays pending on the group page until the person accepts it, declines it, or an admin cancels it (D-85).
+
+A person who signs in with that e-mail sees the invitations under Entrar com convite, with the group, who invited, the count of partners, and the date, and accepting opens the group page as a partner. A second pending invitation for the same e-mail, or an invitation to a member, is refused. When the daily summary e-mail is set up, Knockdown also e-mails the invitation, and the group page warns when that e-mail came back, so an admin can correct the address or send it again with Reenviar convite.
+
+The group page names the admins next to the count of members and shows the admin actions only to admins. An admin who steps down is told that the admin actions left the screen. A group name has from 1 to 60 characters, both when the group is created and when it is renamed. Creating a group opens its page and says it was created.
+
+A person deletes their own account from the account menu: the name stays in the history of every group with a deleted mark, the e-mail leaves the account, the person stops being a member and a voter, and the groups with nobody else are deleted. The last admin of a group with other members first makes someone else admin, and the page names those groups.
 
 ### FR-17 Splits
 
 Every amount of the scenario is split by share with the largest remainder method, in cents, so the parts add up to the total (D-20). For each member the group view shows the share of the bid, the cash needed before the sale, the estimated profit, and the shortfall against the maximum contribution.
 
-- With three members in equal shares, the bid of the reference example splits into R$ 26,185.60, R$ 26,185.59, and R$ 26,185.59.
+- When equal shares do not divide the cents, the first members pay the rest: the bid of the reference example splits into R$ 26,185.60, R$ 26,185.59, and R$ 26,185.59.
 - Every split of every amount adds up to the total to the cent.
 
 ### FR-18 Pocket ceiling and group ceiling
@@ -197,19 +216,23 @@ The group decides with votes. Each decision subject has a rule: everyone, a majo
 
 - A decision with the rule "everyone" passes only when every member voted yes.
 - A tie leaves the decision open and lists who has not voted.
-- The group page lists the latest ten decisions of the group across its active lots, entering an auction and setting the ceiling, each with its lot, rule, votes, and outcome: approved with its date, rejected with its date, or open with who is missing.
-- A vote on the ceiling carries the group ceiling the API computes at that moment, never a number the member types (D-86). Only votes on the same number count together, so a new number starts a new proposal. Once a proposal passes, that number is the approved ceiling, frozen even when the inputs change, until a later proposal passes. The lot page shows the proposal, who voted, and the approved ceiling with its date. A bid is judged against the approved ceiling when there is one. A lot without a ceiling refuses the vote.
+- The group page lists the latest decisions of the group across its active lots, entering an auction and setting the ceiling, each with its lot, rule, votes, and outcome: approved with its date, rejected with its date, or open with who is missing.
+- A vote on the ceiling carries the group ceiling the API computes at that moment, never a number the member types (D-86). Only votes on the same number count together, so a new number starts a new proposal.
+
+  Once a proposal passes, that number is the approved ceiling, frozen even when the inputs change, until a later proposal passes. The lot page shows the proposal, who voted, and the approved ceiling with its date. A bid is judged against the approved ceiling when there is one. A lot without a ceiling refuses the vote.
 
 ### FR-20 Group triage
 
 Each new lot that matches a saved search enters the triage queue. Members vote "analyze" or "discard" on the lot page. When the triage rule is met, the card moves on its own to "In analysis" or "Discarded" with the votes as the reason.
 
-- With three members, two "analyze" votes move the card to "In analysis" without any other action.
+- In a group of 3, 2 "analyze" votes move the card to "In analysis" without any other action.
 - A discarded card can come back through the funnel with a reason.
 
 ### FR-21 Funnel
 
-The funnel has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason. On the funnel a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. A long column shows its first cards and more as it scrolls, its count is always the full number, and a card the member just moved always shows in its new column. The list and the funnel show the same data.
+The funnel has the columns Discovered, In analysis, Diligence, Ready to bid, Bid placed, Won, and Discarded. Each column shows its entry rule. A card moves forward on its own when the next rule is met and shows why. A member can move a card by hand, and moving back or discarding needs a reason.
+
+On the funnel a member drags the card by its handle to another column, or presses the handle to choose the column from a list. A drop that needs a reason opens a short field on the card before the move. A long column shows its first cards and more as it scrolls, its count is always the full number, and a card the member just moved always shows in its new column. The list and the funnel show the same data.
 
 | Column       | Entry rule                                                                      |
 | ------------ | ------------------------------------------------------------------------------- |
@@ -265,23 +288,42 @@ Each opportunity has a printable dossier page with the lot, sale type, evidence,
 
 ### FR-34 Reading of the property record and the notice
 
-A member records what the property record and the notice say: what goes to auction (full ownership, the rights of a debtor or buyer, an ideal fraction, or bare ownership), the balance of the contract when rights go to auction, the kind of notice by who pays the debts the bid does not cover, the count of attachments, the other entries (mortgage, fiduciary lien, unavailability, inalienability, usufruct, adverse possession, settlement in kind, a recorded lease, a parking space with its own record), whether the mortgage creditor was notified, the date of the appraisal report, and the source (D-68). A member may paste the text of the record, and the browser marks the entries it finds and counts the attachments that were not canceled, as a suggestion to check before saving.
+A member records what the property record and the notice say (D-68):
 
-Each finding becomes an alert. Rights, an ideal fraction, bare ownership, a mortgage without a confirmed notice to its creditor, and adverse possession block the verdict: a lot that would be worthwhile or below the target shows "risk to weigh" instead and moves no card. The balance of a contract enters the costs. In a judicial sale, an appraisal older than a year and a bid under half of the appraisal raise a warning. The reading sums its alerts in one risk level, checks the two notices to the debtor in an extrajudicial sale, and warns about a foreiro property (D-75). The alerts repeat the rules the course teaches and are not legal advice.
+- What goes to auction: full ownership, the rights of a debtor or buyer, an ideal fraction, or bare ownership
+- The balance of the contract when rights go to auction
+- The kind of notice by who pays the debts the bid does not cover
+- The count of attachments
+- The other entries: adverse possession, fiduciary lien, inalienability, mortgage, a parking space with its own record, a recorded lease, settlement in kind, unavailability, or usufruct
+- Whether the mortgage creditor was notified
+- The date of the appraisal report
+- The source
+
+A member may paste the text of the record, and the browser marks the entries it finds and counts the attachments that were not canceled, as a suggestion to check before saving.
+
+Each finding becomes an alert. Rights, an ideal fraction, bare ownership, a mortgage without a confirmed notice to its creditor, and adverse possession block the verdict: a lot that would be worthwhile or below the target shows "risk to weigh" instead and moves no card. The balance of a contract enters the costs.
+
+In a judicial sale, an appraisal older than a year and a bid under half of the appraisal raise a warning. The reading sums its alerts in one risk level, checks the notices to the debtor in an extrajudicial sale, and warns about a foreiro property (D-75). The alerts repeat the rules the course teaches and are not legal advice.
 
 ### FR-35 Steps after winning and auctions at the same time
 
-Once a bid is won, the lot page lists the steps that follow, with a date where the course gives one: pay the bid and the commission by the next day (no commission in a direct sale), wait 10 business days for the challenge of a judicial sale, request the title or sign the deed, pay the ITBI, and register. A recorded lease adds the choice to end it within 90 days of the registration, and a home that is not vacant adds the eviction. The business days skip weekends but not holidays. The page also lists the documents a resale buyer asks for: the updated property record without liens, the IPTU clearance, the condominium clearance, the sellers' documents, and the court certificates. The deadlines repeat what the course teaches and ask the member to check the notice.
+Once a bid is won, the lot page lists the steps that follow, with a date where the course gives one: pay the bid and the commission by the next day (no commission in a direct sale), wait 10 business days for the challenge of a judicial sale, request the title or sign the deed, pay the ITBI, and register. A recorded lease adds the choice to end it within 90 days of the registration, and a home that is not vacant adds the eviction.
+
+The business days skip weekends but not holidays. The page also lists the documents a resale buyer asks for: the updated property record without liens, the IPTU clearance, the condominium clearance, the sellers' documents, and the court certificates. The deadlines repeat what the course teaches and ask the member to check the notice.
 
 When another active lot of the group has an auction stage on the same day at the same time as the next stage of this lot, the lot page names it with a link, so the group does not plan two bids it cannot follow at once.
 
 ### FR-36 Comparable listings
 
-A member records listings near the lot with their link, asking price, area, date of the check, and reach (same building, same street, or same neighborhood). The lot shows the count of listings, the median price per square meter and its range, warns when there are fewer than three, and suggests a sale price of the median times the area of the lot less 10% of negotiation (D-76). The member can save that price as the sale price of the scenario, as a hypothesis whose source names the count of listings. Adding or removing a listing enters the feed.
+A member records listings near the lot with their link, asking price, area, date of the check, and reach (same building, same street, or same neighborhood). The lot shows the count of listings, the median price per square meter and its range, warns when there are fewer than three, and suggests a sale price of the median times the area of the lot less 10% of negotiation (D-76).
+
+The member can save that price as the sale price of the scenario, as a hypothesis whose source names the count of listings. Adding or removing a listing enters the feed.
 
 ### FR-29 Group assumptions
 
-The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28), including the legal advisor, the documents, and the eviction (D-74). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field. Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.
+The group records its assumptions once: the target return on total cost, the share of the appraisal value used as the estimated sale price, the months to the sale, and a value for each line of the cost template (D-28), including the legal advisor, the documents, and the eviction (D-74). Each assumption may be empty, and an empty one uses the system default (D-67), shown in the field.
+
+Every lot uses them for each input nobody recorded, as a hypothesis with the source "group assumptions" or "system default". A value a member recorded on the lot always wins. Until the group saves its own target, the list and the verdict say that the verdicts use the defaults, and the verdict moves no card.
 
 - With a share of 100.00% and an appraisal value of R$ 130,930.00, a new lot shows an estimated sale price of R$ 130,930.00 as a hypothesis.
 - With a price of R$ 2,500.00 per square meter for Aracaju, SE, a lot of 44.25 square meters there gets R$ 110,625.00, the lower of that and the share of the appraisal value.
@@ -293,19 +335,39 @@ The group records its assumptions once: the target return on total cost, the sha
 
 ### FR-30 Verdict
 
-Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target. It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh (D-73). When only a later stage is worthwhile, the lot names that stage and its date and shows how far the minimum bid of the next stage sits above the largest bid for the target (D-72). Lots with the same verdict are listed with those that pay at the next stage first, then by the nearest open auction stage, and lots without a recorded stage come last. A member can instead sort the list by the nearest auction, the highest return, the largest discount, the lowest price, or the newest lot, and the order stays in the address with the filters. Funnel cards show the verdict too.
+Each lot shows a verdict against the group's rule (D-29): worthwhile, below the target, a loss, or incomplete with the missing input named. The verdict is judged at the cheapest minimum price among the auction stages still to come, or at the price of the lot when no stage is recorded. When there is more than one stage, the lot page lists the verdict of each. The verdict also shows the return, the target, and the largest bid that still reaches the target.
 
-The lot list filters by any mix of verdicts, funnel columns, property kinds, and sale types, chosen in dropdowns that name the choices, by a state and by any mix of cities and neighborhoods, by a range of price and of area on two-handle sliders, by a minimum discount on a slider, by a minimum count of bedrooms and of bathrooms, by an auction within a number of days, and, once apartments are chosen, by ground floor and by elevator. The price is the cheapest minimum bid still to come, or the price of the lot. A lot that lacks the filtered information is left out unless the member keeps the lots without it. The filters stay in the address.
+It says it is a calculation on hypotheses, not a recommendation. The lot list shows the verdict on every row and lists worthwhile lots first and losses last. A lot that reaches the target but loses money in the pessimistic case is a risk to weigh (D-73). When only a later stage is worthwhile, the lot names that stage and its date and shows how far the minimum bid of the next stage sits above the largest bid for the target (D-72).
+
+Lots with the same verdict are listed with those that pay at the next stage first, then by the nearest open auction stage, and lots without a recorded stage come last. A member can instead sort the list by the nearest auction, the highest return, the largest discount, the lowest price, or the newest lot, and the order stays in the address with the filters. Funnel cards show the verdict too.
+
+The lot list filters by any mix of verdicts, funnel columns, property kinds, and sale types, chosen in dropdowns that name the choices, by a state and by any mix of cities and neighborhoods, by a range of price and of area on two-handle sliders, by a minimum discount on a slider, by a minimum count of bedrooms and of bathrooms, by an auction within a number of days, and, once apartments are chosen, by ground floor and by elevator.
+
+The price is the cheapest minimum bid still to come, or the price of the lot. A lot that lacks the filtered information is left out unless the member keeps the lots without it. The filters stay in the address.
 
 Once a state and a city are chosen, the neighborhood field of a new lot suggests the neighborhoods the group already knows in that city, from its lots and its prices per square meter (D-81). Each neighborhood appears once, in the spelling its lots use most, ignoring case and accents, and a member may still type one that is not suggested.
 
-The place filters of the list offer only the places of the group's lots. The states come first, then the cities of the chosen state, or of every state when none is chosen, and then the neighborhoods of the chosen cities. Changing the state clears the cities and the neighborhoods, and changing the cities drops the neighborhoods they no longer hold. Each place appears once, in the spelling its lots use most, and a place in the address takes that spelling. A lot matches when its city is one of the chosen cities and its neighborhood one of the chosen neighborhoods, ignoring case and accents but never matching part of a name.
+The place filters of the list offer only the places of the group's lots. The states come first, then the cities of the chosen state, or of every state when none is chosen, and then the neighborhoods of the chosen cities. Changing the state clears the cities and the neighborhoods, and changing the cities drops the neighborhoods they no longer hold.
 
-A member can select up to 50 lots at a time on the list and move them all to one funnel column, or archive them (D-82). Choosing more and pressing an action shows a toast that names the limit, and nothing is sent. Lots already in that column are kept, and a move back to an earlier column or to discarded needs a reason for all of them, as a single move does. Archived lots leave the list and the funnel and stop moving by themselves, but nothing of them is deleted. The status filter of the list shows the active lots, the archived ones, or both, each archived lot with who archived it and when, and restoring lots from the selection returns each one to the column it had. With nothing chosen, Mover and Arquivar stay in the bar but are blocked, with a tooltip that asks to choose a lot. With only active lots chosen, the bar offers Mover and Arquivar. With only archived lots, it offers Desarquivar. A choice that mixes both keeps Mover and Arquivar blocked, with a tooltip that says the choice mixes them. An archived lot cannot be moved until it is restored, and its page says since when it is archived and offers to restore it. Archiving and restoring enter the feed. Each row of the table and each card also has a menu of three dots, at the right edge and as narrow as its options, whose options carry an icon: move the lot to another column, and archive it, or restore it when it is archived. Archiving asks for confirmation, with the operation as the title and the question below it, and the list shows its skeleton while it loads again. Mover, from the selection bar, the menu of a lot, or the lot page, opens a dialog named after the operation, which lists the lots and asks for the stage and the reason. The reason is required when the lots go back a stage or are discarded, and the dialog shows that problem instead of closing.
+Each place appears once, in the spelling its lots use most, and a place in the address takes that spelling. A lot matches when its city is one of the chosen cities and its neighborhood one of the chosen neighborhoods, ignoring case and accents but never matching part of a name.
 
-A test screen shows the same list with a new look, for the group to compare before choosing one. Each lot is a card with the photo, status tags for the next auction and the sale type, the facts with icons, and a verdict box with the return, the target, the estimated sale, the minimum bid, and the triage votes. The filters sit in a column, in groups that fold, and become a drawer on small screens. The active filters show as tags that each remove one filter. The cards switch between a list and a grid. Both screens keep the filters when the member moves between them.
+A member can select up to 50 lots at a time on the list and move them all to one funnel column, or archive them (D-82). Choosing more and pressing an action shows a toast that names the limit, and nothing is sent. Lots already in that column are kept, and a move back to an earlier column or to discarded needs a reason for all of them, as a single move does.
 
-The CAIXA list gives a plot only its land area, which becomes its total area. It gives the bathrooms only when it counts them, and the floor of an apartment comes from the unit number in the address: a unit of three or more digits starts with its floor, and a unit that starts with zero or an address that says ground floor means the ground floor. The list never says whether a building has an elevator. A member records bathrooms, floor, and elevator on the lot with their evidence, and a later list keeps what a member confirmed.
+Archived lots leave the list and the funnel and stop moving by themselves, but nothing of them is deleted. The status filter of the list shows the active lots, the archived ones, or both, each archived lot with who archived it and when, and restoring lots from the selection returns each one to the column it had.
+
+With nothing chosen, Mover and Arquivar stay in the bar but are blocked, with a tooltip that asks to choose a lot. With only active lots chosen, the bar offers Mover and Arquivar. With only archived lots, it offers Desarquivar. A choice that mixes both keeps Mover and Arquivar blocked, with a tooltip that says the choice mixes them.
+
+An archived lot cannot be moved until it is restored, and its page says since when it is archived and offers to restore it. Archiving and restoring enter the feed. Each row of the table and each card also has a menu of dots, at the right edge and as narrow as its options, whose options carry an icon: move the lot to another column, and archive it, or restore it when it is archived.
+
+Archiving asks for confirmation, with the operation as the title and the question below it, and the list shows its skeleton while it loads again. Mover, from the selection bar, the menu of a lot, or the lot page, opens a dialog named after the operation, which lists the lots and asks for the stage and the reason. The reason is required when the lots go back a stage or are discarded, and the dialog shows that problem instead of closing.
+
+A test screen shows the same list with a new look, for the group to compare before choosing one. Each lot is a card with the photo, status tags for the next auction and the sale type, the facts with icons, and a verdict box with the return, the target, the estimated sale, the minimum bid, and the triage votes.
+
+The filters sit in a column, in groups that fold, and become a drawer on small screens. The active filters show as tags that each remove one filter. The cards switch between a list and a grid. Both screens keep the filters when the member moves between them.
+
+The CAIXA list gives a plot only its land area, which becomes its total area. It gives the bathrooms only when it counts them, and the floor of an apartment comes from the unit number in the address: a unit of three or more digits starts with its floor, and a unit that starts with zero or an address that says ground floor means the ground floor.
+
+The list never says whether a building has an elevator. A member records bathrooms, floor, and elevator on the lot with their evidence, and a later list keeps what a member confirmed.
 
 A lot from the CAIXA list shows the photo that CAIXA publishes for it, on the list and on the lot page. The browser loads it straight from CAIXA, and a photo that fails to load disappears. The lot page links its address to a map search.
 
@@ -318,7 +380,7 @@ A lot from the CAIXA list shows the photo that CAIXA publishes for it, on the li
 
 ### FR-33 District comparison
 
-The verdict panel shows the CAIXA appraisal per square meter of the lot and the median of the lots of the same kind in the same neighborhood, city, and state, with the difference in percent. The comparison appears once the neighborhood has three such lots, and the panel warns when the lot is at least 25.00% above the median, because a sale price estimated from the appraisal may be too high.
+The verdict panel shows the CAIXA appraisal per square meter of the lot and the median of the lots of the same kind in the same neighborhood, city, and state, with the difference in percent. The comparison appears once the neighborhood has enough such lots, and the panel warns when the lot is at least 25.00% above the median, because a sale price estimated from the appraisal may be too high.
 
 - Lots appraised at R$ 2,000.00, R$ 2,500.00, R$ 3,000.00, and R$ 4,000.00 per square meter give a median of R$ 2,750.00, and the last one shows +45.45% with the warning.
 - A lot without an appraisal, an area, or a neighborhood shows no comparison.
@@ -419,7 +481,7 @@ A 44.25 square meter apartment in Aracaju, SE, reported by the group. The bid is
 
 ### 7.6 Group example
 
-The reference example with three members in equal shares and maximum contributions of R$ 40,000.00, R$ 30,000.00, and R$ 50,000.00.
+The reference example with equal shares and maximum contributions of R$ 40,000.00, R$ 30,000.00, and R$ 50,000.00.
 
 | Metric                       | Formula                                        | Result                                |
 | ---------------------------- | ---------------------------------------------- | ------------------------------------- |
@@ -434,7 +496,7 @@ The reference example with three members in equal shares and maximum contributio
 | Profit share                 | 22,869.11 / 3 with the remainder cents         | R$ 7,623.04, R$ 7,623.04, R$ 7,623.03 |
 | Group bid ceiling            | min(101,425.89, 56,425.89)                     | R$ 56,425.89, the pocket binds        |
 
-With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares, the pocket ceiling rises to R$ 120,000.00 and the profit shares are R$ 5,717.28 for the first three members and R$ 5,717.27 for the fourth.
+With a fourth member whose maximum contribution is R$ 35,000.00, in equal shares, the pocket ceiling rises to R$ 120,000.00 and the profit shares are R$ 5,717.28 for every member but the last, and R$ 5,717.27 for the last.
 
 ### 7.7 Verdict
 
@@ -486,7 +548,7 @@ The return is compared after rounding half up to two decimals, as it is shown. T
 ## 10. Screens
 
 1. Opportunities: the list with verdicts, mini rulers, the menu of each lot, filters, and the daily summary.
-2. Funnel: the seven columns with entry rules.
+2. Funnel: the columns with entry rules.
 3. Lot: the large ruler with the hammer, the verdict, the cost sheet, break-even points, sensitivity, evidence, tasks, and the group summary.
 4. Group: members, assumptions, shares, contributions, pocket ceiling, rules, and votes.
 5. My bids.
@@ -516,4 +578,6 @@ All screens follow the sober direction with the deal ruler as the only expressiv
 
 ## 13. Professional limits
 
-Knockdown organizes evidence and scenarios. It does not confirm the legal validity of an auction notice, a property record, a lien, a court case, a debt obligation, a right of possession, a financing condition, a renovation cost, a market value, or a tax. Laws and court decisions change, and their reading depends on the case. A group purchase depends on a structure defined by a lawyer, because joint ownership on the property record, a company, and a contract between partners have different effects on registration, sale, and tax. Offering shares of a deal to the public can be a collective investment offer regulated by CVM, so Knockdown only accepts invited members.
+Knockdown organizes evidence and scenarios. It does not confirm the legal validity of an auction notice, a property record, a lien, a court case, a debt obligation, a right of possession, a financing condition, a renovation cost, a market value, or a tax. Laws and court decisions change, and their reading depends on the case.
+
+A group purchase depends on a structure defined by a lawyer, because joint ownership on the property record, a company, and a contract between partners have different effects on registration, sale, and tax. Offering shares of a deal to the public can be a collective investment offer regulated by CVM, so Knockdown only accepts invited members.

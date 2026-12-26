@@ -127,6 +127,8 @@ export type ApiError = InferOutput<typeof apiErrorSchema>;
 
 export type AssumptionsRequest = GroupAssumptions;
 
+export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
+
 export type BidRequest = {
   amountInCents: number;
   isConfirmed: boolean;
@@ -134,29 +136,43 @@ export type BidRequest = {
   terms: BidTerms;
 };
 
-export type BidProgressStatusRequest = { progressStatus: BidProgressStatus };
+export type BidsView = InferOutput<typeof bidsViewSchema>;
 
 export type ChecklistRequest = ChecklistAnswer;
 
-export type LotMoveRequest = LotSelectionRequest & MoveRequest;
+export type CitiesView = InferOutput<typeof citiesViewSchema>;
+
+export type ComparableRequest = Comparable;
 
 export type CostLineRequest = CostLine;
+
+export type CreatedGroup = InferOutput<typeof createdGroupSchema>;
+
+export type CreatedLot = InferOutput<typeof createdLotSchema>;
 
 export type DealMemberRequest = Omit<DealMemberUpdate, 'personId'>;
 
 export type DealTermsRequest = DealTerms;
 
-export type ComparableRequest = Comparable;
-
 export type DebtRequest = Debt;
+
+export type DisplayNameRequest = { displayName: string };
 
 export type DocumentsRequest = LinkUpdate;
 
+export type DossierView = InferOutput<typeof dossierViewSchema>;
+
 export type FieldRequest = { evidence: Evidence; field: LotField; value: LotFieldValue };
+
+export type FunnelView = InferOutput<typeof funnelViewSchema>;
+
+export type GroupLotsView = InferOutput<typeof groupLotsViewSchema>;
 
 export type GroupSimulationRequest = GroupSimulation;
 
 export type GroupSimulationView = SimulatedGroup;
+
+export type GroupsView = InferOutput<typeof groupsViewSchema>;
 
 export type ImportFinishRequest = {
   changed: number;
@@ -170,6 +186,8 @@ export type ImportFinishRequest = {
   unchanged: number;
 };
 
+export type ImportHistoryView = ImportHistory;
+
 export type ImportPartRequest = {
   firstLineNumber: number;
   head: ReadonlyArray<string>;
@@ -177,37 +195,57 @@ export type ImportPartRequest = {
   origin: string;
 };
 
-export type ImportHistoryView = ImportHistory;
+export type ImportPartView = InferOutput<typeof importPartViewSchema>;
+
+export type ImportResultView = InferOutput<typeof importResultViewSchema>;
+
+export type InvitationsView = InferOutput<typeof invitationsViewSchema>;
+
+export type JoinedGroupView = AcceptedInvitation;
+
+export type KeptImportFileView = InferOutput<typeof keptImportFileViewSchema>;
+
+export type ListSearchRequest = ListSearch;
+
+export type ListSearchView = InferOutput<typeof listSearchViewSchema>;
+
+export type ListSearchesView = InferOutput<typeof listSearchesViewSchema>;
 
 export type ListingReadingRequest = ListingRequest;
 
 export type ListingReadingView = ListingReading;
 
-export type ListSearchRequest = ListSearch;
+export type LotMoveRequest = LotSelectionRequest & MoveRequest;
 
 export type LotPageView = LotView;
 
-export type MemberRequest = InferOutput<typeof memberForm>;
-
-export type DisplayNameRequest = { displayName: string };
-
-export type NotificationsView = NotificationList;
-
 export type LotSelectionRequest = { opportunityIds: ReadonlyArray<string> };
 
+export type MemberRequest = InferOutput<typeof memberForm>;
+
 export type MoveRequest = { reason: string; to: FunnelColumn };
+
+export type NeighborhoodsView = InferOutput<typeof neighborhoodsViewSchema>;
 
 export type NewGroupRequest = InferOutput<typeof groupNameForm>;
 
 export type NewLotRequest = LotEdit;
+
+export type NotificationsView = NotificationList;
+
+export type PersonView = InferOutput<typeof personViewSchema>;
+
+export type PostalAddressView = InferOutput<typeof postalAddressViewSchema>;
+
+export type RecordReadingRequest = RecordReading;
+
+type RejectedLine = InferOutput<typeof rejectedLineSchema>;
 
 export type ReviewRequest = ProfessionalReview;
 
 export type RoleRequest = { role: GroupRole };
 
 export type RuleRequest = GroupRule;
-
-export type RecordReadingRequest = RecordReading;
 
 export type SaleTermsRequest = SaleTerms;
 
@@ -217,50 +255,12 @@ export type SearchRequest = SavedSearch;
 
 export type SelectionResultView = SelectionResult;
 
-export type JoinedGroupView = AcceptedInvitation;
-
-export type ShareModeRequest = { shareMode: ShareMode };
-
-export type VoteRequest = { choice: VoteChoice; subject: DecisionSubject };
-
-export type BidsView = InferOutput<typeof bidsViewSchema>;
-
-export type CitiesView = InferOutput<typeof citiesViewSchema>;
-
-export type CreatedGroup = InferOutput<typeof createdGroupSchema>;
-
-export type CreatedLot = InferOutput<typeof createdLotSchema>;
-
-export type DossierView = InferOutput<typeof dossierViewSchema>;
-
-export type FunnelView = InferOutput<typeof funnelViewSchema>;
-
-export type GroupLotsView = InferOutput<typeof groupLotsViewSchema>;
-
-export type GroupsView = InferOutput<typeof groupsViewSchema>;
-
-export type ImportPartView = InferOutput<typeof importPartViewSchema>;
-
-export type ImportResultView = InferOutput<typeof importResultViewSchema>;
-
-export type InvitationsView = InferOutput<typeof invitationsViewSchema>;
-
-export type KeptImportFileView = InferOutput<typeof keptImportFileViewSchema>;
-
-export type ListSearchView = InferOutput<typeof listSearchViewSchema>;
-
-export type ListSearchesView = InferOutput<typeof listSearchesViewSchema>;
-
-export type NeighborhoodsView = InferOutput<typeof neighborhoodsViewSchema>;
-
-export type PersonView = InferOutput<typeof personViewSchema>;
-
-export type PostalAddressView = InferOutput<typeof postalAddressViewSchema>;
-
-type RejectedLine = InferOutput<typeof rejectedLineSchema>;
-
 export type SettingsView = InferOutput<typeof settingsViewSchema>;
 
 export type SettleView = InferOutput<typeof settleViewSchema>;
 
+export type ShareModeRequest = { shareMode: ShareMode };
+
 export type SimulationView = InferOutput<typeof simulationViewSchema>;
+
+export type VoteRequest = { choice: VoteChoice; subject: DecisionSubject };

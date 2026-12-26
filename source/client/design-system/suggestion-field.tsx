@@ -6,8 +6,7 @@ import { TextInput } from '#source/client/design-system/text-input';
 import '#source/client/design-system/field.css';
 import '#source/client/design-system/select.css';
 
-const MAXIMUM_SHOWN_COUNT = 6;
-const LIST_OFFSET_IN_PIXELS = 4;
+const ACCENT_MARK_PATTERN = /\p{M}/gu;
 
 export function SuggestionField(props: SuggestionFieldProps): ReactNode {
   const { suggestions, suggestionsLabel, ...field } = props;
@@ -20,7 +19,7 @@ export function SuggestionField(props: SuggestionFieldProps): ReactNode {
       <Autocomplete.Root
         filter={isSuggested}
         items={suggestions}
-        limit={MAXIMUM_SHOWN_COUNT}
+        limit={6}
         onValueChange={(next) => {
           props.onChange(next);
         }}
@@ -29,7 +28,7 @@ export function SuggestionField(props: SuggestionFieldProps): ReactNode {
       >
         <Autocomplete.Input autoComplete="off" className="field-control" />
         <Autocomplete.Portal>
-          <Autocomplete.Positioner className="select-positioner" sideOffset={LIST_OFFSET_IN_PIXELS}>
+          <Autocomplete.Positioner className="select-positioner" sideOffset={4}>
             <Autocomplete.Popup className="select-list">
               <Autocomplete.List aria-label={suggestionsLabel}>
                 {(suggestion: string) => (
@@ -56,7 +55,7 @@ function isSuggested(suggestion: string, typed: string): boolean {
 }
 
 function searchableText(text: string): string {
-  return text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase().trim();
+  return text.normalize('NFD').replaceAll(ACCENT_MARK_PATTERN, '').toLowerCase().trim();
 }
 
 type SuggestionFieldProps = {

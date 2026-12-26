@@ -41,8 +41,6 @@ export function nextProgressStatuses(
 ): ReadonlyArray<BidProgressStatus> {
   switch (progressStatus) {
     case BidProgressStatus.LOST:
-    case BidProgressStatus.WITHDRAWN:
-    case BidProgressStatus.WON:
       return [];
     case BidProgressStatus.OUTBID:
       return [BidProgressStatus.LOST, BidProgressStatus.PLACED];
@@ -55,6 +53,9 @@ export function nextProgressStatuses(
       ];
     case BidProgressStatus.PLANNED:
       return [BidProgressStatus.PLACED, BidProgressStatus.WITHDRAWN];
+    case BidProgressStatus.WITHDRAWN:
+    case BidProgressStatus.WON:
+      return [];
   }
 }
 

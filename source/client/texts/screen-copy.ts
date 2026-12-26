@@ -1,5 +1,5 @@
+import { countedText, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import { formatWholeMoney } from '#source/client/format';
-import { countedText, groupedNumber } from '#source/client/texts/counted-text';
 import { dossierCopy } from '#source/client/texts/dossier-copy';
 import { STRONG_SAMPLE_COUNT } from '#source/domain/comparable';
 import {

@@ -1,6 +1,8 @@
 import { SaleType } from '#source/domain/diligence';
 import { PropertyKind } from '#source/domain/lot';
 
+const WORD_GAP_PATTERN = /[\s,]/u;
+
 export enum CaixaColumn {
   ADDRESS = 'endereco',
   APPRAISAL = 'valor de avaliacao',
@@ -15,19 +17,19 @@ export enum CaixaColumn {
   STATE = 'uf',
 }
 
-const listUrlPrefix = 'https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_';
-const photoUrlPrefix = 'https://venda-imoveis.caixa.gov.br/fotos/F';
-const photoUrlSuffix = '21.jpg';
+const LIST_URL_PREFIX = 'https://venda-imoveis.caixa.gov.br/listaweb/Lista_imoveis_';
+const PHOTO_URL_PREFIX = 'https://venda-imoveis.caixa.gov.br/fotos/F';
+const PHOTO_URL_SUFFIX = '21.jpg';
 
 export function caixaPhotoUrl(identifier: string): string {
-  return `${photoUrlPrefix}${identifier}${photoUrlSuffix}`;
+  return `${PHOTO_URL_PREFIX}${identifier}${PHOTO_URL_SUFFIX}`;
 }
 
 export function caixaListUrl(state: string): string {
-  return `${listUrlPrefix}${state}.csv`;
+  return `${LIST_URL_PREFIX}${state}.csv`;
 }
 
-const kindWords: ReadonlyArray<KindWord> = [
+const kindWords = [
   { kind: PropertyKind.APARTMENT, word: 'apartamento' },
   { kind: PropertyKind.HOUSE, word: 'casa' },
   { kind: PropertyKind.LAND, word: 'terreno' },
@@ -42,19 +44,17 @@ const kindWords: ReadonlyArray<KindWord> = [
   { kind: PropertyKind.RURAL, word: 'chacara' },
   { kind: PropertyKind.RURAL, word: 'sitio' },
   { kind: PropertyKind.RURAL, word: 'fazenda' },
-];
-const ruralPattern = /\brural\b/u;
-const saleTypeWords: ReadonlyArray<SaleTypeWord> = [
+] as const satisfies ReadonlyArray<KindWord>;
+const RURAL_PATTERN = /\brural\b/u;
+const saleTypeWords = [
   { saleType: SaleType.OPEN_BIDDING, word: 'licitacao' },
   { saleType: SaleType.EXTRAJUDICIAL, word: 'leilao' },
   { saleType: SaleType.DIRECT_SALE, word: 'venda' },
-];
-
+] as const satisfies ReadonlyArray<SaleTypeWord>;
 export const addressPatterns = {
   apartment: /\bapto?\.?\s*(\d{1,4})\b/u,
   groundFloor: /\bterreo\b/u,
 } as const;
-
 export const descriptionPatterns = {
   bathrooms: /(\d+) wc\b/u,
   bedrooms: /(\d+) qto\(s\)/u,
@@ -65,12 +65,12 @@ export const descriptionPatterns = {
 } as const;
 
 export function kindFromDescription(normalizedDescription: string): PropertyKind {
-  const [firstWord] = normalizedDescription.split(/[\s,]/u);
+  const [firstWord] = normalizedDescription.split(WORD_GAP_PATTERN);
   const found = kindWords.find((entry) => entry.word === firstWord)?.kind ?? null;
   if (found != null) {
     return found;
   }
-  return ruralPattern.test(normalizedDescription) ? PropertyKind.RURAL : PropertyKind.UNIDENTIFIED;
+  return RURAL_PATTERN.test(normalizedDescription) ? PropertyKind.RURAL : PropertyKind.UNIDENTIFIED;
 }
 
 export function saleTypeFromText(normalizedText: string): SaleType | null {

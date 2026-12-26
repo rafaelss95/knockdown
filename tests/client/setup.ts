@@ -4,15 +4,15 @@ import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { provideDesignText } from '#source/client/design-system/design-text';
 import { noop } from '#source/client/design-system/noop';
 import { applicationDesignText } from '#source/client/features/common/design-text';
+import { forgetSession } from '#source/client/session';
 import { FakeSocket } from '#tests/client/live-socket';
 
-const WAIT_TIMEOUT_IN_MILLISECONDS = 3000;
 const consoleMethods = ['error', 'warn'] as const;
 const consoleMessages: string[] = [];
-const jsdomSearchWarning = /unrecognized in this browser.*\bsearch$/su;
+const JSDOM_SEARCH_WARNING = /unrecognized in this browser.*\bsearch$/su;
 
 beforeAll(() => {
-  configure({ asyncUtilTimeout: WAIT_TIMEOUT_IN_MILLISECONDS });
+  configure({ asyncUtilTimeout: 3000 });
   MotionGlobalConfig.skipAnimations = true;
   provideDesignText(applicationDesignText);
 });
@@ -22,7 +22,7 @@ beforeEach(() => {
   for (const method of consoleMethods) {
     vi.spyOn(console, method).mockImplementation((...parts: ReadonlyArray<unknown>) => {
       const text = parts.map(String).join(' ');
-      if (!jsdomSearchWarning.test(text)) {
+      if (!JSDOM_SEARCH_WARNING.test(text)) {
         consoleMessages.push(text);
       }
     });
@@ -37,7 +37,12 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
   sessionStorage.clear();
+  forgetSession();
   if (consoleMessages.length > 0) {
-    throw new Error(`The test wrote to the console:\n${consoleMessages.join('\n')}`);
+    throw new ConsoleMessageError(`The test wrote to the console:\n${consoleMessages.join('\n')}.`);
   }
 });
+
+class ConsoleMessageError extends Error {
+  override name = 'ConsoleMessageError';
+}

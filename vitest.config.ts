@@ -1,22 +1,14 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import { SizeSequencer } from '#tests/support/size-sequencer';
+import { SizeSequencer } from '#source/checks/size-sequencer';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
 const importAliases = [
   { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
   { find: /^#tests\//u, replacement: fileURLToPath(new URL('tests/', import.meta.url)) },
 ];
-const COVERAGE_BRANCH_MINIMUM_IN_PERCENT = 89;
 const CLIENT_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
-const isShardRun = process.argv.some((argument) => argument.startsWith('--shard'));
-const coverageThresholds = {
-  branches: COVERAGE_BRANCH_MINIMUM_IN_PERCENT,
-  functions: COVERAGE_MINIMUM_IN_PERCENT,
-  lines: COVERAGE_MINIMUM_IN_PERCENT,
-  statements: COVERAGE_MINIMUM_IN_PERCENT,
-};
 
 export default defineConfig({
   test: {
@@ -25,7 +17,12 @@ export default defineConfig({
       include: ['source/**/*.{ts,tsx}'],
       provider: 'v8',
       reporter: ['text'],
-      thresholds: isShardRun ? {} : coverageThresholds,
+      thresholds: {
+        branches: COVERAGE_MINIMUM_IN_PERCENT,
+        functions: COVERAGE_MINIMUM_IN_PERCENT,
+        lines: COVERAGE_MINIMUM_IN_PERCENT,
+        statements: COVERAGE_MINIMUM_IN_PERCENT,
+      },
     },
     projects: [
       {
@@ -54,6 +51,6 @@ export default defineConfig({
         },
       },
     ],
-    sequence: { sequencer: SizeSequencer },
+    sequence: { sequencer: SizeSequencer, shuffle: true },
   },
 });

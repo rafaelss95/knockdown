@@ -137,9 +137,10 @@ async function rosterOf(
 ): Promise<Roster> {
   const adminGroupIds = new Set<string>();
   for (const [groupId, members] of membersByGroup) {
-    if (members.some((member) => member.id === personId && member.role === GroupRole.ADMIN)) {
-      adminGroupIds.add(groupId);
+    if (!members.some((member) => member.id === personId && member.role === GroupRole.ADMIN)) {
+      continue;
     }
+    adminGroupIds.add(groupId);
   }
   const names = await namesAmong(
     ports,
@@ -155,9 +156,10 @@ async function opportunitiesOf(
 ): Promise<ReadonlyMap<string, Opportunity>> {
   const opportunityIds = new Set<string>();
   for (const activity of activities) {
-    if (activity.opportunityId != null) {
-      opportunityIds.add(activity.opportunityId);
+    if (activity.opportunityId == null) {
+      continue;
     }
+    opportunityIds.add(activity.opportunityId);
   }
   const opportunities = await ports.opportunities.identified([...opportunityIds]);
   return new Map(opportunities.map((opportunity) => [opportunity.id, opportunity]));
@@ -185,8 +187,8 @@ type EntryFacts = {
   roster: Roster;
 };
 
-type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };
-
 export type NotificationEntry = InferOutput<typeof notificationEntrySchema>;
 
 export type NotificationList = InferOutput<typeof notificationListSchema>;
+
+type Roster = { adminGroupIds: ReadonlySet<string>; names: ReadonlyMap<string, string> };

@@ -3,7 +3,7 @@ import type { ImportRepository, ListingChange, VersionRecord } from '#source/app
 import type { Activity, Opportunity } from '#source/application/stored-records';
 import { jsonChunks, jsonFields } from '#source/adapters/database/json-rows';
 
-const ACTIVITY_COLUMNS = {
+const activityColumns = {
   createdAt: 'created_at',
   createdBy: 'created_by',
   detail: 'detail',
@@ -14,8 +14,7 @@ const ACTIVITY_COLUMNS = {
   updatedAt: 'updated_at',
   updatedBy: 'updated_by',
 } as const;
-
-const OPPORTUNITY_COLUMNS = {
+const opportunityColumns = {
   createdAt: 'created_at',
   createdBy: 'created_by',
   exitRule: 'exit_rule',
@@ -34,8 +33,7 @@ const OPPORTUNITY_COLUMNS = {
   updatedAt: 'updated_at',
   updatedBy: 'updated_by',
 } as const;
-
-const VERSION_COLUMNS = {
+const versionColumns = {
   changedFields: 'changed_fields',
   createdAt: 'created_at',
   createdBy: 'created_by',
@@ -45,7 +43,6 @@ const VERSION_COLUMNS = {
   updatedAt: 'updated_at',
   updatedBy: 'updated_by',
 } as const;
-
 const UPDATE_LISTINGS =
   "UPDATE opportunities SET is_in_latest_list = json_extract(changes.value, '$.isInLatestList'), lot = json_extract(changes.value, '$.lot'), updated_at = json_extract(changes.value, '$.updatedAt'), updated_by = json_extract(changes.value, '$.updatedBy') FROM json_each(?) AS changes WHERE opportunities.id = json_extract(changes.value, '$.id')";
 
@@ -55,7 +52,7 @@ export function importRepository(database: Database): ImportRepository {
       const statements = [
         chunkStatements(
           database,
-          insertQuery('opportunities', OPPORTUNITY_COLUMNS),
+          insertQuery('opportunities', opportunityColumns),
           changes.createdOpportunities.map((opportunity) => opportunityRow(opportunity)),
         ),
         chunkStatements(
@@ -65,12 +62,12 @@ export function importRepository(database: Database): ImportRepository {
         ),
         chunkStatements(
           database,
-          insertQuery('lot_versions', VERSION_COLUMNS),
+          insertQuery('lot_versions', versionColumns),
           changes.versions.map((record) => versionRow(record)),
         ),
         chunkStatements(
           database,
-          insertQuery('activities', ACTIVITY_COLUMNS),
+          insertQuery('activities', activityColumns),
           changes.activities.map((activity) => activityRow(activity)),
         ),
       ].flat();
@@ -154,12 +151,12 @@ function activityRow(activity: Activity): ActivityRow {
   };
 }
 
-type ActivityRow = Readonly<Record<keyof typeof ACTIVITY_COLUMNS, BoundValue>>;
+type ActivityRow = Readonly<Record<keyof typeof activityColumns, BoundValue>>;
 
 type ColumnNames = Readonly<Record<string, string>>;
 
 type JsonRow = Readonly<Record<string, BoundValue>>;
 
-type OpportunityRow = Readonly<Record<keyof typeof OPPORTUNITY_COLUMNS, BoundValue>>;
+type OpportunityRow = Readonly<Record<keyof typeof opportunityColumns, BoundValue>>;
 
-type VersionRow = Readonly<Record<keyof typeof VERSION_COLUMNS, BoundValue>>;
+type VersionRow = Readonly<Record<keyof typeof versionColumns, BoundValue>>;

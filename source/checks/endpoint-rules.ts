@@ -6,9 +6,9 @@ const CHECKS_FOLDER = `${sep}source${sep}checks${sep}`;
 const HTTP_FOLDER = `${sep}source${sep}adapters${sep}http${sep}`;
 const ENDPOINTS_FILE = `${sep}source${sep}contract${sep}endpoints.ts`;
 const TRANSPORT_FILE = `${CLIENT_FOLDER}api${sep}transport.ts`;
-const apiPathPattern = /['"`]\/api\/[a-z]/u;
-const fetchPattern = /\bfetch\(/u;
-const routePatternPattern = /\bpattern:\s*['"`]/u;
+const API_PATH_PATTERN = /['"`]\/api\/[a-z]/u;
+const FETCH_PATTERN = /\bfetch\(/u;
+const ROUTE_PATTERN_PATTERN = /\bpattern:\s*['"`]/u;
 
 export function endpointProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (
@@ -19,13 +19,13 @@ export function endpointProblems(filePath: string, text: string): ReadonlyArray<
     return [];
   }
   const problems: string[] = [];
-  if (!filePath.endsWith(ENDPOINTS_FILE) && apiPathPattern.test(text)) {
+  if (!filePath.endsWith(ENDPOINTS_FILE) && API_PATH_PATTERN.test(text)) {
     problems.push(`${filePath} writes an API path, which belongs in source/contract/endpoints.ts`);
   }
-  if (isClientCaller(filePath) && fetchPattern.test(text)) {
+  if (isClientCaller(filePath) && FETCH_PATTERN.test(text)) {
     problems.push(`${filePath} calls fetch instead of callApi`);
   }
-  if (filePath.includes(HTTP_FOLDER) && routePatternPattern.test(text)) {
+  if (filePath.includes(HTTP_FOLDER) && ROUTE_PATTERN_PATTERN.test(text)) {
     problems.push(`${filePath} writes a route pattern instead of building it from an endpoint`);
   }
   return problems;

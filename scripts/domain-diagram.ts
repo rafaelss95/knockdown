@@ -3,10 +3,10 @@ import { diagramPath, diagramProblems, domainDiagram } from '#source/checks/doma
 import { reportProblems } from '#source/checks/report';
 
 const CHECK_FLAG = '--check';
-const root = process.cwd();
+const ROOT = process.cwd();
 
 if (process.argv.includes(CHECK_FLAG)) {
-  process.exitCode = reportProblems(diagramProblems(root));
+  process.exitCode = reportProblems(diagramProblems(ROOT));
 } else {
-  writeFileSync(diagramPath(root), domainDiagram(root));
+  writeFileSync(diagramPath(ROOT), domainDiagram(ROOT));
 }

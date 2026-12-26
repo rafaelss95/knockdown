@@ -82,7 +82,6 @@ export function chargesCommission(saleType: SaleType | null): boolean {
 export function specificItems(saleType: SaleType): ReadonlyArray<ChecklistItem> {
   switch (saleType) {
     case SaleType.DIRECT_SALE:
-    case SaleType.OPEN_BIDDING:
       return [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES];
     case SaleType.EXTRAJUDICIAL:
       return [
@@ -103,6 +102,8 @@ export function specificItems(saleType: SaleType): ReadonlyArray<ChecklistItem> 
         ChecklistItem.DEBT_RESPONSIBILITY,
         ChecklistItem.POSSESSION_ORDER,
       ];
+    case SaleType.OPEN_BIDDING:
+      return [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES];
   }
 }
 
@@ -127,10 +128,11 @@ export function concernsOf(answers: ReadonlyArray<ChecklistAnswer>): ChecklistIt
   for (const answer of answers) {
     switch (answer.answerStatus) {
       case ChecklistAnswerStatus.CLEAR:
-      case ChecklistAnswerStatus.OPEN:
         break;
       case ChecklistAnswerStatus.CONCERN:
         concerns.push(answer.item);
+        break;
+      case ChecklistAnswerStatus.OPEN:
         break;
     }
   }

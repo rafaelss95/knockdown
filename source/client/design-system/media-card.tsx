@@ -67,6 +67,10 @@ export function MediaCardFooter(props: MediaCardFooterProps): ReactNode {
 
 type CardGridProps = { children: ReactNode };
 
+type MediaCardFooterProps = { children: ReactNode };
+
+type MediaCardPhoto = { alt: string; missingText: string; source: string | null };
+
 type MediaCardProps = {
   children: ReactNode;
   chip?: string | null | undefined;
@@ -75,7 +79,3 @@ type MediaCardProps = {
   photo: MediaCardPhoto;
   selection?: CheckChoice | null | undefined;
 };
-
-type MediaCardPhoto = { alt: string; missingText: string; source: string | null };
-
-type MediaCardFooterProps = { children: ReactNode };

@@ -72,7 +72,7 @@ import { LotSource, PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { knownPlaces } from '#source/domain/neighborhood';
 
-export const groupRoutes: ReadonlyArray<Route<ApiHandler>> = [
+export const groupRoutes = [
   route(endpoints.groups, groups),
   route(endpoints.createGroup, newGroup),
   route(endpoints.groupLots, groupLots),
@@ -101,7 +101,7 @@ export const groupRoutes: ReadonlyArray<Route<ApiHandler>> = [
   route(endpoints.sendListPart, importPart),
   route(endpoints.finishImport, finishImport),
   route(endpoints.importHistory, imports),
-];
+] as const satisfies ReadonlyArray<Route<ApiHandler>>;
 
 async function groups(context: ApiContext): Promise<Response> {
   const [invitations, joinedGroups] = await Promise.all([

@@ -10,9 +10,9 @@ import type { CardNotes } from '#source/client/features/funnel/lane-cards';
 import type { FunnelView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Button, ButtonLook, ButtonSize } from '#source/client/design-system/button';
-import { Sheet } from '#source/client/design-system/dialog';
 import { EmptyState } from '#source/client/design-system/empty-state';
 import { StopIcon } from '#source/client/design-system/icon';
+import { Sheet } from '#source/client/design-system/sheet';
 import { CardMenu } from '#source/client/features/funnel/card-menu';
 import { CardLook } from '#source/client/features/funnel/funnel-card';
 import { cardsIn } from '#source/client/features/funnel/funnel-moves';
@@ -89,11 +89,11 @@ function discardText(note: DiscardNote): string | null {
 
 type DiscardNote = FunnelView['discards'][number];
 
-type DiscardedLotsProps = { moves: FunnelMoves; notes: ReadonlyArray<DiscardNote> };
-
 type DiscardedCardsProps = {
   board: FunnelBoard;
   cards: ReadonlyArray<LaneCard>;
   drag: CardDrag;
   notes: CardNotes;
 };
+
+type DiscardedLotsProps = { moves: FunnelMoves; notes: ReadonlyArray<DiscardNote> };

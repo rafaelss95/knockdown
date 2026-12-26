@@ -123,8 +123,8 @@ export const debtGroupViewSchema = object({
   period: nullable(enum_(DebtPeriod)),
 });
 
-export type DebtView = StoredDebt & DebtVerdict;
-
 export type DebtGroupView = InferOutput<typeof debtGroupViewSchema>;
 
 type DebtVerdict = InferOutput<typeof debtVerdictSchema>;
+
+export type DebtView = StoredDebt & DebtVerdict;

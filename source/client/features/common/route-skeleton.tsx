@@ -136,12 +136,12 @@ function savedSections(sections: unknown): Partial<SkeletonShape> {
   return known.length === items.length ? { sections: known } : {};
 }
 
+type RouteListSkeletonProps = { view: ListView };
+
 export type RouteShape = {
   listScreen?: ListScreen | undefined;
   path: string;
   shape: SkeletonShape;
 };
-
-type RouteListSkeletonProps = { view: ListView };
 
 type SavedRecord = Readonly<Record<string, unknown>>;

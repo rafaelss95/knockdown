@@ -31,6 +31,6 @@ export function AvatarChip(props: AvatarChipProps): ReactNode {
   );
 }
 
-type ChipListProps = { children: ReactNode };
-
 type AvatarChipProps = { initials: string; label: string; name: string; tone: Tone };
+
+type ChipListProps = { children: ReactNode };

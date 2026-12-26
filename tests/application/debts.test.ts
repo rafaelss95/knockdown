@@ -55,7 +55,7 @@ test('turns the debts the buyer pays into one cost line and asks a lawyer who pa
   expect(removed.analysis.evaluation.result).toMatchObject({ profitInCents: 2_286_911 });
   await expect(
     recordDebt(ports, first, opportunity.id, { ...stored.debt, source: '' }),
-  ).rejects.toThrow(new ValidationError([DebtProblem.SOURCE]));
+  ).rejects.toStrictEqual(new ValidationError([DebtProblem.SOURCE]));
 });
 
 test('closes the property tax task when the checklist says the tax was checked', async () => {

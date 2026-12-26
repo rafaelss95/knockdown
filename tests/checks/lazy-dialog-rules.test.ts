@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { eagerDialogMigration, lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
+import { eagerDialogPaths, lazyDialogProblems } from '#source/checks/lazy-dialog-rules';
 import { repositoryRoot } from '#tests/repository-root';
 import { writeTree } from '#tests/temporary-files';
 
@@ -47,6 +47,6 @@ test('needs a lazy component as the only body of a routed dialog', () => {
 
 test('lists only files that exist in the repository', () => {
   expect(
-    eagerDialogMigration.filter((path) => !existsSync(join(repositoryRoot(), path))),
+    eagerDialogPaths.filter((path) => !existsSync(join(repositoryRoot(), path))),
   ).toStrictEqual([]);
 });

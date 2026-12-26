@@ -58,9 +58,11 @@ export function useVisitPlace(visit: Visit): VisitPlace {
 function placeOnOtherPage(arrival: Arrival, key: string): number | null {
   switch (arrival) {
     case Arrival.JUMP:
-    case Arrival.RETURN:
       return placeByVisit.get(key) ?? null;
     case Arrival.REPLACEMENT:
+      return null;
+    case Arrival.RETURN:
+      return placeByVisit.get(key) ?? null;
     case Arrival.STEP:
       return null;
   }
@@ -73,12 +75,13 @@ function placeOnSamePage(
 ): number | null {
   switch (arrival) {
     case Arrival.JUMP:
-    case Arrival.STEP:
       return null;
     case Arrival.REPLACEMENT:
       return awaited == null || isReached(awaited) ? null : awaited.place;
     case Arrival.RETURN:
       return placeByVisit.get(key) ?? null;
+    case Arrival.STEP:
+      return null;
   }
 }
 
@@ -102,8 +105,8 @@ function hasLeft(element: Element, { shownPlace }: AwaitedPlace): boolean {
   return Math.abs(element.scrollTop - Math.min(shownPlace, lastPlace)) > TOLERANCE_IN_PIXELS;
 }
 
-export type Visit = { arrival: Arrival; key: string; page: string };
-
 type AwaitedPlace = { place: number; shownPlace: number };
+
+export type Visit = { arrival: Arrival; key: string; page: string };
 
 type VisitPlace = { handleScroll: () => void; scroller: RefObject<HTMLDivElement | null> };

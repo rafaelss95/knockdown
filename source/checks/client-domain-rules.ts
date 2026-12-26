@@ -11,6 +11,13 @@ export enum ExportKind {
 
 const CLIENT_FOLDER = 'source/client/';
 const DOMAIN_PREFIX = '#source/domain/';
+const fixedValueKinds: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.ArrayLiteralExpression,
+  ts.SyntaxKind.NumericLiteral,
+  ts.SyntaxKind.ObjectLiteralExpression,
+  ts.SyntaxKind.StringLiteral,
+]);
+
 export function clientDomainProblems(root: string): ReadonlyArray<string> {
   const problems: string[] = [];
   const exportedKinds = new Map<string, ReadonlyMap<string, ExportKind>>();
@@ -114,9 +121,10 @@ function isLogic(kind: ExportKind | undefined): boolean {
 function variableKinds(statement: ts.VariableStatement): ReadonlyMap<string, ExportKind> {
   const kinds = new Map<string, ExportKind>();
   for (const declaration of statement.declarationList.declarations) {
-    if (ts.isIdentifier(declaration.name)) {
-      kinds.set(declaration.name.text, kindOfValue(declaration.initializer));
+    if (!ts.isIdentifier(declaration.name)) {
+      continue;
     }
+    kinds.set(declaration.name.text, kindOfValue(declaration.initializer));
   }
   return kinds;
 }
@@ -125,13 +133,18 @@ function kindOfValue(initializer: ts.Expression | undefined): ExportKind {
   if (initializer == null) {
     return ExportKind.LOGIC;
   }
-  const value = ts.isAsExpression(initializer) ? initializer.expression : initializer;
-  return ts.isArrayLiteralExpression(value) ||
-    ts.isObjectLiteralExpression(value) ||
-    ts.isStringLiteral(value) ||
-    ts.isNumericLiteral(value)
-    ? ExportKind.VALUE
-    : ExportKind.LOGIC;
+  return isFixedValue(withoutAssertions(initializer)) ? ExportKind.VALUE : ExportKind.LOGIC;
+}
+
+function isFixedValue(value: ts.Expression): boolean {
+  const isSet = ts.isNewExpression(value) && value.expression.getText() === 'Set';
+  return isSet || fixedValueKinds.has(value.kind);
+}
+
+function withoutAssertions(value: ts.Expression): ts.Expression {
+  return ts.isAsExpression(value) || ts.isSatisfiesExpression(value)
+    ? withoutAssertions(value.expression)
+    : value;
 }
 
 function domainExports(root: string, moduleName: string): ReadonlyMap<string, ExportKind> {

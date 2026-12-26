@@ -54,7 +54,6 @@ export const textLimits: Readonly<Record<TextKind, TextLimit>> = {
   [TextKind.STATE]: { maximumLength: 2, problem: LimitProblem.STATE },
   [TextKind.TIME]: { maximumLength: 5, problem: LimitProblem.TIME },
 };
-
 export const numberLimits: Readonly<Record<NumberKind, NumberLimit>> = {
   [NumberKind.AMOUNT]: {
     maximum: MAXIMUM_AMOUNT_IN_CENTS,

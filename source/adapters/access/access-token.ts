@@ -73,13 +73,10 @@ function emailFrom(
   const audiences = Array.isArray(audience) ? audience : [audience];
   const expiry = payload.exp;
   const { email } = payload;
-  const isValid =
-    audiences.includes(settings.audience) &&
-    payload.iss === settings.teamDomain &&
-    typeof expiry === 'number' &&
-    expiry * SECOND_IN_MILLISECONDS > nowInMilliseconds &&
-    typeof email === 'string';
-  return isValid ? email : null;
+  const isCurrent =
+    typeof expiry === 'number' && expiry * SECOND_IN_MILLISECONDS > nowInMilliseconds;
+  const isForThisApp = audiences.includes(settings.audience) && payload.iss === settings.teamDomain;
+  return isCurrent && isForThisApp && typeof email === 'string' ? email : null;
 }
 
 async function verifySignature(
@@ -134,11 +131,11 @@ type Claims = Readonly<Record<string, unknown>>;
 
 export type JsonWebKeyWithIdentifier = JsonWebKey & KeyIdentity;
 
-type KeyIdentity = { kid: string };
-
 export type KeyFetcher = (url: string) => Promise<ReadonlyArray<JsonWebKeyWithIdentifier>>;
 
 type KeyFinder = (keyIdentifier: unknown) => Promise<JsonWebKeyWithIdentifier | null>;
+
+type KeyIdentity = { kid: string };
 
 type TokenParts = {
   keyIdentifier: unknown;

@@ -27,8 +27,6 @@ import { screenCopy } from '#source/client/texts/screen-copy';
 
 const SIMULATION_DELAY_IN_MILLISECONDS = 120;
 const CENTS_PER_REAL = 100;
-const BID_STEP_IN_REAIS = 100;
-const LARGE_STEP_IN_REAIS = 1000;
 
 export function DealRuler(props: DealRulerProps): ReactNode {
   const { analysis } = props.view;
@@ -103,11 +101,11 @@ function BidScrubber(props: BidScrubberProps): ReactNode {
       <ValueBox>{formatMoney(Math.round(bidInReais * CENTS_PER_REAL))}</ValueBox>
       <ScrubSlider
         label={copy.bid.amount}
-        largeStep={LARGE_STEP_IN_REAIS}
+        largeStep={1000}
         maximum={salePriceInCents / CENTS_PER_REAL}
         minimum={0}
         onChange={props.onChange}
-        step={BID_STEP_IN_REAIS}
+        step={100}
         value={bidInReais}
       />
       <Button
@@ -177,13 +175,13 @@ function RulerDrawing(props: RulerPartProps): ReactNode {
     <SegmentBar
       height={RULER_HEIGHT_IN_PIXELS}
       marks={[
-        ...(geometry == null ? [] : [hammerMark(geometry)]),
-        ...tickPositions(props.analysis).map((position) => ({
+        geometry == null ? [] : [hammerMark(geometry)],
+        tickPositions(props.analysis).map((position) => ({
           isStrong: false,
           position,
           width: TICK_WIDTH_IN_PIXELS,
         })),
-      ]}
+      ].flat()}
       segments={geometry == null ? [] : rulerSegments(geometry)}
       size={SegmentBarSize.LARGE}
       width={RULER_WIDTH_IN_PIXELS}
@@ -216,10 +214,6 @@ function RulerFigures(props: RulerPartProps): ReactNode {
   ) : null;
 }
 
-type DealRulerProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
-type RulerPartProps = { analysis: LotAnalysis };
-
 type BidScrubberProps = {
   bidInReais: number;
   onChange: (reais: number) => void;
@@ -229,5 +223,9 @@ type BidScrubberProps = {
 };
 
 type BidSimulation = { bidInReais: number; schedule: (reais: number) => void; shown: LotAnalysis };
+
+type DealRulerProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
+type RulerPartProps = { analysis: LotAnalysis };
 
 type ScenarioNoteProps = { analysis: LotAnalysis; salePriceInCents: number };

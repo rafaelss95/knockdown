@@ -100,7 +100,7 @@ export async function openDialog(
   name: RegExp | string,
   title = String(name),
 ): Promise<HTMLElement> {
-  fireEvent.click(within(container).getByRole('button', { name }));
+  fireEvent.click(await within(container).findByRole('button', { name }));
   return loadedDialog(await screen.findByRole('dialog', { name: title }));
 }
 
@@ -157,7 +157,7 @@ export function shownToast(): Promise<HTMLElement> {
   return waitFor(() => {
     const toast = document.querySelector<HTMLElement>('.toast');
     if (toast == null) {
-      throw new Error('no toast is shown');
+      throw new TypeError('No toast is shown.');
     }
     return toast;
   });

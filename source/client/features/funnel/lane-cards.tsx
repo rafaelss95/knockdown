@@ -37,6 +37,8 @@ export function LaneCards(props: LaneCardsProps): ReactNode {
   );
 }
 
+export type CardNotes = ReadonlyMap<string, string | null>;
+
 type LaneCardsProps = {
   board: FunnelBoard;
   cards: ReadonlyArray<LaneCard>;
@@ -46,5 +48,3 @@ type LaneCardsProps = {
   notes: CardNotes;
   slot: ReactNode;
 };
-
-export type CardNotes = ReadonlyMap<string, string | null>;

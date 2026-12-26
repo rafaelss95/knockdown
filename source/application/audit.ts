@@ -54,6 +54,6 @@ function presentEntries(entries: DetailEntries): ActivityDetail {
   return detail;
 }
 
-export type DetailEntries = Readonly<Record<string, number | string | null>>;
-
 type ActivityEntry = { createdAt: string; entries: DetailEntries; kind: ActivityKind };
+
+export type DetailEntries = Readonly<Record<string, number | string | null>>;

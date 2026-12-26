@@ -8,11 +8,13 @@ export function bidTone(progressStatus: BidProgressStatus): Tone {
   switch (progressStatus) {
     case BidProgressStatus.LOST:
     case BidProgressStatus.OUTBID:
-    case BidProgressStatus.WITHDRAWN:
       return Tone.DANGER;
+    case BidProgressStatus.PLACED:
+      return Tone.SUCCESS;
     case BidProgressStatus.PLANNED:
       return Tone.WARNING;
-    case BidProgressStatus.PLACED:
+    case BidProgressStatus.WITHDRAWN:
+      return Tone.DANGER;
     case BidProgressStatus.WON:
       return Tone.SUCCESS;
   }

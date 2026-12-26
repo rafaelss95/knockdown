@@ -22,7 +22,7 @@ export function groupLotsPath(
   groupId: string,
   query: URLSearchParams = new URLSearchParams(),
 ): string {
-  const search = query.toString();
+  const search = String(query);
   const path = `/groups/${groupId}`;
   return search.length === 0 ? path : `${path}?${search}`;
 }

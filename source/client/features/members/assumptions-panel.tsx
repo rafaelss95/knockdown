@@ -37,7 +37,7 @@ enum AssumptionUnit {
   PERCENT = 'percent',
 }
 
-const assumptionFields: ReadonlyArray<AssumptionField> = [
+const assumptionFields = [
   {
     label: screenCopy.verdict.targetReturn,
     name: 'targetReturnInBasisPoints',
@@ -106,7 +106,7 @@ const assumptionFields: ReadonlyArray<AssumptionField> = [
     name: 'incomeTaxInBasisPoints',
     unit: AssumptionUnit.PERCENT,
   },
-];
+] as const satisfies ReadonlyArray<AssumptionField>;
 
 export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   const saved = props.view.details.group.assumptions;
@@ -125,12 +125,11 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
         {screenCopy.assumption.help}
       </Paragraph>
       <FigureList
-        figures={assumptionFields
-          .filter((field) => saved[field.name] != null)
-          .map((field) => ({
-            label: field.label,
-            value: assumptionText(saved[field.name], field.unit),
-          }))}
+        figures={assumptionFields.flatMap((field) =>
+          saved[field.name] == null
+            ? []
+            : [{ label: field.label, value: assumptionText(saved[field.name], field.unit) }],
+        )}
       />
     </Panel>
   );
@@ -298,6 +297,10 @@ function AssumptionsForm(props: SettingsPartProps): ReactNode {
   );
 }
 
+type AssumptionField = { label: string; name: NumericAssumption; unit: AssumptionUnit };
+
+type AssumptionFieldsProps = { saved: AssumptionsRequest };
+
 type AssumptionInputProps = {
   defaultValue: string;
   label: string;
@@ -306,10 +309,6 @@ type AssumptionInputProps = {
   unit: AssumptionUnit;
 };
 
-type AssumptionField = { label: string; name: NumericAssumption; unit: AssumptionUnit };
+type CityPriceFieldsProps = { cityPrices: ReadonlyArray<CityPrice> };
 
 type NumericAssumption = Exclude<keyof AssumptionsRequest, 'cityPrices'>;
-
-type AssumptionFieldsProps = { saved: AssumptionsRequest };
-
-type CityPriceFieldsProps = { cityPrices: ReadonlyArray<CityPrice> };

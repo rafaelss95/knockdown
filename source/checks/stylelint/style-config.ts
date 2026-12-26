@@ -41,7 +41,7 @@ const plugins = [
   reducedMotionRule,
   selectorRule,
 ];
-const builtInRules: ReadonlyArray<BuiltInRule> = [
+const builtInRules = [
   ['alpha-value-notation', 'number'],
   ['at-rule-descriptor-no-unknown', true],
   ['at-rule-descriptor-value-no-unknown', true],
@@ -72,8 +72,8 @@ const builtInRules: ReadonlyArray<BuiltInRule> = [
     'declaration-property-value-allowed-list',
     {
       '/^(?:accent-color|background-color|border-color|caret-color|color|column-rule-color|fill|outline-color|stroke|text-decoration-color)$/':
-        [String.raw`/^var\(/`, ...colorKeywords, ...colorBlends],
-      background: [String.raw`/^var\(/`, String.raw`/^url\(/`, ...colorKeywords, ...colorBlends],
+        [[String.raw`/^var\(/`], colorKeywords, colorBlends].flat(),
+      background: [[String.raw`/^var\(/`, String.raw`/^url\(/`], colorKeywords, colorBlends].flat(),
       'font-family': [String.raw`/^var\(/`],
       'font-size': ['inherit', String.raw`/^var\(--font-size-[a-z]+\)$/`],
     },
@@ -141,9 +141,9 @@ const builtInRules: ReadonlyArray<BuiltInRule> = [
   ['unit-no-unknown', true],
   ['value-keyword-case', 'lower'],
   ['value-no-vendor-prefix', true],
-];
+] as const satisfies ReadonlyArray<BuiltInRule>;
 const sharedPluginNames = new Set(
-  plugins.filter((plugin) => plugin !== breakpointRule).map((plugin) => styleRuleName(plugin)),
+  plugins.flatMap((plugin) => (plugin === breakpointRule ? [] : [styleRuleName(plugin)])),
 );
 
 export function styleConfig(): stylelint.Config {
@@ -163,7 +163,7 @@ export function styleConfig(): stylelint.Config {
     plugins,
     rules: {
       ...Object.fromEntries([...sharedPluginNames].map((name) => [name, true])),
-      ...Object.fromEntries(builtInRules),
+      ...Object.fromEntries<unknown>(builtInRules),
     },
   };
 }

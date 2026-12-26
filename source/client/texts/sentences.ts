@@ -1,7 +1,7 @@
+import { countedText, countForm, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import type { LotStatus } from '#source/domain/lot-status';
 import { copy } from '#source/client/copy';
 import { formatWholePercent } from '#source/client/format';
-import { countedText, countForm, groupedNumber } from '#source/client/texts/counted-text';
 import { lotStatusLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { DAILY_RUN_CLOCK_TIME } from '#source/domain/calendar';
@@ -12,6 +12,10 @@ import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 import { caseSettings } from '#source/domain/scenario-cases';
 
 const CHOICE_SUMMARY_LENGTH = 26;
+const nearDayTexts: ReadonlyMap<number, string> = new Map([
+  [0, 'hoje'],
+  [1, 'amanhã'],
+]);
 const stateNames: Readonly<Record<string, string>> = {
   AC: 'Acre',
   AL: 'Alagoas',
@@ -326,11 +330,5 @@ export function momentText(dateText: string, time: string | null): string {
 }
 
 export function dayCountText(dayCount: number): string {
-  if (dayCount === 0) {
-    return 'hoje';
-  }
-  if (dayCount === 1) {
-    return 'amanhã';
-  }
-  return `faltam ${String(dayCount)} dias`;
+  return nearDayTexts.get(dayCount) ?? `faltam ${countedText(dayCount, 'dia', 'dias')}`;
 }

@@ -40,8 +40,6 @@ import { bindingLabel, groupProblemLabel } from '#source/client/texts/group-labe
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { ShareMode } from '#source/domain/group';
 
-const EXTRA_ROW_COUNT = 2;
-
 export function SimulationTool(props: SimulationToolProps): ReactNode {
   const { lot } = props;
   const [simulated, setSimulated] = useState<GroupSimulationView | null>(null);
@@ -172,17 +170,17 @@ function memberColumns(shares: ReadonlyArray<number>): ReadonlyArray<DataColumn<
 
 function simulationRows(lot: LotPageView): ReadonlyArray<SimulationRow> {
   return [
-    ...lot.analysis.members.map((member) => ({
+    lot.analysis.members.map((member) => ({
       contribution: centsToField(member.maximumContributionInCents),
       key: member.personId,
       share: basisPointsToField(member.typedShareInBasisPoints),
     })),
-    ...Array.from({ length: EXTRA_ROW_COUNT }, (_item, index) => ({
+    Array.from({ length: 2 }, (_item, index) => ({
       contribution: '',
       key: `extra-${String(index)}`,
       share: '',
     })),
-  ];
+  ].flat();
 }
 
 function PlanResult({ bidInCents, plan }: PlanResultProps): ReactNode {
@@ -222,17 +220,17 @@ function PlanResult({ bidInCents, plan }: PlanResultProps): ReactNode {
   );
 }
 
-type SimulationResultProps = { simulated: GroupSimulationView };
-
 type MemberLine = { member: MemberPlan; number: number };
 
 type MemberPlan = GroupPlan['members'][number];
-
-type SimulationRow = { contribution: string; key: string; share: string };
-
-type SimulationToolProps = { lot: LotPageView };
 
 type PlanResultProps = {
   bidInCents: GroupSimulationView['bidInCents'];
   plan: GroupSimulationView['plan'];
 };
+
+type SimulationResultProps = { simulated: GroupSimulationView };
+
+type SimulationRow = { contribution: string; key: string; share: string };
+
+type SimulationToolProps = { lot: LotPageView };

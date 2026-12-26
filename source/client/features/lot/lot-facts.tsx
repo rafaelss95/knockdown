@@ -46,7 +46,7 @@ const elevatorOptions = [
   { label: screenCopy.decision.answerAgainst, value: '0' },
 ] as const;
 const saleTypeFieldOptions = [{ label: '-', value: '' }, ...saleTypeOptions];
-const wholeNumber = /^\d+$/u;
+const WHOLE_NUMBER = /^\d+$/u;
 const fieldControls: Readonly<Record<LotField, ComponentType<FieldControlProps>>> = {
   [LotField.APPRAISAL_VALUE]: AmountInput,
   [LotField.BATHROOMS]: CountInput,
@@ -229,7 +229,7 @@ function fieldValueFrom(field: LotField, text: string): LotFieldValue {
 }
 
 function parsedCount(text: string): number | null {
-  return wholeNumber.test(text) ? Number(text) : null;
+  return WHOLE_NUMBER.test(text) ? Number(text) : null;
 }
 
 function parsedSaleType(text: string): SaleType | null {
@@ -271,18 +271,18 @@ function FactHistory({ entry }: FactHistoryProps): ReactNode {
   );
 }
 
+type FactHistoryProps = { entry: FieldView };
+
 type FactItemProps = {
   entry: FieldView;
   onView: (view: LotPageView) => void;
   opportunityId: string;
 };
 
+type FieldControlProps = { value: LotFieldValue };
+
 type FieldEvidence = FieldRequest['evidence'];
 
 type FieldInputProps = { field: LotField; value: LotFieldValue };
 
 type LotFactsProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
-type FactHistoryProps = { entry: FieldView };
-
-type FieldControlProps = { value: LotFieldValue };

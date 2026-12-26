@@ -70,7 +70,6 @@ export const parseAssumptionsRequest: RequestReader<AssumptionsRequest> = fields
     targetReturnInBasisPoints: percentageInBasisPoints,
   }),
 );
-
 export const parseCostLineRequest: RequestReader<CostLineRequest> = requestReader(
   object({
     amountInCents: optionalNumberField(NumberKind.AMOUNT),
@@ -88,7 +87,6 @@ export const parseCostLineRequest: RequestReader<CostLineRequest> = requestReade
     rateInBasisPoints: isRateKind(fields.kind) ? fields.rateInBasisPoints : null,
   }),
 );
-
 export const parseDealMemberRequest: RequestReader<DealMemberRequest> = fieldsReader(
   object({
     maximumContributionInCents: optionalNumberField(NumberKind.AMOUNT, MEMBER_PROBLEM),
@@ -96,14 +94,12 @@ export const parseDealMemberRequest: RequestReader<DealMemberRequest> = fieldsRe
     typedShareInBasisPoints: percentageInBasisPoints,
   }),
 );
-
 export const parseDealTermsRequest: RequestReader<DealTermsRequest> = fieldsReader(
   object({
     exitRule: textField(TextKind.DESCRIPTION),
     purchaseStructure: optionalEnumField(PurchaseStructure),
   }),
 );
-
 const contributionInCents = numberField(
   NumberKind.AMOUNT,
   CONTRIBUTIONS_PROBLEM,
@@ -116,7 +112,6 @@ export const parseGroupSimulationRequest: RequestReader<GroupSimulationRequest> 
     typedSharesInBasisPoints: listField(percentageInBasisPoints),
   }),
 );
-
 export const parseScenarioRequest: RequestReader<ScenarioRequest> = fieldsReader(
   object({
     monthsToSale: optionalNumberField(NumberKind.COUNT, MONTHS_TO_SALE_PROBLEM),

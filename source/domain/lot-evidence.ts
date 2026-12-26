@@ -183,6 +183,10 @@ export const fieldViewSchema = object({
   history: listSchema(fieldVersionSchema),
 });
 
+export type FieldVersion = InferOutput<typeof fieldVersionSchema>;
+
+export type FieldView = InferOutput<typeof fieldViewSchema>;
+
 export type ReportedVersion = {
   authorName: string;
   changedFields: ReadonlyArray<LotField>;
@@ -190,9 +194,5 @@ export type ReportedVersion = {
   lot: Lot;
   origin: string;
 };
-
-export type FieldVersion = InferOutput<typeof fieldVersionSchema>;
-
-export type FieldView = InferOutput<typeof fieldViewSchema>;
 
 type ValueRange = { maximum: number; minimum: number };

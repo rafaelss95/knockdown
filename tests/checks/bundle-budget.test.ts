@@ -2,16 +2,14 @@ import { expect, test } from 'vitest';
 import { bundleProblems } from '#source/checks/bundle-budget';
 import { writeTree } from '#tests/temporary-files';
 
-const BYTES_PER_KILOBYTE = 1024;
 const HALF_FIRST_SCRIPT_CHARACTER_COUNT = 60_000;
-const HEADER_RULE_LIMIT = 100;
 const LARGE_IN_BYTES = 307_200;
 const OVER_BUDGET_COUNT = 5;
 const ENTRY_NEAR_BUDGET_CHARACTER_COUNT = 111_500;
 const FONT_NEAR_BUDGET_CHARACTER_COUNT = 23_600;
 const STYLESHEET_NEAR_BUDGET_CHARACTER_COUNT = 8280;
 const RANDOM_BLOCK_IN_BYTES = 65_536;
-const SMALL_IN_BYTES = BYTES_PER_KILOBYTE;
+const SMALL_IN_BYTES = 1024;
 const HEADERS = [
   '/assets/index-1.css',
   '/assets/index-1.js',
@@ -73,7 +71,8 @@ test('adds the first script, the stylesheet, and the fonts into one first load b
   });
   const problems = await bundleProblems(root);
   expect(problems).toHaveLength(1);
-  expect(problems[0]).toMatch(/^the first load is \d+\.\d kB, over its 205 kB budget/u);
+  const [firstLoad] = problems;
+  expect(firstLoad).toMatch(/^the first load is \d+\.\d kB, over its 205 kB budget/u);
 });
 
 test('needs the page to load its first script', async () => {
@@ -93,7 +92,8 @@ test('counts the scripts the page preloads as part of the first script', async (
   });
   const problems = await bundleProblems(root);
   expect(problems).toHaveLength(1);
-  expect(problems[0]).toMatch(/^index-1\.js and vendor-1\.js is .+ the first script/u);
+  const [firstScript] = problems;
+  expect(firstScript).toMatch(/^index-1\.js and vendor-1\.js is .+ the first script/u);
 });
 
 test('keeps a cache rule for each first file and none for a file that may be missing', async () => {
@@ -113,13 +113,15 @@ test('keeps a cache rule for each first file and none for a file that may be mis
     writeTree({ ...files, _headers: `${HEADERS}/assets/*\n  Cache-Control: immutable\n` }),
   );
   expect(careless).toHaveLength(1);
-  expect(careless[0]).toMatch(/also a missing file/u);
+  const [wideRule] = careless;
+  expect(wideRule).toMatch(/also a missing file/u);
   const crowded = await bundleProblems(
     writeTree({
       ...files,
-      _headers: `${HEADERS}${Array.from({ length: HEADER_RULE_LIMIT }, (_item, index) => `/page-${String(index)}\n`).join('')}`,
+      _headers: `${HEADERS}${Array.from({ length: 100 }, (_item, index) => `/page-${String(index)}\n`).join('')}`,
     }),
   );
   expect(crowded).toHaveLength(1);
-  expect(crowded[0]).toMatch(/has 104 rules, and Cloudflare reads 100/u);
+  const [ruleCount] = crowded;
+  expect(ruleCount).toMatch(/has 104 rules, and Cloudflare reads 100/u);
 });

@@ -239,8 +239,6 @@ function PhotoNumbers(props: PhotoNumbersProps): ReactNode {
   );
 }
 
-export type GalleryPhoto = { alt: string; caption: string; source: string };
-
 type GalleryLabels = {
   counter: (position: number, count: number) => string;
   next: string;
@@ -251,6 +249,8 @@ type GalleryLabels = {
   zoom: string;
 };
 
+export type GalleryPhoto = { alt: string; caption: string; source: string };
+
 type LoadedPhotos = {
   forget: (source: string) => void;
   photos: ReadonlyArray<GalleryPhoto>;
@@ -260,6 +260,14 @@ type LoadedPhotos = {
 type PhotoCaptionProps = { caption: string; label: string; originalHref: string };
 
 type PhotoCounterProps = { text: string };
+
+type PhotoGalleryProps = {
+  candidates: ReadonlyArray<GalleryPhoto>;
+  labels: GalleryLabels;
+  originalHref: string;
+  photos: ReadonlyArray<GalleryPhoto>;
+  route: string;
+};
 
 type PhotoImageProps = { fit: PhotoFit; onError: (source: string) => void; photo: GalleryPhoto };
 
@@ -276,12 +284,4 @@ type ShownIndex = {
   index: number;
   setShownIndex: (index: number) => void;
   step: (offset: number) => void;
-};
-
-type PhotoGalleryProps = {
-  candidates: ReadonlyArray<GalleryPhoto>;
-  labels: GalleryLabels;
-  originalHref: string;
-  photos: ReadonlyArray<GalleryPhoto>;
-  route: string;
 };

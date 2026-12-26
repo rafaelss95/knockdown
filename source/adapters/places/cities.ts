@@ -1,10 +1,10 @@
 const LOOKUP_TIMEOUT_IN_MILLISECONDS = 6000;
 const lowerWords = new Set(['d', 'da', 'das', 'de', 'do', 'dos', 'e']);
-const cityProviders: ReadonlyArray<(stateCode: string) => string> = [
+const cityProviders = [
   (stateCode): string =>
     `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${stateCode}/municipios?orderBy=nome`,
   (stateCode): string => `https://brasilapi.com.br/api/ibge/municipios/v1/${stateCode}`,
-];
+] as const satisfies ReadonlyArray<(stateCode: string) => string>;
 
 export async function loadCities(
   stateCode: string,
@@ -34,7 +34,7 @@ async function askProvider(url: string, fetcher: Fetcher): Promise<ReadonlyArray
     const names: string[] = [];
     for (const item of body) {
       const name = nameOf(item);
-      if (name.length > 0) {
+      if (name != null) {
         names.push(name);
       }
     }
@@ -44,15 +44,15 @@ async function askProvider(url: string, fetcher: Fetcher): Promise<ReadonlyArray
   }
 }
 
-function nameOf(item: unknown): string {
+function nameOf(item: unknown): string | null {
   if (typeof item !== 'object' || item == null || !('nome' in item)) {
-    return '';
+    return null;
   }
   const value: unknown = Reflect.get(item, 'nome');
-  if (typeof value !== 'string') {
-    return '';
+  const name = typeof value === 'string' ? value.trim() : '';
+  if (name.length === 0) {
+    return null;
   }
-  const name = value.trim();
   return name === name.toUpperCase() ? titleCase(name) : name;
 }
 

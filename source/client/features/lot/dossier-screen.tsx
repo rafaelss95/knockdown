@@ -30,25 +30,29 @@ import { costKindLabel, evidenceLabel, lotFieldLabel } from '#source/client/text
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { EvidenceClass } from '#source/domain/evidence';
 
-const costColumns: ReadonlyArray<DataColumn<CostRow>> = [
-  { label: screenCopy.scenario.metric, value: (line) => line.label },
-  { label: screenCopy.scenario.formula, value: (line) => costKindLabel(line.kind) },
-  { label: screenCopy.review.evidence, value: (line) => evidenceLabel(line.evidence) },
-  { isNumeric: true, label: copy.common.result, value: (line) => formatMoney(line.amountInCents) },
-];
-const factColumns: ReadonlyArray<DataColumn<FieldView>> = [
-  { label: copy.common.label, value: (entry) => lotFieldLabel(entry.field) },
+const costColumns = [
+  { label: screenCopy.scenario.metric, value: (line): string => line.label },
+  { label: screenCopy.scenario.formula, value: (line): string => costKindLabel(line.kind) },
+  { label: screenCopy.review.evidence, value: (line): string => evidenceLabel(line.evidence) },
+  {
+    isNumeric: true,
+    label: copy.common.result,
+    value: (line): string => formatMoney(line.amountInCents),
+  },
+] as const satisfies ReadonlyArray<DataColumn<CostRow>>;
+const factColumns = [
+  { label: copy.common.label, value: (entry): string => lotFieldLabel(entry.field) },
   {
     label: copy.common.value,
-    value: (entry) => fieldValueText(entry.field, entry.current?.value ?? null),
+    value: (entry): string => fieldValueText(entry.field, entry.current?.value ?? null),
   },
   {
     label: screenCopy.review.evidence,
-    value: (entry) => evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING),
+    value: (entry): string =>
+      evidenceLabel(entry.current?.evidence.evidenceClass ?? EvidenceClass.MISSING),
   },
-  { label: copy.lot.source, value: (entry) => entry.current?.evidence.source ?? '' },
-];
-
+  { label: copy.lot.source, value: (entry): string => entry.current?.evidence.source ?? '' },
+] as const satisfies ReadonlyArray<DataColumn<FieldView>>;
 const allParts: PrintedParts = { isCostSheetPrinted: true, isHistoryPrinted: true };
 
 export function DossierScreen(): ReactNode {
@@ -164,6 +168,6 @@ type CostRow = {
   label: string;
 };
 
-type DossierPartProps = { view: LotPageView };
-
 type DossierContentProps = { onLot: (lot: LotPageView) => void; view: DossierView };
+
+type DossierPartProps = { view: LotPageView };

@@ -11,6 +11,8 @@ import { usePageTitle } from '#source/client/page-title';
 import { vocabularyTerms } from '#source/client/texts/content';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
+const ACCENT_MARK_PATTERN = /\p{Diacritic}/gu;
+
 export function VocabularyScreen(): ReactNode {
   const [search, setSearch] = useState('');
   usePageTitle(copy.vocabulary.title);
@@ -39,8 +41,5 @@ export function VocabularyScreen(): ReactNode {
 }
 
 function comparable(text: string): string {
-  return text
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase();
+  return text.normalize('NFD').replaceAll(ACCENT_MARK_PATTERN, '').toLowerCase();
 }

@@ -18,13 +18,11 @@ export function newLotFrom(form: FormData): NewLotRequest {
   if (state.length !== STATE_CODE_LENGTH) {
     throw new FormError(['state']);
   }
-  const address = [
-    formText(form, 'address'),
-    formText(form, 'number'),
-    formText(form, 'complement'),
-  ]
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0)
+  const address = ['address', 'number', 'complement']
+    .flatMap((name) => {
+      const part = formText(form, name).trim();
+      return part.length > 0 ? [part] : [];
+    })
     .join(', ');
   const postalCode = formText(form, 'postalCode');
   return {

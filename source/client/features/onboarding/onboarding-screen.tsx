@@ -14,12 +14,8 @@ export function OnboardingScreen(): ReactNode {
   const account = useAccount();
   return (
     <LoadedScreen loaded={account}>
-      {(view) => (
-        <OnboardingFlow
-          group={view.groups[0] ?? null}
-          onStep={setStepNumber}
-          stepNumber={stepNumber}
-        />
+      {({ groups: [group = null] }) => (
+        <OnboardingFlow group={group} onStep={setStepNumber} stepNumber={stepNumber} />
       )}
     </LoadedScreen>
   );

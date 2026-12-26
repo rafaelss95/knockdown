@@ -23,10 +23,11 @@ enum LotEntry {
 function isLinkShown(entry: LotEntry): boolean {
   switch (entry) {
     case LotEntry.LINK:
-    case LotEntry.READ:
       return true;
     case LotEntry.MANUAL:
       return false;
+    case LotEntry.READ:
+      return true;
   }
 }
 
@@ -98,11 +99,11 @@ function LinkEntry({ isLocked, link, reading }: LinkEntryProps): ReactNode {
   );
 }
 
+type LinkEntryProps = { isLocked: boolean; link: string | undefined; reading: ListingReading };
+
 type NewLotFieldsProps = {
   groupId: string;
   lock?: LotLock | undefined;
   onLinkEntryChange?: ((isLinkEntry: boolean) => void) | undefined;
   saved?: Lot | null | undefined;
 };
-
-type LinkEntryProps = { isLocked: boolean; link: string | undefined; reading: ListingReading };

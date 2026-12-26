@@ -16,8 +16,8 @@ import { FunnelColumn, MoveReason } from '#source/domain/funnel';
 import { Verdict } from '#source/domain/verdict';
 import { LOW_TARGET_IN_BASIS_POINTS, importedLot, lotWithStages } from '#tests/support/assumed-lot';
 import { groupAssumptions } from '#tests/support/assumption-setup';
-import { sampleGroupName } from '#tests/support/fake';
-import { recentActivities } from '#tests/support/recent-activities';
+import { SAMPLE_GROUP_NAME } from '#tests/support/fake';
+import { recentActivities, detailsOf } from '#tests/support/recent-activities';
 
 const FAILURE_MESSAGE = 'database unavailable';
 const OTHER_GROUP_NAME = 'Outro grupo';
@@ -64,11 +64,7 @@ test('brings a lot the verdict discarded back and moves a worthwhile lot to anal
     funnelColumn: FunnelColumn.IN_ANALYSIS,
   });
   const moves = await ports.activities.forOpportunity(opportunityId);
-  expect(
-    moves
-      .filter((activity) => activity.kind === ActivityKind.CARD_MOVED)
-      .map((activity) => activity.detail.reason),
-  ).toStrictEqual([
+  expect(detailsOf(moves, ActivityKind.CARD_MOVED).map((detail) => detail.reason)).toStrictEqual([
     MoveReason.VERDICT_WORTHWHILE,
     MoveReason.VERDICT_RECOVERED,
     MoveReason.VERDICT_LOSS,
@@ -92,7 +88,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
         belowTargetCount: 0,
         worthwhile: [{ opportunityId }],
       },
-      groupName: sampleGroupName,
+      groupName: SAMPLE_GROUP_NAME,
       recipients: ['owner@example.test'],
     },
   ]);
@@ -163,8 +159,6 @@ function recordingNotifier(ports: Ports): RecordingNotifier {
   return { mails, notifier };
 }
 
-type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };
-
 function portsFailingFor(ports: Ports, groupId: string): Ports {
   return {
     ...ports,
@@ -172,10 +166,12 @@ function portsFailingFor(ports: Ports, groupId: string): Ports {
       ...ports.opportunities,
       forGroup: (id): Promise<ReadonlyArray<Opportunity>> => {
         if (id === groupId) {
-          return Promise.reject(new Error(FAILURE_MESSAGE));
+          return Promise.reject(new TypeError(FAILURE_MESSAGE));
         }
         return ports.opportunities.forGroup(id);
       },
     },
   };
 }
+
+type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };

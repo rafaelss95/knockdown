@@ -1,5 +1,10 @@
 import { styleRule } from '#source/checks/stylelint/style-rule';
 
+const BORDER_PROPERTY_PATTERN = /^border/u;
+const VARIABLE_PATTERN = /var\([^)]*\)/gu;
+const REM_LENGTH_PATTERN = /\d*\.?\d+rem\b/giu;
+const HEX_COLOR_PATTERN = /#[0-9a-f]{3,8}\b/iu;
+const WORD_PATTERN = /[a-z]+/giu;
 const allowedBorderWords = new Set([
   'currentcolor',
   'dashed',
@@ -15,7 +20,7 @@ const allowedBorderWords = new Set([
   'transparent',
 ]);
 export const borderRule = styleRule('border-value', (root, report) => {
-  root.walkDecls(/^border/u, (declaration) => {
+  root.walkDecls(BORDER_PROPERTY_PATTERN, (declaration) => {
     if (declaration.prop.endsWith('-radius') || !hasInvalidBorderValue(declaration.value)) {
       return;
     }
@@ -27,11 +32,11 @@ export const borderRule = styleRule('border-value', (root, report) => {
 });
 
 function hasInvalidBorderValue(value: string): boolean {
-  const withoutVariables = value.replaceAll(/var\([^)]*\)/gu, ' ');
-  const withoutLengths = withoutVariables.replaceAll(/\d*\.?\d+rem\b/giu, ' ');
-  if (/#[0-9a-f]{3,8}\b/iu.test(withoutLengths)) {
+  const withoutVariables = value.replaceAll(VARIABLE_PATTERN, ' ');
+  const withoutLengths = withoutVariables.replaceAll(REM_LENGTH_PATTERN, ' ');
+  if (HEX_COLOR_PATTERN.test(withoutLengths)) {
     return true;
   }
-  const words = withoutLengths.match(/[a-z]+/giu) ?? [];
+  const words = withoutLengths.match(WORD_PATTERN) ?? [];
   return words.some((word) => !allowedBorderWords.has(word.toLowerCase()));
 }

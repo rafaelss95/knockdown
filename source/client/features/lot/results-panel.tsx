@@ -12,50 +12,50 @@ import { missingInputLabel, scenarioCaseLabel } from '#source/client/texts/lot-l
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { saleInMonthsText, scenarioCasesNote } from '#source/client/texts/sentences';
 
-const resultColumns: ReadonlyArray<DataColumn<ResultLine>> = [
-  { label: screenCopy.scenario.metric, value: (line) => line.metric },
-  { label: screenCopy.scenario.formula, value: (line) => line.formula },
-  { isNumeric: true, label: copy.common.result, value: (line) => line.value },
-];
+const resultColumns = [
+  { label: screenCopy.scenario.metric, value: (line): string | null => line.metric },
+  { label: screenCopy.scenario.formula, value: (line): string | null => line.formula },
+  { isNumeric: true, label: copy.common.result, value: (line): string | null => line.value },
+] as const satisfies ReadonlyArray<DataColumn<ResultLine>>;
 const caseNameColumn: DataColumn<CaseLine> = {
   label: screenCopy.scenario.case,
-  value: (line) => scenarioCaseLabel(line.scenarioCase),
+  value: (line): string => scenarioCaseLabel(line.scenarioCase),
 };
 const profitColumn: DataColumn<ProfitLine> = {
   isNumeric: true,
   label: screenCopy.verdict.profit,
-  value: (line) => formatMoney(line.profitInCents),
+  value: (line): string => formatMoney(line.profitInCents),
 };
-const caseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
+const caseColumns = [
   caseNameColumn,
   {
     isNumeric: true,
     label: screenCopy.scenario.monthsColumn,
-    value: (line) => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
+    value: (line): string => (line.monthsToSale == null ? '' : String(line.monthsToSale)),
   },
   ...caseFigureColumns({
     returnLabel: screenCopy.verdict.returnOnTotalCost,
     saleLabel: copy.lot.salePrice,
     yearLabel: screenCopy.verdict.annualizedReturn,
   }),
-];
-const shortCaseColumns: ReadonlyArray<DataColumn<CaseLine>> = [
+] as const satisfies ReadonlyArray<DataColumn<CaseLine>>;
+const shortCaseColumns = [
   caseNameColumn,
   ...caseFigureColumns({
     returnLabel: screenCopy.scenario.caseReturn,
     saleLabel: screenCopy.scenario.caseSale,
     yearLabel: screenCopy.scenario.caseYear,
   }),
-];
-const sensitivityColumns: ReadonlyArray<DataColumn<SensitivityLine>> = [
-  { label: copy.lot.salePrice, value: (line) => line.heading },
+] as const satisfies ReadonlyArray<DataColumn<CaseLine>>;
+const sensitivityColumns = [
+  { label: copy.lot.salePrice, value: (line): string => line.heading },
   profitColumn,
   {
     isNumeric: true,
     label: screenCopy.verdict.returnOnTotalCost,
-    value: (line) => formatPercent(line.returnInBasisPoints),
+    value: (line): string => formatPercent(line.returnInBasisPoints),
   },
-];
+] as const satisfies ReadonlyArray<DataColumn<SensitivityLine>>;
 
 export function ResultsPanel(props: ResultsPanelProps): ReactNode {
   const { result } = props.analysis.evaluation;
@@ -101,8 +101,8 @@ function CasesTable(props: CasesTableProps): ReactNode {
         isCardsOnly
         name="cases"
         rowKey={(line) => line.scenarioCase}
-        rowTone={caseTone}
         rows={props.analysis.scenarioCases}
+        rowTone={caseTone}
       />
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>
         {scenarioCasesNote()}
@@ -221,9 +221,9 @@ function caseTone(line: CaseLine): Tone | null {
 function annualizedFormula(
   returnInBasisPoints: number | null,
   monthsToSale: number | null,
-): string {
+): string | null {
   if (returnInBasisPoints == null || monthsToSale == null) {
-    return '';
+    return null;
   }
   return `(1 + ${formatPercent(returnInBasisPoints)}) ^ (12 / ${String(monthsToSale)}) - 1`;
 }
@@ -267,9 +267,11 @@ type CaseLine = LotAnalysis['scenarioCases'][number];
 
 type CasesTableProps = { analysis: LotAnalysis; columns: ReadonlyArray<DataColumn<CaseLine>> };
 
+type DealResult = Exclude<LotAnalysis['evaluation']['result'], null>;
+
 type ProfitLine = { profitInCents: number | null };
 
-type ResultLine = { formula: string; metric: string; value: string };
+type ResultLine = { formula: string | null; metric: string; value: string };
 
 type ResultsPanelProps = { analysis: LotAnalysis };
 
@@ -278,5 +280,3 @@ type SensitivityLine = {
   profitInCents: number;
   returnInBasisPoints: number | null;
 };
-
-type DealResult = Exclude<LotAnalysis['evaluation']['result'], null>;

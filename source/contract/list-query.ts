@@ -9,6 +9,9 @@ import { isFloorNumber, normalizedPlaceName, PropertyKind } from '#source/domain
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
 import { Verdict } from '#source/domain/verdict';
 
+const DIGITS_PATTERN = /^\d+$/u;
+const SPACE_PATTERN = /\s+/gu;
+
 export { emptyListFilter, floorKindList, lotOrderList } from '#source/application/list-filter';
 export { LotOrder } from '#source/domain/list-order';
 export { LotStatus } from '#source/domain/lot-status';
@@ -208,7 +211,7 @@ function percentNumber(query: URLSearchParams, name: ListQueryName): number | nu
 
 function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number): number | null {
   const text = (query.get(name) ?? '').trim();
-  return /^\d+$/u.test(text) ? Number(text) * unit : null;
+  return DIGITS_PATTERN.test(text) ? Number(text) * unit : null;
 }
 
 function membersNamed<T extends string>(
@@ -234,7 +237,7 @@ function neighborhoodsFrom(query: URLSearchParams): ReadonlyArray<string> {
 function placeNames(texts: ReadonlyArray<string>): ReadonlyArray<string> {
   const names: string[] = [];
   for (const text of texts.slice(0, MAXIMUM_LIST_LENGTH)) {
-    const name = limitedText(text.replaceAll(/\s+/gu, ' '), TextKind.LINE);
+    const name = limitedText(text.replaceAll(SPACE_PATTERN, ' '), TextKind.LINE);
     const normalized = normalizedPlaceName(name);
     if (normalized.length === 0 || names.some((one) => normalizedPlaceName(one) === normalized)) {
       continue;

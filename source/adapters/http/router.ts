@@ -51,10 +51,6 @@ function segments(pathname: string): string[] {
   return pathname.split('/').filter((segment) => segment.length > 0);
 }
 
-export type Route<T> = { handler: T; method: HttpMethod; pattern: string };
-
-export type RouteMatch<T> = { handler: T; parameters: Readonly<Record<string, string>> };
-
 function decodedSegment(part: string): string | null {
   try {
     return decodeURIComponent(part);
@@ -62,3 +58,7 @@ function decodedSegment(part: string): string | null {
     return null;
   }
 }
+
+export type Route<T> = { handler: T; method: HttpMethod; pattern: string };
+
+export type RouteMatch<T> = { handler: T; parameters: Readonly<Record<string, string>> };

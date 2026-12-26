@@ -35,7 +35,7 @@ export async function referenceDeal(): Promise<ReferenceDeal> {
   ]);
   const [first, second, third] = people;
   if (first == null || second == null || third == null) {
-    throw new RangeError('the reference deal needs three people');
+    throw new RangeError('The reference deal needs three people.');
   }
   const opportunity = await importedSampleLot(ports, first, group.id);
   await saveScenarioInputs(ports, first, opportunity.id, {
@@ -70,7 +70,7 @@ export async function referenceDeal(): Promise<ReferenceDeal> {
 export async function voteToEnterAuction(entry: AuctionEntry): Promise<void> {
   const [first] = entry.people;
   if (first == null) {
-    throw new RangeError('the deal needs a person');
+    throw new RangeError('The deal needs a person.');
   }
   await saveSaleTerms(entry.ports, first, entry.opportunity.id, {
     ...emptySaleTerms(),

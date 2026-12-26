@@ -8,15 +8,14 @@ import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { Acceptance, emptySaleTerms, SaleTermsProblem } from '#source/domain/sale-terms';
 import { TaskKind } from '#source/domain/tasks';
-import { otherStreetAddress, sampleStreetAddress } from '#tests/support/fake';
+import { OTHER_STREET_ADDRESS, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
 import { importedLot, importLots, ownerGroup } from '#tests/support/lot-setup';
 import { sampleLot, testPorts } from '#tests/support/ports';
-import { recentActivities } from '#tests/support/recent-activities';
+import { recentActivities, detailsOf } from '#tests/support/recent-activities';
 import { required } from '#tests/support/required';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
-const DAYS_TO_STAGE = 21;
 const FEED_LENGTH = 20;
 
 test('records the sale terms of a lot and shows the next auction stage', async () => {
@@ -37,23 +36,21 @@ test('records the sale terms of a lot and shows the next auction stage', async (
   const view = await showLot(ports, owner, id);
   expect(view.saleTerms).toStrictEqual(saved);
   expect(view.analysis.upcomingStage).toStrictEqual({
-    dayCount: DAYS_TO_STAGE,
+    dayCount: 21,
     minimumPriceInCents: STAGE_PRICE_IN_CENTS,
     stageNumber: 1,
     startsAt: null,
     startsOn: '2026-12-30',
   });
   expect(view.analysis.tasks.map((task) => task.kind)).not.toContain(TaskKind.RECORD_AUCTION_DATES);
-  await expect(saveSaleTerms(ports, owner, id, { ...saved, source: '' })).rejects.toThrow(
+  await expect(saveSaleTerms(ports, owner, id, { ...saved, source: '' })).rejects.toStrictEqual(
     new ValidationError([SaleTermsProblem.ACCEPTANCE_WITHOUT_SOURCE]),
   );
   await saveSaleTerms(ports, owner, id, saved);
   const activities = await recentActivities(ports, group.id, FEED_LENGTH);
-  expect(
-    activities
-      .filter((activity) => activity.kind === ActivityKind.SALE_TERMS_CHANGED)
-      .map((activity) => activity.detail),
-  ).toStrictEqual([{ parts: 'auctioneer financing-acceptance source stages' }]);
+  expect(detailsOf(activities, ActivityKind.SALE_TERMS_CHANGED)).toStrictEqual([
+    { parts: 'auctioneer financing-acceptance source stages' },
+  ]);
 });
 
 test('keeps every version of the sale terms with its source, author, and time', async () => {
@@ -74,11 +71,15 @@ test('keeps every version of the sale terms with its source, author, and time', 
   });
   const view = await showLot(ports, owner, id);
   expect(
-    view.saleTermsHistory.map((version) => ({
-      author: version.authorName,
-      price: version.terms.stages[0]?.minimumPriceInCents,
-      source: version.terms.source,
-    })),
+    view.saleTermsHistory.map(
+      ({
+        authorName,
+        terms: {
+          source,
+          stages: [stage],
+        },
+      }) => ({ author: authorName, price: stage?.minimumPriceInCents, source }),
+    ),
   ).toStrictEqual([
     { author: owner.displayName, price: STAGE_PRICE_IN_CENTS, source: 'Auction notice' },
     { author: owner.displayName, price: STAGE_PRICE_IN_CENTS, source: 'Auction notice' },
@@ -118,8 +119,8 @@ test('warns about the other lots auctioned at the same time', async () => {
   const { group, owner, ports } = await ownerGroup();
   await importLots(ports, owner, group.id, {
     lots: [
-      sampleLot({ address: sampleStreetAddress, sourceIdentifier: 'lot-a' }),
-      sampleLot({ address: otherStreetAddress, sourceIdentifier: 'lot-b' }),
+      sampleLot({ address: SAMPLE_STREET_ADDRESS, sourceIdentifier: 'lot-a' }),
+      sampleLot({ address: OTHER_STREET_ADDRESS, sourceIdentifier: 'lot-b' }),
       sampleLot({ address: 'Rua C, 3', sourceIdentifier: 'lot-c' }),
     ],
     origin: 'list.csv',
@@ -139,11 +140,13 @@ test('warns about the other lots auctioned at the same time', async () => {
     stages: [{ ...stage, startsAt: '14:00' }],
   });
   const view = await showLot(ports, owner, first);
-  expect(view.clashingLots).toStrictEqual([{ address: otherStreetAddress, opportunityId: second }]);
+  expect(view.clashingLots).toStrictEqual([
+    { address: OTHER_STREET_ADDRESS, opportunityId: second },
+  ]);
 });
 
 function criticalRechecks(view: LotView): ReadonlyArray<TaskKind> {
-  return view.analysis.tasks
-    .filter((task) => task.kind === TaskKind.RECHECK_SALE_TERMS && task.isCritical)
-    .map((task) => task.kind);
+  return view.analysis.tasks.flatMap((task) =>
+    task.kind === TaskKind.RECHECK_SALE_TERMS && task.isCritical ? [task.kind] : [],
+  );
 }

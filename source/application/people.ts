@@ -27,12 +27,13 @@ import { AccountProblem, GroupRole, GroupSettingsProblem, isGroupName } from '#s
 import { listSchema } from '#source/domain/list-schema';
 import { isShareInBasisPoints, isWholeOrNull } from '#source/domain/money';
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+const SPACE_PATTERN = /\s+/gu;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MAXIMUM_DISPLAY_NAME_LENGTH = textLimits[TextKind.NAME].maximumLength;
 
 export function checkedEmail(email: string): string {
   const normalized = email.trim().toLowerCase();
-  if (!emailPattern.test(normalized)) {
+  if (!EMAIL_PATTERN.test(normalized)) {
     throw new ValidationError(['email']);
   }
   return normalized;
@@ -55,7 +56,7 @@ export async function signIn(ports: Ports, email: string): Promise<Person> {
 }
 
 export async function renamePerson(ports: Ports, actor: Person, name: string): Promise<Person> {
-  const displayName = name.trim().replaceAll(/\s+/gu, ' ');
+  const displayName = name.trim().replaceAll(SPACE_PATTERN, ' ');
   if (displayName.length === 0 || displayName.length > MAXIMUM_DISPLAY_NAME_LENGTH) {
     throw new ValidationError(['display-name']);
   }
@@ -351,6 +352,6 @@ type DeletionPlan = {
   soloGroups: PurchaseGroup[];
 };
 
-export type RoleChange = { personId: string; role: GroupRole };
-
 export type GroupDetails = InferOutput<typeof groupDetailsSchema>;
+
+export type RoleChange = { personId: string; role: GroupRole };

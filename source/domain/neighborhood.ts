@@ -5,6 +5,7 @@ import { listSchema } from '#source/domain/list-schema';
 import { areaOf, normalizedPlaceName } from '#source/domain/lot';
 import { medianInCents, ratioInBasisPoints, roundedQuotient } from '#source/domain/money';
 
+const SPACE_PATTERN = /\s+/gu;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 const MINIMUM_LOT_COUNT = 3;
 const WELL_ABOVE_IN_BASIS_POINTS = 2500;
@@ -127,7 +128,7 @@ function byPlaceName(one: string, other: string): number {
 }
 
 function spacedName(text: string): string {
-  return text.trim().replaceAll(/\s+/gu, ' ');
+  return text.trim().replaceAll(SPACE_PATTERN, ' ');
 }
 
 function countSpelling(spellings: Map<string, number>, spelling: string): void {
@@ -138,10 +139,11 @@ function preferredSpelling(spellings: ReadonlyMap<string, number>): string {
   let chosen = '';
   let chosenCount = 0;
   for (const [spelling, count] of spellings) {
-    if (chosen.length === 0 || spellingOrder([spelling, count], [chosen, chosenCount]) < 0) {
-      chosen = spelling;
-      chosenCount = count;
+    if (chosen.length > 0 && spellingOrder([spelling, count], [chosen, chosenCount]) >= 0) {
+      continue;
     }
+    chosen = spelling;
+    chosenCount = count;
   }
   return chosen;
 }
@@ -200,15 +202,15 @@ type CitySpellings = {
 
 type CountedSpelling = readonly [string, number];
 
+export type KnownPlace = InferOutput<typeof knownPlaceSchema>;
+
 type NeighborhoodBenchmark = { lotCount: number; medianInCents: number };
 
 export type NeighborhoodBenchmarks = ReadonlyMap<string, NeighborhoodBenchmark>;
 
-export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };
-
-export type KnownPlace = InferOutput<typeof knownPlaceSchema>;
-
 export type NeighborhoodComparison = InferOutput<typeof neighborhoodComparisonSchema>;
+
+export type NeighborhoodPlace = { city: string | null; neighborhood: string; state: string };
 
 export type PricedLot = {
   appraisalValueInCents: number | null;

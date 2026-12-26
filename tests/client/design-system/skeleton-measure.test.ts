@@ -2,9 +2,6 @@ import { expect, test } from 'vitest';
 import { SkeletonVariant } from '#source/client/design-system/skeleton';
 import { measuredShape } from '#source/client/design-system/skeleton-measure';
 
-const COLUMN_COUNT = 3;
-const ROW_COUNT = 2;
-
 test('measures the header parts and the rows the screen showed', () => {
   const fallback = { columnCount: 2, rowCount: 6, variant: SkeletonVariant.TABLE };
   const page = document.createElement('div');
@@ -14,12 +11,12 @@ test('measures the header parts and the rows the screen showed', () => {
     '<tr class="sheet-row"></tr><tr class="sheet-row"></tr></table>',
   ].join('');
   expect(measuredShape(page, fallback)).toStrictEqual({
-    columnCount: COLUMN_COUNT,
+    columnCount: 3,
     hasActions: true,
     hasBreadcrumb: true,
     hasDetails: false,
     hasSubtitle: false,
-    rowCount: ROW_COUNT,
+    rowCount: 2,
     variant: SkeletonVariant.TABLE,
   });
   page.innerHTML = '<ul><li class="data-card"></li></ul>';

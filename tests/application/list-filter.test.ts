@@ -18,17 +18,14 @@ import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { PropertyKind } from '#source/domain/lot';
 import { Verdict } from '#source/domain/verdict';
-import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake';
+import { NEARBY_CITY, SAMPLE_CITY, SAMPLE_NEIGHBORHOOD } from '#tests/support/fake';
 import { importLots, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
-const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;
 const LAST_PAGE_NUMBER = 3;
 const LATER_DAY_COUNT = 9;
 const LAND_AREA_IN_SQUARE_DECIMETERS = 25_000;
-const SMALL_AREA_IN_SQUARE_DECIMETERS = 1000;
-const MIDDLE_DISCOUNT = 3000;
 const LOW_RETURN = 800;
 const HIGH_RETURN = 2500;
 const LOW_DISCOUNT = 2000;
@@ -40,8 +37,8 @@ async function listedLots(): Promise<ListedLots> {
   const { group, owner, ports } = await partnerGroup();
   await importLots(ports, owner, group.id, {
     lots: [
-      sampleLot({ city: sampleCity, kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
-      sampleLot({ city: nearbyCity, kind: PropertyKind.HOUSE, sourceIdentifier: 'house' }),
+      sampleLot({ city: SAMPLE_CITY, kind: PropertyKind.APARTMENT, sourceIdentifier: 'apartment' }),
+      sampleLot({ city: NEARBY_CITY, kind: PropertyKind.HOUSE, sourceIdentifier: 'house' }),
       sampleLot({ city: null, kind: PropertyKind.LAND, sourceIdentifier: 'land' }),
     ],
     origin: 'list.csv',
@@ -54,7 +51,7 @@ async function listedLots(): Promise<ListedLots> {
   await moveCard(ports, owner, land?.id ?? '', { reason: '', to: FunnelColumn.IN_ANALYSIS });
   const [first, second, third] = await listOpportunities(ports, owner, group.id);
   if (first == null || second == null || third == null) {
-    throw new RangeError('the import creates three lots');
+    throw new RangeError('The import creates three lots.');
   }
   return [first, second, third];
 }
@@ -100,12 +97,12 @@ test('filters the list by column, kind, cities, and the lots waiting for my vote
     'house',
     'land',
   ]);
-  expect(filtered({ cities: [nearbyCity.toLowerCase()] })).toStrictEqual(['house']);
-  expect(filtered({ cities: [sampleCity.toUpperCase()] })).toStrictEqual(['apartment']);
-  expect(filtered({ cities: [nearbyCity, sampleCity] })).toStrictEqual(['apartment', 'house']);
-  expect(filtered({ cities: [sampleCity.slice(0, -1)] })).toStrictEqual([]);
+  expect(filtered({ cities: [NEARBY_CITY.toLowerCase()] })).toStrictEqual(['house']);
+  expect(filtered({ cities: [SAMPLE_CITY.toUpperCase()] })).toStrictEqual(['apartment']);
+  expect(filtered({ cities: [NEARBY_CITY, SAMPLE_CITY] })).toStrictEqual(['apartment', 'house']);
+  expect(filtered({ cities: [SAMPLE_CITY.slice(0, -1)] })).toStrictEqual([]);
   expect(filtered({ isAwaitingMyVote: true })).toStrictEqual(['house', 'land']);
-  expect(filtered({ cities: [nearbyCity], kinds: [PropertyKind.LAND] })).toStrictEqual([]);
+  expect(filtered({ cities: [NEARBY_CITY], kinds: [PropertyKind.LAND] })).toStrictEqual([]);
 });
 
 async function variedLots(): Promise<ReadonlyArray<OpportunityListItem>> {
@@ -113,7 +110,7 @@ async function variedLots(): Promise<ReadonlyArray<OpportunityListItem>> {
   return [
     withLot(judged(apartment, Verdict.WORTHWHILE), {
       bathroomCount: 2,
-      neighborhood: sampleNeighborhood,
+      neighborhood: SAMPLE_NEIGHBORHOOD,
     }),
     withLot(dated(judged(house, Verdict.LOSS), LATER_DAY_COUNT), {
       bathroomCount: 1,
@@ -142,14 +139,14 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
     'house',
   ]);
   expect(filtered({ saleTypes: [SaleType.JUDICIAL] })).toStrictEqual(['house']);
-  expect(filtered({ neighborhoods: [sampleNeighborhood.toLowerCase()] })).toStrictEqual([
+  expect(filtered({ neighborhoods: [SAMPLE_NEIGHBORHOOD.toLowerCase()] })).toStrictEqual([
     'apartment',
   ]);
-  expect(filtered({ neighborhoods: ['centro', sampleNeighborhood] })).toStrictEqual([
+  expect(filtered({ neighborhoods: ['centro', SAMPLE_NEIGHBORHOOD] })).toStrictEqual([
     'apartment',
     'house',
   ]);
-  expect(filtered({ searchText: sampleNeighborhood.slice(0, -1) })).toStrictEqual(['apartment']);
+  expect(filtered({ searchText: SAMPLE_NEIGHBORHOOD.slice(0, -1) })).toStrictEqual(['apartment']);
   expect(filtered({ searchText: 'HOUS' })).toStrictEqual(['house']);
   expect(filtered({ searchText: '12.345' })).toStrictEqual(['land']);
   expect(filtered({ searchText: 'inexistente' })).toStrictEqual([]);
@@ -158,13 +155,8 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
   expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toStrictEqual(
     ['land'],
   );
-  expect(
-    filtered({ maximumAreaInSquareDecimeters: SMALL_AREA_IN_SQUARE_DECIMETERS }),
-  ).toStrictEqual([]);
-  expect(filtered({ minimumDiscountInBasisPoints: MIDDLE_DISCOUNT })).toStrictEqual([
-    'apartment',
-    'land',
-  ]);
+  expect(filtered({ maximumAreaInSquareDecimeters: 1000 })).toStrictEqual([]);
+  expect(filtered({ minimumDiscountInBasisPoints: 3000 })).toStrictEqual(['apartment', 'land']);
   expect(filtered({ minimumBedroomCount: 3 })).toStrictEqual(['house']);
   expect(filtered({ isUnknownKept: true, minimumBedroomCount: 3 })).toStrictEqual([
     'house',
@@ -212,7 +204,7 @@ function withLot(item: OpportunityListItem, lot: Partial<Lot>): OpportunityListI
 }
 
 test('splits a long list into pages of fifty and keeps the page inside the list', () => {
-  const items = Array.from({ length: LONG_LIST_COUNT }, (_item, index) => index);
+  const items = Array.from({ length: 120 }, (_item, index) => index);
   const first = pageOf(items, 1);
   const last = pageOf(items, LAST_PAGE_NUMBER);
   expect({ count: first.items.length, pageCount: first.pageCount }).toStrictEqual({
@@ -362,15 +354,17 @@ function dated(item: OpportunityListItem, dayCount: number): OpportunityListItem
 }
 
 test('sends the chosen places back in the spelling the lots use', () => {
-  const places = [{ city: sampleCity, neighborhoods: ['Centro', sampleNeighborhood], state: 'TO' }];
+  const places = [
+    { city: SAMPLE_CITY, neighborhoods: ['Centro', SAMPLE_NEIGHBORHOOD], state: 'TO' },
+  ];
   const emptyFilter = emptyListFilter();
   const filter = {
     ...emptyFilter,
-    cities: [sampleCity.toUpperCase(), sampleCity, nearbyCity],
+    cities: [SAMPLE_CITY.toUpperCase(), SAMPLE_CITY, NEARBY_CITY],
     neighborhoods: ['CENTRO'],
   };
   expect(withKnownSpellings(filter, places)).toMatchObject({
-    cities: [sampleCity, nearbyCity],
+    cities: [SAMPLE_CITY, NEARBY_CITY],
     neighborhoods: ['Centro'],
   });
 });

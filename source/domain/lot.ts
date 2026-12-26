@@ -3,6 +3,8 @@ import { boolean, enum_, nullable, number, object, string } from 'valibot';
 import { SaleType } from '#source/domain/diligence';
 import { listSchema } from '#source/domain/list-schema';
 
+const ACCENT_MARK_PATTERN = /\p{M}/gu;
+const SPACE_PATTERN = /\s+/gu;
 export const GROUND_FLOOR_NUMBER = 0;
 export const MAXIMUM_FLOOR_NUMBER = 99;
 export const FLOOR_DIGIT_COUNT = 2;
@@ -55,13 +57,14 @@ export function isLand(kind: PropertyKind): boolean {
     case PropertyKind.APARTMENT:
     case PropertyKind.COMMERCIAL:
     case PropertyKind.HOUSE:
+      return false;
+    case PropertyKind.LAND:
+      return true;
     case PropertyKind.OTHER:
     case PropertyKind.PARKING_SPACE:
     case PropertyKind.RURAL:
     case PropertyKind.UNIDENTIFIED:
       return false;
-    case PropertyKind.LAND:
-      return true;
   }
 }
 
@@ -79,13 +82,16 @@ export function usesUrbanAreaPrices(kind: PropertyKind): boolean {
     case PropertyKind.APARTMENT:
     case PropertyKind.COMMERCIAL:
     case PropertyKind.HOUSE:
-    case PropertyKind.OTHER:
-    case PropertyKind.UNIDENTIFIED:
       return true;
     case PropertyKind.LAND:
+      return false;
+    case PropertyKind.OTHER:
+      return true;
     case PropertyKind.PARKING_SPACE:
     case PropertyKind.RURAL:
       return false;
+    case PropertyKind.UNIDENTIFIED:
+      return true;
   }
 }
 
@@ -102,19 +108,27 @@ export function areaOf(lot: MeasuredLot): number | null {
 export function normalizedPlaceName(text: string): string {
   return text
     .normalize('NFD')
-    .replaceAll(/\p{M}/gu, '')
+    .replaceAll(ACCENT_MARK_PATTERN, '')
     .toLowerCase()
-    .replaceAll(/\s+/gu, ' ')
+    .replaceAll(SPACE_PATTERN, ' ')
     .trim();
 }
 
 export function matchesSearch(lot: Lot, search: SavedSearch): boolean {
   return (
-    matchesState(lot, search) &&
-    matchesCity(lot, search) &&
+    matchesPlace(lot, search) &&
     matchesList(lot.kind, search.kinds) &&
-    (search.saleTypes.length === 0 ||
-      (lot.saleType != null && search.saleTypes.includes(lot.saleType))) &&
+    matchesList(lot.saleType, search.saleTypes) &&
+    matchesFigures(lot, search)
+  );
+}
+
+function matchesPlace(lot: Lot, search: SavedSearch): boolean {
+  return matchesState(lot, search) && matchesCity(lot, search);
+}
+
+function matchesFigures(lot: Lot, search: SavedSearch): boolean {
+  return (
     isWithinMaximum(lot.priceInCents, search.maximumPriceInCents) &&
     isAtLeastMinimum(lot.discountInBasisPoints, search.minimumDiscountInBasisPoints)
   );
@@ -199,8 +213,8 @@ function matchesCity(lot: Lot, search: SavedSearch): boolean {
   return search.cities.some((candidate) => normalizedPlaceName(candidate) === name);
 }
 
-function matchesList<T>(item: T, allowed: ReadonlyArray<T>): boolean {
-  return allowed.length === 0 || allowed.includes(item);
+function matchesList<T>(item: T | null, allowed: ReadonlyArray<T>): boolean {
+  return allowed.length === 0 || (item != null && allowed.includes(item));
 }
 
 function isWithinMaximum(amount: number | null, maximum: number | null): boolean {
@@ -244,13 +258,13 @@ export const savedSearchSchema = object({
   states: listSchema(string()),
 });
 
+export type Lot = InferOutput<typeof lotSchema>;
+
+export type LotFieldValue = number | SaleType | null;
+
 type MeasuredLot = {
   privateAreaInSquareDecimeters: number | null;
   totalAreaInSquareDecimeters: number | null;
 };
-
-export type LotFieldValue = number | SaleType | null;
-
-export type Lot = InferOutput<typeof lotSchema>;
 
 export type SavedSearch = InferOutput<typeof savedSearchSchema>;

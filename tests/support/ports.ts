@@ -11,20 +11,16 @@ import { LotSource, PropertyKind } from '#source/domain/lot';
 import {
   fakeAddress,
   fakeDescription,
-  sampleCity,
-  sampleGroupName,
-  sampleNeighborhood,
+  SAMPLE_CITY,
+  SAMPLE_GROUP_NAME,
+  SAMPLE_NEIGHBORHOOD,
 } from '#tests/support/fake';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
-export const sampleAddress = fakeAddress();
-const sampleDescription = fakeDescription();
+export const SAMPLE_ADDRESS = fakeAddress();
+const SAMPLE_DESCRIPTION = fakeDescription();
 const START_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;
-const SAMPLE_PRICE_IN_CENTS = 7_855_678;
-const SAMPLE_APPRAISAL_IN_CENTS = 13_093_000;
-const SAMPLE_DISCOUNT_IN_BASIS_POINTS = 4000;
-const SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS = 4425;
 
 export function testPorts(database: Database = sqliteDatabase()): Ports {
   let tick = 0;
@@ -47,22 +43,22 @@ export function testPorts(database: Database = sqliteDatabase()): Ports {
 
 export function sampleLot(overrides: Partial<Lot> = {}): Lot {
   return {
-    address: sampleAddress,
-    appraisalValueInCents: SAMPLE_APPRAISAL_IN_CENTS,
+    address: SAMPLE_ADDRESS,
+    appraisalValueInCents: 13_093_000,
     bathroomCount: null,
     bedroomCount: 2,
-    city: sampleCity,
-    description: sampleDescription,
-    discountInBasisPoints: SAMPLE_DISCOUNT_IN_BASIS_POINTS,
+    city: SAMPLE_CITY,
+    description: SAMPLE_DESCRIPTION,
+    discountInBasisPoints: 4000,
     floorNumber: 2,
     hasElevator: null,
     kind: PropertyKind.APARTMENT,
     link: 'https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=1000000000001',
-    neighborhood: sampleNeighborhood,
+    neighborhood: SAMPLE_NEIGHBORHOOD,
     parkingSpaceCount: 1,
     photoLink: null,
-    priceInCents: SAMPLE_PRICE_IN_CENTS,
-    privateAreaInSquareDecimeters: SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS,
+    priceInCents: 7_855_678,
+    privateAreaInSquareDecimeters: 4425,
     recordNumber: '',
     saleType: SaleType.EXTRAJUDICIAL,
     source: LotSource.CAIXA,
@@ -95,9 +91,9 @@ export async function groupWithPeople(
   }
   const [owner] = people;
   if (owner == null) {
-    throw new RangeError('a group needs an owner');
+    throw new RangeError('A group needs an owner.');
   }
-  const group = await createGroup(ports, owner, sampleGroupName);
+  const group = await createGroup(ports, owner, SAMPLE_GROUP_NAME);
   for (const person of people.slice(1)) {
     await ports.groups.addMember(group.id, person.id, GroupRole.PARTNER, {
       at: ports.clock(),

@@ -8,18 +8,18 @@ const viaCepKeys: AddressKeys = {
   state: 'uf',
   street: 'logradouro',
 };
-const postalCodeProviders: ReadonlyArray<PostalCodeProvider> = [
-  { keys: viaCepKeys, url: (digits) => `https://viacep.com.br/ws/${digits}/json/` },
+const postalCodeProviders = [
+  { keys: viaCepKeys, url: (digits): string => `https://viacep.com.br/ws/${digits}/json/` },
   {
     keys: { city: 'city', neighborhood: 'neighborhood', state: 'state', street: 'street' },
-    url: (digits) => `https://brasilapi.com.br/api/cep/v1/${digits}`,
+    url: (digits): string => `https://brasilapi.com.br/api/cep/v1/${digits}`,
   },
-  { keys: viaCepKeys, url: (digits) => `https://opencep.com/v1/${digits}` },
+  { keys: viaCepKeys, url: (digits): string => `https://opencep.com/v1/${digits}` },
   {
     keys: { city: 'city', neighborhood: 'district', state: 'state', street: 'address' },
-    url: (digits) => `https://cep.awesomeapi.com.br/json/${digits}`,
+    url: (digits): string => `https://cep.awesomeapi.com.br/json/${digits}`,
   },
-];
+] as const satisfies ReadonlyArray<PostalCodeProvider>;
 
 export async function lookUpPostalCode(
   digits: string,
@@ -54,24 +54,26 @@ async function askProvider(
 }
 
 function addressFrom(body: unknown, keys: AddressKeys): PostalAddress | null {
-  const address: PostalAddress = {
-    city: fieldText(body, keys.city),
-    neighborhood: fieldText(body, keys.neighborhood),
-    state: fieldText(body, keys.state).toUpperCase(),
-    street: fieldText(body, keys.street),
-  };
-  if (address.city.length === 0 || address.state.length !== STATE_CODE_LENGTH) {
+  const city = fieldText(body, keys.city);
+  const state = fieldText(body, keys.state);
+  if (city == null || state?.length !== STATE_CODE_LENGTH) {
     return null;
   }
-  return address;
+  return {
+    city,
+    neighborhood: fieldText(body, keys.neighborhood) ?? '',
+    state: state.toUpperCase(),
+    street: fieldText(body, keys.street) ?? '',
+  };
 }
 
-function fieldText(body: unknown, key: string): string {
+function fieldText(body: unknown, key: string): string | null {
   if (typeof body !== 'object' || body == null || !(key in body)) {
-    return '';
+    return null;
   }
   const value: unknown = Reflect.get(body, key);
-  return typeof value === 'string' ? value.trim() : '';
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length > 0 ? text : null;
 }
 
 type AddressKeys = { city: string; neighborhood: string; state: string; street: string };

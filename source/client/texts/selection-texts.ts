@@ -1,5 +1,5 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { FunnelColumn } from '#source/domain/funnel';
-import { countedText } from '#source/client/texts/counted-text';
 import { funnelColumnLabel } from '#source/client/texts/group-labels';
 
 export function selectLotText(title: string): string {

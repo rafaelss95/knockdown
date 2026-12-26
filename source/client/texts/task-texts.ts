@@ -1,7 +1,7 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { Task } from '#source/domain/tasks';
 import { enumValue } from '#source/client/enums';
 import { formatWholePercent } from '#source/client/format';
-import { countedText } from '#source/client/texts/counted-text';
 import { groupProblemLabel, taskLabel } from '#source/client/texts/group-labels';
 import { checklistLabel, lotFieldLabel, professionLabel } from '#source/client/texts/lot-labels';
 import { DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS } from '#source/contract/shared';

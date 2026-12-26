@@ -22,7 +22,7 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { FunnelColumn } from '#source/domain/funnel';
 import { PropertyKind } from '#source/domain/lot';
 import { Acceptance, Occupancy } from '#source/domain/sale-terms';
-import { fakeAddresses, fakeCompany, fakeSource, otherCity } from '#tests/support/fake';
+import { fakeAddresses, fakeCompany, fakeSource, OTHER_CITY } from '#tests/support/fake';
 import { importLots, trioGroup } from '#tests/support/lot-setup';
 import { groupWithPeople, sampleLot } from '#tests/support/ports';
 import {
@@ -31,6 +31,7 @@ import {
   REFERENCE_SALE_PRICE_IN_CENTS,
   referenceMembers,
 } from '#tests/support/reference-example';
+import { required } from '#tests/support/required';
 import { sampleDebt } from '#tests/support/sample-debt';
 import { lawyerReview } from '#tests/support/sample-review';
 
@@ -40,7 +41,6 @@ const FIRST_PRICE_IN_CENTS = 6_000_000;
 const FIRST_STAGE_DAY_COUNT = 5;
 const LOT_COUNT = 14;
 const PRICE_STEP_IN_CENTS = 1_234_567;
-const REJECTED_ROW_COUNT = 2;
 const SECOND_STAGE_DAY_COUNT = 19;
 const comparableReaches = [
   ComparableReach.BUILDING,
@@ -55,42 +55,38 @@ export async function recordScreenData(ports: Ports): Promise<ScreenData> {
   await importLots(ports, owner, group.id, {
     lots: screenLots(),
     origin: 'list.csv',
-    rejectedRowCount: REJECTED_ROW_COUNT,
+    rejectedRowCount: 2,
   });
   const [first, second, third, fourth, fifth, sixth] = await ports.opportunities.forGroup(group.id);
-  if (
-    first == null ||
-    second == null ||
-    third == null ||
-    fourth == null ||
-    fifth == null ||
-    sixth == null
-  ) {
-    throw new RangeError('the screens need six lots');
-  }
-  for (const opportunity of [first, second, third]) {
+  const analyzed = required(first);
+  const bidden = required(second);
+  const visited = required(third);
+  for (const opportunity of [analyzed, bidden, visited]) {
     await saveNumbers(ports, owner, opportunity);
   }
-  await recordAnalysis(trio, first.id);
-  await recordDecisions(trio, first.id);
-  await recordBid(ports, partner, second.id, {
+  await recordAnalysis(trio, analyzed.id);
+  await recordDecisions(trio, analyzed.id);
+  await recordBid(ports, partner, bidden.id, {
     amountInCents: BID_IN_CENTS,
     progressStatus: BidProgressStatus.PLACED,
   });
-  await moveCard(ports, partner, third.id, { reason: fakeSource(), to: FunnelColumn.DILIGENCE });
-  await moveCard(ports, partner, fourth.id, { reason: fakeSource(), to: FunnelColumn.DISCARDED });
-  await moveCard(ports, partner, fifth.id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
-  await archiveLots(ports, owner, group.id, [sixth.id]);
+  await moveCard(ports, partner, visited.id, { reason: fakeSource(), to: FunnelColumn.DILIGENCE });
+  await moveCard(ports, partner, required(fourth).id, {
+    reason: fakeSource(),
+    to: FunnelColumn.DISCARDED,
+  });
+  await moveCard(ports, partner, required(fifth).id, { reason: '', to: FunnelColumn.IN_ANALYSIS });
+  await archiveLots(ports, owner, group.id, [required(sixth).id]);
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await inviteToOtherGroup(ports, owner.email);
-  return { groupId: group.id, opportunityId: first.id, ownerEmail: owner.email };
+  return { groupId: group.id, opportunityId: analyzed.id, ownerEmail: owner.email };
 }
 
 function screenLots(): ReadonlyArray<Lot> {
   return fakeAddresses(LOT_COUNT).map((address, index) =>
     sampleLot({
       address,
-      city: index % propertyKinds.length === 0 ? otherCity : sampleLot().city,
+      city: index % propertyKinds.length === 0 ? OTHER_CITY : sampleLot().city,
       kind: propertyKinds[index % propertyKinds.length] ?? PropertyKind.HOUSE,
       priceInCents: FIRST_PRICE_IN_CENTS + index * PRICE_STEP_IN_CENTS,
       sourceIdentifier: String(FIRST_IDENTIFIER + index),

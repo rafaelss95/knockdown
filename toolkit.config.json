@@ -1,4 +1,7 @@
 {
+  "copyFile": "source/client/copy.ts",
+  "copyFolders": ["source/client/texts"],
+  "copyObjects": ["copy", "screenCopy"],
   "pages": [
     { "name": "account-deletion", "path": "/account/delete" },
     { "name": "bids", "path": "/groups/id-4/bids" },
@@ -25,5 +28,6 @@
     "search-file": "every screen sits behind the login, no search engine reads it",
     "tooltip": "the tooltip opens under the pointer by design, the source check requires it",
     "touch-area": "the canvas draws its controls from 28 to 36 pixels, over the 24 of axe"
-  }
+  },
+  "styleFolders": ["source/client"]
 }

@@ -170,11 +170,11 @@ function GroupNavigation(props: GroupNavigationProps): ReactNode {
   const pathFor = (path: (id: string) => string): string =>
     groupId == null ? groupsPath() : path(groupId);
   const isOnGroups = isOnMembers || isOnGroupList;
-  const links: ReadonlyArray<NavigationLink> = [
+  const links = [
     { href: pathFor(groupLotsPath), isCurrent: isOnList || isOnLot, label: copy.lot.title },
     { href: pathFor(funnelPath), isCurrent: isOnBoard, label: copy.funnel.title },
     { href: pathFor(bidsPath), isCurrent: isOnBids, label: copy.bid.title },
-  ];
+  ] as const satisfies ReadonlyArray<NavigationLink>;
   const groupsLink = { href: groupsPath(), isCurrent: isOnGroups, label: copy.group.title };
   return (
     <Navigation

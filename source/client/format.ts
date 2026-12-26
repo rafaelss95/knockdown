@@ -1,12 +1,14 @@
 import { centsToInput } from '#source/contract/money-text';
 
+const TYPED_AMOUNT_PATTERN = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u;
+const TYPED_COUNT_PATTERN = /^\d{1,6}$/u;
 const CENTS_PER_REAL = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const FRACTION_DIGIT_COUNT = 2;
 const ISO_DATE_LENGTH = 10;
 const JOINING_SPACE = '\u{A0}';
-const groupedBrazilianAmount = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
+const GROUPED_BRAZILIAN_AMOUNT = /^-?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const moneyFormat = new Intl.NumberFormat('pt-BR', { currency: 'BRL', style: 'currency' });
 const wholeMoneyFormat = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
@@ -72,10 +74,7 @@ export function formatWholeArea(squareDecimeters: number): string {
   return `${wholeFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)}${JOINING_SPACE}m²`;
 }
 
-export function formatArea(squareDecimeters: number | null): string {
-  if (squareDecimeters == null) {
-    return '';
-  }
+export function formatArea(squareDecimeters: number): string {
   return `${decimalFormat.format(squareDecimeters / SQUARE_DECIMETERS_PER_SQUARE_METER)}${JOINING_SPACE}m²`;
 }
 
@@ -104,7 +103,7 @@ export function formatCalendarDate(isoDate: string): string {
 }
 
 export function centsToField(amountInCents: number | null): string {
-  return centsToInput(amountInCents).replace('.', ',');
+  return (centsToInput(amountInCents) ?? '').replace('.', ',');
 }
 
 export function countToField(count: number | null): string {
@@ -117,10 +116,10 @@ export function basisPointsToField(basisPoints: number | null): string {
 
 export function parseCents(text: string): number | null {
   const compact = text.trim().replaceAll(' ', '');
-  const ungrouped = groupedBrazilianAmount.test(compact)
+  const ungrouped = GROUPED_BRAZILIAN_AMOUNT.test(compact)
     ? compact.replaceAll('.', '').replace(',', '.')
     : compact;
-  const match = /^(-?)(\d{1,13})(?:[.,](\d{1,2}))?$/u.exec(ungrouped);
+  const match = TYPED_AMOUNT_PATTERN.exec(ungrouped);
   if (match == null) {
     return null;
   }
@@ -135,5 +134,5 @@ export function parseBasisPoints(text: string): number | null {
 }
 
 export function parseWholeNumber(text: string): number | null {
-  return /^\d{1,6}$/u.test(text.trim()) ? Number(text.trim()) : null;
+  return TYPED_COUNT_PATTERN.test(text.trim()) ? Number(text.trim()) : null;
 }

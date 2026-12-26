@@ -126,9 +126,9 @@ function ReadingFields(props: ReadingFieldsProps): ReactNode {
   );
 }
 
-function answerText(answer: boolean | null): string {
+function answerText(answer: boolean | null): string | null {
   if (answer == null) {
-    return '';
+    return null;
   }
   return answer ? NOTIFIED : UNNOTIFIED;
 }
@@ -189,10 +189,11 @@ function AlertList(props: AlertListProps): ReactNode {
 function alertTextTone(weight: AlertWeight): TextColor {
   switch (weight) {
     case AlertWeight.BLOCKING:
-    case AlertWeight.WARNING:
       return Emphasis.DEFAULT;
     case AlertWeight.NOTE:
       return Emphasis.SOFT;
+    case AlertWeight.WARNING:
+      return Emphasis.DEFAULT;
   }
 }
 
@@ -272,19 +273,19 @@ function NoticeFields({ reading }: ReadingFieldsProps): ReactNode {
   return (
     <>
       <SelectField
-        defaultValue={answerText(reading.isDebtorNotified)}
+        defaultValue={answerText(reading.isDebtorNotified) ?? ''}
         label={screenCopy.checklist.debtorNotified}
         name="record-debtor-notified"
         options={answerOptions}
       />
       <SelectField
-        defaultValue={answerText(reading.isDebtorToldOfDates)}
+        defaultValue={answerText(reading.isDebtorToldOfDates) ?? ''}
         label={screenCopy.checklist.debtorToldOfDates}
         name="record-dates-notified"
         options={answerOptions}
       />
       <SelectField
-        defaultValue={answerText(reading.isMortgageCreditorNotified)}
+        defaultValue={answerText(reading.isMortgageCreditorNotified) ?? ''}
         label={screenCopy.checklist.mortgageCreditorNotified}
         name="notified"
         options={answerOptions}
@@ -334,12 +335,6 @@ function RecordTextFields({ onRead }: RecordTextFieldsProps): ReactNode {
 
 type AlertListProps = { alerts: ReadonlyArray<AlertEntry> };
 
-type ReadingFieldsProps = { reading: RecordReadingRequest };
-
-type RecordReadingPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
-type RiskSummaryProps = { level: RiskLevel };
-
 type FlagFieldsProps = {
   flags: ReadonlyArray<RecordFlag>;
   onChange: (change: FlagsChange) => void;
@@ -347,4 +342,10 @@ type FlagFieldsProps = {
 
 type FlagsChange = (current: ReadonlyArray<RecordFlag>) => ReadonlyArray<RecordFlag>;
 
+type ReadingFieldsProps = { reading: RecordReadingRequest };
+
+type RecordReadingPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
+
 type RecordTextFieldsProps = { onRead: (text: string) => void };
+
+type RiskSummaryProps = { level: RiskLevel };

@@ -8,8 +8,6 @@ import '#source/client/design-system/count-badge.css';
 import '#source/client/design-system/select.css';
 import '#source/client/design-system/select-check.css';
 
-const LIST_OFFSET_IN_PIXELS = 6;
-
 export enum SelectLook {
   CHIP = 'chip',
   FIELD = 'field',
@@ -121,7 +119,7 @@ function SelectList(props: SelectListProps): ReactNode {
       <BaseSelect.Positioner
         alignItemWithTrigger={false}
         className="select-positioner"
-        sideOffset={LIST_OFFSET_IN_PIXELS}
+        sideOffset={6}
       >
         <BaseSelect.Popup className="select-list">
           {props.options.map((option) => (
@@ -166,9 +164,10 @@ export function labelsOf(
 ): ReadonlyArray<string> {
   const labels: string[] = [];
   for (const option of options) {
-    if (values.includes(option.value)) {
-      labels.push(option.label);
+    if (!values.includes(option.value)) {
+      continue;
     }
+    labels.push(option.label);
   }
   return labels;
 }
@@ -176,8 +175,6 @@ export function labelsOf(
 function textsOf(values: ReadonlyArray<unknown>): ReadonlyArray<string> {
   return values.filter((value) => typeof value === 'string');
 }
-
-export type SelectOption = { label: string; value: string };
 
 export type MultipleChoiceProps = {
   defaultValues?: ReadonlyArray<string> | undefined;
@@ -199,6 +196,8 @@ type MultipleTriggerProps = {
 };
 
 type SelectListProps = { isMultiple?: boolean | undefined; options: ReadonlyArray<SelectOption> };
+
+export type SelectOption = { label: string; value: string };
 
 type SelectProps = {
   defaultValue?: string | undefined;

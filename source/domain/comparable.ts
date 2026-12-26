@@ -11,7 +11,7 @@ import {
 const SQUARE_DECIMETERS_PER_SQUARE_METER = 100n;
 export const NEGOTIATION_DISCOUNT_IN_BASIS_POINTS = 1000;
 export const STRONG_SAMPLE_COUNT = 3;
-const linkPattern = /^https?:\/\/\S+$/u;
+const LINK_PATTERN = /^https?:\/\/\S+$/u;
 
 export enum ComparableReach {
   BUILDING = 'building',
@@ -28,7 +28,7 @@ export enum ComparableProblem {
 
 export function comparableProblems(comparable: Comparable): ComparableProblem[] {
   const problems: ComparableProblem[] = [];
-  if (!linkPattern.test(comparable.link)) {
+  if (!LINK_PATTERN.test(comparable.link)) {
     problems.push(ComparableProblem.LINK);
   }
   if (!isPositiveAmount(comparable.priceInCents)) {

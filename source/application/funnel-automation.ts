@@ -204,9 +204,13 @@ function isChosen(
   const { funnelColumn, id } = opportunity;
   return (
     isSettlingColumn(funnelColumn) &&
-    (columns == null || columns.has(funnelColumn)) &&
-    (opportunityIds == null || opportunityIds.has(id))
+    isIncluded(columns, funnelColumn) &&
+    isIncluded(opportunityIds, id)
   );
+}
+
+function isIncluded<T>(chosen: ReadonlySet<T> | null, value: T): boolean {
+  return chosen == null || chosen.has(value);
 }
 
 async function settlingGroup(ports: Ports, groupId: string): Promise<SettlingGroup> {
@@ -329,6 +333,14 @@ export function automaticActivity(
   };
 }
 
+type CardRecords = {
+  auctionVotes: ReadonlyArray<StoredVote>;
+  bids: ReadonlyArray<Bid>;
+  dealMembers: ReadonlyArray<DealMember>;
+  discardReason: MoveReason | null;
+  triageVotes: ReadonlyArray<StoredVote>;
+};
+
 type DailyFailure = { groupId: string; message: string };
 
 type DailyRun = { failures: ReadonlyArray<DailyFailure> };
@@ -337,14 +349,6 @@ type FunnelContext = {
   auctionRule: DecisionRule;
   people: ReadonlyArray<Person>;
   triageRule: DecisionRule;
-};
-
-type CardRecords = {
-  auctionVotes: ReadonlyArray<StoredVote>;
-  bids: ReadonlyArray<Bid>;
-  dealMembers: ReadonlyArray<DealMember>;
-  discardReason: MoveReason | null;
-  triageVotes: ReadonlyArray<StoredVote>;
 };
 
 type GroupRun = {

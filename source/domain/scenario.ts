@@ -33,9 +33,10 @@ export function missingInputs(scenario: Scenario): ReadonlyArray<MissingInput> {
     missing.push({ input: ScenarioInput.MONTHS_TO_SALE, label: '' });
   }
   for (const line of scenario.costLines) {
-    if (lineParameter(line) == null) {
-      missing.push({ input: ScenarioInput.COST_LINE, label: line.label });
+    if (lineParameter(line) != null) {
+      continue;
     }
+    missing.push({ input: ScenarioInput.COST_LINE, label: line.label });
   }
   return missing;
 }
@@ -167,6 +168,15 @@ export const scenarioEvaluationSchema = object({
   result: nullable(scenarioResultSchema),
 });
 
+type AmountsBeforeTax = {
+  carryingInCents: number;
+  costBeforeTaxInCents: number;
+  itemizedInCents: number;
+  untaxedInCents: ReadonlyArray<number>;
+};
+
+export type MissingInput = InferOutput<typeof missingInputSchema>;
+
 export type Scenario = {
   costLines: ReadonlyArray<CostLine>;
   monthsToSale: number | null;
@@ -174,15 +184,6 @@ export type Scenario = {
   targetProfitInCents: number;
 };
 
-export type MissingInput = InferOutput<typeof missingInputSchema>;
-
 export type ScenarioEvaluation = InferOutput<typeof scenarioEvaluationSchema>;
 
 export type ScenarioResult = InferOutput<typeof scenarioResultSchema>;
-
-type AmountsBeforeTax = {
-  carryingInCents: number;
-  costBeforeTaxInCents: number;
-  itemizedInCents: number;
-  untaxedInCents: ReadonlyArray<number>;
-};

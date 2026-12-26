@@ -65,6 +65,8 @@ import type {
 import type { requestParsers } from '#source/contract/request-parsers';
 import type { EmptyRequest, FileRequest } from '#source/contract/requests';
 
+const PATH_PARAMETER_PATTERN = /:(\w+)/gu;
+
 export enum HttpMethod {
   GET = 'GET',
   POST = 'POST',
@@ -331,34 +333,29 @@ export const endpoints = {
   ),
 } as const;
 
-export function pathOf<Path extends string>(
-  endpoint: Endpoint<unknown, unknown, Path>,
-  parameters: PathParameters<Path>,
+export function pathOf<T extends string>(
+  endpoint: Endpoint<unknown, unknown, T>,
+  parameters: PathParameters<T>,
 ): string {
   const values: Readonly<Record<string, string>> = parameters;
-  return endpoint.path.replaceAll(/:(\w+)/gu, (_match, name: string) =>
+  return endpoint.path.replaceAll(PATH_PARAMETER_PATTERN, (_match, name: string) =>
     encodeURIComponent(values[name] ?? ''),
   );
 }
 
-function get<Answer>(
-  answer: AnswerPick<Answer> | null,
-): <Path extends string>(path: Path) => Endpoint<null, Answer, Path> {
+function get<T>(answer: AnswerPick<T> | null): PathStep<null, T> {
   return (path) => ({ answer, method: HttpMethod.GET, path, request: null });
 }
 
 function post<Body, Answer>(
   answer: AnswerPick<Answer>,
-): <Path extends string>(
-  path: Path,
-  request: RequestPick<Body> | null,
-) => Endpoint<Body, Answer, Path> {
+): <T extends string>(path: T, request: RequestPick<Body> | null) => Endpoint<Body, Answer, T> {
   return (path, request) => ({ answer, method: HttpMethod.POST, path, request });
 }
 
-export type AnswerPick<Answer> = (schemas: AnswerSchemas) => AnswerSchema<Answer>;
+export type AnswerPick<T> = (schemas: AnswerSchemas) => AnswerSchema<T>;
 
-export type AnswerSchema<Answer> = GenericSchema<unknown, Answer>;
+export type AnswerSchema<T> = GenericSchema<unknown, T>;
 
 export type Endpoint<Body, Answer, Path extends string> = {
   answer: AnswerPick<Answer> | null;
@@ -367,16 +364,18 @@ export type Endpoint<Body, Answer, Path extends string> = {
   request: RequestPick<Body> | null;
 };
 
-type RequestParser<Body> = (value: unknown) => Body;
-
-export type RequestPick<Body> = (parsers: typeof requestParsers) => RequestParser<Body>;
-
 export type FileAnswer = Blob;
 
-export type PathParameters<Path extends string> = Readonly<Record<PathParameterName<Path>, string>>;
-
-type PathParameterName<Path extends string> = Path extends `${string}:${infer Name}/${infer Rest}`
+type PathParameterName<T extends string> = T extends `${string}:${infer Name}/${infer Rest}`
   ? Name | PathParameterName<`/${Rest}`>
-  : Path extends `${string}:${infer Name}`
+  : T extends `${string}:${infer Name}`
     ? Name
     : never;
+
+export type PathParameters<T extends string> = Readonly<Record<PathParameterName<T>, string>>;
+
+type PathStep<Body, Answer> = <T extends string>(path: T) => Endpoint<Body, Answer, T>;
+
+type RequestParser<T> = (value: unknown) => T;
+
+export type RequestPick<T> = (parsers: typeof requestParsers) => RequestParser<T>;

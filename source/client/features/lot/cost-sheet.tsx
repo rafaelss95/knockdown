@@ -175,17 +175,17 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
 
 function costLineFrom(form: FormData): CostLineRequest {
   const kind = enumValue(Object.values(CostLineKind), formText(form, 'kind')) ?? CostLineKind.FIXED;
-  const parameter = rateKinds.includes(kind)
+  const parameter = rateKinds.has(kind)
     ? optionalBasisPoints(form, 'parameter')
     : optionalCents(form, 'parameter');
   return {
-    amountInCents: rateKinds.includes(kind) ? null : parameter,
+    amountInCents: rateKinds.has(kind) ? null : parameter,
     evidence: evidenceFrom(form),
     group: enumValue(Object.values(CostGroup), formText(form, 'group')) ?? CostGroup.ACQUISITION,
     isItemized: formText(form, 'itemized') === 'yes',
     kind,
     label: formText(form, 'label'),
-    rateInBasisPoints: rateKinds.includes(kind) ? parameter : null,
+    rateInBasisPoints: rateKinds.has(kind) ? parameter : null,
     timing:
       enumValue(Object.values(CostTiming), formText(form, 'timing')) ?? CostTiming.BEFORE_SALE,
   };
@@ -196,7 +196,7 @@ function costLineDraft(line: StoredCostLine): CostLineDraft {
 }
 
 function parameterText(line: StoredCostLine): string {
-  return rateKinds.includes(line.kind)
+  return rateKinds.has(line.kind)
     ? basisPointsToField(line.rateInBasisPoints)
     : centsToField(line.amountInCents);
 }
@@ -262,6 +262,18 @@ type CostLineDialogProps = {
   row?: TriggerRow | undefined;
 };
 
+type CostLineDraft = {
+  evidence: StoredCostLine['evidence'];
+  group: CostGroup;
+  isItemized: boolean;
+  kind: CostLineKind;
+  label: string;
+  parameter: string;
+  timing: CostTiming;
+};
+
+type CostLineFieldsProps = { line: CostLineDraft };
+
 type CostLineItemProps = {
   amountInCents: number | null;
   itemizedInCents: number | null;
@@ -273,15 +285,3 @@ type CostLineItemProps = {
 type CostSheetProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type DebtCostLineProps = { line: CostLine };
-
-type CostLineFieldsProps = { line: CostLineDraft };
-
-type CostLineDraft = {
-  evidence: StoredCostLine['evidence'];
-  group: CostGroup;
-  isItemized: boolean;
-  kind: CostLineKind;
-  label: string;
-  parameter: string;
-  timing: CostTiming;
-};

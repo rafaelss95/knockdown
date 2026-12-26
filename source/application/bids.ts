@@ -246,18 +246,18 @@ export const groupBidSchema = object({
 
 type BidChange = { amountInCents: number; progressStatus: BidProgressStatus; terms: BidTerms };
 
-export type BidView = Bid & BidVerdict;
-
-type FoundBid = { bid: Bid | null; opportunity: Opportunity };
-
-type OwnBid = { bid: Bid; opportunity: Opportunity };
-
-type BidVerdict = InferOutput<typeof bidVerdictSchema>;
-
-export type GroupBid = InferOutput<typeof groupBidSchema>;
-
 type BidEdit = { bidId: string; change: BidChange };
 
 type BidStep = { bidId: string; progressStatus: BidProgressStatus };
 
+type BidVerdict = InferOutput<typeof bidVerdictSchema>;
+
+export type BidView = Bid & BidVerdict;
+
+type FoundBid = { bid: Bid | null; opportunity: Opportunity };
+
+export type GroupBid = InferOutput<typeof groupBidSchema>;
+
 type NewBid = { amountInCents: number; progressStatus: BidProgressStatus; terms?: BidTerms };
+
+type OwnBid = { bid: Bid; opportunity: Opportunity };

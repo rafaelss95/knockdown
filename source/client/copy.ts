@@ -1,4 +1,4 @@
-import { countedText, groupedNumber } from '#source/client/texts/counted-text';
+import { countedText, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import { problemTexts } from '#source/client/texts/problem-texts';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 import { IMPORT_FILE_RETENTION_DAY_COUNT } from '#source/domain/import-file';
@@ -48,6 +48,7 @@ export const copy = {
     failedHelp:
       'Seus lances e os dados do grupo estão salvos. Nada foi alterado no lote. Se o problema continuar, tente de novo ou volte para a lista de lotes.',
     failedTitle: 'Algo deu errado do nosso lado',
+    firstTitle: 'Knockdown',
     loading: 'Carregando…',
     missingPageHelp:
       'O endereço pode estar errado ou a página foi movida. Seus lotes, lances e dados do grupo continuam salvos.',
@@ -303,9 +304,8 @@ export const copy = {
 export function notificationsLabel(unreadCount: number): string {
   if (unreadCount === 0) {
     return copy.notification.title;
-  }
-  if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
-    return `${copy.notification.title}, mais de ${String(MAXIMUM_SHOWN_UNREAD_COUNT)} novas`;
+  } else if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
+    return `${copy.notification.title}, mais de ${countedText(MAXIMUM_SHOWN_UNREAD_COUNT, 'nova', 'novas')}`;
   }
   return `${copy.notification.title}, ${countedText(unreadCount, 'nova', 'novas')}`;
 }
@@ -313,10 +313,10 @@ export function notificationsLabel(unreadCount: number): string {
 export function unreadBadgeText(unreadCount: number): string | null {
   if (unreadCount === 0) {
     return null;
+  } else if (unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT) {
+    return `${groupedNumber(MAXIMUM_SHOWN_UNREAD_COUNT)}+`;
   }
-  return unreadCount > MAXIMUM_SHOWN_UNREAD_COUNT
-    ? `${String(MAXIMUM_SHOWN_UNREAD_COUNT)}+`
-    : String(unreadCount);
+  return groupedNumber(unreadCount);
 }
 
 export function pageTitle(title: string): string {

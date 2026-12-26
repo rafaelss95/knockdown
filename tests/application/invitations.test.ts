@@ -15,8 +15,6 @@ import { GroupRole, GroupSettingsProblem } from '#source/domain/group';
 import { InvitationDeliveryStatus, InvitationProblem } from '#source/domain/invitation';
 import { partnerGroup } from '#tests/support/lot-setup';
 
-const MEMBER_COUNT = 2;
-
 test('invites by e-mail, lists the invitation for the person, and lets the person join', async () => {
   const { group, owner, ports } = await partnerGroup();
   const invitation = await inviteMember(ports, owner, group.id, ' Claudio@Example.test ');
@@ -36,7 +34,7 @@ test('invites by e-mail, lists the invitation for the person, and lets the perso
       groupName: group.name,
       id: invitation.id,
       inviterName: 'owner',
-      memberCount: MEMBER_COUNT,
+      memberCount: 2,
     },
   ]);
   await expect(acceptInvitation(ports, claudio, invitation.id)).resolves.toStrictEqual({

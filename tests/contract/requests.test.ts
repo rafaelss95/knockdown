@@ -33,16 +33,18 @@ function problemsOf(read: () => unknown): ReadonlyArray<string> | null {
   return [];
 }
 
+function unparsedPosts(): ReadonlyArray<string> {
+  return Object.values(endpoints)
+    .flatMap(({ method, path, request }) =>
+      method === HttpMethod.POST && request == null ? [path] : [],
+    )
+    .toSorted();
+}
+
 test('gives every JSON endpoint the parser the Worker and the client share', () => {
-  const posted = Object.values(endpoints).filter((endpoint) => endpoint.method === HttpMethod.POST);
-  const unparsed = posted.filter((endpoint) => endpoint.request == null).map((each) => each.path);
-  expect(unparsed.toSorted()).toStrictEqual([
-    endpoints.finishImport.path,
-    endpoints.sendListPart.path,
-  ]);
-  const parsedReads = Object.values(endpoints)
-    .filter((endpoint) => endpoint.method === HttpMethod.GET)
-    .filter((endpoint) => endpoint.request != null);
+  expect(unparsedPosts()).toStrictEqual([endpoints.finishImport.path, endpoints.sendListPart.path]);
+  const reads = Object.values(endpoints).filter((endpoint) => endpoint.method === HttpMethod.GET);
+  const parsedReads = reads.filter((endpoint) => endpoint.request != null);
   expect(parsedReads).toStrictEqual([]);
   expect(endpoints.createGroup.request?.(requestParsers)).toBe(parseNewGroupRequest);
   expect(endpoints.renameMe.request?.(requestParsers)).toBe(parseDisplayNameRequest);
@@ -84,7 +86,7 @@ test('refuses bodies of the wrong shape with the problems the API answers', () =
     DebtProblem.AMOUNTS,
   ]);
   expect(problemsOf(() => parseDebtRequest(debt))).toStrictEqual([DebtProblem.AMOUNTS]);
-  expect(carriedProblems(new Error('x'))).toBeNull();
+  expect(carriedProblems(new TypeError('X.'))).toBeNull();
   expect(carriedProblems(new ValidationError([DebtProblem.AMOUNTS]))).toStrictEqual([
     DebtProblem.AMOUNTS,
   ]);
@@ -97,13 +99,13 @@ test('reads a selection of lots and a column for them before anything is sent', 
   expect(
     parseLotMoveRequest({ opportunityIds: ['lot-1'], reason: ' Edital novo ', to: 'diligence' }),
   ).toStrictEqual({ opportunityIds: ['lot-1'], reason: 'Edital novo', to: FunnelColumn.DILIGENCE });
-  expect(() => parseLotSelectionRequest({ opportunityIds: [] })).toThrow(
-    new ValidationError([SelectionProblem.SELECTION]),
-  );
-  expect(() => parseLotSelectionRequest({ opportunityIds: ['lot-1', ' lot-1'] })).toThrow(
-    new ValidationError([SelectionProblem.SELECTION]),
-  );
-  expect(() => parseLotMoveRequest({ opportunityIds: ['lot-1'], to: 'nowhere' })).toThrow(
-    new ValidationError(['column']),
-  );
+  expect(problemsOf(() => parseLotSelectionRequest({ opportunityIds: [] }))).toStrictEqual([
+    SelectionProblem.SELECTION,
+  ]);
+  expect(
+    problemsOf(() => parseLotSelectionRequest({ opportunityIds: ['lot-1', ' lot-1'] })),
+  ).toStrictEqual([SelectionProblem.SELECTION]);
+  expect(
+    problemsOf(() => parseLotMoveRequest({ opportunityIds: ['lot-1'], to: 'nowhere' })),
+  ).toStrictEqual(['column']);
 });

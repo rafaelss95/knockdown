@@ -13,8 +13,6 @@ import { required } from '#tests/support/required';
 
 const FIXED_COST_IN_CENTS = 1_000_000;
 const INCOME_TAX_IN_BASIS_POINTS = 1500;
-const BROKERAGE_IN_BASIS_POINTS = 600;
-const MONTHLY_COST_IN_CENTS = 100_000;
 const INCOME_TAX_IN_CENTS = 575_148;
 const BROKERAGE_IN_CENTS = 810_000;
 const ITEMIZED_IN_CENTS = 100_000;
@@ -53,7 +51,7 @@ test('taxes the gain and keeps costs paid at the sale out of the cash', () => {
       }),
       costLine({
         kind: CostLineKind.PERCENTAGE_OF_SALE,
-        rateInBasisPoints: BROKERAGE_IN_BASIS_POINTS,
+        rateInBasisPoints: 600,
         timing: CostTiming.AT_SALE,
       }),
     ],
@@ -79,7 +77,7 @@ test('names every missing input instead of using zero', () => {
   const scenario = referenceScenario({
     costLines: [
       aggregate,
-      costLine({ amountInCents: MONTHLY_COST_IN_CENTS, kind: CostLineKind.MONTHLY }),
+      costLine({ amountInCents: 100_000, kind: CostLineKind.MONTHLY }),
       costLine({
         evidence: { evidenceClass: EvidenceClass.MISSING, source: '' },
         label: 'Renovation',

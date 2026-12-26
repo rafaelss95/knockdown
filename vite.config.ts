@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { namedPage } from '#source/client/named-page';
 
 const API_ADDRESS = 'http://localhost:8787';
 const API_REQUEST_PATTERN = String.raw`^/api/(?![\w-]+\.ts)`;
@@ -10,10 +11,10 @@ const ASSETS_FOLDER = 'assets/';
 const CACHED_FOR_A_YEAR = 'public, max-age=31536000, immutable';
 const HEADER_RULE_LIMIT = 100;
 const MINIMUM_SHARE_COUNT = 5;
-const controlsPattern = /node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/u;
-const designSystemPattern = /source[\\/]client[\\/]design-system[\\/]/u;
-const headersFile = fileURLToPath(new URL('dist/_headers', import.meta.url));
-const headerRulePattern = /^\//gmu;
+const CONTROLS_PATTERN = /node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/u;
+const DESIGN_SYSTEM_PATTERN = /source[\\/]client[\\/]design-system[\\/]/u;
+const HEADERS_FILE = fileURLToPath(new URL('dist/_headers', import.meta.url));
+const HEADER_RULE_PATTERN = /^\//gmu;
 const importsByFile = new Map<string, ReadonlyArray<string>>();
 
 export default defineConfig({
@@ -48,19 +49,19 @@ export default defineConfig({
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'controls',
               priority: 4,
-              test: controlsPattern,
+              test: CONTROLS_PATTERN,
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'design-system',
               priority: 3,
-              test: (file): boolean => designSystemPattern.test(file) && !usesControls(file),
+              test: (file): boolean => DESIGN_SYSTEM_PATTERN.test(file) && !usesControls(file),
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
               name: 'interactive',
               priority: 2,
-              test: designSystemPattern,
+              test: DESIGN_SYSTEM_PATTERN,
             },
             {
               minShareCount: MINIMUM_SHARE_COUNT,
@@ -74,7 +75,7 @@ export default defineConfig({
     },
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
-  plugins: [react(), importGraph(), assetCache()],
+  plugins: [react(), importGraph(), assetCache(), pageNames()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -90,7 +91,7 @@ function usesControls(file: string, visited: Set<string> = new Set<string>()): b
   }
   visited.add(file);
   return (
-    controlsPattern.test(file) ||
+    CONTROLS_PATTERN.test(file) ||
     (importsByFile.get(file) ?? []).some((importedFile) => usesControls(importedFile, visited))
   );
 }
@@ -105,22 +106,31 @@ function importGraph(): Plugin {
   };
 }
 
+function pageNames(): Plugin {
+  return { name: 'page-names', transformIndexHtml: (html) => namedPage(html) };
+}
+
 function assetCache(): Plugin {
   return {
     apply: 'build',
     name: 'asset-cache',
     writeBundle: (_options, bundle): void => {
-      const ruleCount = readFileSync(headersFile, 'utf8').match(headerRulePattern)?.length ?? 0;
+      const ruleCount = readFileSync(HEADERS_FILE, 'utf8').match(HEADER_RULE_PATTERN)?.length ?? 0;
       const files = Object.values(bundle)
-        .filter((file) => file.fileName.startsWith(ASSETS_FOLDER))
-        .map((file) => ({
-          length: file.type === 'chunk' ? file.code.length : file.source.length,
-          name: file.fileName,
-        }))
+        .flatMap((file) =>
+          file.fileName.startsWith(ASSETS_FOLDER)
+            ? [
+                {
+                  length: file.type === 'chunk' ? file.code.length : file.source.length,
+                  name: file.fileName,
+                },
+              ]
+            : [],
+        )
         .toSorted((one, other) => other.length - one.length)
         .slice(0, HEADER_RULE_LIMIT - ruleCount);
       const rules = files.map((file) => `/${file.name}\n  Cache-Control: ${CACHED_FOR_A_YEAR}\n`);
-      appendFileSync(headersFile, rules.join(''));
+      appendFileSync(HEADERS_FILE, rules.join(''));
     },
   };
 }

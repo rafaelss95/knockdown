@@ -138,7 +138,7 @@ export const analyzedTaskSchema = object({
   suggestedPersonId: string(),
 });
 
-export type Task = Omit<AnalyzedTask, 'effects'>;
+export type AnalyzedTask = InferOutput<typeof analyzedTaskSchema>;
 
 export type OpportunityFacts = {
   bidderId: string | null;
@@ -151,6 +151,8 @@ export type OpportunityFacts = {
   needsSaleTermsCheck: boolean;
 };
 
+export type Task = Omit<AnalyzedTask, 'effects'>;
+
 export type TaskFacts = OpportunityFacts & WorkFacts;
 
 type WorkFacts = {
@@ -161,5 +163,3 @@ type WorkFacts = {
   needsPropertyTaxCheck: boolean;
   professionsToAsk: ReadonlyArray<Profession>;
 };
-
-export type AnalyzedTask = InferOutput<typeof analyzedTaskSchema>;

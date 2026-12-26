@@ -281,12 +281,12 @@ function AcceptanceFields({ terms }: SaleTermsFieldsProps): ReactNode {
   );
 }
 
+type SaleTermsFieldsProps = { terms: SaleTerms };
+
 type SaleTermsFiguresProps = { terms: SaleTerms };
 
 type SaleTermsHistoryProps = { history: ReadonlyArray<SaleTermsChange> };
 
-type StageFieldsProps = { number: number; stage: AuctionStage | null };
-
 type SaleTermsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
-type SaleTermsFieldsProps = { terms: SaleTerms };
+type StageFieldsProps = { number: number; stage: AuctionStage | null };

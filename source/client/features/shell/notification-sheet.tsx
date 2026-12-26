@@ -3,7 +3,7 @@ import { lazy } from 'react';
 import type { NotificationsView } from '#source/contract/api';
 import { copy } from '#source/client/copy';
 import { Button, ButtonLook, ButtonSize } from '#source/client/design-system/button';
-import { Sheet } from '#source/client/design-system/dialog';
+import { Sheet } from '#source/client/design-system/sheet';
 
 const NotificationList = lazy(async () => {
   const { NotificationList: shown } =

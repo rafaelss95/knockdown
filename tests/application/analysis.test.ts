@@ -157,13 +157,13 @@ test('refuses a cost rate above 100 percent', async () => {
   });
   await expect(
     saveCostLine(ports, first, opportunity.id, { costLineId: null, line: rate }),
-  ).rejects.toThrow(new ValidationError(['percentage']));
+  ).rejects.toStrictEqual(new ValidationError(['percentage']));
   await expect(
     saveCostLine(ports, first, opportunity.id, {
       costLineId: null,
       line: { ...rate, rateInBasisPoints: -1 },
     }),
-  ).rejects.toThrow(new ValidationError(['percentage']));
+  ).rejects.toStrictEqual(new ValidationError(['percentage']));
 });
 
 test('hides a lot from people outside its group', async () => {
@@ -179,5 +179,5 @@ test('refuses to mark the aggregate itself as an itemized part', async () => {
       costLineId: null,
       line: { ...aggregateLine(), isItemized: true },
     }),
-  ).rejects.toThrow(new ValidationError(['itemized-kind']));
+  ).rejects.toStrictEqual(new ValidationError(['itemized-kind']));
 });

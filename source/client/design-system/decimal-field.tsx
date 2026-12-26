@@ -3,11 +3,10 @@ import type { FieldProps, InputFormat } from '#source/client/design-system/text-
 import { groupedDecimal } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_DECIMAL_LENGTH = 16;
 const decimalFormat: InputFormat = {
   clean: groupedDecimal,
   inputMode: 'decimal',
-  maximumLength: MAXIMUM_DECIMAL_LENGTH,
+  maximumLength: 16,
   type: 'text',
 };
 

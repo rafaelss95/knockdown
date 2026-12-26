@@ -5,7 +5,7 @@ import { ImportEnd, importListInParts } from '#source/client/list-import-job';
 import { jsonBody } from '#tests/support/api-client';
 import { required } from '#tests/support/required';
 
-const PART_ANSWER = {
+const partAnswer = {
   changed: 0,
   created: 1,
   listedIdentifiers: ['1'],
@@ -15,10 +15,9 @@ const PART_ANSWER = {
   states: ['TO'],
   unchanged: 0,
 };
-const FINISHED_SUMMARY = { changed: 0, created: 4, delisted: 0, skipped: 0, unchanged: 0 };
+const finishedSummary = { changed: 0, created: 4, delisted: 0, skipped: 0, unchanged: 0 };
 const sentPartSchema = object({ lines: array(string()) });
 const LATIN_LINE = 'Imóvel';
-const LONG_LIST_LINE_COUNT = 150;
 const FIRST_PART_LINE_COUNT = 100;
 const SMALLER_PART_LINE_COUNT = 50;
 const FIRST_RETRY_DELAY_IN_MILLISECONDS = 1000;
@@ -27,7 +26,7 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
   const sentLineCounts: number[] = [];
   answerParts(sentLineCounts);
   const pauses: number[] = [];
-  const lines = Array.from({ length: LONG_LIST_LINE_COUNT }, () => LATIN_LINE);
+  const lines = Array.from({ length: 150 }, () => LATIN_LINE);
   const latinBytes = Uint8Array.from(lines.join('\n'), (character) =>
     required(character.codePointAt(0)),
   );
@@ -54,7 +53,7 @@ test('sends a smaller part after a failure and reads a list in Latin-1', async (
 function answerParts(sentLineCounts: number[]): void {
   vi.stubGlobal('fetch', async (path: string, options: RequestInit) => {
     if (path.endsWith('/import/finish')) {
-      return Response.json({ rejectedRows: [], summary: FINISHED_SUMMARY });
+      return Response.json({ rejectedRows: [], summary: finishedSummary });
     }
     if (path.endsWith('/settle')) {
       return Response.json({ moved: 0 });
@@ -63,6 +62,6 @@ function answerParts(sentLineCounts: number[]): void {
     sentLineCounts.push(body.lines.length);
     return sentLineCounts.length === 1
       ? Response.json({ problems: ['failed'] }, { status: 500 })
-      : Response.json(PART_ANSWER);
+      : Response.json(partAnswer);
   });
 }

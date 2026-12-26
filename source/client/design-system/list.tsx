@@ -63,6 +63,12 @@ function DefinitionItem(props: DefinitionProps): ReactNode {
 export const List = { Item: ListItem, Root: ListRoot } as const;
 export const DefinitionList = { Item: DefinitionItem, Root: DefinitionListRoot } as const;
 
+type DefinitionListProps = { children: ReactNode; look: DefinitionLook };
+
+type DefinitionProps = { children: ReactNode; term: ReactNode };
+
+type ListItemProps = { children: ReactNode };
+
 type ListProps = {
   children: ReactNode;
   gap?: Space | undefined;
@@ -70,9 +76,3 @@ type ListProps = {
   look?: ListLook | undefined;
   marker?: ListMarker | undefined;
 };
-
-type ListItemProps = { children: ReactNode };
-
-type DefinitionListProps = { children: ReactNode; look: DefinitionLook };
-
-type DefinitionProps = { children: ReactNode; term: ReactNode };

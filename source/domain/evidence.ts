@@ -16,10 +16,11 @@ export function isMissing(evidenceClass: EvidenceClass): boolean {
   switch (evidenceClass) {
     case EvidenceClass.CONFIRMED:
     case EvidenceClass.HYPOTHESIS:
-    case EvidenceClass.REPORTED:
       return false;
     case EvidenceClass.MISSING:
       return true;
+    case EvidenceClass.REPORTED:
+      return false;
   }
 }
 

@@ -88,7 +88,7 @@ export function Navigation(props: NavigationProps): ReactNode {
   );
 }
 
-export type NavigationLink = { href: string; isCurrent: boolean; label: string };
+type AppBarProps = { end: ReactNode; start: ReactNode };
 
 type AppShellProps = {
   appBar: ReactNode;
@@ -99,14 +99,14 @@ type AppShellProps = {
   visit: Visit;
 };
 
-type AppBarProps = { end: ReactNode; start: ReactNode };
-
 type BrandLinkProps = {
   href: string;
   isCurrent?: boolean | undefined;
   mark: ReactNode;
   name: string;
 };
+
+export type NavigationLink = { href: string; isCurrent: boolean; label: string };
 
 type NavigationProps = {
   label: string;

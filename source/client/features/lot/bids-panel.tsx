@@ -9,7 +9,8 @@ import { copy } from '#source/client/copy';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
-import { Dialog, DialogForm } from '#source/client/design-system/dialog';
+import { Dialog } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { FigureList } from '#source/client/design-system/figure-list';
 import { Fieldset } from '#source/client/design-system/form-section';
 import { PlusIcon, TrashIcon } from '#source/client/design-system/icon';
@@ -32,12 +33,13 @@ function needsConfirmation(progressStatus: BidProgressStatus): boolean {
   switch (progressStatus) {
     case BidProgressStatus.LOST:
     case BidProgressStatus.OUTBID:
+      return false;
+    case BidProgressStatus.PLACED:
+      return true;
     case BidProgressStatus.PLANNED:
     case BidProgressStatus.WITHDRAWN:
     case BidProgressStatus.WON:
       return false;
-    case BidProgressStatus.PLACED:
-      return true;
   }
 }
 
@@ -303,22 +305,6 @@ type BidConfirmationProps = {
   problems: ReadonlyArray<string>;
 };
 
-type BidItemProps = {
-  bid: BidView;
-  isBusy: boolean;
-  onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
-  onUndo: () => Promise<boolean>;
-};
-
-type BidsPanelProps = {
-  isRecording: boolean;
-  onRecordingChange: (isRecording: boolean) => void;
-  onView: (view: LotPageView) => void;
-  view: LotPageView;
-};
-
-type PendingBid = RequestedBid & SimulationView;
-
 type BidEntry = {
   clear: () => void;
   confirm: (bid: PendingBid) => Promise<boolean>;
@@ -335,3 +321,19 @@ type BidFormProps = {
   problems: ReadonlyArray<string>;
   view: LotPageView;
 };
+
+type BidItemProps = {
+  bid: BidView;
+  isBusy: boolean;
+  onProgressStatusChange: (progressStatus: BidProgressStatus) => Promise<boolean>;
+  onUndo: () => Promise<boolean>;
+};
+
+type BidsPanelProps = {
+  isRecording: boolean;
+  onRecordingChange: (isRecording: boolean) => void;
+  onView: (view: LotPageView) => void;
+  view: LotPageView;
+};
+
+type PendingBid = RequestedBid & SimulationView;

@@ -4,9 +4,9 @@ import { startLot } from '#source/client/api/lots';
 import { noop } from '#source/client/design-system/noop';
 import { pageSearch } from '#source/client/dialog-routing';
 
-const screens: ReadonlyArray<StartedScreen> = [
+const screens = [
   {
-    load: () =>
+    load: (): Promise<unknown> =>
       Promise.all([
         import('#source/client/features/home/home-screen'),
         import('#source/client/features/lots/lots-screen'),
@@ -15,23 +15,23 @@ const screens: ReadonlyArray<StartedScreen> = [
     read: noop,
   },
   {
-    load: () => import('#source/client/features/lots/lots-screen'),
+    load: (): Promise<unknown> => import('#source/client/features/lots/lots-screen'),
     path: '/groups/:groupId',
     read: (groupId, search): void => {
       startGroupLots(groupId, new URLSearchParams(pageSearch(search)));
     },
   },
   {
-    load: () => import('#source/client/features/funnel/funnel-screen'),
+    load: (): Promise<unknown> => import('#source/client/features/funnel/funnel-screen'),
     path: '/groups/:groupId/funnel',
     read: startFunnel,
   },
   {
-    load: () => import('#source/client/features/lot/lot-screen'),
+    load: (): Promise<unknown> => import('#source/client/features/lot/lot-screen'),
     path: '/opportunities/:opportunityId',
     read: startLot,
   },
-];
+] as const satisfies ReadonlyArray<StartedScreen>;
 
 export function startScreen(pathname: string, search: string): void {
   startGroups();

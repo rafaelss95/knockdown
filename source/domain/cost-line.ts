@@ -38,13 +38,14 @@ export function isPaidBeforeSale(timing: CostTiming): boolean {
 export function isCarryingCost(group: CostGroup): boolean {
   switch (group) {
     case CostGroup.ACQUISITION:
+      return false;
+    case CostGroup.CARRYING:
+      return true;
     case CostGroup.EXIT:
     case CostGroup.REGULARIZATION:
     case CostGroup.RENOVATION:
     case CostGroup.TAX:
       return false;
-    case CostGroup.CARRYING:
-      return true;
   }
 }
 
@@ -61,22 +62,24 @@ export function isAggregateKind(kind: CostLineKind): boolean {
   }
 }
 
-export const rateKinds: ReadonlyArray<CostLineKind> = [
+export const rateKinds: ReadonlySet<CostLineKind> = new Set([
   CostLineKind.INCOME_TAX,
   CostLineKind.PERCENTAGE_OF_BID,
   CostLineKind.PERCENTAGE_OF_SALE,
-];
+]);
 
 export function isRateKind(kind: CostLineKind): boolean {
-  return rateKinds.includes(kind);
+  return rateKinds.has(kind);
 }
 
 export function canItemize(kind: CostLineKind): boolean {
   switch (kind) {
     case CostLineKind.AGGREGATE:
-    case CostLineKind.INCOME_TAX:
       return false;
     case CostLineKind.FIXED:
+      return true;
+    case CostLineKind.INCOME_TAX:
+      return false;
     case CostLineKind.MONTHLY:
     case CostLineKind.PERCENTAGE_OF_BID:
     case CostLineKind.PERCENTAGE_OF_SALE:
@@ -85,13 +88,15 @@ export function canItemize(kind: CostLineKind): boolean {
 }
 
 export function lineParameter(line: CostLine): number | null {
+  const parameter = isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
   switch (line.evidence.evidenceClass) {
     case EvidenceClass.CONFIRMED:
     case EvidenceClass.HYPOTHESIS:
-    case EvidenceClass.REPORTED:
-      return isRateKind(line.kind) ? line.rateInBasisPoints : line.amountInCents;
+      return parameter;
     case EvidenceClass.MISSING:
       return null;
+    case EvidenceClass.REPORTED:
+      return parameter;
   }
 }
 
@@ -130,6 +135,6 @@ export const costLineSchema = object({
   timing: enum_(CostTiming),
 });
 
-export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };
-
 export type CostLine = InferOutput<typeof costLineSchema>;
+
+export type LineContext = { bidInCents: number; monthsToSale: number; salePriceInCents: number };

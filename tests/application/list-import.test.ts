@@ -10,7 +10,7 @@ import { openSearch, saveSearch, signIn } from '#source/application/people';
 import { ActivityKind } from '#source/domain/activity';
 import { LotField } from '#source/domain/lot';
 import { countedDatabase, queriesOf } from '#tests/support/counted-database';
-import { coastCity, sampleCity } from '#tests/support/fake';
+import { COAST_CITY, SAMPLE_CITY } from '#tests/support/fake';
 import { importLots, ownerGroup } from '#tests/support/lot-setup';
 import { numberedLots, sampleLot, testPorts } from '#tests/support/ports';
 import { recentActivities } from '#tests/support/recent-activities';
@@ -25,12 +25,11 @@ const LONG_DESCRIPTION_LENGTH = 400_000;
 const LONG_LOT_COUNT = 3;
 const REJECTED_ROW_COUNT = 2;
 const PART_LOT_COUNT = 2;
-const SECOND_LIST_KNOWN_COUNT = 3;
 const PART_QUERY_COUNT = 5;
 const FINISH_QUERY_COUNT = 3;
 
 function refuseGroupRead(): Promise<never> {
-  return Promise.reject(new Error('a part read the whole group'));
+  return Promise.reject(new TypeError('A part read the whole group.'));
 }
 
 function addedSummaries(one: ImportSummary, other: ImportSummary): ImportSummary {
@@ -118,9 +117,9 @@ async function firstListed(): Promise<FirstListed> {
 
 test('imports a list, skips lots outside the search, and records changes as versions', async () => {
   const { group, owner, ports } = await ownerGroup();
-  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
+  await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [SAMPLE_CITY] });
   const inside = sampleLot();
-  const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000001' });
+  const outside = sampleLot({ city: COAST_CITY, sourceIdentifier: '2000000000001' });
   const first = await importLots(ports, owner, group.id, {
     lots: [inside, outside],
     origin: 'list-to.csv',
@@ -187,7 +186,8 @@ test('keeps one opportunity for a lot listed twice in the same file', async () =
   expect(opportunities.map((opportunity) => opportunity.lot.priceInCents)).toStrictEqual([
     NEW_PRICE_IN_CENTS,
   ]);
-  const versions = await ports.opportunities.versions(required(opportunities[0]?.id));
+  const [onlyLot] = opportunities;
+  const versions = await ports.opportunities.versions(required(onlyLot?.id));
   expect(versions.map((version) => version.changedFields)).toStrictEqual([[], [LotField.PRICE]]);
 });
 
@@ -203,7 +203,7 @@ test('writes nothing when an import fails partway', async () => {
   failure.insert = 'INSERT INTO absent_table';
   await expect(
     importLots(ports, owner, group.id, { lots: numberedLots(FEW_LOT_COUNT), origin: 'list.csv' }),
-  ).rejects.toThrow('absent_table');
+  ).rejects.toMatchObject({ message: 'no such table: absent_table' });
   failure.insert = 'INSERT INTO activities';
   await expect(ports.opportunities.forGroup(group.id)).resolves.toStrictEqual([]);
   await expect(recentActivities(ports, group.id, RECENT_ACTIVITY_COUNT)).resolves.toStrictEqual([]);
@@ -225,12 +225,12 @@ test('imports a list in parts with the same result as one import', async () => {
   const whole = await ownerGroup();
   const parted = await ownerGroup();
   for (const { group, owner, ports } of [whole, parted]) {
-    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [sampleCity] });
+    await saveSearch(ports, owner, group.id, { ...openSearch(), cities: [SAMPLE_CITY] });
   }
   const repriced = sampleLot({ sourceIdentifier: '2000000000001' });
   const kept = sampleLot({ sourceIdentifier: '2000000000002' });
   const dropped = sampleLot({ sourceIdentifier: '2000000000003' });
-  const outside = sampleLot({ city: coastCity, sourceIdentifier: '2000000000004' });
+  const outside = sampleLot({ city: COAST_CITY, sourceIdentifier: '2000000000004' });
   const otherState = sampleLot({ sourceIdentifier: '2000000000005', state: 'PI' });
   const added = sampleLot({ sourceIdentifier: '2000000000006' });
   const firstList = [repriced, kept, dropped, outside, otherState];
@@ -250,7 +250,7 @@ test('imports a list in parts with the same result as one import', async () => {
   expect(partedSummaries).toStrictEqual(wholeSummaries);
   expect(wholeSummaries.slice(1)).toStrictEqual([
     { changed: 1, created: 1, delisted: 1, skipped: 1, unchanged: 1 },
-    { changed: 0, created: 0, delisted: 0, skipped: 1, unchanged: SECOND_LIST_KNOWN_COUNT },
+    { changed: 0, created: 0, delisted: 0, skipped: 1, unchanged: 3 },
   ]);
   await expect(groupRecords(parted)).resolves.toStrictEqual(await groupRecords(whole));
 });
@@ -353,17 +353,17 @@ type GroupRecords = {
   lots: ReadonlyArray<ImportedLot>;
 };
 
-type ImportedLot = {
-  changedFields: ReadonlyArray<ReadonlyArray<LotField>>;
-  isInLatestList: boolean;
-  lot: Lot;
-};
-
 type ImportQueryCounts = {
   changedQueryCount: number;
   createdQueryCount: number;
   delistedQueryCount: number;
   unchangedQueryCount: number;
+};
+
+type ImportedLot = {
+  changedFields: ReadonlyArray<ReadonlyArray<LotField>>;
+  isInLatestList: boolean;
+  lot: Lot;
 };
 
 type ListedPair = { lot: Lot; other: Lot };

@@ -1,9 +1,10 @@
 const boundedTypes = ['boolean', 'enum', 'literal', 'picklist'] as const;
 const gapsByType: Readonly<Record<string, GapReader>> = {
-  array: ({ actions, leaf }, path) => [
-    ...lengthGaps(actions, `${path} has no maximum item count`),
-    ...limitGaps(fieldOf(leaf, 'item'), `${path}[]`),
-  ],
+  array: ({ actions, leaf }, path) =>
+    [
+      lengthGaps(actions, `${path} has no maximum item count`),
+      limitGaps(fieldOf(leaf, 'item'), `${path}[]`),
+    ].flat(),
   number: ({ actions }, path) =>
     actions.has('min_value') && actions.has('max_value') ? [] : [`${path} has no range`],
   object: ({ leaf }, path) =>

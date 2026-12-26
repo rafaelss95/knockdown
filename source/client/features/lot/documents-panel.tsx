@@ -85,8 +85,8 @@ function DocumentList({ documents, onMissing }: DocumentListProps): ReactNode {
   );
 }
 
-type DocumentsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
 type DocumentListProps = { documents: ReadonlyArray<LotDocument>; onMissing: () => void };
+
+type DocumentsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type LotDocument = { label: string; link: string; name: string };

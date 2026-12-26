@@ -99,7 +99,7 @@ function tabSearch(search: string, tab: LotTab): string {
       parameters.delete(LOT_TAB_PARAMETER);
       break;
   }
-  const text = parameters.toString();
+  const text = String(parameters);
   return text.length === 0 ? '' : `?${text}`;
 }
 
@@ -219,8 +219,6 @@ function useLotTab(): LotTabState {
   return { check, setTab, tab };
 }
 
-type LotContentProps = { onView: (view: LotPageView) => void; view: LotPageView };
-
 type DecideContentProps = {
   isRecording: boolean;
   onCheck: (anchor: LotAnchor) => void;
@@ -228,6 +226,8 @@ type DecideContentProps = {
   onView: (view: LotPageView) => void;
   view: LotPageView;
 };
+
+type LotContentProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type LotTabState = {
   check: (anchor: LotAnchor) => void;

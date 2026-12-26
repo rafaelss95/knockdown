@@ -79,6 +79,10 @@ export function Grid(props: GridProps): ReactNode {
   return <div className="grid">{props.children}</div>;
 }
 
+type ColumnsProps = { main: ReactNode; side: ReactNode };
+
+type GridProps = { children: ReactNode };
+
 type StackProps = {
   align?: Alignment | undefined;
   children: ReactNode;
@@ -94,7 +98,3 @@ type StackProps = {
   smallScreenLayout?: SmallScreenLayout | undefined;
   width?: StackWidth | undefined;
 };
-
-type GridProps = { children: ReactNode };
-
-type ColumnsProps = { main: ReactNode; side: ReactNode };

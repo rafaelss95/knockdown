@@ -118,9 +118,9 @@ async function loadedPopup(): Promise<ComponentType<TooltipPopupProps> | null> {
 
 type TooltipFrame = { anchor: Element; popup: ComponentType<TooltipPopupProps> };
 
-type TooltipState = { isShown: boolean; prepare: (anchor: Element) => void };
-
 type TooltipProps = { children: ReactElement<TooltipTriggerProps>; label: string };
+
+type TooltipState = { isShown: boolean; prepare: (anchor: Element) => void };
 
 type TooltipTriggerProps = {
   onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;

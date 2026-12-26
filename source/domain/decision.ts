@@ -46,10 +46,11 @@ export function isCeilingSubject(subject: DecisionSubject): boolean {
     case DecisionSubject.ACCEPT_OFFER:
     case DecisionSubject.ENTER_AUCTION:
     case DecisionSubject.RENOVATION_OVER_BUDGET:
-    case DecisionSubject.TRIAGE:
       return false;
     case DecisionSubject.SET_CEILING:
       return true;
+    case DecisionSubject.TRIAGE:
+      return false;
   }
 }
 
@@ -60,9 +61,11 @@ export function decisionSubjects(): ReadonlyArray<DecisionSubject> {
 export function defaultRule(subject: DecisionSubject): DecisionRule {
   switch (subject) {
     case DecisionSubject.ACCEPT_OFFER:
-    case DecisionSubject.RENOVATION_OVER_BUDGET:
       return DecisionRule.MAJORITY_OF_SHARES;
     case DecisionSubject.ENTER_AUCTION:
+      return DecisionRule.EVERYONE;
+    case DecisionSubject.RENOVATION_OVER_BUDGET:
+      return DecisionRule.MAJORITY_OF_SHARES;
     case DecisionSubject.SET_CEILING:
       return DecisionRule.EVERYONE;
     case DecisionSubject.TRIAGE:
@@ -206,6 +209,8 @@ export const tallySchema = object({
   pendingPersonIds: listSchema(string()),
 });
 
+export type ApprovedAmount = InferOutput<typeof approvedAmountSchema>;
+
 type Counts = {
   againstCount: number;
   againstWeight: number;
@@ -214,18 +219,16 @@ type Counts = {
   totalWeight: number;
 };
 
+type PriceAndTime = { amountInCents: number | null; createdAt: string };
+
 type PricedVote = Vote & PriceAndTime;
 
-type PriceAndTime = { amountInCents: number | null; createdAt: string };
+type RuleOfVote = { rule: DecisionRule };
 
 type RuledVote = PricedVote & RuleOfVote;
 
-type RuleOfVote = { rule: DecisionRule };
+export type Tally = InferOutput<typeof tallySchema>;
 
 export type Vote = { choice: VoteChoice; personId: string };
 
 export type Voter = { personId: string; weight: number };
-
-export type ApprovedAmount = InferOutput<typeof approvedAmountSchema>;
-
-export type Tally = InferOutput<typeof tallySchema>;

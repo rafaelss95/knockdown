@@ -4,7 +4,7 @@ import type { FormSubmit } from '#source/client/forms';
 import type { FunnelColumn } from '#source/domain/funnel';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
-import { DialogForm } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';

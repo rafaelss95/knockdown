@@ -12,10 +12,7 @@ test('limits every field of every request by its kind', () => {
 });
 
 test('reads every request through a schema but the empty and the file ones', () => {
-  const unread = Object.entries(requestParsers)
-    .filter(([, parser]) => !('schema' in parser))
-    .map(([name]) => name);
-  expect(unread).toStrictEqual(['parseEmptyRequest', 'parseFileRequest']);
+  expect(namesWithoutSchema()).toStrictEqual(['parseEmptyRequest', 'parseFileRequest']);
 });
 
 test('names each field that has no limit', () => {
@@ -36,3 +33,9 @@ test('names each field that has no limit', () => {
     'request.whatever is a unknown that the limit check does not know',
   ]);
 });
+
+function namesWithoutSchema(): ReadonlyArray<string> {
+  return Object.entries(requestParsers).flatMap(([name, parser]) =>
+    'schema' in parser ? [] : [name],
+  );
+}

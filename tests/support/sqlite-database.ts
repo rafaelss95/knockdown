@@ -152,7 +152,9 @@ function migratedSchema(): string {
     (table) => database.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get() != null,
   );
   if (filled.length > 0) {
-    throw new Error(`The test databases copy no rows, and a migration fills ${filled.join(', ')}.`);
+    throw new FilledTableError(
+      `The test databases copy no rows, and a migration fills ${filled.join(', ')}.`,
+    );
   }
   return schemaOf(database);
 }
@@ -178,6 +180,10 @@ function tableNames(database: InstanceType<typeof DatabaseSync>): ReadonlyArray<
 
 function toRow(row: object): Row {
   return Object.fromEntries(Object.entries(row));
+}
+
+class FilledTableError extends Error {
+  override name = 'FilledTableError';
 }
 
 type PlannedDatabase = { database: Database; plans: ReadonlyArray<QueryPlan> };

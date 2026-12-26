@@ -20,7 +20,6 @@ const MIDDLE_PRICE_IN_CENTS = 30_000_000;
 const LOW_PRICE_IN_CENTS = 24_000_000;
 const SUGGESTED_PRICE_IN_CENTS = 22_500_000;
 const LOT_AREA_IN_SQUARE_DECIMETERS = 5000;
-const LISTING_AREA_IN_SQUARE_DECIMETERS = 6000;
 const FEED_LENGTH = 10;
 const LISTING_COUNT = 3;
 
@@ -35,7 +34,7 @@ async function lotWithArea(area: number | null): Promise<LotSetup> {
 
 function listing(priceInCents: number): Parameters<typeof addComparable>[3] {
   return {
-    areaInSquareDecimeters: LISTING_AREA_IN_SQUARE_DECIMETERS,
+    areaInSquareDecimeters: 6000,
     link: ' https://www.olx.com.br/anuncio/1 ',
     observedOn: '2026-12-09',
     priceInCents,
@@ -50,7 +49,8 @@ test('records listings, suggests a sale price, and uses it as a hypothesis', asy
   }
   const view = await showLot(ports, owner, opportunityId);
   expect(view.comparables).toHaveLength(LISTING_COUNT);
-  expect(view.comparables[0]?.comparable.link).toBe('https://www.olx.com.br/anuncio/1');
+  const [latest] = view.comparables;
+  expect(latest?.comparable.link).toBe('https://www.olx.com.br/anuncio/1');
   expect(view.comparableSummary?.suggestedSalePriceInCents).toBe(SUGGESTED_PRICE_IN_CENTS);
   await useComparablePrice(ports, owner, opportunityId);
   const priced = await showLot(ports, owner, opportunityId);
@@ -70,16 +70,16 @@ test('records listings, suggests a sale price, and uses it as a hypothesis', asy
   expect(activities.map((activity) => activity.kind)).toContain(ActivityKind.COMPARABLE_REMOVED);
   await expect(
     addComparable(ports, owner, opportunityId, { ...listing(0), link: 'olx' }),
-  ).rejects.toThrow(new ValidationError([ComparableProblem.LINK, ComparableProblem.PRICE]));
+  ).rejects.toStrictEqual(new ValidationError([ComparableProblem.LINK, ComparableProblem.PRICE]));
 });
 
 test('refuses to suggest a price without listings or without the lot area', async () => {
   const { opportunityId, owner, ports } = await lotWithArea(null);
-  await expect(useComparablePrice(ports, owner, opportunityId)).rejects.toThrow(
+  await expect(useComparablePrice(ports, owner, opportunityId)).rejects.toStrictEqual(
     new ValidationError([ComparableProblem.AREA]),
   );
   await addComparable(ports, owner, opportunityId, listing(MIDDLE_PRICE_IN_CENTS));
-  await expect(useComparablePrice(ports, owner, opportunityId)).rejects.toThrow(
+  await expect(useComparablePrice(ports, owner, opportunityId)).rejects.toStrictEqual(
     new ValidationError([ComparableProblem.AREA]),
   );
 });

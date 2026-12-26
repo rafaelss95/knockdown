@@ -174,8 +174,8 @@ function ReviewFields({ options }: ReviewFieldsProps): ReactNode {
   );
 }
 
+type ReviewFieldsProps = { options: ReadonlyArray<ReviewOption> };
+
 type ReviewsPanelProps = { onView: (view: LotPageView) => void; view: LotPageView };
 
 type ReviewsSummaryProps = { view: LotPageView };
-
-type ReviewFieldsProps = { options: ReadonlyArray<ReviewOption> };

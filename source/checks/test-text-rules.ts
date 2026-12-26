@@ -6,11 +6,11 @@ import { listFiles, relativePathOf } from '#source/checks/files';
 const CLIENT_TESTS_FOLDER = 'tests/client/';
 const COPY_FILE = 'source/client/copy.ts';
 const TEXTS_FOLDER = 'source/client/texts/';
-const accentPattern = /[áàâãéêíóôõúç]/iu;
+const ACCENT_PATTERN = /[áàâãéêíóôõúç]/iu;
 const dataCallNames = ['type', 'typeInto'] as const;
 const MINIMUM_WORD_LENGTH = 3;
 const queryOptionNames = ['description', 'name'] as const;
-const queryPattern =
+const QUERY_PATTERN =
   /^(?:find|get|query)(?:All)?By(?:AltText|DisplayValue|LabelText|PlaceholderText|Role|Text|Title)$/u;
 const sharedWords = [
   'access',
@@ -49,7 +49,7 @@ const sharedWords = [
   'zero',
 ] as const;
 const shortWords = ['ao', 'da', 'de', 'em', 'na', 'os', 'ou', 'um'] as const;
-const wordPattern = /\p{L}+/gu;
+const WORD_PATTERN = /\p{L}+/gu;
 
 export function testTextProblems(root: string): ReadonlyArray<string> {
   const copyTexts: string[] = [];
@@ -131,21 +131,27 @@ function isDataArgument(call: ts.CallExpression, index: number): boolean {
 
 function isKeyOrModule(literal: ts.Node): boolean {
   const { parent } = literal;
+  return isModuleReference(parent) || (ts.isPropertyAssignment(parent) && parent.name === literal);
+}
+
+function isModuleReference(node: ts.Node): boolean {
   return (
-    (ts.isPropertyAssignment(parent) && parent.name === literal) ||
-    ts.isImportDeclaration(parent) ||
-    ts.isExportDeclaration(parent) ||
-    (ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword)
+    ts.isImportDeclaration(node) ||
+    ts.isExportDeclaration(node) ||
+    (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
   );
 }
 
-function isLiteral(node: ts.Node): boolean {
+function isLiteral(node: ts.Node): node is ts.RegularExpressionLiteral | TextPart {
+  return isTextPart(node) || ts.isRegularExpressionLiteral(node);
+}
+
+function isTextPart(node: ts.Node): node is TextPart {
   return (
     ts.isStringLiteralLike(node) ||
     ts.isTemplateHead(node) ||
     ts.isTemplateMiddle(node) ||
-    ts.isTemplateTail(node) ||
-    ts.isRegularExpressionLiteral(node)
+    ts.isTemplateTail(node)
   );
 }
 
@@ -154,7 +160,7 @@ function isQueryOption(property: ts.PropertyAssignment): boolean {
   const call = object.parent;
   return (
     ts.isCallExpression(call) &&
-    queryPattern.test(calleeName(call)) &&
+    QUERY_PATTERN.test(calleeName(call)) &&
     queryOptionNames.some((name) => name === property.name.getText())
   );
 }
@@ -179,27 +185,19 @@ function isVisibleText(text: string, vocabulary: ReadonlySet<string>): boolean {
   if (text.includes('://')) {
     return false;
   }
-  return accentPattern.test(text) || wordsOf(text).some((word) => vocabulary.has(word));
+  return ACCENT_PATTERN.test(text) || wordsOf(text).some((word) => vocabulary.has(word));
 }
 
-function literalText(node: ts.Node): string {
+function literalText(node: ts.RegularExpressionLiteral | TextPart): string {
   if (ts.isRegularExpressionLiteral(node)) {
     return node.text.slice(1, node.text.lastIndexOf('/'));
   }
-  if (
-    ts.isStringLiteralLike(node) ||
-    ts.isTemplateHead(node) ||
-    ts.isTemplateMiddle(node) ||
-    ts.isTemplateTail(node)
-  ) {
-    return node.text;
-  }
-  return '';
+  return node.text;
 }
 
 function wordsOf(text: string): ReadonlyArray<string> {
   const words: string[] = [];
-  for (const word of text.toLowerCase().match(wordPattern) ?? []) {
+  for (const word of text.toLowerCase().match(WORD_PATTERN) ?? []) {
     if (word.length < MINIMUM_WORD_LENGTH && !shortWords.some((short) => short === word)) {
       continue;
     }
@@ -207,3 +205,5 @@ function wordsOf(text: string): ReadonlyArray<string> {
   }
   return words;
 }
+
+type TextPart = ts.StringLiteralLike | ts.TemplateHead | ts.TemplateMiddle | ts.TemplateTail;

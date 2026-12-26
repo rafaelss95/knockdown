@@ -17,9 +17,6 @@ import { required } from '#tests/support/required';
 const TWENTY_PERCENT_IN_BASIS_POINTS = 2000;
 const TWENTY_FIVE_PERCENT_IN_BASIS_POINTS = 2500;
 const LOSING_BID_IN_CENTS = 11_000_000;
-const SALE_PRICE_IN_CENTS = 100;
-const COMMISSION_IN_BASIS_POINTS = 500;
-const INCOME_TAX_IN_BASIS_POINTS = 1500;
 const EVALUATION_LIMIT = 15;
 
 test('calls the reference example worthwhile at a target of 20%', () => {
@@ -66,11 +63,8 @@ test('finds the largest bid whose rounded return reaches the target, in a few ev
   const scenario = referenceScenario({
     costLines: [
       aggregateLine(),
-      costLine({
-        kind: CostLineKind.PERCENTAGE_OF_BID,
-        rateInBasisPoints: COMMISSION_IN_BASIS_POINTS,
-      }),
-      costLine({ kind: CostLineKind.INCOME_TAX, rateInBasisPoints: INCOME_TAX_IN_BASIS_POINTS }),
+      costLine({ kind: CostLineKind.PERCENTAGE_OF_BID, rateInBasisPoints: 500 }),
+      costLine({ kind: CostLineKind.INCOME_TAX, rateInBasisPoints: 1500 }),
     ],
   });
   for (const target of [
@@ -120,10 +114,7 @@ test('leaves the verdict incomplete without a target, a price, or a scenario inp
 });
 
 test('leaves the verdict incomplete when the total cost is zero', () => {
-  const scenario = referenceScenario({
-    costLines: [aggregateLine(0)],
-    salePriceInCents: SALE_PRICE_IN_CENTS,
-  });
+  const scenario = referenceScenario({ costLines: [aggregateLine(0)], salePriceInCents: 100 });
   expect(judgeLot(scenario, 0, TWENTY_PERCENT_IN_BASIS_POINTS)).toMatchObject({
     maximumBidInCents: null,
     verdict: Verdict.INCOMPLETE,

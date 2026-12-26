@@ -196,6 +196,17 @@ function useUndoneMoves(onView: (view: NotificationsView) => void): UndoneMoves 
   return { problems, undo };
 }
 
+type NotificationEntries = {
+  entries: ReadonlyArray<NotificationEntry>;
+  hasMore: boolean;
+  isLoading: boolean;
+  isWatching: boolean;
+  loadOlder: () => Promise<void>;
+  mark: (activityNumber: number, isRead: boolean) => Promise<void>;
+  problems: ReadonlyArray<string>;
+  undo: (opportunityId: string) => Promise<void>;
+};
+
 type NotificationItemProps = {
   entry: NotificationEntry;
   onMark: (activityNumber: number, isRead: boolean) => Promise<void>;
@@ -206,17 +217,6 @@ type NotificationListProps = {
   entries: ReadonlyArray<NotificationEntry>;
   hasMore: boolean;
   onView: (view: NotificationsView) => void;
-};
-
-type NotificationEntries = {
-  entries: ReadonlyArray<NotificationEntry>;
-  hasMore: boolean;
-  isLoading: boolean;
-  isWatching: boolean;
-  loadOlder: () => Promise<void>;
-  mark: (activityNumber: number, isRead: boolean) => Promise<void>;
-  problems: ReadonlyArray<string>;
-  undo: (opportunityId: string) => Promise<void>;
 };
 
 type ReadButtonProps = { isUnread: boolean; onClick: () => Promise<void>; title: string };

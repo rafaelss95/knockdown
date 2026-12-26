@@ -51,7 +51,7 @@ test('keeps a confirmed correction through later lists and shows every version',
       field: LotField.PRICE,
       value: null,
     }),
-  ).rejects.toThrow(new ValidationError([FieldProblem.CLASS_WITHOUT_VALUE]));
+  ).rejects.toStrictEqual(new ValidationError([FieldProblem.CLASS_WITHOUT_VALUE]));
 });
 
 test('never lets a later list overwrite a confirmed value and asks the group to settle it', async () => {

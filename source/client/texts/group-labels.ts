@@ -1,5 +1,5 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { formatPercent } from '#source/client/format';
-import { countedText } from '#source/client/texts/counted-text';
 import { RowProblem } from '#source/contract/list-import';
 import { LotOrder } from '#source/contract/list-query';
 import { ActivityKind, DealChange, SettingsPart } from '#source/contract/shared';

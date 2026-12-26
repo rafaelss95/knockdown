@@ -23,7 +23,6 @@ const HALF_IN_BASIS_POINTS = 5000;
 const NOTICE_LINK = 'https://example.test/notice.pdf';
 const POCKET_LIMIT_IN_CENTS = 5_642_589;
 const RECORD_LINK = 'https://example.test/record.pdf';
-const WHOLE_IN_BASIS_POINTS = 10_000;
 
 test('measures the pilot from the triage moves, the scenarios, and the bids', async () => {
   const { first, opportunity, people, ports } = await referenceDeal();
@@ -41,7 +40,7 @@ test('measures the pilot from the triage moves, the scenarios, and the bids', as
   expect(metrics).toMatchObject({
     bidsAboveCeilingCount: 1,
     medianDecisionHours: 0,
-    quickTriageShareInBasisPoints: WHOLE_IN_BASIS_POINTS,
+    quickTriageShareInBasisPoints: 10_000,
   });
 });
 

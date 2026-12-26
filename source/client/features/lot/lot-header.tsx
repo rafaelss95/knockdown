@@ -193,15 +193,15 @@ function LotLinks({ view }: LotLinksProps): ReactNode {
   );
 }
 
+type ClashNoticeProps = { view: LotPageView };
+
 type LotHeaderProps = {
   onRegisterBid: () => void;
   onView: (view: LotPageView) => void;
   view: LotPageView;
 };
 
-type SaleTypePillProps = { saleType: SaleType | null };
-
-type ClashNoticeProps = { view: LotPageView };
+type LotLinksProps = { view: LotPageView };
 
 type LotNoticeProps = {
   isSaving: boolean;
@@ -214,4 +214,4 @@ type LotNoticesProps = { onView: (view: LotPageView) => void; view: LotPageView 
 
 type LotPillsProps = { view: LotPageView };
 
-type LotLinksProps = { view: LotPageView };
+type SaleTypePillProps = { saleType: SaleType | null };

@@ -3,14 +3,15 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
-import { Dialog, DialogForm, Sheet } from '#source/client/design-system/dialog';
+import { Dialog } from '#source/client/design-system/dialog';
+import { DialogForm } from '#source/client/design-system/dialog-form';
 import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
+import { Sheet } from '#source/client/design-system/sheet';
 import { TextField } from '#source/client/design-system/text-field';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { smallScreen } from '#tests/client/small-screen';
 import { required } from '#tests/support/required';
 
-const FIELD_LENGTH = 60;
 const PLAIN_ROUTE = 'plain';
 const MOVE_ROUTE = 'move';
 const NEW_DEBT_ROUTE = 'new-debt';
@@ -165,7 +166,7 @@ test('locks a dialog form while it saves', async () => {
           }
           onSubmit={saved}
         >
-          <TextField label={copy.common.reason} maximumLength={FIELD_LENGTH} name="reason" />
+          <TextField label={copy.common.reason} maximumLength={60} name="reason" />
         </DialogForm.Root>
       )}
     </Dialog>,

@@ -109,6 +109,19 @@ function headingElement(level: HeadingLevel): string {
   }
 }
 
+type HeadingPlace = { id?: string | undefined; level: HeadingLevel };
+
+type HeadingProps = HeadingPlace & TextProps;
+
+type SubheadingProps = { children: ReactNode };
+
+type TextElementProps = {
+  dateTime?: string | undefined;
+  element: string;
+  id?: string | undefined;
+  look: TextProps;
+};
+
 type TextProps = {
   children: ReactNode;
   hasLineBreaks?: boolean | undefined;
@@ -124,19 +137,6 @@ type TextProps = {
   weight?: TextWeight | undefined;
 };
 
-type HeadingProps = HeadingPlace & TextProps;
-
-type SubheadingProps = { children: ReactNode };
-
-type TimeProps = TimeMoment & TextProps;
-
 type TimeMoment = { dateTime: string };
 
-type HeadingPlace = { id?: string | undefined; level: HeadingLevel };
-
-type TextElementProps = {
-  dateTime?: string | undefined;
-  element: string;
-  id?: string | undefined;
-  look: TextProps;
-};
+type TimeProps = TimeMoment & TextProps;

@@ -3,11 +3,10 @@ import type { FieldProps, InputFormat } from '#source/client/design-system/text-
 import { keptText } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_TIME_LENGTH = 5;
 const timeFormat: InputFormat = {
   clean: keptText,
   inputMode: 'text',
-  maximumLength: MAXIMUM_TIME_LENGTH,
+  maximumLength: 5,
   type: 'time',
 };
 

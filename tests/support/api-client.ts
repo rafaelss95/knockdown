@@ -4,7 +4,7 @@ import { developmentAuthentication, refuseEveryone } from '#source/adapters/acce
 import { handleRequest } from '#source/adapters/http/application-handler';
 import { answerFrom } from '#source/contract/answers';
 import { createdGroupSchema, createdLotSchema, invitationsViewSchema } from '#source/contract/api';
-import { sampleCity, sampleGroupName, sampleStreetAddress } from '#tests/support/fake';
+import { SAMPLE_CITY, SAMPLE_GROUP_NAME, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
 
 const ORIGIN = 'http://localhost';
 const OWNER_EMAIL = 'owner@example.test';
@@ -41,7 +41,7 @@ export async function jsonBody<T>(answer: AnswerSchema<T>, response: Response): 
 export async function newGroupPath(client: ApiClient): Promise<string> {
   const created = await jsonOf(
     createdGroupSchema,
-    client.post('/api/groups', { name: sampleGroupName }),
+    client.post('/api/groups', { name: SAMPLE_GROUP_NAME }),
   );
   return `/api/groups/${created.group.id}`;
 }
@@ -50,8 +50,8 @@ export async function newHouse(client: ApiClient, groupPath: string): Promise<st
   const created = await jsonOf(
     createdLotSchema,
     client.post(`${groupPath}/opportunities`, {
-      address: sampleStreetAddress,
-      city: sampleCity,
+      address: SAMPLE_STREET_ADDRESS,
+      city: SAMPLE_CITY,
       kind: 'house',
       priceInCents: HOUSE_PRICE_IN_CENTS,
       saleType: 'judicial',

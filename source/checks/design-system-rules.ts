@@ -8,24 +8,23 @@ import {
   parsedScript,
 } from '#source/checks/file-kinds';
 
+const NATIVE_TAG_PATTERN = /^[a-z]/u;
+const IMPORT_PATTERN = /^@import [^;]+;$/gmu;
 const DESIGN_SYSTEM_FOLDER = `${CLIENT_FOLDER}design-system${sep}`;
 const FEATURES_FOLDER = `${CLIENT_FOLDER}features${sep}`;
 const COMMON_FEATURE = 'common';
 const INDEX_PAGE = `${CLIENT_FOLDER}index.html`;
-const stringLiteralPattern = /'[^'\n]*'|"[^"\n]*"|`[^`]*`/gu;
-const classTokenPattern = /[a-z][a-z0-9-]*/gu;
-const commentPattern = /\/\*[\s\S]*?\*\//gu;
-const declarationPattern = /\{[^{}]*\}/gu;
-const classSelectorPattern = /\.([a-z][a-z0-9-]*)/gu;
+const STRING_LITERAL_PATTERN = /'[^'\n]*'|"[^"\n]*"|`[^`]*`/gu;
+const CLASS_TOKEN_PATTERN = /[a-z][a-z0-9-]*/gu;
+const COMMENT_PATTERN = /\/\*[\s\S]*?\*\//gu;
+const DECLARATION_PATTERN = /\{[^{}]*\}/gu;
+const CLASS_SELECTOR_PATTERN = /\.([a-z][a-z0-9-]*)/gu;
 const FEATURE_IMPORT_PREFIX = '#source/client/features/';
 const DESIGN_SYSTEM_IMPORT_PREFIX = '#source/client/design-system/';
 const CLIENT_IMPORT_PREFIX = '#source/client/';
 const designSystemClientImports = ['#source/client/forms', '#source/client/keys'] as const;
 const PROPS_PREFIX = 'props.';
-const internalParts = [
-  '#source/client/design-system/dialog-frame',
-  '#source/client/design-system/surface',
-] as const;
+const INTERNAL_PART = '#source/client/design-system/surface';
 const libraryPrefixes = ['@base-ui/', 'motion/'] as const;
 const styleAttributes = ['className', 'style'] as const;
 const textTags = [
@@ -71,7 +70,7 @@ const primitiveFiles = [
   'chip-button.tsx',
   'collapsible.tsx',
   'data-view.tsx',
-  'dialog-frame.tsx',
+  'dialog-form.tsx',
   'dialog.tsx',
   'divider.tsx',
   'empty-state.tsx',
@@ -93,6 +92,7 @@ const primitiveFiles = [
   'segmented-control.tsx',
   'select-check.tsx',
   'select.tsx',
+  'sheet.tsx',
   'skeleton.tsx',
   'spinner.tsx',
   'state-page.tsx',
@@ -140,7 +140,7 @@ function featureProblems(filePath: string, text: string): ReadonlyArray<string> 
     if (libraryPrefixes.some((prefix) => specifier.startsWith(prefix))) {
       problems.add(`${filePath} imports ${specifier}; wrap it in a design-system component`);
     }
-    if (internalParts.some((part) => part === specifier)) {
+    if (specifier === INTERNAL_PART) {
       problems.add(
         `${filePath} imports ${specifier}, which is internal to the design system; use Panel, Note, Tile, or another named part`,
       );
@@ -158,9 +158,10 @@ function featureProblems(filePath: string, text: string): ReadonlyArray<string> 
       problems.add(`${filePath} renders a native <${name}>; compose design-system components`);
     }
     for (const attribute of attributes) {
-      if (styleAttributes.some((style) => style === attribute)) {
-        problems.add(`${filePath} passes ${attribute}; use design-system props instead`);
+      if (!styleAttributes.some((style) => style === attribute)) {
+        continue;
       }
+      problems.add(`${filePath} passes ${attribute}; use design-system props instead`);
     }
   });
   return [...problems];
@@ -205,7 +206,7 @@ function partProblems(filePath: string, text: string): ReadonlyArray<string> {
 }
 
 function isNativeTag(name: string): boolean {
-  return /^[a-z]/u.test(name) && !name.startsWith(PROPS_PREFIX);
+  return NATIVE_TAG_PATTERN.test(name) && !name.startsWith(PROPS_PREFIX);
 }
 
 export function isClientStylesheet(filePath: string): boolean {
@@ -218,17 +219,17 @@ export function isDesignSystemMarkup(filePath: string): boolean {
 
 export function strayClassProblems(css: string, markup: string): ReadonlyArray<string> {
   const used = new Set<string>();
-  for (const literal of markup.match(stringLiteralPattern) ?? []) {
-    for (const token of literal.match(classTokenPattern) ?? []) {
+  for (const literal of markup.match(STRING_LITERAL_PATTERN) ?? []) {
+    for (const token of literal.match(CLASS_TOKEN_PATTERN) ?? []) {
       used.add(token);
     }
   }
   const defined = new Set<string>();
   const selectors = css
-    .replaceAll(commentPattern, '')
-    .replaceAll(/^@import [^;]+;$/gmu, '')
-    .replaceAll(declarationPattern, '{}');
-  for (const match of selectors.matchAll(classSelectorPattern)) {
+    .replaceAll(COMMENT_PATTERN, '')
+    .replaceAll(IMPORT_PATTERN, '')
+    .replaceAll(DECLARATION_PATTERN, '{}');
+  for (const match of selectors.matchAll(CLASS_SELECTOR_PATTERN)) {
     const [, name = ''] = match;
     defined.add(name);
   }
@@ -250,9 +251,10 @@ function visitJsx(source: ts.SourceFile, onElement: JsxVisitor): void {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const attributes: string[] = [];
       for (const attribute of node.attributes.properties) {
-        if (ts.isJsxAttribute(attribute)) {
-          attributes.push(attribute.name.getText(source));
+        if (!ts.isJsxAttribute(attribute)) {
+          continue;
         }
+        attributes.push(attribute.name.getText(source));
       }
       onElement(node.tagName.getText(source), attributes);
     }

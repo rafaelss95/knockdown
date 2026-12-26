@@ -4,7 +4,6 @@ import type { ListFilter, ListRanges } from '#source/contract/shared';
 import type { KnownPlace } from '#source/domain/neighborhood';
 import { copy } from '#source/client/copy';
 import { ChipButton } from '#source/client/design-system/chip-button';
-import { Sheet, SheetSide } from '#source/client/design-system/dialog';
 import {
   Alignment,
   Direction,
@@ -14,6 +13,7 @@ import {
   Stack,
 } from '#source/client/design-system/layout';
 import { labelsOf, MultipleSelect, Select, SelectLook } from '#source/client/design-system/select';
+import { Sheet, SheetSide } from '#source/client/design-system/sheet';
 import { enumValue } from '#source/client/enums';
 import { columnOptions, optionsOf } from '#source/client/features/common/select-options';
 import {
@@ -97,7 +97,10 @@ function LotSort(props: LotSortProps): ReactNode {
         navigate(props.listPath(listQuery({ ...props.filter, order })));
       }}
       options={options}
-      summary={(values) => sortText(labelsOf(options, values)[0] ?? '')}
+      summary={(values) => {
+        const [label = ''] = labelsOf(options, values);
+        return sortText(label);
+      }}
       value={props.filter.order}
     />
   );
@@ -207,10 +210,6 @@ type FilterBarProps = {
   selectToggle?: ReactNode;
 };
 
-type LotSortProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };
-
-type QuickFiltersProps = { filter: ListFilter; onChange: (filter: ListFilter) => void };
-
 type FilterSheetProps = {
   filter: ListFilter;
   isOpen: boolean;
@@ -219,3 +218,7 @@ type FilterSheetProps = {
   places: ReadonlyArray<KnownPlace>;
   ranges: ListRanges;
 };
+
+type LotSortProps = { filter: ListFilter; listPath: (query: URLSearchParams) => string };
+
+type QuickFiltersProps = { filter: ListFilter; onChange: (filter: ListFilter) => void };

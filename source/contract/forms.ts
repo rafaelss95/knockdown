@@ -1,8 +1,9 @@
 import type { ErrorMessage, InferOutput, ObjectEntries, ObjectIssue, ObjectSchema } from 'valibot';
 import { email, maxLength, minLength, nullish, object, pipe, string, trim } from 'valibot';
+import { UnlimitedFieldError } from '#source/contract/unlimited-field-error';
 import { memberNamed } from '#source/domain/enum-member';
 import { TextKind, textLimits } from '#source/domain/field-limits';
-import { GroupSettingsProblem, maximumGroupNameLength } from '#source/domain/group';
+import { GroupSettingsProblem, MAXIMUM_GROUP_NAME_LENGTH } from '#source/domain/group';
 
 const EMAIL_PROBLEM = 'email';
 const EMPTY_TEXT = '';
@@ -25,10 +26,9 @@ export const groupNameForm = object({
     textSchema,
     trim(),
     minLength(MINIMUM_TEXT_LENGTH, GroupSettingsProblem.NAME),
-    maxLength(maximumGroupNameLength, GroupSettingsProblem.NAME),
+    maxLength(MAXIMUM_GROUP_NAME_LENGTH, GroupSettingsProblem.NAME),
   ),
 });
-
 export const memberForm = object({
   email: pipe(
     textSchema,
@@ -58,10 +58,10 @@ export function formFields(form: FormSchema): ReadonlyArray<FormField> {
   });
 }
 
-export function formValues<Form extends FormSchema>(
-  form: Form,
+export function formValues<T extends FormSchema>(
+  form: T,
   textOf: (name: string) => string,
-): FormValues<Form> {
+): FormValues<T> {
   const values: Record<string, string> = {};
   for (const field of formFields(form)) {
     values[field.name] = textOf(field.name);
@@ -93,8 +93,10 @@ function maximumLengthIn(name: string, checks: ReadonlyArray<Check>): number {
       return check.requirement;
     }
   }
-  throw new Error(`The form field ${name} has no maximum length`);
+  throw new UnlimitedFieldError(`The form field ${name} has no maximum length.`);
 }
+
+type Check = { requirement: unknown; type: CheckType | null };
 
 export type FormField = {
   isRequired: boolean;
@@ -105,6 +107,4 @@ export type FormField = {
 
 export type FormSchema = ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>;
 
-export type FormValues<Form extends FormSchema> = InferOutput<Form>;
-
-type Check = { requirement: unknown; type: CheckType | null };
+export type FormValues<T extends FormSchema> = InferOutput<T>;

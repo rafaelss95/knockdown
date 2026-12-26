@@ -1,8 +1,10 @@
 import type { RecordFlag } from '#source/domain/record-reading';
 import { attachmentPatterns, recordFlagPatterns } from '#source/client/texts/record-texts';
 
+const ACCENT_MARK_PATTERN = /\p{M}/gu;
+
 export function readRecordText(text: string): RecordTextReading {
-  const normalized = text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
+  const normalized = text.normalize('NFD').replaceAll(ACCENT_MARK_PATTERN, '').toLowerCase();
   const flags: RecordFlag[] = [];
   for (const { flag, pattern } of recordFlagPatterns()) {
     if (!pattern.test(normalized)) {

@@ -1,4 +1,4 @@
-import { countedText, groupedNumber } from '#source/client/texts/counted-text';
+import { countedText, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import {
   MAXIMUM_LIST_LENGTH,
   NumberKind,

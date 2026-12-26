@@ -123,8 +123,6 @@ type ActiveDrag = {
   view: Store<DragView>;
 };
 
-type CardDrop = (opportunityId: string, column: FunnelColumn) => void;
-
 export type CardDrag = {
   cancel: () => void;
   consumeDrag: () => boolean;
@@ -132,15 +130,7 @@ export type CardDrag = {
   view: Store<DragView>;
 };
 
-export type DragView = {
-  draggedId: string | null;
-  offset: DragOffset;
-  target: FunnelColumn | null;
-};
-
-type DragOffset = { left: number; top: number };
-
-type PointerStart = { left: number; opportunityId: string; top: number };
+type CardDrop = (opportunityId: string, column: FunnelColumn) => void;
 
 type DragListeners = {
   follow: (event: PointerEvent) => void;
@@ -149,11 +139,21 @@ type DragListeners = {
   unlisten: () => void;
 };
 
+type DragOffset = { left: number; top: number };
+
+export type DragView = {
+  draggedId: string | null;
+  offset: DragOffset;
+  target: FunnelColumn | null;
+};
+
+type PointerLike = { button: number; clientX: number; clientY: number };
+
+type PointerStart = { left: number; opportunityId: string; top: number };
+
 type PointerState = {
   column: FunnelColumn | null;
   hasJustDragged: boolean;
   isDragging: boolean;
   start: PointerStart | null;
 };
-
-type PointerLike = { button: number; clientX: number; clientY: number };

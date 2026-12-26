@@ -140,6 +140,6 @@ function MenuLinks({ onFollow }: MenuLinksProps): ReactNode {
 
 type AccountMenuProps = { isOpenAtStart: boolean };
 
-type PersonCardProps = { onClosed: () => void; person: GroupsView['person'] };
-
 type MenuLinksProps = { onFollow: () => void };
+
+type PersonCardProps = { onClosed: () => void; person: GroupsView['person'] };

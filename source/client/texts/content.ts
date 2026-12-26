@@ -2,7 +2,7 @@ import { formatWholePercent } from '#source/client/format';
 import { DEFAULT_AUCTIONEER_COMMISSION_IN_BASIS_POINTS } from '#source/contract/shared';
 import { NEGOTIATION_DISCOUNT_IN_BASIS_POINTS } from '#source/domain/comparable';
 
-export const termsSections: ReadonlyArray<TermsSection> = [
+export const termsSections = [
   {
     text: 'Um caderno de análise para grupos que compram imóveis em leilão. Não é leiloeira, não dá lance, não guarda dinheiro e não substitui advogado ou contador.',
     title: 'O que o Knockdown é',
@@ -19,9 +19,8 @@ export const termsSections: ReadonlyArray<TermsSection> = [
     text: 'Os dados ficam guardados enquanto a conta existir. Na opção Excluir conta, você sai de todos os grupos: o seu nome continua no histórico com a marca (excluído), o e-mail sai da conta, e os grupos em que só você está são apagados.',
     title: 'Retenção e exclusão',
   },
-];
-
-export const vocabularyTerms: ReadonlyArray<VocabularyTerm> = [
+] as const satisfies ReadonlyArray<TermsSection>;
+export const vocabularyTerms = [
   {
     definition:
       'Garantia de empréstimo em que o credor fica com o título do imóvel até o pagamento.',
@@ -216,8 +215,7 @@ export const vocabularyTerms: ReadonlyArray<VocabularyTerm> = [
     term: 'Voto',
   },
   { definition: 'Encargo registrado contra o imóvel.', term: 'Ônus' },
-];
-
+] as const satisfies ReadonlyArray<VocabularyTerm>;
 export const caixaHeadings = [
   'N° do imóvel',
   'UF',

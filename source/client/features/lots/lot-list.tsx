@@ -57,42 +57,42 @@ import { LotField } from '#source/domain/lot';
 
 const lotFields = Object.values(LotField);
 const LotCard = memo(LotCardContent);
-const lotFactColumns: ReadonlyArray<DataColumn<ListedLot>> = [
+const lotFactColumns = [
   {
     label: screenCopy.verdict.column,
-    value: (item) => <LotVerdict item={item} />,
+    value: (item): ReactNode => <LotVerdict item={item} />,
     width: ColumnWidth.LARGE,
   },
   {
     emphasis: ColumnEmphasis.SOFT,
     label: copy.lot.notes,
-    value: (item) => notesText(item),
+    value: (item): ReactNode => notesText(item),
     width: ColumnWidth.LARGE,
   },
   {
     emphasis: ColumnEmphasis.STRONG,
     isNumeric: true,
     label: copy.bid.highest,
-    value: (item) => moneyOrDash(item.analysis.judgment.maximumBidInCents),
+    value: (item): ReactNode => moneyOrDash(item.analysis.judgment.maximumBidInCents),
     width: ColumnWidth.MEDIUM,
   },
   {
     isNumeric: true,
     label: screenCopy.auction.minimumBid,
-    value: (item) => moneyOrDash(item.opportunity.lot.priceInCents),
+    value: (item): ReactNode => moneyOrDash(item.opportunity.lot.priceInCents),
     width: ColumnWidth.MEDIUM,
   },
   {
     label: screenCopy.auction.stage,
-    value: (item) => <StageCell item={item} />,
+    value: (item): ReactNode => <StageCell item={item} />,
     width: ColumnWidth.SMALL,
   },
   {
     label: screenCopy.verdict.rulerColumn,
-    value: (item) => <MiniRuler analysis={item.analysis} />,
+    value: (item): ReactNode => <MiniRuler analysis={item.analysis} />,
     width: ColumnWidth.MEDIUM,
   },
-];
+] as const satisfies ReadonlyArray<DataColumn<ListedLot>>;
 
 export function LotTable(props: LotListProps): ReactNode {
   const { onAction, selection } = props;

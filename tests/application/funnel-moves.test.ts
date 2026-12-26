@@ -57,9 +57,8 @@ test('keeps a card a member moved back until a member resumes the automatic move
 test('undoes only the latest automatic move of a card from its notification', async () => {
   const { opportunity, owner, ports } = await cardInDiligence();
   const { entries } = await notifications(ports, owner);
-  expect(
-    entries.filter((entry) => entry.canUndo).map((entry) => entry.activity.detail),
-  ).toStrictEqual([
+  const undoable = entries.filter((entry) => entry.canUndo);
+  expect(undoable.map((entry) => entry.activity.detail)).toStrictEqual([
     {
       from: FunnelColumn.IN_ANALYSIS,
       reason: MoveReason.DOCUMENTS_RECORDED,

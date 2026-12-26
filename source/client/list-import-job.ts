@@ -7,6 +7,7 @@ import {
 } from '#source/client/api/groups';
 import { decodeListFile, HEAD_LINE_COUNT, PART_LINE_COUNT } from '#source/contract/list-import';
 
+const LINE_BREAK_PATTERN = /\r?\n/u;
 const MAXIMUM_FAILURE_COUNT = 4;
 const MINIMUM_PART_LINE_COUNT = 1;
 const PART_DIVISOR_AFTER_FAILURE = 2;
@@ -19,7 +20,7 @@ export enum ImportEnd {
 }
 
 export async function importListInParts(job: ListImportJob): Promise<ImportOutcome> {
-  const lines = decodeListFile(job.bytes).split(/\r?\n/u);
+  const lines = decodeListFile(job.bytes).split(LINE_BREAK_PATTERN);
   const head = lines.slice(0, HEAD_LINE_COUNT);
   const parts: ImportPartView[] = [];
   let start = 0;
@@ -52,7 +53,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
   const totals = totalsOf(parts);
   const result = await finishListImport(job.groupId, {
     ...totals,
-    fileId: await keptFileId(job),
+    fileId: (await keptFileId(job)) ?? '',
     origin: job.origin,
     states: [...new Set(totals.states)],
   });
@@ -68,7 +69,7 @@ async function sentPart(job: ListImportJob, part: SentPart): Promise<ImportPartV
   }
 }
 
-async function keptFileId(job: ListImportJob): Promise<string> {
+async function keptFileId(job: ListImportJob): Promise<string | null> {
   try {
     const compressed = await new Response(
       new Response(job.bytes).body?.pipeThrough(new CompressionStream('gzip')),
@@ -76,7 +77,7 @@ async function keptFileId(job: ListImportJob): Promise<string> {
     const kept = await keepImportFile(job.groupId, job.origin, new Uint8Array(compressed));
     return kept.fileId;
   } catch {
-    return '';
+    return null;
   }
 }
 

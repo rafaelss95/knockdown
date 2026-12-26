@@ -19,7 +19,8 @@ export function FileField(props: FileFieldProps): ReactNode {
         id={id}
         name={props.name}
         onChange={(event) => {
-          setFileName(event.currentTarget.files?.[0]?.name ?? null);
+          const [file] = event.currentTarget.files ?? [];
+          setFileName(file?.name ?? null);
         }}
         required={props.isRequired}
         type="file"

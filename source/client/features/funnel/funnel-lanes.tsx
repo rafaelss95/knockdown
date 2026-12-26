@@ -111,9 +111,15 @@ function isSameLane(before: FunnelLaneProps, after: FunnelLaneProps): boolean {
     before.board === after.board &&
     before.drag === after.drag &&
     before.lane === after.lane &&
-    before.cards.length === after.cards.length &&
-    before.cards.every((card, index) => {
-      const other = after.cards[index];
+    areSameCards(before.cards, after.cards)
+  );
+}
+
+function areSameCards(before: ReadonlyArray<LaneCard>, after: ReadonlyArray<LaneCard>): boolean {
+  return (
+    before.length === after.length &&
+    before.every((card, index) => {
+      const other = after[index];
       return card.column === other?.column && card.item === other.item;
     })
   );

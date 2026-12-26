@@ -213,6 +213,6 @@ type OnboardingFlowProps = {
 
 type StepCardProps = { group: GroupItem; onStep: (stepNumber: number) => void; stepNumber: number };
 
-type StepTexts = { name: string; text: string; title: string };
-
 type StepNotesProps = { stepNumber: number };
+
+type StepTexts = { name: string; text: string; title: string };

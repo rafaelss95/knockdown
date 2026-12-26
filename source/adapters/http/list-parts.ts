@@ -18,9 +18,9 @@ const MAXIMUM_PART_BODY_LENGTH = 1_200_000;
 const MAXIMUM_ORIGIN_LENGTH = 255;
 const MAXIMUM_LISTED_COUNT = 50_000;
 const STATE_COUNT = 27;
-const fileIdPattern = /^[\w-]{0,64}$/u;
-const identifierPattern = /^\d{1,40}$/u;
-const statePattern = /^[A-Z]{2}$/u;
+const FILE_ID_PATTERN = /^[\w-]{0,64}$/u;
+const IDENTIFIER_PATTERN = /^\d{1,40}$/u;
+const STATE_PATTERN = /^[A-Z]{2}$/u;
 const PART_PROBLEM = 'list-part';
 const REPORT_PROBLEM = 'list-report';
 
@@ -29,21 +29,18 @@ export function listPartFrom(body: string): ImportPartRequest {
     throw new ValidationError([PART_PROBLEM]);
   }
   const values = new Map<string, unknown>(Object.entries(parsedObject(body)));
-  const firstLineNumber = values.get('firstLineNumber');
+  const firstLineNumber = lineNumberFrom(values.get('firstLineNumber'));
   const head = textLines(values.get('head'), HEAD_LINE_COUNT);
   const lines = textLines(values.get('lines'), MAXIMUM_PART_LINE_COUNT);
   const origin = originFrom(values.get('origin'));
-  if (
-    typeof firstLineNumber !== 'number' ||
-    !Number.isSafeInteger(firstLineNumber) ||
-    firstLineNumber < 1 ||
-    head == null ||
-    lines == null ||
-    origin == null
-  ) {
+  if (firstLineNumber == null || head == null || lines == null || origin == null) {
     throw new ValidationError([PART_PROBLEM]);
   }
   return { firstLineNumber, head, lines, origin };
+}
+
+function lineNumberFrom(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 ? value : null;
 }
 
 export function partResult(list: CaixaList, summary: ImportSummary): ImportPartView {
@@ -116,9 +113,9 @@ function isListWithinLimits(list: SubmittedList): boolean {
     list.states.length <= STATE_COUNT;
   return (
     isSmall &&
-    fileIdPattern.test(list.fileId) &&
-    list.listedIdentifiers.every((identifier) => identifierPattern.test(identifier)) &&
-    list.states.every((state) => statePattern.test(state))
+    FILE_ID_PATTERN.test(list.fileId) &&
+    list.listedIdentifiers.every((identifier) => IDENTIFIER_PATTERN.test(identifier)) &&
+    list.states.every((state) => STATE_PATTERN.test(state))
   );
 }
 
@@ -159,6 +156,8 @@ function originFrom(value: unknown): string | null {
 
 type FinishedList = { rejectedRows: ReadonlyArray<RejectedRow>; report: ListReport };
 
+type ListCounts = Omit<ImportSummary, 'delisted'>;
+
 type PartCounts = {
   changed: number | null;
   created: number | null;
@@ -174,5 +173,3 @@ type SubmittedList = {
   rejectedRows: ReadonlyArray<RejectedRow>;
   states: ReadonlyArray<string>;
 };
-
-type ListCounts = Omit<ImportSummary, 'delisted'>;

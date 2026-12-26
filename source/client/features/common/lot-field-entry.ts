@@ -3,6 +3,7 @@ import type { ListingSuggestion } from '#source/domain/listing-reading';
 import type { Lot } from '#source/domain/lot';
 import { lookUpPostalCode } from '#source/client/api/places';
 import { copy } from '#source/client/copy';
+import { digitsOnly } from '#source/client/design-system/masks';
 import { enumValue } from '#source/client/enums';
 import { useCityNames, useNeighborhoodNames } from '#source/client/features/common/place-names';
 import { centsToField, countToField } from '#source/client/format';
@@ -141,7 +142,7 @@ function usePlaceEntry(saved: Lot | null, forget: SourceEntry['forget']): PlaceE
       setPlace((current) => changedPlace(current, part, value));
     },
     choosePostalCode: (typed): void => {
-      const digits = typed.replaceAll(/\D/gu, '');
+      const digits = digitsOnly(typed);
       if (digits === asked.current) {
         return;
       }
@@ -200,7 +201,7 @@ function factsOf(lot: Lot): LotFacts {
   };
 }
 
-type LotFacts = Readonly<Record<FactField, string>>;
+type ChangeText = (value: string) => void;
 
 type FactField = Exclude<
   ListingField,
@@ -213,7 +214,7 @@ type FieldEntrySource = {
   saved: Lot | null;
 };
 
-type ChangeText = (value: string) => void;
+type LotFacts = Readonly<Record<FactField, string>>;
 
 export type LotFieldEntry = {
   change: (part: PlacePart) => ChangeText;

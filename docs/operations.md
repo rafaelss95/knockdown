@@ -46,7 +46,10 @@ Until this step is done, the app opens without a Google sign-in, the Worker refu
 2. Turn on Cloudflare Access for the `workers.dev` route. Cloudflare creates an Access application for it.
 3. Open Zero Trust, then Access, then Applications, and edit that application.
 4. In the policy, allow only the e-mail addresses of the group.
-5. Sign-in is with Google only (D-50). In Google Cloud, create an OAuth client of the Web application type, with the team domain as the JavaScript origin and `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as the redirect URI. Add the partners as test users of the consent screen, or publish the app. In Zero Trust, add Google under Integrations, then Identity providers, with that client's ID and secret. In the application's login methods, keep only Google and turn on Instant Auth, so the sign-in goes straight to Google. Cloudflare's [Google guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) has the details.
+5. Sign-in is with Google only (D-50). In Google Cloud, create an OAuth client of the Web application type, with the team domain as the JavaScript origin and `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as the redirect URI. Add the partners as test users of the consent screen, or publish the app.
+
+   In Zero Trust, add Google under Integrations, then Identity providers, with that client's ID and secret. In the application's login methods, keep only Google and turn on Instant Auth, so the sign-in goes straight to Google. Cloudflare's [Google guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) has the details.
+
 6. Copy the Application Audience (AUD) tag from the application overview.
 7. Copy the team domain, which looks like `https://<team>.cloudflareaccess.com`, from Zero Trust settings.
 
@@ -73,7 +76,9 @@ Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow r
 6. Applies the migrations in `migrations` to the remote database and prints what it applied.
 7. Deploys the Worker.
 
-A failed migration stops the deploy before the Worker changes. A new migration only adds tables, columns, and indexes, and a check refuses one that renames or drops a column or a table: the old Worker keeps running between the migration and the deploy, and a rename would break it. Remove an old column in a later release, once no deployed Worker reads it. A push to `main` applies every migration in the folder, so each one has its fingerprint in `source/checks/applied-migrations.ts`, and the check refuses a migration without one or one whose text changed after it was recorded. The check prints the line to add for a new migration. A fix to an applied migration goes in a new one.
+A failed migration stops the deploy before the Worker changes. A new migration only adds tables, columns, and indexes, and a check refuses one that renames or drops a column or a table: the old Worker keeps running between the migration and the deploy, and a rename would break it. Remove an old column in a later release, once no deployed Worker reads it.
+
+A push to `main` applies every migration in the folder, so each one has its fingerprint in `source/checks/applied-migrations.ts`, and the check refuses a migration without one or one whose text changed after it was recorded. The check prints the line to add for a new migration. A fix to an applied migration goes in a new one.
 
 ## Rollback
 
@@ -89,9 +94,19 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 - Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The browser sends the list in parts of 100 lines, and the result lists every row Knockdown could not read, with the reason. If an import stops, the parts already sent stay saved, and sending the same file again finishes it without repeating lots.
 - Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.
-- Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did as activities of the group: the cards it checked and moved, the worthwhile lots, the e-mails sent, and one entry per state that says whether the CAIXA list could be downloaded without an upload. At 07:00 the Daily run check workflow counts the groups without a run that day. When one is missing, the workflow fails and opens an issue labeled `daily-run`, or comments on the one still open, so GitHub e-mails the repository owner. The Worker logs then show `daily-run-failed` with the group and the error. Close the issue once the run works again.
+- Daily job: the cron trigger runs at 06:00 Brazil time and logs what it did as activities of the group: the cards it checked and moved, the worthwhile lots, the e-mails sent, and one entry per state that says whether the CAIXA list could be downloaded without an upload. At 07:00 the Daily run check workflow counts the groups without a run that day.
+
+  When one is missing, the workflow fails and opens an issue labeled `daily-run`, or comments on the one still open, so GitHub e-mails the repository owner. The Worker logs then show `daily-run-failed` with the group and the error. Close the issue once the run works again.
+
 - Assumptions: the Members page holds the group assumptions. Each lot uses them for every input nobody typed, and the verdict follows them.
-- Backups: D1 keeps a point-in-time history for 7 days on the Workers Free plan and 30 on Workers Paid. Restore as described in [Rollback](#rollback). Every Sunday at 03:00 Brazil time the Backup workflow also exports the whole database to the private R2 bucket `knockdown-backups`, as `weekly/week-<n>.sql.gz` in eight slots that rotate and `monthly/month-<mm>.sql.gz` with the latest export of each month, so the bucket holds about two months of weeks and a year of months. The workflow then downloads the weekly file, imports it into a temporary D1 database named `knockdown-restore-check`, compares the row count of every table with production before and after the export, and deletes the temporary database. Above 20,000 rows it skips that check, since the import counts against the 100,000 rows written a day of the Free plan and production would stop writing for the rest of the day past it. A failed backup or restore check opens an issue labeled `backup`. To restore an export, download it from the bucket, unzip it, create a new D1 database, and run `npx wrangler d1 execute <name> --remote --file=<file>` on it before pointing the Worker at it. GitHub turns off scheduled workflows after 60 days without activity in the repository, so run either workflow by hand from the Actions tab once in a while if the repository goes quiet.
+- Backups: D1 keeps a point-in-time history for 7 days on the Workers Free plan and 30 on Workers Paid. Restore as described in [Rollback](#rollback). Every Sunday at 03:00 Brazil time the Backup workflow also exports the whole database to the private R2 bucket `knockdown-backups`, as `weekly/week-<n>.sql.gz` in slots that rotate and `monthly/month-<mm>.sql.gz` with the latest export of each month, so the bucket holds about two months of weeks and a year of months.
+
+  The workflow then downloads the weekly file, imports it into a temporary D1 database named `knockdown-restore-check`, compares the row count of every table with production before and after the export, and deletes the temporary database. Above 20,000 rows it skips that check, since the import counts against the 100,000 rows written a day of the Free plan and production would stop writing for the rest of the day past it.
+
+  A failed backup or restore check opens an issue labeled `backup`. To restore an export, download it from the bucket, unzip it, create a new D1 database, and run `npx wrangler d1 execute <name> --remote --file=<file>` on it before pointing the Worker at it.
+
+  GitHub turns off scheduled workflows after 60 days without activity in the repository, so run either workflow by hand from the Actions tab once in a while if the repository goes quiet.
+
 - Logs: Workers observability is on. Open the Worker in the dashboard, then Logs.
 
 ## Daily summary by e-mail
@@ -109,7 +124,7 @@ Sending to verified addresses costs nothing on any plan. A member whose address 
 
 Knockdown starts on the Workers Free plan, which allows 10 milliseconds of CPU time and 50 D1 queries per request. The import fits because the browser sends a state list in parts of 100 lines (D-49). The lot list, the funnel, and the daily job judge every lot of the group on each run, so a group that follows many hundreds of lots can pass the CPU limit.
 
-The number of D1 queries never depends on the number of lots (D-46, D-47), a request reads each record once (D-105) and asks for its records together (D-107), and a `db.batch()` counts as one query. Measured in the tests with 50 lots: a part of an import needs 5 queries, the end of an import 3, the lot page 3, a vote 9, a cost line 8, and a move of 50 lots 5.
+The number of D1 queries never depends on the number of lots (D-46, D-47), a request reads each record once (D-105) and asks for its records together (D-107), and a `db.batch()` counts as one query. Measured in the tests with 50 lots: a part of an import needs 5, the end of an import 3, the lot page 3, a vote 9, a cost line 8, and a move of 50 lots 5.
 
 When an API call answers with Cloudflare error 1102, or the Worker's Logs report that it exceeded the CPU limit, turn on Workers Paid (US$ 5 per month) in the dashboard under Workers and Pages, then Plans. The paid plan allows 30 seconds of CPU time and 1,000 D1 queries per request. Nothing else changes.
 

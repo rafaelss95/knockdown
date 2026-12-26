@@ -45,10 +45,11 @@ function approvedText(subject: DecisionSubject, date: string): string {
     case DecisionSubject.ACCEPT_OFFER:
     case DecisionSubject.ENTER_AUCTION:
     case DecisionSubject.RENOVATION_OVER_BUDGET:
-    case DecisionSubject.TRIAGE:
       return `aprovado em ${date}`;
     case DecisionSubject.SET_CEILING:
       return `aprovado em ${date} · número congelado`;
+    case DecisionSubject.TRIAGE:
+      return `aprovado em ${date}`;
   }
 }
 

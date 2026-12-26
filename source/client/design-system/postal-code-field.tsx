@@ -3,11 +3,10 @@ import type { FieldProps, InputFormat } from '#source/client/design-system/text-
 import { postalCodeText } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_POSTAL_CODE_LENGTH = 9;
 const postalCodeFormat: InputFormat = {
   clean: postalCodeText,
   inputMode: 'numeric',
-  maximumLength: MAXIMUM_POSTAL_CODE_LENGTH,
+  maximumLength: 9,
   type: 'text',
 };
 

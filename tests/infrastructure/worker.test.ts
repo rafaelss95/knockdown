@@ -5,7 +5,7 @@ import { HttpResponseStatus } from '#source/adapters/http/responses';
 import { ApiProblem } from '#source/contract/api-problem';
 import { dependencies, keyFetcher } from '#source/infrastructure/composition';
 import worker from '#source/infrastructure/worker';
-import { sampleGroupName } from '#tests/support/fake';
+import { SAMPLE_GROUP_NAME } from '#tests/support/fake';
 import { testPorts } from '#tests/support/ports';
 import { sqliteDatabase } from '#tests/support/sqlite-database';
 
@@ -61,7 +61,7 @@ test('reports the Access keys as unavailable when they cannot be read', async ()
     keyFetcher(() =>
       Promise.resolve(new Response('busy', { status: HttpResponseStatus.OUT_OF_SERVICE })),
     ),
-    keyFetcher(() => Promise.reject(new TypeError('network down'))),
+    keyFetcher(() => Promise.reject(new TypeError('Network down.'))),
   ];
   for (const fetchKeys of failures) {
     await expect(fetchKeys(KEYS_URL)).rejects.toThrow(AccessKeysFetchError);
@@ -110,7 +110,7 @@ test('e-mails the summary only when the binding and the sender exist', async () 
   };
   const mail = {
     digest: { auctions: [], belowTargetCount: 0, worthwhile: [] },
-    groupName: sampleGroupName,
+    groupName: SAMPLE_GROUP_NAME,
     recipients: ['owner@example.test'],
   };
   const unsigned = dependencies({ DATABASE: sqliteDatabase(), DIGEST_EMAIL: binding });

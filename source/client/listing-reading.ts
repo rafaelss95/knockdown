@@ -5,7 +5,7 @@ import { readListing } from '#source/client/api/groups';
 import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 
 const READ_DELAY_IN_MILLISECONDS = 700;
-const webLink = /^https?:\/\/\S+\.\S+/u;
+const WEB_LINK = /^https?:\/\/\S+\.\S+/u;
 const emptyResult: ReadingResult = { isFromText: false, resultStatus: null, suggestions: [] };
 const failedReading: ListingReadingView = {
   resultStatus: ListingReadingResultStatus.FAILED,
@@ -43,7 +43,7 @@ export function useListingReading(
     readLink: (link): void => {
       const trimmed = link.trim();
       later(() => {
-        if (webLink.test(trimmed)) {
+        if (WEB_LINK.test(trimmed)) {
           read(trimmed, '').catch(reportError);
         }
       });

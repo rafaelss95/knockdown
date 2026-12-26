@@ -12,12 +12,12 @@ import { signIn } from '#source/application/people';
 import { ValidationError } from '#source/application/validation-error';
 import { ActivityKind } from '#source/domain/activity';
 import { ownerGroup } from '#tests/support/lot-setup';
-import { recentActivities } from '#tests/support/recent-activities';
+import { recentActivities, detailsOf } from '#tests/support/recent-activities';
 
 const GZIP_FIRST_BYTE = 31;
 const GZIP_SECOND_BYTE = 139;
 const DEFLATE_METHOD = 8;
-const GZIP_HEAD = [GZIP_FIRST_BYTE, GZIP_SECOND_BYTE, DEFLATE_METHOD, 0];
+const gzipHead = [GZIP_FIRST_BYTE, GZIP_SECOND_BYTE, DEFLATE_METHOD, 0];
 const TOO_LARGE_BYTE_COUNT = 1_400_001;
 const LONG_NAME_LENGTH = 256;
 const DAY_IN_MILLISECONDS = 86_400_000;
@@ -25,7 +25,7 @@ const OLD_FILE_AGE_IN_DAYS = 91;
 const RECENT_COUNT = 10;
 
 function gzip(): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(GZIP_HEAD);
+  return Uint8Array.from(gzipHead);
 }
 
 function laterPorts(ports: Ports, days: number): Ports {
@@ -43,7 +43,7 @@ test('keeps a compressed file for the members of the group and hands it back', a
   });
   const file = await importFile(ports, owner, group.id, fileId);
   expect(file.fileName).toBe('lista-to.csv');
-  expect([...file.content]).toStrictEqual(GZIP_HEAD);
+  expect([...file.content]).toStrictEqual(gzipHead);
   await expect(keptImportFileIds(ports, group.id)).resolves.toStrictEqual([fileId]);
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(importFile(ports, stranger, group.id, fileId)).rejects.toThrow(AbsentResourceError);
@@ -53,7 +53,7 @@ test('keeps a compressed file for the members of the group and hands it back', a
 test('refuses a file without a name, too large, or not compressed', async () => {
   const { group, owner, ports } = await ownerGroup();
   const large = new Uint8Array(TOO_LARGE_BYTE_COUNT);
-  large.set(GZIP_HEAD);
+  large.set(gzipHead);
   const refused = [
     { content: gzip(), fileName: '  ' },
     { content: gzip(), fileName: 'a'.repeat(LONG_NAME_LENGTH) },
@@ -99,8 +99,6 @@ test('names the kept file in the import record and drops an unknown one', async 
   await finishListImport(ports, owner, group.id, { ...report, fileId });
   await finishListImport(ports, owner, group.id, { ...report, fileId: 'unknown' });
   const activities = await recentActivities(ports, group.id, RECENT_COUNT);
-  const runs = activities
-    .filter((activity) => activity.kind === ActivityKind.LIST_IMPORTED)
-    .map((activity) => activity.detail.fileId);
+  const runs = detailsOf(activities, ActivityKind.LIST_IMPORTED).map((detail) => detail.fileId);
   expect(new Set(runs)).toStrictEqual(new Set([undefined, fileId]));
 });

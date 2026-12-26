@@ -27,9 +27,10 @@ export function formText(form: FormData, name: string): string {
 export function formQuery(form: FormData): URLSearchParams {
   const query = new URLSearchParams();
   for (const [name, value] of form.entries()) {
-    if (typeof value === 'string') {
-      query.append(name, value);
+    if (typeof value !== 'string') {
+      continue;
     }
+    query.append(name, value);
   }
   return query;
 }
@@ -49,9 +50,10 @@ export function optionalWholeNumber(form: FormData, name: string): number | null
 export function formTexts(form: FormData, name: string): ReadonlyArray<string> {
   const texts: string[] = [];
   for (const value of form.getAll(name)) {
-    if (typeof value === 'string') {
-      texts.push(value);
+    if (typeof value !== 'string') {
+      continue;
     }
+    texts.push(value);
   }
   return texts;
 }
@@ -61,13 +63,10 @@ export function centsOrZero(form: FormData, name: string): number | null {
   return text.length === 0 ? 0 : parseCents(text);
 }
 
+export function formRequest<T extends FormSchema>(form: FormData, schema: T): FormValues<T> {
+  return formValues(schema, (name) => formText(form, name));
+}
+
 export type FormSubmit = SubmitEvent<HTMLFormElement>;
 
 type SubmitLike = { currentTarget: EventTarget | null; preventDefault: () => void };
-
-export function formRequest<Form extends FormSchema>(
-  form: FormData,
-  schema: Form,
-): FormValues<Form> {
-  return formValues(schema, (name) => formText(form, name));
-}

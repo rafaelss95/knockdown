@@ -62,6 +62,7 @@ export function judgeRecords(
   for (const stage of plainStages) {
     stageJudgments.push(Object.assign(stage, { judgment: withRisk(stage.judgment, isRisky) }));
   }
+  const [upcomingStage = null] = stages;
   return {
     bidInCents,
     debtLine,
@@ -72,7 +73,7 @@ export function judgeRecords(
     stageJudgments,
     stageWait: stageWaitOf(stageJudgments, headline),
     stored,
-    upcomingStage: stages[0] ?? null,
+    upcomingStage,
   };
 }
 
@@ -192,11 +193,12 @@ function headlineStage(stageJudgments: ReadonlyArray<StageJudgment>): StageJudgm
   let cheapest: StageJudgment | null = null;
   for (const stage of stageJudgments) {
     if (
-      cheapest == null ||
-      (stage.judgment.bidInCents ?? 0) < (cheapest.judgment.bidInCents ?? 0)
+      cheapest != null &&
+      (stage.judgment.bidInCents ?? 0) >= (cheapest.judgment.bidInCents ?? 0)
     ) {
-      cheapest = stage;
+      continue;
     }
+    cheapest = stage;
   }
   return cheapest;
 }
@@ -239,18 +241,12 @@ export const stageWaitSchema = object({
   worthwhileStartsAt: nullable(string()),
   worthwhileStartsOn: string(),
 });
+
 export type JudgingRecords = {
   assumptions: GroupAssumptions;
   debts: ReadonlyArray<StoredDebt>;
   now: string;
   saleTerms: CheckedSaleTerms | null;
-  stored: StoredScenario;
-};
-
-export type PricedRecords = {
-  bidInCents: number;
-  debtLine: CostLine | null;
-  scenario: Scenario;
   stored: StoredScenario;
 };
 
@@ -265,6 +261,13 @@ export type LotJudgment = {
   stageWait: StageWait | null;
   stored: StoredScenario;
   upcomingStage: UpcomingStage | null;
+};
+
+export type PricedRecords = {
+  bidInCents: number;
+  debtLine: CostLine | null;
+  scenario: Scenario;
+  stored: StoredScenario;
 };
 
 type StageJudgment = InferOutput<typeof stageJudgmentSchema>;

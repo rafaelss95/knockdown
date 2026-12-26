@@ -10,7 +10,7 @@ const fieldComponents = {
   [FieldKind.TEXT]: TextField,
 } as const satisfies Record<FieldKind, (props: LimitedFieldProps) => ReactNode>;
 
-export function FormFields<Form extends FormSchema>(props: FormFieldsProps<Form>): ReactNode {
+export function FormFields<T extends FormSchema>(props: FormFieldsProps<T>): ReactNode {
   const texts: Readonly<Partial<Record<string, FieldTexts>>> = props.texts;
   const defaultValues: Readonly<Partial<Record<string, unknown>>> = props.defaultValues ?? {};
   const fields: ReactNode[] = [];
@@ -49,10 +49,10 @@ function SchemaField(props: SchemaFieldProps): ReactNode {
 
 type FieldTexts = { hint?: string | undefined; label: string; placeholder?: string | undefined };
 
-type FormFieldsProps<Form extends FormSchema> = {
-  defaultValues?: Partial<FormValues<Form>> | undefined;
-  form: Form;
-  texts: Record<keyof FormValues<Form>, FieldTexts>;
+type FormFieldsProps<T extends FormSchema> = {
+  defaultValues?: Partial<FormValues<T>> | undefined;
+  form: T;
+  texts: Record<keyof FormValues<T>, FieldTexts>;
 };
 
 type SchemaFieldProps = { defaultValue: string | undefined; field: FormField; texts: FieldTexts };

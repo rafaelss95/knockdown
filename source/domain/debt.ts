@@ -80,12 +80,13 @@ function sellerDebtLikelihood(kind: DebtKind, saleType: SaleType | null): Likeli
   switch (kind) {
     case DebtKind.CONDOMINIUM:
       return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };
+    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY:
+    case DebtKind.FIRE_SAFETY_FEE:
+      return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.SELLER_PAYS };
     case DebtKind.LAUDEMIUM:
       return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.TRANSFER_NEEDS_IT };
     case DebtKind.MUNICIPAL_PROPERTY_TAX:
       return propertyTaxLikelihood(saleType);
-    case DebtKind.CONSTRUCTION_SOCIAL_SECURITY:
-    case DebtKind.FIRE_SAFETY_FEE:
     case DebtKind.OTHER:
       return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.SELLER_PAYS };
   }
@@ -103,11 +104,12 @@ function buyerShareInCents(debt: Debt): number {
 
 function propertyTaxLikelihood(saleType: SaleType | null): LikelihoodEntry {
   switch (saleType) {
-    case SaleType.JUDICIAL:
-      return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.TAX_IN_PRICE };
     case SaleType.DIRECT_SALE:
     case SaleType.EXTRAJUDICIAL:
     case SaleType.ISOLATED_PRODUCTIVE_UNIT:
+      return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };
+    case SaleType.JUDICIAL:
+      return { likelihood: DebtLikelihood.LOW, reason: LikelihoodReason.TAX_IN_PRICE };
     case SaleType.OPEN_BIDDING:
     case null:
       return { likelihood: DebtLikelihood.MEDIUM, reason: LikelihoodReason.FOLLOWS_PROPERTY };

@@ -3,12 +3,13 @@ import type { Person } from '#source/application/stored-records';
 import type { PostalAddress } from '#source/domain/place';
 import { requireGroup } from '#source/application/access';
 import { ValidationError } from '#source/application/validation-error';
+import { digitsOf } from '#source/domain/digits';
 import { normalizedPlaceName } from '#source/domain/lot';
 import { neighborhoodNames } from '#source/domain/neighborhood';
 import { isPostalCode, isStateCode } from '#source/domain/place';
 
 export function postalAddress(ports: Ports, postalCode: string): Promise<PostalAddress | null> {
-  const digits = postalCode.replaceAll(/\D/gu, '');
+  const digits = digitsOf(postalCode);
   if (!isPostalCode(digits)) {
     return Promise.reject(new ValidationError(['postal-code']));
   }

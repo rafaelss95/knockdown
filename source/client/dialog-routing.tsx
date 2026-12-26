@@ -108,11 +108,12 @@ function keepKnownAddress(navigate: Navigate, pathname: string, search: string):
   const routes = parameters.getAll(DIALOG_PARAMETER);
   parameters.delete(DIALOG_PARAMETER);
   for (const route of routes) {
-    if (address.routes.has(route)) {
-      parameters.append(DIALOG_PARAMETER, route);
+    if (!address.routes.has(route)) {
+      continue;
     }
+    parameters.append(DIALOG_PARAMETER, route);
   }
-  const kept = parameters.toString();
+  const kept = String(parameters);
   const next = kept.length === 0 ? '' : `?${kept}`;
   if (next === search) {
     return;
@@ -123,12 +124,12 @@ function keepKnownAddress(navigate: Navigate, pathname: string, search: string):
 export function pageSearch(search: string): string {
   const parameters = new URLSearchParams(search);
   parameters.delete(DIALOG_PARAMETER);
-  const text = parameters.toString();
+  const text = String(parameters);
   return text.length === 0 ? '' : `?${text}`;
 }
 
 export function dialogSearch(route: string): string {
-  return `?${new URLSearchParams([[DIALOG_PARAMETER, route]]).toString()}`;
+  return `?${String(new URLSearchParams([[DIALOG_PARAMETER, route]]))}`;
 }
 
 export function openDialogRoutes(search: string): ReadonlyArray<string> {
@@ -156,7 +157,7 @@ function changeDialogs(
   for (const route of next) {
     parameters.append(DIALOG_PARAMETER, route);
   }
-  const search = parameters.toString();
+  const search = String(parameters);
   navigate(
     {
       hash: location.hash,
