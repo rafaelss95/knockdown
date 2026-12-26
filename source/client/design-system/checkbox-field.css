@@ -1,46 +1,37 @@
-.checkbox {
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-}
-
-.checkbox:focus-visible {
-  outline: 0.125rem solid var(--color-focus);
-  outline-offset: 0.125rem;
-}
-
 .check-field {
   align-items: center;
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-8);
 }
 
 .check-label {
   color: var(--color-text-soft);
   cursor: pointer;
-  font-size: var(--font-size-small);
-  transition: transform var(--motion-press) var(--ease-press);
+  font-size: var(--font-size-11);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-160) var(--ease-press);
+  }
 }
 
 .check-label:active {
   transform: scale(0.98);
 }
 
-.checkbox:active {
-  transform: scale(0.9);
-}
-
-.checkbox[data-checked] {
-  background: var(--color-button);
-  border-color: var(--color-button);
+.checkbox {
+  cursor: pointer;
+  padding: 0;
 }
 
 .checkbox-mark {
   color: var(--color-on-button);
   display: inline-flex;
-  transition:
-    opacity var(--motion-quick) ease-out,
-    transform var(--motion-quick) ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--duration-150) ease-out,
+      transform var(--duration-150) ease-out;
+  }
 }
 
 .checkbox-mark .icon {
@@ -48,15 +39,26 @@
   width: 0.625rem;
 }
 
-.checkbox-mark[data-starting-style],
-.checkbox-mark[data-ending-style] {
+.checkbox-mark[data-ending-style],
+.checkbox-mark[data-starting-style] {
   opacity: 0;
   transform: scale(0.5);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .checkbox-mark,
-  .check-label {
-    transition: none;
-  }
+.checkbox:active {
+  transform: scale(0.9);
+}
+
+.checkbox:focus-visible {
+  outline: 0.125rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+.checkbox:not([data-checked]) {
+  background-color: transparent;
+}
+
+.checkbox[data-checked] {
+  background-color: var(--color-button);
+  border-color: var(--color-button);
 }

@@ -3,7 +3,7 @@ import type { GroupBid } from '#source/contract/shared';
 import { copy } from '#source/client/copy';
 import { Badge } from '#source/client/design-system/badge';
 import { FigureList } from '#source/client/design-system/figure-list';
-import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
+import { CardGrid, MediaCard } from '#source/client/design-system/media-card';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
@@ -32,6 +32,14 @@ function BidCard(props: BidCardProps): ReactNode {
   const terms = bidTermsText(bid);
   return (
     <MediaCard
+      footer={
+        <>
+          <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
+            {registeredText(formatCalendarDate(bid.registeredOn))}
+          </Paragraph>
+          <BidRowActions item={props.item} onChanged={props.onChanged} />
+        </>
+      }
       href={lotPath(opportunity.id)}
       label={opportunity.lot.address}
       photo={{
@@ -57,12 +65,6 @@ function BidCard(props: BidCardProps): ReactNode {
         </Paragraph>
       )}
       <BidFigures item={props.item} />
-      <MediaCardFooter>
-        <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
-          {registeredText(formatCalendarDate(bid.registeredOn))}
-        </Paragraph>
-        <BidRowActions item={props.item} onChanged={props.onChanged} />
-      </MediaCardFooter>
     </MediaCard>
   );
 }

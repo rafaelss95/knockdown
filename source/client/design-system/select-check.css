@@ -1,9 +1,9 @@
 .select-check {
   color: var(--color-button);
   display: inline-flex;
-  padding: 0.25rem;
+  padding: var(--space-4);
   position: relative;
-  z-index: 1;
+  z-index: var(--layer-raised);
 }
 
 .select-check .icon {

@@ -1,26 +1,25 @@
 .account-button {
-  background: transparent;
+  background-color: transparent;
   border: 0;
-  border-radius: var(--radius-avatar);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   display: block;
   padding: 0;
-  transition: background var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
-}
 
-.account-panel {
-  border-radius: var(--radius-control);
-  gap: 0.625rem;
-  padding: 0.75rem;
-  width: 17.5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--duration-150) ease-out,
+      transform var(--duration-160) var(--ease-press);
+  }
 }
 
 .account-button:active {
   transform: scale(0.95);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .account-button {
-    transition: none;
-  }
+.account-panel {
+  border-radius: var(--radius-8);
+  gap: var(--space-10);
+  padding: var(--space-12);
+  width: 17.5rem;
 }

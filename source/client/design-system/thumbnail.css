@@ -1,26 +1,33 @@
+.data-card:hover .thumbnail,
+.sheet-row:hover .thumbnail {
+  @media (hover: hover) {
+    transform: scale(1.12);
+  }
+}
+
 .thumbnail {
   align-items: center;
-  background: var(--color-card);
+  background-color: var(--color-card);
   border: 0.0625rem solid var(--color-line);
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-6);
   box-sizing: border-box;
-  color: var(--color-text-soft);
   display: inline-flex;
   flex: none;
   height: 2rem;
   justify-content: center;
   object-fit: cover;
   pointer-events: none;
-  transition: transform var(--motion-strike) ease-out;
   width: 2.5rem;
-}
 
-.thumbnail[data-state="broken"] {
-  color: var(--color-danger);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thumbnail {
-    transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-200) ease-out;
   }
+}
+
+.thumbnail:not([data-state='broken']) {
+  color: var(--color-text-soft);
+}
+
+.thumbnail[data-state='broken'] {
+  color: var(--color-danger);
 }

@@ -1,20 +1,23 @@
 .cell-meter {
   align-items: center;
   display: flex;
-  gap: 0.1875rem;
+  gap: var(--space-3);
 }
 
-.cell-meter-cells {
-  display: inline-flex;
-  gap: 0.0625rem;
-}
-
-.cell-meter-cell {
-  background: var(--color-control);
+.cell-meter-bar {
   height: 0.5rem;
   width: 0.1875rem;
 }
 
-.cell-meter-cell[data-filled="true"] {
-  background: var(--color-text);
+.cell-meter-bar:not([data-filled='true']) {
+  background-color: var(--color-control);
+}
+
+.cell-meter-bar[data-filled='true'] {
+  background-color: var(--color-text);
+}
+
+.cell-meter-cells {
+  display: inline-flex;
+  gap: var(--space-1);
 }

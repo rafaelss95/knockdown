@@ -9,7 +9,7 @@ export function CellMeter(props: CellMeterProps): ReactNode {
       <span aria-hidden="true" className="cell-meter-cells">
         {props.cells.map((cell, position) => (
           <span
-            className="cell-meter-cell"
+            className="cell-meter-bar"
             data-filled={position < props.filledCount ? 'true' : undefined}
             key={cell}
           />

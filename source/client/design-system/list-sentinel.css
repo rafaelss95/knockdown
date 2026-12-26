@@ -2,8 +2,8 @@
   align-items: center;
   color: var(--color-text-soft);
   display: flex;
-  gap: 0.625rem;
+  gap: var(--space-10);
   justify-content: center;
   min-height: 3.5rem;
-  padding: 1rem 0;
+  padding: var(--space-16) 0;
 }

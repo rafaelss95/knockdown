@@ -3,5 +3,5 @@
 }
 
 .scrub-slider-thumb {
-  background: var(--color-brand);
+  background-color: var(--color-brand);
 }

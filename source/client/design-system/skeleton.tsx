@@ -30,7 +30,9 @@ export function ScreenSkeleton(props: SkeletonShape): ReactNode {
           </div>
         ) : null}
         <div className="page-title">
-          <span className="skeleton-bar" data-size="title" />
+          <span className="skeleton-line">
+            <span className="skeleton-bar" data-size="title" />
+          </span>
         </div>
         {props.hasActions === true ? (
           <div className="page-actions">
@@ -39,13 +41,17 @@ export function ScreenSkeleton(props: SkeletonShape): ReactNode {
         ) : null}
         {props.hasSubtitle === false ? null : (
           <div className="page-subtitle">
-            <span className="skeleton-bar" data-size="line" />
+            <span className="skeleton-line">
+              <span className="skeleton-bar" data-size="line" />
+            </span>
           </div>
         )}
         {props.hasDetails === true ? (
           <div className="page-details skeleton-details">
             <span className="skeleton-bar" data-size="chips" />
-            <span className="skeleton-bar" data-size="line" />
+            <span className="skeleton-line">
+              <span className="skeleton-bar" data-size="line" />
+            </span>
           </div>
         ) : null}
       </div>
@@ -106,10 +112,12 @@ function SkeletonCards(props: SkeletonColumnsProps): ReactNode {
       {props.rows.map((row) => (
         <div className="skeleton-card" key={row}>
           <span className="skeleton-bar" data-size="photo" />
-          {props.columns.map((column) => (
-            <span className="skeleton-bar" key={column} />
-          ))}
-          <span className="skeleton-bar" data-size="footer" />
+          <div className="skeleton-card-body">
+            {props.columns.map((column) => (
+              <span className="skeleton-bar" key={column} />
+            ))}
+            <span className="skeleton-bar" data-size="footer" />
+          </div>
         </div>
       ))}
     </div>

@@ -1,7 +1,7 @@
 :root {
   --accordion-panel-height: auto;
   --anchor-width: auto;
-  --available-height: 100vh;
+  --available-height: 100dvh;
   --collapsible-panel-height: auto;
   --color-amber: light-dark(#a2700f, #d8a44e);
   --color-background: light-dark(#ebede8, #0e1113);
@@ -12,7 +12,7 @@
   --color-control-border: var(--color-muted);
   --color-danger: light-dark(#a8431a, #e08c7c);
   --color-danger-background: light-dark(#faeae2, #2a1917);
-  --color-dialog: light-dark(#ffffff, #23292c);
+  --color-dialog: light-dark(#fff, #23292c);
   --color-divider: light-dark(#c8cdc4, #535d61);
   --color-emphasis: light-dark(#8f600d, #d8a44e);
   --color-focus: light-dark(#a2700f, #7fb8a0);
@@ -21,8 +21,8 @@
   --color-muted: light-dark(#636a69, #929a95);
   --color-neutral-100: light-dark(#eef0eb, #2b3134);
   --color-on-brand: light-dark(#14171a, #171b1d);
-  --color-on-button: #ffffff;
-  --color-on-danger: light-dark(#ffffff, #171b1d);
+  --color-on-button: #fff;
+  --color-on-danger: light-dark(#fff, #171b1d);
   --color-on-tint-danger: light-dark(#973a14, #e69a8c);
   --color-on-tint-neutral: light-dark(#545c5b, #a9b1ad);
   --color-on-tooltip: #c8ccc5;
@@ -34,7 +34,7 @@
   --color-skeleton: light-dark(#e1e5df, #2a3032);
   --color-success: light-dark(#2e6b4c, #6fbf95);
   --color-success-background: light-dark(#e6f1ea, #16241c);
-  --color-surface: light-dark(#ffffff, #1f2427);
+  --color-surface: light-dark(#fff, #1f2427);
   --color-text: light-dark(#14171a, #c8ccc5);
   --color-text-faint: light-dark(#5f6762, #929a95);
   --color-text-soft: light-dark(#646c6b, #9aa29e);
@@ -47,34 +47,96 @@
   --color-warning-text: light-dark(#7a5a14, #d8b87a);
   --drawer-swipe-movement-x: 0rem;
   --drawer-swipe-movement-y: 0rem;
+  --duration-80: 80ms;
+  --duration-150: 150ms;
+  --duration-160: 160ms;
+  --duration-200: 200ms;
+  --duration-240: 240ms;
+  --duration-250: 250ms;
+  --duration-300: 300ms;
+  --duration-400: 400ms;
+  --duration-800: 800ms;
+  --duration-1400: 1400ms;
   --ease-press: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --font-size-body: 0.75rem;
-  --font-size-caption: 0.625rem;
-  --font-size-display: 1.625rem;
-  --font-size-large: 0.9375rem;
-  --font-size-medium: 0.8125rem;
-  --font-size-small: 0.6875rem;
-  --font-size-tiny: 0.5625rem;
-  --font-size-title: 1.25rem;
-  --font-text: "Archivo", system-ui, sans-serif;
-  --height-app-bar: 3.75rem;
-  --inset-sheet-top: var(--height-app-bar);
-  --motion-busy-delay: 300ms;
-  --motion-press: 160ms;
-  --motion-quick: 150ms;
-  --motion-reveal: 200ms;
-  --motion-strike: 200ms;
-  --motion-strike-delay: 240ms;
-  --radius-avatar: 99rem;
-  --radius-button: 0.5rem;
-  --radius-card: 0.625rem;
-  --radius-chip: 0.375rem;
-  --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
-  --space-card-gap: 1rem;
-  --space-gutter: 1.75rem;
-  --space-panel: 0.875rem;
-  --space-section: 1rem;
+  --font-size-9: 0.5625rem;
+  --font-size-10: 0.625rem;
+  --font-size-11: 0.6875rem;
+  --font-size-12: 0.75rem;
+  --font-size-13: 0.8125rem;
+  --font-size-15: 0.9375rem;
+  --font-size-20: 1.25rem;
+  --font-size-26: 1.625rem;
+  --font-text: 'Archivo', system-ui, sans-serif;
+  --layer-alert-backdrop: 51;
+  --layer-app-bar: 20;
+  --layer-backdrop: 50;
+  --layer-behind: -1;
+  --layer-dialog: 51;
+  --layer-dialog-menu: 52;
+  --layer-dragged-card: 20;
+  --layer-menu: 25;
+  --layer-page-bar: 10;
+  --layer-page-header: 10;
+  --layer-raised: 1;
+  --layer-reveal: 5;
+  --layer-select-positioner: 60;
+  --layer-skip-link: 30;
+  --layer-stretched-checkbox: 2;
+  --layer-stretched-checkbox-box: 3;
+  --layer-toast-front: 10;
+  --layer-toast-viewport: 40;
+  --layer-tooltip-positioner: 60;
+  --letter-spacing-tight: -0.027em;
+  --letter-spacing-tighter: -0.031em;
+  --letter-spacing-wide: 0.089em;
+  --letter-spacing-wider: 0.1em;
+  --letter-spacing-widest: 0.111em;
+  --line-height-loose: 1.5;
+  --line-height-looser: 1.55;
+  --line-height-normal: 1.4;
+  --line-height-relaxed: 1.45;
+  --line-height-snug: 1.3;
+  --line-height-tight: 1.25;
+  --line-height-tighter: 1.2;
+  --line-height-tightest: 1.15;
+  --radius-2: 0.125rem;
+  --radius-3: 0.1875rem;
+  --radius-4: 0.25rem;
+  --radius-5: 0.3125rem;
+  --radius-6: 0.375rem;
+  --radius-8: 0.5rem;
+  --radius-10: 0.625rem;
+  --radius-12: 0.75rem;
+  --radius-16: 1rem;
+  --radius-18: 1.125rem;
+  --radius-20: 1.25rem;
+  --radius-22: 1.375rem;
+  --radius-28: 1.75rem;
+  --radius-pill: 99rem;
+  --space-1: 0.0625rem;
+  --space-2: 0.125rem;
+  --space-3: 0.1875rem;
+  --space-4: 0.25rem;
+  --space-5: 0.3125rem;
+  --space-6: 0.375rem;
+  --space-7: 0.4375rem;
+  --space-8: 0.5rem;
+  --space-9: 0.5625rem;
+  --space-10: 0.625rem;
+  --space-11: 0.6875rem;
+  --space-12: 0.75rem;
+  --space-14: 0.875rem;
+  --space-16: 1rem;
+  --space-18: 1.125rem;
+  --space-20: 1.25rem;
+  --space-22: 1.375rem;
+  --space-24: 1.5rem;
+  --space-28: 1.75rem;
+  --space-32: 2rem;
+  --space-36: 2.25rem;
+  --space-40: 2.5rem;
+  --space-44: 2.75rem;
+  --space-80: 5rem;
   --toast-frontmost-height: 0rem;
   --toast-height: 0rem;
   --toast-index: 0;
@@ -84,27 +146,47 @@
   --toast-timeout: 5s;
   --transform-origin: top;
   --transition-control:
-    background var(--motion-quick) ease-out, border-color var(--motion-quick) ease-out,
-    transform var(--motion-press) var(--ease-press);
-  color-scheme: light;
-}
+    background-color var(--duration-150) ease-out,
+    border-color var(--duration-150) ease-out,
+    transform var(--duration-160) var(--ease-press);
 
-@media screen {
-  :root[data-theme="dark"] {
-    color-scheme: dark;
+  @media (--above-small-screen) {
+    --height-app-bar: 3.75rem;
+    --inset-sheet-top: var(--height-app-bar);
+    --space-gutter: 1.75rem;
   }
-}
 
-@media screen and (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    color-scheme: dark;
-  }
-}
-
-@media (--small-screen) {
-  :root {
+  @media (--small-screen) {
     --height-app-bar: 3.25rem;
     --inset-sheet-top: 0rem;
     --space-gutter: 1.25rem;
+  }
+}
+
+:root[data-theme='dark'] {
+  @media print {
+    color-scheme: light;
+  }
+
+  @media screen {
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='system'] {
+  @media (prefers-color-scheme: light) {
+    color-scheme: light;
+  }
+
+  @media print and (prefers-color-scheme: dark) {
+    color-scheme: light;
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    color-scheme: dark;
   }
 }

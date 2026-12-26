@@ -1,37 +1,35 @@
 .reveal {
-  margin-top: calc(-1 * var(--space-section));
   pointer-events: none;
   position: sticky;
-  top: calc(0.75rem - var(--space-section));
-  z-index: 5;
-}
-
-.reveal:not(:has(.reveal-panel)) {
-  display: none;
-}
-
-.reveal-panel {
-  height: var(--collapsible-panel-height);
-  transition: height var(--motion-reveal) ease-out, opacity var(--motion-reveal) ease-out, transform var(--motion-reveal) ease-out;
-}
-
-.reveal-panel[data-starting-style],
-.reveal-panel[data-ending-style] {
-  height: 0;
-  opacity: 0;
-  transform: translateY(-0.5rem);
+  top: 0.75rem;
+  z-index: var(--layer-reveal);
 }
 
 .reveal-body {
-  padding-top: var(--space-section);
+  padding-bottom: var(--space-16);
 }
 
 .reveal-content {
   pointer-events: auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal-panel {
-    transition: none;
+.reveal-panel {
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      height var(--duration-200) ease-out,
+      opacity var(--duration-200) ease-out,
+      transform var(--duration-200) ease-out;
   }
 }
+
+.reveal-panel:not([data-ending-style], [data-starting-style]) {
+  height: var(--collapsible-panel-height);
+}
+
+.reveal-panel[data-ending-style],
+.reveal-panel[data-starting-style] {
+  height: 0;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+

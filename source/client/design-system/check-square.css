@@ -1,18 +1,15 @@
 .check-square {
   align-items: center;
   border: 0.0625rem solid var(--color-control);
-  border-radius: 0.1875rem;
+  border-radius: var(--radius-3);
   box-sizing: border-box;
   display: inline-flex;
   flex: none;
   height: 0.875rem;
   justify-content: center;
-  transition: var(--transition-control);
   width: 0.875rem;
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .check-square {
-    transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: var(--transition-control);
   }
 }

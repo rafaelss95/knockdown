@@ -1,48 +1,56 @@
 .row-trigger {
   align-items: center;
-  background: transparent;
   border: 0;
   border-bottom: 0.0625rem solid var(--color-line);
   color: var(--color-text);
   cursor: pointer;
   display: flex;
-  gap: 0.5rem;
-  padding: 0.4375rem 0.25rem;
-  text-align: left;
-  transition: background var(--motion-quick) ease-out, transform var(--motion-press) var(--ease-press);
+  gap: var(--space-8);
+  padding: var(--space-7) var(--space-4);
+  text-align: start;
   width: 100%;
-}
 
-.row-trigger:hover {
-  background: var(--color-neutral-100);
-}
-
-.row-trigger:active {
-  transform: scale(0.995);
-}
-
-.row-trigger-title > .badge {
-  align-self: flex-start;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--duration-150) ease-out,
+      transform var(--duration-160) var(--ease-press);
+  }
 }
 
 .row-trigger-title {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.0625rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
+.row-trigger-title > .badge {
+  align-self: start;
+}
+
 .row-trigger-value {
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-11);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   min-width: 6.875rem;
-  text-align: right;
+  text-align: end;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .row-trigger {
-    transition: none;
+.row-trigger:active {
+  transform: scale(0.995);
+}
+
+.row-trigger:hover {
+  @media (hover: hover) {
+    background-color: var(--color-neutral-100);
   }
+
+  @media (hover: none) {
+    background-color: transparent;
+  }
+}
+
+.row-trigger:not(:hover) {
+  background-color: transparent;
 }

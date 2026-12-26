@@ -11,6 +11,7 @@ import { copy } from '#source/client/copy';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
 import { useLatestCallback } from '#source/client/design-system/latest-callback';
+import { Space, Stack } from '#source/client/design-system/layout';
 import { SearchBox } from '#source/client/design-system/search-box';
 import { ListView } from '#source/client/design-system/view-preference';
 import { pageSearch } from '#source/client/dialog-routing';
@@ -49,29 +50,33 @@ export function LotsBoard(props: LotsBoardProps): ReactNode {
         onSelectingChange={changeSelecting}
         view={view}
       />
-      <SelectionActions
-        allChoice={allChoiceFor(shownView, list.items, chosenItems, setChosenIds)}
-        chosenItems={chosenItems}
-        isRestoring={actions.isRestoring}
-        isShown={isSelecting}
-        onAction={(action) => {
-          actions.start({ action, items: chosenItems, onDone: finish });
-        }}
-        onClear={clearChoice}
-        statuses={filter.statuses}
-      />
-      {actions.feedback}
-      <LotResults
-        filter={filter}
-        hasItems={page.items.length > 0}
-        isRefreshing={props.isRefreshing}
-        isSelecting={isSelecting}
-        list={list}
-        listPath={(query) => groupLotsPath(groupId, query)}
-        onAction={startOnLot}
-        selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
-        view={shownView}
-      />
+      <Stack gap={Space.NONE}>
+        <SelectionActions
+          allChoice={allChoiceFor(shownView, list.items, chosenItems, setChosenIds)}
+          chosenItems={chosenItems}
+          isRestoring={actions.isRestoring}
+          isShown={isSelecting}
+          onAction={(action) => {
+            actions.start({ action, items: chosenItems, onDone: finish });
+          }}
+          onClear={clearChoice}
+          statuses={filter.statuses}
+        />
+        <Stack gap={Space.XLARGE}>
+          {actions.feedback}
+          <LotResults
+            filter={filter}
+            hasItems={page.items.length > 0}
+            isRefreshing={props.isRefreshing}
+            isSelecting={isSelecting}
+            list={list}
+            listPath={(query) => groupLotsPath(groupId, query)}
+            onAction={startOnLot}
+            selection={{ chosenIds: shownChoice, onChange: setChosenIds }}
+            view={shownView}
+          />
+        </Stack>
+      </Stack>
     </>
   );
 }

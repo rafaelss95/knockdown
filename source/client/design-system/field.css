@@ -1,52 +1,52 @@
+.disabled-control {
+  --control-background: var(--color-neutral-100);
+  --control-text: var(--color-text-soft);
+  cursor: not-allowed;
+  display: flex;
+  flex-direction: column;
+}
+
+.disabled-control .field-control,
+.disabled-control .select-trigger {
+  pointer-events: none;
+}
+
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-4);
 }
 
-.field [aria-invalid="true"] {
+.field [aria-invalid='true'] {
   border-color: var(--color-danger);
-}
-
-.field-label {
-  color: var(--color-text-soft);
-  font-size: var(--font-size-small);
-}
-
-.field-control {
-  background: var(--color-surface);
-  border: 0.0625rem solid var(--color-control-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-  max-width: 100%;
-  min-height: 2.25rem;
-  min-width: 0;
-  padding: 0.5rem 0.625rem;
-  transition: border-color var(--motion-quick) ease-out;
-  width: 100%;
-}
-
-.field-control[type="date"],
-.field-control[type="time"] {
-  appearance: none;
-  display: flex;
-  height: 2.25rem;
-  line-height: normal;
 }
 
 .field-area {
   min-height: 4.5rem;
-  padding: 0.5rem 0.75rem;
-  resize: vertical;
+  padding: var(--space-8) var(--space-12);
+
+  @supports (resize: vertical) {
+    resize: vertical;
+  }
+}
+
+.field-control {
+  background-color: var(--control-background, var(--color-surface));
+  border: 0.0625rem solid var(--color-control-border);
+  border-radius: var(--radius-8);
+  color: var(--control-text, var(--color-text));
+  font-size: var(--font-size-12);
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color var(--duration-150) ease-out;
+  }
 }
 
 .field-control::placeholder {
   color: var(--color-text-faint);
-}
-
-.field-control:hover {
-  border-color: var(--color-text-soft);
 }
 
 .field-control:focus-visible {
@@ -55,32 +55,37 @@
   outline-offset: -0.125rem;
 }
 
+.field-control:hover:not(:focus-visible) {
+  @media (hover: hover) {
+    border-color: var(--color-text-soft);
+  }
+}
+
+.field-control:not(.field-area) {
+  min-height: 2.25rem;
+  padding: var(--space-8) var(--space-10);
+}
+
+.field-control[type='date'],
+.field-control[type='time'] {
+  appearance: none;
+  display: flex;
+  height: 2.25rem;
+  line-height: normal;
+}
+
 .field-hint {
   color: var(--color-text-faint);
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-11);
+}
+
+.field-label {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-11);
 }
 
 .field-value {
   color: var(--color-text);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-12);
   font-weight: 600;
-}
-
-.disabled-control {
-  cursor: not-allowed;
-  display: flex;
-  flex-direction: column;
-}
-
-.disabled-control .field-control,
-.disabled-control .select-trigger {
-  background: var(--color-neutral-100);
-  color: var(--color-text-soft);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .field-control {
-    transition: none;
-  }
 }

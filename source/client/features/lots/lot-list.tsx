@@ -22,7 +22,7 @@ import {
   Space,
   Stack,
 } from '#source/client/design-system/layout';
-import { CardGrid, MediaCard, MediaCardFooter } from '#source/client/design-system/media-card';
+import { CardGrid, MediaCard } from '#source/client/design-system/media-card';
 import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
@@ -221,6 +221,14 @@ function LotCardContent(props: LotCardProps): ReactNode {
   return (
     <MediaCard
       chip={analysis.upcomingStage == null ? null : stageLabel(analysis.upcomingStage.stageNumber)}
+      footer={
+        <>
+          <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
+            {copy.common.notesPrefix} {notesText(props.item)}
+          </Paragraph>
+          <CardAction isSelecting={props.isSelecting} item={props.item} onAction={props.onAction} />
+        </>
+      }
       href={lotPath(opportunity.id)}
       label={lotHeadline(lot)}
       photo={{
@@ -245,12 +253,6 @@ function LotCardContent(props: LotCardProps): ReactNode {
         sourceIdentifier={lot.sourceIdentifier}
       />
       <CardFacts item={props.item} />
-      <MediaCardFooter>
-        <Paragraph size={TextSize.SMALL} tone={Emphasis.FAINT}>
-          {copy.common.notesPrefix} {notesText(props.item)}
-        </Paragraph>
-        <CardAction isSelecting={props.isSelecting} item={props.item} onAction={props.onAction} />
-      </MediaCardFooter>
     </MediaCard>
   );
 }
