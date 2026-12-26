@@ -25,9 +25,7 @@ import {
 
 const PARTNER_CONTRIBUTION_IN_CENTS = 2_500_000;
 const PROPORTIONAL_CEILING_IN_CENTS = 8_642_589;
-const POCKET_CEILING_IN_CENTS = 9_000_000;
 const PROPORTIONAL_POCKET_CEILING_IN_CENTS = 12_000_000;
-const POCKET_BID_LIMIT_IN_CENTS = 5_642_589;
 const WHOLE_SHARE_IN_BASIS_POINTS = 10_000;
 
 test('keeps one bidder and lets the group switch the share mode', async () => {
@@ -267,8 +265,8 @@ test('simulates another share mode or member count and keeps the saved deal', as
     typedSharesInBasisPoints: [],
   });
   expect(equal.plan).toMatchObject({
-    pocketBidLimitInCents: POCKET_BID_LIMIT_IN_CENTS,
-    pocketCeilingInCents: POCKET_CEILING_IN_CENTS,
+    pocketBidLimitInCents: 5_642_589,
+    pocketCeilingInCents: 9_000_000,
   });
   const proportional = await simulateGroup(ports, first, opportunity.id, {
     contributionsInCents,

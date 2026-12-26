@@ -4,7 +4,6 @@ import { writeTree } from '#tests/temporary-files';
 
 const BYTES_PER_KILOBYTE = 1024;
 const HALF_FIRST_SCRIPT_CHARACTER_COUNT = 60_000;
-const HEADER_RULE_LIMIT = 100;
 const LARGE_IN_BYTES = 307_200;
 const OVER_BUDGET_COUNT = 5;
 const ENTRY_NEAR_BUDGET_CHARACTER_COUNT = 111_500;
@@ -117,7 +116,7 @@ test('keeps a cache rule for each first file and none for a file that may be mis
   const crowded = await bundleProblems(
     writeTree({
       ...files,
-      _headers: `${HEADERS}${Array.from({ length: HEADER_RULE_LIMIT }, (_item, index) => `/page-${String(index)}\n`).join('')}`,
+      _headers: `${HEADERS}${Array.from({ length: 100 }, (_item, index) => `/page-${String(index)}\n`).join('')}`,
     }),
   );
   expect(crowded).toHaveLength(1);

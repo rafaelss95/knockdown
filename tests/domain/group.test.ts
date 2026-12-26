@@ -28,7 +28,6 @@ const HUGE_CONTRIBUTION_IN_CENTS = 100_000_000;
 const HALF_SHARE_IN_BASIS_POINTS = 5000;
 const THIRD_OF_TYPED_SHARES_IN_BASIS_POINTS = 3000;
 const FIFTH_SHARE_IN_BASIS_POINTS = 2000;
-const UNREACHABLE_TARGET_IN_CENTS = 20_000_000;
 const LARGER_THIRD_IN_BASIS_POINTS = 3334;
 const SMALLER_THIRD_IN_BASIS_POINTS = 3333;
 const LAST_REFERENCE_MEMBER_INDEX = 2;
@@ -113,7 +112,7 @@ test('says which limit binds the group ceiling', () => {
     THIRD_CONTRIBUTION_IN_CENTS,
     LARGE_CONTRIBUTION_IN_CENTS,
   ]);
-  const unreachable = referenceScenario({ targetProfitInCents: UNREACHABLE_TARGET_IN_CENTS });
+  const unreachable = referenceScenario({ targetProfitInCents: 20_000_000 });
   expect({
     both: groupPlan(referenceScenario(), REFERENCE_BID_IN_CENTS, matching, ShareMode.EQUAL)
       ?.bindingLimit,

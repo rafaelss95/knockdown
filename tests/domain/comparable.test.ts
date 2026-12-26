@@ -11,7 +11,6 @@ import {
 const HIGH_PRICE_IN_CENTS = 36_000_000;
 const MIDDLE_PRICE_IN_CENTS = 30_000_000;
 const LOW_PRICE_IN_CENTS = 24_000_000;
-const SUGGESTED_PRICE_IN_CENTS = 22_500_000;
 const MIDDLE_PER_SQUARE_METER_IN_CENTS = 500_000;
 const AREA_IN_SQUARE_DECIMETERS = 6000;
 const LOT_AREA_IN_SQUARE_DECIMETERS = 5000;
@@ -52,7 +51,7 @@ test('takes the median price per square meter and discounts the negotiation', ()
     lowestPerSquareMeterInCents: 400_000,
     medianPerSquareMeterInCents: MIDDLE_PER_SQUARE_METER_IN_CENTS,
     negotiationDiscountInBasisPoints: 1000,
-    suggestedSalePriceInCents: SUGGESTED_PRICE_IN_CENTS,
+    suggestedSalePriceInCents: 22_500_000,
   });
   const even = comparableSummary(
     [listing(MIDDLE_PRICE_IN_CENTS), listing(LOW_PRICE_IN_CENTS)],

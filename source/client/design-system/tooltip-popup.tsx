@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import '#source/client/design-system/tooltip.css';
 
-const OFFSET_IN_PIXELS = 6;
-
 export function TooltipPopup(props: TooltipPopupProps): ReactNode {
   return (
     <BaseTooltip.Root
@@ -15,11 +13,7 @@ export function TooltipPopup(props: TooltipPopupProps): ReactNode {
       open={props.isOpen}
     >
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner
-          anchor={props.anchor}
-          className="tooltip-positioner"
-          sideOffset={OFFSET_IN_PIXELS}
-        >
+        <BaseTooltip.Positioner anchor={props.anchor} className="tooltip-positioner" sideOffset={6}>
           <BaseTooltip.Popup
             className="tooltip"
             onPointerEnter={props.onPointerEnter}

@@ -11,7 +11,6 @@ import {
 import { sampleLot } from '#tests/support/ports';
 import { required } from '#tests/support/required';
 
-const AREA_IN_SQUARE_DECIMETERS = 5000;
 const FIRST_APPRAISAL_IN_CENTS = 10_000_000;
 const SECOND_APPRAISAL_IN_CENTS = 12_500_000;
 const THIRD_APPRAISAL_IN_CENTS = 15_000_000;
@@ -19,11 +18,7 @@ const HIGH_APPRAISAL_IN_CENTS = 20_000_000;
 const MINIMUM_LOT_COUNT = 3;
 
 function lot(appraisalValueInCents: number, neighborhood = 'Jasmim'): ReturnType<typeof sampleLot> {
-  return sampleLot({
-    appraisalValueInCents,
-    neighborhood,
-    privateAreaInSquareDecimeters: AREA_IN_SQUARE_DECIMETERS,
-  });
+  return sampleLot({ appraisalValueInCents, neighborhood, privateAreaInSquareDecimeters: 5000 });
 }
 
 test('divides the appraisal value by the area in square meters', () => {

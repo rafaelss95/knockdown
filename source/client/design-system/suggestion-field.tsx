@@ -6,9 +6,6 @@ import { TextInput } from '#source/client/design-system/text-input';
 import '#source/client/design-system/field.css';
 import '#source/client/design-system/select.css';
 
-const MAXIMUM_SHOWN_COUNT = 6;
-const LIST_OFFSET_IN_PIXELS = 4;
-
 export function SuggestionField(props: SuggestionFieldProps): ReactNode {
   const { suggestions, suggestionsLabel, ...field } = props;
   if (field.disabledReason != null) {
@@ -20,7 +17,7 @@ export function SuggestionField(props: SuggestionFieldProps): ReactNode {
       <Autocomplete.Root
         filter={isSuggested}
         items={suggestions}
-        limit={MAXIMUM_SHOWN_COUNT}
+        limit={6}
         onValueChange={(next) => {
           props.onChange(next);
         }}
@@ -29,7 +26,7 @@ export function SuggestionField(props: SuggestionFieldProps): ReactNode {
       >
         <Autocomplete.Input autoComplete="off" className="field-control" />
         <Autocomplete.Portal>
-          <Autocomplete.Positioner className="select-positioner" sideOffset={LIST_OFFSET_IN_PIXELS}>
+          <Autocomplete.Positioner className="select-positioner" sideOffset={4}>
             <Autocomplete.Popup className="select-list">
               <Autocomplete.List aria-label={suggestionsLabel}>
                 {(suggestion: string) => (

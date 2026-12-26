@@ -16,7 +16,6 @@ const TWENTY_ONE_PERCENT = 2100;
 const TEN_PERCENT = 1000;
 const WHOLE = 10_000;
 const RISKY_BID_IN_CENTS = 9_000_000;
-const PESSIMISTIC_LOSS_IN_CENTS = -207_411;
 
 test('shows the optimistic, likely, and pessimistic cases of the reference example', () => {
   expect(scenarioCases(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual([
@@ -76,10 +75,7 @@ test('compounds the return into a yearly rate', () => {
 
 test('calls a worthwhile lot that loses money in the pessimistic case a risk to weigh', () => {
   const judgment = judgeLot(referenceScenario(), RISKY_BID_IN_CENTS, 0);
-  expect(judgment).toMatchObject({
-    pessimisticProfitInCents: PESSIMISTIC_LOSS_IN_CENTS,
-    verdict: Verdict.AT_RISK,
-  });
+  expect(judgment).toMatchObject({ pessimisticProfitInCents: -207_411, verdict: Verdict.AT_RISK });
   expect(judgment.isPessimisticLoss).toBe(true);
   expect(judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, 0).isPessimisticLoss).toBe(false);
 });

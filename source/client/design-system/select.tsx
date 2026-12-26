@@ -8,8 +8,6 @@ import '#source/client/design-system/count-badge.css';
 import '#source/client/design-system/select.css';
 import '#source/client/design-system/select-check.css';
 
-const LIST_OFFSET_IN_PIXELS = 6;
-
 export enum SelectLook {
   CHIP = 'chip',
   FIELD = 'field',
@@ -121,7 +119,7 @@ function SelectList(props: SelectListProps): ReactNode {
       <BaseSelect.Positioner
         alignItemWithTrigger={false}
         className="select-positioner"
-        sideOffset={LIST_OFFSET_IN_PIXELS}
+        sideOffset={6}
       >
         <BaseSelect.Popup className="select-list">
           {props.options.map((option) => (

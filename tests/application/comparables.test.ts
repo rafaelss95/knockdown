@@ -20,7 +20,6 @@ const MIDDLE_PRICE_IN_CENTS = 30_000_000;
 const LOW_PRICE_IN_CENTS = 24_000_000;
 const SUGGESTED_PRICE_IN_CENTS = 22_500_000;
 const LOT_AREA_IN_SQUARE_DECIMETERS = 5000;
-const LISTING_AREA_IN_SQUARE_DECIMETERS = 6000;
 const FEED_LENGTH = 10;
 const LISTING_COUNT = 3;
 
@@ -35,7 +34,7 @@ async function lotWithArea(area: number | null): Promise<LotSetup> {
 
 function listing(priceInCents: number): Parameters<typeof addComparable>[3] {
   return {
-    areaInSquareDecimeters: LISTING_AREA_IN_SQUARE_DECIMETERS,
+    areaInSquareDecimeters: 6000,
     link: ' https://www.olx.com.br/anuncio/1 ',
     observedOn: '2026-12-09',
     priceInCents,

@@ -40,8 +40,6 @@ import { bindingLabel, groupProblemLabel } from '#source/client/texts/group-labe
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { ShareMode } from '#source/domain/group';
 
-const EXTRA_ROW_COUNT = 2;
-
 export function SimulationTool(props: SimulationToolProps): ReactNode {
   const { lot } = props;
   const [simulated, setSimulated] = useState<GroupSimulationView | null>(null);
@@ -177,7 +175,7 @@ function simulationRows(lot: LotPageView): ReadonlyArray<SimulationRow> {
       key: member.personId,
       share: basisPointsToField(member.typedShareInBasisPoints),
     })),
-    ...Array.from({ length: EXTRA_ROW_COUNT }, (_item, index) => ({
+    ...Array.from({ length: 2 }, (_item, index) => ({
       contribution: '',
       key: `extra-${String(index)}`,
       share: '',

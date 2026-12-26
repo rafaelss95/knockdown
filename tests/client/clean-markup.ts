@@ -1,7 +1,4 @@
-import { classProblems } from '#source/checks/class-rules';
-import { hrefProblems } from '#source/checks/href-rules';
-import { pageIdentifierProblems } from '#source/checks/identifier-rules';
-import { labelProblems } from '#source/checks/label-rules';
+import { renderedMarkupProblems } from '#source/checks/rendered-markup';
 
 const openingTag = /<[a-z][^<>]*>/gu;
 const libraryMarker =
@@ -16,15 +13,7 @@ const libraryCloseButton =
   /<span role="button" aria-label="Dismiss" style="clip-path: inset\(50%\);[^"]*">(?=<\/span>)/gu;
 
 export function markupProblems(markup: string): ReadonlyArray<string> {
-  const authored = authoredMarkup(markup);
-  const inlineStyles = /\sstyle="/u.test(authored) ? ['page.html has an inline style'] : [];
-  return [
-    inlineStyles,
-    hrefProblems('page.html', authored),
-    classProblems('page.html', authored),
-    labelProblems('page.html', authored),
-    pageIdentifierProblems('page.html', authored),
-  ].flat();
+  return renderedMarkupProblems(authoredMarkup(markup));
 }
 
 function authoredMarkup(markup: string): string {

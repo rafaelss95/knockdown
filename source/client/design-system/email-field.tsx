@@ -3,11 +3,10 @@ import type { FieldProps, InputFormat } from '#source/client/design-system/text-
 import { keptText } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_EMAIL_LENGTH = 254;
 const emailFormat: InputFormat = {
   clean: keptText,
   inputMode: 'email',
-  maximumLength: MAXIMUM_EMAIL_LENGTH,
+  maximumLength: 254,
   type: 'email',
 };
 

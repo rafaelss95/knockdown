@@ -3,11 +3,10 @@ import type { FieldProps, InputFormat } from '#source/client/design-system/text-
 import { digitsOnly } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_NUMBER_LENGTH = 12;
 const numberFormat: InputFormat = {
   clean: digitsOnly,
   inputMode: 'numeric',
-  maximumLength: MAXIMUM_NUMBER_LENGTH,
+  maximumLength: 12,
   type: 'text',
 };
 

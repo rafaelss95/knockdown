@@ -7,8 +7,6 @@ import '#source/client/design-system/avatar-menu.css';
 import '#source/client/design-system/menu.css';
 import { openingFocus } from '#source/client/design-system/opening-focus';
 
-const POPUP_OFFSET_IN_PIXELS = 8;
-
 export function AvatarMenu(props: AvatarMenuProps): ReactNode {
   const popupReference = useRef<HTMLDivElement>(null);
   return (
@@ -20,11 +18,7 @@ export function AvatarMenu(props: AvatarMenuProps): ReactNode {
         <Avatar isDecorative size={AvatarSize.MEDIUM} text={props.avatarText} />
       </Popover.Trigger>
       <Popover.Portal keepMounted>
-        <Popover.Positioner
-          align="end"
-          className="menu-positioner"
-          sideOffset={POPUP_OFFSET_IN_PIXELS}
-        >
+        <Popover.Positioner align="end" className="menu-positioner" sideOffset={8}>
           <Popover.Popup
             className="account-panel menu-panel"
             initialFocus={(interaction) => openingFocus(popupReference.current, interaction)}

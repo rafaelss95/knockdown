@@ -4,9 +4,7 @@ import { EvidenceClass } from '#source/domain/evidence';
 import { pilotMetrics } from '#source/domain/pilot-metrics';
 
 const HALF_IN_BASIS_POINTS = 5000;
-const MEDIAN_HOURS = 60;
 const CEILING_IN_CENTS = 9000;
-const ABOVE_CEILING_IN_CENTS = 10_000;
 const BELOW_CEILING_IN_CENTS = 5000;
 
 function evidence(evidenceClass: EvidenceClass): Evidence {
@@ -16,7 +14,7 @@ function evidence(evidenceClass: EvidenceClass): Evidence {
 test('measures triage speed, decision time, confirmed inputs, and bids above the ceiling', () => {
   const metrics = pilotMetrics({
     bids: [
-      { amountInCents: ABOVE_CEILING_IN_CENTS, ceilingInCents: CEILING_IN_CENTS },
+      { amountInCents: 10_000, ceilingInCents: CEILING_IN_CENTS },
       { amountInCents: BELOW_CEILING_IN_CENTS, ceilingInCents: CEILING_IN_CENTS },
       { amountInCents: BELOW_CEILING_IN_CENTS, ceilingInCents: null },
     ],
@@ -40,7 +38,7 @@ test('measures triage speed, decision time, confirmed inputs, and bids above the
   expect(metrics).toStrictEqual({
     bidsAboveCeilingCount: 1,
     confirmedInputShareInBasisPoints: HALF_IN_BASIS_POINTS,
-    medianDecisionHours: MEDIAN_HOURS,
+    medianDecisionHours: 60,
     quickTriageShareInBasisPoints: HALF_IN_BASIS_POINTS,
     weeklyTriageCounts: [
       { count: 0, weekStart: '2026-11-16' },

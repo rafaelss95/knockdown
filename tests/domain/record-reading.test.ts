@@ -17,12 +17,10 @@ import {
 import { Verdict, withRisk } from '#source/domain/verdict';
 
 const NOW = '2026-12-09T12:00:00.000Z';
-const APPRAISAL_IN_CENTS = 20_000_000;
-const LOW_BID_IN_CENTS = 9_000_000;
 const FAIR_BID_IN_CENTS = 12_000_000;
 const blockingFlags = new Set([RecordFlag.ADVERSE_POSSESSION, RecordFlag.MORTGAGE]);
 const judicial = {
-  appraisalValueInCents: APPRAISAL_IN_CENTS,
+  appraisalValueInCents: 20_000_000,
   bidInCents: FAIR_BID_IN_CENTS,
   now: NOW,
   saleType: SaleType.JUDICIAL,
@@ -61,7 +59,7 @@ test('warns and notes the other findings of the record and the notice', () => {
       flags: Object.values(RecordFlag).filter((flag) => !blockingFlags.has(flag)),
       noticeKind: NoticeKind.OTHER_DEBTS_TO_BUYER,
     },
-    { ...judicial, bidInCents: LOW_BID_IN_CENTS },
+    { ...judicial, bidInCents: 9_000_000 },
   );
   expect(alerts.map((entry) => entry.alert)).toStrictEqual([
     RecordAlert.ATTACHMENTS,

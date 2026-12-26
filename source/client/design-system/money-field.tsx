@@ -4,11 +4,10 @@ import { designText } from '#source/client/design-system/design-text';
 import { groupedDecimal } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_MONEY_LENGTH = 16;
 const moneyFormat: InputFormat = {
   clean: groupedDecimal,
   inputMode: 'decimal',
-  maximumLength: MAXIMUM_MONEY_LENGTH,
+  maximumLength: 16,
   type: 'text',
 };
 

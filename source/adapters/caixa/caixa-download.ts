@@ -5,7 +5,6 @@ import { decodeListFile } from '#source/contract/list-import';
 
 const HEAD_BYTE_COUNT = 4096;
 const PROBE_TIMEOUT_IN_MILLISECONDS = 10_000;
-const UNANSWERED_STATUS = 0;
 
 export function caixaListProbe(fetcher: typeof fetch): ListProbe {
   return {
@@ -21,7 +20,7 @@ export function caixaListProbe(fetcher: typeof fetch): ListProbe {
         const head = decodeListFile(await headOf(response.body));
         return { httpStatus: response.status, isAvailable: hasCaixaHeader(head) };
       } catch {
-        return { httpStatus: UNANSWERED_STATUS, isAvailable: false };
+        return { httpStatus: 0, isAvailable: false };
       }
     },
   };

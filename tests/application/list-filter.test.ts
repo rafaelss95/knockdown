@@ -22,13 +22,10 @@ import { nearbyCity, sampleCity, sampleNeighborhood } from '#tests/support/fake'
 import { importLots, partnerGroup } from '#tests/support/lot-setup';
 import { sampleLot } from '#tests/support/ports';
 
-const LONG_LIST_COUNT = 120;
 const LOTS_PER_PAGE = 50;
 const LAST_PAGE_NUMBER = 3;
 const LATER_DAY_COUNT = 9;
 const LAND_AREA_IN_SQUARE_DECIMETERS = 25_000;
-const SMALL_AREA_IN_SQUARE_DECIMETERS = 1000;
-const MIDDLE_DISCOUNT = 3000;
 const LOW_RETURN = 800;
 const HIGH_RETURN = 2500;
 const LOW_DISCOUNT = 2000;
@@ -158,13 +155,8 @@ test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms
   expect(filtered({ minimumAreaInSquareDecimeters: LAND_AREA_IN_SQUARE_DECIMETERS })).toStrictEqual(
     ['land'],
   );
-  expect(
-    filtered({ maximumAreaInSquareDecimeters: SMALL_AREA_IN_SQUARE_DECIMETERS }),
-  ).toStrictEqual([]);
-  expect(filtered({ minimumDiscountInBasisPoints: MIDDLE_DISCOUNT })).toStrictEqual([
-    'apartment',
-    'land',
-  ]);
+  expect(filtered({ maximumAreaInSquareDecimeters: 1000 })).toStrictEqual([]);
+  expect(filtered({ minimumDiscountInBasisPoints: 3000 })).toStrictEqual(['apartment', 'land']);
   expect(filtered({ minimumBedroomCount: 3 })).toStrictEqual(['house']);
   expect(filtered({ isUnknownKept: true, minimumBedroomCount: 3 })).toStrictEqual([
     'house',
@@ -212,7 +204,7 @@ function withLot(item: OpportunityListItem, lot: Partial<Lot>): OpportunityListI
 }
 
 test('splits a long list into pages of fifty and keeps the page inside the list', () => {
-  const items = Array.from({ length: LONG_LIST_COUNT }, (_item, index) => index);
+  const items = Array.from({ length: 120 }, (_item, index) => index);
   const first = pageOf(items, 1);
   const last = pageOf(items, LAST_PAGE_NUMBER);
   expect({ count: first.items.length, pageCount: first.pageCount }).toStrictEqual({

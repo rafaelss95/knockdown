@@ -1,6 +1,5 @@
 import type { JsonWebKeyWithIdentifier } from '#source/adapters/access/access-token';
 
-const MODULUS_LENGTH_IN_BITS = 2048;
 const PUBLIC_EXPONENT = new Uint8Array([1, 0, 1]);
 const encoder = new TextEncoder();
 
@@ -8,7 +7,7 @@ export async function signingKeys(): Promise<SigningKeys> {
   const pair = await crypto.subtle.generateKey(
     {
       hash: 'SHA-256',
-      modulusLength: MODULUS_LENGTH_IN_BITS,
+      modulusLength: 2048,
       name: 'RSASSA-PKCS1-v1_5',
       publicExponent: PUBLIC_EXPONENT,
     },

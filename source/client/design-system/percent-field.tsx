@@ -3,11 +3,10 @@ import type { FieldProps, InputFormat } from '#source/client/design-system/text-
 import { percentText } from '#source/client/design-system/masks';
 import { TextInput } from '#source/client/design-system/text-input';
 
-const MAXIMUM_PERCENT_LENGTH = 6;
 const percentFormat: InputFormat = {
   clean: percentText,
   inputMode: 'decimal',
-  maximumLength: MAXIMUM_PERCENT_LENGTH,
+  maximumLength: 6,
   type: 'text',
 };
 

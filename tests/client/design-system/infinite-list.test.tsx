@@ -3,13 +3,11 @@ import { expect, test } from 'vitest';
 import type { InfiniteSource } from '#source/client/design-system/infinite-list';
 import { useInfiniteList } from '#source/client/design-system/infinite-list';
 
-const PAGE_COUNT = 2;
-
 function sourceOf(
   firstItems: ReadonlyArray<string>,
   load: () => Promise<ReadonlyArray<string>>,
 ): InfiniteSource<string> {
-  return { firstItems, firstPageNumber: 1, load, pageCount: PAGE_COUNT };
+  return { firstItems, firstPageNumber: 1, load, pageCount: 2 };
 }
 
 test('adds the next page to the items and stops at the last page', async () => {

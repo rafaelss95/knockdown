@@ -25,7 +25,6 @@ const LONG_DESCRIPTION_LENGTH = 400_000;
 const LONG_LOT_COUNT = 3;
 const REJECTED_ROW_COUNT = 2;
 const PART_LOT_COUNT = 2;
-const SECOND_LIST_KNOWN_COUNT = 3;
 const PART_QUERY_COUNT = 5;
 const FINISH_QUERY_COUNT = 3;
 
@@ -250,7 +249,7 @@ test('imports a list in parts with the same result as one import', async () => {
   expect(partedSummaries).toStrictEqual(wholeSummaries);
   expect(wholeSummaries.slice(1)).toStrictEqual([
     { changed: 1, created: 1, delisted: 1, skipped: 1, unchanged: 1 },
-    { changed: 0, created: 0, delisted: 0, skipped: 1, unchanged: SECOND_LIST_KNOWN_COUNT },
+    { changed: 0, created: 0, delisted: 0, skipped: 1, unchanged: 3 },
   ]);
   await expect(groupRecords(parted)).resolves.toStrictEqual(await groupRecords(whole));
 });

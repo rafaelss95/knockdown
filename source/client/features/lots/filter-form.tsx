@@ -51,16 +51,13 @@ import {
 } from '#source/contract/list-query';
 import { FLOOR_DIGIT_COUNT } from '#source/domain/lot';
 
-const CENTS_PER_REAL = 100;
-const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 const PRICE_STEP_IN_CENTS = 500_000;
 const AREA_STEP_IN_SQUARE_DECIMETERS = 500;
 const CHECKED_VALUE = 'true';
-const COUNT_CHOICE_COUNT = 4;
 const countOptions: ReadonlyArray<SelectOption> = [
   { label: screenCopy.filter.anyCount, value: ANY_VALUE },
-  ...Array.from({ length: COUNT_CHOICE_COUNT }, (_item, index) => ({
+  ...Array.from({ length: 4 }, (_item, index) => ({
     label: atLeastText(index + 1),
     value: String(index + 1),
   })),
@@ -254,7 +251,7 @@ function RangeFilters({ filter, ranges }: RangeFiltersProps): ReactNode {
         maximum={ceilingOf(area.maximum, AREA_STEP_IN_SQUARE_DECIMETERS)}
         minimum={floorOf(area.minimum, AREA_STEP_IN_SQUARE_DECIMETERS)}
         step={AREA_STEP_IN_SQUARE_DECIMETERS}
-        unit={SQUARE_DECIMETERS_PER_SQUARE_METER}
+        unit={100}
       />
       <RangeSliderField
         format={formatWholeMoney}
@@ -268,7 +265,7 @@ function RangeFilters({ filter, ranges }: RangeFiltersProps): ReactNode {
         maximum={ceilingOf(price.maximum, PRICE_STEP_IN_CENTS)}
         minimum={floorOf(price.minimum, PRICE_STEP_IN_CENTS)}
         step={PRICE_STEP_IN_CENTS}
-        unit={CENTS_PER_REAL}
+        unit={100}
       />
       <DiscountFilter filter={filter} ranges={ranges} />
     </>

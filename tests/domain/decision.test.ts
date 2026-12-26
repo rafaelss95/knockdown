@@ -10,18 +10,15 @@ import {
 } from '#source/domain/decision';
 import { required } from '#tests/support/required';
 
-const HALF_SHARE_IN_BASIS_POINTS = 5000;
-const LARGER_SHARE_IN_BASIS_POINTS = 3000;
-const SMALLER_SHARE_IN_BASIS_POINTS = 2000;
 const people = [
   { personId: 'first', weight: 1 },
   { personId: 'second', weight: 1 },
   { personId: 'third', weight: 1 },
 ];
 const shareholders = [
-  { personId: 'first', weight: HALF_SHARE_IN_BASIS_POINTS },
-  { personId: 'second', weight: LARGER_SHARE_IN_BASIS_POINTS },
-  { personId: 'third', weight: SMALLER_SHARE_IN_BASIS_POINTS },
+  { personId: 'first', weight: 5000 },
+  { personId: 'second', weight: 3000 },
+  { personId: 'third', weight: 2000 },
 ];
 
 test('uses the default rules of the decisions record', () => {

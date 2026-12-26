@@ -1,8 +1,7 @@
 import { base, en, Faker, pt_BR as brazilianPortuguese } from '@faker-js/faker';
 
 const LABEL_WORD_COUNT = 2;
-const SEED = 95;
-const faker = new Faker({ locale: [brazilianPortuguese, en, base], seed: SEED });
+const faker = new Faker({ locale: [brazilianPortuguese, en, base], seed: 95 });
 const usedValues = new Set<string>();
 export const coastCity = fakeCity();
 export const exampleGroupName = fakeGroupName();

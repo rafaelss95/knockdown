@@ -16,7 +16,6 @@ import { required } from '#tests/support/required';
 
 const STAGE_PRICE_IN_CENTS = 7_855_678;
 const LOWER_STAGE_PRICE_IN_CENTS = 7_000_000;
-const DAYS_TO_STAGE = 21;
 const FEED_LENGTH = 20;
 
 test('records the sale terms of a lot and shows the next auction stage', async () => {
@@ -37,7 +36,7 @@ test('records the sale terms of a lot and shows the next auction stage', async (
   const view = await showLot(ports, owner, id);
   expect(view.saleTerms).toStrictEqual(saved);
   expect(view.analysis.upcomingStage).toStrictEqual({
-    dayCount: DAYS_TO_STAGE,
+    dayCount: 21,
     minimumPriceInCents: STAGE_PRICE_IN_CENTS,
     stageNumber: 1,
     startsAt: null,

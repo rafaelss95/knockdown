@@ -21,10 +21,6 @@ export const sampleAddress = fakeAddress();
 const sampleDescription = fakeDescription();
 const START_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;
-const SAMPLE_PRICE_IN_CENTS = 7_855_678;
-const SAMPLE_APPRAISAL_IN_CENTS = 13_093_000;
-const SAMPLE_DISCOUNT_IN_BASIS_POINTS = 4000;
-const SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS = 4425;
 
 export function testPorts(database: Database = sqliteDatabase()): Ports {
   let tick = 0;
@@ -48,12 +44,12 @@ export function testPorts(database: Database = sqliteDatabase()): Ports {
 export function sampleLot(overrides: Partial<Lot> = {}): Lot {
   return {
     address: sampleAddress,
-    appraisalValueInCents: SAMPLE_APPRAISAL_IN_CENTS,
+    appraisalValueInCents: 13_093_000,
     bathroomCount: null,
     bedroomCount: 2,
     city: sampleCity,
     description: sampleDescription,
-    discountInBasisPoints: SAMPLE_DISCOUNT_IN_BASIS_POINTS,
+    discountInBasisPoints: 4000,
     floorNumber: 2,
     hasElevator: null,
     kind: PropertyKind.APARTMENT,
@@ -61,8 +57,8 @@ export function sampleLot(overrides: Partial<Lot> = {}): Lot {
     neighborhood: sampleNeighborhood,
     parkingSpaceCount: 1,
     photoLink: null,
-    priceInCents: SAMPLE_PRICE_IN_CENTS,
-    privateAreaInSquareDecimeters: SAMPLE_PRIVATE_AREA_IN_SQUARE_DECIMETERS,
+    priceInCents: 7_855_678,
+    privateAreaInSquareDecimeters: 4425,
     recordNumber: '',
     saleType: SaleType.EXTRAJUDICIAL,
     source: LotSource.CAIXA,

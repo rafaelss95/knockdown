@@ -13,7 +13,6 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { required } from '#tests/support/required';
 
-const SECONDARY_BUTTON = 1;
 const FIRST_VALUE = 1;
 const SECOND_VALUE = 2;
 const THIRD_VALUE = 3;
@@ -78,7 +77,7 @@ test('leaves the browser to open a link with a modifier key, another button, or 
   fireEvent.click(link, { metaKey: true });
   fireEvent.click(link, { shiftKey: true });
   fireEvent.click(link, { altKey: true });
-  fireEvent.click(link, { button: SECONDARY_BUTTON });
+  fireEvent.click(link, { button: 1 });
   link.setAttribute('target', '_blank');
   fireEvent.click(link);
   link.setAttribute('download', '');

@@ -14,10 +14,7 @@ import { referenceDeal } from '#tests/support/deal-setup';
 import { REFERENCE_BID_IN_CENTS } from '#tests/support/reference-example';
 import { required } from '#tests/support/required';
 
-const LARGER_BID_SHARE_IN_CENTS = 2_618_560;
-const SMALLER_BID_SHARE_IN_CENTS = 2_618_559;
 const DEPOSIT_IN_CENTS = 500_000;
-const SECOND_STAGE_NUMBER = 2;
 
 test('shows each member the bidder and their own share of a group bid', async () => {
   const { first, opportunity, ports, second } = await referenceDeal();
@@ -36,12 +33,9 @@ test('shows each member the bidder and their own share of a group bid', async ()
   expect(seenByFirst).toMatchObject({
     bidderName: first.displayName,
     isInDeal: true,
-    myShareInCents: LARGER_BID_SHARE_IN_CENTS,
+    myShareInCents: 2_618_560,
   });
-  expect(seenBySecond).toMatchObject({
-    bidderName: first.displayName,
-    myShareInCents: SMALLER_BID_SHARE_IN_CENTS,
-  });
+  expect(seenBySecond).toMatchObject({ bidderName: first.displayName, myShareInCents: 2_618_559 });
   expect(seenByOutsider).toMatchObject({ isInDeal: false, myShareInCents: null });
   expect(seenByFirst?.bid).toMatchObject({
     isAboveCeiling: true,
@@ -55,7 +49,7 @@ test('keeps the stage, the deposit, and the payment method of a bid', async () =
   const terms = {
     depositInCents: DEPOSIT_IN_CENTS,
     paymentMethod: PaymentMethod.FINANCING,
-    stageNumber: SECOND_STAGE_NUMBER,
+    stageNumber: 2,
   };
   const recorded = await recordBid(ports, first, opportunity.id, {
     amountInCents: REFERENCE_BID_IN_CENTS,

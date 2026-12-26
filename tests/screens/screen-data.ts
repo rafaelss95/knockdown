@@ -40,7 +40,6 @@ const FIRST_PRICE_IN_CENTS = 6_000_000;
 const FIRST_STAGE_DAY_COUNT = 5;
 const LOT_COUNT = 14;
 const PRICE_STEP_IN_CENTS = 1_234_567;
-const REJECTED_ROW_COUNT = 2;
 const SECOND_STAGE_DAY_COUNT = 19;
 const comparableReaches = [
   ComparableReach.BUILDING,
@@ -55,7 +54,7 @@ export async function recordScreenData(ports: Ports): Promise<ScreenData> {
   await importLots(ports, owner, group.id, {
     lots: screenLots(),
     origin: 'list.csv',
-    rejectedRowCount: REJECTED_ROW_COUNT,
+    rejectedRowCount: 2,
   });
   const [first, second, third, fourth, fifth, sixth] = await ports.opportunities.forGroup(group.id);
   if (

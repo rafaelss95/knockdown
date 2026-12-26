@@ -6,13 +6,12 @@ import { noop } from '#source/client/design-system/noop';
 import { applicationDesignText } from '#source/client/features/common/design-text';
 import { FakeSocket } from '#tests/client/live-socket';
 
-const WAIT_TIMEOUT_IN_MILLISECONDS = 3000;
 const consoleMethods = ['error', 'warn'] as const;
 const consoleMessages: string[] = [];
 const jsdomSearchWarning = /unrecognized in this browser.*\bsearch$/su;
 
 beforeAll(() => {
-  configure({ asyncUtilTimeout: WAIT_TIMEOUT_IN_MILLISECONDS });
+  configure({ asyncUtilTimeout: 3000 });
   MotionGlobalConfig.skipAnimations = true;
   provideDesignText(applicationDesignText);
 });

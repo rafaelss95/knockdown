@@ -11,8 +11,6 @@ const FIELD_SELECTOR = [
   'textarea:not(:disabled)',
   '[role="combobox"]:not([aria-disabled="true"])',
 ].join(', ');
-const LOADING_COLUMN_COUNT = 2;
-const LOADING_ROW_COUNT = 3;
 const DialogRouterContext = createContext<DialogRouter | null>(null);
 export const DialogPopupContext = createContext<RefObject<HTMLElement | null> | null>(null);
 
@@ -52,13 +50,7 @@ function FirstFieldFocus(): ReactNode {
 function DialogLoading(): ReactNode {
   const hold = useContext(DialogRouterContext)?.hold;
   useEffect(() => hold?.(), [hold]);
-  return (
-    <ListSkeleton
-      columnCount={LOADING_COLUMN_COUNT}
-      rowCount={LOADING_ROW_COUNT}
-      variant={SkeletonVariant.FORM}
-    />
-  );
+  return <ListSkeleton columnCount={2} rowCount={3} variant={SkeletonVariant.FORM} />;
 }
 
 export function dialogRoute(name: string, id: string): string {

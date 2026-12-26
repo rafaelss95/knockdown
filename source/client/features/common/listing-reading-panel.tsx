@@ -11,8 +11,6 @@ import { filledFromReadingText } from '#source/client/texts/sentences';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { ListingReadingResultStatus } from '#source/domain/listing-reading';
 
-const PASTE_ROW_COUNT = 3;
-
 export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode {
   const { reading } = props;
   const note = readingText(reading);
@@ -31,7 +29,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
             onChange={(text) => {
               reading.setText(text);
             }}
-            rowCount={PASTE_ROW_COUNT}
+            rowCount={3}
             value={reading.text()}
           />
           <Stack align={Alignment.END}>

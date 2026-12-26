@@ -16,19 +16,15 @@ import { Verdict } from '#source/domain/verdict';
 import { importedSampleLot, ownerGroup } from '#tests/support/lot-setup';
 import { recentActivities } from '#tests/support/recent-activities';
 
-const CHEAP_PRICE_IN_CENTS = 3_000_000;
 const BALANCE_IN_CENTS = 2_500_000;
-const TARGET_IN_BASIS_POINTS = 1000;
 
 test('saves the reading, flags the risk, and adds the contract balance as a cost', async () => {
   const { group, owner, ports } = await ownerGroup();
   await saveAssumptions(ports, owner, group.id, {
     ...emptyAssumptions(),
-    targetReturnInBasisPoints: TARGET_IN_BASIS_POINTS,
+    targetReturnInBasisPoints: 1000,
   });
-  const { id } = await importedSampleLot(ports, owner, group.id, {
-    priceInCents: CHEAP_PRICE_IN_CENTS,
-  });
+  const { id } = await importedSampleLot(ports, owner, group.id, { priceInCents: 3_000_000 });
   const before = await showLot(ports, owner, id);
   expect(before.analysis.judgment.verdict).toBe(Verdict.WORTHWHILE);
   expect(before.analysis.recordAlerts.map((entry) => entry.weight)).not.toContain(
