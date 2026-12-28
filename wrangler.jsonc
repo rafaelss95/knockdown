@@ -1,29 +1,35 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "assets": {
-    "directory": "dist",
+    "directory": "./dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
-  "build": { "command": "pnpm run build" },
   "compatibility_date": "2026-11-01",
   "d1_databases": [
     {
       "binding": "DATABASE",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d3918b90-94ce-4501-bd70-21c3dfa99d56",
       "database_name": "knockdown",
-      "migrations_dir": "migrations"
-    }
+      "migrations_dir": "migrations",
+    },
   ],
   "durable_objects": { "bindings": [{ "class_name": "LiveHub", "name": "LIVE" }] },
   "keep_names": false,
-  "main": "source/infrastructure/worker.ts",
+  "keep_vars": true,
+  "main": "./source/infrastructure/worker.ts",
   "migrations": [{ "new_sqlite_classes": ["LiveHub"], "tag": "live-hub" }],
   "minify": true,
   "name": "knockdown",
   "observability": { "enabled": true },
   "placement": { "region": "aws:us-east-1" },
+  "preview_urls": true,
+  "previews": {
+    "durable_objects": { "bindings": [{ "class_name": "LiveHub", "name": "LIVE" }] },
+    "vars": { "AUTHENTICATION_MODE": "access" },
+  },
   "triggers": { "crons": ["0 9 * * *"] },
   "upload_source_maps": true,
-  "vars": { "AUTHENTICATION_MODE": "access" }
+  "vars": { "AUTHENTICATION_MODE": "access" },
+  "workers_dev": true,
 }
