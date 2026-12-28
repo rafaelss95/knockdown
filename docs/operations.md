@@ -50,6 +50,10 @@ Until this step is done, the app opens without a Google sign-in, the Worker refu
 
    In Zero Trust, add Google under Integrations, then Identity providers, with that client's ID and secret. In the application's login methods, keep only Google and turn on Instant Auth, so the sign-in goes straight to Google. Cloudflare's [Google guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) has the details.
 
+   Google only lets you publish the app with a home page and a privacy policy that open without a sign-in (D-111). In the Access application, open Destinations, then Manage public paths, and add `/site/*` and `/favicon.svg` for the `workers.dev` hostname.
+
+   In the Google branding page, add `<your-subdomain>.workers.dev` as an authorized domain, `https://knockdown.<your-subdomain>.workers.dev/site/about` as the home page, and `https://knockdown.<your-subdomain>.workers.dev/site/privacy` as the privacy policy.
+
 6. Copy the Application Audience (AUD) tag from the application overview.
 7. Copy the team domain, which looks like `https://<team>.cloudflareaccess.com`, from Zero Trust settings.
 

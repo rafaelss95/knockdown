@@ -55,6 +55,14 @@ export function dossierPath(opportunityId: string): string {
   return `/opportunities/${opportunityId}/dossier`;
 }
 
+export function aboutPagePath(): string {
+  return '/site/about';
+}
+
+export function privacyPagePath(): string {
+  return '/site/privacy';
+}
+
 export function termsPath(): string {
   return '/terms';
 }

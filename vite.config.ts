@@ -1,9 +1,10 @@
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { namedPage } from '#source/client/named-page';
+import { publicPage, publicPages } from '#source/client/public-page';
 
 const API_ADDRESS = 'http://localhost:8787';
 const API_REQUEST_PATTERN = String.raw`^/api/(?![\w-]+\.ts)`;
@@ -15,6 +16,10 @@ const CONTROLS_PATTERN = /node_modules[\\/]@(?:base-ui|floating-ui)[\\/]/u;
 const DESIGN_SYSTEM_PATTERN = /source[\\/]client[\\/]design-system[\\/]/u;
 const HEADERS_FILE = fileURLToPath(new URL('dist/_headers', import.meta.url));
 const HEADER_RULE_PATTERN = /^\//gmu;
+const MAIN_STYLESHEET_PATTERN = /^assets\/index-[^/]+\.css$/u;
+const PAGE_FILE = fileURLToPath(new URL('source/client/index.html', import.meta.url));
+const publicFolder = new URL('dist/site/', import.meta.url);
+const PUBLIC_STYLESHEET = '/site/site.css';
 const importsByFile = new Map<string, ReadonlyArray<string>>();
 
 export default defineConfig({
@@ -75,7 +80,7 @@ export default defineConfig({
     },
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
-  plugins: [react(), importGraph(), assetCache(), pageNames()],
+  plugins: [react(), importGraph(), assetCache(), pageNames(), staticPages()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -108,6 +113,37 @@ function importGraph(): Plugin {
 
 function pageNames(): Plugin {
   return { name: 'page-names', transformIndexHtml: (html) => namedPage(html) };
+}
+
+class MissingStylesheetError extends Error {
+  constructor() {
+    super('The build wrote no main stylesheet for the public pages.');
+    this.name = 'MissingStylesheetError';
+  }
+}
+
+function staticPages(): Plugin {
+  return {
+    apply: 'build',
+    name: 'public-pages',
+    writeBundle: (_options, bundle): void => {
+      const stylesheet = Object.values(bundle).find((file) =>
+        MAIN_STYLESHEET_PATTERN.test(file.fileName),
+      );
+      if (stylesheet?.type !== 'asset') {
+        throw new MissingStylesheetError();
+      }
+      const html = readFileSync(PAGE_FILE, 'utf8');
+      mkdirSync(publicFolder, { recursive: true });
+      writeFileSync(new URL('site.css', publicFolder), stylesheet.source);
+      for (const page of publicPages) {
+        writeFileSync(
+          new URL(`dist${page.path}.html`, import.meta.url),
+          publicPage(html, page, PUBLIC_STYLESHEET),
+        );
+      }
+    },
+  };
 }
 
 function assetCache(): Plugin {
