@@ -45,7 +45,7 @@ Pin every package to an exact version, as the coding standards require, and comm
 ## Serving
 
 - `vite build` writes the app to `dist`. The Worker build stays with Wrangler.
-- `wrangler.json` serves `dist` with `"not_found_handling": "single-page-application"` and `"run_worker_first": ["/api/*"]`.
+- `wrangler.jsonc` serves `dist` with `"not_found_handling": "single-page-application"` and `"run_worker_first": ["/api/*"]`.
 - Cloudflare Access protects the whole host, so the static files never reach a person outside the policy. The Worker still verifies the Access token on every API request (D-51).
 - A static file request never runs the Worker, so it costs no CPU time and does not count against the Free plan limits.
 - An API call that answers 401 reloads the page, which sends the person through Access again. The app reloads at most once every 30 seconds and otherwise shows the sign-in panel, so a session that Access cannot renew does not reload forever.
@@ -118,7 +118,7 @@ The session that started this plan could not install packages, so it built the A
 ### What the tooling step put in place
 
 - `vite.config.ts` builds `source/client/index.html` into `dist/app` with the base `/app/`, and Lightning CSS expands the custom media of `main.css`. `pnpm run build` runs the old asset build and then `vite build`.
-- `wrangler.json` names the `ASSETS` binding. The Worker answers a `GET` under `/app/` that matches no file with the app shell, so a deep link opens the app. Every other path still reaches the HTML routes and the API.
+- `wrangler.jsonc` names the `ASSETS` binding. The Worker answers a `GET` under `/app/` that matches no file with the app shell, so a deep link opens the app. Every other path still reaches the HTML routes and the API.
 - `source/client/router.tsx` holds the routes with the base `/app`. `source/client/paths.ts` builds every link. A screen that has not moved yet keeps its HTML path there, so the navigation leaves the app for it, and each step switches its paths to the app.
 - `source/client/shell.tsx` has the skip link, the logo, the navigation of the current group, and the theme button. The theme is stored in `localStorage` and set as `data-theme` on the document.
 - `source/client/copy.ts` holds the text of the app, and the language and visible text checks accept it. It grows with each screen and replaces `source/adapters/http/copy.ts` at the cutover.
@@ -193,7 +193,7 @@ The session that started this plan could not install packages, so it built the A
 
 ### What the cutover did
 
-- The app answers at `/`. `vite.config.ts` builds it into `dist` with the base `/`, `source/client/paths.ts` has no prefix, and `wrangler.json` serves `dist` with the single-page fallback and runs the Worker first only for `/api/*`. The `ASSETS` binding is gone.
+- The app answers at `/`. `vite.config.ts` builds it into `dist` with the base `/`, `source/client/paths.ts` has no prefix, and `wrangler.jsonc` serves `dist` with the single-page fallback and runs the Worker first only for `/api/*`. The `ASSETS` binding is gone.
 - The Worker answers only the API. `application-handler.ts` checks the session and hands every request to the API router. The HTML routes, the views, `copy.ts`, `format.ts`, `forms.ts`, `html.ts`, the browser modules, and their asset build are gone, with the markup tests of the pages and the parity test.
 - `source/client/public/_headers` sends the content security policy and the other security headers of the pages with every static file (D-54).
 - The label, format, and problem text tests moved to `tests/client` and read `source/client/copy.ts`. The problem text test also reads the codes of the app forms and the problems of the API.

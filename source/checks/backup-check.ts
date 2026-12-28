@@ -1,4 +1,4 @@
-import { fieldOf, resultRows } from '#source/checks/deployment';
+import { fieldOf, resultRows, wranglerConfigurationFrom } from '#source/checks/deployment';
 
 export const RESTORE_CHECK_DATABASE_NAME = 'knockdown-restore-check';
 export const MAXIMUM_CHECKED_ROW_COUNT = 20_000;
@@ -68,7 +68,7 @@ export function restoreProblems(counts: RestoreCounts): ReadonlyArray<string> {
 }
 
 export function restoreCheckConfiguration(baseText: string, databaseId: string): string {
-  const base: unknown = JSON.parse(baseText);
+  const base = wranglerConfigurationFrom(baseText);
   return `${JSON.stringify(
     {
       compatibility_date: fieldOf(base, 'compatibility_date'),

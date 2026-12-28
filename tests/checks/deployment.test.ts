@@ -5,11 +5,12 @@ import {
   backupKeys,
   DATABASE_NAME,
   databaseIdFrom,
-  deployConfiguration,
-  deploySettings,
+  fieldOf,
+  isMissingCloudflareCredentials,
   MISSING_DAILY_RUN_QUERY,
   missingDailyRunCountFrom,
   restorePointFrom,
+  wranglerConfigurationFrom,
 } from '#source/checks/deployment';
 import { ActivityKind } from '#source/domain/activity';
 import { auctionInstant, DAILY_RUN_CLOCK_TIME } from '#source/domain/calendar';
@@ -19,16 +20,15 @@ import { sqliteDatabase } from '#tests/support/sqlite-database';
 
 const SAMPLE_DATE = '2026-12-13';
 
-test('skips the deploy until both Cloudflare secrets exist', () => {
-  expect(deploySettings({})).toBeNull();
-  expect(deploySettings({ CLOUDFLARE_API_TOKEN: 'token' })).toBeNull();
+test('asks for both Cloudflare credentials', () => {
+  expect(isMissingCloudflareCredentials({})).toBe(true);
+  expect(isMissingCloudflareCredentials({ CLOUDFLARE_API_TOKEN: 'token' })).toBe(true);
   expect(
-    deploySettings({
-      ACCESS_AUDIENCE: 'audience',
+    isMissingCloudflareCredentials({
       CLOUDFLARE_ACCOUNT_ID: 'account',
       CLOUDFLARE_API_TOKEN: 'token',
     }),
-  ).toStrictEqual({ accessAudience: 'audience', accessTeamDomain: '' });
+  ).toBe(false);
 });
 
 test('finds the knockdown database in the wrangler list', () => {
@@ -46,38 +46,23 @@ test('finds the knockdown database in the wrangler list', () => {
   expect(databaseIdFrom(JSON.stringify({ name: 'knockdown' }))).toBeNull();
 });
 
-test('writes the deploy configuration with the database and the Access variables, and without a second build', () => {
-  const configuration: unknown = JSON.parse(
-    deployConfiguration(
-      '{ "build": { "command": "pnpm run build" }, "name": "knockdown", "vars": { "APPLICATION_URL": "https://knockdown.example.test", "AUTHENTICATION_MODE": "development", "DIGEST_SENDER": "knockdown@example.test" } }',
-      'database-uuid',
-      { accessAudience: 'audience', accessTeamDomain: 'https://team.cloudflareaccess.com' },
-    ),
-  );
-  expect(configuration).toStrictEqual({
-    d1_databases: [
-      {
-        binding: 'DATABASE',
-        database_id: 'database-uuid',
-        database_name: 'knockdown',
-        migrations_dir: 'migrations',
-      },
-    ],
-    name: 'knockdown',
-    vars: {
-      ACCESS_AUDIENCE: 'audience',
-      ACCESS_TEAM_DOMAIN: 'https://team.cloudflareaccess.com',
-      APPLICATION_URL: 'https://knockdown.example.test',
-      AUTHENTICATION_MODE: 'access',
-      DIGEST_SENDER: 'knockdown@example.test',
-    },
+test('keeps the dashboard variables on a deploy and the production database out of the Previews', () => {
+  const configuration = wranglerConfiguration();
+  expect(configuration).toMatchObject({
+    d1_databases: [{ binding: 'DATABASE', database_name: DATABASE_NAME }],
+    keep_vars: true,
+    previews: { vars: { AUTHENTICATION_MODE: 'access' } },
+    vars: { AUTHENTICATION_MODE: 'access' },
   });
-  expect(() =>
-    deployConfiguration('[]', 'id', { accessAudience: '', accessTeamDomain: '' }),
-  ).not.toThrow();
-  expect(() =>
-    deployConfiguration('null', 'id', { accessAudience: '', accessTeamDomain: '' }),
-  ).toThrow(TypeError);
+  expect(fieldOf(configuration, 'previews')).not.toHaveProperty('d1_databases');
+});
+
+test('applies the migrations before the deploy', () => {
+  const manifestPath = join(repositoryRoot(), 'package.json');
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  expect(fieldOf(manifest, 'scripts')).toMatchObject({
+    deploy: `wrangler d1 migrations apply ${DATABASE_NAME} --remote && wrangler deploy`,
+  });
 });
 
 test('reads the restore point the restore script takes', () => {
@@ -90,10 +75,8 @@ test('reads the restore point the restore script takes', () => {
 });
 
 test('runs the daily job at the time the interface names', () => {
-  const configurationPath = join(repositoryRoot(), 'wrangler.json');
-  const configuration: unknown = JSON.parse(readFileSync(configurationPath, 'utf8'));
   const runTime = new Date(auctionInstant(SAMPLE_DATE, DAILY_RUN_CLOCK_TIME));
-  expect(configuration).toMatchObject({
+  expect(wranglerConfiguration()).toMatchObject({
     triggers: { crons: [`0 ${String(runTime.getUTCHours())} * * *`] },
   });
 });
@@ -141,3 +124,8 @@ test('reads the count wrangler answers and refuses any other answer', () => {
   ).toBe(MISSING_COUNT);
   expect(() => missingDailyRunCountFrom('[{"results":[],"success":true}]')).toThrow(TypeError);
 });
+
+function wranglerConfiguration(): unknown {
+  const configurationPath = join(repositoryRoot(), 'wrangler.jsonc');
+  return wranglerConfigurationFrom(readFileSync(configurationPath, 'utf8'));
+}

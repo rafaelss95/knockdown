@@ -1,26 +1,20 @@
+import { parseConfigFileTextToJson } from 'typescript';
+
 export const DATABASE_NAME = 'knockdown';
-const JSON_INDENT_IN_SPACES = 2;
 const RESTORE_POINT_PATTERN = /^--(?:bookmark|timestamp)=\S+$/u;
 export const BACKUP_BUCKET = 'knockdown-backups';
-const BUILD_KEY = 'build';
 const WEEK_IN_MILLISECONDS = 604_800_000;
 const WEEKLY_BACKUP_COUNT = 8;
 const MONTH_DIGIT_COUNT = 2;
 export const MISSING_DAILY_RUN_QUERY =
   "SELECT COUNT(*) AS missing_count FROM purchase_groups WHERE is_deleted = 0 AND NOT EXISTS (SELECT 1 FROM activities WHERE activities.group_id = purchase_groups.id AND activities.kind = 'daily-run' AND activities.created_at >= date('now'))";
 
-export function deploySettings(
+export function isMissingCloudflareCredentials(
   environment: Readonly<Record<string, string | undefined>>,
-): DeploySettings | null {
+): boolean {
   const token = environment.CLOUDFLARE_API_TOKEN ?? '';
   const accountId = environment.CLOUDFLARE_ACCOUNT_ID ?? '';
-  if (token.length === 0 || accountId.length === 0) {
-    return null;
-  }
-  return {
-    accessAudience: environment.ACCESS_AUDIENCE ?? '',
-    accessTeamDomain: environment.ACCESS_TEAM_DOMAIN ?? '',
-  };
+  return token.length === 0 || accountId.length === 0;
 }
 
 export function databaseIdFrom(listOutput: string, name: string = DATABASE_NAME): string | null {
@@ -70,47 +64,6 @@ export function restorePointFrom(commandArguments: ReadonlyArray<string>): strin
   return commandArguments.find((argument) => RESTORE_POINT_PATTERN.test(argument)) ?? null;
 }
 
-export function deployConfiguration(
-  baseText: string,
-  databaseId: string,
-  settings: DeploySettings,
-): string {
-  const base: unknown = JSON.parse(baseText);
-  if (typeof base !== 'object' || base == null) {
-    throw new TypeError('The file wrangler.json is not an object.');
-  }
-  const configuration: Record<string, unknown> = Object.fromEntries(
-    Object.entries(base).filter(([key]) => key !== BUILD_KEY),
-  );
-  configuration.d1_databases = [
-    {
-      binding: 'DATABASE',
-      database_id: databaseId,
-      database_name: DATABASE_NAME,
-      migrations_dir: 'migrations',
-    },
-  ];
-  configuration.vars = {
-    ...textEntries(configuration.vars),
-    ACCESS_AUDIENCE: settings.accessAudience,
-    ACCESS_TEAM_DOMAIN: settings.accessTeamDomain,
-    AUTHENTICATION_MODE: 'access',
-  };
-  return `${JSON.stringify(configuration, null, JSON_INDENT_IN_SPACES)}\n`;
+export function wranglerConfigurationFrom(text: string): unknown {
+  return fieldOf(parseConfigFileTextToJson('wrangler.jsonc', text), 'config');
 }
-
-function textEntries(value: unknown): Readonly<Record<string, string>> {
-  if (typeof value !== 'object' || value == null) {
-    return {};
-  }
-  const entries: Record<string, string> = {};
-  for (const [key, entry] of Object.entries(value)) {
-    if (typeof entry !== 'string') {
-      continue;
-    }
-    entries[key] = entry;
-  }
-  return entries;
-}
-
-export type DeploySettings = { accessAudience: string; accessTeamDomain: string };

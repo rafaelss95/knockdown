@@ -1,11 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import {
-  createDatabase,
-  executed,
-  wrangler,
-  writtenDeployConfiguration,
-} from '#scripts/cloudflare';
+import { CONFIGURATION_FILE, createDatabase, executed, wrangler } from '#scripts/cloudflare';
 import {
   MAXIMUM_CHECKED_ROW_COUNT,
   restoreCheckConfiguration,
@@ -22,7 +17,7 @@ import {
   backupKeys,
   databaseIdFrom,
   DATABASE_NAME,
-  deploySettings,
+  isMissingCloudflareCredentials,
 } from '#source/checks/deployment';
 import { MissingDatabaseError } from '#source/checks/missing-database-error';
 
@@ -31,15 +26,13 @@ const COMPRESSED_FILE = `${EXPORT_FILE}.gz`;
 const RESTORE_FILE = 'knockdown-restore.sql';
 const DOWNLOADED_FILE = `${RESTORE_FILE}.gz`;
 const RESTORE_CONFIGURATION_FILE = 'wrangler.restore-check.json';
-const settings = deploySettings(process.env);
-if (settings == null) {
+if (isMissingCloudflareCredentials(process.env)) {
   process.stderr.write('Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.\n');
   process.exitCode = 1;
 } else {
-  const configurationFile = writtenDeployConfiguration(settings, false);
-  const tableNames = tableNamesFrom(executed(DATABASE_NAME, configurationFile, TABLE_NAMES_QUERY));
+  const tableNames = tableNamesFrom(executed(DATABASE_NAME, CONFIGURATION_FILE, TABLE_NAMES_QUERY));
   const countQuery = rowCountQuery(tableNames);
-  const before = rowCountsFrom(executed(DATABASE_NAME, configurationFile, countQuery));
+  const before = rowCountsFrom(executed(DATABASE_NAME, CONFIGURATION_FILE, countQuery));
   wrangler([
     'd1',
     'export',
@@ -49,9 +42,9 @@ if (settings == null) {
     '--output',
     EXPORT_FILE,
     '--config',
-    configurationFile,
+    CONFIGURATION_FILE,
   ]);
-  const after = rowCountsFrom(executed(DATABASE_NAME, configurationFile, countQuery));
+  const after = rowCountsFrom(executed(DATABASE_NAME, CONFIGURATION_FILE, countQuery));
   execFileSync('gzip', ['--force', EXPORT_FILE]);
   const keys = backupKeys(new Date());
   for (const key of keys) {
@@ -66,7 +59,7 @@ if (settings == null) {
       'application/gzip',
       '--remote',
       '--config',
-      configurationFile,
+      CONFIGURATION_FILE,
     ]);
   }
   process.stdout.write(`Saved the backup as ${keys.join(' and ')} in ${BACKUP_BUCKET}.\n`);
@@ -110,7 +103,7 @@ function restoredProblems(
   }
   writeFileSync(
     RESTORE_CONFIGURATION_FILE,
-    restoreCheckConfiguration(readFileSync('wrangler.json', 'utf8'), databaseId),
+    restoreCheckConfiguration(readFileSync(CONFIGURATION_FILE, 'utf8'), databaseId),
   );
   try {
     wrangler([

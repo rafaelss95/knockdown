@@ -9,5 +9,4 @@ dist/
 knockdown-backup.sql*
 knockdown-restore.sql*
 node_modules/
-wrangler.deploy.json
 wrangler.restore-check.json

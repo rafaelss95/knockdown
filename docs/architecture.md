@@ -10,7 +10,7 @@ flowchart LR
   access --> worker[Knockdown Worker]
   worker --> database[(D1)]
   cron[Daily cron trigger] --> worker
-  github[GitHub Actions] -->|deploy and migrate| worker
+  builds[Workers Builds] -->|deploy and migrate| worker
 ```
 
 Cloudflare Access stands in front of the whole host and signs people in. Cloudflare serves the React app as static files without running the Worker (D-44). The Worker verifies the Access token again, answers the JSON API under `/api`, and runs the daily job. D1 stores everything.
@@ -222,11 +222,11 @@ Vitest fails under 90% coverage of `source`. Query counts are tested too: the re
 
 ```mermaid
 flowchart LR
-  push[Push to main] --> ci[CI workflow]
-  ci -->|success| deploy[Deploy workflow]
-  deploy --> provision[Create missing D1 database]
-  provision --> migrate[Apply migrations]
+  push[Push to main] --> build[pnpm run build]
+  build --> migrate[Apply migrations]
   migrate --> publish[wrangler deploy]
+  branch[Push to another branch] --> previewBuild[pnpm run build]
+  previewBuild --> preview[wrangler preview]
 ```
 
-`scripts/deploy.ts` runs in the deploy workflow. It skips with a notice when the Cloudflare secrets are missing. Otherwise it finds or creates the `knockdown` D1 database, writes `wrangler.deploy.json` with the database identifier and the Access variables, applies the migrations, and deploys. The steps for the owner are in [operations.md](operations.md).
+Cloudflare Workers Builds runs both flows with `wrangler.jsonc`. `pnpm run deploy` applies the migrations and deploys. A Preview has no database. The steps for the owner are in [operations.md](operations.md).
