@@ -3,6 +3,7 @@ import {
   basisPointsToField,
   formatArea,
   formatDateTime,
+  formatLocalDate,
   formatMoney,
   formatPercent,
   parseBasisPoints,
@@ -22,6 +23,7 @@ test('formats money, percentages, areas, and dates for the interface', () => {
     date: formatDateTime('2026-12-09T09:00:00.000Z'),
     emptyMoney: formatMoney(null),
     emptyPercent: formatPercent(null),
+    localDate: formatLocalDate('2027-01-01T01:00:00.000Z'),
     money: formatMoney(AMOUNT_IN_CENTS),
     percent: formatPercent(RATE_IN_BASIS_POINTS),
   }).toStrictEqual({
@@ -29,6 +31,7 @@ test('formats money, percentages, areas, and dates for the interface', () => {
     date: '9 de dez. de 2026, 06:00',
     emptyMoney: '',
     emptyPercent: '',
+    localDate: '31/12/2026',
     money: 'R$\u00A022.869,11',
     percent: '20,40%',
   });

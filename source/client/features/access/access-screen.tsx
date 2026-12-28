@@ -16,7 +16,7 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { Tone } from '#source/client/design-system/tone';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { formatLocalDay } from '#source/client/format';
+import { formatLocalDate } from '#source/client/format';
 import { formRequest } from '#source/client/forms';
 import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
@@ -93,7 +93,7 @@ function emailColumns(
     {
       label: screenCopy.accessEmail.addedAt,
       value: (entry) =>
-        entry.addedAt == null ? copy.common.emptyCell : formatLocalDay(entry.addedAt),
+        entry.addedAt == null ? copy.common.emptyCell : formatLocalDate(entry.addedAt),
     },
     {
       label: screenCopy.accessEmail.addedBy,
