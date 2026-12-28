@@ -4,15 +4,15 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 
 ## Local development
 
-1. Install Node 22.23.5, the version in `.node-version`.
-2. Run `npm ci`.
+1. Install Node 22.23.5, the version in `.node-version`, and pnpm 10.28.0, the version in `package.json`.
+2. Run `pnpm install --frozen-lockfile`.
 3. Copy `.dev.vars.example` to `.dev.vars`. It turns on the development sign-in for `localhost` with the e-mail it names.
-4. Run `npm run database:migrate` to create the local D1 database.
-5. Run `npm run dev` and open `http://localhost:8787`.
+4. Run `pnpm run database:migrate` to create the local D1 database.
+5. Run `pnpm run dev` and open `http://localhost:8787`.
 
-`npm run dev` builds the React app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
+`pnpm run dev` builds the React app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
 
-To see a change of the interface at once, keep `npm run dev` running, run `npx vite` in another terminal, and open the address it prints. Vite updates the open page on each save and sends the API calls to Wrangler. It does not send the headers of `source/client/public/_headers`, so check a change to the Content Security Policy on `http://localhost:8787`.
+To see a change of the interface at once, keep `pnpm run dev` running, run `pnpm exec vite` in another terminal, and open the address it prints. Vite updates the open page on each save and sends the API calls to Wrangler. It does not send the headers of `source/client/public/_headers`, so check a change to the Content Security Policy on `http://localhost:8787`.
 
 ## One-time Cloudflare setup
 
@@ -66,7 +66,7 @@ Run the Deploy workflow again. From then on, only the people in the Access polic
 
 ## Deployment
 
-Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow runs `npm run deploy`, which:
+Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow runs `pnpm run deploy`, which:
 
 1. Skips with a notice when the Cloudflare secrets are missing.
 2. Finds the `knockdown` D1 database, or creates it in Eastern North America (D-48).
@@ -82,8 +82,8 @@ A push to `main` applies every migration in the folder, so each one has its fing
 
 ## Rollback
 
-- Code: in the Cloudflare dashboard, open the Worker, then Deployments, and roll back to the previous version, or run `npx wrangler rollback`. Migrations that only add things leave the previous Worker working.
-- Data: the deploy log prints the time just before its migrations. With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, run `npm run database:restore -- --timestamp=<time>` with that time or any other moment in the window, or `-- --bookmark=<bookmark>` with a bookmark from the dashboard. The script finds the real database, as the deploy does, and asks before it overwrites it. The window is 7 days on the Workers Free plan and 30 on Workers Paid.
+- Code: in the Cloudflare dashboard, open the Worker, then Deployments, and roll back to the previous version, or run `pnpm exec wrangler rollback`. Migrations that only add things leave the previous Worker working.
+- Data: the deploy log prints the time just before its migrations. With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, run `pnpm run database:restore --timestamp=<time>` with that time or any other moment in the window, or `--bookmark=<bookmark>` with a bookmark from the dashboard. The script finds the real database, as the deploy does, and asks before it overwrites it. The window is 7 days on the Workers Free plan and 30 on Workers Paid.
 
 The Worker runs near `aws:us-east-1`, next to the database, instead of near the visitor (D-48).
 
@@ -103,7 +103,7 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 
   The workflow then downloads the weekly file, imports it into a temporary D1 database named `knockdown-restore-check`, compares the row count of every table with production before and after the export, and deletes the temporary database. Above 20,000 rows it skips that check, since the import counts against the 100,000 rows written a day of the Free plan and production would stop writing for the rest of the day past it.
 
-  A failed backup or restore check opens an issue labeled `backup`. To restore an export, download it from the bucket, unzip it, create a new D1 database, and run `npx wrangler d1 execute <name> --remote --file=<file>` on it before pointing the Worker at it.
+  A failed backup or restore check opens an issue labeled `backup`. To restore an export, download it from the bucket, unzip it, create a new D1 database, and run `pnpm exec wrangler d1 execute <name> --remote --file=<file>` on it before pointing the Worker at it.
 
   GitHub turns off scheduled workflows after 60 days without activity in the repository, so run either workflow by hand from the Actions tab once in a while if the repository goes quiet.
 
@@ -130,4 +130,4 @@ When an API call answers with Cloudflare error 1102, or the Worker's Logs report
 
 ## Lockfile
 
-`package-lock.json` pins every package version. Run `npm install` after changing a dependency and commit the new lockfile.
+`pnpm-lock.yaml` pins every package version. Run `pnpm install` after changing a dependency and commit the new lockfile.

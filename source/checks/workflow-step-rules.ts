@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SETUP_STEP_PATTERN = /^ {6}- (?:run: npm ci|uses: \.\/\.github\/actions\/setup)$/mu;
-const RUN_STEP_PATTERN = /^ {6}- run: (?<step>npm .+)$/u;
+const SETUP_STEP_PATTERN =
+  /^ {6}- (?:run: pnpm install --frozen-lockfile|uses: \.\/\.github\/actions\/setup)$/mu;
+const RUN_STEP_PATTERN = /^ {6}- run: (?<step>pnpm .+)$/u;
 
 export function workflowStepProblems(root: string): ReadonlyArray<string> {
   const folder = join(root, '.github', 'workflows');

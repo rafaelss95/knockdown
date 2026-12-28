@@ -1,6 +1,6 @@
 # Domain model
 
-`npm run diagram` writes this file from the migrations, and `npm run check:diagram` fails when it is out of date. Do not edit it by hand.
+`pnpm run diagram` writes this file from the migrations, and `pnpm run check:diagram` fails when it is out of date. Do not edit it by hand.
 
 Each box is a table of D1 and each line a foreign key, read from the parent to the child. The audit columns (`created_at`, `created_by`, `updated_at`, `updated_by`, `is_deleted`) are left out. A column that stores JSON names the domain type it holds.
 

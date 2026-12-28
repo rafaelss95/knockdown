@@ -49,7 +49,7 @@ test('finds the knockdown database in the wrangler list', () => {
 test('writes the deploy configuration with the database and the Access variables, and without a second build', () => {
   const configuration: unknown = JSON.parse(
     deployConfiguration(
-      '{ "build": { "command": "npm run build" }, "name": "knockdown", "vars": { "APPLICATION_URL": "https://knockdown.example.test", "AUTHENTICATION_MODE": "development", "DIGEST_SENDER": "knockdown@example.test" } }',
+      '{ "build": { "command": "pnpm run build" }, "name": "knockdown", "vars": { "APPLICATION_URL": "https://knockdown.example.test", "AUTHENTICATION_MODE": "development", "DIGEST_SENDER": "knockdown@example.test" } }',
       'database-uuid',
       { accessAudience: 'audience', accessTeamDomain: 'https://team.cloudflareaccess.com' },
     ),

@@ -76,7 +76,7 @@ Each design-system component imports its own sheet, beside its `.tsx`, such as `
 
 A component's rules live in its sheet, its `@media` blocks included, each one inside the rule it changes, and a sheet that uses a breakpoint imports `styles/breakpoints.css`, which adds no CSS of its own. A check fails when the index imports anything but existing global sheets, each once, or when a sheet is never imported.
 
-No file passes 1000 lines. The generated `package-lock.json` is the only exception.
+No file passes 1000 lines. The generated `pnpm-lock.yaml` is the only exception.
 
 Style parts with classes. Element selectors live only in `styles/base.css` and `styles/reset.css`, for the defaults of each element, and every part a component renders gets its own class, such as `.sheet-cell` instead of `.sheet td`. Do not style an id selector or an inline style.
 
@@ -92,7 +92,7 @@ Movement enters inside `@media (prefers-reduced-motion: no-preference)`, and a h
 
 The space around an element comes from its parent, through `gap` or `padding`. A margin only centers, with `margin-inline: auto`.
 
-`npx toolkit styles` lints every style sheet with the configuration of the toolkit, and [the toolkit lists each rule](https://github.com/rafaelss95/toolkit/blob/main/docs/testing.md). `.stylelintrc.json` extends it and only adds `selector-max-type`. `npm run format` sorts the rules and the properties and sets the blank lines.
+`pnpm exec toolkit styles` lints every style sheet with the configuration of the toolkit, and [the toolkit lists each rule](https://github.com/rafaelss95/toolkit/blob/main/docs/testing.md). `.stylelintrc.json` extends it and only adds `selector-max-type`. `pnpm run format` sorts the rules and the properties and sets the blank lines.
 
 Use CSS variables for colors and the font.
 
@@ -158,7 +158,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - Everything in `source/client/features` composes the components in `source/client/design-system` and nothing else. A feature renders no native tag, passes no `className` or `style`, and imports neither Base UI nor Motion. When a feature needs a look the design system lacks, add an agnostic component or a prop to the design system rather than a class to the feature.
 - The design system builds on its own primitives. Text goes through Paragraph, Text, Heading, Subheading, Status, and Time, links through TextLink and the button components, and layout through Stack, Grid, List, and DefinitionList. Only the primitive files may render text tags such as p, h1 to h6, strong, a, or label. Every other part of the design system is a composite: it renders no native element at all and composes the primitives, which take their look from props.
 
-  The primitives are listed in `source/checks/design-system-rules.ts`. `npm run check:source` reports a native element in any composite. When a composite needs markup no primitive offers, a primitive grows a look or a new primitive file holds that markup, as `header-grid.tsx`, `stepper.tsx`, and `wizard-frame.tsx` do.
+  The primitives are listed in `source/checks/design-system-rules.ts`. `pnpm run check:source` reports a native element in any composite. When a composite needs markup no primitive offers, a primitive grows a look or a new primitive file holds that markup, as `header-grid.tsx`, `stepper.tsx`, and `wizard-frame.tsx` do.
 
 - A component made of parts is a namespace, as in Base UI: `List.Root` with `List.Item`, `DefinitionList.Root` with `DefinitionList.Item`, `DialogForm.Root` with `DialogForm.Actions` and `DialogForm.Cancel`, `Menu.Root` with `Menu.Action`, `Menu.Divider`, `Menu.Link`, `Menu.Note`, and the menu placed at a given element, `Timeline.Root` with `Timeline.Item`, `HeaderGrid.Root` with `HeaderGrid.Slot`, and `Wizard.Root` with its bar, columns, card, aside, footnote, source, and why.
 
@@ -168,8 +168,8 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A feature imports only its own folder and `features/common`.
 - Every class in the client style sheets belongs to design-system markup or to `index.html`. A class nothing uses is removed.
 - A table is a DataView. A column describes itself with width, isNumeric, and emphasis, never with a class.
-- Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in the field primitives listed in `source/checks/design-system-rules.ts` and in the button and tabs components, and `npm run check:source` reports any other use.
-- A save button is never disabled to wait for a valid form. People press it, and the form shows the problems next to the fields or in its problem list. While a save runs, the button takes `isBusy`, which shows the spinner and blocks a second press. `npm run check:source` reports a submit button with `isDisabled` and any `isSubmitDisabled` prop.
+- Screens and panels use the field and button components. Native input, select, textarea, and button elements live only in the field primitives listed in `source/checks/design-system-rules.ts` and in the button and tabs components, and `pnpm run check:source` reports any other use.
+- A save button is never disabled to wait for a valid form. People press it, and the form shows the problems next to the fields or in its problem list. While a save runs, the button takes `isBusy`, which shows the spinner and blocks a second press. `pnpm run check:source` reports a submit button with `isDisabled` and any `isSubmitDisabled` prop.
 - A form dialog says Cancelar and Salvar, unless it does not save anything, as when it generates a PDF, filters, or sends an invitation. Its title is a statement, never a question. A confirmation works the same way: the title names the operation, and the text below asks whether the person is sure and then says what follows.
 
   When it opens, the first field takes the focus, except on touch screens. A dialog or sheet without a field takes the focus itself, so no button looks pressed when it opens. The person's menu and a confirmation start on their first control when the keyboard opens them. A confirmation that acts on lots lists them, as the move of lots does.
@@ -195,29 +195,29 @@ The owner set these rules for the screens. They hold on every screen, along with
 
 Sort JSON keys, enum members, `type` fields, the attributes of each JSX element, the class names of a `className`, `.gitignore` entries, and the marked lists in `README.md`.
 
-`npx toolkit sorted` enforces that order, and `npm run format` sorts imports. `package-lock.json` is generated and is not sorted by hand.
+`pnpm exec toolkit sorted` enforces that order, and `pnpm run format` sorts imports. `pnpm-lock.yaml` is generated and is not sorted by hand.
 
 ## Checks
 
-`npm run check` runs the checks of this repository, which are the bundle budgets, the domain diagram, the source rules, and the tests. Then `toolkit check` runs every check of the [toolkit](https://github.com/rafaelss95/toolkit): dead code, duplicate code, format, lint, order, source, styles, and types. Name one to run only that, as in `npx toolkit lint`.
+`pnpm run check` runs the checks of this repository, which are the bundle budgets, the domain diagram, the source rules, and the tests. Then `toolkit check` runs every check of the [toolkit](https://github.com/rafaelss95/toolkit): dead code, duplicate code, format, lint, order, source, styles, and types. Name one to run only that, as in `pnpm exec toolkit lint`.
 
-CI runs them in parallel jobs: one job runs every static check as its own step, other jobs check the screens in a browser, and others share the test files by size with `npm run test:shard`, where a screen test counts for more because it takes longer, and a last job merges their reports with `npm run test:merge` and checks the coverage minimum on the whole suite, since one shard alone falls below it.
+CI runs them in parallel jobs: one job runs every static check as its own step, other jobs check the screens in a browser, and others share the test files by size with `pnpm run test:shard`, where a screen test counts for more because it takes longer, and a last job merges their reports with `pnpm run test:merge` and checks the coverage minimum on the whole suite, since one shard alone falls below it.
 
 The title of a pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge. Every job reuses `node_modules` while the lockfile and the Node version stay the same. The duplicate code check allows no clone of 50 tokens and 5 lines in the scripts, the source, or the tests, and leaves import lists out.
 
 A repeated block becomes a shared function, component, constant, or test helper. The dead code check is knip, and it also reports an export of an entry file that nothing imports, such as a contract type no client or worker reads. Only the exports of `source/infrastructure/worker.ts` are left out, since Cloudflare loads them from the Worker module.
 
-`npm run check:screens` builds the client, opens every screen in a real browser with the sample data of `tests/screens`, and runs the page checks of the toolkit on it: text that is cut or pushes the page sideways, neighbors with different heights, contrast, focus, dialogs, the place after going back, and movement.
+`pnpm run check:screens` builds the client, opens every screen in a real browser with the sample data of `tests/screens`, and runs the page checks of the toolkit on it: text that is cut or pushes the page sideways, neighbors with different heights, contrast, focus, dialogs, the place after going back, and movement.
 
-Name a screen or a check to run only that, as in `npm run check:screens -- funnel text-fit`. It takes minutes, so it stays out of `npm run check`, and CI splits the screens among several jobs. `toolkit.config.json` lists the screens and says why each check that does not fit the app is left out. A new screen needs a line there, and a test fails when the router has a screen the list lacks.
+Name a screen or a check to run only that, as in `pnpm run check:screens funnel text-fit`. It takes minutes, so it stays out of `pnpm run check`, and CI splits the screens among several jobs. `toolkit.config.json` lists the screens and says why each check that does not fit the app is left out. A new screen needs a line there, and a test fails when the router has a screen the list lacks.
 
-`docs/domain-model.md` is a Mermaid entity relationship diagram that `npm run diagram` writes from the migrations: every table, its columns without the audit ones, and every foreign key with its cardinality. A column that stores JSON names its domain type through the map in `source/checks/domain-diagram.ts`.
+`docs/domain-model.md` is a Mermaid entity relationship diagram that `pnpm run diagram` writes from the migrations: every table, its columns without the audit ones, and every foreign key with its cardinality. A column that stores JSON names its domain type through the map in `source/checks/domain-diagram.ts`.
 
-`npm run format` writes it too, and `npm run check:diagram` fails when the file differs from what the migrations give.
+`pnpm run format` writes it too, and `pnpm run check:diagram` fails when the file differs from what the migrations give.
 
-`npm install` installs the commit hooks of the toolkit. They run `toolkit check` and ask for a Conventional Commit.
+`pnpm install` installs the commit hooks of the toolkit. They run `toolkit check` and ask for a Conventional Commit.
 
-Run `npm run check` before handing off a change. For a reported regression, add a test that reproduces it first. Review the final diff. If a check cannot run, report the blocker and do not claim it passed.
+Run `pnpm run check` before handing off a change. For a reported regression, add a test that reproduces it first. Review the final diff. If a check cannot run, report the blocker and do not claim it passed.
 
 GitHub Actions skips a draft pull request. A workflow that listens to `pull_request` uses `opened`, `ready_for_review`, `reopened`, and `synchronize`. Each job checks `github.event.pull_request.draft == false`, so the run starts when the pull request leaves draft. A push to `main` still runs. Concurrency cancels the older run for that pull request.
 
@@ -252,7 +252,7 @@ A chain of `===` tests on one value is a `switch` with a `case` for every value 
 
 ## Automated conventions
 
-These checks complement the prose rules above. They run in `npm run check:source`, `npx toolkit check`, or both.
+These checks complement the prose rules above. They run in `pnpm run check:source`, `pnpm exec toolkit check`, or both.
 
 | Convention                                                                                                                  | Tool                                                  |
 | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -279,6 +279,6 @@ These checks complement the prose rules above. They run in `npm run check:source
 
 ## Dependencies and commits
 
-Pin every direct dependency to an exact version in `package.json`. Commit `package-lock.json`.
+Pin every direct dependency to an exact version in `package.json`. Commit `pnpm-lock.yaml`.
 
 Commit messages and pull request titles follow Conventional Commits, with the types listed in the README. The commit hook checks the first, and CI the second.

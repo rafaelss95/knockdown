@@ -9,10 +9,10 @@ if (settings == null) {
   );
 } else {
   const configurationFile = writtenDeployConfiguration(settings, true);
-  execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
+  execFileSync('pnpm', ['run', 'build'], { stdio: 'inherit' });
   const restoreTime = new Date().toISOString();
   process.stdout.write(
-    `Restore point before the migrations: ${restoreTime}\nTo go back: npm run database:restore -- --timestamp=${restoreTime}\n`,
+    `Restore point before the migrations: ${restoreTime}\nTo go back: pnpm run database:restore --timestamp=${restoreTime}\n`,
   );
   process.stdout.write(
     wrangler([

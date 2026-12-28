@@ -33,4 +33,4 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: ./.github/actions/setup
-      - run: npm run deploy
+      - run: pnpm run deploy
