@@ -1,19 +1,17 @@
-import { executed, writtenDeployConfiguration } from '#scripts/cloudflare';
+import { CONFIGURATION_FILE, executed } from '#scripts/cloudflare';
 import {
   DATABASE_NAME,
-  deploySettings,
+  isMissingCloudflareCredentials,
   missingDailyRunCountFrom,
   MISSING_DAILY_RUN_QUERY,
 } from '#source/checks/deployment';
 
-const settings = deploySettings(process.env);
-if (settings == null) {
+if (isMissingCloudflareCredentials(process.env)) {
   process.stderr.write('Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.\n');
   process.exitCode = 1;
 } else {
-  const configurationFile = writtenDeployConfiguration(settings, false);
   const missingCount = missingDailyRunCountFrom(
-    executed(DATABASE_NAME, configurationFile, MISSING_DAILY_RUN_QUERY),
+    executed(DATABASE_NAME, CONFIGURATION_FILE, MISSING_DAILY_RUN_QUERY),
   );
   if (missingCount === 0) {
     process.stdout.write('Every group has a daily run today.\n');

@@ -11,7 +11,7 @@ Brazilian terms and their English names are in [docs/glossary.md](docs/glossary.
 - One Cloudflare Worker serves the pages, the JSON endpoints, and the scheduled jobs.
 - Cloudflare D1 stores the data. Migrations live in `migrations`.
 - Cloudflare Access signs people in. The Worker verifies the Access token on every request and lets in only the e-mails of its own list.
-- GitHub Actions checks every change and deploys `main`.
+- GitHub Actions checks every change, and Cloudflare Workers Builds deploys `main` and a Preview of every other branch.
 
 ## Development
 

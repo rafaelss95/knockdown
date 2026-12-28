@@ -43,6 +43,12 @@ const localDayFormat = new Intl.DateTimeFormat('pt-BR', {
   month: '2-digit',
   timeZone: 'America/Sao_Paulo',
 });
+const localDateFormat = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+});
 const dateFormat = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -93,6 +99,10 @@ export function formatShortMoment(isoText: string): string {
 
 export function formatLocalDay(isoText: string): string {
   return localDayFormat.format(instantFrom(isoText));
+}
+
+export function formatLocalDate(isoText: string): string {
+  return localDateFormat.format(instantFrom(isoText));
 }
 
 export function formatCalendarDay(isoTime: string): string {

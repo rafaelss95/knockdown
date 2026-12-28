@@ -292,11 +292,11 @@ The screens are a React app built into static files (D-77). Cloudflare serves th
 
 Why: a static file costs no Worker CPU time, and each screen needs one API call, so a screen stays fast on a phone.
 
-### D-45 GitHub Actions deploys main
+### D-45 Workers Builds deploys main
 
-A push to `main` runs the checks. When they pass, the deploy workflow creates any missing Cloudflare resource, applies the migrations, and deploys the Worker. Without the Cloudflare secrets, the deploy step reports that it skipped and succeeds.
+Cloudflare Workers Builds builds every push. On `main` it applies the migrations and deploys the Worker. On any other branch it creates a Preview without a database, so a pull request never touches production data. GitHub Actions runs the checks, the backup, and the daily run check. Until December 2026 a workflow of GitHub Actions deployed `main` after CI.
 
-Why: the owner only has to add two secrets, and nothing is deployed by hand.
+Why: the deploy follows the same path as the other projects of the owner, each pull request gets an address to open, and GitHub no longer needs the values of the deploy. In exchange, a deploy no longer waits for CI on `main`, so the checks have to pass on the pull request.
 
 ### D-46 A request reads a whole group in a fixed number of queries
 
@@ -312,7 +312,7 @@ Why: the requirements say that a failed import never fills data in, and a state 
 
 ### D-48 The database lives in Eastern North America and the Worker runs next to it
 
-The `knockdown` D1 database is created with the location hint `enam`. D1 does not run in South America, and Eastern North America is the closest region to Brazil. `wrangler.json` places the Worker near `aws:us-east-1`, so the queries of a page stay inside one region and only the page itself crosses to Brazil. Static files are still served from the location closest to the visitor.
+The `knockdown` D1 database is created with the location hint `enam`. D1 does not run in South America, and Eastern North America is the closest region to Brazil. `wrangler.jsonc` places the Worker near `aws:us-east-1`, so the queries of a page stay inside one region and only the page itself crosses to Brazil. Static files are still served from the location closest to the visitor.
 
 Why: a page makes up to 30 queries, most of them one after another. From a Worker in Brazil, each query would cross to North America and back, which adds seconds to every page.
 
@@ -764,7 +764,7 @@ Why: with a few hundred lots, each step of a drag, each menu, and each change of
 
 Cloudflare Access proves who the person is, and Knockdown decides whether that e-mail may enter. The e-mails live in `access_emails` (migration 0033), and every request of an e-mail outside the list answers `not-allowed` with status 403 before a person record is created. The live socket checks the same list.
 
-The people in the `ACCESS_ADMINISTRATORS` secret of the deploy always enter and are the only ones who see the `/access` screen, which adds and removes e-mails. To anyone else, its routes answer not found. Being the admin of a group gives no right over the list, since any person can create a group. The migration fills the list with everyone who had already entered and with the pending invitations, so nobody loses access.
+The people in the `ACCESS_ADMINISTRATORS` variable of the Worker always enter and are the only ones who see the `/access` screen, which adds and removes e-mails. To anyone else, its routes answer not found. Being the admin of a group gives no right over the list, since any person can create a group. The migration fills the list with everyone who had already entered and with the pending invitations, so nobody loses access.
 
 Why: adding a partner needed a change in the Cloudflare dashboard. Changing the Access policy through the Cloudflare API would leave in the Worker a token that can edit the sign-in of the whole account. A list in D1 needs no token, and a removal holds from the next request instead of waiting for the Access session to end.
 

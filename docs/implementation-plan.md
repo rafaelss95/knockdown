@@ -63,12 +63,12 @@ The plan delivers [product-requirements.md](product-requirements.md) in mileston
 
 ## M5 Deployment
 
-| Task                                                    | Acceptance                                                                 | Status |
-| ------------------------------------------------------- | -------------------------------------------------------------------------- | ------ |
-| `wrangler.json` with the cron trigger and static assets | `wrangler dev` serves the application locally                              | Done   |
-| `scripts/deploy.ts` with provisioning                   | Tests cover the skip, the creation of the database, and the deploy command | Done   |
-| Deploy workflow after CI on `main`                      | A green `main` deploys when the secrets exist                              | Done   |
-| `docs/operations.md`                                    | The owner can set up secrets and Access by following it                    | Done   |
+| Task                                                     | Acceptance                                                          | Status |
+| -------------------------------------------------------- | ------------------------------------------------------------------- | ------ |
+| `wrangler.jsonc` with the cron trigger and static assets | `wrangler dev` serves the application locally                       | Done   |
+| `pnpm run deploy` with the migrations                    | A test keeps the migrations before the deploy                       | Done   |
+| Workers Builds on every push                             | `main` deploys, and other branches get a Preview without a database | Done   |
+| `docs/operations.md`                                     | The owner can set up secrets and Access by following it             | Done   |
 
 ## M6 Gaps in the first release
 

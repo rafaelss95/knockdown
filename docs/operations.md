@@ -10,7 +10,7 @@ This guide covers local development, the one-time Cloudflare setup, deployment, 
 4. Run `pnpm run database:migrate` to create the local D1 database.
 5. Run `pnpm run dev` and open `http://localhost:8787`.
 
-`pnpm run dev` builds the React app into `dist` with Vite before Wrangler starts. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
+`pnpm run dev` builds the React app into `dist` with Vite and then starts Wrangler. Wrangler serves the app at `/` and runs the Worker for `/api`. The development sign-in only works on `localhost`, and the deployed Worker always uses Cloudflare Access.
 
 To see a change of the interface at once, keep `pnpm run dev` running, run `pnpm exec vite` in another terminal, and open the address it prints. Vite updates the open page on each save and sends the API calls to Wrangler. It does not send the headers of `source/client/public/_headers`, so check a change to the Content Security Policy on `http://localhost:8787`.
 
@@ -20,23 +20,23 @@ To see a change of the interface at once, keep `pnpm run dev` running, run `pnpm
 
 There is nothing to turn on. Knockdown starts on the Free plan, and the import sends a state list in parts to stay inside its CPU limit (D-49). [Plan limits](#plan-limits) says when to move to Workers Paid.
 
-### 2. Create the API token
+### 2. Create the API tokens
 
-1. Open the Cloudflare dashboard, then My Profile, then API Tokens, then Create Token.
-2. Start from the "Edit Cloudflare Workers" template.
-3. Add the permissions Account, D1, Edit and Account, Workers R2 Storage, Edit. The second one lets the weekly backup write to R2.
-4. Limit the token to your account and create it.
+In the Cloudflare dashboard, open My Profile, then API Tokens, and create two tokens limited to your account, each from the "Edit Cloudflare Workers" template:
+
+- One for Workers Builds, with the permission Account, D1, Edit added. The token that Workers Builds creates by itself cannot write to D1, so the migrations of a deploy would fail with it.
+- One for the scheduled workflows of GitHub, with the permissions Account, D1, Edit and Account, Workers R2 Storage, Edit added. The second one lets the weekly backup write to R2.
 
 ### 3. Add the GitHub secrets
 
-The Deploy job runs in the `production` environment of the repository, and only from `main`. In the GitHub repository, open Settings, then Environments, and create `production` (GitHub also creates it on the first deploy). Limit its deployment branches to `main`, then add two environment secrets there, so no workflow of another branch can read them:
+The Backup and Daily run check workflows run in the `production` environment of the repository. In the GitHub repository, open Settings, then Environments, and create `production`. Limit its deployment branches to `main`, then add two environment secrets there, so no workflow of another branch can read them:
 
 | Secret                  | Value                                                          |
 | ----------------------- | -------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`  | The token from step 2                                          |
+| `CLOUDFLARE_API_TOKEN`  | The GitHub token from step 2                                   |
 | `CLOUDFLARE_ACCOUNT_ID` | The account identifier shown on the Workers and Pages overview |
 
-The Backup and Daily run check workflows use the same environment and secrets. The next push to `main`, or a manual run of the Deploy workflow, creates the `knockdown` D1 database if it does not exist, applies the migrations, and deploys the Worker to `knockdown.<your-subdomain>.workers.dev`.
+No workflow deploys, but both secrets stay: the backup and the daily check read the database with them.
 
 ### 4. Protect the Worker with Cloudflare Access
 
@@ -57,34 +57,57 @@ Until this step is done, the app opens without a Google sign-in, the Worker refu
 6. Copy the Application Audience (AUD) tag from the application overview.
 7. Copy the team domain, which looks like `https://<team>.cloudflareaccess.com`, from Zero Trust settings.
 
-### 5. Add the GitHub variables
+### 5. Add the Worker variables
 
-In Settings, then Secrets and variables, then Actions, open the Variables tab and add:
+In the `knockdown` Worker, open Settings, then Variables and Secrets, and add these variables of the Text type to Production:
 
-| Variable             | Value                                        |
-| -------------------- | -------------------------------------------- |
-| `ACCESS_AUDIENCE`    | The AUD tag from step 4                      |
-| `ACCESS_TEAM_DOMAIN` | The team domain from step 4, with `https://` |
+| Variable                | Value                                                                 |
+| ----------------------- | --------------------------------------------------------------------- |
+| `ACCESS_AUDIENCE`       | The AUD tag from step 4                                               |
+| `ACCESS_TEAM_DOMAIN`    | The team domain from step 4, with `https://`                          |
+| `ACCESS_ADMINISTRATORS` | The e-mail of each person who manages the access, separated by commas |
 
-In the Secrets tab of the same page, add `ACCESS_ADMINISTRATORS` with the e-mail of each person who manages the access, separated by commas. They always enter, and only they see "Acesso ao sistema" in the account menu.
+They live only in the Worker. `keep_vars` in `wrangler.jsonc` makes a deploy keep the variables of the dashboard, and a variable that the file also sets takes the value of the file. Without the first two, the Worker refuses every API call.
 
-Run the Deploy workflow again. From then on, only those people and the e-mails in the list can use Knockdown.
+The people in `ACCESS_ADMINISTRATORS` always enter, and only they see "Acesso ao sistema" in the account menu. From then on, only those people and the e-mails in the list can use Knockdown.
+
+### 6. Connect Workers Builds
+
+Connect the repository only once `main` has `wrangler.jsonc`. In the `knockdown` Worker, open Settings, then Builds, connect `rafaelss95/knockdown`, and set:
+
+| Setting                     | Value                        |
+| --------------------------- | ---------------------------- |
+| Production branch           | `main`                       |
+| Build command               | `pnpm run build`             |
+| Deploy command              | `pnpm run deploy`            |
+| Builds for Preview branches | On                           |
+| Preview command             | `pnpm exec wrangler preview` |
+| API token                   | The Workers Builds token     |
+
+The build needs no variables. Workers Builds reads the Node version from `.node-version`, and pnpm and Wrangler from `package.json`.
+
+Then protect the Previews: in the Access tab of the Worker, protect it for Previews only, with a policy of its own that allows only the people who review the changes. Preview addresses are public until then.
 
 ## Deployment
 
-Every push to `main` runs the CI workflow. When CI passes, the Deploy workflow runs `pnpm run deploy`, which:
+Cloudflare Workers Builds publishes Knockdown with `wrangler.jsonc`. On a push to `main` it runs `pnpm run build`, so a broken build stops before the database changes, and then `pnpm run deploy`, which:
 
-1. Skips with a notice when the Cloudflare secrets are missing.
-2. Finds the `knockdown` D1 database, or creates it in Eastern North America (D-48).
-3. Writes `wrangler.deploy.json` with the database identifier, the Access variables, and the other variables of `wrangler.json`.
-4. Builds the assets, so a broken build stops before the database changes.
-5. Prints the time just before the migrations, the restore point for Time Travel.
-6. Applies the migrations in `migrations` to the remote database and prints what it applied.
-7. Deploys the Worker.
+1. Applies the migrations in `migrations` to the production database and prints what it applied.
+2. Runs `wrangler deploy`.
+
+Workers Builds does not wait for the CI workflow. A pull request has to pass CI before it is merged, and a push straight to `main` goes live even when CI fails.
 
 A failed migration stops the deploy before the Worker changes. A new migration only adds tables, columns, and indexes, and a check refuses one that renames or drops a column or a table: the old Worker keeps running between the migration and the deploy, and a rename would break it. Remove an old column in a later release, once no deployed Worker reads it.
 
 A push to `main` applies every migration in the folder, so each one has its fingerprint in `source/checks/applied-migrations.ts`, and the check refuses a migration without one or one whose text changed after it was recorded. The check prints the line to add for a new migration. A fix to an applied migration goes in a new one.
+
+After a build, `pnpm exec wrangler deploy --dry-run` checks the configuration without publishing.
+
+### Previews
+
+A push to any other branch runs `pnpm run build` and `pnpm exec wrangler preview`, which creates a Preview and comments its address on the pull request. `wrangler preview` needs Wrangler 4.135.0 or later.
+
+A Preview takes its settings only from the `previews` block of `wrangler.jsonc`. It has no database and no Access variables, so it never reads or changes production data: it shows the app shell and the sign-in panel, and the Worker answers every API call with status 401. To use the screens in a Preview, it needs a D1 database of its own and the Access variables of the Previews application in that block.
 
 ## Automatic merge
 
@@ -99,7 +122,7 @@ The workflow merges with the repository secret `TOOLKIT_TOKEN`, a fine-grained t
 ## Rollback
 
 - Code: in the Cloudflare dashboard, open the Worker, then Deployments, and roll back to the previous version, or run `pnpm exec wrangler rollback`. Migrations that only add things leave the previous Worker working.
-- Data: the deploy log prints the time just before its migrations. With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, run `pnpm run database:restore --timestamp=<time>` with that time or any other moment in the window, or `--bookmark=<bookmark>` with a bookmark from the dashboard. The script finds the real database, as the deploy does, and asks before it overwrites it. The window is 7 days on the Workers Free plan and 30 on Workers Paid.
+- Data: the build log in the Worker, under Deployments, shows when the migrations started. With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, run `pnpm run database:restore --timestamp=<time>` with a time just before that or any other moment in the window, or `--bookmark=<bookmark>` with a bookmark from the dashboard. The script asks before it overwrites it. The window is 7 days on the Workers Free plan and 30 on Workers Paid.
 
 The Worker runs near `aws:us-east-1`, next to the database, instead of near the visitor (D-48).
 
@@ -132,8 +155,8 @@ The daily summary is always on the lot list. To also receive it by e-mail, on th
 
 1. Add a domain you own to Cloudflare, with Cloudflare DNS, and turn on Email Routing for it.
 2. Under Email Routing, then Destination addresses, add the e-mail of every member and have each one open the verification e-mail.
-3. Add a `send_email` binding named `DIGEST_EMAIL` to `wrangler.json`, with `allowed_destination_addresses` listing those addresses.
-4. Add the variables `DIGEST_SENDER`, an address on that domain such as `knockdown@example.com`, and `APPLICATION_URL`, the address of the Worker, to `vars` in `wrangler.json`.
+3. Add a `send_email` binding named `DIGEST_EMAIL` to `wrangler.jsonc`, with `allowed_destination_addresses` listing those addresses.
+4. Add the variables `DIGEST_SENDER`, an address on that domain such as `knockdown@example.com`, and `APPLICATION_URL`, the address of the Worker, to `vars` in `wrangler.jsonc`.
 
 Sending to verified addresses costs nothing on any plan. A member whose address is not verified is skipped, and the daily job entry counts the e-mails sent. The same binding sends group invitations. An invitation to an address that is not verified shows on the group page as an e-mail that came back, so add the address to the verified list before inviting.
 

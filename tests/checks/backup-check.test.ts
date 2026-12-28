@@ -60,7 +60,7 @@ test('accepts a restore between the counts before and after the export, and name
 });
 
 test('writes a configuration that points only at the restore check database', () => {
-  const baseText = readFileSync(join(repositoryRoot(), 'wrangler.json'), 'utf8');
+  const baseText = readFileSync(join(repositoryRoot(), 'wrangler.jsonc'), 'utf8');
   const configuration: unknown = JSON.parse(restoreCheckConfiguration(baseText, DATABASE_ID));
   expect(configuration).toMatchObject({
     d1_databases: [
