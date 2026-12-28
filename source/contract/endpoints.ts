@@ -1,6 +1,7 @@
 import type { GenericSchema } from 'valibot';
 import type { AnswerSchemas } from '#source/contract/answer-schemas';
 import type {
+  AccessEmailsView,
   AccountDeletionRequest,
   AccountDeletionView,
   AssumptionsRequest,
@@ -77,6 +78,9 @@ export const endpoints = {
   acceptInvitation: post<EmptyRequest, JoinedGroupView>(
     (schemas) => schemas.acceptedInvitationSchema,
   )('/api/invitations/:invitationId/accept', (parsers) => parsers.parseEmptyRequest),
+  accessEmails: get<AccessEmailsView>((schemas) => schemas.accessEmailListSchema)(
+    '/api/access-emails',
+  ),
   accountDeletion: get<AccountDeletionView>((schemas) => schemas.accountDeletionViewSchema)(
     '/api/me/deletion',
   ),
@@ -88,6 +92,10 @@ export const endpoints = {
     '/api/opportunities/:opportunityId/comparables/sale-price',
     (parsers) => parsers.parseEmptyRequest,
   ),
+  allowEmail: post<MemberRequest, AccessEmailsView>((schemas) => schemas.accessEmailListSchema)(
+    '/api/access-emails',
+    (parsers) => parsers.parseMemberRequest,
+  ),
   answerChecklist: post<ChecklistRequest, LotPageView>((schemas) => schemas.lotViewSchema)(
     '/api/opportunities/:opportunityId/checklist',
     (parsers) => parsers.parseChecklistRequest,
@@ -96,6 +104,10 @@ export const endpoints = {
     (schemas) => schemas.selectionResultSchema,
   )('/api/groups/:groupId/archive', (parsers) => parsers.parseLotSelectionRequest),
   bids: get<BidsView>((schemas) => schemas.bidsViewSchema)('/api/groups/:groupId/bids'),
+  blockEmail: post<MemberRequest, AccessEmailsView>((schemas) => schemas.accessEmailListSchema)(
+    '/api/access-emails/remove',
+    (parsers) => parsers.parseMemberRequest,
+  ),
   cancelInvitation: post<EmptyRequest, SettingsView>((schemas) => schemas.settingsViewSchema)(
     '/api/groups/:groupId/invitations/:invitationId/cancel',
     (parsers) => parsers.parseEmptyRequest,

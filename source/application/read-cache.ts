@@ -1,6 +1,7 @@
 import type { Ports } from '#source/application/ports';
 
 const readMethods = {
+  accessEmails: ['all', 'isListed'],
   activities: ['byOthers', 'feed', 'forOpportunity', 'latest', 'latestForGroup'],
   bids: ['forGroup', 'forOpportunity'],
   checklists: ['answers', 'answersForGroup'],
@@ -36,6 +37,7 @@ export function readCachedPorts(ports: Ports): Ports {
     cachedRepository(name, ports[name], readMethods[name], cache);
   return {
     ...ports,
+    accessEmails: cached('accessEmails'),
     activities: cached('activities'),
     bids: cached('bids'),
     checklists: cached('checklists'),

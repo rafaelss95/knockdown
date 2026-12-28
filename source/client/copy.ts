@@ -6,6 +6,12 @@ import { TRIAGE_WINDOW_DAY_COUNT } from '#source/domain/pilot-metrics';
 
 const MAXIMUM_SHOWN_UNREAD_COUNT = 9;
 export const copy = {
+  access: {
+    refusedHelp:
+      'Este e-mail não está na lista de acesso do Knockdown. Peça a quem administra o acesso para adicionar o seu e-mail, ou saia e entre com outra conta do Google.',
+    refusedTitle: 'Seu e-mail ainda não tem acesso',
+    title: 'Acesso ao sistema',
+  },
   account: {
     accessIdentity: 'identidade do Cloudflare Access',
     deleteAccount: 'Excluir conta',

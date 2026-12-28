@@ -3,6 +3,7 @@ import type { Route } from '#source/adapters/http/router';
 import type { Ports } from '#source/application/ports';
 import type { ApiError } from '#source/contract/api';
 import { logFailure } from '#source/adapters/failure-log';
+import { accessRoutes } from '#source/adapters/http/api/access-routes';
 import { groupRoutes } from '#source/adapters/http/api/group-routes';
 import { importFileRoutes } from '#source/adapters/http/api/import-file-routes';
 import { lotRoutes } from '#source/adapters/http/api/lot-routes';
@@ -12,7 +13,8 @@ import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/response
 import { matchRoute } from '#source/adapters/http/router';
 import { AbsentResourceError } from '#source/application/absent-resource-error';
 import { requireGroup, requireOpportunity } from '#source/application/access';
-import { signIn } from '#source/application/people';
+import { isAllowedIn } from '#source/application/access-emails';
+import { checkedEmail, signIn } from '#source/application/people';
 import { readCachedPorts } from '#source/application/read-cache';
 import { ValidationError } from '#source/application/validation-error';
 import { ApiProblem } from '#source/contract/api-problem';
@@ -20,6 +22,7 @@ import { HttpMethod } from '#source/contract/endpoints';
 import { memberNamed } from '#source/domain/enum-member';
 
 export const apiRoutes: ReadonlyArray<Route<ApiHandler>> = [
+  accessRoutes,
   groupRoutes,
   importFileRoutes,
   lotRoutes,
@@ -47,10 +50,15 @@ export async function handleApiRequest(
   try {
     const cachedPorts = readCachedPorts(ports);
     const { opportunityId } = match.parameters;
-    const [actor] = await Promise.all([
-      signIn(cachedPorts, email),
+    const [isAllowed] = await Promise.all([
+      isAllowedIn(cachedPorts, email),
+      cachedPorts.people.findByEmail(checkedEmail(email)),
       opportunityId == null ? null : cachedPorts.opportunities.find(opportunityId),
     ]);
+    if (!isAllowed) {
+      return problemResponse(HttpResponseStatus.FORBIDDEN, [ApiProblem.ACCESS_REFUSED]);
+    }
+    const actor = await signIn(cachedPorts, email);
     await requireScope(cachedPorts, actor.id, match.parameters);
     return await match.handler({
       actor,

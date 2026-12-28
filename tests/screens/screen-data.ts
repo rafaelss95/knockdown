@@ -2,6 +2,7 @@ import type { Ports } from '#source/application/ports';
 import type { Opportunity, Person } from '#source/application/stored-records';
 import type { Lot } from '#source/domain/lot';
 import type { TrioGroup } from '#tests/support/lot-setup';
+import { allowEmail } from '#source/application/access-emails';
 import { recordBid } from '#source/application/bids';
 import { addComparable } from '#source/application/comparables';
 import { joinDeal, updateDealMember } from '#source/application/deal';
@@ -79,6 +80,8 @@ export async function recordScreenData(ports: Ports): Promise<ScreenData> {
   await archiveLots(ports, owner, group.id, [required(sixth).id]);
   await inviteMember(ports, owner, group.id, 'guest@example.test');
   await inviteToOtherGroup(ports, owner.email);
+  await allowEmail(ports, owner, partner.email);
+  await allowEmail(ports, owner, 'guest@example.test');
   return { groupId: group.id, opportunityId: analyzed.id, ownerEmail: owner.email };
 }
 

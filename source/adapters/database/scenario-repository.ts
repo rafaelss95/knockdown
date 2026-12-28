@@ -1,5 +1,6 @@
 import type { BoundValue, Database, Row } from '#source/adapters/database/database';
-import type { AuditStamp, ScenarioRepository } from '#source/application/ports';
+import type { AuditStamp } from '#source/application/audit-stamp';
+import type { ScenarioRepository } from '#source/application/ports';
 import type {
   StoredCostLine,
   StoredInputs,

@@ -1,4 +1,5 @@
 export enum ApiProblem {
+  ACCESS_REFUSED = 'access-refused',
   CROSS_ORIGIN = 'cross-origin',
   FAILED = 'failed',
   MISSING = 'missing',

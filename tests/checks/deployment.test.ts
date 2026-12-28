@@ -28,7 +28,7 @@ test('skips the deploy until both Cloudflare secrets exist', () => {
       CLOUDFLARE_ACCOUNT_ID: 'account',
       CLOUDFLARE_API_TOKEN: 'token',
     }),
-  ).toStrictEqual({ accessAudience: 'audience', accessTeamDomain: '' });
+  ).toStrictEqual({ accessAdministrators: '', accessAudience: 'audience', accessTeamDomain: '' });
 });
 
 test('finds the knockdown database in the wrangler list', () => {
@@ -51,7 +51,11 @@ test('writes the deploy configuration with the database and the Access variables
     deployConfiguration(
       '{ "build": { "command": "pnpm run build" }, "name": "knockdown", "vars": { "APPLICATION_URL": "https://knockdown.example.test", "AUTHENTICATION_MODE": "development", "DIGEST_SENDER": "knockdown@example.test" } }',
       'database-uuid',
-      { accessAudience: 'audience', accessTeamDomain: 'https://team.cloudflareaccess.com' },
+      {
+        accessAdministrators: 'owner@example.test',
+        accessAudience: 'audience',
+        accessTeamDomain: 'https://team.cloudflareaccess.com',
+      },
     ),
   );
   expect(configuration).toStrictEqual({
@@ -65,6 +69,7 @@ test('writes the deploy configuration with the database and the Access variables
     ],
     name: 'knockdown',
     vars: {
+      ACCESS_ADMINISTRATORS: 'owner@example.test',
       ACCESS_AUDIENCE: 'audience',
       ACCESS_TEAM_DOMAIN: 'https://team.cloudflareaccess.com',
       APPLICATION_URL: 'https://knockdown.example.test',
@@ -73,10 +78,18 @@ test('writes the deploy configuration with the database and the Access variables
     },
   });
   expect(() =>
-    deployConfiguration('[]', 'id', { accessAudience: '', accessTeamDomain: '' }),
+    deployConfiguration('[]', 'id', {
+      accessAdministrators: '',
+      accessAudience: '',
+      accessTeamDomain: '',
+    }),
   ).not.toThrow();
   expect(() =>
-    deployConfiguration('null', 'id', { accessAudience: '', accessTeamDomain: '' }),
+    deployConfiguration('null', 'id', {
+      accessAdministrators: '',
+      accessAudience: '',
+      accessTeamDomain: '',
+    }),
   ).toThrow(TypeError);
 });
 

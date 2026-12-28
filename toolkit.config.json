@@ -3,6 +3,7 @@
   "copyFolders": ["source/client/texts"],
   "copyObjects": ["copy", "screenCopy"],
   "pages": [
+    { "name": "access", "path": "/access" },
     { "name": "account-deletion", "path": "/account/delete" },
     { "name": "bids", "path": "/groups/id-4/bids" },
     { "name": "check", "path": "/opportunities/id-5?tab=check" },

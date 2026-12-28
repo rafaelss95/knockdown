@@ -52,10 +52,15 @@ const routeShapes = [
     path: '/opportunities/:opportunityId/group-simulation',
     shape: { columnCount: 2, rowCount: 4, variant: SkeletonVariant.FORM },
   },
+  { path: '/access', shape: { columnCount: 4, rowCount: 4, variant: SkeletonVariant.TABLE } },
   { path: '/account/delete', shape: readingShape },
   { path: '/terms', shape: readingShape },
   { path: '/vocabulary', shape: readingShape },
 ] as const satisfies ReadonlyArray<RouteShape>;
+const AccessScreen = lazy(async () => {
+  const { AccessScreen: shown } = await import('#source/client/features/access/access-screen');
+  return { default: shown };
+});
 const ArchivedRedirect = lazy(async () => {
   const { ArchivedRedirect: shown } =
     await import('#source/client/features/lots/archived-redirect');
@@ -154,6 +159,7 @@ export function ApplicationRoutes(): ReactNode {
             element={<GroupSimulationScreen />}
             path="/opportunities/:opportunityId/group-simulation"
           />
+          <Route element={<AccessScreen />} path="/access" />
           <Route element={<AccountDeletionScreen />} path="/account/delete" />
           <Route element={<TermsScreen />} path="/terms" />
           <Route element={<VocabularyScreen />} path="/vocabulary" />

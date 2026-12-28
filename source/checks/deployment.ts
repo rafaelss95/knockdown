@@ -18,6 +18,7 @@ export function deploySettings(
     return null;
   }
   return {
+    accessAdministrators: environment.ACCESS_ADMINISTRATORS ?? '',
     accessAudience: environment.ACCESS_AUDIENCE ?? '',
     accessTeamDomain: environment.ACCESS_TEAM_DOMAIN ?? '',
   };
@@ -92,6 +93,7 @@ export function deployConfiguration(
   ];
   configuration.vars = {
     ...textEntries(configuration.vars),
+    ACCESS_ADMINISTRATORS: settings.accessAdministrators,
     ACCESS_AUDIENCE: settings.accessAudience,
     ACCESS_TEAM_DOMAIN: settings.accessTeamDomain,
     AUTHENTICATION_MODE: 'access',
@@ -113,4 +115,8 @@ function textEntries(value: unknown): Readonly<Record<string, string>> {
   return entries;
 }
 
-export type DeploySettings = { accessAudience: string; accessTeamDomain: string };
+export type DeploySettings = {
+  accessAdministrators: string;
+  accessAudience: string;
+  accessTeamDomain: string;
+};
