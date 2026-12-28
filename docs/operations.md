@@ -45,8 +45,8 @@ Until this step is done, the app opens without a Google sign-in, the Worker refu
 1. In the dashboard, open Workers and Pages, then the `knockdown` Worker, then Settings, then Domains and Routes.
 2. Turn on Cloudflare Access for the `workers.dev` route. Cloudflare creates an Access application for it.
 3. Open Zero Trust, then Access, then Applications, and edit that application.
-4. In the policy, allow only the e-mail addresses of the group.
-5. Sign-in is with Google only (D-50). In Google Cloud, create an OAuth client of the Web application type, with the team domain as the JavaScript origin and `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as the redirect URI. Add the partners as test users of the consent screen, or publish the app.
+4. In the policy, use the Allow action with the Everyone rule. Access then only proves the e-mail, and the list in Knockdown decides who enters (D-110). Before step 5 below is done and deployed, keep only the e-mail addresses of the group in the policy.
+5. Sign-in is with Google only (D-50). In Google Cloud, create an OAuth client of the Web application type, with the team domain as the JavaScript origin and `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as the redirect URI. Publish the app, so any Google account reaches the sign-in. While the consent screen is in testing, Google refuses every account that is not one of its test users, even one in the Knockdown list.
 
    In Zero Trust, add Google under Integrations, then Identity providers, with that client's ID and secret. In the application's login methods, keep only Google and turn on Instant Auth, so the sign-in goes straight to Google. Cloudflare's [Google guide](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/google/) has the details.
 
@@ -55,14 +55,17 @@ Until this step is done, the app opens without a Google sign-in, the Worker refu
 
 ### 5. Add the Worker variables
 
-In the `knockdown` Worker, open Settings, then Variables and Secrets, and add two variables of the Text type to Production:
+In the `knockdown` Worker, open Settings, then Variables and Secrets, and add these variables of the Text type to Production:
 
-| Variable             | Value                                        |
-| -------------------- | -------------------------------------------- |
-| `ACCESS_AUDIENCE`    | The AUD tag from step 4                      |
-| `ACCESS_TEAM_DOMAIN` | The team domain from step 4, with `https://` |
+| Variable                | Value                                                                 |
+| ----------------------- | --------------------------------------------------------------------- |
+| `ACCESS_AUDIENCE`       | The AUD tag from step 4                                               |
+| `ACCESS_TEAM_DOMAIN`    | The team domain from step 4, with `https://`                          |
+| `ACCESS_ADMINISTRATORS` | The e-mail of each person who manages the access, separated by commas |
 
-They live only in the Worker. `keep_vars` in `wrangler.jsonc` makes a deploy keep the variables of the dashboard, and a variable that the file also sets takes the value of the file. Without these two, the Worker refuses every API call. From then on, only the people in the Access policy can open Knockdown.
+They live only in the Worker. `keep_vars` in `wrangler.jsonc` makes a deploy keep the variables of the dashboard, and a variable that the file also sets takes the value of the file. Without the first two, the Worker refuses every API call.
+
+The people in `ACCESS_ADMINISTRATORS` always enter, and only they see "Acesso ao sistema" in the account menu. From then on, only those people and the e-mails in the list can use Knockdown.
 
 ### 6. Connect Workers Builds
 
@@ -79,7 +82,7 @@ Connect the repository only once `main` has `wrangler.jsonc`. In the `knockdown`
 
 The build needs no variables. Workers Builds reads the Node version from `.node-version`, and pnpm and Wrangler from `package.json`.
 
-Then protect the Previews: in the Access tab of the Worker, protect it for Previews only, with the same people as production. Preview addresses are public until then.
+Then protect the Previews: in the Access tab of the Worker, protect it for Previews only, with a policy of its own that allows only the people who review the changes. Preview addresses are public until then.
 
 ## Deployment
 
@@ -102,6 +105,16 @@ A push to any other branch runs `pnpm run build` and `pnpm exec wrangler preview
 
 A Preview takes its settings only from the `previews` block of `wrangler.jsonc`. It has no database and no Access variables, so it never reads or changes production data: it shows the app shell and the sign-in panel, and the Worker answers every API call with status 401. To use the screens in a Preview, it needs a D1 database of its own and the Access variables of the Previews application in that block.
 
+## Automatic merge
+
+The Merge pull requests workflow squash merges the oldest pull request that is ready, one at a time, and that merge deploys to production like any other.
+
+A pull request is ready when it is not a draft, comes from a branch of this repository, does not conflict with `main`, passed every check, has no open review comment, and CI passed on the current commit of `main`. A title that starts with `revert` waits for a person. The [toolkit](https://github.com/rafaelss95/toolkit#automatic-merge) has the full rules.
+
+To hold a pull request, convert it to a draft.
+
+The workflow merges with the repository secret `TOOLKIT_TOKEN`, a fine-grained token of the owner, only for this repository, with permission to read and write contents. Without it the workflow only lists what is ready.
+
 ## Rollback
 
 - Code: in the Cloudflare dashboard, open the Worker, then Deployments, and roll back to the previous version, or run `pnpm exec wrangler rollback`. Migrations that only add things leave the previous Worker working.
@@ -111,8 +124,9 @@ The Worker runs near `aws:us-east-1`, next to the database, instead of near the 
 
 ## Day-to-day care
 
-- Add a member: add the e-mail to the Access policy, then add the same e-mail in Knockdown under Members.
-- Deleted account: a person deletes their own account from the account menu. The name stays in the history with a deleted mark, the e-mail leaves the account, and the groups with nobody else are deleted. The last admin of a group with other members must first make someone else admin. Remove the e-mail from the Access policy too, or the person can sign in again and starts a new, empty account.
+- Add a member: add the e-mail under "Acesso ao sistema" in the account menu, then invite the same e-mail in Knockdown under Members.
+- Remove a person: remove the e-mail under "Acesso ao sistema", which holds from the next request, then remove the person from each group under Members, so the daily summary stops too.
+- Deleted account: a person deletes their own account from the account menu. The name stays in the history with a deleted mark, the e-mail leaves the account, and the groups with nobody else are deleted. The last admin of a group with other members must first make someone else admin. Remove the e-mail under "Acesso ao sistema" too, or the person can sign in again and starts a new, empty account.
 - Import lots: download the state list on the CAIXA site and upload it under Import. Once a week is enough. The browser sends the list in parts of 100 lines, and the result lists every row Knockdown could not read, with the reason. If an import stops, the parts already sent stay saved, and sending the same file again finishes it without repeating lots.
 - Auction week: from seven days before an auction stage, a critical task asks the bidder to open the notice and save the sale terms again, even when nothing changed.
 - Pilot: the Members page shows the pilot metrics of the requirements, from the triage speed to the bids above the ceiling.

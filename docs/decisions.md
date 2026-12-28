@@ -330,7 +330,7 @@ Why: the Free plan allows 10 milliseconds of CPU time per request. Measured on N
 
 ### D-50 Cloudflare Access signs people in
 
-People sign in with Google only, through Cloudflare Access. The owner turned the one-time code by e-mail off. Only the e-mail addresses in the Access policy can sign in. Knockdown stores no password. (Q16)
+People sign in with Google only, through Cloudflare Access. The owner turned the one-time code by e-mail off. Only the e-mail addresses in the access list of Knockdown get past the sign-in (D-110). Knockdown stores no password. (Q16)
 
 Why: Access gives Google sign-in, revocable sessions, and second factors through the identity provider without auth code in the Worker. It replaces the password sign-in of the earlier PRD. The owner found the Cloudflare code screen confusing, and the partners already have Google accounts.
 
@@ -342,9 +342,9 @@ Why: the Worker must not trust a request just because it arrived.
 
 ### D-52 A person record is created on the first visit
 
-The first signed-in visit creates a person record from the Access e-mail. Group membership is separate and is granted per group.
+The first signed-in visit of a person in the access list creates a person record from the Access e-mail. Group membership is separate and is granted per group.
 
-Why: Access already decides who may sign in, so the product only decides who sees which group.
+Why: the access list already decides who may enter (D-110), so a group only decides who sees its lots.
 
 ### D-53 Development sign-in works only on localhost
 
@@ -759,6 +759,14 @@ The drag, the open menu, and the move in progress of the funnel live in stores o
 Whoever goes back to the funnel from a lot finds each lane with the cards it had. When the board loads again, a lot with the same content keeps its earlier object, so its card is not drawn again. The place a person gave a card wins over the loaded one only while the move waits for its answer, and a refused move leaves the card where the last loaded board has it.
 
 Why: with a few hundred lots, each step of a drag, each menu, and each change of a filter drew every card again. On a phone the drag lagged behind the finger, and the screen did not answer while a page of lots was added.
+
+### D-110 The list of e-mails that can enter lives in Knockdown
+
+Cloudflare Access proves who the person is, and Knockdown decides whether that e-mail may enter. The e-mails live in `access_emails` (migration 0033), and every request of an e-mail outside the list answers `not-allowed` with status 403 before a person record is created. The live socket checks the same list.
+
+The people in the `ACCESS_ADMINISTRATORS` variable of the Worker always enter and are the only ones who see the `/access` screen, which adds and removes e-mails. To anyone else, its routes answer not found. Being the admin of a group gives no right over the list, since any person can create a group. The migration fills the list with everyone who had already entered and with the pending invitations, so nobody loses access.
+
+Why: adding a partner needed a change in the Cloudflare dashboard. Changing the Access policy through the Cloudflare API would leave in the Worker a token that can edit the sign-in of the whole account. A list in D1 needs no token, and a removal holds from the next request instead of waiting for the Access session to end.
 
 ## Inputs needed from the owner
 

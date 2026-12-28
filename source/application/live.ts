@@ -1,4 +1,5 @@
 import type { Ports } from '#source/application/ports';
+import { isAllowedIn } from '#source/application/access-emails';
 
 export async function groupMatesOf(ports: Ports, email: string): Promise<ReadonlyArray<string>> {
   const person = await ports.people.findByEmail(email);
@@ -18,6 +19,9 @@ export async function everyMember(ports: Ports): Promise<ReadonlyArray<string>> 
 }
 
 export async function personIdOf(ports: Ports, email: string): Promise<string | null> {
-  const person = await ports.people.findByEmail(email);
-  return person?.id ?? null;
+  const [isAllowed, person] = await Promise.all([
+    isAllowedIn(ports, email),
+    ports.people.findByEmail(email),
+  ]);
+  return isAllowed ? (person?.id ?? null) : null;
 }

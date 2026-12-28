@@ -1,3 +1,7 @@
+export function accessPath(): string {
+  return '/access';
+}
+
 export function accountDeletionPath(): string {
   return '/account/delete';
 }

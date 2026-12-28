@@ -1,4 +1,5 @@
-import type { AuditStamp, Ports } from '#source/application/ports';
+import type { AuditStamp } from '#source/application/audit-stamp';
+import type { Ports } from '#source/application/ports';
 import type {
   Activity,
   ActivityDetail,

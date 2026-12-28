@@ -12,6 +12,7 @@ import {
   PenIcon,
   ResetIcon,
   TrashIcon,
+  UsersIcon,
 } from '#source/client/design-system/icon';
 import { IdentityCard } from '#source/client/design-system/menu';
 import { PendingDialogTrigger } from '#source/client/design-system/pending-dialog-trigger';
@@ -20,6 +21,7 @@ import { PopoverLink } from '#source/client/design-system/text-link';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { restartOnboarding } from '#source/client/onboarding';
 import {
+  accessPath,
   accountDeletionPath,
   onboardingPath,
   signOutPath,
@@ -106,9 +108,15 @@ function PersonCard({ onClosed, person }: PersonCardProps): ReactNode {
 }
 
 function MenuLinks({ onFollow }: MenuLinksProps): ReactNode {
+  const account = useAccount();
   const isSmallScreen = useSmallScreen();
   return (
     <>
+      {account.view?.canManageAccess === true ? (
+        <PopoverLink href={accessPath()} icon={UsersIcon} onFollow={onFollow}>
+          {copy.access.title}
+        </PopoverLink>
+      ) : null}
       {isSmallScreen ? (
         <PopoverLink href={vocabularyPath()} icon={BookIcon} onFollow={onFollow}>
           {copy.vocabulary.title}

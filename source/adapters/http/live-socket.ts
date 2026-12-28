@@ -8,6 +8,8 @@ import { memberNamed } from '#source/domain/enum-member';
 
 const HUB_ORIGIN = 'https://live.knockdown';
 const quietRoutes = [
+  endpoints.allowEmail,
+  endpoints.blockEmail,
   endpoints.readListing,
   endpoints.readNotification,
   endpoints.readNotifications,

@@ -60,6 +60,10 @@ export function removeMemberText(name: string): string {
   return `Tem certeza que deseja remover ${name} do grupo? A pessoa perde o acesso aos lotes e às decisões do grupo, e o que já registrou continua no histórico.`;
 }
 
+export function blockEmailText(email: string): string {
+  return `Tem certeza que deseja remover o acesso de ${email}? A pessoa deixa de entrar no Knockdown na hora. Ela continua como membro dos grupos até um admin removê-la, e o que já registrou continua no histórico.`;
+}
+
 export function blockingGroupsText(groupNames: ReadonlyArray<string>): string {
   return `Você é o único admin de ${groupNames.join(', ')}, e o grupo precisa de pelo menos um admin. Torne outra pessoa admin em Membros e volte aqui.`;
 }

@@ -32,6 +32,7 @@ import { jsonValue } from '#source/adapters/http/api/json-body';
 import { HttpResponseStatus, jsonResponse } from '#source/adapters/http/responses';
 import { route } from '#source/adapters/http/router';
 import { isGroupAdmin, requireGroup } from '#source/application/access';
+import { isAccessAdministrator } from '#source/application/access-emails';
 import { groupBids } from '#source/application/bids';
 import { buildDigest, todaySummary } from '#source/application/digest';
 import { archivedLotCount, discardNotes } from '#source/application/discard-notes';
@@ -109,6 +110,7 @@ async function groups(context: ApiContext): Promise<Response> {
     groupsOf(context.ports, context.actor),
   ]);
   const view: GroupsView = {
+    canManageAccess: isAccessAdministrator(context.ports, context.actor.email),
     groups: joinedGroups,
     pendingInvitationCount: invitations.length,
     person: context.actor,

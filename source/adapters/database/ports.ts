@@ -8,6 +8,7 @@ import type {
   PlaceLookup,
   Ports,
 } from '#source/application/ports';
+import { accessEmailRepository } from '#source/adapters/database/access-email-repository';
 import { activityRepository } from '#source/adapters/database/activity-repository';
 import { bidRepository } from '#source/adapters/database/bid-repository';
 import { checklistRepository } from '#source/adapters/database/checklist-repository';
@@ -30,10 +31,20 @@ import { voteRepository } from '#source/adapters/database/vote-repository';
 
 export function databasePorts(
   database: Database,
-  { clock, identifiers, listProbe, listingPages, notifier, places }: OutsidePorts,
+  {
+    accessAdministrators,
+    clock,
+    identifiers,
+    listProbe,
+    listingPages,
+    notifier,
+    places,
+  }: OutsidePorts,
 ): Ports {
   const gathered = gatheredDatabase(database);
   return {
+    accessAdministrators,
+    accessEmails: accessEmailRepository(gathered),
     activities: activityRepository(gathered),
     bids: bidRepository(gathered),
     checklists: checklistRepository(gathered),
@@ -62,6 +73,7 @@ export function databasePorts(
 }
 
 type OutsidePorts = {
+  accessAdministrators: ReadonlyArray<string>;
   clock: Clock;
   identifiers: IdentifierSource;
   listProbe: ListProbe;

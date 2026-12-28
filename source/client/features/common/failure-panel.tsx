@@ -8,7 +8,7 @@ import { LogOutIcon, StopIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
 import { Tone } from '#source/client/design-system/tone';
 import { MissingScreen } from '#source/client/features/common/missing-screen';
-import { groupLotsPath, groupsPath } from '#source/client/paths';
+import { groupLotsPath, groupsPath, signOutPath } from '#source/client/paths';
 import { useSessionExpired } from '#source/client/session';
 import { ApiProblem } from '#source/contract/api-problem';
 
@@ -30,6 +30,15 @@ export function FailurePanel(props: FailurePanelProps): ReactNode {
           text={copy.account.signInHelp}
           title={copy.account.signInTitle}
         />
+      </StatePage>
+    );
+  }
+  if (problems.includes(ApiProblem.ACCESS_REFUSED)) {
+    return (
+      <StatePage isAnnounced>
+        <EmptyState icon={StopIcon} text={copy.access.refusedHelp} title={copy.access.refusedTitle}>
+          <ButtonLink href={signOutPath()}>{copy.account.signOut}</ButtonLink>
+        </EmptyState>
       </StatePage>
     );
   }

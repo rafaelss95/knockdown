@@ -34,6 +34,9 @@ erDiagram
   opportunities ||--o| scenarios : "opportunity_id"
   people ||--o{ votes : "person_id"
   opportunities ||--o{ votes : "opportunity_id"
+  access_emails {
+    TEXT email PK
+  }
   activities {
     INTEGER id PK
     TEXT group_id FK

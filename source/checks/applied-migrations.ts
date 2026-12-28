@@ -31,4 +31,5 @@ export const appliedMigrationFingerprints: Readonly<Record<string, string>> = {
   '0030_funnel_column.sql': '1a78a080dbabfc85',
   '0031_activity_indexes.sql': '152a9319de54fa4f',
   '0032_account_deletion.sql': '548103ed1e0c0ab',
+  '0033_access_emails.sql': 'ec9fdf67370f7a9',
 };
