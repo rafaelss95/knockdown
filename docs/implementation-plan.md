@@ -1,16 +1,16 @@
 # Implementation plan
 
-The plan delivers [product-requirements.md](product-requirements.md) in milestones. Each milestone ends with `npm run check` green on `main`, which deploys it. A task is done when its acceptance check is a passing test. The status column is updated in the same commit that finishes the task.
+The plan delivers [product-requirements.md](product-requirements.md) in milestones. Each milestone ends with `pnpm run check` green on `main`, which deploys it. A task is done when its acceptance check is a passing test. The status column is updated in the same commit that finishes the task.
 
 ## M0 Foundation
 
-| Task                                                             | Acceptance                                                     | Status |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- | ------ |
-| Port the atelier guardrails with tests                           | `npm run check:source`, `toolkit sorted`, and their tests pass | Done   |
-| Add the layer dependency check                                   | `tests/checks/architecture-rules.test.ts` passes               | Done   |
-| CI on pull requests and on `main`                                | The CI workflow runs every check                               | Done   |
-| Pin the development dependencies with a lockfile                 | `npm ci` succeeds in CI                                        | Done   |
-| Record decisions, requirements, architecture, plan, and glossary | The documents exist and pass the language check                | Done   |
+| Task                                                             | Acceptance                                                      | Status |
+| ---------------------------------------------------------------- | --------------------------------------------------------------- | ------ |
+| Port the atelier guardrails with tests                           | `pnpm run check:source`, `toolkit sorted`, and their tests pass | Done   |
+| Add the layer dependency check                                   | `tests/checks/architecture-rules.test.ts` passes                | Done   |
+| CI on pull requests and on `main`                                | The CI workflow runs every check                                | Done   |
+| Pin the development dependencies with a lockfile                 | `pnpm install --frozen-lockfile` succeeds in CI                 | Done   |
+| Record decisions, requirements, architecture, plan, and glossary | The documents exist and pass the language check                 | Done   |
 
 ## M1 Domain
 
@@ -130,7 +130,7 @@ The steps and their rules are in [solid-migration.md](solid-migration.md) (D-64)
 
 | Task                                          | Acceptance                                                                      | Status |
 | --------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
-| Tooling, the `/app/` route, and the app shell | `npm run check` passes with Solid 2.0, Vite, and a rendered shell test          | Done   |
+| Tooling, the `/app/` route, and the app shell | `pnpm run check` passes with Solid 2.0, Vite, and a rendered shell test         | Done   |
 | Groups                                        | Router tests read JSON, and component tests cover the list and a new group      | Done   |
 | Lots of a group                               | Filters, pages, mini rulers, votes, and the feed match today's page             | Done   |
 | Lot, first part                               | The reference example of the requirements renders to the cent                   | Done   |
@@ -193,7 +193,7 @@ Reviews of the whole system, one each for the data and the decisions, the securi
 | Run the daily job one group at a time, without a second digest on a rerun, and with a timeout on the CAIXA check                              | FR-31, FR-32 | Done                |
 | Read each record once per request and settle a batch move in one pass, with a query budget test per action                                    | D-105        | Done                |
 | Deploy only from `main`, through the `production` environment, with a timeout and read-only access                                            | Review       | Done                |
-| Print a restore point before the migrations and restore the database with `npm run database:restore`                                          | Review       | Done                |
+| Print a restore point before the migrations and restore the database with `pnpm run database:restore`                                         | Review       | Done                |
 | Refuse a new migration that renames or drops a column or a table                                                                              | Review       | Done                |
 | Fetch the Access keys with a timeout, cache them, and answer 503 when they cannot be read                                                     | Review       | Done                |
 | Check that the person belongs to the group or the lot of every endpoint before the handler runs                                               | Review       | Done                |
@@ -214,11 +214,11 @@ Reviews of the whole system, one each for the data and the decisions, the securi
 | Check that a migration already applied in production never changes                                                                            | Review       | Done                |
 | Back up the database to R2 every week and alert the owner by issue when the daily run or the backup fails                                     | Review       | Done                |
 | Restore each weekly backup into a temporary database and compare the row counts with production                                               | Review       | Done                |
-| Parse each file once in `npm run check:source`                                                                                                | Review       | Not started         |
+| Parse each file once in `pnpm run check:source`                                                                                               | Review       | Not started         |
 
 ## Working rules
 
 - One task per commit, with a Conventional Commit subject.
 - A task starts with its acceptance test.
 - A change to a number in the requirements changes its regression test in the same commit.
-- `npm run check` passes before every push.
+- `pnpm run check` passes before every push.

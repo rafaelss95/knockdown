@@ -687,7 +687,7 @@ Why: a member can share a link to a list with filters or to an open dialog, and 
 
 ### D-103 The first load has a budget for each part
 
-`npm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
+`pnpm run check` builds the app and fails when a part is over its budget. Scripts and stylesheets count gzipped, and fonts count as they are, since woff2 is already compressed.
 
 - The first script, with the scripts the page preloads: 130 kB.
 - The first stylesheet: 10 kB.

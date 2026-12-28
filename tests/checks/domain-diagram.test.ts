@@ -34,7 +34,7 @@ test('draws every table and foreign key with its cardinality and leaves the audi
 test('fails when the written diagram differs from the migrations', () => {
   const root = writeTree({ 'docs/domain-model.md': 'old', 'migrations/0001_start.sql': MIGRATION });
   expect(diagramProblems(root)).toStrictEqual([
-    'docs/domain-model.md is out of date with the migrations; run npm run diagram',
+    'docs/domain-model.md is out of date with the migrations; run pnpm run diagram',
   ]);
 });
 

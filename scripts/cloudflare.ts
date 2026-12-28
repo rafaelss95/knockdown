@@ -8,14 +8,14 @@ const DEPLOY_CONFIGURATION_FILE = 'wrangler.deploy.json';
 const DATABASE_LOCATION = 'enam';
 
 export function wrangler(commandArguments: ReadonlyArray<string>): string {
-  return execFileSync('npx', ['wrangler', ...commandArguments], {
+  return execFileSync('pnpm', ['exec', 'wrangler', ...commandArguments], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   });
 }
 
 export function interactiveWrangler(commandArguments: ReadonlyArray<string>): void {
-  execFileSync('npx', ['wrangler', ...commandArguments], { stdio: 'inherit' });
+  execFileSync('pnpm', ['exec', 'wrangler', ...commandArguments], { stdio: 'inherit' });
 }
 
 export function executed(database: string, configuration: string, query: string): string {
