@@ -13,6 +13,19 @@ import { AUCTION_WINDOW_DAY_COUNT } from '#source/domain/sale-terms';
 
 export const screenCopy = {
   ...dossierCopy,
+  accessEmail: {
+    actions: 'Ações do e-mail',
+    addedAt: 'Adicionado em',
+    addedBy: 'Adicionado por',
+    administrator: 'Administra o acesso',
+    allow: 'Adicionar e-mail',
+    allowNote:
+      'A pessoa poderá entrar no Knockdown com esta conta do Google. Para ver os lotes de um grupo, ela também precisa de um convite do grupo.',
+    allowed: 'E-mail adicionado. A pessoa já pode entrar.',
+    block: 'Remover acesso',
+    emailHint: 'Use o e-mail da conta do Google da pessoa.',
+    note: 'Só os e-mails desta lista podem entrar no Knockdown.',
+  },
   accountDeletion: {
     blockedTitle: 'Antes, torne outra pessoa admin',
     confirm: 'Tem certeza que deseja excluir a sua conta? Não dá para desfazer.',

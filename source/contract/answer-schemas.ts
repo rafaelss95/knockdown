@@ -1,3 +1,4 @@
+import { accessEmailListSchema } from '#source/application/access-emails';
 import { simulatedGroupSchema } from '#source/application/group-simulation';
 import { importHistorySchema } from '#source/application/import-history';
 import { acceptedInvitationSchema } from '#source/application/invitations';
@@ -30,6 +31,7 @@ import {
 
 export const answerSchemas = {
   acceptedInvitationSchema,
+  accessEmailListSchema,
   accountDeletionViewSchema,
   bidsViewSchema,
   citiesViewSchema,

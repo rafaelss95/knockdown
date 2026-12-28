@@ -14,9 +14,13 @@ const SQUARE_DECIMETERS_PER_SQUARE_METER = 100;
 const BASIS_POINTS_PER_PERCENT = 100;
 export const problemTexts: Readonly<Record<string, string>> = {
   'acceptance-without-source': 'Diga de onde vem a resposta sobre financiamento ou FGTS.',
+  'access-administrator':
+    'Quem administra o acesso não pode ser removido por aqui. Mude a configuração do deploy.',
+  'access-refused': 'Este e-mail não está na lista de acesso do Knockdown.',
   'account-last-admin':
     'Antes de excluir a conta, torne outra pessoa admin nos grupos em que você é o único admin.',
   'admin-only': 'Só o admin do grupo pode fazer isso.',
+  'already-allowed': 'Este e-mail já tem acesso.',
   'already-invited': 'Essa pessoa já tem um convite pendente para este grupo.',
   'already-member': 'Essa pessoa já é membro do grupo.',
   amount: 'Um valor está negativo, passa do limite ou não é um número válido.',

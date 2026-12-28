@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      ACCESS_ADMINISTRATORS: ${{ secrets.ACCESS_ADMINISTRATORS }}
       ACCESS_AUDIENCE: ${{ vars.ACCESS_AUDIENCE }}
       ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

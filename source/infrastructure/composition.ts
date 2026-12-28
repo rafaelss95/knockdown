@@ -17,6 +17,7 @@ import { emailNotifier, silentNotifier } from '#source/adapters/email/notifier';
 import { listingPageSource } from '#source/adapters/listing/listing-page';
 import { placeLookup } from '#source/adapters/places/place-lookup';
 
+const ADMINISTRATOR_SEPARATOR = ',';
 const DEVELOPMENT_MODE = 'development';
 const KEY_FETCH_TIMEOUT_IN_MILLISECONDS = 5000;
 const authentications = new Map<string, Authenticate>();
@@ -25,6 +26,7 @@ export function dependencies(environment: Environment): Dependencies {
   return {
     authenticate: authentication(environment),
     ports: databasePorts(environment.DATABASE, {
+      accessAdministrators: accessAdministrators(environment),
       clock: () => new Date().toISOString(),
       identifiers: () => crypto.randomUUID(),
       listProbe: caixaListProbe(fetch),
@@ -33,6 +35,27 @@ export function dependencies(environment: Environment): Dependencies {
       places: placeLookup(fetch),
     }),
   };
+}
+
+function accessAdministrators(environment: Environment): ReadonlyArray<string> {
+  const configured = (environment.ACCESS_ADMINISTRATORS ?? '')
+    .split(ADMINISTRATOR_SEPARATOR)
+    .flatMap((entry) => {
+      const email = entry.trim().toLowerCase();
+      return email.length === 0 ? [] : [email];
+    });
+  const developmentEmail = developmentEmailOf(environment);
+  return [
+    ...new Set(
+      developmentEmail == null ? configured : [...configured, developmentEmail.toLowerCase()],
+    ),
+  ];
+}
+
+function developmentEmailOf(environment: Environment): string | null {
+  return environment.AUTHENTICATION_MODE === DEVELOPMENT_MODE
+    ? (environment.DEVELOPMENT_EMAIL ?? null)
+    : null;
 }
 
 function notifier(environment: Environment): Notifier {
@@ -61,11 +84,9 @@ function authentication(environment: Environment): Authenticate {
 }
 
 function builtAuthentication(environment: Environment): Authenticate {
-  if (
-    environment.AUTHENTICATION_MODE === DEVELOPMENT_MODE &&
-    environment.DEVELOPMENT_EMAIL != null
-  ) {
-    return developmentAuthentication(environment.DEVELOPMENT_EMAIL);
+  const developmentEmail = developmentEmailOf(environment);
+  if (developmentEmail != null) {
+    return developmentAuthentication(developmentEmail);
   }
   const audience = environment.ACCESS_AUDIENCE ?? '';
   const teamDomain = environment.ACCESS_TEAM_DOMAIN ?? '';

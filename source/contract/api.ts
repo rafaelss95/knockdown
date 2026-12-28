@@ -1,5 +1,6 @@
 import type { InferOutput } from 'valibot';
 import { boolean, intersect, nullable, number, object, string } from 'valibot';
+import type { AccessEmailList } from '#source/application/access-emails';
 import type { DealMemberUpdate, DealTerms } from '#source/application/deal';
 import type { GroupSimulation, SimulatedGroup } from '#source/application/group-simulation';
 import type { ImportHistory } from '#source/application/import-history';
@@ -96,6 +97,7 @@ export const groupLotsViewSchema = object({
   list: lotListViewSchema,
 });
 export const groupsViewSchema = object({
+  canManageAccess: boolean(),
   groups: listSchema(purchaseGroupSchema),
   pendingInvitationCount: number(),
   person: personSchema,
@@ -118,6 +120,8 @@ export const importPartViewSchema = object({
 });
 export const settleViewSchema = object({ moved: number() });
 export const simulationViewSchema = object({ analysis: lotAnalysisSchema });
+
+export type AccessEmailsView = AccessEmailList;
 
 export type AccountDeletionRequest = { keptName: string };
 

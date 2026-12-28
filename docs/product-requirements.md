@@ -263,9 +263,10 @@ The "What changed" feed lists everything Knockdown did without being asked, impo
 
 ### FR-24 Sign-in and membership
 
-People sign in through Cloudflare Access with Google or a one-time code by e-mail (D-50). The Worker verifies the Access token on every request (D-51) and creates a person on the first visit (D-52). A person sees only the opportunities of their groups and the shared import inbox.
+People sign in through Cloudflare Access with Google or a one-time code by e-mail (D-50). The Worker verifies the Access token on every request (D-51), checks the e-mail against the access list (D-110), and creates a person on the first visit (D-52). The people who manage the access add and remove e-mails on the Acesso ao sistema screen. A person sees only the opportunities of their groups and the shared import inbox.
 
 - A request without a valid token gets status 401 and no data.
+- A signed-in person outside the access list gets status 403 and no data, and the page says how to ask for access.
 - A person outside a group gets status 404 for that group's opportunity.
 
 ### FR-25 Themes

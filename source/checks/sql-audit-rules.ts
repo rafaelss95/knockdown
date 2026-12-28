@@ -9,6 +9,7 @@ export const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_
 const updateColumns = ['updated_at', 'updated_by'] as const;
 const removableTables = ['notification_states'] as const;
 export const softDeletedTables = [
+  'access_emails',
   'bids',
   'comparables',
   'cost_lines',

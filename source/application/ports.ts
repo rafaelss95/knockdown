@@ -1,3 +1,5 @@
+import type { AccessEmailRepository } from '#source/application/access-email-repository';
+import type { AuditStamp } from '#source/application/audit-stamp';
 import type {
   Activity,
   Bid,
@@ -69,8 +71,6 @@ type ArchiveChange = {
   opportunityIds: ReadonlyArray<string>;
   stamp: AuditStamp;
 };
-
-export type AuditStamp = { at: string; by: string | null };
 
 export type BidRepository = {
   add: (opportunityId: string, bid: Bid) => Promise<void>;
@@ -300,6 +300,8 @@ export type PlaceLookup = {
 };
 
 export type Ports = {
+  accessAdministrators: ReadonlyArray<string>;
+  accessEmails: AccessEmailRepository;
   activities: ActivityRepository;
   bids: BidRepository;
   checklists: ChecklistRepository;

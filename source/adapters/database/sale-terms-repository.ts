@@ -1,6 +1,6 @@
 import type { Database, Row } from '#source/adapters/database/database';
+import type { AuditStamp } from '#source/application/audit-stamp';
 import type {
-  AuditStamp,
   CheckedSaleTerms,
   SaleTermsRepository,
   SaleTermsVersion,

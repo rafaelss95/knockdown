@@ -125,4 +125,22 @@ test('e-mails the summary only when the binding and the sender exist', async () 
   expect(sent).toStrictEqual(['owner@example.test']);
 });
 
+test('takes the administrators of the access from the deploy and adds the development person only in development', () => {
+  const database = sqliteDatabase();
+  const base = { DATABASE: database, DEVELOPMENT_EMAIL: 'Developer@example.test' };
+  const configured = {
+    ...base,
+    ACCESS_ADMINISTRATORS: ' Owner@Example.test, partner@example.test,',
+  };
+  expect(
+    dependencies({ ...configured, AUTHENTICATION_MODE: 'access' }).ports.accessAdministrators,
+  ).toStrictEqual(['owner@example.test', 'partner@example.test']);
+  expect(
+    dependencies({ ...base, AUTHENTICATION_MODE: 'development' }).ports.accessAdministrators,
+  ).toStrictEqual(['developer@example.test']);
+  expect(
+    dependencies({ ...base, AUTHENTICATION_MODE: 'access' }).ports.accessAdministrators,
+  ).toStrictEqual([]);
+});
+
 type EmailRecipient = { to: string };

@@ -23,9 +23,21 @@ const START_IN_MILLISECONDS = Date.parse('2026-12-09T09:00:00.000Z');
 const SECOND_IN_MILLISECONDS = 1000;
 
 export function testPorts(database: Database = sqliteDatabase()): Ports {
+  const ports = restrictedPorts([], database);
+  return {
+    ...ports,
+    accessEmails: { ...ports.accessEmails, isListed: () => Promise.resolve(true) },
+  };
+}
+
+export function restrictedPorts(
+  accessAdministrators: ReadonlyArray<string>,
+  database: Database = sqliteDatabase(),
+): Ports {
   let tick = 0;
   let sequence = 0;
   return databasePorts(database, {
+    accessAdministrators,
     clock: () => {
       tick += 1;
       return new Date(START_IN_MILLISECONDS + tick * SECOND_IN_MILLISECONDS).toISOString();

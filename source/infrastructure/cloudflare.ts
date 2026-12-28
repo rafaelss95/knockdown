@@ -10,6 +10,7 @@ declare global {
 }
 
 export type Environment = {
+  ACCESS_ADMINISTRATORS?: string;
   ACCESS_AUDIENCE?: string;
   ACCESS_TEAM_DOMAIN?: string;
   APPLICATION_URL?: string;
