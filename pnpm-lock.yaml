@@ -34,8 +34,8 @@ importers:
         specifier: 1.66.0
         version: 1.66.0
       '@rafaelss95/toolkit':
-        specifier: github:rafaelss95/toolkit#b48f3c505b0c8f7337a1831698923e55f3f6aeff
-        version: https://codeload.github.com/rafaelss95/toolkit/tar.gz/b48f3c505b0c8f7337a1831698923e55f3f6aeff(@playwright/test@1.66.0)
+        specifier: github:rafaelss95/toolkit#8e0ac0892c7bc082372a8e499e81d8f8e61d5246
+        version: https://codeload.github.com/rafaelss95/toolkit/tar.gz/8e0ac0892c7bc082372a8e499e81d8f8e61d5246(@playwright/test@1.66.0)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -1164,8 +1164,8 @@ packages:
   '@prettier/parse-srcset@3.1.0':
     resolution: {integrity: sha512-FIRv2rZotO9NP/r66taYqD1zICpPiBbrECqjKV/xqNotqDxF7fLzzUeK+1RSRx9Tenk0DajR/GcRmTJ2qtHaKQ==}
 
-  '@rafaelss95/toolkit@https://codeload.github.com/rafaelss95/toolkit/tar.gz/b48f3c505b0c8f7337a1831698923e55f3f6aeff':
-    resolution: {tarball: https://codeload.github.com/rafaelss95/toolkit/tar.gz/b48f3c505b0c8f7337a1831698923e55f3f6aeff}
+  '@rafaelss95/toolkit@https://codeload.github.com/rafaelss95/toolkit/tar.gz/8e0ac0892c7bc082372a8e499e81d8f8e61d5246':
+    resolution: {tarball: https://codeload.github.com/rafaelss95/toolkit/tar.gz/8e0ac0892c7bc082372a8e499e81d8f8e61d5246}
     version: 0.1.0
     engines: {node: '>=22.23.5 <23'}
     hasBin: true
@@ -3157,7 +3157,7 @@ snapshots:
 
   '@prettier/parse-srcset@3.1.0': {}
 
-  '@rafaelss95/toolkit@https://codeload.github.com/rafaelss95/toolkit/tar.gz/b48f3c505b0c8f7337a1831698923e55f3f6aeff(@playwright/test@1.66.0)':
+  '@rafaelss95/toolkit@https://codeload.github.com/rafaelss95/toolkit/tar.gz/8e0ac0892c7bc082372a8e499e81d8f8e61d5246(@playwright/test@1.66.0)':
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       axe-core: 4.14.1
