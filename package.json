@@ -36,14 +36,15 @@
     "#tests/*": "./tests/*"
   },
   "name": "knockdown",
+  "packageManager": "pnpm@10.28.0",
   "private": true,
   "scripts": {
     "build": "vite build",
-    "check": "npm run check:bundle && npm run check:diagram && npm run check:source && npm run test && toolkit check",
-    "check:bundle": "npm run build && tsx scripts/check-bundle.ts",
+    "check": "pnpm run check:bundle && pnpm run check:diagram && pnpm run check:source && pnpm run test && toolkit check",
+    "check:bundle": "pnpm run build && tsx scripts/check-bundle.ts",
     "check:commit-title": "toolkit commit-title",
     "check:diagram": "tsx scripts/domain-diagram.ts --check",
-    "check:screens": "npm run build && toolkit pages",
+    "check:screens": "pnpm run build && toolkit pages",
     "check:source": "tsx scripts/check-source-rules.ts",
     "database:backup": "tsx scripts/backup-database.ts",
     "database:check-daily-run": "tsx scripts/check-daily-run.ts",

@@ -15,19 +15,19 @@ Brazilian terms and their English names are in [docs/glossary.md](docs/glossary.
 
 ## Development
 
-Use Node 22.23.5, as pinned in `.node-version`.
+Use Node 22.23.5, as pinned in `.node-version`, and pnpm 10.28.0, as pinned in `package.json`.
 
 ```sh
-npm ci
+pnpm install --frozen-lockfile
 cp .dev.vars.example .dev.vars
-npm run database:migrate
-npm run check
-npm run dev
+pnpm run database:migrate
+pnpm run check
+pnpm run dev
 ```
 
-The copied `.dev.vars` turns on the development sign-in for `localhost`, and `npm run database:migrate` creates the local database. Open `http://localhost:8787` once Wrangler starts. [docs/operations.md](docs/operations.md) explains each step.
+The copied `.dev.vars` turns on the development sign-in for `localhost`, and `pnpm run database:migrate` creates the local database. Open `http://localhost:8787` once Wrangler starts. [docs/operations.md](docs/operations.md) explains each step.
 
-`npm run check` runs every guardrail described in [docs/coding-standards.md](docs/coding-standards.md). Read [AGENTS.md](AGENTS.md) before changing the code.
+`pnpm run check` runs every guardrail described in [docs/coding-standards.md](docs/coding-standards.md). Read [AGENTS.md](AGENTS.md) before changing the code.
 
 ## Pull request title types
 

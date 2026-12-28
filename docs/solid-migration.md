@@ -82,7 +82,7 @@ Amounts travel as integer cents and rates as integer basis points. The app parse
 
 ## Order
 
-Each step is a vertical slice: the API calls with router tests that read JSON, the screen with component tests, and a browser check of the journey on the local server. Every step ends with `npm run check` green on `main`.
+Each step is a vertical slice: the API calls with router tests that read JSON, the screen with component tests, and a browser check of the journey on the local server. Every step ends with `pnpm run check` green on `main`.
 
 1. Tooling: the packages, `tsconfig.json`, Vite, the `/app/` route, the architecture rule, the language rule, knip entries, and oxlint on `.tsx` files. The app shell has the layout, the navigation, and the theme.
 2. Groups: the list of groups and a new group.
@@ -117,7 +117,7 @@ The session that started this plan could not install packages, so it built the A
 
 ### What the tooling step put in place
 
-- `vite.config.ts` builds `source/client/index.html` into `dist/app` with the base `/app/`, and Lightning CSS expands the custom media of `main.css`. `npm run build` runs the old asset build and then `vite build`.
+- `vite.config.ts` builds `source/client/index.html` into `dist/app` with the base `/app/`, and Lightning CSS expands the custom media of `main.css`. `pnpm run build` runs the old asset build and then `vite build`.
 - `wrangler.json` names the `ASSETS` binding. The Worker answers a `GET` under `/app/` that matches no file with the app shell, so a deep link opens the app. Every other path still reaches the HTML routes and the API.
 - `source/client/router.tsx` holds the routes with the base `/app`. `source/client/paths.ts` builds every link. A screen that has not moved yet keeps its HTML path there, so the navigation leaves the app for it, and each step switches its paths to the app.
 - `source/client/shell.tsx` has the skip link, the logo, the navigation of the current group, and the theme button. The theme is stored in `localStorage` and set as `data-theme` on the document.

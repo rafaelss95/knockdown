@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
-      - run: npm run database:check-daily-run
+      - run: pnpm run database:check-daily-run
       - if: failure()
         uses: ./.github/actions/report-failure
         with:

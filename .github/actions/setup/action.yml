@@ -1,16 +1,17 @@
-name: Set up Node and the packages
-description: Installs Node from .node-version and restores node_modules for the same lockfile, or installs the packages when the lockfile changed.
+name: Set up Node, pnpm, and the packages
+description: Installs pnpm from package.json and Node from .node-version and restores node_modules for the same lockfile, or installs the packages when the lockfile changed.
 runs:
   using: composite
   steps:
+    - uses: pnpm/action-setup@v6
     - uses: actions/setup-node@v6
       with:
         node-version-file: .node-version
     - id: packages
       uses: actions/cache@v5
       with:
-        key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version', 'package-lock.json') }}
+        key: node-modules-${{ runner.os }}-${{ hashFiles('.node-version', 'pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
         path: node_modules
     - if: steps.packages.outputs.cache-hit != 'true'
-      run: npm ci
+      run: pnpm install --frozen-lockfile
       shell: bash
