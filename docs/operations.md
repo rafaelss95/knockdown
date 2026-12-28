@@ -82,6 +82,16 @@ A failed migration stops the deploy before the Worker changes. A new migration o
 
 A push to `main` applies every migration in the folder, so each one has its fingerprint in `source/checks/applied-migrations.ts`, and the check refuses a migration without one or one whose text changed after it was recorded. The check prints the line to add for a new migration. A fix to an applied migration goes in a new one.
 
+## Automatic merge
+
+The Merge pull requests workflow squash merges the oldest pull request that is ready, one at a time, and that merge deploys to production like any other.
+
+A pull request is ready when it is not a draft, comes from a branch of this repository, does not conflict with `main`, passed every check, has no open review comment, and CI passed on the current commit of `main`. A title that starts with `revert` waits for a person. The [toolkit](https://github.com/rafaelss95/toolkit#automatic-merge) has the full rules.
+
+To hold a pull request, convert it to a draft.
+
+The workflow merges with the repository secret `TOOLKIT_TOKEN`, a fine-grained token of the owner, only for this repository, with permission to read and write contents. Without it the workflow only lists what is ready.
+
 ## Rollback
 
 - Code: in the Cloudflare dashboard, open the Worker, then Deployments, and roll back to the previous version, or run `pnpm exec wrangler rollback`. Migrations that only add things leave the previous Worker working.
