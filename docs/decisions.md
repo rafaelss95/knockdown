@@ -768,6 +768,12 @@ The people in the `ACCESS_ADMINISTRATORS` variable of the Worker always enter an
 
 Why: adding a partner needed a change in the Cloudflare dashboard. Changing the Access policy through the Cloudflare API would leave in the Worker a token that can edit the sign-in of the whole account. A list in D1 needs no token, and a removal holds from the next request instead of waiting for the Access session to end.
 
+### D-111 The home page and the privacy policy open without the sign-in
+
+The build writes two static pages, `/site/about` and `/site/privacy`, with their own stylesheet at `/site/site.css`. They load no script and call no API. Cloudflare Access leaves only `/site/*` and `/favicon.svg` public, and everything else stays behind the sign-in. The text lives in `source/client/texts/public-pages.ts`. A change to what Knockdown stores or shares also changes the privacy policy and its date.
+
+Why: Google only publishes the consent screen with a home page and a privacy policy that open without a sign-in. While it is not published, only the test users of the Google project can sign in, even with their e-mail in the access list (D-110).
+
 ## Inputs needed from the owner
 
 1. Stay on the Workers Free plan for now, and turn on Workers Paid when a page of the group fails with the CPU limit. See [operations.md](operations.md#plan-limits).
