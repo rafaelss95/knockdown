@@ -86,7 +86,12 @@ Connect the repository only once `main` has `wrangler.jsonc`. In the `knockdown`
 
 The build needs no variables. Workers Builds reads the Node version from `.node-version`, and pnpm and Wrangler from `package.json`.
 
-Then protect the Previews: in the Access tab of the Worker, protect it for Previews only, with a policy of its own that allows only the people who review the changes. Preview addresses are public until then.
+Then protect the Previews, whose policy has to stay apart from the one of production. The Access tab of the Worker does not offer that while one Access application covers the whole Worker, so do it in Zero Trust, under Access, then Applications:
+
+1. Create a self-hosted application with the `knockdown` Worker as its destination, of the type "A Worker's preview URLs". Keep only Google as its login method, and give it a policy that allows only the people who review the changes.
+2. Edit the application of production so that it covers only the hostname `knockdown.<your-subdomain>.workers.dev`. Do not create it again, since a new application has a new AUD tag and `ACCESS_AUDIENCE` would stop matching.
+
+A Preview address that no application covers is public.
 
 ## Deployment
 
