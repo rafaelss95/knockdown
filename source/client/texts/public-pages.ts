@@ -57,13 +57,13 @@ export const privacyText = {
     {
       paragraphs: [
         'Os dados ficam guardados enquanto a conta existir. Na opção Excluir conta, você sai de todos os grupos, o e-mail sai da conta e os grupos em que só você está são apagados. O seu nome continua no histórico dos outros grupos com a marca (excluído).',
-        'Excluir a conta não apaga o e-mail da lista de acesso nem dos convites antigos. Para isso, faça um pedido pelo contato abaixo. As cópias de segurança guardam versões anteriores por cerca de um ano.',
+        'Excluir a conta não apaga o e-mail da lista de acesso nem dos convites antigos. Para isso, fale com quem convidou você. As cópias de segurança guardam versões anteriores por cerca de um ano.',
       ],
       title: 'Retenção e exclusão',
     },
     {
       paragraphs: [
-        'Você pode pedir para ver, corrigir ou apagar os seus dados. Fale com quem convidou você ou escreva para o e-mail de suporte que o Google mostra na tela de login, ao clicar no nome do Knockdown.',
+        'Você pode pedir para ver, corrigir ou apagar os seus dados. Para isso, fale com quem convidou você.',
         'Se esta política mudar, a nova versão e a data aparecem nesta página.',
       ],
       title: 'Seus direitos e contato',
