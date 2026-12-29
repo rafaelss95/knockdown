@@ -627,9 +627,11 @@ Why: one place decides, so the phone, the laptop, and the daily job always agree
 
 ### D-96 Every dialog has an address
 
-Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`.
+Opening a dialog, a sheet, or a confirmation adds its own name to the address of the page the person is on, as in `?new-debt`, without leaving it, and closing it removes that part. The value says what is open in it, as in `?edit-bid=<id>` or `?field=floor`, and a dialog with nothing to say has no value. An address with that name opens the dialog, so it can be shared and survives a reload.
 
-A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before.
+`DialogName`, in `source/contract/app-addresses.ts`, lists every name, and a test fails when one is also the name of a filter or of the lot tab. An unknown parameter, an invalid value, and a dialog that has nothing to show leave the address without a warning, and the valid parameters stay. The first version, `?dialog=<route>`, no longer opens anything.
+
+A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before.
 
 When the session expires, every dialog closes and the routes leave the address. Only one dialog on the page may hold a route at a time, because a closed dialog removes its route from the address. A list therefore has one set of action dialogs for all its rows, and the dialog receives the lots it acts on.
 

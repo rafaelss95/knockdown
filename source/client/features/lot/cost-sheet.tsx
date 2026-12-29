@@ -34,6 +34,7 @@ import {
   timingLabel,
 } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { DialogName } from '#source/contract/app-addresses';
 import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -151,7 +152,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         action.run(() => saveCostLine(props.opportunityId, line?.id ?? null, costLineFrom(form)))
       }
       problems={action.problems()}
-      route={line == null ? 'new-cost-line' : dialogRoute('cost-line', line.id)}
+      route={line == null ? DialogName.NEW_COST_LINE : dialogRoute(DialogName.COST_LINE, line.id)}
       secondaryAction={
         line == null ? null : (
           <Button

@@ -24,6 +24,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
       originalHref="https://example.test/lote"
       photos={photos}
       route={PLAIN_ROUTE}
+      waitMark={null}
     />,
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
@@ -73,6 +74,7 @@ test('shows one photo without arrows and nothing when every photo fails', async 
       originalHref=""
       photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
+      waitMark={null}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: openPhotosText(1) }));
@@ -93,6 +95,7 @@ test('adds the next photos while their addresses load and stops at the first tha
       originalHref=""
       photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
+      waitMark={null}
     />,
   );
   expect(screen.getByText('1 / 1')).toBeVisible();

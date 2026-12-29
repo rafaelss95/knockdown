@@ -14,6 +14,7 @@ import { bidFrom } from '#source/client/features/common/bid-form';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatShortMoment } from '#source/client/format';
 import { lastModifiedText } from '#source/client/texts/sentences';
+import { DialogName } from '#source/contract/app-addresses';
 
 export function BidRowActions(props: BidRowActionsProps): ReactNode {
   const account = useAccount();
@@ -31,7 +32,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         note={lastModifiedText(formatShortMoment(bid.updatedAt))}
         onSubmit={(form) => action.run(() => editBid(opportunity.id, bid.id, editRequest(form)))}
         problems={action.problems()}
-        route={dialogRoute('edit-bid', bid.id)}
+        route={dialogRoute(DialogName.EDIT_BID, bid.id)}
         title={copy.bid.edit}
         triggerIcon={PenIcon}
         triggerLabel={copy.action.edit}

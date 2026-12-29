@@ -7,6 +7,7 @@ import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { bidTermsText } from '#source/client/features/common/bid-form';
+import { HammerMark } from '#source/client/features/common/brand-mark';
 import { formatCalendarDate } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
@@ -23,6 +24,7 @@ export function BidLot(props: BidRowProps): ReactNode {
         <Thumbnail
           alt={`${screenCopy.photo.caption} ${lotTitle(opportunity.lot)}`}
           source={opportunity.lot.photoLink}
+          waitMark={<HammerMark />}
         />
         <Stack gap={Space.XXSMALL}>
           <Text isSingleLine size={TextSize.TINY} tone={Emphasis.SOFT}>

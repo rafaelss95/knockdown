@@ -118,7 +118,7 @@ test('keeps the move dialog of a lot in the address until it closes', async () =
   openApplication(`/groups/${groupId}`);
   const menu = await pressLotMenu(second, moveLotsTitle(1));
   const dialog = await shownMoveDialog();
-  expect(location.search).toBe('?dialog=move');
+  expect(location.search).toBe('?move');
   fireEvent.keyDown(dialog, { key: 'Escape' });
   await dialogClosed();
   expect(location.search).toBe('');

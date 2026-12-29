@@ -1,12 +1,13 @@
 import { openDialogRoutes } from '#source/client/dialog-routing';
+import { DialogName } from '#source/contract/app-addresses';
 
-export enum AdminAction {
-  ASSUMPTIONS = 'assumptions',
-  EDIT = 'edit-group',
-  INVITE = 'invite-member',
-}
+const adminDialogs = [
+  DialogName.ASSUMPTIONS,
+  DialogName.EDIT_GROUP,
+  DialogName.INVITE_MEMBER,
+] as const;
 
-export function askedAdminAction(search: string): AdminAction | null {
+export function isAdminDialogAsked(search: string): boolean {
   const asked = openDialogRoutes(search);
-  return Object.values(AdminAction).find((action) => asked.includes(action)) ?? null;
+  return adminDialogs.some((name) => asked.includes(name));
 }

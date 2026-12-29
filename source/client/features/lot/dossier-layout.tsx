@@ -13,6 +13,7 @@ import { lotTitle } from '#source/client/lot-summary';
 import { groupLotsPath, lotPath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { lotNumberText } from '#source/client/texts/sentences';
+import { DialogName } from '#source/contract/app-addresses';
 
 export enum PrintedPart {
   COST_SHEET = 'costSheet',
@@ -46,7 +47,7 @@ export function DossierHeader(props: DossierHeaderProps): ReactNode {
             isSaving={false}
             onSubmit={props.onExport}
             problems={[]}
-            route="export-dossier"
+            route={DialogName.EXPORT_DOSSIER}
             submitLabel={screenCopy.dossier.generatePdf}
             title={screenCopy.dossier.export}
             triggerIcon={FileIcon}

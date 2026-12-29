@@ -204,6 +204,7 @@ Reviews of the whole system, one each for the data and the decisions, the securi
 | Fix the texts that promised an automatic import, an account deletion, or showed invented data                                                 | Review       | Done                |
 | Remove the unreachable new lot page, the unused contract exports, and the old configuration files                                             | Review       | Done                |
 | Keep the lot tab in the address, so a link to a dialog of the Check tab opens it                                                              | Review       | Done                |
+| Give each dialog its own parameter in the address, drop invalid values, and animate the wait for a photo                                      | D-96         | Done                |
 | Fix the React warnings and fail a client test that writes to the console                                                                      | Review       | Done                |
 | Run the CI checks and the test shards in parallel, with the coverage checked on the merged report                                             | Review       | Done                |
 | Move the Cloudflare secrets into the `production` environment and limit it to `main`                                                          | Review       | Waits for the owner |

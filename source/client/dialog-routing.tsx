@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
 import type { DialogRouter } from '#source/client/design-system/dialog-route';
 import type { Navigate } from '#source/client/navigate';
-import { DialogRouterProvider } from '#source/client/design-system/dialog-route';
+import { dialogRoute, DialogRouterProvider } from '#source/client/design-system/dialog-route';
 import { useNavigate } from '#source/client/navigate';
 import { Store, useStore } from '#source/client/store';
-import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
+import { DialogName } from '#source/contract/app-addresses';
 
 const SETTLE_DELAY_IN_MILLISECONDS = 0;
+const dialogNames: ReadonlyArray<string> = Object.values(DialogName);
 const address = {
   acceptedParameters: new Map<string, number>(),
   routes: new Map<string, number>(),
@@ -98,42 +99,57 @@ function keepKnownAddress(navigate: Navigate, pathname: string, search: string):
   if (pendingWork.current() > 0) {
     return;
   }
-  const parameters = new URLSearchParams(search);
-  for (const name of new Set(parameters.keys())) {
-    if (name === DIALOG_PARAMETER || address.acceptedParameters.has(name)) {
-      continue;
-    }
-    parameters.delete(name);
-  }
-  const routes = parameters.getAll(DIALOG_PARAMETER);
-  parameters.delete(DIALOG_PARAMETER);
-  for (const route of routes) {
-    if (!address.routes.has(route)) {
-      continue;
-    }
-    parameters.append(DIALOG_PARAMETER, route);
-  }
-  const kept = String(parameters);
-  const next = kept.length === 0 ? '' : `?${kept}`;
+  const parameters = [...pageParameters(search)].filter(([name, value]) =>
+    isAcceptedParameter(name, value),
+  );
+  const routes = openDialogRoutes(search).filter((route) => address.routes.has(route));
+  const next = addressSearch(new URLSearchParams(parameters), routes);
   if (next === search) {
     return;
   }
   navigate({ hash: location.hash, pathname, search: next }, { replace: true });
 }
 
+function isAcceptedParameter(name: string, value: string): boolean {
+  return (
+    address.acceptedParameters.has(name) ||
+    address.acceptedParameters.has(acceptedValue(name, value))
+  );
+}
+
+export function acceptedValue(name: string, value: string): string {
+  return `${name}=${value}`;
+}
+
 export function pageSearch(search: string): string {
+  return addressSearch(pageParameters(search), []);
+}
+
+export function pageParameters(search: string): URLSearchParams {
   const parameters = new URLSearchParams(search);
-  parameters.delete(DIALOG_PARAMETER);
-  const text = String(parameters);
-  return text.length === 0 ? '' : `?${text}`;
+  for (const name of dialogNames) {
+    parameters.delete(name);
+  }
+  return parameters;
 }
 
 export function dialogSearch(route: string): string {
-  return `?${String(new URLSearchParams([[DIALOG_PARAMETER, route]]))}`;
+  return addressSearch(new URLSearchParams(), [route]);
+}
+
+export function addressSearch(parameters: URLSearchParams, routes: ReadonlyArray<string>): string {
+  const text = [String(parameters), ...routes].filter((part) => part.length > 0).join('&');
+  return text.length === 0 ? '' : `?${text}`;
 }
 
 export function openDialogRoutes(search: string): ReadonlyArray<string> {
-  return new URLSearchParams(search).getAll(DIALOG_PARAMETER);
+  const routes = [...new URLSearchParams(search)].flatMap(([name, value]) => {
+    if (!dialogNames.includes(name)) {
+      return [];
+    }
+    return [value.length === 0 ? name : dialogRoute(name, value)];
+  });
+  return [...new Set(routes)];
 }
 
 export function useCloseEveryDialog(): () => void {
@@ -147,22 +163,16 @@ function changeDialogs(
   navigate: Navigate,
   change: (routes: ReadonlyArray<string>) => ReadonlyArray<string>,
 ): void {
-  const parameters = new URLSearchParams(location.search);
-  const routes = parameters.getAll(DIALOG_PARAMETER);
+  const routes = openDialogRoutes(location.search);
   const next = change(routes);
   if (next.length === routes.length && next.every((route, index) => route === routes[index])) {
     return;
   }
-  parameters.delete(DIALOG_PARAMETER);
-  for (const route of next) {
-    parameters.append(DIALOG_PARAMETER, route);
-  }
-  const search = String(parameters);
   navigate(
     {
       hash: location.hash,
       pathname: location.pathname,
-      search: search.length === 0 ? '' : `?${search}`,
+      search: addressSearch(pageParameters(location.search), next),
     },
     { replace: true },
   );

@@ -28,6 +28,7 @@ import {
   movedLotsText,
   restoredDoneText,
 } from '#source/client/texts/selection-texts';
+import { DialogName } from '#source/contract/app-addresses';
 import { FunnelColumn } from '#source/domain/funnel';
 import { MAXIMUM_SELECTED_COUNT, SelectionProblem } from '#source/domain/lot-selection';
 
@@ -190,7 +191,7 @@ function MoveDialog({ flow, groupId, isOpen, problems }: MoveDialogProps): React
           flow.refuse(emptyRefusal);
         }
       }}
-      route="move"
+      route={DialogName.MOVE}
       title={moveLotsTitle(lots.length)}
     >
       <MoveForm

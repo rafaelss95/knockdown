@@ -7,9 +7,9 @@ import { importedLot } from '#tests/support/lot-setup';
 
 test.each([
   ['/', ''],
-  ['/groups/:groupId', '?order=price&dialog=new-lot'],
+  ['/groups/:groupId', '?order=price&new-lot'],
   ['/groups/:groupId/funnel', ''],
-  ['/opportunities/:opportunityId', '?dialog=new-bid'],
+  ['/opportunities/:opportunityId', '?new-bid'],
 ])('asks for the data of %s before the screen renders, and only once', async (pattern, search) => {
   const worker = serveLocalWorker();
   const { group, opportunity } = await importedLot(worker.ports);

@@ -10,6 +10,7 @@ import { PlusIcon } from '#source/client/design-system/icon';
 import { linkEntryProblems, newLotFrom } from '#source/client/features/common/new-lot-request';
 import { useNavigate } from '#source/client/navigate';
 import { lotPath } from '#source/client/paths';
+import { DialogName } from '#source/contract/app-addresses';
 
 const NewLotFields = lazy(async () => {
   const { NewLotFields: shown } = await import('#source/client/features/common/new-lot-fields');
@@ -51,7 +52,7 @@ export function NewLotForm(props: NewLotFormProps): ReactNode {
       }}
       onSubmit={submit}
       problems={problems}
-      route="new-lot"
+      route={DialogName.NEW_LOT}
       title={copy.lot.add}
       triggerIcon={PlusIcon}
       triggerLabel={copy.lot.add}

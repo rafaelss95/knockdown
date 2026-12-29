@@ -24,6 +24,7 @@ import { FormError, formText, formTexts } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { professionLabel, reviewSubjectLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { DialogName } from '#source/contract/app-addresses';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Profession, ReviewProblem } from '#source/domain/review';
 
@@ -46,7 +47,7 @@ export function ReviewsPanel(props: ReviewsPanelProps): ReactNode {
           )
         }
         problems={action.problems()}
-        route="new-review"
+        route={DialogName.NEW_REVIEW}
         title={screenCopy.review.add}
         triggerLabel={screenCopy.review.add}
       >

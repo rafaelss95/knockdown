@@ -145,7 +145,7 @@ test('sends an invitation by e-mail and says whether it was delivered', async ()
       text: [
         `${SAMPLE_FIRST_NAME} convidou você para o grupo Exemplo no Knockdown.`,
         '',
-        `Entre com este e-mail em ${APPLICATION_URL}/groups?dialog=join-group para aceitar ou recusar.`,
+        `Entre com este e-mail em ${APPLICATION_URL}/groups?join-group para aceitar ou recusar.`,
         '',
         'Se você não esperava este convite, ignore este e-mail.',
       ].join('\n'),

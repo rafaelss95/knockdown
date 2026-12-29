@@ -36,6 +36,7 @@ import { contentKey } from '#source/client/keys';
 import { evidenceLabel, lotFieldLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { floorText } from '#source/client/texts/sentences';
+import { DialogName } from '#source/contract/app-addresses';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { FLOOR_DIGIT_COUNT, LotField } from '#source/domain/lot';
@@ -126,7 +127,7 @@ function FactItem(props: FactItemProps): ReactNode {
           )
         }
         problems={action.problems()}
-        route={dialogRoute('field', props.entry.field)}
+        route={dialogRoute(DialogName.FIELD, props.entry.field)}
         title={label}
         triggerLabel={label}
         triggerRow={{

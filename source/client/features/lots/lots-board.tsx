@@ -13,7 +13,7 @@ import { useInfiniteList } from '#source/client/design-system/infinite-list';
 import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { SearchBox } from '#source/client/design-system/search-box';
 import { ListView } from '#source/client/design-system/view-preference';
-import { pageSearch } from '#source/client/dialog-routing';
+import { pageParameters, pageSearch } from '#source/client/dialog-routing';
 import { useLotActions } from '#source/client/features/lots/lot-actions';
 import { FilterBar } from '#source/client/features/lots/lot-filters';
 import { LotResults } from '#source/client/features/lots/lot-results';
@@ -81,7 +81,7 @@ function LotsFilterBar(props: LotsFilterBarProps): ReactNode {
   const { groupId, isSelecting, view } = props;
   const { digest, group, list } = view;
   const location = useLocation();
-  const shownParameters = new URLSearchParams(pageSearch(location.search));
+  const shownParameters = pageParameters(location.search);
   const listPath = (query: URLSearchParams): string => groupLotsPath(groupId, query);
   return (
     <>

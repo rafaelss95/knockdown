@@ -14,6 +14,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { formText } from '#source/client/forms';
 import { purchaseStructureLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { DialogName } from '#source/contract/app-addresses';
 import { PurchaseStructure } from '#source/domain/group';
 import { DealAssumption } from '#source/domain/review';
 
@@ -49,7 +50,7 @@ export function DealTermsPanel(props: DealTermsPanelProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
-        route="deal-terms"
+        route={DialogName.DEAL_TERMS}
         title={screenCopy.deal.editTerms}
         triggerIcon={PenIcon}
         triggerLabel={screenCopy.deal.editTerms}

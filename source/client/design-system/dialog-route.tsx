@@ -54,7 +54,7 @@ function DialogLoading(): ReactNode {
 }
 
 export function dialogRoute(name: string, id: string): string {
-  return `${name}.${id}`;
+  return `${name}=${encodeURIComponent(id)}`;
 }
 
 export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
@@ -87,6 +87,7 @@ export function useDialogOpen(options: DialogOpenOptions): DialogOpen {
 function useControlledRoute(router: DialogRouter | null, options: DialogOpenOptions): void {
   const { isOpen, route } = options;
   const isFirstRun = useRef(true);
+  const [isAsked, setIsAsked] = useState(false);
   const register = router?.register;
   useEffect(() => register?.(route), [register, route]);
   const changeOpen = useLatestCallback((isNowOpen: boolean): void => {
@@ -102,12 +103,13 @@ function useControlledRoute(router: DialogRouter | null, options: DialogOpenOpti
       router.open(route);
       return;
     }
-    if (isFirst && router.openRoutes.includes(route)) {
+    if (isFirst && !isAsked && router.openRoutes.includes(route)) {
       changeOpen(true);
+      setIsAsked(true);
       return;
     }
     router.close(route);
-  }, [changeOpen, isOpen, route, router]);
+  }, [changeOpen, isAsked, isOpen, route, router]);
 }
 
 type DialogBodyProps = { children: ReactNode };

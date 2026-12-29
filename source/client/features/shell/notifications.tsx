@@ -7,6 +7,7 @@ import { IconButton, IconButtonShape } from '#source/client/design-system/button
 import { useDialogOpen } from '#source/client/design-system/dialog-route';
 import { BellIcon } from '#source/client/design-system/icon';
 import { spacedCalls } from '#source/client/features/shell/spaced-calls';
+import { DialogName } from '#source/contract/app-addresses';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 
 const NotificationSheet = lazy(async () => {
@@ -16,7 +17,6 @@ const NotificationSheet = lazy(async () => {
   ]);
   return { default: module.NotificationSheet };
 });
-const NOTIFICATIONS_ROUTE = 'notifications';
 const RECONNECT_DELAY_IN_MILLISECONDS = 30_000;
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 const REFRESH_SPACING_IN_MILLISECONDS = 3000;
@@ -32,7 +32,7 @@ export function NotificationBell(): ReactNode {
       setIsSheetMounted(true);
     }
   };
-  useDialogOpen({ isOpen, onOpenChange: changeOpen, route: NOTIFICATIONS_ROUTE });
+  useDialogOpen({ isOpen, onOpenChange: changeOpen, route: DialogName.NOTIFICATIONS });
   const unreadCount = view?.unreadCount ?? 0;
   return (
     <>
@@ -57,7 +57,7 @@ export function NotificationBell(): ReactNode {
             }}
             onView={setView}
             readRound={readRound}
-            route={NOTIFICATIONS_ROUTE}
+            route={DialogName.NOTIFICATIONS}
             unreadCount={unreadCount}
             view={view}
           />

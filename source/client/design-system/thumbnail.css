@@ -6,6 +6,7 @@
 }
 
 .thumbnail {
+  --photo-mark-size: 1rem;
   align-items: center;
   background-color: var(--color-card);
   border: 0.0625rem solid var(--color-line);
@@ -15,8 +16,9 @@
   flex: none;
   height: 2rem;
   justify-content: center;
-  object-fit: cover;
+  overflow: hidden;
   pointer-events: none;
+  position: relative;
   width: 2.5rem;
 
   @media (prefers-reduced-motion: no-preference) {

@@ -1,7 +1,46 @@
-export const DIALOG_PARAMETER = 'dialog';
-export const JOIN_GROUP_ROUTE = 'join-group';
 export const LOT_TAB_PARAMETER = 'tab';
 
+export enum DialogName {
+  ALLOW_EMAIL = 'allow-email',
+  ASSUMPTIONS = 'assumptions',
+  CHECKLIST = 'checklist',
+  COST_LINE = 'cost-line',
+  DEAL_MEMBER = 'deal-member',
+  DEAL_TERMS = 'deal-terms',
+  DISCARDED = 'discarded',
+  DISPLAY_NAME = 'display-name',
+  EDIT_BID = 'edit-bid',
+  EDIT_GROUP = 'edit-group',
+  EDIT_LOT = 'edit-lot',
+  EXPORT_DOSSIER = 'export-dossier',
+  FIELD = 'field',
+  FILTERS = 'filters',
+  GROUP_TARGET = 'group-target',
+  INVITE_MEMBER = 'invite-member',
+  JOIN_GROUP = 'join-group',
+  LINKS = 'links',
+  LIST_FORMAT = 'list-format',
+  MOVE = 'move',
+  MOVE_REASON = 'move-reason',
+  NEW_BID = 'new-bid',
+  NEW_COMPARABLE = 'new-comparable',
+  NEW_COST_LINE = 'new-cost-line',
+  NEW_DEBT = 'new-debt',
+  NEW_GROUP = 'new-group',
+  NEW_LOT = 'new-lot',
+  NEW_REVIEW = 'new-review',
+  NOTIFICATIONS = 'notifications',
+  PHOTOS = 'photos',
+  RECORD_READING = 'record-reading',
+  SALE_TERMS = 'sale-terms',
+  SAVED_SEARCH = 'saved-search',
+  SAVE_SEARCH = 'save-search',
+  SCENARIO = 'scenario',
+  SEND_LIST = 'send-list',
+  SIMULATE_GROUP = 'simulate-group',
+  TRIAGE_RULES = 'triage-rules',
+}
+
 export function invitationsAddress(): string {
-  return `/groups?${DIALOG_PARAMETER}=${JOIN_GROUP_ROUTE}`;
+  return `/groups?${DialogName.JOIN_GROUP}`;
 }

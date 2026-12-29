@@ -16,6 +16,7 @@ import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { useStoreValue } from '#source/client/store';
 import { moveLotsTitle } from '#source/client/texts/selection-texts';
+import { DialogName } from '#source/contract/app-addresses';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 
 const emptyProblems: ReadonlyArray<string> = [];
@@ -41,7 +42,7 @@ export function ReasonDialog(props: ReasonDialogProps): ReactNode {
           board.closeReason();
         }
       }}
-      route="move-reason"
+      route={DialogName.MOVE_REASON}
       title={moveLotsTitle(1)}
     >
       <DialogForm.Root

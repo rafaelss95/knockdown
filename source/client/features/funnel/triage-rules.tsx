@@ -47,6 +47,7 @@ import {
   decisionSubjectLabel,
 } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { DialogName } from '#source/contract/app-addresses';
 import { DecisionRule } from '#source/domain/decision';
 import { SaleType } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -63,7 +64,7 @@ export function TriageRules(props: TriageRulesProps): ReactNode {
       isCloseShown={false}
       onBlockedClose={question.handleAsk}
       onClose={question.handleClosed}
-      route="triage-rules"
+      route={DialogName.TRIAGE_RULES}
       title={copy.funnel.rulesAndAutomation}
       triggerIcon={ListChecksIcon}
       triggerLabel={copy.funnel.rulesAndAutomation}
@@ -231,7 +232,7 @@ function SearchDialog(props: SearchDialogProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route="saved-search"
+      route={DialogName.SAVED_SEARCH}
       title={screenCopy.search.edit}
       triggerLabel={screenCopy.search.edit}
       triggerRow={{

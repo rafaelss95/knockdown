@@ -17,6 +17,7 @@ import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { checklistLabel, checklistAnswerStatusLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { DialogName } from '#source/contract/app-addresses';
 import { ChecklistAnswerStatus } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -63,7 +64,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={(form) => action.run(() => answerChecklist(props.opportunityId, answer(form)))}
         problems={action.problems()}
-        route={dialogRoute('checklist', props.entry.item)}
+        route={dialogRoute(DialogName.CHECKLIST, props.entry.item)}
         title={checklistLabel(props.entry.item)}
         triggerLabel={checklistLabel(props.entry.item)}
         triggerRow={{

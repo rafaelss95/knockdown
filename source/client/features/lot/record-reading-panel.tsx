@@ -39,6 +39,7 @@ import {
 } from '#source/client/texts/record-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { riskLevelReason } from '#source/client/texts/sentences';
+import { DialogName } from '#source/contract/app-addresses';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import {
   AlertWeight,
@@ -75,7 +76,7 @@ export function RecordReadingPanel(props: RecordReadingPanelProps): ReactNode {
           action.run(() => saveRecordReading(props.view.opportunity.id, readingFrom(form)))
         }
         problems={action.problems()}
-        route="record-reading"
+        route={DialogName.RECORD_READING}
         title={screenCopy.reading.change}
         triggerLabel={screenCopy.reading.change}
       >

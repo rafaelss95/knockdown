@@ -55,6 +55,7 @@ export const copy = {
       'Seus lances e os dados do grupo estão salvos. Nada foi alterado no lote. Se o problema continuar, tente de novo ou volte para a lista de lotes.',
     failedTitle: 'Algo deu errado do nosso lado',
     firstTitle: 'Knockdown',
+    home: 'Início',
     loading: 'Carregando…',
     missingPageHelp:
       'O endereço pode estar errado ou a página foi movida. Seus lotes, lances e dados do grupo continuam salvos.',

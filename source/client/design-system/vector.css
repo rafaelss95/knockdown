@@ -1,7 +1,8 @@
 .vector {
-  fill: var(--color-on-brand);
-  height: 0.875rem;
-  width: 0.875rem;
+  fill: var(--vector-color, var(--color-on-brand));
+  height: var(--vector-size, 0.875rem);
+  overflow: var(--vector-overflow, hidden);
+  width: var(--vector-size, 0.875rem);
 }
 
 .vector [data-motion='strike'] {
@@ -16,4 +17,8 @@
 .vector [data-motion='swing'] {
   transform-box: view-box;
   transform-origin: 90% 88%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--vector-swing);
+  }
 }
