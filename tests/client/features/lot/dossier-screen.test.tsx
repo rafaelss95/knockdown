@@ -88,7 +88,7 @@ test('exports the dossier with the sections the person chose', async () => {
 function isPrinted(section: HTMLElement): boolean {
   return screen
     .getAllByTestId('stack')
-    .every((stack) => stack.dataset.print == null || !stack.contains(section));
+    .every((stack) => stack.dataset.print !== 'hidden' || !stack.contains(section));
 }
 
 test('simulates another group without changing the deal', async () => {

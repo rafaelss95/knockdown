@@ -18,6 +18,10 @@ export function partsIn(container: HTMLElement, part: string): ReadonlyArray<HTM
   return within(container).queryAllByTestId(part);
 }
 
+export function partWithText(container: HTMLElement, part: string, text: string): HTMLElement {
+  return required(partsIn(container, part).find((element) => element.textContent === text));
+}
+
 export function roleAround(element: Element, role: ByRoleMatcher): HTMLElement {
   return innermost(screen.queryAllByRole(role, { hidden: true }), element);
 }

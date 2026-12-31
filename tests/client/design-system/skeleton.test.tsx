@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import {
@@ -25,7 +25,8 @@ test('draws the header, the lead sections, and the table head the screen will sh
     'aria-busy',
     'true',
   );
-  expect(screen.getByTestId('skeleton-title')).toBeInTheDocument();
+  const header = screen.getByTestId('skeleton-header');
+  expect(within(header).getByTestId('skeleton-title')).toBeInTheDocument();
   const sizes = screen.getAllByTestId('skeleton-section').map(({ dataset }) => dataset.size);
   expect(sizes).toStrictEqual([SkeletonSection.PANEL, SkeletonSection.TOOLBAR]);
   expect(screen.getByTestId('skeleton-head').children).toHaveLength(COLUMN_COUNT);
@@ -54,7 +55,9 @@ test('draws cards on the card grid when the screen shows cards', () => {
       variant={SkeletonVariant.CARDS}
     />,
   );
-  expect(screen.getAllByTestId('skeleton-card')).toHaveLength(ROW_COUNT);
+  const cards = screen.getAllByTestId('skeleton-card');
+  expect(cards).toHaveLength(ROW_COUNT);
+  expect([...screen.getByTestId('skeleton-grid').children]).toStrictEqual(cards);
   expect(screen.queryByTestId('skeleton-head')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

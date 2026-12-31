@@ -28,7 +28,7 @@ export function ScreenSkeleton(props: SkeletonShape): ReactNode {
       className="skeleton"
       data-part="skeleton"
     >
-      <div className="page-header">
+      <div className="page-header" data-part="skeleton-header">
         {props.hasBreadcrumb === true ? (
           <div className="breadcrumb">
             <span className="skeleton-bar" data-size="crumb" />
@@ -133,7 +133,7 @@ function SkeletonRows(props: SkeletonRowsProps): ReactNode {
 
 function SkeletonCards(props: SkeletonColumnsProps): ReactNode {
   return (
-    <div className="card-grid">
+    <div className="card-grid" data-part="skeleton-grid">
       {props.rows.map((row) => (
         <div className="skeleton-card" data-part="skeleton-card" key={row}>
           <span className="skeleton-bar" data-size="photo" />

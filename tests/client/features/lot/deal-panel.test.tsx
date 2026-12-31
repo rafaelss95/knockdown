@@ -36,7 +36,7 @@ import {
   withAnyShortDate,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { partAround, roleAround } from '#tests/client/parts';
+import { partAround, partWithText, roleAround } from '#tests/client/parts';
 import { panelSection } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
@@ -70,9 +70,10 @@ async function auctionVoteShown(tone: string): Promise<void> {
   await waitFor(() => {
     const votingPanel = panelSection(screenCopy.decision.voting);
     const enterAuctionLabel = decisionSubjectLabel(DecisionSubject.ENTER_AUCTION);
-    const auction = roleAround(
-      within(votingPanel).getByText(enterAuctionLabel, { selector: '.text' }),
-      'listitem',
+    const auction = required(
+      within(votingPanel)
+        .getAllByRole('listitem')
+        .find((item) => within(item).queryByText(enterAuctionLabel) != null),
     );
     expect(partAround(within(auction).getByText('owner'), 'pill')).toHaveAttribute(
       'data-tone',
@@ -276,7 +277,7 @@ test('records a planned bid and moves the card by hand', async () => {
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(screen.getByText(copy.funnel.laneAnalysis, { selector: '.pill' })).toBeVisible();
+    expect(partWithText(document.body, 'pill', copy.funnel.laneAnalysis)).toBeVisible();
   });
 });
 

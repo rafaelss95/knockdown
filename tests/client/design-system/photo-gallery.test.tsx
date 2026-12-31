@@ -96,6 +96,7 @@ test('adds the next photos while their addresses load and stops at the first tha
     />,
   );
   expect(screen.getByText('1 / 1')).toBeVisible();
+  expect(required(probe())).not.toBeVisible();
   fireEvent.load(required(probe()));
   expect(screen.getByText('1 / 2')).toBeVisible();
   fireEvent.error(required(probe()));

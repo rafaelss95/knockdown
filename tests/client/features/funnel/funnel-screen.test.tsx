@@ -37,7 +37,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { partAround, partsIn, roleAround } from '#tests/client/parts';
+import { partAround, partsIn, partWithText, roleAround } from '#tests/client/parts';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
@@ -180,9 +180,7 @@ test('groups analysis and diligence in one lane and names the stage of each card
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.funnel.laneAnalysis)).getByText(copy.funnel.laneAnalysis, {
-        selector: '.badge',
-      }),
+      partWithText(columnNamed(copy.funnel.laneAnalysis), 'badge', copy.funnel.laneAnalysis),
     ).toBeVisible();
   });
   expect(columnCount(copy.funnel.laneAnalysis)).toBe('1');

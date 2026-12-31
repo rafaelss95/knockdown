@@ -20,7 +20,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
-import { formAround, partsIn, roleAround } from '#tests/client/parts';
+import { formAround, partsIn, partWithText, roleAround } from '#tests/client/parts';
 import { sectionNamed } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
@@ -194,7 +194,7 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
     expect(screen.queryByRole('button', { name: copy.funnel.resumeMoves })).toBeNull();
   });
   expect(
-    screen.getByText(funnelColumnLabel(FunnelColumn.DILIGENCE), { selector: '.pill' }),
+    partWithText(document.body, 'pill', funnelColumnLabel(FunnelColumn.DILIGENCE)),
   ).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

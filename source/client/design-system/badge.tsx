@@ -12,6 +12,7 @@ export function Badge(props: BadgeProps): ReactNode {
     <span
       className="badge"
       data-look={props.look}
+      data-part="badge"
       data-tone={props.tone}
       data-weight={props.isStrong === true ? 'strong' : undefined}
       data-wrap={props.isMultiline === true ? 'lines' : undefined}
