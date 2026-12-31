@@ -14,13 +14,6 @@ import {
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
-import {
-  addressSearch,
-  openDialogRoutes,
-  pageParameters,
-  pageSearch,
-  useAcceptedParameters,
-} from '#source/client/dialog-routing';
 import { ListScreen } from '#source/client/features/common/list-screen';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
@@ -34,6 +27,13 @@ import { usePageTitle } from '#source/client/page-title';
 import { importPath } from '#source/client/paths';
 import { groupTargetChipText } from '#source/client/texts/group-texts';
 import { lotsSummaryText } from '#source/client/texts/sentences';
+import {
+  addressSearch,
+  openWindowRoutes,
+  pageParameters,
+  pageSearch,
+  useAcceptedParameters,
+} from '#source/client/window-routing';
 import { ListQueryName, listQuery } from '#source/contract/list-query';
 
 const listQueryNames = Object.values(ListQueryName);
@@ -64,7 +64,7 @@ export function GroupLotsScreen(): ReactNode {
     navigate(
       {
         pathname: location.pathname,
-        search: addressSearch(canonical, openDialogRoutes(location.search)),
+        search: addressSearch(canonical, openWindowRoutes(location.search)),
       },
       { replace: true },
     );

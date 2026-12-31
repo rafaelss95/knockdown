@@ -17,7 +17,7 @@ import { useNavigate } from '#source/client/navigate';
 import { usePageTitle } from '#source/client/page-title';
 import { membersPath } from '#source/client/paths';
 import { groupsSubtitleText } from '#source/client/texts/group-texts';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { groupNameForm } from '#source/contract/forms';
 
 export function GroupsScreen(): ReactNode {
@@ -56,7 +56,7 @@ function NewGroupDialog(): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route={DialogName.NEW_GROUP}
+      route={WindowName.NEW_GROUP}
       title={copy.group.create}
       triggerIcon={PlusIcon}
       triggerLabel={copy.group.create}

@@ -1,10 +1,13 @@
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
+import { WindowRouterProvider } from '#source/client/design-system/window-route';
 import { galleryLabels } from '#source/client/features/lot/lot-photos';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText } from '#source/client/texts/sentences';
+import { addressRouter } from '#tests/client/address-router';
 import { markupProblems } from '#tests/client/clean-markup';
 import { containing } from '#tests/client/controls';
 import { required } from '#tests/support/required';
@@ -35,7 +38,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
   expect(within(viewer).getByText(captionOf('living-room'))).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
-  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  fireEvent.keyDown(viewer, { key: 'ArrowRight' });
   expect(within(viewer).getByText(captionOf('kitchen'))).toBeVisible();
   expect(within(viewer).getByRole('button', { name: '2 / 3' })).toHaveAttribute(
     'aria-pressed',
@@ -105,6 +108,38 @@ test('adds the next photos while their addresses load and stops at the first tha
   expect(probe()).toBeNull();
   expect(screen.getByText('1 / 2')).toBeVisible();
 });
+
+test('opens on the photo the address names and keeps the shown one there', async () => {
+  const router = addressRouter('photos=2');
+  render(<WindowRouterProvider value={router}>{everyPhoto()}</WindowRouterProvider>);
+  const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
+  expect(within(viewer).getByText(captionOf('kitchen'))).toBeVisible();
+  expect(router.open).toHaveBeenLastCalledWith('photos=2');
+  fireEvent.click(within(viewer).getByRole('button', { name: screenCopy.photo.next }));
+  expect(router.open).toHaveBeenLastCalledWith('photos=3');
+  fireEvent.click(within(viewer).getByRole('button', { name: '1 / 3' }));
+  expect(router.open).toHaveBeenLastCalledWith('photos');
+});
+
+test('opens no photo for a value that is not a position', () => {
+  const router = addressRouter('photos=first');
+  render(<WindowRouterProvider value={router}>{everyPhoto()}</WindowRouterProvider>);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(router.open).not.toHaveBeenCalled();
+});
+
+function everyPhoto(): ReactNode {
+  return (
+    <PhotoGallery
+      candidates={[]}
+      labels={galleryLabels}
+      originalHref=""
+      photos={photos}
+      route="photos"
+      waitMark={null}
+    />
+  );
+}
 
 function altOf(room: string): string {
   return `${room} photo`;

@@ -1,35 +1,39 @@
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
-import type { DialogRouter } from '#source/client/design-system/dialog-route';
+import type { WindowRouter } from '#source/client/design-system/window-route';
 import type { Navigate } from '#source/client/navigate';
-import { dialogRoute, DialogRouterProvider } from '#source/client/design-system/dialog-route';
+import {
+  windowNameOf,
+  windowRouteFrom,
+  WindowRouterProvider,
+} from '#source/client/design-system/window-route';
 import { useNavigate } from '#source/client/navigate';
 import { Store, useStore } from '#source/client/store';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 
 const SETTLE_DELAY_IN_MILLISECONDS = 0;
-const dialogNames: ReadonlyArray<string> = Object.values(DialogName);
+const windowNames: ReadonlyArray<string> = Object.values(WindowName);
 const address = {
   acceptedParameters: new Map<string, number>(),
   routes: new Map<string, number>(),
 };
 const pendingWork = new Store(0);
 
-export function DialogRouting(props: DialogRoutingProps): ReactNode {
+export function WindowRouting(props: WindowRoutingProps): ReactNode {
   const location = useLocation();
   const navigate = useNavigate();
   const pendingCount = useStore(pendingWork);
-  const router = useMemo<DialogRouter>(
+  const router = useMemo<WindowRouter>(
     () => ({
       close: (route): void => {
-        changeDialogs(navigate, (routes) => routes.filter((each) => each !== route));
+        changeWindows(navigate, (routes) => routes.filter((each) => each !== route));
       },
       hold: holdAddress,
       open: (route): void => {
-        changeDialogs(navigate, (routes) => (routes.includes(route) ? routes : [...routes, route]));
+        changeWindows(navigate, (routes) => withRoute(routes, route));
       },
-      openRoutes: openDialogRoutes(location.search),
+      openRoutes: openWindowRoutes(location.search),
       register: registerRoute,
     }),
     [location.search, navigate],
@@ -45,7 +49,7 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
       clearTimeout(timer);
     };
   }, [location.pathname, location.search, navigate, pendingCount]);
-  return <DialogRouterProvider value={router}>{props.children}</DialogRouterProvider>;
+  return <WindowRouterProvider value={router}>{props.children}</WindowRouterProvider>;
 }
 
 export function useAcceptedParameters(names: ReadonlyArray<string>): void {
@@ -102,7 +106,7 @@ function keepKnownAddress(navigate: Navigate, pathname: string, search: string):
   const parameters = [...pageParameters(search)].filter(([name, value]) =>
     isAcceptedParameter(name, value),
   );
-  const routes = openDialogRoutes(search).filter((route) => address.routes.has(route));
+  const routes = openWindowRoutes(search).filter((route) => address.routes.has(route));
   const next = addressSearch(new URLSearchParams(parameters), routes);
   if (next === search) {
     return;
@@ -127,13 +131,13 @@ export function pageSearch(search: string): string {
 
 export function pageParameters(search: string): URLSearchParams {
   const parameters = new URLSearchParams(search);
-  for (const name of dialogNames) {
+  for (const name of windowNames) {
     parameters.delete(name);
   }
   return parameters;
 }
 
-export function dialogSearch(route: string): string {
+export function windowSearch(route: string): string {
   return addressSearch(new URLSearchParams(), [route]);
 }
 
@@ -142,28 +146,35 @@ export function addressSearch(parameters: URLSearchParams, routes: ReadonlyArray
   return text.length === 0 ? '' : `?${text}`;
 }
 
-export function openDialogRoutes(search: string): ReadonlyArray<string> {
+export function openWindowRoutes(search: string): ReadonlyArray<string> {
   const routes = [...new URLSearchParams(search)].flatMap(([name, value]) => {
-    if (!dialogNames.includes(name)) {
+    if (!windowNames.includes(name)) {
       return [];
     }
-    return [value.length === 0 ? name : dialogRoute(name, value)];
+    return [windowRouteFrom(name, value)];
   });
   return [...new Set(routes)];
 }
 
-export function useCloseEveryDialog(): () => void {
+function withRoute(routes: ReadonlyArray<string>, route: string): ReadonlyArray<string> {
+  if (routes.includes(route)) {
+    return routes;
+  }
+  return [...routes.filter((each) => windowNameOf(each) !== windowNameOf(route)), route];
+}
+
+export function useCloseEveryWindow(): () => void {
   const navigate = useNavigate();
   return useCallback(() => {
-    changeDialogs(navigate, () => []);
+    changeWindows(navigate, () => []);
   }, [navigate]);
 }
 
-function changeDialogs(
+function changeWindows(
   navigate: Navigate,
   change: (routes: ReadonlyArray<string>) => ReadonlyArray<string>,
 ): void {
-  const routes = openDialogRoutes(location.search);
+  const routes = openWindowRoutes(location.search);
   const next = change(routes);
   if (next.length === routes.length && next.every((route, index) => route === routes[index])) {
     return;
@@ -178,4 +189,4 @@ function changeDialogs(
   );
 }
 
-type DialogRoutingProps = { children: ReactNode };
+type WindowRoutingProps = { children: ReactNode };

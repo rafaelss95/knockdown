@@ -2,15 +2,15 @@ import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
-import type { DialogRouter } from '#source/client/design-system/dialog-route';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
 import { DialogForm } from '#source/client/design-system/dialog-form';
-import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
 import { Sheet } from '#source/client/design-system/sheet';
 import { TextField } from '#source/client/design-system/text-field';
+import { WindowRouterProvider, windowRoute } from '#source/client/design-system/window-route';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { addressRouter } from '#tests/client/address-router';
 import { smallScreen } from '#tests/client/small-screen';
 import { required } from '#tests/support/required';
 
@@ -91,11 +91,11 @@ test('writes an open dialog into the route and closes it from there', async () =
     },
   };
   const routed = (): ReactNode => (
-    <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
+    <WindowRouterProvider value={{ ...router, openRoutes: [...routes] }}>
       <Dialog route={NEW_DEBT_ROUTE} title={screenCopy.debt.add} triggerLabel={screenCopy.debt.add}>
         <p>{copy.common.reason}</p>
       </Dialog>
-    </DialogRouterProvider>
+    </WindowRouterProvider>
   );
   const { rerender } = render(routed());
   fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
@@ -112,25 +112,25 @@ test('writes an open dialog into the route and closes it from there', async () =
 });
 
 test('asks a controlled dialog to open when the route names it and mirrors it after', async () => {
-  const router = movingRouter();
+  const router = addressRouter(MOVE_ROUTE);
   render(
-    <DialogRouterProvider value={router}>
+    <WindowRouterProvider value={router}>
       <OpeningSheet />
-    </DialogRouterProvider>,
+    </WindowRouterProvider>,
   );
   await expect(
     screen.findByRole('dialog', { name: screenCopy.filter.title }),
   ).resolves.toBeVisible();
   expect(router.close).not.toHaveBeenCalled();
   expect(router.open).toHaveBeenCalledWith(MOVE_ROUTE);
-  expect(dialogRoute('field', 'floor')).toBe('field=floor');
+  expect(windowRoute('field', 'floor')).toBe('field=floor');
 });
 
-test('takes a route out of the address when its controlled dialog has nothing to open', () => {
-  const router = movingRouter();
+test('takes a window out of the address when it has nothing to open', () => {
+  const router = addressRouter(MOVE_ROUTE);
   const changed = vi.fn<(isOpen: boolean) => void>();
   render(
-    <DialogRouterProvider value={router}>
+    <WindowRouterProvider value={router}>
       <Sheet
         isOpen={false}
         onOpenChange={changed}
@@ -139,7 +139,7 @@ test('takes a route out of the address when its controlled dialog has nothing to
       >
         <p>{screenCopy.filter.title}</p>
       </Sheet>
-    </DialogRouterProvider>,
+    </WindowRouterProvider>,
   );
   expect(changed).toHaveBeenCalledWith(true);
   expect(router.close).toHaveBeenCalledWith(MOVE_ROUTE);
@@ -158,16 +158,6 @@ function OpeningSheet(): ReactNode {
       <p>{screenCopy.filter.title}</p>
     </Sheet>
   );
-}
-
-function movingRouter(): DialogRouter {
-  return {
-    close: vi.fn<(route: string) => void>(),
-    hold: vi.fn<() => () => void>(() => vi.fn<() => void>()),
-    open: vi.fn<(route: string) => void>(),
-    openRoutes: [MOVE_ROUTE],
-    register: vi.fn<(route: string) => () => void>(() => vi.fn<() => void>()),
-  };
 }
 
 test('locks a dialog form while it saves', async () => {

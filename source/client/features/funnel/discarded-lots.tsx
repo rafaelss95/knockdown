@@ -19,7 +19,7 @@ import { cardsIn } from '#source/client/features/funnel/funnel-moves';
 import { LaneCards } from '#source/client/features/funnel/lane-cards';
 import { moveReasonLabel } from '#source/client/texts/group-labels';
 import { discardedByText, discardedCountText } from '#source/client/texts/sentences';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { FunnelColumn } from '#source/domain/funnel';
 
 export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
@@ -46,7 +46,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
       <Sheet
         isOpen={isOpen}
         onOpenChange={setIsOpen}
-        route={DialogName.DISCARDED}
+        route={WindowName.DISCARDED}
         title={copy.funnel.discardedLots}
       >
         <DiscardedCards board={board} cards={cards} drag={drag} notes={notes} />

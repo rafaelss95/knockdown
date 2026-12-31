@@ -3,13 +3,13 @@ import type { ChecklistRequest, LotPageView } from '#source/contract/api';
 import type { ChecklistAnswer, ChecklistEntry } from '#source/domain/diligence';
 import { answerChecklist } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
-import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
 import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
+import { windowRoute } from '#source/client/design-system/window-route';
 import { enumValue } from '#source/client/enums';
 import { optionsOf } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -17,7 +17,7 @@ import { formText } from '#source/client/forms';
 import { contentKey } from '#source/client/keys';
 import { checklistLabel, checklistAnswerStatusLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { ChecklistAnswerStatus } from '#source/domain/diligence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -64,7 +64,7 @@ function ChecklistItemView(props: ChecklistItemViewProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={(form) => action.run(() => answerChecklist(props.opportunityId, answer(form)))}
         problems={action.problems()}
-        route={dialogRoute(DialogName.CHECKLIST, props.entry.item)}
+        route={windowRoute(WindowName.CHECKLIST, props.entry.item)}
         title={checklistLabel(props.entry.item)}
         triggerLabel={checklistLabel(props.entry.item)}
         triggerRow={{

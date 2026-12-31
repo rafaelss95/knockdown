@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { useEffect, useState } from 'react';
 import {
   Button,
@@ -21,8 +22,10 @@ import { TextLink } from '#source/client/design-system/text-link';
 import '#source/client/design-system/photo-gallery.css';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
+import { useAskedValues, windowRoute } from '#source/client/design-system/window-route';
 
 const FIRST_INDEX = 0;
+const POSITION_PATTERN = /^[1-9]\d?$/u;
 const BROWSABLE_COUNT = 2;
 const keyOffsets: ReadonlyMap<string, number> = new Map([
   ['ArrowLeft', -1],
@@ -31,9 +34,10 @@ const keyOffsets: ReadonlyMap<string, number> = new Map([
 
 export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
   const { labels } = props;
-  const [isOpen, setIsOpen] = useState(false);
+  const askedIndex = photoIndexIn(useAskedValues(props.route));
+  const [isOpen, setIsOpen] = useState(askedIndex != null);
   const { forget, photos, probe } = useLoadedPhotos(props);
-  const { index, setShownIndex, step } = useShownIndex(isOpen, photos.length);
+  const { index, setShownIndex, step } = useShownIndex(isOpen, photos.length, askedIndex);
   const shown = photos[index] ?? null;
   if (shown == null) {
     return null;
@@ -54,14 +58,15 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
           photo={shown}
           waitMark={props.waitMark}
         />
-        <span className="photo-badge" data-side="start">
-          <Text icon={ZoomInIcon} size={TextSize.CAPTION}>
-            {labels.zoom}
-          </Text>
-        </span>
+        <ZoomBadge text={labels.zoom} />
         <PhotoCounter text={counter} />
       </ZoomButton>
-      <Dialog isOpen={isOpen} onOpenChange={setIsOpen} route={props.route} title={labels.title}>
+      <Dialog
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        route={photoRoute(props.route, index)}
+        title={labels.title}
+      >
         <PhotoViewer
           gallery={props}
           index={index}
@@ -135,8 +140,20 @@ function useLoadedPhotos({ candidates, photos }: PhotoGalleryProps): LoadedPhoto
   };
 }
 
-function useShownIndex(isOpen: boolean, photoCount: number): ShownIndex {
-  const [shownIndex, setShownIndex] = useState(FIRST_INDEX);
+function photoIndexIn(asked: ReadonlyArray<string> | null): number | null {
+  if (asked == null) {
+    return null;
+  }
+  const text = asked.length === 0 ? String(FIRST_INDEX + 1) : asked.join('');
+  return POSITION_PATTERN.test(text) ? numberFrom(text) - 1 : null;
+}
+
+function photoRoute(name: string, index: number): string {
+  return index === FIRST_INDEX ? name : windowRoute(name, String(index + 1));
+}
+
+function useShownIndex(isOpen: boolean, photoCount: number, askedIndex: number | null): ShownIndex {
+  const [shownIndex, setShownIndex] = useState(askedIndex ?? FIRST_INDEX);
   const index = Math.min(shownIndex, Math.max(photoCount - 1, FIRST_INDEX));
   useEffect(() => {
     if (!isOpen) {
@@ -149,9 +166,9 @@ function useShownIndex(isOpen: boolean, photoCount: number): ShownIndex {
       }
       setShownIndex((current) => (photoCount + current + offset) % Math.max(photoCount, 1));
     };
-    document.addEventListener('keydown', move);
+    document.addEventListener('keydown', move, { capture: true });
     return (): void => {
-      document.removeEventListener('keydown', move);
+      document.removeEventListener('keydown', move, { capture: true });
     };
   }, [isOpen, photoCount]);
   return {
@@ -182,6 +199,16 @@ function PhotoCounter(props: PhotoCounterProps): ReactNode {
   return (
     <span className="photo-badge" data-side="end">
       <Text size={TextSize.CAPTION}>{props.text}</Text>
+    </span>
+  );
+}
+
+function ZoomBadge(props: PhotoCounterProps): ReactNode {
+  return (
+    <span className="photo-badge" data-side="start">
+      <Text icon={ZoomInIcon} size={TextSize.CAPTION}>
+        {props.text}
+      </Text>
     </span>
   );
 }

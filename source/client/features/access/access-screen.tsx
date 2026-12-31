@@ -22,7 +22,7 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { blockEmailText } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { memberForm } from '#source/contract/forms';
 
 const AccessEmailFields = lazy(async () => {
@@ -73,7 +73,7 @@ function AllowForm(props: AccessPartProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route={DialogName.ALLOW_EMAIL}
+      route={WindowName.ALLOW_EMAIL}
       title={screenCopy.accessEmail.allow}
       triggerIcon={MailPlusIcon}
       triggerLabel={screenCopy.accessEmail.allow}

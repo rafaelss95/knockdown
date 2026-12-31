@@ -2,7 +2,7 @@ import { matchPath } from 'react-router';
 import { startFunnel, startGroupLots, startGroups } from '#source/client/api/groups';
 import { startLot } from '#source/client/api/lots';
 import { noop } from '#source/client/design-system/noop';
-import { pageParameters } from '#source/client/dialog-routing';
+import { pageParameters } from '#source/client/window-routing';
 
 const screens = [
   {

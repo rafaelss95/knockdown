@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
-import { dialogSearch } from '#source/client/dialog-routing';
 import { contentKey } from '#source/client/keys';
 import { groupsPath } from '#source/client/paths';
 import { Store } from '#source/client/store';
 import { propertyKindLabel } from '#source/client/texts/lot-labels';
+import { windowSearch } from '#source/client/window-routing';
 import { PropertyKind } from '#source/domain/lot';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, startingWith } from '#tests/client/controls';
@@ -123,9 +123,9 @@ test('keys a value by its content and tells listeners only about a real change',
   expect(store.current()).toBe(THIRD_VALUE);
 });
 
-test('writes an open dialog into the address and opens the dialog an address names', async () => {
+test('writes an open window into the address and opens the window an address names', async () => {
   const worker = serveLocalWorker();
-  openApplication(`${groupsPath()}${dialogSearch('new-group')}`);
+  openApplication(`${groupsPath()}${windowSearch('new-group')}`);
   const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.create }));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() => {
@@ -136,7 +136,7 @@ test('writes an open dialog into the address and opens the dialog an address nam
   fireEvent.click(screen.getByRole('button', { name: copy.group.create }));
   await expect(screen.findByRole('dialog', { name: copy.group.create })).resolves.toBeVisible();
   await waitFor(() => {
-    expect(location.search).toBe(dialogSearch('new-group'));
+    expect(location.search).toBe(windowSearch('new-group'));
   });
   expect(location.pathname).toBe(groupsPath());
   expect(worker.requests).toHaveLength(requestCount);

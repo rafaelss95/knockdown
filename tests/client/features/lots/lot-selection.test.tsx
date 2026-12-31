@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { copy, problemText } from '#source/client/copy';
+import { lotTitle } from '#source/client/lot-summary';
 import { lotActionsLabel } from '#source/client/texts/group-labels';
 import {
   archiveTitle,
@@ -112,19 +113,35 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   });
 });
 
-test('keeps the move dialog of a lot in the address until it closes', async () => {
+test('keeps the lot to move in the address until the window closes', async () => {
   const { groupId } = await groupWithThreeLots();
   const [, second = ''] = streets;
   openApplication(`/groups/${groupId}`);
   const menu = await pressLotMenu(second, moveLotsTitle(1));
   const dialog = await shownMoveDialog();
-  expect(location.search).toBe('?move');
+  expect(location.search).toMatch(/^\?move=[\w-]+$/u);
   fireEvent.keyDown(dialog, { key: 'Escape' });
   await dialogClosed();
   expect(location.search).toBe('');
   await waitFor(() => {
     expect(menu).toHaveFocus();
   });
+});
+
+test('opens the lots to move again from the address', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const opportunities = await ports.opportunities.forGroup(groupId);
+  const chosen = opportunities.slice(0, CHOSEN_COUNT);
+  const search = `?move=${chosen.map(({ id }) => id).join(',')}`;
+  openApplication(`/groups/${groupId}${search}`);
+  const dialog = await shownMoveDialog(CHOSEN_COUNT);
+  for (const { lot } of chosen) {
+    expect(within(dialog).getByText(lotTitle(lot))).toBeVisible();
+  }
+  expect(location.search).toBe(search);
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await dialogClosed();
+  expect(location.search).toBe('');
 });
 
 test('acts on the lot whose menu opened the dialog and gives the focus back to that menu', async () => {

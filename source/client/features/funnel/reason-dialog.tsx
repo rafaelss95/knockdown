@@ -11,12 +11,13 @@ import { Dialog } from '#source/client/design-system/dialog';
 import { DialogForm } from '#source/client/design-system/dialog-form';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { TextField } from '#source/client/design-system/text-field';
+import { windowRoute } from '#source/client/design-system/window-route';
 import { MovedLots } from '#source/client/features/common/moved-lots';
 import { formText, submittedForm } from '#source/client/forms';
 import { lotTitle } from '#source/client/lot-summary';
 import { useStoreValue } from '#source/client/store';
 import { moveLotsTitle } from '#source/client/texts/selection-texts';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 
 const emptyProblems: ReadonlyArray<string> = [];
@@ -42,7 +43,7 @@ export function ReasonDialog(props: ReasonDialogProps): ReactNode {
           board.closeReason();
         }
       }}
-      route={DialogName.MOVE_REASON}
+      route={reasonRoute(pending)}
       title={moveLotsTitle(1)}
     >
       <DialogForm.Root
@@ -70,6 +71,12 @@ export function ReasonDialog(props: ReasonDialogProps): ReactNode {
       </DialogForm.Root>
     </Dialog>
   );
+}
+
+function reasonRoute(pending: PendingMove | null): string {
+  return pending == null
+    ? WindowName.MOVE_REASON
+    : windowRoute(WindowName.MOVE_REASON, pending.card.item.opportunity.id, pending.to);
 }
 
 export function MoveProblems(props: MoveProblemsProps): ReactNode {

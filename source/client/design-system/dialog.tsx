@@ -3,28 +3,28 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { useRef, useState } from 'react';
 import type { ButtonClasses, ButtonLook, ButtonSize } from '#source/client/design-system/button';
-import type { DialogOpen } from '#source/client/design-system/dialog-route';
 import type { IconComponent } from '#source/client/design-system/icon';
 import type { TriggerRow } from '#source/client/design-system/trigger-row';
+import type { WindowOpen } from '#source/client/design-system/window-route';
 import { ButtonContent, buttonClasses } from '#source/client/design-system/button';
 import { designText } from '#source/client/design-system/design-text';
 import {
   DialogBody,
   DialogPopupContext,
   firstField,
-  useDialogOpen,
-} from '#source/client/design-system/dialog-route';
+} from '#source/client/design-system/dialog-body';
 import { DialogLock } from '#source/client/design-system/form-scope';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { Tooltip } from '#source/client/design-system/tooltip';
 import { TriggerRowContent } from '#source/client/design-system/trigger-row';
 import { Paragraph } from '#source/client/design-system/typography';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
+import { useWindowOpen } from '#source/client/design-system/window-route';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/dialog.css';
 
 export function Dialog(props: DialogProps): ReactNode {
-  const open = useDialogOpen({
+  const open = useWindowOpen({
     isOpen: props.isOpen,
     onOpenChange: props.onOpenChange,
     route: props.route,
@@ -62,7 +62,7 @@ export function Dialog(props: DialogProps): ReactNode {
   );
 }
 
-function frameActions(frame: DialogProps, open: DialogOpen, isLocked: boolean): FrameActions {
+function frameActions(frame: DialogProps, open: WindowOpen, isLocked: boolean): FrameActions {
   const changeOpen = (isNowOpen: boolean): void => {
     open.setOpen(isNowOpen);
     frame.onOpenChange?.(isNowOpen);

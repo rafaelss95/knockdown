@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { Photo, PhotoLook } from '#source/client/design-system/photo';
 
@@ -6,7 +6,7 @@ const ALT = 'living-room';
 const SLOW_LOAD_IN_MILLISECONDS = 1000;
 
 function show(source: string, onError = vi.fn<() => void>()): Element | null {
-  const { container } = render(
+  render(
     <Photo
       alt={ALT}
       look={PhotoLook.COVER}
@@ -15,7 +15,7 @@ function show(source: string, onError = vi.fn<() => void>()): Element | null {
       waitMark={<svg data-testid="mark" />}
     />,
   );
-  return container.querySelector('.photo');
+  return screen.getByAltText(ALT).closest('[data-state]');
 }
 
 test('shows the mark while the photo loads and reveals the photo after', () => {
@@ -35,6 +35,7 @@ test('shows a photo that loads at once, or that already loaded, without the move
   const first = show(source);
   fireEvent.load(screen.getByAltText(ALT));
   expect(first).toHaveAttribute('data-state', 'ready');
+  cleanup();
   expect(show(source)).toHaveAttribute('data-state', 'ready');
 });
 

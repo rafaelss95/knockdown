@@ -299,6 +299,19 @@ async function discardDialog(handle: HTMLElement): Promise<HTMLElement> {
   return loadedDialog(await screen.findByRole('dialog', { name: moveLotsTitle(1) }));
 }
 
+test('asks for the reason again from the address', async () => {
+  const { opportunity, ports } = await referenceDeal();
+  serveLocalWorker(ports, FIRST_EMAIL);
+  const search = `?move-reason=${opportunity.id},${FunnelColumn.DISCARDED}`;
+  openApplication(`/groups/${opportunity.groupId}/funnel${search}`);
+  const dialog = await loadedDialog(await screen.findByRole('dialog', { name: moveLotsTitle(1) }));
+  expect(location.search).toBe(search);
+  typeInto(within(dialog).getByLabelText(copy.common.reason), DISCARD_REASON);
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
+  await dialogClosed();
+  expect(location.search).toBe('');
+});
+
 async function openedFunnel(): Promise<OpenedFunnel> {
   const { opportunity, people, ports } = await referenceDeal();
   serveLocalWorker(ports, FIRST_EMAIL);

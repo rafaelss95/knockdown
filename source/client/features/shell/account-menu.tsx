@@ -29,7 +29,7 @@ import {
   vocabularyPath,
 } from '#source/client/paths';
 import { chooseTheme, Theme, useCurrentTheme } from '#source/client/theme';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 
 const NameDialog = lazy(async () => {
   const [module] = await Promise.all([
@@ -83,7 +83,7 @@ function PersonCard({ onClosed, person }: PersonCardProps): ReactNode {
             <PendingDialogTrigger
               icon={PenIcon}
               label={copy.action.edit}
-              route={DialogName.DISPLAY_NAME}
+              route={WindowName.DISPLAY_NAME}
             />
           }
         >
@@ -95,7 +95,7 @@ function PersonCard({ onClosed, person }: PersonCardProps): ReactNode {
                 account.show({ ...account.view, person: renamed });
               }
             }}
-            route={DialogName.DISPLAY_NAME}
+            route={WindowName.DISPLAY_NAME}
           />
         </Suspense>
       }

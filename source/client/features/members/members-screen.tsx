@@ -10,7 +10,7 @@ import { PageHeader } from '#source/client/design-system/page-header';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tone } from '#source/client/design-system/tone';
 import { LoadedScreen } from '#source/client/features/common/loaded';
-import { isAdminDialogAsked } from '#source/client/features/members/admin-action';
+import { isAdminWindowAsked } from '#source/client/features/members/admin-action';
 import { AssumptionsPanel } from '#source/client/features/members/assumptions-panel';
 import { DecisionsPanel } from '#source/client/features/members/decisions-panel';
 import {
@@ -64,7 +64,7 @@ function MembersContent(props: SettingsPartProps): ReactNode {
         subtitle={groupSummaryText(view.details.members.length, adminNameOf(view))}
         title={view.details.group.name}
       />
-      {!view.isAdmin && isAdminDialogAsked(location.search) ? (
+      {!view.isAdmin && isAdminWindowAsked(location.search) ? (
         <Callout icon={AlertIcon} title={screenCopy.member.adminLinkTitle} tone={Tone.WARNING}>
           {adminLinkText(adminNameOf(view))}
         </Callout>

@@ -4,10 +4,10 @@ import type { NotificationsView } from '#source/contract/api';
 import { loadNotifications, readNotifications } from '#source/client/api/people';
 import { copy, notificationsLabel, unreadBadgeText } from '#source/client/copy';
 import { IconButton, IconButtonShape } from '#source/client/design-system/button';
-import { useDialogOpen } from '#source/client/design-system/dialog-route';
 import { BellIcon } from '#source/client/design-system/icon';
+import { useWindowOpen } from '#source/client/design-system/window-route';
 import { spacedCalls } from '#source/client/features/shell/spaced-calls';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { LIVE_NOTIFICATIONS_PATH } from '#source/contract/endpoints';
 
 const NotificationSheet = lazy(async () => {
@@ -32,7 +32,7 @@ export function NotificationBell(): ReactNode {
       setIsSheetMounted(true);
     }
   };
-  useDialogOpen({ isOpen, onOpenChange: changeOpen, route: DialogName.NOTIFICATIONS });
+  useWindowOpen({ isOpen, onOpenChange: changeOpen, route: WindowName.NOTIFICATIONS });
   const unreadCount = view?.unreadCount ?? 0;
   return (
     <>
@@ -57,7 +57,7 @@ export function NotificationBell(): ReactNode {
             }}
             onView={setView}
             readRound={readRound}
-            route={DialogName.NOTIFICATIONS}
+            route={WindowName.NOTIFICATIONS}
             unreadCount={unreadCount}
             view={view}
           />

@@ -7,10 +7,10 @@ import {
   useCurrentGroupState,
 } from '#source/client/current-group';
 import { ToastProvider } from '#source/client/design-system/toast';
-import { DialogRouting } from '#source/client/dialog-routing';
 import { Shell } from '#source/client/features/shell/shell';
 import { useLinkNavigation } from '#source/client/link-navigation';
 import { ApplicationRoutes } from '#source/client/router';
+import { WindowRouting } from '#source/client/window-routing';
 
 export function Application(): ReactNode {
   return (
@@ -26,14 +26,14 @@ export function Application(): ReactNode {
 
 function ApplicationFrame(): ReactNode {
   return (
-    <DialogRouting>
+    <WindowRouting>
       <LinkNavigation />
       <CurrentGroupScope>
         <Shell>
           <ApplicationRoutes />
         </Shell>
       </CurrentGroupScope>
-    </DialogRouting>
+    </WindowRouting>
   );
 }
 

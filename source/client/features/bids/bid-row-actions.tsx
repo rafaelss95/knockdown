@@ -6,15 +6,15 @@ import { editBid, undoBid } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { RowActions } from '#source/client/design-system/action-group';
 import { AlertDialog } from '#source/client/design-system/alert-dialog';
-import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { PenIcon, TrashIcon } from '#source/client/design-system/icon';
+import { windowRoute } from '#source/client/design-system/window-route';
 import { BidFields, DEFAULT_STAGE_COUNT } from '#source/client/features/common/bid-fields';
 import { bidFrom } from '#source/client/features/common/bid-form';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatShortMoment } from '#source/client/format';
 import { lastModifiedText } from '#source/client/texts/sentences';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 
 export function BidRowActions(props: BidRowActionsProps): ReactNode {
   const account = useAccount();
@@ -32,7 +32,7 @@ export function BidRowActions(props: BidRowActionsProps): ReactNode {
         note={lastModifiedText(formatShortMoment(bid.updatedAt))}
         onSubmit={(form) => action.run(() => editBid(opportunity.id, bid.id, editRequest(form)))}
         problems={action.problems()}
-        route={dialogRoute(DialogName.EDIT_BID, bid.id)}
+        route={windowRoute(WindowName.EDIT_BID, bid.id)}
         title={copy.bid.edit}
         triggerIcon={PenIcon}
         triggerLabel={copy.action.edit}

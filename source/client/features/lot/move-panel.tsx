@@ -14,7 +14,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { FormError, formText } from '#source/client/forms';
 import { funnelColumnLabel } from '#source/client/texts/group-labels';
 import { moveLotsTitle } from '#source/client/texts/selection-texts';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { funnelColumns } from '#source/domain/funnel';
 
 const MoveFields = lazy(async () => {
@@ -43,7 +43,7 @@ export function MovePanel(props: MovePanelProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={submit}
         problems={action.problems()}
-        route={DialogName.MOVE}
+        route={WindowName.MOVE}
         title={moveLotsTitle(1)}
         triggerIcon={ArrowRightIcon}
         triggerLabel={moveLotsTitle(1)}

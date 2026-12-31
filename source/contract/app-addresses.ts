@@ -1,6 +1,6 @@
 export const LOT_TAB_PARAMETER = 'tab';
 
-export enum DialogName {
+export enum WindowName {
   ALLOW_EMAIL = 'allow-email',
   ASSUMPTIONS = 'assumptions',
   CHECKLIST = 'checklist',
@@ -42,5 +42,5 @@ export enum DialogName {
 }
 
 export function invitationsAddress(): string {
-  return `/groups?${DialogName.JOIN_GROUP}`;
+  return `/groups?${WindowName.JOIN_GROUP}`;
 }

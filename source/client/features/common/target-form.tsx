@@ -10,7 +10,7 @@ import { FormDialog } from '#source/client/design-system/form-dialog';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { optionalBasisPoints } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 
 const TargetFields = lazy(async () => {
   const { TargetFields: shown } = await import('#source/client/features/common/target-fields');
@@ -38,7 +38,7 @@ export function TargetForm(props: TargetFormProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route={DialogName.GROUP_TARGET}
+      route={WindowName.GROUP_TARGET}
       title={copy.group.target}
       triggerIcon={props.triggerIcon}
       triggerLabel={props.triggerLabel ?? copy.group.target}

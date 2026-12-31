@@ -8,13 +8,6 @@ import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tabs } from '#source/client/design-system/tabs';
-import {
-  acceptedValue,
-  addressSearch,
-  openDialogRoutes,
-  pageParameters,
-  useAcceptedParameters,
-} from '#source/client/dialog-routing';
 import { enumValue } from '#source/client/enums';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { AfterAuctionPanel } from '#source/client/features/lot/after-auction-panel';
@@ -45,6 +38,13 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { lotTitle } from '#source/client/lot-summary';
 import { useNavigate } from '#source/client/navigate';
 import { usePageTitle } from '#source/client/page-title';
+import {
+  acceptedValue,
+  addressSearch,
+  openWindowRoutes,
+  pageParameters,
+  useAcceptedParameters,
+} from '#source/client/window-routing';
 import { LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
 
 enum LotTab {
@@ -105,7 +105,7 @@ function tabSearch(search: string, tab: LotTab): string {
       parameters.delete(LOT_TAB_PARAMETER);
       break;
   }
-  return addressSearch(parameters, openDialogRoutes(search));
+  return addressSearch(parameters, openWindowRoutes(search));
 }
 
 function TabContent(props: TabContentProps): ReactNode {

@@ -8,7 +8,7 @@ import { formatLocalDay } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText, photoCaptionText, photoCounterText } from '#source/client/texts/sentences';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 
 export const galleryLabels = {
   counter: photoCounterText,
@@ -33,7 +33,7 @@ export function LotPhotos(props: LotPhotosProps): ReactNode {
       labels={galleryLabels}
       originalHref={lot.link}
       photos={props.view.photos.map(galleryPhoto)}
-      route={DialogName.PHOTOS}
+      route={WindowName.PHOTOS}
       waitMark={<HammerMark />}
     />
   );

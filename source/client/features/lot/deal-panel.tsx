@@ -8,7 +8,6 @@ import { Avatar, AvatarSize } from '#source/client/design-system/avatar';
 import { Badge } from '#source/client/design-system/badge';
 import { Button, ButtonSize, ButtonLook } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
-import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { PenIcon, UsersIcon } from '#source/client/design-system/icon';
@@ -21,6 +20,7 @@ import { ProblemList } from '#source/client/design-system/problem-list';
 import { SelectField } from '#source/client/design-system/select-field';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
+import { windowRoute } from '#source/client/design-system/window-route';
 import { enumValue } from '#source/client/enums';
 import { optionsOf, shareModeOptions } from '#source/client/features/common/select-options';
 import { useViewAction } from '#source/client/features/common/view-action';
@@ -35,7 +35,7 @@ import { formText, optionalBasisPoints, optionalCents } from '#source/client/for
 import { groupProblemLabel, roleLabel } from '#source/client/texts/group-labels';
 import { editMemberText, memberTermsText } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { GroupProblem, MemberRole, ShareMode } from '#source/domain/group';
 
 const roleOptions = optionsOf(Object.values(MemberRole), roleLabel);
@@ -71,7 +71,7 @@ export function DealPanel(props: DealPanelProps): ReactNode {
       <DealMembers onView={props.onView} view={props.view} />
       <DealNotes analysis={props.view.analysis} />
       <Dialog
-        route={DialogName.SIMULATE_GROUP}
+        route={WindowName.SIMULATE_GROUP}
         title={screenCopy.scenario.simulateGroup}
         triggerIcon={UsersIcon}
         triggerLabel={screenCopy.scenario.simulateGroup}
@@ -104,7 +104,7 @@ function MemberItem(props: MemberItemProps): ReactNode {
           isSaving={action.isSaving()}
           onSubmit={submit}
           problems={action.problems()}
-          route={dialogRoute(DialogName.DEAL_MEMBER, props.member.personId)}
+          route={windowRoute(WindowName.DEAL_MEMBER, props.member.personId)}
           title={editMemberText(props.member.displayName)}
           triggerIcon={PenIcon}
           triggerLabel={editMemberText(props.member.displayName)}

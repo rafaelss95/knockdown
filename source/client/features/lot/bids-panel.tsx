@@ -27,7 +27,7 @@ import { formatMoney } from '#source/client/format';
 import { submittedForm } from '#source/client/forms';
 import { bidProgressStatusLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { BidProgressStatus } from '#source/domain/bid';
 
 function needsConfirmation(progressStatus: BidProgressStatus): boolean {
@@ -184,7 +184,7 @@ function BidDialog(props: BidsPanelProps): ReactNode {
         entry.clear();
       }}
       onOpenChange={props.onRecordingChange}
-      route={DialogName.NEW_BID}
+      route={WindowName.NEW_BID}
       title={copy.bid.record}
       triggerIcon={PlusIcon}
       triggerLabel={copy.bid.record}

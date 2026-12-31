@@ -1,11 +1,11 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { array, object, parse, string } from 'valibot';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName, LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
+import { WindowName, LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
 import { ListQueryName } from '#source/contract/list-query';
 import { startingWith } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
@@ -37,16 +37,16 @@ test('drops an invalid tab and keeps the valid one', async () => {
   ).resolves.toBeVisible();
 });
 
-test('drops a dialog with nothing left to show after a reload', async () => {
+test('drops a window whose value names no lot of the list', async () => {
   const { groupId } = await workerGroupWithHouse();
-  openApplication(`/groups/${groupId}?bedrooms=1&move`);
+  openApplication(`/groups/${groupId}?bedrooms=1&move=nowhere`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   await waitFor(() => {
     expect(location.search).toBe('?bedrooms=1');
   });
 });
 
-test('opens the dialog of one item from its value and drops a value no item has', async () => {
+test('opens the window of one item from its value and drops a value no item has', async () => {
   const { opportunityId } = await workerGroupWithHouse();
   openApplication(
     `/opportunities/${opportunityId}?${CHECK_TAB_SEARCH}&field=nowhere&field=floor&new-debt=nowhere`,
@@ -57,28 +57,22 @@ test('opens the dialog of one item from its value and drops a value no item has'
   });
 });
 
-test('no dialog shares its name with a filter or with the tab', () => {
+test('no window shares its name with a filter or with the tab', () => {
   const pageNames = new Set<string>([LOT_TAB_PARAMETER, ...Object.values(ListQueryName)]);
-  expect(Object.values(DialogName).filter((name) => pageNames.has(name))).toStrictEqual([]);
+  expect(Object.values(WindowName).filter((name) => pageNames.has(name))).toStrictEqual([]);
 });
 
-test('drops the old dialog parameter and a dialog the page does not have', async () => {
-  const { groupId, opportunityId } = await workerGroupWithHouse();
-  for (const address of [
-    `/groups/${groupId}?nonexistent&edit-lot`,
-    `/opportunities/${opportunityId}?dialog=edit-lot`,
-  ]) {
-    openApplication(address);
-    await screen.findByRole('heading', { level: 1 });
-    await waitFor(() => {
-      expect(location.search).toBe('');
-    });
-    expect(screen.queryByRole('dialog', { name: startingWith(copy.lot.edit) })).toBeNull();
-    cleanup();
-  }
+test('drops a window that the page does not have', async () => {
+  const { groupId } = await workerGroupWithHouse();
+  openApplication(`/groups/${groupId}?nonexistent&edit-lot`);
+  await screen.findByRole('heading', { level: 1, name: copy.lot.title });
+  await waitFor(() => {
+    expect(location.search).toBe('');
+  });
+  expect(screen.queryByRole('dialog', { name: startingWith(copy.lot.edit) })).toBeNull();
 });
 
-test('keeps a dialog route on the page that has the dialog', async () => {
+test('keeps a window on the page that has it', async () => {
   const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}?edit-lot&nonexistent`);
   await expect(
@@ -100,7 +94,7 @@ test('writes the lot filters back in their canonical form', async () => {
   });
 });
 
-test('opens a dialog of the check tab from a direct link', async () => {
+test('opens a window of the check tab from a direct link', async () => {
   const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}?${CHECK_TAB_SEARCH}&new-debt`);
   await expect(

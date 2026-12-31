@@ -17,7 +17,7 @@ import { formText, submittedForm } from '#source/client/forms';
 import { useListSearches } from '#source/client/saved-searches';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { removeSearchText } from '#source/client/texts/sentences';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { listQuery } from '#source/contract/list-query';
 import { TextKind, textLimits } from '#source/domain/field-limits';
 
@@ -66,7 +66,7 @@ function SaveSearchDialog(props: SaveSearchDialogProps): ReactNode {
       isCloseShown={false}
       isOpen={props.isOpen}
       onOpenChange={props.onOpenChange}
-      route={DialogName.SAVE_SEARCH}
+      route={WindowName.SAVE_SEARCH}
       title={screenCopy.search.add}
     >
       <DialogForm.Root

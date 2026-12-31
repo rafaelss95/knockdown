@@ -8,7 +8,6 @@ import { copy } from '#source/client/copy';
 import { Button, ButtonLook } from '#source/client/design-system/button';
 import { CheckboxField } from '#source/client/design-system/checkbox-field';
 import { DecimalField } from '#source/client/design-system/decimal-field';
-import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { FieldRow } from '#source/client/design-system/form-section';
 import { PlusIcon } from '#source/client/design-system/icon';
@@ -19,6 +18,7 @@ import { SelectField } from '#source/client/design-system/select-field';
 import { TextField } from '#source/client/design-system/text-field';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
+import { windowRoute } from '#source/client/design-system/window-route';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
 import { optionsOf } from '#source/client/features/common/select-options';
@@ -34,7 +34,7 @@ import {
   timingLabel,
 } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { CostGroup, CostLineKind, CostTiming, rateKinds } from '#source/domain/cost-line';
 import { EvidenceClass } from '#source/domain/evidence';
 import { textLimits, TextKind } from '#source/domain/field-limits';
@@ -152,7 +152,7 @@ function CostLineDialog(props: CostLineDialogProps): ReactNode {
         action.run(() => saveCostLine(props.opportunityId, line?.id ?? null, costLineFrom(form)))
       }
       problems={action.problems()}
-      route={line == null ? DialogName.NEW_COST_LINE : dialogRoute(DialogName.COST_LINE, line.id)}
+      route={line == null ? WindowName.NEW_COST_LINE : windowRoute(WindowName.COST_LINE, line.id)}
       secondaryAction={
         line == null ? null : (
           <Button

@@ -54,7 +54,7 @@ import {
 } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { ApiProblem } from '#source/contract/api-problem';
-import { DialogName } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
@@ -103,7 +103,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route={DialogName.EDIT_GROUP}
+      route={WindowName.EDIT_GROUP}
       title={copy.group.edit}
       triggerIcon={PenIcon}
       triggerLabel={copy.group.edit}
@@ -130,7 +130,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
-      route={DialogName.INVITE_MEMBER}
+      route={WindowName.INVITE_MEMBER}
       submitLabel={screenCopy.invitation.send}
       title={screenCopy.invitation.byEmail}
       triggerIcon={MailPlusIcon}
