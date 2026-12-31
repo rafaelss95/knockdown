@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { clientStyleText } from '#source/checks/client-styles';
 import { copy } from '#source/client/copy';
@@ -13,9 +13,11 @@ import {
 import { Tone } from '#source/client/design-system/tone';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { shownTooltip } from '#tests/client/controls';
+import { partAround, partsIn } from '#tests/client/parts';
 import { required } from '#tests/support/required';
 
 const MILLISECONDS_PER_SECOND = 1000;
+const TONE_AND_CLOSE_ICON_COUNT = 2;
 
 test('shows a done notice with the success tone and closes it from the named corner button', async () => {
   render(
@@ -25,12 +27,12 @@ test('shows a done notice with the success tone and closes it from the named cor
   );
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   const notice = await screen.findByText(copy.funnel.rulesSaved);
-  const toast = notice.closest('.toast');
+  const toast = partAround(notice, 'toast');
   expect(toast).toHaveAttribute('data-tone', Tone.SUCCESS);
-  expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
-  const close = required(toast?.querySelector('.toast-close'));
+  expect(partsIn(toast, 'icon')).toHaveLength(TONE_AND_CLOSE_ICON_COUNT);
+  const close = within(toast).getByTestId('toast-close');
   expect(close).toHaveAttribute('aria-label', designText().close);
-  expect(close.querySelector('.toast-timer')).not.toBeNull();
+  expect(within(close).getByTestId('toast-timer')).toBeInTheDocument();
   await shownTooltip(close, designText().close);
   fireEvent.click(close);
   await waitFor(() => {
@@ -46,9 +48,9 @@ test('marks a failure with the danger tone and a warning icon', async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   const notice = await screen.findByText(screenCopy.search.saveFailed);
-  const toast = notice.closest('.toast');
+  const toast = partAround(notice, 'toast');
   expect(toast).toHaveAttribute('data-type', Tone.DANGER);
-  expect(toast?.querySelector('.toast-content > .icon')).not.toBeNull();
+  expect(partsIn(toast, 'icon')).toHaveLength(TONE_AND_CLOSE_ICON_COUNT);
 });
 
 test('runs the close button timer for as long as the notice stays up', () => {

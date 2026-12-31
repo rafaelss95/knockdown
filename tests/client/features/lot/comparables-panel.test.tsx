@@ -10,6 +10,7 @@ import { ComparableReach } from '#source/domain/comparable';
 import { markupProblems } from '#tests/client/clean-markup';
 import { asShown, chooseOption, openDialog, typeInto } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
+import { roleAround } from '#tests/client/parts';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { sampleLot } from '#tests/support/ports';
 import { required } from '#tests/support/required';
@@ -29,7 +30,7 @@ test('records a listing, suggests a sale price, and uses it', async () => {
     level: 2,
     name: screenCopy.comparable.title,
   });
-  const panel = required(heading.closest('section'));
+  const panel = roleAround(heading, 'region');
   expect(panel).toHaveTextContent(screenCopy.comparable.empty);
   await recordListing(panel);
   await waitFor(() => {

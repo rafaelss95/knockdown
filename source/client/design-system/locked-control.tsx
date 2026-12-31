@@ -9,7 +9,9 @@ export function LockedControl(props: LockedControlProps): ReactNode {
   return (
     <>
       <Tooltip label={props.disabledReason}>
-        <div className="disabled-control">{props.children}</div>
+        <div className="disabled-control" data-part="disabled-control">
+          {props.children}
+        </div>
       </Tooltip>
       <input name={props.name} type="hidden" value={props.value} />
     </>

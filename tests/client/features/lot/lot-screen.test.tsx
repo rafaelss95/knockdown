@@ -20,6 +20,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { formAround, partsIn, roleAround } from '#tests/client/parts';
 import { sectionNamed } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
@@ -63,9 +64,7 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
     );
   });
   const ruler = sectionNamed(screenCopy.verdict.ruler);
-  expect(ruler.querySelectorAll('rect.segment-bar-mark:not([data-weight="strong"])')).toHaveLength(
-    TICK_COUNT,
-  );
+  expect(thinMarksOf(ruler)).toHaveLength(TICK_COUNT);
   expect(within(ruler).getByRole('slider', { name: copy.bid.amount })).toHaveValue('78556.78');
   const sideCases = sectionNamed(screenCopy.scenario.cases);
   expect(within(sideCases).queryByRole('table')).toBeNull();
@@ -81,7 +80,11 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
   expect(document.body).toHaveTextContent('R$ 101.425,89');
   expect(results.length).toBeGreaterThan(0);
   const casesHeading = screen.getByRole('heading', { level: 3, name: screenCopy.scenario.cases });
-  const cases = required(casesHeading.parentElement?.querySelector<HTMLElement>('h3 + *'));
+  const cases = required(
+    partsIn(required(casesHeading.parentElement), 'data-view').find(
+      (view) => view.previousElementSibling === casesHeading,
+    ),
+  );
   expect(within(cases).queryByRole('table')).toBeNull();
   for (const name of caseNames) {
     expect(within(cases).getByText(name)).toBeInTheDocument();
@@ -146,7 +149,7 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const added = await within(sectionNamed(screenCopy.cost.sheet)).findByText(COST_LINE);
-  const item = required(added.closest('li'));
+  const item = roleAround(added, 'listitem');
   expect(item).toHaveTextContent('R$ 10.000,00');
   expect(item).toHaveTextContent(screenCopy.onboarding.classConfirmed);
   fireEvent.click(within(item).getByRole('button'));
@@ -155,7 +158,7 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   const painted = await within(sectionNamed(screenCopy.cost.sheet)).findByText('Pintura');
-  const paintedItem = required(painted.closest('li'));
+  const paintedItem = roleAround(painted, 'listitem');
   fireEvent.click(within(paintedItem).getByRole('button'));
   const removal = await loadedDialog(await screen.findByRole('dialog', { name: 'Pintura' }));
   fireEvent.click(within(removal).getByRole('button', { name: copy.action.remove }));
@@ -165,9 +168,7 @@ test('adds, edits, and removes a cost line', async () => {
     expect(within(sectionNamed(screenCopy.cost.sheet)).queryByText('Pintura')).toBeNull();
   });
   const blank = await openDialog(sectionNamed(screenCopy.cost.sheet), screenCopy.cost.addLine);
-  fireEvent.submit(
-    required(within(blank).getByRole('button', { name: copy.action.save }).closest('form')),
-  );
+  fireEvent.submit(formAround(within(blank).getByRole('button', { name: copy.action.save })));
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
     required(problemTexts.label),
   );
@@ -198,8 +199,14 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
+function thinMarksOf(ruler: HTMLElement): ReadonlyArray<HTMLElement> {
+  return partsIn(ruler, 'segment-bar-mark').filter(({ dataset }) => dataset.weight == null);
+}
+
 function figureValue(container: HTMLElement, label: string): Element | null {
-  const term = [...container.querySelectorAll('dt')].find((each) => each.textContent === label);
+  const term = within(container)
+    .getAllByRole('term')
+    .find((each) => each.textContent === label);
   return term?.nextElementSibling ?? null;
 }
 

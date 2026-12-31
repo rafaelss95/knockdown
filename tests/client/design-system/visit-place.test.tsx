@@ -21,7 +21,7 @@ async function openScrolledLots(): Promise<HTMLElement> {
   const { groupId } = await workerGroupWithHouse();
   openApplication(`/groups/${groupId}`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
-  const scroller = document.querySelector('main')?.parentElement ?? document.body;
+  const scroller = screen.getByRole('main').parentElement ?? document.body;
   scrollTo(scroller, LIST_PLACE);
   return scroller;
 }

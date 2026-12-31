@@ -13,7 +13,7 @@ const COLUMN_COUNT = 3;
 const ROW_COUNT = 2;
 
 test('draws the header, the lead sections, and the table head the screen will show', () => {
-  const { container } = render(
+  render(
     <ScreenSkeleton
       columnCount={COLUMN_COUNT}
       rowCount={ROW_COUNT}
@@ -25,38 +25,36 @@ test('draws the header, the lead sections, and the table head the screen will sh
     'aria-busy',
     'true',
   );
-  expect(container.querySelector('.page-header .page-title')).not.toBeNull();
-  const sizes = [...container.querySelectorAll<HTMLElement>('.skeleton > .skeleton-bar')].map(
-    (bar) => bar.dataset.size,
-  );
+  expect(screen.getByTestId('skeleton-title')).toBeInTheDocument();
+  const sizes = screen.getAllByTestId('skeleton-section').map(({ dataset }) => dataset.size);
   expect(sizes).toStrictEqual([SkeletonSection.PANEL, SkeletonSection.TOOLBAR]);
-  expect(container.querySelectorAll('.skeleton-head > .skeleton-bar')).toHaveLength(COLUMN_COUNT);
-  expect(container.querySelectorAll('.skeleton-item')).toHaveLength(ROW_COUNT);
+  expect(screen.getByTestId('skeleton-head').children).toHaveLength(COLUMN_COUNT);
+  expect(screen.getAllByTestId('skeleton-item')).toHaveLength(ROW_COUNT);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
 test('drops the table head when a small screen shows the rows as a form', () => {
   smallScreen();
-  const { container } = render(
+  render(
     <ScreenSkeleton
       columnCount={COLUMN_COUNT}
       rowCount={ROW_COUNT}
       variant={SkeletonVariant.TABLE}
     />,
   );
-  expect(container.querySelector('.skeleton-head')).toBeNull();
-  expect(container.querySelector('.skeleton > .skeleton-bar')).toBeNull();
+  expect(screen.queryByTestId('skeleton-head')).toBeNull();
+  expect(screen.queryByTestId('skeleton-section')).toBeNull();
 });
 
 test('draws cards on the card grid when the screen shows cards', () => {
-  const { container } = render(
+  render(
     <ScreenSkeleton
       columnCount={COLUMN_COUNT}
       rowCount={ROW_COUNT}
       variant={SkeletonVariant.CARDS}
     />,
   );
-  expect(container.querySelectorAll('.card-grid > .skeleton-card')).toHaveLength(ROW_COUNT);
-  expect(container.querySelector('.skeleton-head')).toBeNull();
+  expect(screen.getAllByTestId('skeleton-card')).toHaveLength(ROW_COUNT);
+  expect(screen.queryByTestId('skeleton-head')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

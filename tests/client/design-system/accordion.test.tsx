@@ -4,6 +4,7 @@ import { copy } from '#source/client/copy';
 import { Accordion } from '#source/client/design-system/accordion';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
+import { roleAround } from '#tests/client/parts';
 
 test('opens several sections of an accordion at once under their headings', async () => {
   render(
@@ -16,7 +17,7 @@ test('opens several sections of an accordion at once under their headings', asyn
   );
   const first = screen.getByRole('button', { name: screenCopy.filter.title });
   const second = screen.getByRole('button', { name: screenCopy.address.city });
-  expect(first.closest('h3')).not.toBeNull();
+  expect(roleAround(first, 'heading')).toHaveTextContent(screenCopy.filter.title);
   fireEvent.click(first);
   fireEvent.click(second);
   await expect(screen.findByText(copy.common.reason)).resolves.toBeVisible();

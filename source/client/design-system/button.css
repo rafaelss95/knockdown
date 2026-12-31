@@ -106,14 +106,12 @@
   }
 }
 
-.button:hover:not(:disabled, [data-disabled='true']) {
-  @media (hover: hover) {
-    text-decoration: none;
-  }
-}
-
 .button:not(:disabled, [data-disabled='true']) {
   cursor: pointer;
+}
+
+.button:not([data-example='true']) {
+  text-decoration: none;
 }
 
 .button:not([data-size='small']) {
@@ -251,6 +249,7 @@
   justify-content: center;
   padding: 0;
   position: relative;
+  text-decoration: none;
   width: var(--icon-action-size, 1.75rem);
 
   @media (prefers-reduced-motion: no-preference) {
@@ -347,6 +346,17 @@
 
 .row-button:not(:hover) {
   background-color: transparent;
+  text-decoration: none;
+}
+
+.row-button[href]:hover {
+  @media (hover: hover) {
+    text-decoration: underline;
+  }
+
+  @media (hover: none) {
+    text-decoration: none;
+  }
 }
 
 .stack:has(> .button[data-size='small'] + .icon-action) {
@@ -362,6 +372,7 @@
   font-weight: 600;
   gap: var(--space-5);
   padding: 0;
+  text-decoration: none;
   white-space: nowrap;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -376,7 +387,6 @@
 .text-link:hover {
   @media (hover: hover) {
     color: var(--color-text);
-    text-decoration: none;
   }
 
   @media (hover: none) {

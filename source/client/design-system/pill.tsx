@@ -12,6 +12,7 @@ export function Pill(props: PillProps): ReactNode {
     <span
       className="pill"
       data-look={props.avatar == null ? props.look : 'avatar'}
+      data-part="pill"
       data-tone={props.tone}
     >
       {props.avatar}

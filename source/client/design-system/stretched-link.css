@@ -9,6 +9,7 @@
   border-radius: inherit;
   inset: 0;
   position: absolute;
+  text-decoration: none;
 }
 
 .stretched-link:focus-visible {

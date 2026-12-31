@@ -9,7 +9,7 @@ export enum VectorMotion {
 
 export function Vector(props: VectorProps): ReactNode {
   return (
-    <svg aria-hidden="true" className="vector" viewBox={props.viewBox}>
+    <svg aria-hidden="true" className="vector" data-part="vector" viewBox={props.viewBox}>
       {props.layers.map((layer) => (
         <g key={contentKey(layer)}>{movingPaths(layer)}</g>
       ))}

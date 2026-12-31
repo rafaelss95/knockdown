@@ -39,7 +39,7 @@ test('opens the onboarding from the start page on the first visit', async () => 
     'href',
     '/cdn-cgi/access/logout',
   );
-  expect(document.querySelector('.app-bar')).toBeNull();
+  expect(screen.queryByTestId('app-bar')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 

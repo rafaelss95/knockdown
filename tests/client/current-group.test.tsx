@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { VerdictPanel } from '#source/client/features/lot/verdict-panel';
 import { groupLotsPath } from '#source/client/paths';
@@ -11,9 +11,10 @@ test('draws the lot page once although the header learns the group from it', asy
   const { opportunity, ports } = await referenceDeal();
   serveLocalWorker(ports, 'first@example.test');
   openApplication(`/opportunities/${opportunity.id}`);
-  const groupLink = `a[href="${groupLotsPath(opportunity.groupId)}"]`;
+  const groupLink = groupLotsPath(opportunity.groupId);
   await waitFor(() => {
-    expect(appBar().querySelector(groupLink)).not.toBeNull();
+    const links = within(appBar()).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toContain(groupLink);
   });
   expect(VerdictPanel).toHaveBeenCalledOnce();
 });

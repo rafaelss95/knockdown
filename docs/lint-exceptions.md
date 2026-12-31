@@ -12,4 +12,4 @@ Every rule set to `off` has a row in this table, and every row names a rule that
 
 <!-- /sort:lint-exceptions -->
 
-`.stylelintrc.json` extends the configuration of the toolkit too. It turns nothing off, and it adds `selector-max-type`, so element selectors stay in `styles/base.css` and `styles/reset.css`.
+`.stylelintrc.json` extends the configuration of the toolkit too. It turns nothing off, and it adds `selector-max-type`, so no style sheet has an element selector.

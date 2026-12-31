@@ -12,13 +12,13 @@ const figures = [
 ];
 
 test('lays the figures out in a free grid by default', () => {
-  const { container } = render(<FigureList figures={figures} />);
-  expect(container.querySelector('.definition-list')).toHaveAttribute('data-look', 'grid');
+  render(<FigureList figures={figures} />);
+  expect(screen.getByTestId('definition-list')).toHaveAttribute('data-look', 'grid');
   expect(screen.getByText(NOW_LABEL)).toBeVisible();
   expect(screen.getByText('7')).toBeVisible();
 });
 
 test('lines the figures up with the columns of the cards below', () => {
-  const { container } = render(<FigureList figures={figures} isAlignedWithCards />);
-  expect(container.querySelector('.definition-list')).toHaveAttribute('data-look', 'card-columns');
+  render(<FigureList figures={figures} isAlignedWithCards />);
+  expect(screen.getByTestId('definition-list')).toHaveAttribute('data-look', 'card-columns');
 });

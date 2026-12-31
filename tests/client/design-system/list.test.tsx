@@ -35,7 +35,7 @@ test('lists items with bullets or nothing, and announces an alert list', () => {
 });
 
 test('pairs terms with their values on a grid or as a divided list', () => {
-  const { container } = render(
+  render(
     <>
       <DefinitionList.Root look={DefinitionLook.GRID}>
         <DefinitionList.Item term={screenCopy.address.city}>
@@ -56,8 +56,8 @@ test('pairs terms with their values on a grid or as a divided list', () => {
   const [gridValue, dividedValue] = screen.getAllByRole('definition');
   expect(gridValue).toHaveTextContent(copy.common.reason);
   expect(dividedValue).toHaveTextContent(copy.action.move);
-  expect(container.querySelector('[data-look="grid"]')).not.toBeNull();
-  expect(container.querySelector('[data-look="divided"]')).not.toBeNull();
+  const looks = screen.getAllByTestId('definition-list').map(({ dataset }) => dataset.look);
+  expect(looks).toStrictEqual([DefinitionLook.GRID, DefinitionLook.DIVIDED, DefinitionLook.ROWS]);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 

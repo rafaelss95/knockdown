@@ -7,6 +7,7 @@
   display: flex;
   gap: var(--space-10);
   padding: var(--space-12) var(--space-14);
+  text-decoration: none;
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
@@ -22,7 +23,6 @@
 .card-link:hover {
   @media (hover: hover) {
     border-color: var(--color-control);
-    text-decoration: none;
   }
 }
 

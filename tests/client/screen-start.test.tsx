@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { finishOnboarding } from '#source/client/onboarding';
 import { startScreen } from '#source/client/screen-start';
@@ -21,7 +21,7 @@ test.each([
   expect(started).toContain('GET /api/groups');
   openApplication(`${path}${search}`);
   await waitFor(() => {
-    expect(document.querySelector('main')).toHaveTextContent(
+    expect(screen.getByRole('main', { hidden: true })).toHaveTextContent(
       new RegExp(`${address}|${neighborhood}`, 'u'),
     );
   });

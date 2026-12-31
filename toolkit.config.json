@@ -21,6 +21,7 @@
     { "name": "vocabulary", "path": "/vocabulary" }
   ],
   "previewArguments": ["--import", "tsx", "tests/screens/screen-server.ts"],
+  "reexportPaths": ["source/contract", "source/infrastructure/worker.ts"],
   "skippedPageChecks": {
     "page-head": "every screen sits behind the login, no search engine reads it",
     "page-load": "check:bundle keeps the size of the entry and of every screen",

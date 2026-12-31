@@ -10,6 +10,7 @@ import { problemTexts } from '#source/client/texts/problem-texts';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, typeInto } from '#tests/client/controls';
 import { appBar, openApplication as open, serveLocalWorker } from '#tests/client/local-worker';
+import { roleAround } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
 import {
   fakePersonName,
@@ -29,7 +30,7 @@ async function openAccountMenu(): Promise<void> {
   open('/nowhere');
   await screen.findByRole('heading', { name: copy.app.missingPageTitle });
   const avatar = await within(appBar()).findByText('OW');
-  fireEvent.click(avatar.closest('button') ?? avatar);
+  fireEvent.click(roleAround(avatar, 'button'));
 }
 
 async function twoGroups(): Promise<TwoGroups> {
@@ -140,10 +141,8 @@ test('renames the account from the account menu', async () => {
   await waitFor(() => {
     expect(within(appBar()).getByText(initialsOf(NEW_NAME))).toBeVisible();
   });
-  expect(within(appBar()).getByText(initialsOf(NEW_NAME)).closest('button')).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+  const initials = within(appBar()).getByText(initialsOf(NEW_NAME));
+  expect(roleAround(initials, 'button')).toHaveAttribute('aria-expanded', 'false');
   const saved = await worker.ports.people.findByEmail('owner@example.test');
   expect(saved?.displayName).toBe(NEW_NAME);
 });
@@ -153,7 +152,7 @@ test('opens one dialog to rename the account on a screen with a page header', as
   open('/groups');
   await screen.findByRole('heading', { level: 1, name: copy.group.title });
   const avatar = await within(appBar()).findByText('OW');
-  fireEvent.click(required(avatar.closest('button')));
+  fireEvent.click(roleAround(avatar, 'button'));
   fireEvent.click(await screen.findByRole('button', { name: copy.action.edit }));
   await loadedDialog(await screen.findByRole('dialog', { name: copy.account.yourName }));
   expect(screen.getAllByRole('dialog', { name: copy.account.yourName })).toHaveLength(1);
@@ -220,7 +219,7 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
 test('repeats the main screens in the tab bar for a small screen', async () => {
   serveLocalWorker();
   open('/groups/group-one/bids');
-  const tabBar = required(document.querySelector<HTMLElement>('.tab-bar'));
+  const tabBar = screen.getByTestId('tab-bar');
   const tabs = within(tabBar).getAllByRole('link');
   expect(tabs.map((tab) => tab.textContent)).toStrictEqual([
     copy.lot.title,

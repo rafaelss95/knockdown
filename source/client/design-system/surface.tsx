@@ -37,6 +37,7 @@ export function Surface(props: SurfaceProps): ReactNode {
       'aria-labelledby': props.labelledBy,
       className: 'surface',
       'data-look': props.look,
+      'data-part': 'surface',
       'data-tone': props.tone ?? undefined,
     },
     props.children,

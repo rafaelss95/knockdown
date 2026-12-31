@@ -48,7 +48,7 @@ const settleTransition = { ...cardTransition, ...settleAxes } as const;
 
 export function Kanban(props: KanbanProps): ReactNode {
   return (
-    <div className="board" data-dragging={props.isDragging ? 'true' : undefined}>
+    <div className="board" data-dragging={props.isDragging ? 'true' : undefined} data-part="board">
       {props.children}
     </div>
   );
@@ -60,6 +60,7 @@ export function KanbanColumn(props: KanbanColumnProps): ReactNode {
       className="board-column"
       data-column={props.columnId}
       data-drop-target={props.isDropTarget ? 'true' : undefined}
+      data-part="board-column"
     >
       <Stack gap={Space.XXSMALL}>
         <Stack
@@ -173,6 +174,7 @@ export function KanbanCard(props: KanbanCardProps): ReactNode {
       data-card={props.cardId}
       data-dragging={isDragged ? 'true' : undefined}
       data-leaving={isPresent ? undefined : 'true'}
+      data-part="board-card"
       data-tone={props.isHighlighted ? 'success' : undefined}
       exit={{ opacity: 0, scale: 0.96 }}
       initial={props.isArriving ? { opacity: 0, scale: 0.96 } : false}

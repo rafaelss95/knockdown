@@ -9,45 +9,50 @@
   outline-offset: 0.125rem;
 }
 
-[data-example='true'] {
-  text-decoration: underline dotted var(--color-control);
-  text-underline-offset: 0.1875rem;
-}
-
-a {
-  color: var(--color-emphasis);
-}
-
-a:hover {
-  @media (hover: hover) {
-    text-decoration: underline;
-  }
-
-  @media (hover: none) {
-    text-decoration: none;
-  }
-}
-
-a:not(:hover) {
-  text-decoration: none;
-}
-
-button,
-input,
-select,
-textarea {
-  box-sizing: border-box;
+:where(
+  .accordion-trigger,
+  .account-button,
+  .button,
+  .card-handle,
+  .collapsible-trigger,
+  .dialog-close,
+  .field-control,
+  .file-input,
+  .filter-button,
+  .icon-action,
+  .icon-pill,
+  .menu-selector,
+  .row-button,
+  .row-trigger,
+  .search-clear,
+  .search-input,
+  .search-submit,
+  .select-trigger,
+  .tab-button,
+  .text-link,
+  .toast-close,
+  .toggle,
+  .zoom-button
+) {
   color: inherit;
   font: inherit;
 }
 
-fieldset {
+:where(.card-grid, .cards, .data-cards, .list, .wizard-list, .wizard-steps) {
+  padding: 0;
+}
+
+:where(.check-group, .group) {
   border: 0;
   min-width: 0;
   padding: 0;
 }
 
-ol,
-ul {
-  padding: 0;
+:where(.field-control, .file-input, .search-input) {
+  box-sizing: border-box;
+}
+
+[data-example='true'] {
+  text-decoration: underline dotted var(--color-control);
+  text-underline-offset: 0.1875rem;
 }

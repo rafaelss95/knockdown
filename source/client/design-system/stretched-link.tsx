@@ -4,7 +4,7 @@ import '#source/client/design-system/typography.css';
 
 export function StretchedLink(props: StretchedLinkProps): ReactNode {
   return (
-    <a className="stretched-link" href={props.href}>
+    <a className="stretched-link" data-part="stretched-link" href={props.href}>
       <span className="visually-hidden">{props.label}</span>
     </a>
   );

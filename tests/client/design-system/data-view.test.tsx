@@ -9,6 +9,7 @@ import { Tone } from '#source/client/design-system/tone';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { selectLotText } from '#source/client/texts/selection-texts';
 import { markupProblems } from '#tests/client/clean-markup';
+import { roleAround } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
 import { COAST_CITY, fakeLabel, SAMPLE_CITY } from '#tests/support/fake';
 
@@ -80,9 +81,8 @@ test('chooses rows one by one or all at once and marks the chosen rows', () => {
   fireEvent.click(screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) }));
   expect(onChange).toHaveBeenLastCalledWith(new Set([COAST_CITY]));
   expect(screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) })).toBeChecked();
-  expect(
-    screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) }).closest('tr'),
-  ).toHaveAttribute('data-selected', 'true');
+  const coast = screen.getByRole('checkbox', { name: selectLotText(COAST_CITY) });
+  expect(roleAround(coast, 'row')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(all);
   expect(onChange).toHaveBeenLastCalledWith(new Set([SAMPLE_CITY, COAST_CITY]));
   expect(screen.getByRole('checkbox', { name: ALL_LABEL })).toBeChecked();

@@ -1,10 +1,1 @@
-{
-  "extends": ["@rafaelss95/toolkit/stylelint.json"],
-  "overrides": [
-    {
-      "files": ["source/client/styles/base.css", "source/client/styles/reset.css"],
-      "rules": { "selector-max-type": null }
-    }
-  ],
-  "rules": { "selector-max-type": 0 }
-}
+{ "extends": ["@rafaelss95/toolkit/stylelint.json"], "rules": { "selector-max-type": 0 } }

@@ -23,6 +23,7 @@ import {
   withAnyShortDate,
 } from '#tests/client/controls';
 import { holdCalls, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { formAround, roleAround } from '#tests/client/parts';
 import { apiClient, jsonOf, newGroupPath } from '#tests/support/api-client';
 import {
   COAST_CITY,
@@ -102,7 +103,7 @@ test('shows the problem when the name is blank and keeps the form', async () => 
   const dialog = await openedGroupCreation();
   const field = within(dialog).getByLabelText(copy.group.name);
   typeInto(field, '   ');
-  fireEvent.submit(required(field.closest('form')));
+  fireEvent.submit(formAround(field));
   await expect(within(dialog).findByRole('alert')).resolves.toHaveTextContent(
     required(problemTexts['group-name']),
   );
@@ -139,7 +140,7 @@ test('asks before discarding a typed form and shows the save in progress', async
     expect(save).toBeDisabled();
   });
   expect(save).toHaveAttribute('aria-busy', 'true');
-  expect(save.querySelector('.button-spinner')).not.toBeNull();
+  expect(within(save).getByTestId('button-spinner')).toBeInTheDocument();
   release();
   const owner = await signIn(worker.ports, OWNER_EMAIL);
   await waitFor(async () => {
@@ -179,7 +180,7 @@ test('joins a group with an invitation and declines another', async () => {
     ),
   ).toHaveLength(INVITATION_COUNT);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
-  const lagarto = required(within(join).getByText(COAST_CITY).closest('li'));
+  const lagarto = roleAround(within(join).getByText(COAST_CITY), 'listitem');
   fireEvent.click(within(lagarto).getByRole('button', { name: screenCopy.invitation.decline }));
   await expect(screen.findByText(screenCopy.invitation.declined)).resolves.toBeVisible();
   await waitFor(() => {

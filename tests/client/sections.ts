@@ -3,6 +3,7 @@ import { expect } from 'vitest';
 import { copy } from '#source/client/copy';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { typeInto } from '#tests/client/controls';
+import { roleAround } from '#tests/client/parts';
 
 const PANEL_HEADING_LEVEL = 2;
 
@@ -25,7 +26,7 @@ export function sectionNamed(name: string, level?: number): HTMLElement {
   if (heading == null) {
     throw new TypeError(`There is no section named ${name}.`);
   }
-  return heading.closest('section') ?? document.body;
+  return roleAround(heading, 'region');
 }
 
 export function panelSection(name: string): HTMLElement {

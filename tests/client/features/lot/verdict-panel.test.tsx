@@ -26,6 +26,7 @@ import {
   withAnyMoney,
 } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
+import { roleAround } from '#tests/client/parts';
 import { panelSection } from '#tests/client/sections';
 import { workerGroup, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, jsonOf } from '#tests/support/api-client';
@@ -148,15 +149,15 @@ test('sums up the lots worth buying at the top of the list', async () => {
   await screen.findByRole('heading', { level: 2, name: screenCopy.today.summary });
   const digest = panelSection(screenCopy.today.summary);
   expect(digest).toHaveTextContent(screenCopy.today.auctionsPrefix);
-  expect(within(digest).getByText(screenCopy.today.worthwhileNow).closest('div')).toHaveTextContent(
-    `${screenCopy.today.worthwhileNow}1`,
-  );
   expect(
-    within(digest).getByText(screenCopy.today.worthwhileLater).closest('div'),
+    roleAround(within(digest).getByText(screenCopy.today.worthwhileNow), 'term').parentElement,
+  ).toHaveTextContent(`${screenCopy.today.worthwhileNow}1`);
+  expect(
+    roleAround(within(digest).getByText(screenCopy.today.worthwhileLater), 'term').parentElement,
   ).toHaveTextContent(`${screenCopy.today.worthwhileLater}0`);
-  expect(within(digest).getByText(screenCopy.today.belowTarget).closest('div')).toHaveTextContent(
-    `${screenCopy.today.belowTarget}1`,
-  );
+  expect(
+    roleAround(within(digest).getByText(screenCopy.today.belowTarget), 'term').parentElement,
+  ).toHaveTextContent(`${screenCopy.today.belowTarget}1`);
   const [lotLink] = within(digest).getAllByRole('link', { name: OTHER_STREET_ADDRESS });
   expect(lotLink).toHaveAttribute('href', `/opportunities/${created.opportunity.id}`);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
@@ -173,7 +174,7 @@ test('marks a lot that loses money in the list', async () => {
   const { groupId } = await judgedLot(HALF_APPRAISAL_IN_BASIS_POINTS);
   openApplication(`/groups/${groupId}`);
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
-  const row = required(title.closest('tr'));
+  const row = roleAround(title, 'row');
   expect(row).toHaveTextContent(verdictLabel(Verdict.LOSS).toLocaleLowerCase('pt-BR'));
   expect(row).toHaveTextContent(screenCopy.verdict.lossReason);
 });

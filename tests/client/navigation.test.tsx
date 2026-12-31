@@ -32,14 +32,15 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
     'true',
   );
   const card = required(
-    screen
-      .getAllByRole('listitem')
-      .find((item) => item.querySelector('a[href*="/opportunities/"]') != null),
+    screen.getAllByRole('listitem').find((item) =>
+      within(item)
+        .queryAllByRole('link')
+        .some((link) => link.getAttribute('href')?.includes('/opportunities/') === true),
+    ),
   );
   const title = within(card).getByRole('link').textContent;
   expect(within(card).getByText(title, { selector: 'p' })).toBeInTheDocument();
-  expect(card.querySelectorAll('a')).toHaveLength(1);
-  expect(card.querySelector('a')).toHaveAttribute(
+  expect(within(card).getByRole('link')).toHaveAttribute(
     'href',
     expect.stringContaining('/opportunities/'),
   );
