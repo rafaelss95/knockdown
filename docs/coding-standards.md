@@ -18,6 +18,8 @@ The functions that only screens loaded on demand call live in `source/client/tex
 
 The text of the daily e-mail lives in `source/adapters/email/digest-email.ts`. The default names of a new cost sheet live in `source/application/cost-template.ts`. The tests in `tests/client` check rendered screens, and they take every text they look for from the copy, through `copy`, `screenCopy`, `problemTexts`, and the label and sentence functions.
 
+A test finds an element by its role, its text, or its `data-part`, never by a class or a selector. `getByTestId` reads `data-part`, and `tests/client/parts.ts` finds the part, the role, or the form around an element.
+
 A check reads the words of the copy and flags any literal in those tests that holds one of them or an accented letter, so a test title names an action in English and never a button label. Data a test types, saves, or serves, such as a street or a reason, goes in a named constant, which the check lets through, and the test asserts on that constant. A client test fails when it writes an error or a warning to the console, so a React or Base UI warning breaks the build.
 
 The only exception is the jsdom warning about the `search` element, which jsdom does not know. The design-system Select, MultipleSelect, and CheckboxField hold their own value from the default they mount with and pass it to Base UI as a controlled value, so a save that changes the default of an open form does not warn, and a slider whose range has no width gets one step. The language check allows Portuguese only in these places.
@@ -78,7 +80,7 @@ A component's rules live in its sheet, its `@media` blocks included, each one in
 
 No file passes 1000 lines. The generated `pnpm-lock.yaml` is the only exception.
 
-Style parts with classes. Element selectors live only in `styles/base.css` and `styles/reset.css`, for the defaults of each element, and every part a component renders gets its own class, such as `.sheet-cell` instead of `.sheet td`. Do not style an id selector or an inline style.
+Style parts with classes, never with an element selector. `styles/reset.css` takes the margin off everything, and `styles/base.css` lists, inside `:where()`, the classes of the controls, links, and lists that drop what the browser adds, so a new one of those joins its list. Every part a component renders gets its own class, such as `.sheet-cell` instead of `.sheet td`. Do not style an id selector or an inline style.
 
 A declaration value never holds a colon, as in `transition: transform: …`, since the browser drops the whole declaration. Classes, custom properties, custom media, and keyframes are named in kebab case.
 
@@ -265,7 +267,7 @@ These checks complement the prose rules above. They run in `pnpm run check:sourc
 | SQL writes stamp the audit columns, deletions only mark rows, and reads skip deleted rows (D-99)                            | `source/checks/sql-audit-rules.ts`                    |
 | A new migration never renames or drops a column or a table, and a recorded migration never changes                          | `source/checks/migration-rules.ts`                    |
 | `main.css` imports only the global sheets, each component imports its own, and breakpoints live in `styles/breakpoints.css` | `source/checks/client-styles.ts` and `toolkit source` |
-| Element selectors only in `styles/base.css` and `styles/reset.css`, and no colon inside a declaration value                 | Stylelint `selector-max-type` and its CSS parser      |
+| No element selector, and no colon inside a declaration value                                                                | Stylelint `selector-max-type` and its CSS parser      |
 
 ## Guardrails
 

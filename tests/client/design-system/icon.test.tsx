@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { ArrowLeftIcon, CloseIcon } from '#source/client/design-system/icon';
 import { Emphasis } from '#source/client/design-system/tone';
+import { partsIn } from '#tests/client/parts';
 import { required } from '#tests/support/required';
 
 const ICON_MODULE = join(process.cwd(), 'source', 'client', 'design-system', 'icon.tsx');
@@ -28,10 +29,8 @@ test('draws an icon hidden from screen readers with its tone', () => {
       <CloseIcon tone={Emphasis.SOFT} />
     </>,
   );
-  const [arrow, close] = container.querySelectorAll('svg');
+  const [arrow, close] = partsIn(container, 'icon');
   expect(arrow).toHaveAttribute('aria-hidden', 'true');
-  expect(arrow?.querySelector('path')?.getAttribute('d')).not.toBe(
-    close?.querySelector('path')?.getAttribute('d'),
-  );
+  expect(arrow?.innerHTML).not.toBe(close?.innerHTML);
   expect(close).toHaveAttribute('data-tone', Emphasis.SOFT);
 });

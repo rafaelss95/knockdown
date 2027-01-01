@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { TextField } from '#source/client/design-system/text-field';
 import { shownTooltip } from '#tests/client/controls';
+import { formAround, partAround } from '#tests/client/parts';
 import { fakeLabel, SAMPLE_CITY, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
-import { required } from '#tests/support/required';
 
 const FIELD_LENGTH = 60;
 const STREET_HINT = fakeLabel();
@@ -13,7 +13,7 @@ const NEIGHBORHOOD_LABEL = fakeLabel();
 const CITY_LABEL = fakeLabel();
 
 test('locks a field with its reason as the hint and the tooltip and still sends its value', async () => {
-  const { container } = render(
+  render(
     <form>
       <TextField
         disabledReason={LOCK_REASON}
@@ -41,11 +41,11 @@ test('locks a field with its reason as the hint and the tooltip and still sends 
   expect(screen.getByLabelText(STREET_LABEL)).toBeDisabled();
   expect(screen.getByLabelText(STREET_LABEL)).toHaveAccessibleDescription(LOCK_REASON);
   expect(screen.queryByText(STREET_HINT)).toBeNull();
-  const form = required(container.querySelector('form'));
+  const form = formAround(screen.getByLabelText(STREET_LABEL));
   const sent = new FormData(form);
   expect(sent.get('address')).toBe(SAMPLE_STREET_ADDRESS);
   expect(sent.get('neighborhood')).toBe('');
   expect(sent.get('city')).toBe(SAMPLE_CITY);
   const street = screen.getByLabelText(STREET_LABEL);
-  await shownTooltip(required(street.closest('.disabled-control')), LOCK_REASON);
+  await shownTooltip(partAround(street, 'disabled-control'), LOCK_REASON);
 });

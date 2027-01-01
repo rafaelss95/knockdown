@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect } from 'vitest';
 import { copy } from '#source/client/copy';
+import { hasPart, partsIn } from '#tests/client/parts';
 
 const MONEY_PATTERN = String.raw`R\$\s[\d.,]+`;
 const SHORT_DATE_PATTERN = String.raw`\d{2}/\d{2}`;
@@ -106,14 +107,14 @@ export async function openDialog(
 
 export async function loadedDialog(dialog: HTMLElement): Promise<HTMLElement> {
   await waitFor(() => {
-    expect(dialog.querySelector('.skeleton[aria-busy="true"]')).toBeNull();
+    expect(hasPart(dialog, 'skeleton')).toBe(false);
   });
   return dialog;
 }
 
 export async function shownDialog(): Promise<HTMLElement> {
   const shown = await waitFor(() => {
-    const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));
+    const open = screen.queryAllByRole('dialog').find((dialog) => dialog.dataset.part !== 'toast');
     if (open == null) {
       throw new TypeError('No dialog is open.');
     }
@@ -133,8 +134,10 @@ export function pointAt(column: string): void {
   Object.defineProperty(document, 'elementsFromPoint', {
     configurable: true,
     value: () => {
-      const card = document.querySelector('[data-card]');
-      const section = document.querySelector(`[data-column="${column}"]`);
+      const [card] = partsIn(document.body, 'board-card');
+      const section = partsIn(document.body, 'board-column').find(
+        ({ dataset }) => dataset.column === column,
+      );
       return [card, section].filter((element) => element != null);
     },
   });
@@ -146,7 +149,7 @@ export function typeInto(field: HTMLElement, value: string): void {
 
 export async function dialogClosed(): Promise<void> {
   await waitFor(() => {
-    const open = screen.queryAllByRole('dialog').find((dialog) => !dialog.matches('.toast'));
+    const open = screen.queryAllByRole('dialog').find((dialog) => dialog.dataset.part !== 'toast');
     if (open != null) {
       throw new TypeError(`The dialog ${open.textContent} is still open.`);
     }
@@ -155,7 +158,7 @@ export async function dialogClosed(): Promise<void> {
 
 export function shownToast(): Promise<HTMLElement> {
   return waitFor(() => {
-    const toast = document.querySelector<HTMLElement>('.toast');
+    const [toast] = partsIn(document.body, 'toast');
     if (toast == null) {
       throw new TypeError('No toast is shown.');
     }

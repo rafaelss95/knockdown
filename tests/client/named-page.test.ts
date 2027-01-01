@@ -1,3 +1,4 @@
+import { within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -9,5 +10,7 @@ test('the first page takes its title and its brand from the copy', () => {
   const html = readFileSync(join(repositoryRoot(), 'source/client/index.html'), 'utf8');
   const page = new DOMParser().parseFromString(namedPage(html), 'text/html');
   expect(page.title).toBe(copy.app.firstTitle);
-  expect(page.querySelector('.brand-name')?.textContent).toBe(copy.app.productName);
+  expect(within(document.importNode(page.body, true)).getByTestId('brand-name')).toHaveTextContent(
+    copy.app.productName,
+  );
 });

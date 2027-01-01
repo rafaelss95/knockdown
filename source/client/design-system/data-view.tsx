@@ -52,7 +52,7 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
     return null;
   }
   return (
-    <div className="data-view">
+    <div className="data-view" data-part="data-view">
       {isCardsOnly || isTableOnly ? null : (
         <div className="data-view-head">
           <ViewToggle onChoose={chooseView} view={listView} />
@@ -178,6 +178,7 @@ function SheetRow<T>(props: SheetRowProps<T>): ReactNode {
     return (
       <tr
         className="sheet-row"
+        data-part="sheet-row"
         data-selected={isChosen ? 'true' : undefined}
         data-tone={tone ?? undefined}
       >

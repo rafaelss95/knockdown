@@ -12,6 +12,7 @@ export function SegmentBar(props: SegmentBarProps): ReactNode {
     <svg
       aria-hidden="true"
       className="segment-bar"
+      data-part="segment-bar"
       data-size={props.size}
       preserveAspectRatio="none"
       viewBox={`0 0 ${String(props.width)} ${String(props.height)}`}
@@ -30,6 +31,7 @@ export function SegmentBar(props: SegmentBarProps): ReactNode {
       {props.marks.map((mark) => (
         <rect
           className="segment-bar-mark"
+          data-part="segment-bar-mark"
           data-weight={mark.isStrong ? 'strong' : undefined}
           height={props.height}
           key={`${mark.isStrong ? 'strong' : 'thin'}-${String(mark.position)}`}

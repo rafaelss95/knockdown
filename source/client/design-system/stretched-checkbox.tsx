@@ -17,6 +17,7 @@ export function StretchedCheckbox(props: StretchedCheckboxProps): ReactNode {
       checked={props.isChecked}
       className="stretched-checkbox"
       data-look={props.look}
+      data-part="stretched-checkbox"
       onCheckedChange={(isChecked) => {
         props.onChange(isChecked);
       }}

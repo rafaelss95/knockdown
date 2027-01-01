@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { LocalWorker } from '#tests/client/local-worker';
 import { copy } from '#source/client/copy';
@@ -10,6 +10,7 @@ import { FunnelColumn } from '#source/domain/funnel';
 import { answerCalls } from '#tests/client/answer-calls';
 import { pointAt, shownToast } from '#tests/client/controls';
 import { holdCalls, openApplication } from '#tests/client/local-worker';
+import { partAround } from '#tests/client/parts';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { fakeAddresses } from '#tests/support/fake';
@@ -173,7 +174,7 @@ test('stops offering a lane once the dragged card leaves the board', async () =>
   });
   release();
   await waitFor(() => {
-    expect(document.querySelector(`[data-card="${cardId(dragged)}"]`)).toBeNull();
+    expect(shownCard(dragged)).toBeUndefined();
   });
   await waitFor(() => {
     expect(screen.queryByText(copy.import.dropHere)).toBeNull();
@@ -203,8 +204,7 @@ function heldRefusalsOf(card: HTMLElement | undefined): (() => void)[] {
 }
 
 async function chooseLane(card: HTMLElement | undefined, name: string): Promise<void> {
-  const shown = document.querySelector<HTMLElement>(`[data-card="${cardId(card)}"]`) ?? undefined;
-  fireEvent.click(handleOf(shown));
+  fireEvent.click(handleOf(shownCard(card)));
   fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
 
@@ -228,7 +228,7 @@ async function openedBoard(): Promise<OpenedBoard> {
   const { groupId, worker } = await workerGroupWithLots(addressedLots(fakeAddresses(CARD_COUNT)));
   openApplication(`/groups/${groupId}/funnel`);
   const cards = await waitFor(() => {
-    const shown = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+    const shown = screen.queryAllByTestId('board-card');
     expect(shown).toHaveLength(CARD_COUNT);
     return shown;
   });
@@ -236,7 +236,7 @@ async function openedBoard(): Promise<OpenedBoard> {
 }
 
 function cardIn(column: FunnelColumn): HTMLElement | null {
-  return document.querySelector(`[data-column="${column}"] [data-card]`);
+  return screen.queryAllByTestId('board-card').find((card) => laneOf(card) === column) ?? null;
 }
 
 function renderedCards(): ReadonlyArray<string> {
@@ -244,12 +244,16 @@ function renderedCards(): ReadonlyArray<string> {
 }
 
 function laneOf(card: HTMLElement | undefined): string | null {
-  const shown = document.querySelector(`[data-card="${cardId(card)}"]`);
-  return shown?.closest<HTMLElement>('[data-column]')?.dataset.column ?? null;
+  const shown = shownCard(card);
+  return shown == null ? null : (partAround(shown, 'board-column').dataset.column ?? null);
+}
+
+function shownCard(card: HTMLElement | undefined): HTMLElement | undefined {
+  return screen.queryAllByTestId('board-card').find((shown) => cardId(shown) === cardId(card));
 }
 
 function cardTitle(card: HTMLElement | undefined): string {
-  return card?.querySelector('a')?.textContent ?? '';
+  return card == null ? '' : within(card).getByRole('link').textContent;
 }
 
 function cardId(card: HTMLElement | null | undefined): string {
@@ -257,7 +261,7 @@ function cardId(card: HTMLElement | null | undefined): string {
 }
 
 function handleOf(card: HTMLElement | undefined): Element {
-  return card?.querySelector('button') ?? document.body;
+  return card == null ? document.body : within(card).getByRole('button');
 }
 
 type OpenedBoard = { cards: ReadonlyArray<HTMLElement>; groupId: string; worker: LocalWorker };

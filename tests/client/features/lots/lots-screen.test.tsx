@@ -30,6 +30,7 @@ import { markupProblems } from '#tests/client/clean-markup';
 import { chooseOption, loadedDialog, openDialog, startingWith } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { lotRows } from '#tests/client/lot-rows';
+import { roleAround } from '#tests/client/parts';
 import { ReachedObserver } from '#tests/client/reached-observer';
 import { workerGroup, workerGroupWithHouse, workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient, joinGroup, newGroupPath, newHouse } from '#tests/support/api-client';
@@ -105,7 +106,7 @@ test('lists each lot with its facts, its ruler, and a menu that moves and archiv
   const title = await screen.findByRole('link', { name: propertyKindLabel(PropertyKind.HOUSE) });
   expect(title).toHaveAttribute('href', `/opportunities/${opportunityId}`);
   expect(screen.getByRole('columnheader', { name: copy.lot.description })).toBeVisible();
-  const row = required(title.closest('tr'));
+  const row = roleAround(title, 'row');
   expect(row).toHaveTextContent(`${SAMPLE_CITY} · TO`);
   expect(row).toHaveTextContent('R$ 90.000,00');
   expect(row).toHaveTextContent(
@@ -222,7 +223,7 @@ test('undoes an automatic move from the notifications', async () => {
   );
   const undo = await within(sheet).findByRole('button', { name: copy.action.undo });
   const movedLabel = activityLabel(ActivityKind.CARD_MOVED);
-  const movedItem = required(undo.closest('li'));
+  const movedItem = roleAround(undo, 'listitem');
   expect(within(movedItem).getByText(notificationTitle(null, movedLabel))).toBeVisible();
   fireEvent.click(undo);
   await waitFor(() => {
@@ -254,8 +255,8 @@ test('draws the mini ruler of a lot with a complete scenario', async () => {
   openApplication(`/groups/${opportunity.groupId}`);
   const apartmentName = startingWith(propertyKindLabel(PropertyKind.APARTMENT));
   await screen.findByRole('link', { name: apartmentName });
-  const ruler = document.querySelector('svg[data-size="small"]');
-  const parts = [...required(ruler).querySelectorAll('rect')];
+  const ruler = screen.getByTestId('segment-bar');
+  const parts = [...ruler.children];
   expect(parts).toHaveLength(RULER_PART_COUNT);
   const ceilingPart = parts.at(CEILING_PART_INDEX);
   expect(ceilingPart).toHaveAttribute('data-tone', 'success');
@@ -291,7 +292,7 @@ test('shows the CAIXA photo of a lot, hides it when it fails, and links the map'
   const cardPhoto = await screen.findByAltText(
     startingWith(`${screenCopy.photo.caption} ${propertyKindLabel(PropertyKind.APARTMENT)}`),
   );
-  expect(cardPhoto.closest('li')).not.toBeNull();
+  expect(roleAround(cardPhoto, 'listitem')).toBeVisible();
   fireEvent.error(cardPhoto);
   expect(screen.queryByAltText(startingWith(screenCopy.photo.caption))).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.view.table }));

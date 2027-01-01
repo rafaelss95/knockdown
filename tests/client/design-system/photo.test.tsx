@@ -1,21 +1,22 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { Photo, PhotoLook } from '#source/client/design-system/photo';
+import { partAround } from '#tests/client/parts';
 
 const ALT = 'living-room';
 const SLOW_LOAD_IN_MILLISECONDS = 1000;
 
-function show(source: string, onError = vi.fn<() => void>()): Element | null {
+function show(source: string, onError = vi.fn<() => void>()): HTMLElement {
   render(
     <Photo
       alt={ALT}
       look={PhotoLook.COVER}
       onError={onError}
       source={source}
-      waitMark={<svg data-testid="mark" />}
+      waitMark={<svg data-part="mark" />}
     />,
   );
-  return screen.getByAltText(ALT).closest('[data-state]');
+  return partAround(screen.getByAltText(ALT), 'photo');
 }
 
 test('shows the mark while the photo loads and reveals the photo after', () => {

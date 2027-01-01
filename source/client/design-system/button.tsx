@@ -65,7 +65,9 @@ export function Button(props: ButtonProps): ReactNode {
       }}
       type={props.isSubmit === true ? ButtonType.SUBMIT : ButtonType.BUTTON}
     >
-      {isBusy ? <span aria-hidden="true" className="button-spinner" /> : null}
+      {isBusy ? (
+        <span aria-hidden="true" className="button-spinner" data-part="button-spinner" />
+      ) : null}
       <ButtonContent icon={isBusy ? undefined : props.icon} trailingIcon={props.trailingIcon}>
         {props.children}
       </ButtonContent>
@@ -195,7 +197,7 @@ export function IconButton(props: IconButtonProps): ReactNode {
         type="button"
       >
         {pending.isPending ? (
-          <span aria-hidden="true" className="button-spinner" />
+          <span aria-hidden="true" className="button-spinner" data-part="button-spinner" />
         ) : (
           <props.icon />
         )}

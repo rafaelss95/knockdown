@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { developmentAuthentication, refuseEveryone } from '#source/adapters/access/authentication';
@@ -46,11 +46,7 @@ export function holdCalls(isHeld: (path: string, options?: RequestInit) => boole
 }
 
 export function appBar(): HTMLElement {
-  const bar = document.querySelector('.app-bar');
-  if (!(bar instanceof HTMLElement)) {
-    throw new TypeError('The app bar is not on the page.');
-  }
-  return bar;
+  return screen.getByTestId('app-bar');
 }
 
 export function openApplication(path: string): void {

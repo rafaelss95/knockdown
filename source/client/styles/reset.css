@@ -1,14 +1,5 @@
-body,
-dd,
-dl,
-fieldset,
-figure,
-h1,
-h2,
-h3,
-hr,
-ol,
-p,
-ul {
+*,
+*::before,
+*::after {
   margin: 0;
 }

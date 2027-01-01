@@ -5,6 +5,7 @@ import { Form, FormLook } from '#source/client/design-system/form';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { ToastProvider } from '#source/client/design-system/toast';
 import { shownToast } from '#tests/client/controls';
+import { hasPart, partsIn } from '#tests/client/parts';
 
 const PROBLEM = 'selection';
 
@@ -17,7 +18,7 @@ test('lists the problems of a form inside it', () => {
     </ToastProvider>,
   );
   expect(screen.getByRole('alert')).toHaveTextContent(problemText(PROBLEM));
-  expect(document.querySelector('.toast')).toBeNull();
+  expect(hasPart(document.body, 'toast')).toBe(false);
 });
 
 test('shows a problem outside a form as a toast, once per answer', async () => {
@@ -33,5 +34,5 @@ test('shows a problem outside a form as a toast, once per answer', async () => {
       <ProblemList problems={[PROBLEM]} />
     </ToastProvider>,
   );
-  expect(document.querySelectorAll('.toast')).toHaveLength(1);
+  expect(partsIn(document.body, 'toast')).toHaveLength(1);
 });

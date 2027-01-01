@@ -24,7 +24,7 @@ export function Photo(props: PhotoProps): ReactNode {
 function LoadingPhoto({ photo }: LoadingPhotoProps): ReactNode {
   const { handleLoad, image, state } = usePhotoState(photo.source);
   return (
-    <span className="photo" data-look={photo.look} data-state={state}>
+    <span className="photo" data-look={photo.look} data-part="photo" data-state={state}>
       {isWaiting(state) ? (
         <span aria-hidden="true" className="photo-wait">
           <span className="photo-wait-mark">{photo.waitMark}</span>

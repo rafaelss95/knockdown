@@ -362,7 +362,13 @@ export function ZoomInIcon(props: IconProps): ReactNode {
 
 function IconPath(props: IconPathProps): ReactNode {
   return (
-    <svg aria-hidden="true" className="icon" data-tone={props.tone} viewBox="0 0 24 24">
+    <svg
+      aria-hidden="true"
+      className="icon"
+      data-part="icon"
+      data-tone={props.tone}
+      viewBox="0 0 24 24"
+    >
       <path d={props.path} />
     </svg>
   );

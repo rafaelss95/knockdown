@@ -36,6 +36,7 @@ import {
   withAnyShortDate,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { partAround, partWithText, roleAround } from '#tests/client/parts';
 import { panelSection } from '#tests/client/sections';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
@@ -62,21 +63,22 @@ async function openNewLot(): Promise<void> {
 }
 
 function appHeader(): HTMLElement {
-  return document.querySelector('.page-header') ?? document.body;
+  return screen.getByTestId('page-header');
 }
 
 async function auctionVoteShown(tone: string): Promise<void> {
   await waitFor(() => {
     const votingPanel = panelSection(screenCopy.decision.voting);
     const enterAuctionLabel = decisionSubjectLabel(DecisionSubject.ENTER_AUCTION);
-    const auction = within(votingPanel)
-      .getByText(enterAuctionLabel, { selector: '.text' })
-      .closest('li');
-    expect(
-      within(auction ?? document.body)
-        .getByText('owner')
-        .closest('.pill'),
-    ).toHaveAttribute('data-tone', tone);
+    const auction = required(
+      within(votingPanel)
+        .getAllByRole('listitem')
+        .find((item) => within(item).queryByText(enterAuctionLabel) != null),
+    );
+    expect(partAround(within(auction).getByText('owner'), 'pill')).toHaveAttribute(
+      'data-tone',
+      tone,
+    );
   });
 }
 
@@ -117,7 +119,7 @@ test('joins the deal, sets the shares, and changes a member', async () => {
   const edit = await within(panelSection(screenCopy.deal.title)).findByRole('button', {
     name: editMemberText(OWNER_NAME),
   });
-  const form = await openDialog(required(edit.closest('li')), editMemberText(OWNER_NAME));
+  const form = await openDialog(roleAround(edit, 'listitem'), editMemberText(OWNER_NAME));
   typeInto(
     within(form).getByLabelText(moneyLabel(screenCopy.deal.maximumContribution)),
     '40.000,00',
@@ -275,7 +277,7 @@ test('records a planned bid and moves the card by hand', async () => {
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
   await waitFor(() => {
-    expect(screen.getByText(copy.funnel.laneAnalysis, { selector: '.pill' })).toBeVisible();
+    expect(partWithText(document.body, 'pill', copy.funnel.laneAnalysis)).toBeVisible();
   });
 });
 

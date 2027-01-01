@@ -56,6 +56,7 @@ export function Stack(props: StackProps): ReactNode {
       'data-gap': props.gap ?? Space.MEDIUM,
       'data-grow': props.isGrowing === true ? 'true' : undefined,
       'data-justify': props.justify,
+      'data-part': 'stack',
       'data-print': props.isPrintHidden === true ? 'hidden' : undefined,
       'data-raised': props.isRaised === true ? 'true' : undefined,
       'data-small-screen': props.smallScreenLayout,

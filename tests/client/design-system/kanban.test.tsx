@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { KanbanCard, KanbanCards } from '#source/client/design-system/kanban';
-import { required } from '#tests/support/required';
+import { roleAround } from '#tests/client/parts';
 
 const CARD_HEIGHT_IN_PIXELS = 50;
 const CARD_WIDTH_IN_PIXELS = 300;
@@ -17,7 +17,7 @@ afterEach(() => {
 test('keeps a dragged card under the pointer while the cards have a place on the page', async () => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(placeOf);
   const { rerender } = render(<Lane left={null} />);
-  const card = required(screen.getByText('first').closest('li'));
+  const card = roleAround(screen.getByText('first'), 'listitem');
   for (const left of [NEAR_IN_PIXELS, FAR_IN_PIXELS]) {
     rerender(<Lane left={left} />);
     await waitFor(() => {

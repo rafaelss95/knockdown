@@ -51,6 +51,7 @@ function MenuRoot(props: MenuProps): ReactNode {
           align={props.align ?? MenuAlignment.START}
           className="menu-positioner"
           data-layer={layer}
+          data-part="menu-positioner"
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <BaseMenu.Popup className="menu-list menu-panel" data-size={menuSize(props.look)}>
@@ -82,6 +83,7 @@ function AnchoredMenu(props: AnchoredMenuProps): ReactNode {
           anchor={props.anchor}
           className="menu-positioner"
           data-layer={layer}
+          data-part="menu-positioner"
           sideOffset={MENU_OFFSET_IN_PIXELS}
         >
           <BaseMenu.Popup aria-label={props.label} className="menu-list menu-panel">

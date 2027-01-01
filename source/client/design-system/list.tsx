@@ -45,7 +45,7 @@ function ListItem(props: ListItemProps): ReactNode {
 
 function DefinitionListRoot(props: DefinitionListProps): ReactNode {
   return (
-    <dl className="definition-list" data-look={props.look}>
+    <dl className="definition-list" data-look={props.look} data-part="definition-list">
       {props.children}
     </dl>
   );

@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { SuggestionField } from '#source/client/design-system/suggestion-field';
 import { markupProblems } from '#tests/client/clean-markup';
+import { formAround } from '#tests/client/parts';
 import { fakeLabel } from '#tests/support/fake';
-import { required } from '#tests/support/required';
 
 const ACCENTED_SUGGESTION = 'Fênix';
 const FIELD_LENGTH = 60;
@@ -64,7 +64,7 @@ function openSuggestions(field: HTMLElement): void {
 
 test('lists the first suggestions, narrows them without case or accents, and fills the field', async () => {
   const onChange = vi.fn<(value: string) => void>();
-  const { container } = render(<NeighborhoodField onChange={onChange} />);
+  render(<NeighborhoodField onChange={onChange} />);
   const field = screen.getByRole('combobox', { name: NEIGHBORHOOD_LABEL });
   expect(shownSuggestions()).toStrictEqual([]);
   openSuggestions(field);
@@ -82,7 +82,7 @@ test('lists the first suggestions, narrows them without case or accents, and fil
   fireEvent.input(field, { target: { value: UNKNOWN_NEIGHBORHOOD } });
   openSuggestions(field);
   expect(shownSuggestions()).toStrictEqual([]);
-  const form = required(container.querySelector('form'));
+  const form = formAround(field);
   expect(new FormData(form).getAll('neighborhood')).toStrictEqual([UNKNOWN_NEIGHBORHOOD]);
 });
 
@@ -101,7 +101,7 @@ test('chooses a suggestion with the arrow keys and Enter', () => {
 
 test('offers nothing on a locked field or without suggestions', () => {
   const keep = vi.fn<(value: string) => void>();
-  const { container } = render(
+  render(
     <form>
       <SuggestionField
         disabledReason={LOCK_REASON}
@@ -126,7 +126,7 @@ test('offers nothing on a locked field or without suggestions', () => {
   );
   expect(screen.getByLabelText(LOCKED_LABEL)).toBeDisabled();
   expect(shownSuggestions()).toStrictEqual([]);
-  const form = required(container.querySelector('form'));
+  const form = formAround(screen.getByLabelText(LOCKED_LABEL));
   expect(new FormData(form).get('locked')).toBe('Centro');
 });
 

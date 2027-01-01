@@ -17,6 +17,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { roleAround } from '#tests/client/parts';
 import { panelSection, savedChecklistNote } from '#tests/client/sections';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
 import { SAMPLE_ADDRESS } from '#tests/support/ports';
@@ -80,12 +81,15 @@ test('exports the dossier with the sections the person chose', async () => {
   await waitFor(() => {
     expect(print).toHaveBeenCalledWith();
   });
-  expect(panelSection(copy.common.history).closest('[data-print]')).toHaveAttribute(
-    'data-print',
-    'hidden',
-  );
-  expect(panelSection(screenCopy.cost.sheet).closest('[data-print]')).toBeNull();
+  expect(isPrinted(panelSection(copy.common.history))).toBe(false);
+  expect(isPrinted(panelSection(screenCopy.cost.sheet))).toBe(true);
 });
+
+function isPrinted(section: HTMLElement): boolean {
+  return screen
+    .getAllByTestId('stack')
+    .every((stack) => stack.dataset.print !== 'hidden' || !stack.contains(section));
+}
 
 test('simulates another group without changing the deal', async () => {
   await openReference('group-simulation');
@@ -102,7 +106,7 @@ test('simulates another group without changing the deal', async () => {
   typeInto(contributionField(NEW_MEMBER_NUMBER), '35.000,00');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   const result = await screen.findByRole('heading', { name: screenCopy.scenario.simulationResult });
-  const panel = required(result.closest('section'));
+  const panel = roleAround(result, 'region');
   expect(within(panel).getAllByRole('row')).toHaveLength(MEMBER_ROW_COUNT);
   expect(panel).toHaveTextContent(screenCopy.verdict.pocketBidLimit);
   await chooseOption(
@@ -112,9 +116,10 @@ test('simulates another group without changing the deal', async () => {
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
   await waitFor(() => {
     expect(
-      screen
-        .getByRole('heading', { name: screenCopy.scenario.simulationResult })
-        .closest('section'),
+      roleAround(
+        screen.getByRole('heading', { name: screenCopy.scenario.simulationResult }),
+        'region',
+      ),
     ).toHaveTextContent(groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL));
   });
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);

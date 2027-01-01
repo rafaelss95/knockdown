@@ -26,7 +26,7 @@ export function AppShell(props: AppShellProps): ReactNode {
 
 export function AppBar(props: AppBarProps): ReactNode {
   return (
-    <header className="app-bar">
+    <header className="app-bar" data-part="app-bar">
       <div className="app-bar-start">{props.start}</div>
       <div className="app-bar-end">{props.end}</div>
     </header>
@@ -39,6 +39,7 @@ export function BrandLink(props: BrandLinkProps): ReactNode {
       aria-current={props.isCurrent === true ? 'page' : undefined}
       aria-label={props.name}
       className="brand"
+      data-part="brand"
       href={props.href}
       onClick={(event) => {
         if (props.isCurrent === true) {
@@ -47,7 +48,9 @@ export function BrandLink(props: BrandLinkProps): ReactNode {
       }}
     >
       {props.mark}
-      <span className="brand-name">{props.name}</span>
+      <span className="brand-name" data-part="brand-name">
+        {props.name}
+      </span>
     </a>
   );
 }
@@ -62,7 +65,11 @@ export function OfflineBanner(props: OfflineBannerProps): ReactNode {
 }
 
 export function TabBar(props: TabBarProps): ReactNode {
-  return <div className="tab-bar">{props.children}</div>;
+  return (
+    <div className="tab-bar" data-part="tab-bar">
+      {props.children}
+    </div>
+  );
 }
 
 export enum NavigationLook {

@@ -32,6 +32,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { openNewLot } from '#tests/client/new-lot-page';
+import { partsIn } from '#tests/client/parts';
 import { panelSection } from '#tests/client/sections';
 import { required } from '#tests/support/required';
 
@@ -151,7 +152,7 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   const saved = panelSection(screenCopy.reading.recordTitle);
   expect(saved).toHaveTextContent(recordAlertText(RecordAlert.MORTGAGE_UNNOTIFIED));
   expect(saved).toHaveTextContent(recordAlertText(RecordAlert.USUFRUCT));
-  expect(saved.querySelector('[data-tone="danger"]')).not.toBeNull();
+  expect(partsIn(saved, 'surface').map(({ dataset }) => dataset.tone)).toContain('danger');
   expect(saved).toHaveTextContent(
     `${screenCopy.reading.recordRisk}: ${riskLevelLabel(RiskLevel.HIGH)}.`,
   );

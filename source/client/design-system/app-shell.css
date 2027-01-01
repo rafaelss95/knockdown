@@ -98,6 +98,7 @@
   color: var(--color-text);
   display: flex;
   gap: var(--space-16);
+  text-decoration: none;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: transform var(--duration-160) var(--ease-press);
@@ -112,12 +113,6 @@
 
 .brand:active {
   transform: scale(0.96);
-}
-
-.brand:hover {
-  @media (hover: hover) {
-    text-decoration: none;
-  }
 }
 
 .brand:hover .vector [data-motion='swing'] {
@@ -160,6 +155,7 @@
   height: 100%;
   justify-content: center;
   padding: 0;
+  text-decoration: none;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: var(--transition-text);
@@ -178,12 +174,6 @@
 
 .navigation-link:active {
   transform: scale(0.96);
-}
-
-.navigation-link:hover {
-  @media (hover: hover) {
-    text-decoration: none;
-  }
 }
 
 .navigation-link:hover:not([aria-current='page']) {
@@ -279,6 +269,7 @@
 .skip-link {
   background-color: var(--color-surface);
   border-radius: var(--radius-8);
+  color: var(--color-emphasis);
   left: 1rem;
   padding: var(--space-8) var(--space-12);
   position: absolute;
@@ -289,11 +280,27 @@
   top: 1rem;
 }
 
+.skip-link:hover {
+  @media (hover: hover) {
+    text-decoration: underline;
+  }
+
+  @media (hover: none) {
+    text-decoration: none;
+  }
+}
+
 .skip-link:not(:focus) {
   top: -4rem;
 }
 
+.skip-link:not(:hover) {
+  text-decoration: none;
+}
+
 .tab {
+  text-decoration: none;
+
   @media (--small-screen) {
     align-items: center;
     border: 0;
@@ -344,12 +351,6 @@
 .tab:active {
   @media (--small-screen) {
     transform: scale(0.94);
-  }
-}
-
-.tab:hover {
-  @media (--small-screen) and (hover: hover) {
-    text-decoration: none;
   }
 }
 

@@ -17,6 +17,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
+import { formAround } from '#tests/client/parts';
 import { workerGroup } from '#tests/client/worker-lots';
 import { sampleLot, testPorts } from '#tests/support/ports';
 import { required } from '#tests/support/required';
@@ -54,7 +55,7 @@ test('adds a lot by hand and opens it', async () => {
   type(screenCopy.address.postalCode, '49000000');
   type(screenCopy.address.street, FOUND_STREET);
   type(screenCopy.address.number, '9');
-  fireEvent.submit(required(screen.getByLabelText(screenCopy.address.street).closest('form')));
+  fireEvent.submit(formAround(screen.getByLabelText(screenCopy.address.street)));
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(required(problemTexts.state));
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
   type(screenCopy.address.city, 'Cidade Exemplo');

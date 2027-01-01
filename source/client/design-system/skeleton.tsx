@@ -22,18 +22,19 @@ export enum SkeletonVariant {
 
 export function ScreenSkeleton(props: SkeletonShape): ReactNode {
   return (
-    <output aria-busy="true" aria-label={designText().loading} className="skeleton">
-      <div className="page-header">
+    <output
+      aria-busy="true"
+      aria-label={designText().loading}
+      className="skeleton"
+      data-part="skeleton"
+    >
+      <div className="page-header" data-part="skeleton-header">
         {props.hasBreadcrumb === true ? (
           <div className="breadcrumb">
             <span className="skeleton-bar" data-size="crumb" />
           </div>
         ) : null}
-        <div className="page-title">
-          <span className="skeleton-line">
-            <span className="skeleton-bar" data-size="title" />
-          </span>
-        </div>
+        <SkeletonTitle />
         {props.hasActions === true ? (
           <div className="page-actions">
             <span className="skeleton-bar" data-size="actions" />
@@ -55,9 +56,7 @@ export function ScreenSkeleton(props: SkeletonShape): ReactNode {
           </div>
         ) : null}
       </div>
-      {(props.sections ?? []).map((section, index) => (
-        <span className="skeleton-bar" data-size={section} key={`${section}-${String(index)}`} />
-      ))}
+      <SkeletonSections sections={props.sections ?? []} />
       <ShapedRows
         columnCount={props.columnCount}
         rowCount={props.rowCount}
@@ -67,9 +66,35 @@ export function ScreenSkeleton(props: SkeletonShape): ReactNode {
   );
 }
 
+function SkeletonTitle(): ReactNode {
+  return (
+    <div className="page-title" data-part="skeleton-title">
+      <span className="skeleton-line">
+        <span className="skeleton-bar" data-size="title" />
+      </span>
+    </div>
+  );
+}
+
+function SkeletonSections(props: SkeletonSectionsProps): ReactNode {
+  return props.sections.map((section, index) => (
+    <span
+      className="skeleton-bar"
+      data-part="skeleton-section"
+      data-size={section}
+      key={`${section}-${String(index)}`}
+    />
+  ));
+}
+
 export function ListSkeleton(props: SkeletonShape): ReactNode {
   return (
-    <output aria-busy="true" aria-label={designText().loading} className="skeleton">
+    <output
+      aria-busy="true"
+      aria-label={designText().loading}
+      className="skeleton"
+      data-part="skeleton"
+    >
       <ShapedRows
         columnCount={props.columnCount}
         rowCount={props.rowCount}
@@ -108,9 +133,9 @@ function SkeletonRows(props: SkeletonRowsProps): ReactNode {
 
 function SkeletonCards(props: SkeletonColumnsProps): ReactNode {
   return (
-    <div className="card-grid">
+    <div className="card-grid" data-part="skeleton-grid">
       {props.rows.map((row) => (
-        <div className="skeleton-card" key={row}>
+        <div className="skeleton-card" data-part="skeleton-card" key={row}>
           <span className="skeleton-bar" data-size="photo" />
           <div className="skeleton-card-body">
             {props.columns.map((column) => (
@@ -146,7 +171,7 @@ function SkeletonList(props: SkeletonRowsProps): ReactNode {
     <div className="skeleton-body" data-variant={props.variant}>
       <SkeletonHead columns={props.columns} variant={props.variant} />
       {props.rows.map((row) => (
-        <div className="skeleton-item" key={row}>
+        <div className="skeleton-item" data-part="skeleton-item" key={row}>
           <span className="skeleton-bar" data-size="media" />
           {props.columns.map((column) => (
             <span className="skeleton-bar" key={column} />
@@ -165,7 +190,7 @@ function SkeletonHead(props: SkeletonHeadProps): ReactNode {
       return null;
     case SkeletonVariant.TABLE:
       return (
-        <div className="skeleton-head">
+        <div className="skeleton-head" data-part="skeleton-head">
           {props.columns.map((column) => (
             <span className="skeleton-bar" data-size="caption" key={column} />
           ))}
@@ -185,6 +210,8 @@ type SkeletonRowsProps = {
   rows: ReadonlyArray<number>;
   variant: SkeletonVariant;
 };
+
+type SkeletonSectionsProps = { sections: ReadonlyArray<SkeletonSection> };
 
 export type SkeletonShape = {
   columnCount: number;

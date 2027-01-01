@@ -5,6 +5,7 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { Paragraph } from '#source/client/design-system/typography';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { markupProblems } from '#tests/client/clean-markup';
+import { hasPart } from '#tests/client/parts';
 
 test('names a panel region by a title that only screen readers hear', () => {
   render(
@@ -18,6 +19,6 @@ test('names a panel region by a title that only screen readers hear', () => {
     'data-visibility',
     'reader',
   );
-  expect(region.querySelector('.panel-head')).toBeNull();
+  expect(hasPart(region, 'stack')).toBe(false);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

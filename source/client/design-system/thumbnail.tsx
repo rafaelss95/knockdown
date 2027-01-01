@@ -8,11 +8,11 @@ export function Thumbnail(props: ThumbnailProps): ReactNode {
   const [isBroken, setIsBroken] = useState(false);
   const source = isBroken ? null : props.source;
   return source == null || source.length === 0 ? (
-    <span className="thumbnail" data-state={isBroken ? 'broken' : 'empty'}>
+    <span className="thumbnail" data-part="thumbnail" data-state={isBroken ? 'broken' : 'empty'}>
       <ImageOffIcon />
     </span>
   ) : (
-    <span className="thumbnail">
+    <span className="thumbnail" data-part="thumbnail">
       <Photo
         alt={props.alt}
         isLazy
