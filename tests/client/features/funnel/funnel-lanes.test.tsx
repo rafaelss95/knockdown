@@ -8,6 +8,7 @@ import { FunnelColumn } from '#source/domain/funnel';
 import { loadedDialog } from '#tests/client/controls';
 import { HeldObserver, reachListEnd, watching } from '#tests/client/held-observer';
 import { appBar, openApplication } from '#tests/client/local-worker';
+import { partAround, partsIn } from '#tests/client/parts';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { fakeAddresses } from '#tests/support/fake';
@@ -44,7 +45,7 @@ test('shows as many cards as before when the person comes back from a lot', asyn
   });
   scrollToEnd();
   const last = cardsOf(FunnelColumn.DISCOVERED).at(-1);
-  fireEvent.click(required(last?.querySelector('a')));
+  fireEvent.click(within(required(last)).getByRole('link'));
   await waitFor(() => {
     expect(location.pathname).toBe(lotPath(required(last?.dataset.card)));
   });
@@ -77,10 +78,10 @@ test('opens the move menu of a discarded card above the sheet', async () => {
   openApplication(`/groups/${groupId}/funnel`);
   const discarded = await screen.findByRole('button', { name: discardedCountText(1) });
   const [onBoard] = cardsOf(FunnelColumn.DISCOVERED);
-  fireEvent.click(required(onBoard?.querySelector('button')));
+  fireEvent.click(within(required(onBoard)).getByRole('button'));
   const boardMenu = await screen.findByRole('menu', { name: copy.action.moveTo });
-  expect(boardMenu.closest('.menu-positioner')).not.toHaveAttribute('data-layer');
-  fireEvent.click(required(onBoard?.querySelector('button')));
+  expect(partAround(boardMenu, 'menu-positioner')).not.toHaveAttribute('data-layer');
+  fireEvent.click(within(required(onBoard)).getByRole('button'));
   await waitFor(() => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
@@ -91,7 +92,7 @@ test('opens the move menu of a discarded card above the sheet', async () => {
   const card = within(sheet).getByRole('listitem');
   fireEvent.click(within(card).getByRole('button'));
   const choice = await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis });
-  expect(choice.closest('.menu-positioner')).toHaveAttribute('data-layer', 'dialog');
+  expect(partAround(choice, 'menu-positioner')).toHaveAttribute('data-layer', 'dialog');
   fireEvent.click(choice);
   await expect(screen.findByRole('dialog', { name: moveLotsTitle(1) })).resolves.toHaveTextContent(
     copy.funnel.laneAnalysis,
@@ -107,7 +108,7 @@ test('shows a moved card in its new lane even after the shown ones', async () =>
   });
   const [moved] = cardsOf(FunnelColumn.DISCOVERED);
   const movedId = required(moved?.dataset.card);
-  fireEvent.click(required(moved?.querySelector('button')));
+  fireEvent.click(within(required(moved)).getByRole('button'));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
   await waitFor(() => {
     expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(0);
@@ -136,7 +137,9 @@ function scrollToEnd(): void {
 }
 
 function cardsOf(column: FunnelColumn): ReadonlyArray<HTMLElement> {
-  return [...document.querySelectorAll<HTMLElement>(`[data-column="${column}"] [data-card]`)];
+  return screen
+    .queryAllByTestId('board-column')
+    .flatMap((lane) => (lane.dataset.column === column ? partsIn(lane, 'board-card') : []));
 }
 
 type MovedCards = { count: number; to: FunnelColumn };

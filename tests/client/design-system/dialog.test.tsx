@@ -9,8 +9,8 @@ import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/
 import { Sheet } from '#source/client/design-system/sheet';
 import { TextField } from '#source/client/design-system/text-field';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { formAround } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
-import { required } from '#tests/support/required';
 
 const PLAIN_ROUTE = 'plain';
 const MOVE_ROUTE = 'move';
@@ -173,7 +173,7 @@ test('locks a dialog form while it saves', async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
   const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
-  const form = required(dialog.querySelector('form'));
+  const form = formAround(within(dialog).getByLabelText(copy.common.reason));
   fireEvent.submit(form);
   fireEvent.submit(form);
   expect(saved).toHaveBeenCalledOnce();

@@ -12,7 +12,7 @@ const consoleMessages: string[] = [];
 const JSDOM_SEARCH_WARNING = /unrecognized in this browser.*\bsearch$/su;
 
 beforeAll(() => {
-  configure({ asyncUtilTimeout: 3000 });
+  configure({ asyncUtilTimeout: 3000, testIdAttribute: 'data-part' });
   MotionGlobalConfig.skipAnimations = true;
   provideDesignText(applicationDesignText);
 });

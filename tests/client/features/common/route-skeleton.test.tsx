@@ -6,6 +6,7 @@ import { ListView, saveListView } from '#source/client/design-system/view-prefer
 import { ListScreen } from '#source/client/features/common/list-screen';
 import { RouteShapeContext, RouteSkeleton } from '#source/client/features/common/route-skeleton';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { hasPart, partsIn } from '#tests/client/parts';
 import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
 import { SAMPLE_CITY, SAMPLE_STREET_ADDRESS } from '#tests/support/fake';
@@ -18,8 +19,8 @@ const STORED_ROW_COUNT = 2;
 function watchSkeletons(): SkeletonShapes {
   const shapes = { hasCards: false, hasTable: false };
   const record = (): void => {
-    shapes.hasCards ||= document.querySelector('.skeleton .skeleton-card') != null;
-    shapes.hasTable ||= document.querySelector('.skeleton .skeleton-head') != null;
+    shapes.hasCards ||= hasPart(document.body, 'skeleton-card');
+    shapes.hasTable ||= hasPart(document.body, 'skeleton-head');
   };
   new MutationObserver(record).observe(document.body, { childList: true, subtree: true });
   return shapes;
@@ -64,7 +65,7 @@ test('replays the rows the lots showed on the last visit', async () => {
   cleanup();
   const rowCounts = new Set<number>();
   new MutationObserver(() => {
-    rowCounts.add(document.querySelectorAll('.skeleton .skeleton-item').length);
+    rowCounts.add(partsIn(document.body, 'skeleton-item').length);
   }).observe(document.body, { childList: true, subtree: true });
   openApplication(groupPath.replace('/api', ''));
   await expect(screen.findByRole('heading', { name: copy.lot.title })).resolves.toBeVisible();
@@ -83,7 +84,7 @@ test('keeps only the stored parts of a shape that make sense', () => {
         <RouteSkeleton />
       </RouteShapeContext>,
     );
-    const rowCount = container.querySelectorAll('.skeleton-item').length;
+    const rowCount = partsIn(container, 'skeleton-item').length;
     unmount();
     return rowCount;
   };

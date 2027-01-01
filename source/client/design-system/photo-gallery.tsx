@@ -98,6 +98,7 @@ function useLoadedPhotos({ candidates, photos }: PhotoGalleryProps): LoadedPhoto
       probed == null ? null : (
         <img
           alt=""
+          data-part="photo-probe"
           hidden
           key={probed.source}
           onError={() => {

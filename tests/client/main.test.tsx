@@ -1,11 +1,12 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { namedPage } from '#source/client/named-page';
 import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-worker';
 import { repositoryRoot } from '#tests/repository-root';
-import { required } from '#tests/support/required';
+
+const PATH_PATTERN = /\sd="([^"]*)"/gu;
 
 test('paints the same bar and brand from the page as the app does once it runs', async () => {
   const documentPath = join(repositoryRoot(), 'source/client/index.html');
@@ -16,20 +17,19 @@ test('paints the same bar and brand from the page as the app does once it runs',
   serveLocalWorker();
   openApplication('/terms');
   await expect(screen.findByRole('heading', { level: 1 })).resolves.toBeVisible();
-  const frame = page.querySelector('[data-root] > .shell > .app-bar > .app-bar-start');
-  expect(frame?.children).toHaveLength(1);
-  expect(drawingOf(frame)).toStrictEqual(drawingOf(appBar()));
+  const bar = within(document.importNode(page.body, true)).getByTestId('app-bar');
+  expect(bar.firstElementChild?.children).toHaveLength(1);
+  expect(drawingOf(bar)).toStrictEqual(drawingOf(appBar()));
 });
 
-function drawingOf(container: Element | null): Drawing {
-  const brand = required(container?.querySelector('.brand'));
+function drawingOf(bar: HTMLElement): Drawing {
+  const brand = within(within(bar).getByTestId('brand'));
+  const drawing = brand.getByTestId('vector');
   return {
-    look: brand.querySelector<HTMLElement>('.surface')?.dataset.look ?? null,
-    name: brand.querySelector('.brand-name')?.textContent ?? null,
-    paths: Array.from(brand.querySelectorAll('.vector path'), (path) =>
-      path.getAttribute('d'),
-    ).join(' '),
-    viewBox: brand.querySelector('.vector')?.getAttribute('viewBox') ?? null,
+    look: drawing.parentElement?.dataset.look ?? null,
+    name: brand.getByTestId('brand-name').textContent,
+    paths: [...drawing.innerHTML.matchAll(PATH_PATTERN)].map(([, path]) => path).join(' '),
+    viewBox: drawing.getAttribute('viewBox'),
   };
 }
 

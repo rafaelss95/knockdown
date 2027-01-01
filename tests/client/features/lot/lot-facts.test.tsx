@@ -31,6 +31,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { openNewLot } from '#tests/client/new-lot-page';
+import { roleAround } from '#tests/client/parts';
 import { panelSection, savedChecklistNote } from '#tests/client/sections';
 import { fakeCompany, fakeSource } from '#tests/support/fake';
 import { required } from '#tests/support/required';
@@ -258,15 +259,14 @@ test('sums up the property and sends each pending item to the check tab', async 
   Element.prototype.scrollIntoView = scroll;
   await openNewLot();
   const summary = panelSection(copy.lot.summary);
+  const elevator = within(summary).getByText(lotFieldLabel(LotField.ELEVATOR));
   expect(
-    within(summary).getByText(screenCopy.auction.minimumBid).closest('dt')?.nextElementSibling,
+    roleAround(within(summary).getByText(screenCopy.auction.minimumBid), 'term').nextElementSibling,
   ).toHaveTextContent('R$ 90.000,00');
   expect(
-    within(summary).getByText(screenCopy.filter.bedrooms).closest('dt')?.nextElementSibling,
+    roleAround(within(summary).getByText(screenCopy.filter.bedrooms), 'term').nextElementSibling,
   ).toHaveTextContent(copy.common.emptyCell);
-  expect(
-    within(summary).getByText(lotFieldLabel(LotField.ELEVATOR)).closest('dt')?.nextElementSibling,
-  ).toHaveTextContent(copy.common.emptyCell);
+  expect(roleAround(elevator, 'term').nextElementSibling).toHaveTextContent(copy.common.emptyCell);
   const pending = panelSection(screenCopy.task.pendingTitle);
   const missingLinks = missingLinksText(MISSING_LINK_COUNT);
   expect(pending).toHaveTextContent(missingLinks);

@@ -43,6 +43,7 @@ import {
   withAnyShortDate,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { formAround, partAround, roleAround } from '#tests/client/parts';
 import { panelSection } from '#tests/client/sections';
 import { workerGroup } from '#tests/client/worker-lots';
 import { apiClient, joinGroup, newGroupPath } from '#tests/support/api-client';
@@ -80,7 +81,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   const email = within(invite).getByLabelText(copy.account.email);
   expect(email).toHaveAttribute('placeholder', copy.account.emailPlaceholder);
   typeInto(email, 'nobody');
-  fireEvent.submit(required(email.closest('form')));
+  fireEvent.submit(formAround(email));
   await expect(within(invite).findByRole('alert')).resolves.toHaveTextContent(
     required(problemTexts.email),
   );
@@ -89,7 +90,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   fireEvent.click(within(invite).getByRole('button', { name: screenCopy.invitation.send }));
   await dialogClosed();
   const toast = await screen.findByText(screenCopy.invitation.sent);
-  fireEvent.click(required(toast.closest('.toast')?.querySelector('.toast-close')));
+  fireEvent.click(within(partAround(toast, 'toast')).getByTestId('toast-close'));
   const pending = panelSection(pendingInvitationsTitle(1));
   expect(pending).toHaveTextContent('partner@example.test');
   expect(pending).toHaveTextContent(withAnyShortDate(invitationSentText));
@@ -151,7 +152,7 @@ test('lets the admin rename the group and shows the admin in the summary', async
   expect(name).toHaveValue(SAMPLE_GROUP_NAME);
   expect(within(edit).getByText(copy.group.nameHint)).toBeVisible();
   typeInto(name, ' ');
-  fireEvent.submit(required(name.closest('form')));
+  fireEvent.submit(formAround(name));
   await expect(within(edit).findByRole('alert')).resolves.toHaveTextContent(
     required(problemTexts['group-name']),
   );
@@ -186,26 +187,22 @@ test('lets the admin pass the role on, step down, and remove a member', async ()
   openApplication(`${groupPath.replace('/api', '')}/settings`);
   await expect(screen.findByText(groupSummaryText(TRIO_COUNT, OWNER_NAME))).resolves.toBeVisible();
   const members = panelSection(screenCopy.member.partners);
-  const partnerRow = required(within(members).getByText(PARTNER_EMAIL).closest('tr'));
+  const partnerRow = roleAround(within(members).getByText(PARTNER_EMAIL), 'row');
   fireEvent.click(within(partnerRow).getByRole('button', { name: screenCopy.member.makeAdmin }));
   await expect(screen.findByText(groupSummaryText(TRIO_COUNT, ADMIN_NAMES))).resolves.toBeVisible();
-  const thirdRow = within(panelSection(screenCopy.member.partners))
-    .getByText('third@example.test')
-    .closest('tr');
-  const confirm = await openAlertDialog(
-    required(thirdRow),
-    copy.action.remove,
-    screenCopy.member.remove,
+  const thirdRow = roleAround(
+    within(panelSection(screenCopy.member.partners)).getByText('third@example.test'),
+    'row',
   );
+  const confirm = await openAlertDialog(thirdRow, copy.action.remove, screenCopy.member.remove);
   expect(within(confirm).getByText(removeMemberText('third'))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText(groupSummaryText(PAIR_COUNT, ADMIN_NAMES))).resolves.toBeVisible();
-  const ownerRow = within(panelSection(screenCopy.member.partners))
-    .getByText('owner@example.test')
-    .closest('tr');
-  fireEvent.click(
-    within(required(ownerRow)).getByRole('button', { name: screenCopy.member.makePartner }),
+  const ownerRow = roleAround(
+    within(panelSection(screenCopy.member.partners)).getByText('owner@example.test'),
+    'row',
   );
+  fireEvent.click(within(ownerRow).getByRole('button', { name: screenCopy.member.makePartner }));
   await expect(screen.findByText(screenCopy.member.roleNowPartner)).resolves.toBeVisible();
   expect(screen.queryByRole('button', { name: copy.group.edit })).toBeNull();
   expect(screen.queryByRole('button', { name: screenCopy.invitation.byEmail })).toBeNull();
@@ -267,7 +264,7 @@ test('lists the decisions of the group with their rule, votes, and outcome', asy
   serveLocalWorker(ports, FIRST_EMAIL);
   openApplication(`/groups/${opportunity.groupId}/settings`);
   const decisions = await screen.findByText(screenCopy.decision.note);
-  const panel = required(decisions.closest('section'));
+  const panel = roleAround(decisions, 'region');
   const ceilingText = formatMoney(CEILING_IN_CENTS);
   const ceilingTitle = groupDecisionTitle(DecisionSubject.SET_CEILING, '', ceilingText);
   expect(within(panel).getByRole('link', { name: startingWith(ceilingTitle) })).toHaveAttribute(

@@ -27,7 +27,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
     />,
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
-  expect(screen.getByText('1 / 3').closest('[data-side]')).toHaveAttribute('data-side', 'end');
+  expect(screen.getByText('1 / 3').parentElement).toHaveAttribute('data-side', 'end');
   expect(screen.getByText(screenCopy.photo.zoom)).toBeVisible();
   const trigger = screen.getByRole('button', { name: openPhotosText(photos.length) });
   fireEvent.click(trigger);
@@ -96,6 +96,7 @@ test('adds the next photos while their addresses load and stops at the first tha
     />,
   );
   expect(screen.getByText('1 / 1')).toBeVisible();
+  expect(required(probe())).not.toBeVisible();
   fireEvent.load(required(probe()));
   expect(screen.getByText('1 / 2')).toBeVisible();
   fireEvent.error(required(probe()));
@@ -112,5 +113,5 @@ function captionOf(room: string): string {
 }
 
 function probe(): Element | null {
-  return document.querySelector('img[hidden]');
+  return screen.queryByTestId('photo-probe');
 }

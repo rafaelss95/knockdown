@@ -7,8 +7,10 @@
 
 .stretched-link {
   border-radius: inherit;
+  color: var(--color-emphasis);
   inset: 0;
   position: absolute;
+  text-decoration: none;
 }
 
 .stretched-link:focus-visible {

@@ -8,6 +8,7 @@ import { RowProblem } from '#source/contract/list-import';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, startingWith } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { formAround } from '#tests/client/parts';
 import { workerGroup } from '#tests/client/worker-lots';
 import { repositoryRoot } from '#tests/repository-root';
 import { apiClient, newGroupPath } from '#tests/support/api-client';
@@ -33,7 +34,7 @@ async function openImport(): Promise<ReturnType<typeof serveLocalWorker>> {
 function choose(file: File): void {
   const input = screen.getByLabelText(copy.import.file);
   fireEvent.change(input, { target: { files: [file] } });
-  fireEvent.submit(input.closest('form') ?? input);
+  fireEvent.submit(formAround(input));
 }
 
 function fixture(): File {
@@ -59,7 +60,7 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
   await waitFor(() => {
     expect(document.body).toHaveTextContent('list-to.csv');
   });
-  expect(document.querySelector('progress')).toBeNull();
+  expect(screen.queryByRole('progressbar')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(screen.queryByRole('button', { name: copy.action.close })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: copy.action.close }));

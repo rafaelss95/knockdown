@@ -9,6 +9,7 @@ import { PropertyKind } from '#source/domain/lot';
 import { dialogClosed, loadedDialog } from '#tests/client/controls';
 import { HeldObserver, reachListEnd, watching } from '#tests/client/held-observer';
 import { holdCalls, openApplication } from '#tests/client/local-worker';
+import { partsIn } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { fakeAddresses } from '#tests/support/fake';
@@ -22,26 +23,26 @@ const FIRST_SHOWN_COUNT = 12;
 const KEPT_COUNT = 14;
 const KEPT_PREFIX = 'kept';
 const LEFT_PREFIX = 'left';
-const ROW_SELECTOR = 'tr.sheet-row';
+const ROW_PART = 'sheet-row';
 const streets = fakeAddresses(PAGE_LOT_COUNT + NEXT_PAGE_LOT_COUNT);
 const layouts = [
-  { name: 'table', prepare: (): null => null, rowSelector: ROW_SELECTOR },
-  { name: 'cards', prepare: smallScreen, rowSelector: 'li.media-card' },
+  { name: 'table', prepare: (): null => null, rowPart: ROW_PART },
+  { name: 'cards', prepare: smallScreen, rowPart: 'stretched-link' },
 ];
 
-async function openedFirstPage(rowSelector: string): Promise<void> {
+async function openedFirstPage(rowPart: string): Promise<void> {
   const groupId = await groupToFilter();
   vi.stubGlobal('IntersectionObserver', HeldObserver);
   openApplication(`/groups/${groupId}`);
-  await shownLots(rowSelector, PAGE_LOT_COUNT);
+  await shownLots(rowPart, PAGE_LOT_COUNT);
   await waitFor(() => {
     expect(watching.size).toBe(1);
   });
 }
 
-async function shownLots(rowSelector: string, count: number): Promise<void> {
+async function shownLots(rowPart: string, count: number): Promise<void> {
   await waitFor(() => {
-    expect(document.querySelectorAll(rowSelector)).toHaveLength(count);
+    expect(partsIn(document.body, rowPart)).toHaveLength(count);
   });
 }
 
@@ -59,7 +60,7 @@ async function groupToFilter(): Promise<string> {
 function watchRows(): RowWatch {
   const watch: RowWatch = { counts: new Set(), leftTexts: new Set() };
   const record = (): void => {
-    const rows = [...document.querySelectorAll(ROW_SELECTOR)];
+    const rows = partsIn(document.body, ROW_PART);
     if (rows.length > 0) {
       watch.counts.add(rows.length);
     }
@@ -82,21 +83,21 @@ function countRenders(): RenderCount {
 
 test.each(layouts)(
   'draws only the new lots of the $name when the next page arrives',
-  async ({ prepare, rowSelector }) => {
+  async ({ prepare, rowPart }) => {
     prepare();
-    await openedFirstPage(rowSelector);
+    await openedFirstPage(rowPart);
     const renderCount = countRenders();
     reachListEnd();
-    await shownLots(rowSelector, PAGE_LOT_COUNT + NEXT_PAGE_LOT_COUNT);
+    await shownLots(rowPart, PAGE_LOT_COUNT + NEXT_PAGE_LOT_COUNT);
     expect(renderCount()).toBe(NEXT_PAGE_LOT_COUNT);
   },
 );
 
 test.each(layouts)(
   'draws no lot of the $name again when the filters open and close',
-  async ({ prepare, rowSelector }) => {
+  async ({ prepare, rowPart }) => {
     prepare();
-    await openedFirstPage(rowSelector);
+    await openedFirstPage(rowPart);
     const renderCount = countRenders();
     fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.title }));
     const sheet = await loadedDialog(
@@ -110,9 +111,9 @@ test.each(layouts)(
 
 test.each(layouts)(
   'draws only the chosen lot of the $name again when one is chosen',
-  async ({ prepare, rowSelector }) => {
+  async ({ prepare, rowPart }) => {
     prepare();
-    await openedFirstPage(rowSelector);
+    await openedFirstPage(rowPart);
     fireEvent.click(screen.getByRole('button', { name: copy.action.select }));
     const [street = ''] = streets;
     const check = await screen.findByRole('checkbox', {
@@ -129,23 +130,23 @@ test('shows the first lots before the rest of the page', async () => {
   const groupId = await groupToFilter();
   const watch = watchRows();
   openApplication(`/groups/${groupId}`);
-  await shownLots(ROW_SELECTOR, PAGE_LOT_COUNT);
+  await shownLots(ROW_PART, PAGE_LOT_COUNT);
   expect([...watch.counts]).toStrictEqual([FIRST_SHOWN_COUNT, PAGE_LOT_COUNT]);
 });
 
 test('leaves no lot of the old result on the screen when the filter changes', async () => {
   const groupId = await groupToFilter();
   openApplication(`/groups/${groupId}`);
-  await shownLots(ROW_SELECTOR, PAGE_LOT_COUNT);
+  await shownLots(ROW_PART, PAGE_LOT_COUNT);
   const release = holdCalls(() => true);
   fireEvent.input(screen.getByRole('searchbox', { name: screenCopy.filter.search }), {
     target: { value: KEPT_PREFIX },
   });
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
-  await shownLots(ROW_SELECTOR, 0);
+  await shownLots(ROW_PART, 0);
   const watch = watchRows();
   release();
-  await shownLots(ROW_SELECTOR, KEPT_COUNT);
+  await shownLots(ROW_PART, KEPT_COUNT);
   expect([...watch.leftTexts]).toStrictEqual([]);
   expect([...watch.counts]).toStrictEqual([FIRST_SHOWN_COUNT, KEPT_COUNT]);
 });
@@ -153,18 +154,18 @@ test('leaves no lot of the old result on the screen when the filter changes', as
 test('opens the selection bar before the lots change', async () => {
   const groupId = await groupToFilter();
   openApplication(`/groups/${groupId}`);
-  await shownLots(ROW_SELECTOR, PAGE_LOT_COUNT);
+  await shownLots(ROW_PART, PAGE_LOT_COUNT);
   const checkCounts = new Set<number>();
   watchCheckboxes(checkCounts);
   screen.getByRole('button', { name: copy.action.select }).click();
-  await shownLots('.stretched-checkbox', PAGE_LOT_COUNT);
+  await shownLots('stretched-checkbox', PAGE_LOT_COUNT);
   expect([...checkCounts]).toStrictEqual([0, PAGE_LOT_COUNT]);
 });
 
 function watchCheckboxes(checkCounts: Set<number>): void {
   new MutationObserver(() => {
     if (screen.queryByText(selectedLotsText(0)) != null) {
-      checkCounts.add(document.querySelectorAll('.stretched-checkbox').length);
+      checkCounts.add(partsIn(document.body, 'stretched-checkbox').length);
     }
   }).observe(document.body, { childList: true, subtree: true });
 }

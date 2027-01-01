@@ -13,6 +13,7 @@ import { appBar, openApplication, serveLocalWorker } from '#tests/client/local-w
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
 import { required } from '#tests/support/required';
 
+const LINK_AND_TITLE = 2;
 const FIRST_VALUE = 1;
 const SECOND_VALUE = 2;
 const THIRD_VALUE = 3;
@@ -32,14 +33,15 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
     'true',
   );
   const card = required(
-    screen
-      .getAllByRole('listitem')
-      .find((item) => item.querySelector('a[href*="/opportunities/"]') != null),
+    screen.getAllByRole('listitem').find((item) =>
+      within(item)
+        .queryAllByRole('link')
+        .some((link) => link.getAttribute('href')?.includes('/opportunities/') === true),
+    ),
   );
-  const title = within(card).getByRole('link').textContent;
-  expect(within(card).getByText(title, { selector: 'p' })).toBeInTheDocument();
-  expect(card.querySelectorAll('a')).toHaveLength(1);
-  expect(card.querySelector('a')).toHaveAttribute(
+  const title = within(card).getByRole('link', { hidden: true }).textContent;
+  expect(within(card).getAllByText(title)).toHaveLength(LINK_AND_TITLE);
+  expect(within(card).getByRole('link')).toHaveAttribute(
     'href',
     expect.stringContaining('/opportunities/'),
   );

@@ -31,6 +31,7 @@ import {
   startSelecting,
   streets,
 } from '#tests/client/lot-choice';
+import { hasPart, roleAround } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
 import { fakeSource } from '#tests/support/fake';
 
@@ -49,8 +50,8 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   fireEvent.click(await shownLotCheck(first));
   fireEvent.click(lotCheck(second));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();
-  expect(lotCheck(second).closest('tr')).toHaveAttribute('data-selected', 'true');
-  expect(lotCheck(third).closest('tr')).not.toHaveAttribute('data-selected');
+  expect(roleAround(lotCheck(second), 'row')).toHaveAttribute('data-selected', 'true');
+  expect(roleAround(lotCheck(third), 'row')).not.toHaveAttribute('data-selected');
   expect(selectionBar().compareDocumentPosition(lotCheck(third))).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
@@ -183,7 +184,7 @@ test('chooses lots on the cards of a small screen', async () => {
   const [first = ''] = streets;
   fireEvent.click(await shownLotCheck(first));
   expect(screen.getByText(selectedLotsText(1))).toBeVisible();
-  expect(lotCheck(first).closest('li')).toHaveAttribute('data-selected', 'true');
+  expect(roleAround(lotCheck(first), 'listitem')).toHaveAttribute('data-selected', 'true');
   fireEvent.click(lotCheck(first));
   expect(screen.getByText(selectedLotsText(0))).toBeVisible();
   const all = within(selectionBar()).getByRole('checkbox', { name: copy.lot.selectShown });
@@ -203,14 +204,12 @@ test('shows the checks only while selecting and leaves no link or menu behind th
   const select = await screen.findByRole('button', { name: copy.action.select });
   expect(screen.queryByRole('checkbox', { name: firstName })).toBeNull();
   const rows = screen.getAllByRole('row');
-  expect(rows.some((row) => row.querySelector('a.stretched-link') != null)).toBe(true);
+  expect(rows.some((row) => hasPart(row, 'stretched-link'))).toBe(true);
   const menuName = startingWith(lotActionsLabel(''));
   expect(screen.getAllByRole('button', { name: menuName })).toHaveLength(streets.length);
   fireEvent.click(select);
   const cancel = screen.getByRole('button', { name: copy.action.cancel });
-  expect(
-    screen.getAllByRole('row').some((row) => row.querySelector('a.stretched-link') != null),
-  ).toBe(false);
+  expect(screen.getAllByRole('row').some((row) => hasPart(row, 'stretched-link'))).toBe(false);
   expect(screen.queryAllByRole('button', { name: menuName })).toStrictEqual([]);
   fireEvent.click(screen.getByRole('checkbox', { name: firstName }));
   fireEvent.click(lotCheck(second));

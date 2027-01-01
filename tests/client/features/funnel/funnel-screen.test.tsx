@@ -37,6 +37,7 @@ import {
   typeInto,
 } from '#tests/client/controls';
 import { openApplication, serveLocalWorker } from '#tests/client/local-worker';
+import { partAround, partsIn, partWithText, roleAround } from '#tests/client/parts';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { apiClient } from '#tests/support/api-client';
 import { FIRST_EMAIL, referenceDeal } from '#tests/support/deal-setup';
@@ -60,14 +61,13 @@ const PAIR_COUNT = 2;
 
 test('drags a card forward to the column under the pointer', async () => {
   const { handle } = await openedFunnel();
-  expect(handle.closest('li')).toHaveTextContent(CARD_VERDICTS);
-  const top = handle.closest('li')?.querySelector('[data-direction="row"]');
+  expect(roleAround(handle, 'listitem')).toHaveTextContent(CARD_VERDICTS);
+  const top = cardTop(roleAround(handle, 'listitem'));
   expect(top?.firstElementChild).toHaveTextContent(startingWith(lotNumberText('')));
   expect(top?.lastElementChild).toHaveTextContent(CARD_VERDICTS);
-  for (const card of document.querySelectorAll<HTMLElement>('[data-card]')) {
+  for (const card of screen.getAllByTestId('board-card')) {
     expect(card.dataset.tone === 'success').toBe(
-      card.querySelector('[data-direction="row"]')?.lastElementChild?.textContent ===
-        verdictLabel(Verdict.WORTHWHILE),
+      cardTop(card)?.lastElementChild?.textContent === verdictLabel(Verdict.WORTHWHILE),
     );
   }
   pointAt('in-analysis');
@@ -97,14 +97,14 @@ test('drags a card forward to the column under the pointer', async () => {
 
 test('lifts the dragged card under the pointer and springs it back when it stays', async () => {
   const { handle } = await openedFunnel();
-  const card = required(handle.closest('li'));
+  const card = roleAround(handle, 'listitem');
   pointAt('discovered');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(document, { clientX: FAR_IN_PIXELS, clientY: NEAR_IN_PIXELS });
   await waitFor(() => {
     expect(card).toHaveAttribute('data-dragging', 'true');
   });
-  expect(card.closest('[data-dragging]:not([data-card])')).toHaveAttribute('data-dragging', 'true');
+  expect(partAround(card, 'board')).toHaveAttribute('data-dragging', 'true');
   await waitFor(() => {
     expect(card.style.transform).toContain(`translateX(${String(FAR_IN_PIXELS)}px)`);
   });
@@ -151,17 +151,16 @@ test('asks why before a card is discarded and lists it with the discarded lots',
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.funnel.discardedLots }),
   );
-  const discardedCard = within(sheet)
-    .getByRole('link', { name: containing(SAMPLE_ADDRESS) })
-    .closest('li');
-  expect(discardedCard?.querySelector('.thumbnail')).not.toBeNull();
+  const discardedCard = within(sheet).getByRole('listitem');
+  expect(
+    within(discardedCard).getByRole('link', { name: containing(SAMPLE_ADDRESS) }),
+  ).toBeVisible();
+  expect(within(discardedCard).getByTestId('thumbnail')).toBeInTheDocument();
   const [owner] = people;
   await waitFor(() => {
-    expect(
-      within(sheet)
-        .getByRole('link', { name: containing(SAMPLE_ADDRESS) })
-        .closest('li'),
-    ).toHaveTextContent(discardedByText(required(owner?.displayName), DISCARD_REASON));
+    expect(within(sheet).getByRole('listitem')).toHaveTextContent(
+      discardedByText(required(owner?.displayName), DISCARD_REASON),
+    );
   });
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
@@ -181,9 +180,7 @@ test('groups analysis and diligence in one lane and names the stage of each card
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
   await waitFor(() => {
     expect(
-      within(columnNamed(copy.funnel.laneAnalysis)).getByText(copy.funnel.laneAnalysis, {
-        selector: '.badge',
-      }),
+      partWithText(columnNamed(copy.funnel.laneAnalysis), 'badge', copy.funnel.laneAnalysis),
     ).toBeVisible();
   });
   expect(columnCount(copy.funnel.laneAnalysis)).toBe('1');
@@ -225,7 +222,7 @@ test('moves a card without dragging and puts it back when the move fails', async
     ).toBeVisible();
   });
   await expect(shownToast()).resolves.toBeVisible();
-  expect(document.querySelectorAll('.toast')).toHaveLength(1);
+  expect(partsIn(document.body, 'toast')).toHaveLength(1);
 });
 
 test('moves the card whose menu opened last', async () => {
@@ -263,9 +260,13 @@ function columnCount(name: string): string | null {
   return heading.nextElementSibling?.textContent ?? null;
 }
 
+function cardTop(card: HTMLElement): HTMLElement | undefined {
+  return partsIn(card, 'stack').find(({ dataset }) => dataset.direction === 'row');
+}
+
 function columnNamed(name: string): HTMLElement {
   const heading = screen.getByRole('heading', { level: 2, name });
-  return heading.closest('section') ?? document.body;
+  return partAround(heading, 'board-column');
 }
 
 test('shows on the card and in the list how long until the next auction', async () => {
@@ -278,7 +279,7 @@ test('shows on the card and in the list how long until the next auction', async 
   openApplication(`/groups/${opportunity.groupId}/funnel`);
   const deadline = await screen.findByText(dayCountText(STAGE_DAY_COUNT));
   expect(deadline).toHaveAttribute('data-tone', 'warning');
-  expect(deadline.closest('p')).toHaveTextContent(
+  expect(roleAround(deadline, 'paragraph')).toHaveTextContent(
     `${screenCopy.auction.next} ${stageLabel(1)} · ${momentText(formatCalendarDate(STAGE_DATE), STAGE_TIME)}`,
   );
   cleanup();

@@ -34,13 +34,28 @@ function ToneIcon(props: ToneIconProps): ReactNode {
 function ToastList(): ReactNode {
   const manager = Toast.useToastManager();
   return manager.toasts.map((toast) => (
-    <Toast.Root className="toast" data-tone={toast.type} key={toast.id} toast={toast}>
+    <Toast.Root
+      className="toast"
+      data-part="toast"
+      data-tone={toast.type}
+      key={toast.id}
+      toast={toast}
+    >
       <Toast.Content className="toast-content">
         <ToneIcon type={toast.type} />
         <Toast.Description className="toast-text" />
         <Tooltip label={designText().close}>
-          <Toast.Close aria-label={designText().close} className="toast-close">
-            <svg aria-hidden="true" className="toast-timer" viewBox="0 0 28 28">
+          <Toast.Close
+            aria-label={designText().close}
+            className="toast-close"
+            data-part="toast-close"
+          >
+            <svg
+              aria-hidden="true"
+              className="toast-timer"
+              data-part="toast-timer"
+              viewBox="0 0 28 28"
+            >
               <circle className="toast-timer-ring" cx="14" cy="14" pathLength="1" r="13" />
             </svg>
             <CloseIcon />

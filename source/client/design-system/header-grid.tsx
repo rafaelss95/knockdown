@@ -16,7 +16,7 @@ function HeaderGridRoot(props: HeaderGridProps): ReactNode {
   const isAway = useIsAway(header, hasBar);
   return (
     <>
-      <header className="page-header" data-has-bar={hasBar} ref={header}>
+      <header className="page-header" data-has-bar={hasBar} data-part="page-header" ref={header}>
         {props.children}
       </header>
       {hasBar ? (

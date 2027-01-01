@@ -12,6 +12,7 @@ import {
 import { PropertyKind } from '#source/domain/lot';
 import { anyOf, chooseOption, loadedDialog } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
+import { partAround } from '#tests/client/parts';
 import { workerGroupWithLots } from '#tests/client/worker-lots';
 import { fakeAddresses } from '#tests/support/fake';
 import { sampleLot } from '#tests/support/ports';
@@ -74,7 +75,7 @@ export function lotCheck(street: string): HTMLElement {
 }
 
 export function selectionBar(): HTMLElement {
-  return screen.getByText(SELECTION_PATTERN).closest('[data-look="floating"]') ?? document.body;
+  return partAround(screen.getByText(SELECTION_PATTERN), 'surface');
 }
 
 export function apartmentTitle(street: string): string {
