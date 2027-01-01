@@ -143,7 +143,7 @@ function useAskedAction(list: InfiniteList<ListedLot>, onDone: () => void): Aske
     if (found.isOpen) {
       setAsked(found);
     }
-    if (found.isOpen || awaitedIds.length === 0 || !hasMore) {
+    if (found.isOpen || !isMovable(awaitedIds) || !hasMore) {
       setAwaitedIds(null);
     }
   }
@@ -168,6 +168,10 @@ function filterSearch(search: string): string {
   return String(listQuery(listFilterFrom(shown)));
 }
 
+function isMovable(opportunityIds: ReadonlyArray<string>): boolean {
+  return opportunityIds.length > 0 && opportunityIds.length <= MAXIMUM_SELECTED_COUNT;
+}
+
 function askedMove(
   opportunityIds: ReadonlyArray<string>,
   items: ReadonlyArray<ListedLot>,
@@ -176,7 +180,7 @@ function askedMove(
   const chosen = items.filter(
     ({ archive, opportunity }) => archive == null && opportunityIds.includes(opportunity.id),
   );
-  const isOpen = chosen.length > 0 && chosen.length === opportunityIds.length;
+  const isOpen = isMovable(opportunityIds) && chosen.length === opportunityIds.length;
   return isOpen
     ? { isOpen, request: { action: LotAction.MOVE, items: chosen, onDone } }
     : { isOpen, request: emptyRequest };

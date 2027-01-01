@@ -13,6 +13,7 @@ import {
   selectedLotsText,
 } from '#source/client/texts/selection-texts';
 import { FunnelColumn } from '#source/domain/funnel';
+import { MAXIMUM_SELECTED_COUNT } from '#source/domain/lot-selection';
 import { markupProblems } from '#tests/client/clean-markup';
 import {
   chooseOption,
@@ -181,9 +182,12 @@ test(
   LONG_LIST_TEST_TIMEOUT_IN_MILLISECONDS,
 );
 
-test('drops a lot to move that no page of the list holds', async () => {
+test.each([
+  { ids: ['missing'], name: 'a lot that no page holds' },
+  { ids: Array.from({ length: MAXIMUM_SELECTED_COUNT + 1 }, String), name: 'too many lots' },
+])('drops $name from the address', async ({ ids }) => {
   const { groupId } = await groupWithThreeLots();
-  openApplication(`/groups/${groupId}?move=missing`);
+  openApplication(`/groups/${groupId}?move=${ids.join(',')}`);
   await waitFor(() => {
     expect(location.search).toBe('');
   });
