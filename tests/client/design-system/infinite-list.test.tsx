@@ -39,6 +39,9 @@ test('adds a page once when two parts of the screen ask for it together', async 
   const list = renderHook(useInfiniteList<string>, { initialProps: source });
   const { handleReached } = list.result.current;
   await Promise.all([handleReached(), handleReached()]);
-  await waitFor(() => expect(list.result.current.isLoading).toBe(false));
+  await waitFor(() => {
+    expect(list.result.current.items).toContain('second');
+    expect(list.result.current.isLoading).toBe(false);
+  });
   expect(list.result.current.items).toStrictEqual(['first', 'second']);
 });
