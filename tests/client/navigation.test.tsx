@@ -39,7 +39,7 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
         .some((link) => link.getAttribute('href')?.includes('/opportunities/') === true),
     ),
   );
-  const title = within(card).getByRole('link').textContent;
+  const title = within(card).getByRole('link', { hidden: true }).textContent;
   expect(within(card).getAllByText(title)).toHaveLength(LINK_AND_TITLE);
   expect(within(card).getByRole('link')).toHaveAttribute(
     'href',
