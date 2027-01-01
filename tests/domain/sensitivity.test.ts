@@ -10,7 +10,7 @@ import {
 
 const MONTHLY_COST_IN_CENTS = 100_000;
 
-test('shows the reference result at four sale prices', () => {
+test('shows the reference result at four sale prices', () =>
   expect(salePriceSensitivity(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual([
     {
       monthsToSale: 12,
@@ -40,8 +40,7 @@ test('shows the reference result at four sale prices', () => {
       salePriceInCents: 14_850_000,
       shareOfSalePriceInBasisPoints: 11_000,
     },
-  ]);
-});
+  ]));
 
 test('shows months only when a line is monthly', () => {
   const scenario = referenceScenario({

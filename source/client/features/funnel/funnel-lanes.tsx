@@ -60,9 +60,7 @@ export function FunnelPause(props: FunnelPauseProps): ReactNode {
           <TargetForm
             assumptions={props.assumptions}
             groupId={props.groupId}
-            onView={() => {
-              props.onChanged();
-            }}
+            onView={() => props.onChanged()}
             triggerLook={ButtonLook.TEXT}
           />
         ) : null

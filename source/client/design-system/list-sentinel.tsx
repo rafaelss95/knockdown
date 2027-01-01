@@ -21,9 +21,7 @@ export function ListSentinel(props: ListSentinelProps): ReactNode {
       }
     });
     observer.observe(element);
-    return (): void => {
-      observer.unobserve(element);
-    };
+    return (): void => observer.unobserve(element);
   }, [isWatching, reach]);
   return (
     <div aria-busy={props.isLoading} className="list-sentinel" ref={sentinel}>

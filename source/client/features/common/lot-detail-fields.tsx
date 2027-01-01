@@ -53,9 +53,7 @@ function StreetFields({ entry }: LotDetailFieldsProps): ReactNode {
         }
         label={screenCopy.address.postalCode}
         name="postalCode"
-        onChange={(typed) => {
-          entry.choosePostalCode(typed);
-        }}
+        onChange={(typed) => entry.choosePostalCode(typed)}
       />
       <TextField
         disabledReason={entry.disabledReasonOf('address')}

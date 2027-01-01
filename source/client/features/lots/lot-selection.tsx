@@ -32,9 +32,7 @@ export function SelectionActions(props: SelectionActionsProps): ReactNode {
         {chosenCount === 0 ? null : (
           <Button
             look={ButtonLook.SECONDARY}
-            onClick={() => {
-              props.onClear();
-            }}
+            onClick={() => props.onClear()}
             size={ButtonSize.SMALL}
           >
             {copy.action.clearSelection}
@@ -116,9 +114,7 @@ function ActiveLotActions(props: ActiveLotActionsProps): ReactNode {
       <Button
         disabledReason={props.disabledReason}
         icon={KanbanIcon}
-        onClick={() => {
-          props.onAction(LotAction.MOVE);
-        }}
+        onClick={() => props.onAction(LotAction.MOVE)}
         size={ButtonSize.SMALL}
       >
         {moveLotsTitle(props.chosenCount)}
@@ -126,9 +122,7 @@ function ActiveLotActions(props: ActiveLotActionsProps): ReactNode {
       <Button
         disabledReason={props.disabledReason}
         look={ButtonLook.SECONDARY}
-        onClick={() => {
-          props.onAction(LotAction.ARCHIVE);
-        }}
+        onClick={() => props.onAction(LotAction.ARCHIVE)}
         size={ButtonSize.SMALL}
       >
         {archiveTitle(props.chosenCount)}
@@ -143,9 +137,7 @@ function RestoreAction(props: RestoreActionProps): ReactNode {
       disabledReason={props.disabledReason}
       isBusy={props.isRestoring}
       look={ButtonLook.SECONDARY}
-      onClick={() => {
-        props.onAction(LotAction.RESTORE);
-      }}
+      onClick={() => props.onAction(LotAction.RESTORE)}
       size={ButtonSize.SMALL}
     >
       {copy.action.restore}

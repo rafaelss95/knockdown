@@ -194,7 +194,7 @@ export type ImportHistoryView = ImportHistory;
 
 export type ImportPartRequest = {
   firstLineNumber: number;
-  head: ReadonlyArray<string>;
+  headLines: ReadonlyArray<string>;
   lines: ReadonlyArray<string>;
   origin: string;
 };

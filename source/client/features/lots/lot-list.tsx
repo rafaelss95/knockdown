@@ -201,9 +201,9 @@ function StageCell(props: LotItemViewProps): ReactNode {
 
 export function LotCards(props: LotListProps): ReactNode {
   const { selection } = props;
-  const chooseLot = useLatestCallback((opportunityId: string, isChosen: boolean): void => {
-    selection?.onChange(toggled(selection.chosenIds, opportunityId, isChosen));
-  });
+  const chooseLot = useLatestCallback((opportunityId: string, isChosen: boolean): void =>
+    selection?.onChange(toggled(selection.chosenIds, opportunityId, isChosen)),
+  );
   return (
     <CardGrid>
       {props.items.map((item) => (
@@ -247,9 +247,7 @@ function LotCardContent(props: LotCardProps): ReactNode {
           ? {
               isChecked: props.isChecked,
               label: selectLotText(lotTitle(lot)),
-              onChange: (isChecked): void => {
-                props.onChoose(opportunity.id, isChecked);
-              },
+              onChange: (isChecked): void => props.onChoose(opportunity.id, isChecked),
             }
           : null
       }

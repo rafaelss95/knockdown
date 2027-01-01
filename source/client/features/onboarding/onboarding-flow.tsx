@@ -103,12 +103,7 @@ function StepCard(props: StepCardProps): ReactNode {
     <Wizard.Card
       actions={
         <>
-          <Button
-            look={ButtonLook.TEXT}
-            onClick={() => {
-              leave(groupLotsPath(props.group.id));
-            }}
-          >
+          <Button look={ButtonLook.TEXT} onClick={() => leave(groupLotsPath(props.group.id))}>
             {screenCopy.onboarding.skip}
           </Button>
           <Button onClick={advance} trailingIcon={ArrowRightIcon}>

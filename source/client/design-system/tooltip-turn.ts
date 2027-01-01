@@ -22,9 +22,7 @@ export class TooltipTurn {
   }
 
   closeSoon(): void {
-    this.#schedule(() => {
-      this.close();
-    }, CLOSE_DELAY_IN_MILLISECONDS);
+    this.#schedule(() => this.close(), CLOSE_DELAY_IN_MILLISECONDS);
   }
 
   keep(): void {
@@ -54,9 +52,7 @@ export class TooltipTurn {
       this.open();
       return;
     }
-    this.#schedule(() => {
-      this.open();
-    }, OPEN_DELAY_IN_MILLISECONDS);
+    this.#schedule(() => this.open(), OPEN_DELAY_IN_MILLISECONDS);
   }
 
   #schedule(work: () => void, delayInMilliseconds: number): void {

@@ -34,9 +34,7 @@ function LoadingPhoto({ photo }: LoadingPhotoProps): ReactNode {
         alt={photo.alt}
         className="photo-image"
         loading={photo.isLazy === true ? 'lazy' : undefined}
-        onError={() => {
-          photo.onError();
-        }}
+        onError={() => photo.onError()}
         onLoad={handleLoad}
         ref={image}
         referrerPolicy="no-referrer"

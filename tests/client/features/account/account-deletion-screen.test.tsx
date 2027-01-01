@@ -28,9 +28,7 @@ test('deletes the account of a partner, keeps the marked name, and signs out', a
   const confirm = await screen.findByRole('alertdialog', { name: copy.account.deleteAccount });
   expect(within(confirm).getByText(screenCopy.accountDeletion.confirm)).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
-  await waitFor(() => {
-    expect(leaveFor).toHaveBeenCalledWith(signOutPath());
-  });
+  await waitFor(() => expect(leaveFor).toHaveBeenCalledWith(signOutPath()));
   await expect(ports.people.find(partner.id)).resolves.toMatchObject({
     displayName: deletedPersonText(partner.displayName),
   });

@@ -20,11 +20,11 @@ test.each([
   const started = [...worker.requests];
   expect(started).toContain('GET /api/groups');
   openApplication(`${path}${search}`);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(screen.getByRole('main', { hidden: true })).toHaveTextContent(
       new RegExp(`${address}|${neighborhood}`, 'u'),
-    );
-  });
+    ),
+  );
   await worker.answered();
   for (const request of started) {
     expect(worker.requests.filter((each) => each === request)).toHaveLength(1);

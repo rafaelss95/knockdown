@@ -6,8 +6,6 @@ export function reportedErrors(): ReadonlyArray<unknown> {
     errors.push(event.error);
   };
   addEventListener('error', keep);
-  onTestFinished(() => {
-    removeEventListener('error', keep);
-  });
+  onTestFinished(() => removeEventListener('error', keep));
   return errors;
 }

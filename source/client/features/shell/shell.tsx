@@ -205,12 +205,7 @@ function GroupSelector(): ReactNode {
   return (
     <Suspense
       fallback={
-        <PendingSelectorTrigger
-          label={current.name}
-          onPress={() => {
-            setIsOpenAtStart(true);
-          }}
-        />
+        <PendingSelectorTrigger label={current.name} onPress={() => setIsOpenAtStart(true)} />
       }
     >
       <GroupMenu currentId={groupId} isOpenAtStart={isOpenAtStart} />
@@ -228,9 +223,7 @@ function ShellAccount(): ReactNode {
         <PendingAvatarTrigger
           avatarText={person == null ? '' : initialsOf(person.displayName)}
           label={person?.displayName ?? copy.account.accessIdentity}
-          onPress={() => {
-            setIsOpenAtStart(true);
-          }}
+          onPress={() => setIsOpenAtStart(true)}
         />
       }
     >
@@ -245,9 +238,7 @@ function ThemeToggle(): ReactNode {
     <IconButton
       icon={isDarkShown(theme) ? SunIcon : MoonIcon}
       label={copy.theme.title}
-      onClick={() => {
-        chooseTheme(toggledTheme(theme));
-      }}
+      onClick={() => chooseTheme(toggledTheme(theme))}
       shape={IconButtonShape.SQUARE}
       tooltip={copy.theme.title}
     />

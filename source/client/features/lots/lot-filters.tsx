@@ -41,9 +41,7 @@ const SOON_DAY_COUNT = 7;
 export function FilterBar(props: FilterBarProps): ReactNode {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const go = (filter: ListFilter): void => {
-    navigate(props.listPath(listQuery(filter)));
-  };
+  const go = (filter: ListFilter): void => navigate(props.listPath(listQuery(filter)));
   const filterCount = filterChips(props.filter).length;
   return (
     <Stack
@@ -62,9 +60,7 @@ export function FilterBar(props: FilterBarProps): ReactNode {
           isActive={filterCount > 0}
           isExpanded={isOpen}
           label={filterCountText(filterCount)}
-          onClick={() => {
-            setIsOpen(true);
-          }}
+          onClick={() => setIsOpen(true)}
         >
           {screenCopy.filter.title}
         </ChipButton>
@@ -120,9 +116,7 @@ function QuickFilters({ filter, onChange }: QuickFiltersProps): ReactNode {
         label={screenCopy.verdict.title}
         look={SelectLook.CHIP}
         name={ListQueryName.VERDICT}
-        onChange={(values) => {
-          onChange({ ...filter, verdicts: chosenAll(verdicts, values) });
-        }}
+        onChange={(values) => onChange({ ...filter, verdicts: chosenAll(verdicts, values) })}
         options={verdictOptions}
         summary={() => screenCopy.verdict.title}
         values={filter.verdicts}
@@ -133,9 +127,7 @@ function QuickFilters({ filter, onChange }: QuickFiltersProps): ReactNode {
         label={copy.funnel.stage}
         look={SelectLook.CHIP}
         name={ListQueryName.COLUMN}
-        onChange={(values) => {
-          onChange({ ...filter, columns: chosenAll(funnelColumns, values) });
-        }}
+        onChange={(values) => onChange({ ...filter, columns: chosenAll(funnelColumns, values) })}
         options={columnOptions}
         summary={() => copy.funnel.stage}
         values={filter.columns}
@@ -146,9 +138,7 @@ function QuickFilters({ filter, onChange }: QuickFiltersProps): ReactNode {
         label={copy.common.status}
         look={SelectLook.CHIP}
         name={ListQueryName.STATUS}
-        onChange={(values) => {
-          onChange({ ...filter, statuses: chosenStatuses(values) });
-        }}
+        onChange={(values) => onChange({ ...filter, statuses: chosenStatuses(values) })}
         options={standingOptions}
         summary={() => copy.common.status}
         values={filter.statuses}
@@ -164,9 +154,9 @@ function SoonFilter({ filter, onChange }: QuickFiltersProps): ReactNode {
       isActive={filter.auctionDayCount != null}
       label={auctionSoonText(SOON_DAY_COUNT)}
       look={SelectLook.CHIP}
-      onChange={(value) => {
-        onChange({ ...filter, auctionDayCount: value === ANY_VALUE ? null : SOON_DAY_COUNT });
-      }}
+      onChange={(value) =>
+        onChange({ ...filter, auctionDayCount: value === ANY_VALUE ? null : SOON_DAY_COUNT })
+      }
       options={[
         { label: screenCopy.filter.anyChoice, value: ANY_VALUE },
         { label: auctionSoonText(SOON_DAY_COUNT), value: String(SOON_DAY_COUNT) },
@@ -191,9 +181,7 @@ function FilterSheet(props: FilterSheetProps): ReactNode {
       <FilterForm
         filter={props.filter}
         listPath={props.listPath}
-        onDone={() => {
-          props.onOpenChange(false);
-        }}
+        onDone={() => props.onOpenChange(false)}
         places={props.places}
         ranges={props.ranges}
       />

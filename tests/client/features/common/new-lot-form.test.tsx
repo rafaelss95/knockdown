@@ -67,9 +67,9 @@ test('adds a lot by hand and opens it', async () => {
     screen.findByRole('heading', { level: 1, name: startingWith(`${landLabel} · `) }),
   ).resolves.toBeVisible();
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
-  await waitFor(() => {
-    expect(location.pathname).toBe(`/opportunities/${required(opportunity?.id)}`);
-  });
+  await waitFor(() =>
+    expect(location.pathname).toBe(`/opportunities/${required(opportunity?.id)}`),
+  );
   expect(opportunity?.lot.priceInCents).toBe(PRICE_IN_CENTS);
   expect(opportunity?.lot.link).toBe('');
   expect(opportunity?.lot.address).toBe(addressWithPostalCode(`${FOUND_STREET}, 9`, '49000-000'));
@@ -168,16 +168,16 @@ test('fills the address from the postal code and locks what it brought', async (
   type(screenCopy.address.neighborhood, 'Siqueira Campos');
   type(screenCopy.address.postalCode, '4900');
   type(screenCopy.address.postalCode, '49000-000');
-  await waitFor(() => {
-    expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(FOUND_STREET);
-  });
+  await waitFor(() =>
+    expect(screen.getByLabelText(screenCopy.address.street)).toHaveValue(FOUND_STREET),
+  );
   expect(screen.getByLabelText(screenCopy.address.street)).toBeDisabled();
   expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue('');
   expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeEnabled();
   expect(screen.getByLabelText(screenCopy.address.state)).toHaveTextContent(stateNameOf('TO'));
-  await waitFor(() => {
-    expect(screen.getByLabelText(screenCopy.address.city)).toHaveTextContent(FOUND_CITY);
-  });
+  await waitFor(() =>
+    expect(screen.getByLabelText(screenCopy.address.city)).toHaveTextContent(FOUND_CITY),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   type(screenCopy.address.neighborhood, 'Centro');
   type(screenCopy.address.number, '9');
@@ -211,13 +211,11 @@ test('clears the city and the neighborhood when the state changes and unlocks on
   });
   await openManualEntry(`/groups/${groupId}?new-lot`);
   type(screenCopy.address.postalCode, '49000000');
-  await waitFor(() => {
-    expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeDisabled();
-  });
+  await waitFor(() =>
+    expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeDisabled(),
+  );
   type(screenCopy.address.postalCode, '4900000');
-  await waitFor(() => {
-    expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeEnabled();
-  });
+  await waitFor(() => expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeEnabled());
   expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue('Centro');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('PI'));
   expect(screen.getByLabelText(screenCopy.address.neighborhood)).toHaveValue('');

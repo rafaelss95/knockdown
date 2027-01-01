@@ -56,17 +56,13 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   fireEvent.keyDown(document, { key: 'Enter' });
   expect(within(viewer).getByText(captionOf('kitchen'))).toBeVisible();
   fireEvent.error(within(viewer).getByAltText(altOf('kitchen')));
-  await waitFor(() => {
-    expect(within(viewer).getByText(captionOf('bedroom'))).toBeVisible();
-  });
+  await waitFor(() => expect(within(viewer).getByText(captionOf('bedroom'))).toBeVisible());
   expect(within(viewer).getAllByText('2 / 2').length).toBeGreaterThan(0);
   expect(
     within(viewer).getByRole('link', { name: containing(copy.lot.openOriginal) }),
   ).toHaveAttribute('href', 'https://example.test/lote');
   fireEvent.keyDown(viewer, { key: 'Escape' });
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(screen.getByRole('button', { name: openPhotosText(photos.length - 1) })).toBeVisible();
 });
 
@@ -86,9 +82,7 @@ test('shows one photo without arrows and nothing when every photo fails', async 
   expect(within(viewer).queryByRole('button', { name: screenCopy.photo.next })).toBeNull();
   expect(within(viewer).queryByRole('link')).toBeNull();
   fireEvent.error(within(viewer).getByAltText(altOf('living-room')));
-  await waitFor(() => {
-    expect(view.container).toBeEmptyDOMElement();
-  });
+  await waitFor(() => expect(view.container).toBeEmptyDOMElement());
 });
 
 test('adds the next photos while their addresses load and stops at the first that fails', () => {

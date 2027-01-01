@@ -17,9 +17,7 @@ export function Thumbnail(props: ThumbnailProps): ReactNode {
         alt={props.alt}
         isLazy
         look={PhotoLook.FILL}
-        onError={() => {
-          setIsBroken(true);
-        }}
+        onError={() => setIsBroken(true)}
         source={source}
         waitMark={props.waitMark}
       />

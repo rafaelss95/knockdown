@@ -23,14 +23,14 @@ export function matchRoute<T>(
 }
 
 function matchPattern(
-  pattern: ReadonlyArray<string>,
+  patternSegments: ReadonlyArray<string>,
   parts: ReadonlyArray<string>,
 ): Record<string, string> | null {
-  if (pattern.length !== parts.length) {
+  if (patternSegments.length !== parts.length) {
     return null;
   }
   const parameters: Record<string, string> = {};
-  for (const [index, segment] of pattern.entries()) {
+  for (const [index, segment] of patternSegments.entries()) {
     const part = parts[index] ?? '';
     if (segment.startsWith(':')) {
       const decoded = decodedSegment(part);

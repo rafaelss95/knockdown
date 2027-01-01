@@ -44,7 +44,7 @@ export function Select(props: SelectProps): ReactNode {
 
 export function MultipleSelect(props: MultipleSelectProps): ReactNode {
   const markEdited = useFormEdit();
-  const [draft, setDraft] = useState<ReadonlyArray<string> | null>(null);
+  const [draftValues, setDraftValues] = useState<ReadonlyArray<string> | null>(null);
   const [chosenValues, setChosenValues] = useState<ReadonlyArray<string>>(
     props.defaultValues ?? [],
   );
@@ -55,11 +55,11 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
       multiple
       name={props.name}
       onOpenChange={(isOpen) => {
-        if (isOpen || draft == null) {
+        if (isOpen || draftValues == null) {
           return;
         }
-        setDraft(null);
-        props.onChange?.(draft);
+        setDraftValues(null);
+        props.onChange?.(draftValues);
       }}
       onValueChange={(values) => {
         markEdited();
@@ -71,12 +71,12 @@ export function MultipleSelect(props: MultipleSelectProps): ReactNode {
           props.onChange?.(textsOf(values));
           return;
         }
-        setDraft(textsOf(values));
+        setDraftValues(textsOf(values));
       }}
-      value={draft ?? props.values ?? chosenValues}
+      value={draftValues ?? props.values ?? chosenValues}
     >
       <SelectTrigger
-        badge={props.badge?.(draft ?? props.values ?? []) ?? null}
+        badge={props.badge?.(draftValues ?? props.values ?? []) ?? null}
         id={props.id}
         isActive={props.isActive}
         label={props.label}

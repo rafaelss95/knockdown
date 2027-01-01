@@ -55,12 +55,12 @@ test('prints the dossier of a lot with every number and its evidence', async () 
   expect(panelSection(copy.lot.facts)).toHaveTextContent(screenCopy.filter.price);
   expect(panelSection(screenCopy.debt.title)).toHaveTextContent(screenCopy.debt.empty);
   expect(panelSection(copy.common.history)).toHaveTextContent('list.csv');
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(appBar()).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
       'href',
       `/groups/${groupId}`,
-    );
-  });
+    ),
+  );
   const checklist = panelSection(screenCopy.checklist.title);
   const [first] = within(checklist).getAllByRole('listitem');
   fireEvent.click(within(required(first)).getByRole('button'));
@@ -78,9 +78,7 @@ test('exports the dossier with the sections the person chose', async () => {
     within(dialog).getByRole('checkbox', { name: screenCopy.dossier.includeHistory }),
   );
   fireEvent.click(within(dialog).getByRole('button', { name: screenCopy.dossier.generatePdf }));
-  await waitFor(() => {
-    expect(print).toHaveBeenCalledWith();
-  });
+  await waitFor(() => expect(print).toHaveBeenCalledWith());
   expect(isPrinted(panelSection(copy.common.history))).toBe(false);
   expect(isPrinted(panelSection(screenCopy.cost.sheet))).toBe(true);
 });
@@ -114,13 +112,13 @@ test('simulates another group without changing the deal', async () => {
     shareModeLabel(ShareMode.TYPED),
   );
   fireEvent.click(screen.getByRole('button', { name: screenCopy.scenario.runSimulation }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       roleAround(
         screen.getByRole('heading', { name: screenCopy.scenario.simulationResult }),
         'region',
       ),
-    ).toHaveTextContent(groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL));
-  });
+    ).toHaveTextContent(groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL)),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

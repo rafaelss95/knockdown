@@ -86,7 +86,7 @@ test('the daily job counts the worthwhile lots and e-mails the summary to every 
       digest: {
         auctions: [{ opportunityId, startsOn: '2026-12-12', verdict: Verdict.WORTHWHILE }],
         belowTargetCount: 0,
-        worthwhile: [{ opportunityId }],
+        worthwhileLots: [{ opportunityId }],
       },
       groupName: SAMPLE_GROUP_NAME,
       recipients: ['owner@example.test'],
@@ -140,8 +140,12 @@ test('the daily job checks the CAIXA list of every state in the saved search', a
   };
   await runDailyJob({ ...ports, listProbe });
   expect(checked).toStrictEqual(['TO', 'PI']);
-  const feed = await ports.activities.feed(groupId, [ActivityKind.LIST_CHECKED], LIST_CHECK_COUNT);
-  expect(feed.map((activity) => activity.detail)).toStrictEqual([
+  const feedEntries = await ports.activities.feed(
+    groupId,
+    [ActivityKind.LIST_CHECKED],
+    LIST_CHECK_COUNT,
+  );
+  expect(feedEntries.map((activity) => activity.detail)).toStrictEqual([
     { httpStatus: OK_STATUS, isAvailable: 0, state: 'PI' },
     { httpStatus: OK_STATUS, isAvailable: 1, state: 'TO' },
   ]);

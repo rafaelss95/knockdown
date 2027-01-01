@@ -38,13 +38,12 @@ test('allows only the status changes of a real auction', () => {
   expect(canChangeProgressStatus(BidProgressStatus.PLANNED, BidProgressStatus.WON)).toBe(false);
 });
 
-test('alerts a bid above the group ceiling', () => {
+test('alerts a bid above the group ceiling', () =>
   expect({
     above: isAboveCeiling(CEILING_IN_CENTS + 1, CEILING_IN_CENTS),
     at: isAboveCeiling(CEILING_IN_CENTS, CEILING_IN_CENTS),
     unknown: isAboveCeiling(CEILING_IN_CENTS, null),
-  }).toStrictEqual({ above: true, at: false, unknown: false });
-});
+  }).toStrictEqual({ above: true, at: false, unknown: false }));
 
 test('accepts open bid terms and refuses a negative deposit or a stage below one', () => {
   expect(bidTermsProblems(openBidTerms())).toStrictEqual([]);

@@ -109,11 +109,11 @@ test('keeps a cache rule for each first file and none for a file that may be mis
     'index-1.css',
     'latin.woff2',
   ]);
-  const careless = await bundleProblems(
+  const carelessProblems = await bundleProblems(
     writeTree({ ...files, _headers: `${HEADERS}/assets/*\n  Cache-Control: immutable\n` }),
   );
-  expect(careless).toHaveLength(1);
-  const [wideRule] = careless;
+  expect(carelessProblems).toHaveLength(1);
+  const [wideRule] = carelessProblems;
   expect(wideRule).toMatch(/also a missing file/u);
   const crowded = await bundleProblems(
     writeTree({

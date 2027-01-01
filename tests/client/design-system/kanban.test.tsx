@@ -20,16 +20,14 @@ test('keeps a dragged card under the pointer while the cards have a place on the
   const card = roleAround(screen.getByText('first'), 'listitem');
   for (const left of [NEAR_IN_PIXELS, FAR_IN_PIXELS]) {
     rerender(<Lane left={left} />);
-    await waitFor(() => {
+    await waitFor(() =>
       expect(card.style.transform.replace('translateX', 'translate')).toContain(
         `translate(${String(left)}px)`,
-      );
-    });
+      ),
+    );
   }
   rerender(<Lane left={null} />);
-  await waitFor(() => {
-    expect(card.style.transform).not.toContain('translate');
-  });
+  await waitFor(() => expect(card.style.transform).not.toContain('translate'));
 });
 
 function placeOf(this: Element): DOMRect {

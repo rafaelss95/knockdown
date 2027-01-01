@@ -106,9 +106,7 @@ export async function openDialog(
 }
 
 export async function loadedDialog(dialog: HTMLElement): Promise<HTMLElement> {
-  await waitFor(() => {
-    expect(hasPart(dialog, 'skeleton')).toBe(false);
-  });
+  await waitFor(() => expect(hasPart(dialog, 'skeleton')).toBe(false));
   return dialog;
 }
 
@@ -125,9 +123,9 @@ export async function shownDialog(): Promise<HTMLElement> {
 
 export async function keepEditing(ask: HTMLElement): Promise<void> {
   fireEvent.click(within(ask).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.common.discardTitle })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: copy.common.discardTitle })).toBeNull(),
+  );
 }
 
 export function pointAt(column: string): void {
@@ -168,7 +166,7 @@ export function shownToast(): Promise<HTMLElement> {
 
 export async function shownTooltip(trigger: Element, text: string): Promise<void> {
   fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
-  await waitFor(() => {
-    expect(screen.getAllByText(text).map((element) => element.className)).toContain('tooltip');
-  });
+  await waitFor(() =>
+    expect(screen.getAllByText(text).map((element) => element.className)).toContain('tooltip'),
+  );
 }

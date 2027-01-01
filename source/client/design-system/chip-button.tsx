@@ -9,9 +9,7 @@ export function ChipButton(props: ChipButtonProps): ReactNode {
       aria-label={props.label}
       className="filter-button"
       data-state={props.isActive ? 'active' : undefined}
-      onClick={() => {
-        props.onClick();
-      }}
+      onClick={() => props.onClick()}
       type="button"
     >
       {props.children}

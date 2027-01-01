@@ -74,9 +74,9 @@ function useControlledRoute(router: WindowRouter | null, options: WindowOpenOpti
   const [isAsked, setIsAsked] = useState(false);
   const register = router?.register;
   useEffect(() => register?.(route), [register, route]);
-  const changeOpen = useLatestCallback((isNowOpen: boolean): void => {
-    options.onOpenChange?.(isNowOpen);
-  });
+  const changeOpen = useLatestCallback((isNowOpen: boolean): void =>
+    options.onOpenChange?.(isNowOpen),
+  );
   useEffect(() => {
     if (router == null || isOpen == null) {
       return;

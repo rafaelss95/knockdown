@@ -30,14 +30,13 @@ function terms(overrides: Partial<SaleTerms> = {}): SaleTerms {
   };
 }
 
-test('starts with nothing confirmed and the occupancy not declared', () => {
+test('starts with nothing confirmed and the occupancy not declared', () =>
   expect(emptySaleTerms()).toMatchObject({
     fgtsAcceptance: Acceptance.PENDING,
     financingAcceptance: Acceptance.PENDING,
     occupancy: Occupancy.UNKNOWN,
     stages: [],
-  });
-});
+  }));
 
 test('asks for a source before accepting financing and checks the stages', () => {
   expect(saleTermsProblems(terms())).toStrictEqual([]);

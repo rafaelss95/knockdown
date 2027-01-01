@@ -83,9 +83,9 @@ test('records a value of the lot with its evidence and keeps its history', async
   typeInto(within(price).getByLabelText(copy.lot.source), PRICE_SOURCE);
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   await saveFact(price);
-  await waitFor(() => {
-    expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent('R$ 95.000,00');
-  });
+  await waitFor(() =>
+    expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent('R$ 95.000,00'),
+  );
   expect(factRow(lotFieldLabel(LotField.PRICE))).toHaveTextContent(
     `${evidenceLabel(EvidenceClass.CONFIRMED)} · ${PRICE_SOURCE}`,
   );
@@ -108,11 +108,11 @@ test('records whether the building of a lot has an elevator', async () => {
   );
   typeInto(within(elevator).getByLabelText(copy.lot.source), fakeSource());
   await saveFact(elevator);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(factRow(lotFieldLabel(LotField.ELEVATOR))).toHaveTextContent(
       screenCopy.decision.answerFor,
-    );
-  });
+    ),
+  );
   const elevatorAbsent = await openFact(lotFieldLabel(LotField.ELEVATOR));
   await chooseOption(
     within(elevatorAbsent).getByLabelText(copy.common.value),
@@ -120,11 +120,11 @@ test('records whether the building of a lot has an elevator', async () => {
   );
   typeInto(within(elevatorAbsent).getByLabelText(copy.lot.source), fakeSource());
   await saveFact(elevatorAbsent);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(factRow(lotFieldLabel(LotField.ELEVATOR))).toHaveTextContent(
       screenCopy.decision.answerAgainst,
-    );
-  });
+    ),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -141,11 +141,11 @@ test('records the sale type of a lot', async () => {
   );
   typeInto(within(saleType).getByLabelText(copy.lot.source), fakeSource());
   await saveFact(saleType);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(factRow(lotFieldLabel(LotField.SALE_TYPE))).toHaveTextContent(
       saleTypeLabel(SaleType.DIRECT_SALE),
-    );
-  });
+    ),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -159,11 +159,11 @@ test('records the floor of a lot', async () => {
   );
   typeInto(within(floor).getByLabelText(copy.lot.source), fakeSource());
   await saveFact(floor);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(factRow(lotFieldLabel(LotField.FLOOR))).toHaveTextContent(
       screenCopy.property.groundFloor,
-    );
-  });
+    ),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -179,9 +179,7 @@ test('records the bathrooms of a lot', async () => {
   );
   typeInto(within(bathrooms).getByLabelText(copy.lot.source), fakeSource());
   await saveFact(bathrooms);
-  await waitFor(() => {
-    expect(factRow(lotFieldLabel(LotField.BATHROOMS))).toHaveTextContent('2');
-  });
+  await waitFor(() => expect(factRow(lotFieldLabel(LotField.BATHROOMS))).toHaveTextContent('2'));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -204,11 +202,11 @@ test('saves the sale terms and lists their versions', async () => {
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(terms).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  await waitFor(() => {
+  await waitFor(() =>
     expect(panelSection(screenCopy.saleTerms.title)).toHaveTextContent(
       screenCopy.saleTerms.history,
-    );
-  });
+    ),
+  );
   expect(panelSection(screenCopy.saleTerms.title)).toHaveTextContent(AUCTIONEER);
   expect(
     screen.getByText(
@@ -234,13 +232,13 @@ test('saves the links of the documents and answers the checklist', async () => {
     'https://example.test/edital.pdf',
   );
   fireEvent.click(within(documents).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       within(panelSection(copy.common.documents)).getByRole('link', {
         name: screenCopy.reading.noticeLink,
       }),
-    ).toHaveAttribute('href', 'https://example.test/edital.pdf');
-  });
+    ).toHaveAttribute('href', 'https://example.test/edital.pdf'),
+  );
   const checklist = panelSection(screenCopy.checklist.title);
   const [first] = within(checklist).getAllByRole('listitem');
   const trigger = within(required(first)).getByRole('button');
@@ -289,9 +287,7 @@ test('sums up the property and sends each pending item to the check tab', async 
   await expect(
     screen.findByRole('heading', { level: 2, name: copy.lot.facts }),
   ).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(scroll).toHaveBeenCalledTimes(PENDING_ITEM_COUNT);
-  });
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(PENDING_ITEM_COUNT));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 

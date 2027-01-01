@@ -20,9 +20,7 @@ export function SuggestionField(props: SuggestionFieldProps): ReactNode {
         filter={isSuggested}
         items={suggestions}
         limit={6}
-        onValueChange={(next) => {
-          props.onChange(next);
-        }}
+        onValueChange={(next) => props.onChange(next)}
         openOnInputClick
         value={props.value}
       >

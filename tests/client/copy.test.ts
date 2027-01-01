@@ -54,9 +54,8 @@ test('keeps each subject in one of the two copy objects', () => {
   expect(shared).toStrictEqual([]);
 });
 
-test('names an operation in every title and leaves the question to the text', () => {
-  expect(copyTexts().filter((entry) => isQuestionTitle(entry))).toStrictEqual([]);
-});
+test('names an operation in every title and leaves the question to the text', () =>
+  expect(copyTexts().filter((entry) => isQuestionTitle(entry))).toStrictEqual([]));
 
 test('uses every text of the copy somewhere in the app', () => {
   const text = clientText();

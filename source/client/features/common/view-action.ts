@@ -17,10 +17,7 @@ export function useViewAction<T>(show: (view: T) => void): ViewAction<T> {
       setIsSaving(false);
     }
   };
-  const run = (call: () => Promise<T>): Promise<boolean> =>
-    attempt(async () => {
-      show(await call());
-    });
+  const run = (call: () => Promise<T>): Promise<boolean> => attempt(async () => show(await call()));
   return { attempt, isSaving: () => isSaving, problems: () => problems, run };
 }
 

@@ -57,16 +57,12 @@ test('imports the CAIXA list in parts and shows what changed', async () => {
     expect.stringMatching(/\/import\/finish$/u),
     expect.stringMatching(/\/settle$/u),
   ]);
-  await waitFor(() => {
-    expect(document.body).toHaveTextContent('list-to.csv');
-  });
+  await waitFor(() => expect(document.body).toHaveTextContent('list-to.csv'));
   expect(screen.queryByRole('progressbar')).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(screen.queryByRole('button', { name: copy.action.close })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: copy.action.close }));
-  await waitFor(() => {
-    expect(screen.queryByLabelText(copy.import.file)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByLabelText(copy.import.file)).toBeNull());
 });
 
 test('keeps the sent file and downloads it from the history of imports', async () => {
@@ -93,9 +89,9 @@ test('closes the CSV upload with the cancel button and no close button', async (
   const dialog = screen.getByRole('dialog', { name: startingWith(copy.import.sendCsv) });
   expect(within(dialog).queryByRole('button', { name: copy.action.close })).toBeNull();
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: startingWith(copy.import.sendCsv) })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: startingWith(copy.import.sendCsv) })).toBeNull(),
+  );
 });
 
 test('names the expected headings when the file is not a CAIXA list', async () => {
@@ -115,9 +111,9 @@ test('stops after four failed parts in a row and says what happened', async () =
     await vi.advanceTimersByTimeAsync(RETRY_WAIT_IN_MILLISECONDS);
   }
   vi.useRealTimers();
-  await waitFor(() => {
-    expect(screen.getByRole('alert')).toHaveTextContent(copy.import.stoppedTitle);
-  });
+  await waitFor(() =>
+    expect(screen.getByRole('alert')).toHaveTextContent(copy.import.stoppedTitle),
+  );
   expect(screen.getByRole('button', { name: copy.import.start })).not.toHaveAttribute(
     'aria-busy',
     'true',

@@ -51,12 +51,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
     <div className="photo-gallery">
       {probe}
       {viewer.isAwaiting ? <AddressHold /> : null}
-      <ZoomButton
-        label={labels.open(photos.length)}
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
+      <ZoomButton label={labels.open(photos.length)} onClick={() => setIsOpen(true)}>
         <ShownPhoto
           look={PhotoLook.COVER}
           onError={forget}
@@ -125,9 +120,7 @@ function useLoadedPhotos({ candidates, photos }: PhotoGalleryProps): LoadedPhoto
   const [isSearchOver, setIsSearchOver] = useState(false);
   const probed = isSearchOver ? null : (candidates[foundCount] ?? null);
   return {
-    forget: (source): void => {
-      setBrokenSources((current) => new Set([...current, source]));
-    },
+    forget: (source): void => setBrokenSources((current) => new Set([...current, source])),
     photos: [photos, candidates.slice(0, foundCount)]
       .flat()
       .filter((photo) => !brokenSources.has(photo.source)),
@@ -138,12 +131,8 @@ function useLoadedPhotos({ candidates, photos }: PhotoGalleryProps): LoadedPhoto
           data-part="photo-probe"
           hidden
           key={probed.source}
-          onError={() => {
-            setIsSearchOver(true);
-          }}
-          onLoad={() => {
-            setFoundCount((count) => count + 1);
-          }}
+          onError={() => setIsSearchOver(true)}
+          onLoad={() => setFoundCount((count) => count + 1)}
           referrerPolicy="no-referrer"
           src={probed.source}
         />
@@ -200,16 +189,12 @@ function useShownIndex(isOpen: boolean, photoCount: number, askedIndex: number |
       setShownIndex((current) => (photoCount + current + offset) % Math.max(photoCount, 1));
     };
     document.addEventListener('keydown', move, { capture: true });
-    return (): void => {
-      document.removeEventListener('keydown', move, { capture: true });
-    };
+    return (): void => document.removeEventListener('keydown', move, { capture: true });
   }, [isOpen, photoCount]);
   return {
     index,
     setShownIndex,
-    step: (offset): void => {
-      setShownIndex((photoCount + index + offset) % Math.max(photoCount, 1));
-    },
+    step: (offset): void => setShownIndex((photoCount + index + offset) % Math.max(photoCount, 1)),
   };
 }
 
@@ -219,9 +204,7 @@ function ShownPhoto(props: ShownPhotoProps): ReactNode {
     <Photo
       alt={alt}
       look={props.look}
-      onError={() => {
-        props.onError(source);
-      }}
+      onError={() => props.onError(source)}
       source={source}
       waitMark={props.waitMark}
     />
@@ -253,9 +236,7 @@ function PhotoSteps(props: PhotoStepsProps): ReactNode {
         <IconButton
           icon={ArrowLeftIcon}
           label={props.labels.previous}
-          onClick={() => {
-            props.onStep(-1);
-          }}
+          onClick={() => props.onStep(-1)}
           shape={IconButtonShape.PILL}
         />
       </span>
@@ -263,9 +244,7 @@ function PhotoSteps(props: PhotoStepsProps): ReactNode {
         <IconButton
           icon={ArrowRightIcon}
           label={props.labels.next}
-          onClick={() => {
-            props.onStep(1);
-          }}
+          onClick={() => props.onStep(1)}
           shape={IconButtonShape.PILL}
         />
       </span>
@@ -309,9 +288,7 @@ function PhotoNumbers(props: PhotoNumbersProps): ReactNode {
           key={photo.source}
           label={props.labels.counter(photoIndex + 1, props.photos.length)}
           look={ButtonLook.SECONDARY}
-          onClick={() => {
-            props.onChoose(photoIndex);
-          }}
+          onClick={() => props.onChoose(photoIndex)}
         >
           {String(photoIndex + 1)}
         </Button>

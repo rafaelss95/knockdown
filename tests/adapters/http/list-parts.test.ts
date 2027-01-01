@@ -20,7 +20,7 @@ const UNCHANGED_COUNT = 2;
 function partBody(overrides: Readonly<Record<string, unknown>> = {}): string {
   return JSON.stringify({
     firstLineNumber: LATER_LINE_NUMBER,
-    head: ['header'],
+    headLines: ['header'],
     lines: ['row'],
     origin: ' list.csv ',
     ...overrides,
@@ -43,14 +43,13 @@ async function finishBody(overrides: Readonly<Record<string, unknown>> = {}): Pr
   return bodyOf(await jsonValue(new Request('http://localhost', { body, method: 'POST' })));
 }
 
-test('reads a part sent by the browser module', () => {
+test('reads a part sent by the browser module', () =>
   expect(listPartFrom(partBody())).toStrictEqual({
     firstLineNumber: LATER_LINE_NUMBER,
-    head: ['header'],
+    headLines: ['header'],
     lines: ['row'],
     origin: 'list.csv',
-  });
-});
+  }));
 
 test('refuses a part that the browser module would never send', () => {
   const bodies = [
@@ -60,8 +59,8 @@ test('refuses a part that the browser module would never send', () => {
     partBody({ firstLineNumber: 0 }),
     partBody({ firstLineNumber: 1.5 }),
     partBody({ firstLineNumber: '1' }),
-    partBody({ head: [] }),
-    partBody({ head: Array.from({ length: HEAD_LINE_COUNT + 1 }, () => 'line') }),
+    partBody({ headLines: [] }),
+    partBody({ headLines: Array.from({ length: HEAD_LINE_COUNT + 1 }, () => 'line') }),
     partBody({ lines: Array.from({ length: 201 }, () => 'line') }),
     partBody({ lines: ['a'.repeat(TOO_LONG_LINE_LENGTH)] }),
     partBody({ lines: [1] }),

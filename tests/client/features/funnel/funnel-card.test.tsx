@@ -38,9 +38,7 @@ test('renders only the dragged card while the pointer moves', async () => {
   await expect(screen.findByText(copy.import.dropHere)).resolves.toBeVisible();
   expect(renderedCards()).toStrictEqual([cardId(dragged)]);
   fireEvent.pointerCancel(document);
-  await waitFor(() => {
-    expect(screen.queryByText(copy.import.dropHere)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(copy.import.dropHere)).toBeNull());
   expect(renderedCards()).toStrictEqual([cardId(dragged)]);
 });
 
@@ -51,9 +49,7 @@ test('renders only the card whose menu opens and closes', async () => {
   fireEvent.click(handleOf(chosen));
   await expect(screen.findByRole('menu', { name: copy.action.moveTo })).resolves.toBeVisible();
   fireEvent.click(handleOf(chosen));
-  await waitFor(() => {
-    expect(screen.queryByRole('menu')).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   expect(renderedCards()).toStrictEqual([cardId(chosen)]);
 });
 
@@ -67,9 +63,9 @@ test('renders only the moved card while its move waits for the answer', async ()
   vi.mocked(lotPath).mockClear();
   fireEvent.click(handleOf(moved));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
-  await waitFor(() => {
-    expect(cardIn(FunnelColumn.IN_ANALYSIS)).toHaveAttribute('aria-busy', 'true');
-  });
+  await waitFor(() =>
+    expect(cardIn(FunnelColumn.IN_ANALYSIS)).toHaveAttribute('aria-busy', 'true'),
+  );
   expect(cardId(cardIn(FunnelColumn.IN_ANALYSIS))).toBe(cardId(moved));
   expect(renderedCards()).toStrictEqual([cardId(moved)]);
 });
@@ -80,9 +76,7 @@ test('renders only the moved card and what others changed when the board loads a
   await moveForOthers(worker, theirs, FunnelColumn.READY_TO_BID);
   vi.mocked(lotPath).mockClear();
   await moveToAnalysis(mine);
-  await waitFor(() => {
-    expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(theirs));
-  });
+  await waitFor(() => expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(theirs)));
   expect(renderedCards()).toStrictEqual([cardId(mine), cardId(theirs)]);
 });
 
@@ -92,9 +86,7 @@ test('shows a moved card where another member put it later', async () => {
   await moveToAnalysis(mine);
   await moveForOthers(worker, mine, FunnelColumn.READY_TO_BID);
   await moveToAnalysis(other);
-  await waitFor(() => {
-    expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(mine));
-  });
+  await waitFor(() => expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(mine)));
 });
 
 test('keeps a card in its new lane while its move waits and the board loads again', async () => {
@@ -103,9 +95,7 @@ test('keeps a card in its new lane while its move waits and the board loads agai
   await moveForOthers(worker, theirs, FunnelColumn.READY_TO_BID);
   const release = await heldMoveToAnalysis(waiting);
   await moveToAnalysis(answered);
-  await waitFor(() => {
-    expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(theirs));
-  });
+  await waitFor(() => expect(cardId(cardIn(FunnelColumn.READY_TO_BID))).toBe(cardId(theirs)));
   expect(laneOf(waiting)).toBe(FunnelColumn.IN_ANALYSIS);
   release();
   const waitingTitle = cardTitle(waiting);
@@ -123,9 +113,7 @@ test('puts a refused move back where the last loaded board has the card', async 
   await moveToAnalysis(answered);
   expect(laneOf(refused)).toBe(FunnelColumn.IN_ANALYSIS);
   release();
-  await waitFor(() => {
-    expect(laneOf(refused)).toBe(FunnelColumn.READY_TO_BID);
-  });
+  await waitFor(() => expect(laneOf(refused)).toBe(FunnelColumn.READY_TO_BID));
 });
 
 test('keeps the waiting move of a card while its other move is refused', async () => {
@@ -140,13 +128,9 @@ test('keeps the waiting move of a card while its other move is refused', async (
   expect(laneOf(moved)).toBe(FunnelColumn.READY_TO_BID);
   await chooseLane(moved, copy.funnel.laneAnalysis);
   refusals.pop()?.();
-  await waitFor(() => {
-    expect(laneOf(moved)).toBe(FunnelColumn.READY_TO_BID);
-  });
+  await waitFor(() => expect(laneOf(moved)).toBe(FunnelColumn.READY_TO_BID));
   refusals.pop()?.();
-  await waitFor(() => {
-    expect(laneOf(moved)).toBe(FunnelColumn.DISCOVERED);
-  });
+  await waitFor(() => expect(laneOf(moved)).toBe(FunnelColumn.DISCOVERED));
 });
 
 test('puts a refused move back in the lane of the move before it', async () => {
@@ -173,12 +157,8 @@ test('stops offering a lane once the dragged card leaves the board', async () =>
     opportunityIds: [cardId(dragged)],
   });
   release();
-  await waitFor(() => {
-    expect(shownCard(dragged)).toBeUndefined();
-  });
-  await waitFor(() => {
-    expect(screen.queryByText(copy.import.dropHere)).toBeNull();
-  });
+  await waitFor(() => expect(shownCard(dragged)).toBeUndefined());
+  await waitFor(() => expect(screen.queryByText(copy.import.dropHere)).toBeNull());
 });
 
 async function heldMoveToAnalysis(card: HTMLElement | undefined): Promise<() => void> {
@@ -195,9 +175,9 @@ function heldRefusalsOf(card: HTMLElement | undefined): (() => void)[] {
       return workerFetch(input, options);
     }
     const refusal = Promise.withResolvers<Response>();
-    refusals.push(() => {
-      refusal.resolve(Response.json({ problems: [] }, { status: REFUSED_STATUS }));
-    });
+    refusals.push(() =>
+      refusal.resolve(Response.json({ problems: [] }, { status: REFUSED_STATUS })),
+    );
     return refusal.promise;
   });
   return refusals;

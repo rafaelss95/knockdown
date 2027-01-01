@@ -203,9 +203,7 @@ test('saves the group assumptions on the members page and keeps the minus sign o
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  await waitFor(() => {
-    expect(panelSection(screenCopy.assumption.title)).toHaveTextContent('20,00');
-  });
+  await waitFor(() => expect(panelSection(screenCopy.assumption.title)).toHaveTextContent('20,00'));
   const saved = await openDialog(
     panelSection(screenCopy.assumption.title),
     screenCopy.assumption.edit,
@@ -287,9 +285,7 @@ test('warns that the verdicts use the system defaults until the group sets its t
   await expect(within(dialog).findByRole('alert')).resolves.toBeVisible();
   fireEvent.change(target, { target: { value: '20' } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(screen.queryByText(PAUSED_NOTICE)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(PAUSED_NOTICE)).toBeNull());
   const chip = await screen.findByRole('button', { name: groupTargetChipText('20,00%') });
   fireEvent.click(chip);
   const edit = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.target }));

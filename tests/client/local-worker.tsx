@@ -40,9 +40,7 @@ export function holdCalls(isHeld: (path: string, options?: RequestInit) => boole
     }
     return workerFetch(path, options);
   });
-  return () => {
-    gate.resolve(null);
-  };
+  return () => gate.resolve(null);
 }
 
 export function appBar(): HTMLElement {

@@ -96,7 +96,7 @@ test('brings back a card the verdict discarded once it stops losing money', () =
   });
 });
 
-test('lists the columns in funnel order', () => {
+test('lists the columns in funnel order', () =>
   expect(funnelColumns).toStrictEqual([
     FunnelColumn.DISCOVERED,
     FunnelColumn.IN_ANALYSIS,
@@ -105,10 +105,9 @@ test('lists the columns in funnel order', () => {
     FunnelColumn.BID_PLACED,
     FunnelColumn.WON,
     FunnelColumn.DISCARDED,
-  ]);
-});
+  ]));
 
-test('moves a card forward when the entry rule of the next column passes', () => {
+test('moves a card forward when the entry rule of the next column passes', () =>
   expect({
     approved: automaticMove(FunnelColumn.DISCOVERED, ready),
     bidPlaced: automaticMove(FunnelColumn.READY_TO_BID, {
@@ -132,10 +131,9 @@ test('moves a card forward when the entry rule of the next column passes', () =>
     documents: { reason: MoveReason.DOCUMENTS_RECORDED, to: FunnelColumn.DILIGENCE },
     readyForBid: { reason: MoveReason.READY_FOR_BID, to: FunnelColumn.READY_TO_BID },
     rejected: { reason: MoveReason.TRIAGE_REJECTED, to: FunnelColumn.DISCARDED },
-  });
-});
+  }));
 
-test('keeps a card in place while its next rule fails', () => {
+test('keeps a card in place while its next rule fails', () =>
   expect(
     [
       automaticMove(FunnelColumn.DISCOVERED, quiet),
@@ -149,8 +147,7 @@ test('keeps a card in place while its next rule fails', () => {
       automaticMove(FunnelColumn.WON, ready),
       automaticMove(FunnelColumn.DISCARDED, ready),
     ].every((move) => move == null),
-  ).toBe(true);
-});
+  ).toBe(true));
 
 test('settles a card through every rule that passes', () => {
   expect(
@@ -173,7 +170,7 @@ test('settles a card through every rule that passes', () => {
   });
 });
 
-test('asks for a reason to move back or to discard', () => {
+test('asks for a reason to move back or to discard', () =>
   expect({
     back: manualMoveProblem(FunnelColumn.DILIGENCE, FunnelColumn.IN_ANALYSIS, ' '),
     backWithReason: manualMoveProblem(
@@ -192,8 +189,7 @@ test('asks for a reason to move back or to discard', () => {
     forward: null,
     restore: ManualMoveProblem.REASON_REQUIRED,
     same: ManualMoveProblem.SAME_COLUMN,
-  });
-});
+  }));
 
 test('holds a card after a move back or out and reads a column from its name', () => {
   expect([

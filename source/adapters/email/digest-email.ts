@@ -8,7 +8,7 @@ const BASIS_POINTS_PER_PERCENT = 100;
 const FRACTION_DIGIT_COUNT = 2;
 
 export function digestSubject(groupName: string, digest: Digest): string {
-  const count = digest.worthwhile.length;
+  const count = digest.worthwhileLots.length;
   const lots = count === 1 ? '1 lote vale a pena' : `${String(count)} lotes valem a pena`;
   return `Knockdown · ${groupName}: ${lots}`;
 }
@@ -27,9 +27,9 @@ export function digestText(digest: Digest, applicationUrl: string): string {
       ? 'sem valor'
       : `${percentFormat.format(basisPoints / BASIS_POINTS_PER_PERCENT)}%`;
   const lines = ['Resumo de hoje, pelas premissas do grupo.', ''];
-  if (digest.worthwhile.length > 0) {
+  if (digest.worthwhileLots.length > 0) {
     lines.push('Valem a pena:');
-    for (const lot of digest.worthwhile.slice(0, LISTED_LOT_COUNT)) {
+    for (const lot of digest.worthwhileLots.slice(0, LISTED_LOT_COUNT)) {
       lines.push(
         `- ${lot.address}${lot.city == null ? '' : `, ${lot.city}`}: retorno de ${percent(lot.returnOnTotalCostInBasisPoints)} no lance de ${money(lot.bidInCents)}, lance máximo para a meta ${money(lot.maximumBidInCents)}${lot.laterStageNumber == null ? '' : ` (só na praça ${String(lot.laterStageNumber)})`}`,
         `  ${applicationUrl}/opportunities/${lot.opportunityId}`,

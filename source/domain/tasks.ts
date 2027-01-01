@@ -111,8 +111,8 @@ function lighterTasks(facts: TaskFacts): Task[] {
 }
 
 export function taskEffects(task: Task): TaskEffect[] {
-  const readiness = task.isCritical ? [TaskEffect.READY_TO_BID] : [];
-  return [readiness, effectsByKind[task.kind]].flat();
+  const readinessEffects = task.isCritical ? [TaskEffect.READY_TO_BID] : [];
+  return [readinessEffects, effectsByKind[task.kind]].flat();
 }
 
 export function criticalTaskCount(tasks: ReadonlyArray<Task>): number {

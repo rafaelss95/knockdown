@@ -79,19 +79,17 @@ test('drags a card forward to the column under the pointer', async () => {
   fireEvent.pointerUp(document);
   fireEvent.click(handle);
   expect(screen.queryByRole('menu')).toBeNull();
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       within(columnNamed(copy.funnel.laneTriage)).queryByRole('link', {
         name: containing(SAMPLE_ADDRESS),
       }),
-    ).toBeNull();
-  });
+    ).toBeNull(),
+  );
   await expect(
     screen.findByText(movedText(CARD_TITLE, FunnelColumn.IN_ANALYSIS)),
   ).resolves.toBeDefined();
-  await waitFor(() => {
-    expect(screen.queryByText(copy.import.dropHere)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(copy.import.dropHere)).toBeNull());
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -101,19 +99,15 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   pointAt('discovered');
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(document, { clientX: FAR_IN_PIXELS, clientY: NEAR_IN_PIXELS });
-  await waitFor(() => {
-    expect(card).toHaveAttribute('data-dragging', 'true');
-  });
+  await waitFor(() => expect(card).toHaveAttribute('data-dragging', 'true'));
   expect(partAround(card, 'board')).toHaveAttribute('data-dragging', 'true');
-  await waitFor(() => {
-    expect(card.style.transform).toContain(`translateX(${String(FAR_IN_PIXELS)}px)`);
-  });
+  await waitFor(() =>
+    expect(card.style.transform).toContain(`translateX(${String(FAR_IN_PIXELS)}px)`),
+  );
   expect(screen.queryByText(copy.import.dropHere)).toBeNull();
   fireEvent.pointerUp(document);
   expect(card).not.toHaveAttribute('data-dragging');
-  await waitFor(() => {
-    expect(card.style.transform).not.toContain('translateX');
-  });
+  await waitFor(() => expect(card.style.transform).not.toContain('translateX'));
   expect(
     within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
       name: containing(SAMPLE_ADDRESS),
@@ -122,9 +116,7 @@ test('lifts the dragged card under the pointer and springs it back when it stays
   fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 });
   fireEvent.pointerMove(document, { clientX: FAR_IN_PIXELS, clientY: 0 });
   fireEvent.pointerCancel(document);
-  await waitFor(() => {
-    expect(card.style.transform).not.toContain('translateX');
-  });
+  await waitFor(() => expect(card.style.transform).not.toContain('translateX'));
 });
 
 test('asks why before a card is discarded and lists it with the discarded lots', async () => {
@@ -157,11 +149,11 @@ test('asks why before a card is discarded and lists it with the discarded lots',
   ).toBeVisible();
   expect(within(discardedCard).getByTestId('thumbnail')).toBeInTheDocument();
   const [owner] = people;
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(sheet).getByRole('listitem')).toHaveTextContent(
       discardedByText(required(owner?.displayName), DISCARD_REASON),
-    );
-  });
+    ),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -178,11 +170,11 @@ test('groups analysis and diligence in one lane and names the stage of each card
   expect(columnCount(copy.funnel.laneAnalysis)).toBe('0');
   fireEvent.click(handle);
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       partWithText(columnNamed(copy.funnel.laneAnalysis), 'badge', copy.funnel.laneAnalysis),
-    ).toBeVisible();
-  });
+    ).toBeVisible(),
+  );
   expect(columnCount(copy.funnel.laneAnalysis)).toBe('1');
   expect(screen.getByRole('button', { name: discardedCountText(0) })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: discardedCountText(0) }));
@@ -202,9 +194,7 @@ test('moves a card without dragging and puts it back when the move fails', async
   ).toBeNull();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(handle);
-  await waitFor(() => {
-    expect(screen.queryByRole('menu')).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   const dialog = await discardDialog(handle);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
@@ -214,13 +204,13 @@ test('moves a card without dragging and puts it back when the move fails', async
   );
   fireEvent.click(handle);
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       within(columnNamed(copy.funnel.laneTriage)).getByRole('link', {
         name: containing(SAMPLE_ADDRESS),
       }),
-    ).toBeVisible();
-  });
+    ).toBeVisible(),
+  );
   await expect(shownToast()).resolves.toBeVisible();
   expect(partsIn(document.body, 'toast')).toHaveLength(1);
 });

@@ -67,23 +67,23 @@ test('records a debt the buyer pays and removes it', async () => {
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   typeInto(within(dialog).getByLabelText(screenCopy.debt.year), '2025');
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(panelSection(screenCopy.debt.title)).toHaveTextContent(
       `${screenCopy.debt.buyerTitle}: R$ 1.000,00`,
-    );
-  });
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: screenCopy.debt.add })).toBeNull();
-  });
+    ),
+  );
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: screenCopy.debt.add })).toBeNull(),
+  );
   expect(panelSection(screenCopy.debt.title)).toHaveTextContent(
     `${screenCopy.debt.likelihood}: ${debtLikelihoodLabel(DebtLikelihood.HIGH)}, ${likelihoodReasonText(LikelihoodReason.NOTICE_NAMES_BUYER)}.`,
   );
   fireEvent.click(
     within(panelSection(screenCopy.debt.title)).getByRole('button', { name: copy.action.remove }),
   );
-  await waitFor(() => {
-    expect(panelSection(screenCopy.debt.title)).toHaveTextContent(screenCopy.debt.empty);
-  });
+  await waitFor(() =>
+    expect(panelSection(screenCopy.debt.title)).toHaveTextContent(screenCopy.debt.empty),
+  );
 });
 
 test('records a professional review of the assumptions it covers', async () => {
@@ -97,9 +97,9 @@ test('records a professional review of the assumptions it covers', async () => {
   fireEvent.click(required(firstSubject));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(reviews).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(panelSection(screenCopy.review.title)).toHaveTextContent('Dra. Lima (OAB 123)');
-  });
+  await waitFor(() =>
+    expect(panelSection(screenCopy.review.title)).toHaveTextContent('Dra. Lima (OAB 123)'),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -144,11 +144,11 @@ test('reads the record text, saves the reading, and lists its alerts', async () 
   typeInto(within(reading).getByLabelText(copy.lot.source), 'Matrícula de 2026');
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(reading).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(panelSection(screenCopy.reading.recordTitle)).toHaveTextContent(
       recordAlertText(RecordAlert.IDEAL_FRACTION),
-    );
-  });
+    ),
+  );
   const saved = panelSection(screenCopy.reading.recordTitle);
   expect(saved).toHaveTextContent(recordAlertText(RecordAlert.MORTGAGE_UNNOTIFIED));
   expect(saved).toHaveTextContent(recordAlertText(RecordAlert.USUFRUCT));

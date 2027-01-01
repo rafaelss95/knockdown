@@ -37,8 +37,7 @@ test('reports a submit button that cannot be pressed', () => {
   ]);
 });
 
-test('reports a way to disable the save button of a dialog', () => {
+test('reports a way to disable the save button of a dialog', () =>
   expect(submitButtonProblems(SCREEN, '<FormDialog isSubmitDisabled={!isReady} />')).toStrictEqual([
     `${SCREEN} offers a way to disable a save button: keep it pressable and show the problems`,
-  ]);
-});
+  ]));

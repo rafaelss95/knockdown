@@ -39,13 +39,11 @@ function useIsAway(target: RefObject<HTMLElement | null>, isWatching: boolean): 
     if (element == null || !isWatching || typeof IntersectionObserver !== 'function') {
       return;
     }
-    const observer = new IntersectionObserver((entries) => {
-      setIsAway(entries.at(-1)?.isIntersecting === false);
-    });
+    const observer = new IntersectionObserver((entries) =>
+      setIsAway(entries.at(-1)?.isIntersecting === false),
+    );
     observer.observe(element);
-    return (): void => {
-      observer.unobserve(element);
-    };
+    return (): void => observer.unobserve(element);
   }, [isWatching, target]);
   return isAway;
 }

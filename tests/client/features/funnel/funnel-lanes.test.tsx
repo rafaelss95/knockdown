@@ -22,9 +22,7 @@ const MOVE_REASON = 'Fora do perfil';
 test('shows the first cards of a long lane and the others as its end comes near', async () => {
   const groupId = await groupWithCards();
   openApplication(`/groups/${groupId}/funnel`);
-  await waitFor(() => {
-    expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(FIRST_CARD_COUNT);
-  });
+  await waitFor(() => expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(FIRST_CARD_COUNT));
   expect(
     screen.getByRole('heading', { level: 2, name: copy.funnel.laneTriage }).nextSibling,
   ).toHaveTextContent(String(CARD_COUNT));
@@ -40,25 +38,17 @@ test('shows the first cards of a long lane and the others as its end comes near'
 test('shows as many cards as before when the person comes back from a lot', async () => {
   const groupId = await groupWithCards();
   openApplication(`/groups/${groupId}/funnel`);
-  await waitFor(() => {
-    expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(FIRST_CARD_COUNT);
-  });
+  await waitFor(() => expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(FIRST_CARD_COUNT));
   scrollToEnd();
   const last = cardsOf(FunnelColumn.DISCOVERED).at(-1);
   fireEvent.click(within(required(last)).getByRole('link'));
-  await waitFor(() => {
-    expect(location.pathname).toBe(lotPath(required(last?.dataset.card)));
-  });
+  await waitFor(() => expect(location.pathname).toBe(lotPath(required(last?.dataset.card))));
   history.back();
-  await waitFor(() => {
-    expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(CARD_COUNT);
-  });
+  await waitFor(() => expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(CARD_COUNT));
   fireEvent.click(within(appBar()).getByRole('link', { name: copy.lot.title }));
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   fireEvent.click(within(appBar()).getByRole('link', { name: copy.funnel.title }));
-  await waitFor(() => {
-    expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(FIRST_CARD_COUNT);
-  });
+  await waitFor(() => expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(FIRST_CARD_COUNT));
 });
 
 test('shows the first discarded cards and the others as the sheet scrolls', async () => {
@@ -82,9 +72,7 @@ test('opens the move menu of a discarded card above the sheet', async () => {
   const boardMenu = await screen.findByRole('menu', { name: copy.action.moveTo });
   expect(partAround(boardMenu, 'menu-positioner')).not.toHaveAttribute('data-layer');
   fireEvent.click(within(required(onBoard)).getByRole('button'));
-  await waitFor(() => {
-    expect(screen.queryByRole('menu')).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   fireEvent.click(discarded);
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.funnel.discardedLots }),
@@ -103,16 +91,12 @@ test('shows a moved card in its new lane even after the shown ones', async () =>
   const laneCount = CARD_COUNT - 1;
   const groupId = await groupWithCards({ count: laneCount, to: FunnelColumn.IN_ANALYSIS });
   openApplication(`/groups/${groupId}/funnel`);
-  await waitFor(() => {
-    expect(cardsOf(FunnelColumn.IN_ANALYSIS)).toHaveLength(FIRST_CARD_COUNT);
-  });
+  await waitFor(() => expect(cardsOf(FunnelColumn.IN_ANALYSIS)).toHaveLength(FIRST_CARD_COUNT));
   const [moved] = cardsOf(FunnelColumn.DISCOVERED);
   const movedId = required(moved?.dataset.card);
   fireEvent.click(within(required(moved)).getByRole('button'));
   fireEvent.click(await screen.findByRole('menuitem', { name: copy.funnel.laneAnalysis }));
-  await waitFor(() => {
-    expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(0);
-  });
+  await waitFor(() => expect(cardsOf(FunnelColumn.DISCOVERED)).toHaveLength(0));
   expect(cardsOf(FunnelColumn.IN_ANALYSIS).map((card) => card.dataset.card)).toContain(movedId);
   expect(cardsOf(FunnelColumn.IN_ANALYSIS)).toHaveLength(CARD_COUNT);
 });

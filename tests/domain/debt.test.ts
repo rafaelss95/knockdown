@@ -70,7 +70,7 @@ test('names every gap of a debt line', () => {
   expect(debtProblems(propertyTax({ fineInCents: -1 }))).toStrictEqual([DebtProblem.AMOUNTS]);
 });
 
-test('places each debt before, in, or after the year of the acquisition', () => {
+test('places each debt before, in, or after the year of the acquisition', () =>
   expect(
     [
       propertyTax(),
@@ -83,8 +83,7 @@ test('places each debt before, in, or after the year of the acquisition', () => 
     DebtPeriod.ACQUISITION_YEAR,
     DebtPeriod.AFTER_ACQUISITION,
     DebtPeriod.WITHOUT_YEAR,
-  ]);
-});
+  ]));
 
 test('rates the chance that a debt falls on the buyer, with the reason', () => {
   expect(rated(DebtKind.OTHER, DebtPayer.BUYER, null)).toStrictEqual([

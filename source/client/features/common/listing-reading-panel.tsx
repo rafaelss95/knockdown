@@ -26,9 +26,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
             label={screenCopy.reading.pasteLabel}
             maximumLength={textLimits[TextKind.PAGE].maximumLength}
             name="listingText"
-            onChange={(text) => {
-              reading.setText(text);
-            }}
+            onChange={(text) => reading.setText(text)}
             rowCount={3}
             value={reading.text()}
           />
@@ -36,9 +34,7 @@ export function ListingReadingPanel(props: ListingReadingPanelProps): ReactNode 
             <Button
               isBusy={isReading(reading.state())}
               look={ButtonLook.SECONDARY}
-              onClick={() => {
-                reading.readText();
-              }}
+              onClick={() => reading.readText()}
               size={ButtonSize.SMALL}
             >
               {screenCopy.reading.readText}

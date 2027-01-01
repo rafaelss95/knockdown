@@ -49,9 +49,7 @@ export function AccountMenu(props: AccountMenuProps): ReactNode {
   const person = account.view?.person ?? null;
   const theme = useCurrentTheme();
   const [isOpen, setIsOpen] = useState(props.isOpenAtStart);
-  const close = (): void => {
-    setIsOpen(false);
-  };
+  const close = (): void => setIsOpen(false);
   return (
     <AvatarMenu
       avatarText={person == null ? '' : initialsOf(person.displayName)}

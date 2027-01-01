@@ -17,9 +17,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
             isPressed={props.value === option.value}
             key={option.value}
             look={ToggleLook.SEGMENT}
-            onClick={() => {
-              props.onChange(option.value);
-            }}
+            onClick={() => props.onChange(option.value)}
           >
             {option.label}
           </ToggleButton>

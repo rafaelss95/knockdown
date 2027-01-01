@@ -109,7 +109,7 @@ async function runGroupDay(ports: Ports, group: PurchaseGroup): Promise<void> {
       criticalTasks: run.criticalTaskCount,
       emailed: emailedCount,
       moved: run.movedCount,
-      worthwhile: digest.worthwhile.length,
+      worthwhile: digest.worthwhileLots.length,
     },
     groupId: group.id,
     isAutomatic: true,

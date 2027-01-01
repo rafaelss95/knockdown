@@ -59,9 +59,7 @@ test('walks the four steps and ends on the assumptions of the group', async () =
     screen.getByText(onboardingStepLabel(STEP_COUNT, STEP_COUNT, screenCopy.onboarding.stepFirst)),
   ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: screenCopy.assumption.open }));
-  await waitFor(() => {
-    expect(location.pathname).toBe(`/groups/${groupId}/settings`);
-  });
+  await waitFor(() => expect(location.pathname).toBe(`/groups/${groupId}/settings`));
   expect(hasFinishedOnboarding()).toBe(true);
 });
 
@@ -69,9 +67,7 @@ test('skips to the lots of the group and does not open the onboarding again', as
   const groupId = await groupOfOwner();
   openApplication('/onboarding');
   fireEvent.click(await screen.findByRole('button', { name: screenCopy.onboarding.skip }));
-  await waitFor(() => {
-    expect(location.pathname).toBe(`/groups/${groupId}`);
-  });
+  await waitFor(() => expect(location.pathname).toBe(`/groups/${groupId}`));
   expect(hasFinishedOnboarding()).toBe(true);
 });
 

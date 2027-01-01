@@ -38,11 +38,10 @@ const open: SavedSearch = {
   states: [],
 };
 
-test('normalizes place names without accents or extra spaces', () => {
-  expect(normalizedPlaceName('  São   Cristóvão ')).toBe('sao cristovao');
-});
+test('normalizes place names without accents or extra spaces', () =>
+  expect(normalizedPlaceName('  São   Cristóvão ')).toBe('sao cristovao'));
 
-test('matches a lot against each saved search filter', () => {
+test('matches a lot against each saved search filter', () =>
   expect({
     city: matchesSearch(lot, { ...open, cities: [SAMPLE_CITY.toUpperCase()] }),
     discount: matchesSearch(lot, {
@@ -62,8 +61,7 @@ test('matches a lot against each saved search filter', () => {
     price: true,
     saleType: true,
     state: true,
-  });
-});
+  }));
 
 test('rejects a lot that misses a filter or lacks the value a filter needs', () => {
   const unknown = {
@@ -143,7 +141,7 @@ test('keeps a member correction when a later list changes another field', () => 
   });
 });
 
-test('prices only built urban kinds by the area', () => {
+test('prices only built urban kinds by the area', () =>
   expect(
     Object.values(PropertyKind)
       .filter((kind) => usesUrbanAreaPrices(kind))
@@ -156,8 +154,7 @@ test('prices only built urban kinds by the area', () => {
       PropertyKind.OTHER,
       PropertyKind.UNIDENTIFIED,
     ].toSorted(),
-  );
-});
+  ));
 
 test('lists the photo of a lot with where it came from and when it was read', () => {
   const readAt = '2026-02-28T09:00:00.000Z';

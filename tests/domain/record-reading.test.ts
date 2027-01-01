@@ -101,7 +101,7 @@ test('warns and notes the other findings of the record and the notice', () => {
   ).toStrictEqual([]);
 });
 
-test('refuses a broken count, date, or balance', () => {
+test('refuses a broken count, date, or balance', () =>
   expect(
     recordProblems({
       ...emptyRecordReading(),
@@ -109,8 +109,7 @@ test('refuses a broken count, date, or balance', () => {
       attachmentCount: -1,
       contractBalanceInCents: -1,
     }),
-  ).toStrictEqual(['attachment-count', 'appraisal-date', 'contract-balance']);
-});
+  ).toStrictEqual(['attachment-count', 'appraisal-date', 'contract-balance']));
 
 test('turns a profitable verdict into a risk to weigh and leaves the others', () => {
   const judgment = {

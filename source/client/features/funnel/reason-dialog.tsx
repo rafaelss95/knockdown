@@ -49,11 +49,7 @@ export function ReasonDialog(props: ReasonDialogProps): ReactNode {
       <DialogForm.Root
         actions={
           <>
-            <DialogForm.Cancel
-              onClick={() => {
-                board.closeReason();
-              }}
-            />
+            <DialogForm.Cancel onClick={() => board.closeReason()} />
             <Button isBusy={isBusy} isSubmit>
               {copy.action.save}
             </Button>

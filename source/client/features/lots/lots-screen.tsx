@@ -154,9 +154,7 @@ function TargetButton({ assumptions, groupId, onChanged }: TargetButtonProps): R
     <TargetForm
       assumptions={assumptions}
       groupId={groupId}
-      onView={() => {
-        onChanged();
-      }}
+      onView={() => onChanged()}
       triggerIcon={isPaused ? undefined : PenIcon}
       triggerLabel={
         isPaused ? undefined : groupTargetChipText(formatPercent(targetReturnInBasisPoints))

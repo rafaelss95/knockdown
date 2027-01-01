@@ -95,22 +95,22 @@ test('loads the older notifications at the end of the sheet and reads one of the
     activityLabel(ActivityKind.SETTINGS_CHANGED),
   );
   const markReadName = `${copy.notification.markRead}: ${title}`;
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(sheet).getAllByRole('button', { name: markReadName })).toHaveLength(
       MANY_CHANGE_COUNT,
-    );
-  });
+    ),
+  );
   expect(within(sheet).queryByText(copy.notification.loadingMore)).toBeNull();
   expect(worker.requests.some((request) => request.startsWith('GET /api/notifications?'))).toBe(
     true,
   );
   const oldest = within(sheet).getAllByRole('button', { name: markReadName }).at(-1);
   fireEvent.click(required(oldest));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(sheet).getAllByRole('button', { name: markReadName })).toHaveLength(
       MANY_CHANGE_COUNT - 1,
-    );
-  });
+    ),
+  );
   const page = await notifications(worker.ports, owner);
   expect(page).toMatchObject({ hasMore: true, unreadCount: 30 });
 });
@@ -171,8 +171,8 @@ test('opens the notifications from a shared address and closes them back to the 
     await screen.findByRole('dialog', { name: copy.notification.title }),
   );
   fireEvent.keyDown(sheet, { key: 'Escape' });
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.notification.title })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: copy.notification.title })).toBeNull(),
+  );
   expect(location.search).toBe('');
 });

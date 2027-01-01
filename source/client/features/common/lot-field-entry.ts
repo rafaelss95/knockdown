@@ -105,17 +105,14 @@ function originName(isFromText: boolean): string {
 function useReadingSources(): SourceEntry {
   const [sources, setSources] = useState<ReadingSources>(emptySources);
   return {
-    forget: (fields): void => {
+    forget: (fields): void =>
       setSources((current) =>
         Object.fromEntries(
           Object.entries(current).filter(([key]) => enumValue(fields, key) == null),
         ),
-      );
-    },
+      ),
     hintOf: (field, hint) => sources[field] ?? hint,
-    keep: (quotes): void => {
-      setSources((current) => ({ ...current, ...quotes }));
-    },
+    keep: (quotes): void => setSources((current) => ({ ...current, ...quotes })),
   };
 }
 
@@ -160,9 +157,7 @@ function usePlaceEntry(saved: Lot | null, forget: SourceEntry['forget']): PlaceE
     filledParts,
     isLooking,
     place,
-    put: (part, value): void => {
-      setPlace((current) => ({ ...current, [part]: value }));
-    },
+    put: (part, value): void => setPlace((current) => ({ ...current, [part]: value })),
   };
 }
 

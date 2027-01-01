@@ -24,7 +24,7 @@ test('builds the judicial checklist with its lawyer items', () => {
   });
 });
 
-test('adds the items of each sale type', () => {
+test('adds the items of each sale type', () =>
   expect(
     Object.values(SaleType).map((saleType) => [saleType, specificItems(saleType)]),
   ).toStrictEqual([
@@ -51,8 +51,7 @@ test('adds the items of each sale type', () => {
       ],
     ],
     [SaleType.OPEN_BIDDING, [ChecklistItem.DEPOSIT_RULES, ChecklistItem.PROPOSAL_RULES]],
-  ]);
-});
+  ]));
 
 test('keeps the answers to shared items and drops the items of another sale type', () => {
   const answers = [

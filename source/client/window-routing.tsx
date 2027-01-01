@@ -26,13 +26,10 @@ export function WindowRouting(props: WindowRoutingProps): ReactNode {
   const pendingCount = useStore(pendingWork);
   const router = useMemo<WindowRouter>(
     () => ({
-      close: (route): void => {
-        changeWindows(navigate, (routes) => routes.filter((each) => each !== route));
-      },
+      close: (route): void =>
+        changeWindows(navigate, (routes) => routes.filter((each) => each !== route)),
       hold: holdAddress,
-      open: (route): void => {
-        changeWindows(navigate, (routes) => withRoute(routes, route));
-      },
+      open: (route): void => changeWindows(navigate, (routes) => withRoute(routes, route)),
       openRoutes: openWindowRoutes(location.search),
       register: registerRoute,
     }),
@@ -42,12 +39,11 @@ export function WindowRouting(props: WindowRoutingProps): ReactNode {
     if (pendingCount > 0) {
       return;
     }
-    const timer = setTimeout(() => {
-      keepKnownAddress(navigate, location.pathname, location.search);
-    }, SETTLE_DELAY_IN_MILLISECONDS);
-    return (): void => {
-      clearTimeout(timer);
-    };
+    const timer = setTimeout(
+      () => keepKnownAddress(navigate, location.pathname, location.search),
+      SETTLE_DELAY_IN_MILLISECONDS,
+    );
+    return (): void => clearTimeout(timer);
   }, [location.pathname, location.search, navigate, pendingCount]);
   return <WindowRouterProvider value={router}>{props.children}</WindowRouterProvider>;
 }
@@ -78,16 +74,12 @@ export function usePendingWork(isPending: boolean): void {
 
 function holdAddress(): () => void {
   pendingWork.change(pendingWork.current() + 1);
-  return () => {
-    pendingWork.change(pendingWork.current() - 1);
-  };
+  return () => pendingWork.change(pendingWork.current() - 1);
 }
 
 function registerRoute(route: string): () => void {
   address.routes.set(route, (address.routes.get(route) ?? 0) + 1);
-  return () => {
-    countDown(address.routes, route);
-  };
+  return () => countDown(address.routes, route);
 }
 
 function countDown(counts: Map<string, number>, name: string): void {
@@ -165,9 +157,7 @@ function withRoute(routes: ReadonlyArray<string>, route: string): ReadonlyArray<
 
 export function useCloseEveryWindow(): () => void {
   const navigate = useNavigate();
-  return useCallback(() => {
-    changeWindows(navigate, () => []);
-  }, [navigate]);
+  return useCallback(() => changeWindows(navigate, () => []), [navigate]);
 }
 
 function changeWindows(

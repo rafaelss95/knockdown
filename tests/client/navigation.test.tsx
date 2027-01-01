@@ -54,9 +54,7 @@ test('shows the lots as cards and keeps the choice for the next visit', async ()
 test('follows a link inside the app without reloading the page', async () => {
   const groupId = await openLots();
   fireEvent.click(within(appBar()).getByRole('link', { name: copy.funnel.title }));
-  await waitFor(() => {
-    expect(location.pathname).toBe(`/groups/${groupId}/funnel`);
-  });
+  await waitFor(() => expect(location.pathname).toBe(`/groups/${groupId}/funnel`));
 });
 
 test('keeps the navigation of the group while a lot of it loads', async () => {
@@ -101,9 +99,7 @@ test('leaves the server links, the other sites, and the anchors of the page to t
     fireEvent.click(link);
   }
   link.setAttribute('href', `/groups/${groupId}/funnel`);
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-  });
+  link.addEventListener('click', (event) => event.preventDefault());
   fireEvent.click(link);
   fireEvent.click(document.body);
   expect(location.pathname).toBe(`/groups/${groupId}`);
@@ -130,16 +126,12 @@ test('writes an open window into the address and opens the window an address nam
   openApplication(`${groupsPath()}${windowSearch('new-group')}`);
   const dialog = await loadedDialog(await screen.findByRole('dialog', { name: copy.group.create }));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(location.search).toBe('');
-  });
+  await waitFor(() => expect(location.search).toBe(''));
   expect(screen.queryByRole('dialog', { name: copy.group.create })).toBeNull();
   const requestCount = worker.requests.length;
   fireEvent.click(screen.getByRole('button', { name: copy.group.create }));
   await expect(screen.findByRole('dialog', { name: copy.group.create })).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(location.search).toBe(windowSearch('new-group'));
-  });
+  await waitFor(() => expect(location.search).toBe(windowSearch('new-group')));
   expect(location.pathname).toBe(groupsPath());
   expect(worker.requests).toHaveLength(requestCount);
 });

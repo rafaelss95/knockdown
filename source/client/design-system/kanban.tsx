@@ -115,9 +115,7 @@ export function KanbanEnd(props: KanbanEndProps): ReactNode {
         { root: scrollerOf(end), rootMargin: `0px 0px ${String(NEAR_END_IN_PIXELS)}px` },
       );
       observer.observe(end);
-      return (): void => {
-        observer.unobserve(end);
-      };
+      return (): void => observer.unobserve(end);
     },
     [onReached],
   );

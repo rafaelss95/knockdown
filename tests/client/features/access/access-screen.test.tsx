@@ -46,9 +46,7 @@ test('opens the access list from the account menu, adds an e-mail, and removes i
   );
   expect(within(confirm).getByText(blockEmailText(FRIEND_EMAIL))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
-  await waitFor(() => {
-    expect(screen.queryByText(FRIEND_EMAIL)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(FRIEND_EMAIL)).toBeNull());
   await expect(ports.accessEmails.isListed(FRIEND_EMAIL)).resolves.toBe(false);
 });
 

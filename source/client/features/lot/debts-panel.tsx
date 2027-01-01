@@ -228,9 +228,7 @@ function DebtFields({ kind, onKindChange }: DebtFieldsProps): ReactNode {
       <SelectField
         label={screenCopy.debt.kind}
         name="kind"
-        onChange={(value) => {
-          onKindChange(enumValue(Object.values(DebtKind), value));
-        }}
+        onChange={(value) => onKindChange(enumValue(Object.values(DebtKind), value))}
         options={debtKindOptions}
         value={kind ?? ''}
       />

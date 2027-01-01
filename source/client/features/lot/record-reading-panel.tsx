@@ -259,11 +259,11 @@ function FlagFields({ flags, onChange }: FlagFieldsProps): ReactNode {
           key={flag}
           label={recordFlagLabel(flag)}
           name="flags"
-          onChange={(isChecked) => {
+          onChange={(isChecked) =>
             onChange((current) =>
               isChecked ? [...current, flag] : current.filter((one) => one !== flag),
-            );
-          }}
+            )
+          }
           value={flag}
         />
       ))}
@@ -322,12 +322,7 @@ function RecordTextFields({ onRead }: RecordTextFieldsProps): ReactNode {
         value={recordText}
       />
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM} isWrapped>
-        <Button
-          look={ButtonLook.SECONDARY}
-          onClick={() => {
-            onRead(recordText);
-          }}
-        >
+        <Button look={ButtonLook.SECONDARY} onClick={() => onRead(recordText)}>
           {screenCopy.reading.markFromText}
         </Button>
       </Stack>

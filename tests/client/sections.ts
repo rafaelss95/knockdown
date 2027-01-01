@@ -36,7 +36,5 @@ export function panelSection(name: string): HTMLElement {
 export async function savedChecklistNote(item: HTMLElement, note: string): Promise<void> {
   typeInto(within(item).getByLabelText(copy.common.note), note);
   fireEvent.click(within(item).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(panelSection(screenCopy.checklist.title)).toHaveTextContent(note);
-  });
+  await waitFor(() => expect(panelSection(screenCopy.checklist.title)).toHaveTextContent(note));
 }

@@ -36,9 +36,7 @@ export function DiscardedLots(props: DiscardedLotsProps): ReactNode {
         icon={StopIcon}
         isExpanded={isOpen}
         look={ButtonLook.SECONDARY}
-        onClick={() => {
-          setIsOpen(true);
-        }}
+        onClick={() => setIsOpen(true)}
         size={ButtonSize.SMALL}
       >
         {discardedCountText(cards.length)}

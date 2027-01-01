@@ -32,9 +32,9 @@ export function LotsBoard(props: LotsBoardProps): ReactNode {
   const { changeSelecting, chosenIds, clearChoice, isSelecting, setChosenIds } = useLotChoice();
   const list = useLotPages(groupId, view);
   const actions = useLotActions({ groupId, list, onRefresh: props.onRefresh });
-  const startOnLot = useLatestCallback((action: LotAction, item: ListedLot): void => {
-    actions.start({ action, items: [item], onDone: props.onRefresh });
-  });
+  const startOnLot = useLatestCallback((action: LotAction, item: ListedLot): void =>
+    actions.start({ action, items: [item], onDone: props.onRefresh }),
+  );
   const chosenItems = list.items.filter((item) => chosenIds.has(item.opportunity.id));
   const shownChoice: ReadonlySet<string> = new Set(chosenItems.map((item) => item.opportunity.id));
   const finish = (): void => {
@@ -54,9 +54,7 @@ export function LotsBoard(props: LotsBoardProps): ReactNode {
         chosenItems={chosenItems}
         isRestoring={actions.isRestoring}
         isShown={isSelecting}
-        onAction={(action) => {
-          actions.start({ action, items: chosenItems, onDone: finish });
-        }}
+        onAction={(action) => actions.start({ action, items: chosenItems, onDone: finish })}
         onClear={clearChoice}
         statuses={filter.statuses}
       >
@@ -99,9 +97,7 @@ function LotsFilterBar(props: LotsFilterBarProps): ReactNode {
         selectToggle={
           <Button
             look={ButtonLook.SECONDARY}
-            onClick={() => {
-              props.onSelectingChange(!isSelecting);
-            }}
+            onClick={() => props.onSelectingChange(!isSelecting)}
             size={ButtonSize.SMALL}
           >
             {isSelecting ? copy.action.cancel : copy.action.select}
@@ -115,9 +111,7 @@ function LotsFilterBar(props: LotsFilterBarProps): ReactNode {
 function useLotChoice(): LotChoice {
   const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());
   const [isSelecting, setIsSelecting] = useState(false);
-  const clearChoice = (): void => {
-    setChosenIds(new Set());
-  };
+  const clearChoice = (): void => setChosenIds(new Set());
   const changeSelecting = (isNowSelecting: boolean): void => {
     setIsSelecting(isNowSelecting);
     clearChoice();
@@ -149,9 +143,8 @@ function allChoiceFor(
       return {
         isChecked: items.length > 0 && chosenItems.length === items.length,
         label: copy.lot.selectShown,
-        onChange: (isChecked): void => {
-          choose(new Set(isChecked ? items.map((item) => item.opportunity.id) : []));
-        },
+        onChange: (isChecked): void =>
+          choose(new Set(isChecked ? items.map((item) => item.opportunity.id) : [])),
       };
     case ListView.TABLE:
       return null;
@@ -167,9 +160,9 @@ function SearchField(props: SearchFieldProps): ReactNode {
       label={screenCopy.filter.search}
       maximumLength={textLimits[TextKind.LINE].maximumLength}
       name="search"
-      onSearch={(searchText) => {
-        navigate(props.listPath(listQuery({ ...props.filter, searchText })));
-      }}
+      onSearch={(searchText) =>
+        navigate(props.listPath(listQuery({ ...props.filter, searchText })))
+      }
       submitLabel={screenCopy.filter.submit}
     />
   );

@@ -19,7 +19,7 @@ const TWENTY_FIVE_PERCENT_IN_BASIS_POINTS = 2500;
 const LOSING_BID_IN_CENTS = 11_000_000;
 const EVALUATION_LIMIT = 15;
 
-test('calls the reference example worthwhile at a target of 20%', () => {
+test('calls the reference example worthwhile at a target of 20%', () =>
   expect(
     judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, TWENTY_PERCENT_IN_BASIS_POINTS),
   ).toStrictEqual({
@@ -31,8 +31,7 @@ test('calls the reference example worthwhile at a target of 20%', () => {
     returnOnTotalCostInBasisPoints: 2040,
     targetReturnInBasisPoints: TWENTY_PERCENT_IN_BASIS_POINTS,
     verdict: Verdict.WORTHWHILE,
-  });
-});
+  }));
 
 test('calls the reference example below the target at 25%', () => {
   const judgment = judgeLot(
@@ -86,12 +85,11 @@ test('finds the largest bid whose rounded return reaches the target, in a few ev
   }
 });
 
-test('calls a lot that loses money at its price a loss, even without a target', () => {
+test('calls a lot that loses money at its price a loss, even without a target', () =>
   expect(judgeLot(referenceScenario(), LOSING_BID_IN_CENTS, null)).toMatchObject({
     maximumBidInCents: null,
     verdict: Verdict.LOSS,
-  });
-});
+  }));
 
 test('leaves the verdict incomplete without a target, a price, or a scenario input', () => {
   expect(judgeLot(referenceScenario(), REFERENCE_BID_IN_CENTS, null).verdict).toBe(
@@ -121,12 +119,11 @@ test('leaves the verdict incomplete when the total cost is zero', () => {
   });
 });
 
-test('orders worthwhile lots first and losses last', () => {
+test('orders worthwhile lots first and losses last', () =>
   expect(
     [Verdict.LOSS, Verdict.INCOMPLETE, Verdict.WORTHWHILE, Verdict.BELOW_TARGET].toSorted(
       (one, other) => verdictRank(one) - verdictRank(other),
     ),
-  ).toStrictEqual([Verdict.WORTHWHILE, Verdict.BELOW_TARGET, Verdict.INCOMPLETE, Verdict.LOSS]);
-});
+  ).toStrictEqual([Verdict.WORTHWHILE, Verdict.BELOW_TARGET, Verdict.INCOMPLETE, Verdict.LOSS]));
 
 type CountedScenario = { count: () => number; scenario: Scenario };
