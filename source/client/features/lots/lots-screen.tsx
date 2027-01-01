@@ -14,7 +14,6 @@ import {
   useSmallScreen,
 } from '#source/client/design-system/view-preference';
 import { ViewToggle } from '#source/client/design-system/view-toggle';
-import { openDialogRoutes, pageSearch, useAcceptedParameters } from '#source/client/dialog-routing';
 import { ListScreen } from '#source/client/features/common/list-screen';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { NewLotForm } from '#source/client/features/common/new-lot-form';
@@ -28,7 +27,13 @@ import { usePageTitle } from '#source/client/page-title';
 import { importPath } from '#source/client/paths';
 import { groupTargetChipText } from '#source/client/texts/group-texts';
 import { lotsSummaryText } from '#source/client/texts/sentences';
-import { DIALOG_PARAMETER } from '#source/contract/app-addresses';
+import {
+  addressSearch,
+  openWindowRoutes,
+  pageParameters,
+  pageSearch,
+  useAcceptedParameters,
+} from '#source/client/window-routing';
 import { ListQueryName, listQuery } from '#source/contract/list-query';
 
 const listQueryNames = Object.values(ListQueryName);
@@ -37,7 +42,7 @@ export function GroupLotsScreen(): ReactNode {
   const params = useParams();
   const location = useLocation();
   const groupId = params.groupId ?? '';
-  const shownParameters = new URLSearchParams(pageSearch(location.search));
+  const shownParameters = pageParameters(location.search);
   const loaded = useLoadedView(
     () => loadGroupLots(groupId, shownParameters),
     `${groupId}${pageSearch(location.search)}`,
@@ -53,15 +58,14 @@ export function GroupLotsScreen(): ReactNode {
       return;
     }
     const canonical = listQuery(canonicalView.list.filter, canonicalView.list.page.pageNumber);
-    if (isSameQuery(canonical, new URLSearchParams(pageSearch(location.search)))) {
+    if (isSameQuery(canonical, pageParameters(location.search))) {
       return;
     }
-    for (const route of openDialogRoutes(location.search)) {
-      canonical.append(DIALOG_PARAMETER, route);
-    }
-    const search = String(canonical);
     navigate(
-      { pathname: location.pathname, search: search.length === 0 ? '' : `?${search}` },
+      {
+        pathname: location.pathname,
+        search: addressSearch(canonical, openWindowRoutes(location.search)),
+      },
       { replace: true },
     );
   }, [canonicalView, location.pathname, location.search, navigate]);

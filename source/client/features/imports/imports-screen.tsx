@@ -25,6 +25,7 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { usePageTitle } from '#source/client/page-title';
 import { caixaHeadings } from '#source/client/texts/content';
 import { expectedFormatText, listDownloadPendingText } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 
 export function ImportScreen(): ReactNode {
   const params = useParams();
@@ -67,7 +68,7 @@ function ImportContent(props: ImportContentProps): ReactNode {
         isCloseShown={false}
         isOpen={isSending}
         onOpenChange={setIsSending}
-        route="send-list"
+        route={WindowName.SEND_LIST}
         title={copy.import.sendCsv}
       >
         <UploadForm
@@ -140,7 +141,7 @@ function FormatDialog({ isOpen, onOpenChange }: FormatDialogProps): ReactNode {
     <Dialog
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      route="list-format"
+      route={WindowName.LIST_FORMAT}
       title={copy.import.expectedFormat}
     >
       <Paragraph size={TextSize.TINY} tone={Emphasis.SOFT}>

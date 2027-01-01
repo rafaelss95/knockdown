@@ -86,6 +86,14 @@ test('trims the search text and leaves a blank one out of the query', () => {
   expect(queryText({ ...emptyListFilter(), searchText: '   ' })).toBe('');
 });
 
+test('ignores a state that does not exist and a page that is not a whole number', () => {
+  expect(filterOf('state=ZZ').state).toBe('');
+  expect(filterOf('state=to').state).toBe('TO');
+  expect(pageNumberFrom(new URLSearchParams('page=2.5'))).toBe(1);
+  expect(pageNumberFrom(new URLSearchParams('page=0'))).toBe(1);
+  expect(pageNumberFrom(new URLSearchParams('page=-2'))).toBe(1);
+});
+
 test('ignores a floor outside zero to ninety-nine', () => {
   expect(filterOf('floor=100').floorNumber).toBeNull();
   expect(filterOf('floor=99').floorNumber).toBe(MAXIMUM_FLOOR_NUMBER);
@@ -149,7 +157,7 @@ test('keeps the texts and lists of the address within their limits', () => {
   }
   const filter = listFilterFrom(query);
   expect(filter.searchText).toHaveLength(lineLength);
-  expect(filter.state).toBe('TO');
+  expect(filter.state).toBe('');
   expect(filter.cities).toHaveLength(MAXIMUM_LIST_LENGTH);
 });
 

@@ -53,7 +53,7 @@ test('shows the missing page inside the shell with the links to the groups', asy
     '/',
   );
   expect(within(appBar()).getByRole('navigation')).toHaveTextContent(copy.group.title);
-  expect(screen.getByRole('link', { name: copy.lot.goTo })).toHaveAttribute('href', '/groups');
+  expect(screen.getByRole('link', { name: copy.app.home })).toHaveAttribute('href', '/');
   expect(document.title).toBe(pageTitle(copy.app.missingPageTitle));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });

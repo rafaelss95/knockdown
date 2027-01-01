@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
 import { copy } from '#source/client/copy';
-import { useCurrentGroupId } from '#source/client/current-group';
 import { ButtonLink } from '#source/client/design-system/button';
 import { EmptyState } from '#source/client/design-system/empty-state';
 import { DashedIcon } from '#source/client/design-system/icon';
 import { StatePage } from '#source/client/design-system/state-page';
 import { usePageTitle } from '#source/client/page-title';
-import { groupLotsPath, groupsPath } from '#source/client/paths';
+import { homePath } from '#source/client/paths';
 
 export function MissingScreen(): ReactNode {
-  const groupId = useCurrentGroupId();
   usePageTitle(copy.app.missingPageTitle);
   return (
     <StatePage>
@@ -18,9 +16,7 @@ export function MissingScreen(): ReactNode {
         text={copy.app.missingPageHelp}
         title={copy.app.missingPageTitle}
       >
-        <ButtonLink href={groupId == null ? groupsPath() : groupLotsPath(groupId)}>
-          {copy.lot.goTo}
-        </ButtonLink>
+        <ButtonLink href={homePath()}>{copy.app.home}</ButtonLink>
       </EmptyState>
     </StatePage>
   );

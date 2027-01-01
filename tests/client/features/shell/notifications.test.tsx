@@ -51,7 +51,7 @@ test('counts what the others did, lists it in a sheet, and reads it one at a tim
   expect(within(sheet).getAllByText(title)).toHaveLength(CHANGE_COUNT);
   const groupText = groupNamedText(group.name);
   expect(within(sheet).getAllByText(containing(groupText))).toHaveLength(CHANGE_COUNT);
-  expect(new URLSearchParams(location.search).get('dialog')).toBe('notifications');
+  expect(location.search).toBe('?notifications');
   await expect(notifications(worker.ports, owner)).resolves.toMatchObject({
     unreadCount: CHANGE_COUNT,
   });
@@ -166,7 +166,7 @@ test('says when nothing is new and looks again every minute', async () => {
 test('opens the notifications from a shared address and closes them back to the page', async () => {
   const worker = serveLocalWorker();
   const { group } = await partnerGroup(worker.ports);
-  openApplication(`/groups/${group.id}?dialog=notifications`);
+  openApplication(`/groups/${group.id}?notifications`);
   const sheet = await loadedDialog(
     await screen.findByRole('dialog', { name: copy.notification.title }),
   );
@@ -174,5 +174,5 @@ test('opens the notifications from a shared address and closes them back to the 
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: copy.notification.title })).toBeNull();
   });
-  expect(new URLSearchParams(location.search).get('dialog')).toBeNull();
+  expect(location.search).toBe('');
 });

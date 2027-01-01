@@ -15,6 +15,7 @@ import { EvidenceFields, evidenceFrom } from '#source/client/features/lot/eviden
 import { centsToField, countToField, moneyOrDash } from '#source/client/format';
 import { optionalCents, optionalWholeNumber } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { WindowName } from '#source/contract/app-addresses';
 
 export function ScenarioForm(props: ScenarioFormProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
@@ -41,7 +42,7 @@ export function ScenarioForm(props: ScenarioFormProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={(form) => action.run(() => saveScenario(opportunity.id, scenarioFrom(form)))}
         problems={action.problems()}
-        route="scenario"
+        route={WindowName.SCENARIO}
         title={screenCopy.scenario.edit}
         triggerIcon={PenIcon}
         triggerLabel={screenCopy.scenario.edit}

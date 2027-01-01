@@ -37,3 +37,14 @@ test('drops a page that arrives after the first items changed', async () => {
   expect(list.result.current.items).toStrictEqual(['new']);
   expect(list.result.current.hasMore).toBe(true);
 });
+
+test('adds a page once when two parts of the screen ask for it together', async () => {
+  const source = sourceOf(['first'], () => Promise.resolve(['second']));
+  const list = renderHook(useInfiniteList<string>, { initialProps: source });
+  const { handleReached } = list.result.current;
+  await Promise.all([handleReached(), handleReached()]);
+  await waitFor(() => {
+    expect(list.result.current.isLoading).toBe(false);
+  });
+  expect(list.result.current.items).toStrictEqual(['first', 'second']);
+});

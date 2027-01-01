@@ -2,8 +2,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { castVote } from '#source/application/votes';
 import { copy } from '#source/client/copy';
-import { dialogSearch } from '#source/client/dialog-routing';
-import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatMoney } from '#source/client/format';
 import {
   decisionOutcomeText,
@@ -24,6 +22,8 @@ import {
 } from '#source/client/texts/group-texts';
 import { problemTexts } from '#source/client/texts/problem-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { windowSearch } from '#source/client/window-routing';
+import { WindowName } from '#source/contract/app-addresses';
 import { HttpMethod } from '#source/contract/endpoints';
 import {
   DecisionOutcome,
@@ -215,7 +215,7 @@ test('opens the admin action of a link and tells a partner the link is for admin
   const groupPath = await newGroupPath(apiClient(worker.ports));
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   const settingsPath = `${groupPath.replace('/api', '')}/settings`;
-  openApplication(`${settingsPath}${dialogSearch(AdminAction.ASSUMPTIONS)}`);
+  openApplication(`${settingsPath}${windowSearch(WindowName.ASSUMPTIONS)}`);
   await waitFor(() => {
     expect(screen.getByText(screenCopy.member.adminLinkTitle)).toBeVisible();
   });
@@ -226,7 +226,7 @@ test('opens the admin action of a link and tells a partner the link is for admin
 
 test('opens the invitation form for an admin who follows an invite link', async () => {
   const { groupId } = await workerGroup();
-  openApplication(`/groups/${groupId}/settings${dialogSearch(AdminAction.INVITE)}`);
+  openApplication(`/groups/${groupId}/settings${windowSearch(WindowName.INVITE_MEMBER)}`);
   await expect(
     screen.findByRole('dialog', { name: screenCopy.invitation.byEmail }),
   ).resolves.toBeVisible();

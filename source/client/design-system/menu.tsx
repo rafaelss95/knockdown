@@ -10,7 +10,7 @@ import {
   ButtonLook,
   SelectorFace,
 } from '#source/client/design-system/button';
-import { DialogPopupContext } from '#source/client/design-system/dialog-route';
+import { DialogPopupContext } from '#source/client/design-system/dialog-body';
 import { CheckIcon, ChevronDownIcon, MoreIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/button.css';
 import '#source/client/design-system/menu.css';

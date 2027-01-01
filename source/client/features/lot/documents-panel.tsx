@@ -12,6 +12,7 @@ import { useViewAction } from '#source/client/features/common/view-action';
 import { LotAnchor } from '#source/client/features/lot/lot-anchor';
 import { formText } from '#source/client/forms';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { WindowName } from '#source/contract/app-addresses';
 
 const DocumentsFields = lazy(async () => {
   const { DocumentsFields: shown } = await import('#source/client/features/lot/documents-fields');
@@ -52,7 +53,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
           )
         }
         problems={action.problems()}
-        route="links"
+        route={WindowName.LINKS}
         title={copy.lot.editLinks}
         triggerIcon={PenIcon}
         triggerLabel={copy.lot.editLinks}

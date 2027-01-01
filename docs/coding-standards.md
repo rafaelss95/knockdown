@@ -142,6 +142,7 @@ The owner set these rules for the screens. They hold on every screen, along with
 - A value shown once for the whole list, such as the target of the group, is not repeated on each row.
 - An address opens the map from its icon and its text. There is no separate "Ver no mapa".
 - A whole lot card is a link. A broken photo says it is not available.
+- While a photo loads, the hammer of the brand strikes in its place, and the photo then fades in. A photo that already loaded shows at once, and with reduced motion the hammer rests still.
 - An empty state sits in the middle of the screen and enters with a short animation.
 - Data the API does not send is shown only as an example, marked as such.
 - An action label names the thing without an article, as in the labels that register a lot, a bid or a debt.

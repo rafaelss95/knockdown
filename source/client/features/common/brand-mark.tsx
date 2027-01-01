@@ -26,9 +26,13 @@ const hammerLayers = [
 export function BrandMark(props: BrandMarkProps): ReactNode {
   return (
     <Tile tone={props.tone}>
-      <Vector layers={hammerLayers} viewBox={HAMMER_VIEW_BOX} />
+      <HammerMark />
     </Tile>
   );
+}
+
+export function HammerMark(): ReactNode {
+  return <Vector layers={hammerLayers} viewBox={HAMMER_VIEW_BOX} />;
 }
 
 type BrandMarkProps = { tone?: Tone.ACCENT | undefined };

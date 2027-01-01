@@ -17,7 +17,6 @@ import { TextField } from '#source/client/design-system/text-field';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Paragraph, TextSize } from '#source/client/design-system/typography';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { AdminAction } from '#source/client/features/members/admin-action';
 import { basisPointsToField, centsToField, countToField, parseCents } from '#source/client/format';
 import {
   formTexts,
@@ -28,6 +27,7 @@ import {
 import { contentKey } from '#source/client/keys';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { assumedLotText, defaultPlaceholder } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 import { defaultAssumptions } from '#source/contract/shared';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -285,7 +285,7 @@ function AssumptionsForm(props: SettingsPartProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route={AdminAction.ASSUMPTIONS}
+      route={WindowName.ASSUMPTIONS}
       title={screenCopy.assumption.edit}
       triggerIcon={PenIcon}
       triggerLabel={screenCopy.assumption.edit}

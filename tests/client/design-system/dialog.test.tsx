@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { copy } from '#source/client/copy';
 import { Button } from '#source/client/design-system/button';
 import { Dialog } from '#source/client/design-system/dialog';
 import { DialogForm } from '#source/client/design-system/dialog-form';
-import { DialogRouterProvider, dialogRoute } from '#source/client/design-system/dialog-route';
 import { Sheet } from '#source/client/design-system/sheet';
 import { TextField } from '#source/client/design-system/text-field';
+import { WindowRouterProvider, windowRoute } from '#source/client/design-system/window-route';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { addressRouter } from '#tests/client/address-router';
 import { formAround } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
 
@@ -89,11 +91,11 @@ test('writes an open dialog into the route and closes it from there', async () =
     },
   };
   const routed = (): ReactNode => (
-    <DialogRouterProvider value={{ ...router, openRoutes: [...routes] }}>
+    <WindowRouterProvider value={{ ...router, openRoutes: [...routes] }}>
       <Dialog route={NEW_DEBT_ROUTE} title={screenCopy.debt.add} triggerLabel={screenCopy.debt.add}>
         <p>{copy.common.reason}</p>
       </Dialog>
-    </DialogRouterProvider>
+    </WindowRouterProvider>
   );
   const { rerender } = render(routed());
   fireEvent.click(screen.getByRole('button', { name: screenCopy.debt.add }));
@@ -110,19 +112,25 @@ test('writes an open dialog into the route and closes it from there', async () =
 });
 
 test('asks a controlled dialog to open when the route names it and mirrors it after', async () => {
-  const opened: string[] = [];
+  const router = addressRouter(MOVE_ROUTE);
+  render(
+    <WindowRouterProvider value={router}>
+      <OpeningSheet />
+    </WindowRouterProvider>,
+  );
+  await expect(
+    screen.findByRole('dialog', { name: screenCopy.filter.title }),
+  ).resolves.toBeVisible();
+  expect(router.close).not.toHaveBeenCalled();
+  expect(router.open).toHaveBeenCalledWith(MOVE_ROUTE);
+  expect(windowRoute('field', 'floor')).toBe('field=floor');
+});
+
+test('takes a window out of the address when it has nothing to open', () => {
+  const router = addressRouter(MOVE_ROUTE);
   const changed = vi.fn<(isOpen: boolean) => void>();
-  const router = {
-    close: vi.fn<(route: string) => void>(),
-    hold: vi.fn<() => () => void>(() => vi.fn<() => void>()),
-    open: (route: string): void => {
-      opened.push(route);
-    },
-    openRoutes: [MOVE_ROUTE],
-    register: vi.fn<(route: string) => () => void>(() => vi.fn<() => void>()),
-  };
-  const { rerender } = render(
-    <DialogRouterProvider value={router}>
+  render(
+    <WindowRouterProvider value={router}>
       <Sheet
         isOpen={false}
         onOpenChange={changed}
@@ -131,25 +139,26 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
       >
         <p>{screenCopy.filter.title}</p>
       </Sheet>
-    </DialogRouterProvider>,
+    </WindowRouterProvider>,
   );
-  await waitFor(() => {
-    expect(changed).toHaveBeenCalledWith(true);
-  });
-  expect(router.close).not.toHaveBeenCalled();
-  rerender(
-    <DialogRouterProvider value={router}>
-      <Sheet isOpen onOpenChange={changed} route={MOVE_ROUTE} title={screenCopy.filter.title}>
-        <p>{screenCopy.filter.title}</p>
-      </Sheet>
-    </DialogRouterProvider>,
-  );
-  await expect(
-    screen.findByRole('dialog', { name: screenCopy.filter.title }),
-  ).resolves.toBeVisible();
-  expect(opened).toStrictEqual([MOVE_ROUTE]);
-  expect(dialogRoute('field', 'floor')).toBe('field.floor');
+  expect(changed).toHaveBeenCalledWith(true);
+  expect(router.close).toHaveBeenCalledWith(MOVE_ROUTE);
+  expect(router.open).not.toHaveBeenCalled();
 });
+
+function OpeningSheet(): ReactNode {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Sheet
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      route={MOVE_ROUTE}
+      title={screenCopy.filter.title}
+    >
+      <p>{screenCopy.filter.title}</p>
+    </Sheet>
+  );
+}
 
 test('locks a dialog form while it saves', async () => {
   const saving = Promise.withResolvers<null>();

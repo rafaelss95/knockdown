@@ -61,7 +61,7 @@ async function openedWithListings(): Promise<ListingPagesMock> {
     ),
   };
   const { groupId } = await workerGroup({ ...testPorts(), listingPages: pages });
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  openApplication(`/groups/${groupId}?new-lot`);
   await screen.findByLabelText(copy.lot.link);
   return pages;
 }
@@ -138,7 +138,7 @@ test('fills every kind of value the reader finds and saves them with the lot', a
     text: vi.fn<(link: string) => Promise<string | null>>(() => Promise.resolve(FULL_LISTING)),
   };
   const { groupId } = await workerGroup({ ...testPorts(), listingPages: pages });
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  openApplication(`/groups/${groupId}?new-lot`);
   await screen.findByLabelText(copy.lot.link);
   type(copy.lot.link, 'https://leiloes.example.test/lote/7');
   await expect(
@@ -174,7 +174,7 @@ test('fills every kind of value the reader finds and saves them with the lot', a
 
 test('says the link could not be read when the request fails', async () => {
   const { groupId } = await workerGroup();
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  openApplication(`/groups/${groupId}?new-lot`);
   await screen.findByLabelText(copy.lot.link);
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Offline.')));
   type(copy.lot.link, 'https://leiloes.example.test/lote/8');

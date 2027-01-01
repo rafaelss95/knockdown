@@ -42,7 +42,6 @@ import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
 import { FormFields } from '#source/client/features/common/form-fields';
 import { useViewAction } from '#source/client/features/common/view-action';
-import { AdminAction } from '#source/client/features/members/admin-action';
 import { formatLocalDay } from '#source/client/format';
 import { formRequest } from '#source/client/forms';
 import {
@@ -55,6 +54,7 @@ import {
 } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { ApiProblem } from '#source/contract/api-problem';
+import { WindowName } from '#source/contract/app-addresses';
 import { groupNameForm, memberForm } from '#source/contract/forms';
 import { GroupRole } from '#source/domain/group';
 import { InvitationDeliveryStatus } from '#source/domain/invitation';
@@ -103,7 +103,7 @@ export function EditGroupForm(props: SettingsPartProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={action.problems()}
-      route={AdminAction.EDIT}
+      route={WindowName.EDIT_GROUP}
       title={copy.group.edit}
       triggerIcon={PenIcon}
       triggerLabel={copy.group.edit}
@@ -130,7 +130,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
       isSaving={action.isSaving()}
       onSubmit={submit}
       problems={invitationProblems(action.problems())}
-      route={AdminAction.INVITE}
+      route={WindowName.INVITE_MEMBER}
       submitLabel={screenCopy.invitation.send}
       title={screenCopy.invitation.byEmail}
       triggerIcon={MailPlusIcon}

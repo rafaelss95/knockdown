@@ -25,6 +25,7 @@ import { formText, optionalCents } from '#source/client/forms';
 import { comparableReachLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { comparableSummaryText, suggestedSaleNote } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 import { ComparableReach } from '#source/domain/comparable';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -63,7 +64,7 @@ export function ComparablesPanel(props: ComparablesPanelProps): ReactNode {
           formAction.run(() => recordComparable(opportunityId, comparableFrom(form)))
         }
         problems={formAction.problems()}
-        route="new-comparable"
+        route={WindowName.NEW_COMPARABLE}
         title={screenCopy.comparable.add}
         triggerLabel={screenCopy.comparable.add}
       >

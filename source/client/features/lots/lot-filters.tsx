@@ -31,6 +31,7 @@ import { useNavigate } from '#source/client/navigate';
 import { lotOrderLabel } from '#source/client/texts/group-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { auctionSoonText, filterCountText, sortText } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 import { listQuery, ListQueryName, lotOrderList } from '#source/contract/list-query';
 import { funnelColumns } from '#source/domain/funnel';
 import { LotStatus } from '#source/domain/lot-status';
@@ -183,7 +184,7 @@ function FilterSheet(props: FilterSheetProps): ReactNode {
       isCloseShown={false}
       isOpen={props.isOpen}
       onOpenChange={props.onOpenChange}
-      route="filters"
+      route={WindowName.FILTERS}
       side={SheetSide.LEFT}
       title={screenCopy.filter.title}
     >
