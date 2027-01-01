@@ -64,9 +64,7 @@ export function NewLotFields(props: NewLotFieldsProps): ReactNode {
         <Stack align={Alignment.START}>
           <Button
             look={ButtonLook.TEXT}
-            onClick={() => {
-              chooseEntry(LotEntry.MANUAL);
-            }}
+            onClick={() => chooseEntry(LotEntry.MANUAL)}
             size={ButtonSize.SMALL}
             trailingIcon={ArrowRightIcon}
           >
@@ -90,9 +88,7 @@ function LinkEntry({ isLocked, link, reading }: LinkEntryProps): ReactNode {
         label={copy.lot.link}
         maximumLength={textLimits[TextKind.LINK].maximumLength}
         name="link"
-        onChange={(typed) => {
-          reading.readLink(typed);
-        }}
+        onChange={(typed) => reading.readLink(typed)}
       />
       <ListingReadingPanel reading={reading} />
     </>

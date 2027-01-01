@@ -37,38 +37,34 @@ const MAXIMUM_RANDOM_AMOUNT_IN_CENTS = 99_999_999;
 const AMOUNT_PAST_SAFE_PRODUCTS_IN_CENTS = 9_007_199_254_740_000;
 const EVEN_DENOMINATOR = 20_000;
 
-test('rounds a percentage of an amount half away from zero', () => {
+test('rounds a percentage of an amount half away from zero', () =>
   expect({
     commission: percentageOfAmount(REFERENCE_BID_IN_CENTS, COMMISSION_IN_BASIS_POINTS),
     half: percentageOfAmount(1, HALF_IN_BASIS_POINTS),
     negativeHalf: percentageOfAmount(-1, HALF_IN_BASIS_POINTS),
-  }).toStrictEqual({ commission: 392_784, half: 1, negativeHalf: -1 });
-});
+  }).toStrictEqual({ commission: 392_784, half: 1, negativeHalf: -1 }));
 
-test('rounds ratios to basis points and refuses an empty denominator', () => {
+test('rounds ratios to basis points and refuses an empty denominator', () =>
   expect({
     loss: ratioInBasisPoints(-PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
     profit: ratioInBasisPoints(PROFIT_IN_CENTS, TOTAL_COST_IN_CENTS),
     zero: ratioInBasisPoints(1, 0),
-  }).toStrictEqual({ loss: -2040, profit: 2040, zero: null });
-});
+  }).toStrictEqual({ loss: -2040, profit: 2040, zero: null }));
 
-test('floors and rounds big integer quotients', () => {
+test('floors and rounds big integer quotients', () =>
   expect({
     floorNegative: flooredQuotient(-DIVIDEND, DIVISOR),
     floorPositive: flooredQuotient(DIVIDEND, DIVISOR),
     roundNegative: roundedQuotient(-DIVIDEND, DIVISOR),
     roundPositive: roundedQuotient(DIVIDEND, DIVISOR),
-  }).toStrictEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 });
-});
+  }).toStrictEqual({ floorNegative: -4n, floorPositive: 3n, roundNegative: -4, roundPositive: 4 }));
 
-test('takes the middle amount of a list in any order', () => {
+test('takes the middle amount of a list in any order', () =>
   expect(medianInCents([SMALLER_BID_SHARE_IN_CENTS, TOTAL_COST_IN_CENTS, PROFIT_IN_CENTS])).toBe(
     SMALLER_BID_SHARE_IN_CENTS,
-  );
-});
+  ));
 
-test('takes the rounded mean of the middle pair of an even list', () => {
+test('takes the rounded mean of the middle pair of an even list', () =>
   expect(
     medianInCents([
       TOTAL_COST_IN_CENTS,
@@ -76,8 +72,7 @@ test('takes the rounded mean of the middle pair of an even list', () => {
       PROFIT_IN_CENTS,
       SMALLER_BID_SHARE_IN_CENTS,
     ]),
-  ).toBe(LARGER_BID_SHARE_IN_CENTS);
-});
+  ).toBe(LARGER_BID_SHARE_IN_CENTS));
 
 test('splits the reference bid and profit with the largest remainder method', () => {
   expect(splitByWeights(REFERENCE_BID_IN_CENTS, [1, 1, 1])).toStrictEqual([

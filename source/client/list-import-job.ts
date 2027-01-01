@@ -21,15 +21,15 @@ export enum ImportEnd {
 
 export async function importListInParts(job: ListImportJob): Promise<ImportOutcome> {
   const lines = decodeListFile(job.bytes).split(LINE_BREAK_PATTERN);
-  const head = lines.slice(0, HEAD_LINE_COUNT);
+  const headLines = lines.slice(0, HEAD_LINE_COUNT);
   const parts: ImportPartView[] = [];
   let start = 0;
   let lineCount = PART_LINE_COUNT;
   let failureCount = 0;
   job.onProgress(0, lines.length);
   while (start < lines.length) {
-    const part = lines.slice(start, start + lineCount);
-    const result = await sentPart(job, { firstLineNumber: start + 1, head, lines: part });
+    const partLines = lines.slice(start, start + lineCount);
+    const result = await sentPart(job, { firstLineNumber: start + 1, headLines, lines: partLines });
     if (result == null) {
       failureCount += 1;
       if (failureCount >= MAXIMUM_FAILURE_COUNT) {
@@ -47,7 +47,7 @@ export async function importListInParts(job: ListImportJob): Promise<ImportOutco
     }
     parts.push(result);
     failureCount = 0;
-    start += part.length;
+    start += partLines.length;
     job.onProgress(start, lines.length);
   }
   const totals = totalsOf(parts);
@@ -126,6 +126,6 @@ export type ListImportJob = {
 
 type SentPart = {
   firstLineNumber: number;
-  head: ReadonlyArray<string>;
+  headLines: ReadonlyArray<string>;
   lines: ReadonlyArray<string>;
 };

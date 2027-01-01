@@ -33,15 +33,17 @@ export function useLanePage(
   useEffect(() => {
     saveCount(storageKey, page.shownCount);
   }, [page.shownCount, storageKey]);
-  const handleEndReached = useCallback((): void => {
-    startTransition(() => {
-      setPage((current) => ({
-        arrivedIds: current.arrivedIds,
-        cards: current.cards,
-        shownCount: current.shownCount + NEXT_CARD_COUNT,
-      }));
-    });
-  }, []);
+  const handleEndReached = useCallback(
+    (): void =>
+      startTransition(() =>
+        setPage((current) => ({
+          arrivedIds: current.arrivedIds,
+          cards: current.cards,
+          shownCount: current.shownCount + NEXT_CARD_COUNT,
+        })),
+      ),
+    [],
+  );
   return {
     arrivedIds: page.arrivedIds,
     handleEndReached,

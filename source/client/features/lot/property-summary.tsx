@@ -79,9 +79,7 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
               <RowButton
                 icon={AlertIcon}
                 label={missingDataText(missingDataCount)}
-                onClick={() => {
-                  props.onCheck(LotAnchor.FACTS);
-                }}
+                onClick={() => props.onCheck(LotAnchor.FACTS)}
               />
             </List.Item>
           )}
@@ -90,9 +88,7 @@ export function PendingPanel(props: PendingPanelProps): ReactNode {
               <RowButton
                 icon={LinkIcon}
                 label={missingLinksText(missingLinkCount)}
-                onClick={() => {
-                  props.onCheck(LotAnchor.DOCUMENTS);
-                }}
+                onClick={() => props.onCheck(LotAnchor.DOCUMENTS)}
               />
             </List.Item>
           )}

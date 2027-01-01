@@ -27,24 +27,22 @@ const context = {
   salePriceInCents: REFERENCE_SALE_PRICE_IN_CENTS,
 };
 
-test('knows which kinds hold a rate', () => {
+test('knows which kinds hold a rate', () =>
   expect(Object.values(CostLineKind).filter((kind) => isRateKind(kind))).toStrictEqual([
     CostLineKind.INCOME_TAX,
     CostLineKind.PERCENTAGE_OF_BID,
     CostLineKind.PERCENTAGE_OF_SALE,
-  ]);
-});
+  ]));
 
-test('lets every line but the aggregate and the income tax itemize the aggregate', () => {
+test('lets every line but the aggregate and the income tax itemize the aggregate', () =>
   expect(Object.values(CostLineKind).filter((kind) => canItemize(kind))).toStrictEqual([
     CostLineKind.FIXED,
     CostLineKind.MONTHLY,
     CostLineKind.PERCENTAGE_OF_BID,
     CostLineKind.PERCENTAGE_OF_SALE,
-  ]);
-});
+  ]));
 
-test('computes the amount of each kind of line before tax', () => {
+test('computes the amount of each kind of line before tax', () =>
   expect({
     aggregate: amount(CostLineKind.AGGREGATE, FIXED_COST_IN_CENTS, null),
     fixed: amount(CostLineKind.FIXED, FIXED_COST_IN_CENTS, null),
@@ -59,8 +57,7 @@ test('computes the amount of each kind of line before tax', () => {
     monthly: 600_000,
     percentageOfBid: 392_784,
     percentageOfSale: 810_000,
-  });
-});
+  }));
 
 test('reads the parameter of a line unless its evidence is missing', () => {
   const missing = costLine({

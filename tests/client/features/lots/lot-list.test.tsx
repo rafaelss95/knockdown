@@ -35,15 +35,11 @@ async function openedFirstPage(rowPart: string): Promise<void> {
   vi.stubGlobal('IntersectionObserver', HeldObserver);
   openApplication(`/groups/${groupId}`);
   await shownLots(rowPart, PAGE_LOT_COUNT);
-  await waitFor(() => {
-    expect(watching.size).toBe(1);
-  });
+  await waitFor(() => expect(watching.size).toBe(1));
 }
 
 async function shownLots(rowPart: string, count: number): Promise<void> {
-  await waitFor(() => {
-    expect(partsIn(document.body, rowPart)).toHaveLength(count);
-  });
+  await waitFor(() => expect(partsIn(document.body, rowPart)).toHaveLength(count));
 }
 
 async function groupToFilter(): Promise<string> {

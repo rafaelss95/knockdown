@@ -34,21 +34,21 @@ export const eagerDialogPaths = [
 
 export function lazyDialogProblems(
   root: string,
-  migration: ReadonlyArray<string> = eagerDialogPaths,
+  migrationPaths: ReadonlyArray<string> = eagerDialogPaths,
 ): ReadonlyArray<string> {
   const eagerByPath = eagerDialogFiles(root);
   const problems: string[] = [];
-  for (const [relativePath, eager] of eagerByPath) {
-    if (migration.includes(relativePath)) {
+  for (const [relativePath, eagerNames] of eagerByPath) {
+    if (migrationPaths.includes(relativePath)) {
       continue;
     }
-    for (const name of eager) {
+    for (const name of eagerNames) {
       problems.push(
         `${relativePath} renders the body of the routed dialog ${name} eagerly; pass a lazy() component as its only child`,
       );
     }
   }
-  for (const listed of migration) {
+  for (const listed of migrationPaths) {
     if (!existsSync(join(root, listed)) || eagerByPath.has(listed)) {
       continue;
     }
@@ -66,11 +66,11 @@ function eagerDialogFiles(root: string): ReadonlyMap<string, ReadonlyArray<strin
     if (!relativePath.startsWith(FEATURES_FOLDER) || !isTsxFile(filePath)) {
       continue;
     }
-    const eager = eagerDialogs(filePath, readFileSync(filePath, 'utf8'));
-    if (eager.length === 0) {
+    const eagerNames = eagerDialogs(filePath, readFileSync(filePath, 'utf8'));
+    if (eagerNames.length === 0) {
       continue;
     }
-    files.set(relativePath, eager);
+    files.set(relativePath, eagerNames);
   }
   return files;
 }
@@ -78,7 +78,7 @@ function eagerDialogFiles(root: string): ReadonlyMap<string, ReadonlyArray<strin
 function eagerDialogs(filePath: string, text: string): ReadonlyArray<string> {
   const source = parsedScript(filePath, text);
   const lazyNames = lazyComponents(source);
-  const eager: string[] = [];
+  const eagerNames: string[] = [];
   const visit = (node: ts.Node): void => {
     if (ts.isJsxElement(node)) {
       const tag = node.openingElement.tagName.getText(source);
@@ -86,13 +86,13 @@ function eagerDialogs(filePath: string, text: string): ReadonlyArray<string> {
         (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === 'route',
       );
       if (routedDialogTags.has(tag) && isRouted && !isLazyBody(node.children, lazyNames, source)) {
-        eager.push(tag);
+        eagerNames.push(tag);
       }
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return eager;
+  return eagerNames;
 }
 
 function lazyComponents(source: ts.SourceFile): ReadonlySet<string> {
@@ -120,11 +120,11 @@ function isLazyBody(
   lazyNames: ReadonlySet<string>,
   source: ts.SourceFile,
 ): boolean {
-  const meaningful = children.filter(
+  const meaningfulChildren = children.filter(
     (child) => !ts.isJsxText(child) || child.getText(source).trim().length > 0,
   );
-  const [only] = meaningful;
-  if (meaningful.length !== 1 || only == null) {
+  const [only] = meaningfulChildren;
+  if (meaningfulChildren.length !== 1 || only == null) {
     return false;
   }
   return isLazyElement(only, lazyNames, source);

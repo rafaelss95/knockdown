@@ -32,7 +32,7 @@ const LARGER_THIRD_IN_BASIS_POINTS = 3334;
 const SMALLER_THIRD_IN_BASIS_POINTS = 3333;
 const LAST_REFERENCE_MEMBER_INDEX = 2;
 
-test('reproduces the group example of the requirements to the cent', () => {
+test('reproduces the group example of the requirements to the cent', () =>
   expect(
     groupPlan(referenceScenario(), REFERENCE_BID_IN_CENTS, referenceMembers(), ShareMode.EQUAL),
   ).toStrictEqual({
@@ -66,10 +66,9 @@ test('reproduces the group example of the requirements to the cent', () => {
       SMALLER_THIRD_IN_BASIS_POINTS,
       SMALLER_THIRD_IN_BASIS_POINTS,
     ],
-  });
-});
+  }));
 
-test('raises the pocket ceiling with proportional shares', () => {
+test('raises the pocket ceiling with proportional shares', () =>
   expect(
     groupPlan(
       referenceScenario(),
@@ -82,8 +81,7 @@ test('raises the pocket ceiling with proportional shares', () => {
     groupBidCeilingInCents: 8_642_589,
     limitingMemberIndexes: [0, 1, LAST_REFERENCE_MEMBER_INDEX],
     pocketCeilingInCents: 12_000_000,
-  });
-});
+  }));
 
 test('adds a fourth member in equal shares', () => {
   const members = referenceMembers([
@@ -182,15 +180,13 @@ test('cannot plan without every contribution or a complete scenario', () => {
   ).toBeNull();
 });
 
-test('ignores a member with no share in the pocket ceiling', () => {
+test('ignores a member with no share in the pocket ceiling', () =>
   expect({ ceiling: pocketCeiling(referenceMembers(), [0, 1, 1]) }).toStrictEqual({
     ceiling: 6_000_000,
-  });
-});
+  }));
 
-test('rejects shares that add up to nothing', () => {
-  expect(shareWeights(referenceMembers(), ShareMode.TYPED)).toBeNull();
-});
+test('rejects shares that add up to nothing', () =>
+  expect(shareWeights(referenceMembers(), ShareMode.TYPED)).toBeNull());
 
 function roleAt(index: number): MemberRole {
   return index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER;

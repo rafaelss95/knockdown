@@ -49,7 +49,7 @@ test('measures triage speed, decision time, confirmed inputs, and bids above the
   });
 });
 
-test('leaves every share and time open before the first decision', () => {
+test('leaves every share and time open before the first decision', () =>
   expect(
     pilotMetrics({
       bids: [],
@@ -63,5 +63,4 @@ test('leaves every share and time open before the first decision', () => {
     confirmedInputShareInBasisPoints: null,
     medianDecisionHours: null,
     quickTriageShareInBasisPoints: null,
-  });
-});
+  }));

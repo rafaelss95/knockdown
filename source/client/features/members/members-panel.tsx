@@ -238,9 +238,7 @@ function MemberActions(props: MemberActionsProps): ReactNode {
       <Button
         disabledReason={handlers.isBusy ? copy.action.wait : undefined}
         look={ButtonLook.SECONDARY}
-        onClick={() => {
-          handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN);
-        }}
+        onClick={() => handlers.setRole(member, isAdmin ? GroupRole.PARTNER : GroupRole.ADMIN)}
         size={ButtonSize.SMALL}
       >
         {isAdmin ? screenCopy.member.makePartner : screenCopy.member.makeAdmin}

@@ -30,9 +30,7 @@ async function openHouse(): Promise<void> {
   const listTitle = screen.getByRole('heading', { level: 1, name: copy.lot.title });
   const houseName = startingWith(propertyKindLabel(PropertyKind.HOUSE));
   fireEvent.click(await screen.findByRole('link', { name: houseName }));
-  await waitFor(() => {
-    expect(listTitle).not.toBeInTheDocument();
-  });
+  await waitFor(() => expect(listTitle).not.toBeInTheDocument());
   expect(location.pathname).toMatch(/^\/opportunities\//u);
 }
 
@@ -68,9 +66,7 @@ function scrollTo(scroller: HTMLElement, place: number): void {
 test('opens a screen at its top and goes back to the place that was left', async () => {
   const scroller = await openScrolledLots();
   await openHouse();
-  await waitFor(() => {
-    expect(scroller.scrollTop).toBe(0);
-  });
+  await waitFor(() => expect(scroller.scrollTop).toBe(0));
   scrollTo(scroller, LOT_PLACE);
   await goBackToLots();
   expect(scroller.scrollTop).toBe(LIST_PLACE);
@@ -96,15 +92,11 @@ test('goes back to the place the list had before its search changed', async () =
   const scroller = await openScrolledLots();
   typeInto(screen.getByRole('searchbox', { name: screenCopy.filter.search }), SEARCH_TEXT);
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
-  await waitFor(() => {
-    expect(location.search).toContain(SEARCH_TEXT);
-  });
+  await waitFor(() => expect(location.search).toContain(SEARCH_TEXT));
   expect(scroller.scrollTop).toBe(LIST_PLACE);
   scrollTo(scroller, LOT_PLACE);
   history.back();
-  await waitFor(() => {
-    expect(scroller.scrollTop).toBe(LIST_PLACE);
-  });
+  await waitFor(() => expect(scroller.scrollTop).toBe(LIST_PLACE));
   expect(location.search).not.toContain(SEARCH_TEXT);
 });
 
@@ -133,13 +125,9 @@ test('lets the place go when the address changes after the list came back', asyn
 test('leaves the place to the browser when a link jumps to a part of the screen', async () => {
   const scroller = await openScrolledLots();
   await openHouse();
-  await waitFor(() => {
-    expect(scroller.scrollTop).toBe(0);
-  });
+  await waitFor(() => expect(scroller.scrollTop).toBe(0));
   fireEvent.click(screen.getByRole('link', { name: copy.app.skipLink }));
-  await waitFor(() => {
-    expect(location.hash).toBe('#content');
-  });
+  await waitFor(() => expect(location.hash).toBe('#content'));
   fireEvent.popState(required(document.defaultView));
   expect(scroller.scrollTop).toBe(0);
   scrollTo(scroller, LOT_PLACE);

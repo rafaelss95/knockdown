@@ -17,9 +17,8 @@ const screens = [
   {
     load: (): Promise<unknown> => import('#source/client/features/lots/lots-screen'),
     path: '/groups/:groupId',
-    read: (groupId, search): void => {
-      startGroupLots(groupId, new URLSearchParams(pageSearch(search)));
-    },
+    read: (groupId, search): void =>
+      startGroupLots(groupId, new URLSearchParams(pageSearch(search))),
   },
   {
     load: (): Promise<unknown> => import('#source/client/features/funnel/funnel-screen'),

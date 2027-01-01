@@ -114,9 +114,7 @@ function useActionFlow(listSearch: string): ActionFlow {
     ask: setAsked,
     asked,
     busyRequest,
-    handleClose: (): void => {
-      setAsked({ isOpen: false, request: asked.request });
-    },
+    handleClose: (): void => setAsked({ isOpen: false, request: asked.request }),
     refusal,
     refuse: setRefusal,
     run,
@@ -222,30 +220,18 @@ export function LotMenu(props: LotMenuProps): ReactNode {
       tooltip={copy.lot.actions}
     >
       {item.archive == null ? (
-        <Menu.Action
-          icon={KanbanIcon}
-          onClick={() => {
-            props.onAction(LotAction.MOVE, item);
-          }}
-        >
+        <Menu.Action icon={KanbanIcon} onClick={() => props.onAction(LotAction.MOVE, item)}>
           {moveLotsTitle(1)}
         </Menu.Action>
       ) : null}
       {item.archive == null ? (
-        <Menu.Action
-          icon={ArchiveIcon}
-          onClick={() => {
-            props.onAction(LotAction.ARCHIVE, item);
-          }}
-        >
+        <Menu.Action icon={ArchiveIcon} onClick={() => props.onAction(LotAction.ARCHIVE, item)}>
           {archiveTitle(1)}
         </Menu.Action>
       ) : (
         <Menu.Action
           icon={ArchiveRestoreIcon}
-          onClick={() => {
-            props.onAction(LotAction.RESTORE, item);
-          }}
+          onClick={() => props.onAction(LotAction.RESTORE, item)}
         >
           {copy.action.restore}
         </Menu.Action>

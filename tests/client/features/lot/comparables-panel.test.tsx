@@ -33,11 +33,11 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   const panel = roleAround(heading, 'region');
   expect(panel).toHaveTextContent(screenCopy.comparable.empty);
   await recordListing(panel);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(panel).toHaveTextContent(
       asShown(comparableSummaryText(1, SQUARE_METER_PRICE, SQUARE_METER_PRICE, SQUARE_METER_PRICE)),
-    );
-  });
+    ),
+  );
   expect(panel).toHaveTextContent(comparableReachLabel(ComparableReach.STREET));
   expect(panel).toHaveTextContent(screenCopy.comparable.weak);
   expect(panel).toHaveTextContent(
@@ -45,11 +45,11 @@ test('records a listing, suggests a sale price, and uses it', async () => {
   );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(panel).getByRole('button', { name: screenCopy.comparable.adoptPrice }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(worker.requests).toContain(
       `POST /api/opportunities/${required(opportunity?.id)}/comparables/sale-price`,
-    );
-  });
+    ),
+  );
   fireEvent.click(within(panel).getByRole('button', { name: copy.action.remove }));
   await expect(within(panel).findByText(screenCopy.comparable.empty)).resolves.toBeVisible();
   await refusedWithoutPrice(panel);

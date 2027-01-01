@@ -18,12 +18,7 @@ export function Tooltip(props: TooltipProps): ReactNode {
   const [frame, setFrame] = useState<TooltipFrame | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const turn = useMemo(() => new TooltipTurn(setIsOpen), []);
-  useEffect(
-    () => (): void => {
-      turn.close();
-    },
-    [turn],
-  );
+  useEffect(() => (): void => turn.close(), [turn]);
   const prepare = async (anchor: Element): Promise<void> => {
     const popup = frame?.popup ?? (await loadedPopup());
     setFrame(popup == null ? null : { anchor, popup });
@@ -45,15 +40,9 @@ export function Tooltip(props: TooltipProps): ReactNode {
           anchor={frame.anchor}
           isOpen={isOpen}
           label={props.label}
-          onClose={() => {
-            turn.close();
-          }}
-          onPointerEnter={() => {
-            turn.keep();
-          }}
-          onPointerLeave={() => {
-            turn.closeSoon();
-          }}
+          onClose={() => turn.close()}
+          onPointerEnter={() => turn.keep()}
+          onPointerLeave={() => turn.closeSoon()}
         />
       )}
     </>

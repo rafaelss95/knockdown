@@ -45,8 +45,7 @@ test('needs a lazy component as the only body of a routed dialog', () => {
   ]);
 });
 
-test('lists only files that exist in the repository', () => {
+test('lists only files that exist in the repository', () =>
   expect(
     eagerDialogPaths.filter((path) => !existsSync(join(repositoryRoot(), path))),
-  ).toStrictEqual([]);
-});
+  ).toStrictEqual([]));

@@ -40,11 +40,11 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   const dialog = await loadedDialog(
     await loadedDialog(await screen.findByRole('dialog', { name: copy.lot.edit })),
   );
-  await waitFor(() => {
+  await waitFor(() =>
     expect(`${location.pathname}${location.search}`).toBe(
       `${lotPath(opportunityId)}${dialogSearch(EDIT_LOT_ROUTE)}`,
-    );
-  });
+    ),
+  );
   expect(within(dialog).getByText(copy.lot.editNote)).toBeVisible();
   const modifiedAt = formatShortMoment(created.opportunity.updatedAt);
   expect(within(dialog).getByText(lastModifiedText(modifiedAt))).toBeVisible();
@@ -56,9 +56,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   typeInto(screen.getByLabelText(screenCopy.property.floor), String(FLOOR_NUMBER));
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(copy.lot.updated)).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(location.search).toBe('');
-  });
+  await waitFor(() => expect(location.search).toBe(''));
   expect(location.pathname).toBe(lotPath(opportunityId));
   expect(document.title).toBe(pageTitle(lotTitle(created.opportunity.lot)));
   const saved = await worker.ports.opportunities.find(opportunityId);
@@ -84,9 +82,9 @@ test('locks what came from the CAIXA list and saves what a member fills in', asy
   expect(screen.getByLabelText(screenCopy.filter.bathrooms)).toBeEnabled();
   typeInto(screen.getByLabelText(screenCopy.filter.bathrooms), '1');
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(`${location.pathname}${location.search}`).toBe(lotPath(required(imported?.id)));
-  });
+  await waitFor(() =>
+    expect(`${location.pathname}${location.search}`).toBe(lotPath(required(imported?.id))),
+  );
   const saved = await worker.ports.opportunities.find(required(imported?.id));
   expect(saved?.lot.bathroomCount).toBe(1);
   expect(saved?.lot.priceInCents).toBe(imported?.lot.priceInCents);
@@ -100,9 +98,9 @@ test('closes the edit dialog back to the lot page without saving', async () => {
   const dialog = await loadedDialog(await loadedDialog(await screen.findByRole('dialog')));
   expect(location.search).toBe(dialogSearch(EDIT_LOT_ROUTE));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(`${location.pathname}${location.search}`).toBe(lotPath(opportunityId));
-  });
+  await waitFor(() =>
+    expect(`${location.pathname}${location.search}`).toBe(lotPath(opportunityId)),
+  );
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('button', { name: copy.lot.edit })).toBeVisible();
   const saved = await worker.ports.opportunities.find(opportunityId);

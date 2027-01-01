@@ -59,20 +59,18 @@ test('filters and sorts the lots from the filters sheet', async () => {
     atLeastText(MINIMUM_BEDROOM_COUNT),
   );
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));
-  await waitFor(() => {
-    expect(location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2');
-  });
-  await waitFor(() => {
-    expect(lotRows()).toHaveLength(1);
-  });
+  await waitFor(() =>
+    expect(location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2'),
+  );
+  await waitFor(() => expect(lotRows()).toHaveLength(1));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   await chooseOption(
     screen.getByRole('combobox', { name: screenCopy.filter.sort }),
     lotOrderLabel(LotOrder.DISCOUNT),
   );
-  await waitFor(() => {
-    expect(location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount');
-  });
+  await waitFor(() =>
+    expect(location.search).toBe('?kind=apartment&minimumDiscount=30&bedrooms=2&order=discount'),
+  );
   expect(screen.getByRole('combobox', { name: screenCopy.filter.sort })).toHaveTextContent(
     sortText(lotOrderLabel(LotOrder.DISCOUNT)),
   );
@@ -148,32 +146,28 @@ test('filters by state, cities, neighborhoods, garage, and floor and clears the 
   await chooseOption(within(sheet).getByLabelText(screenCopy.property.garage), atLeastText(1));
   typeInto(within(sheet).getByLabelText(screenCopy.property.floor), '2');
   fireEvent.click(within(sheet).getByRole('button', { name: screenCopy.filter.apply }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(location.search).toBe(
       `?state=TO&city=${encoded(SAMPLE_CITY)}&neighborhood=${encoded(SAMPLE_NEIGHBORHOOD)}&parking=1&floor=2`,
-    );
-  });
-  await waitFor(() => {
-    expect(lotRows()).toHaveLength(1);
-  });
+    ),
+  );
+  await waitFor(() => expect(lotRows()).toHaveLength(1));
   expect(screen.getByRole('button', { name: filterCountText(PLACE_FILTER_COUNT) })).toBeVisible();
   expect(screen.getByRole('searchbox', { name: screenCopy.filter.search })).toHaveValue('');
   typeInto(screen.getByRole('searchbox', { name: screenCopy.filter.search }), ' 10000 ');
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.submit }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(location.search).toBe(
       `?state=TO&city=${encoded(SAMPLE_CITY)}&neighborhood=${encoded(SAMPLE_NEIGHBORHOOD)}&search=10000&parking=1&floor=2`,
-    );
-  });
-  await waitFor(() => {
-    expect(lotRows()).toHaveLength(1);
-  });
+    ),
+  );
+  await waitFor(() => expect(lotRows()).toHaveLength(1));
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.clearSearch }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(location.search).toBe(
       `?state=TO&city=${encoded(SAMPLE_CITY)}&neighborhood=${encoded(SAMPLE_NEIGHBORHOOD)}&parking=1&floor=2`,
-    );
-  });
+    ),
+  );
   expect(screen.queryByRole('button', { name: screenCopy.filter.clearSearch })).toBeNull();
 });
 
@@ -184,12 +178,8 @@ test('says when the search finds no lot and clears only the search', async () =>
   expect(screen.getByText(screenCopy.filter.emptySearchHelp)).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(screen.getByRole('link', { name: screenCopy.filter.clearSearch }));
-  await waitFor(() => {
-    expect(location.search).toBe('?kind=apartment');
-  });
-  await waitFor(() => {
-    expect(lotRows()).toHaveLength(1);
-  });
+  await waitFor(() => expect(location.search).toBe('?kind=apartment'));
+  await waitFor(() => expect(lotRows()).toHaveLength(1));
 });
 
 test('saves a search for the person on this device and removes it', async () => {
@@ -267,12 +257,8 @@ test('filters the lots by a price range and shows the chosen values', async () =
   slide(screenCopy.filter.maximumPrice, RANGE_TOP_IN_CENTS);
   expect(screen.getByText(/R\$\s50\.000 a R\$\s100\.000/u)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: screenCopy.filter.apply }));
-  await waitFor(() => {
-    expect(location.search).toBe('?maximumPrice=100000');
-  });
-  await waitFor(() => {
-    expect(lotRows()).toHaveLength(1);
-  });
+  await waitFor(() => expect(location.search).toBe('?maximumPrice=100000'));
+  await waitFor(() => expect(lotRows()).toHaveLength(1));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 

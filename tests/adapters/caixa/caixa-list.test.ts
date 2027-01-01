@@ -69,10 +69,10 @@ test('reads a list saved as UTF-8 as well', () => {
 
 test('reads the list in parts with the same lots and line numbers as the whole file', () => {
   const lines = fixture().split(/\r?\n/u);
-  const head = lines.slice(0, HEAD_LINE_COUNT);
+  const headLines = lines.slice(0, HEAD_LINE_COUNT);
   const parts: CaixaList[] = [];
   for (let start = 0; start < lines.length; start += PART_LINE_COUNT) {
-    parts.push(readCaixaRows(head, lines.slice(start, start + PART_LINE_COUNT), start + 1));
+    parts.push(readCaixaRows(headLines, lines.slice(start, start + PART_LINE_COUNT), start + 1));
   }
   expect(parts.every((part) => part.problem == null)).toBe(true);
   expect({
@@ -83,20 +83,19 @@ test('reads the list in parts with the same lots and line numbers as the whole f
 });
 
 test('numbers the rows of a later part from its first line', () => {
-  const head = [caixaHeadings.join(';')];
-  const result = readCaixaRows(head, [';TO;CIDADE EXEMPLO;;;;;;;;'], LATER_LINE_NUMBER);
+  const headLines = [caixaHeadings.join(';')];
+  const result = readCaixaRows(headLines, [';TO;CIDADE EXEMPLO;;;;;;;;'], LATER_LINE_NUMBER);
   expect(result.rejectedRows).toStrictEqual([
     { lineNumber: LATER_LINE_NUMBER, problem: RowProblem.MISSING_IDENTIFIER },
   ]);
 });
 
-test('rejects a part whose head has no CAIXA header', () => {
+test('rejects a part whose head has no CAIXA header', () =>
   expect(readCaixaRows(['name;value'], ['first;1'], LATER_LINE_NUMBER)).toStrictEqual({
     lots: [],
     problem: ListProblem.MISSING_HEADER,
     rejectedRows: [],
-  });
-});
+  }));
 
 test('rejects a row whose state is not two letters and says why', () => {
   const result = readCaixaList(
@@ -106,13 +105,12 @@ test('rejects a row whose state is not two letters and says why', () => {
   expect(result.rejectedRows).toStrictEqual([{ lineNumber: 2, problem: RowProblem.INVALID_STATE }]);
 });
 
-test('reads Brazilian amounts', () => {
+test('reads Brazilian amounts', () =>
   expect({
     large: brazilianAmount('1.234.567,89'),
     plain: brazilianAmount('1234,50'),
     wrong: brazilianAmount('12.34'),
-  }).toStrictEqual({ large: 123_456_789, plain: 123_450, wrong: null });
-});
+  }).toStrictEqual({ large: 123_456_789, plain: 123_450, wrong: null }));
 
 test('leaves out the numbers that are too large to hold and keeps the row', () => {
   const digits = '9'.repeat(LARGE_DIGIT_COUNT);
@@ -131,7 +129,7 @@ test('leaves out the numbers that are too large to hold and keeps the row', () =
   });
 });
 
-test('reads rural lots and parking spaces and leaves the rest unidentified', () => {
+test('reads rural lots and parking spaces and leaves the rest unidentified', () =>
   expect({
     box: kindFromDescription('box, 12.00 de area privativa'),
     farm: kindFromDescription('fazenda, 10.00 de area total'),
@@ -148,8 +146,7 @@ test('reads rural lots and parking spaces and leaves the rest unidentified', () 
     rural: PropertyKind.RURAL,
     saleType: null,
     smallFarm: PropertyKind.RURAL,
-  });
-});
+  }));
 
 test('reads the land area of a plot when it has no built area', () => {
   const plot = fixture().replace(
@@ -192,7 +189,7 @@ test('reads the floor of an apartment from its address and the bathrooms when co
 });
 
 test('cuts the texts of a lot to the limits of their kinds', () => {
-  const head = [caixaHeadings.join(';')];
+  const headLines = [caixaHeadings.join(';')];
   const longLine = 'x'.repeat(textLimits[TextKind.LINE].maximumLength + 1);
   const longDescription = 'y'.repeat(textLimits[TextKind.DESCRIPTION].maximumLength + 1);
   const row = [
@@ -208,7 +205,7 @@ test('cuts the texts of a lot to the limits of their kinds', () => {
     'Venda Direta Online',
     `https://example.test/${'z'.repeat(textLimits[TextKind.LINK].maximumLength)}`,
   ].join(';');
-  const [lot] = readCaixaRows(head, [row], LATER_LINE_NUMBER).lots;
+  const [lot] = readCaixaRows(headLines, [row], LATER_LINE_NUMBER).lots;
   expect(lot?.address).toHaveLength(textLimits[TextKind.LINE].maximumLength);
   expect(lot?.city).toHaveLength(textLimits[TextKind.LINE].maximumLength);
   expect(lot?.neighborhood).toHaveLength(textLimits[TextKind.LINE].maximumLength);

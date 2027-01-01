@@ -16,13 +16,13 @@ import { Verdict } from '#source/domain/verdict';
 export function buildDigest(entries: ReadonlyArray<DigestEntry>, today: string): Digest {
   const active = entries.filter((entry) => isActiveColumn(entry.opportunity.funnelColumn));
   const auctions = active.flatMap((entry) => upcomingAuctions(entry, today));
-  const worthwhile = withVerdict(active, Verdict.WORTHWHILE).map((entry) => digestLot(entry));
+  const worthwhileLots = withVerdict(active, Verdict.WORTHWHILE).map((entry) => digestLot(entry));
   return {
     auctions: auctions.toSorted((one, other) =>
       auctionMoment(one).localeCompare(auctionMoment(other)),
     ),
     belowTargetCount: withVerdict(active, Verdict.BELOW_TARGET).length,
-    worthwhile: worthwhile.toSorted(
+    worthwhileLots: worthwhileLots.toSorted(
       (one, other) =>
         (other.returnOnTotalCostInBasisPoints ?? 0) - (one.returnOnTotalCostInBasisPoints ?? 0),
     ),
@@ -70,7 +70,7 @@ function auctionMoment(auction: DigestAuction): string {
 }
 
 export function todaySummary(digest: Digest): TodaySummary {
-  const later = digest.worthwhile.filter((lot) => lot.laterStageNumber != null);
+  const later = digest.worthwhileLots.filter((lot) => lot.laterStageNumber != null);
   return {
     auctions: digest.auctions.map((auction) => ({
       address: auction.address,
@@ -78,13 +78,13 @@ export function todaySummary(digest: Digest): TodaySummary {
       startsOn: auction.startsOn,
     })),
     belowTargetCount: digest.belowTargetCount,
-    worthwhileCount: digest.worthwhile.length,
+    worthwhileCount: digest.worthwhileLots.length,
     worthwhileLaterCount: later.length,
   };
 }
 
 export function hasNews(digest: Digest): boolean {
-  return digest.worthwhile.length > 0 || digest.auctions.length > 0;
+  return digest.worthwhileLots.length > 0 || digest.auctions.length > 0;
 }
 
 const todayAuctionSchema = object({

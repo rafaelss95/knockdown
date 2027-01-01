@@ -37,12 +37,12 @@ async function listedIds(setup: LotsSetup): Promise<ReadonlyArray<string>> {
 }
 
 async function archiveFeed(setup: LotsSetup): Promise<ReadonlyArray<ActivityKind>> {
-  const feed = await setup.ports.activities.feed(
+  const feedEntries = await setup.ports.activities.feed(
     setup.groupId,
     [ActivityKind.LOT_ARCHIVED, ActivityKind.LOT_RESTORED],
     FEED_LENGTH,
   );
-  return feed.map((activity) => activity.kind);
+  return feedEntries.map((activity) => activity.kind);
 }
 
 test('archives the chosen lots, hides them from the list, and restores one where it was', async () => {

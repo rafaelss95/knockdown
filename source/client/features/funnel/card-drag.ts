@@ -17,12 +17,7 @@ const restingPointer: PointerState = {
 export function useCardDrag(onDrop: CardDrop): CardDrag {
   const drop = useLatestCallback(onDrop);
   const active = useMemo(() => cardDrag(drop), [drop]);
-  useEffect(
-    () => (): void => {
-      active.unlisten();
-    },
-    [active],
-  );
+  useEffect(() => (): void => active.unlisten(), [active]);
   return active;
 }
 
@@ -58,9 +53,7 @@ function dragListeners(
   view: Store<DragView>,
 ): DragListeners {
   const listeners: DragListeners = {
-    follow: (event): void => {
-      followPointer(pointer, event, view);
-    },
+    follow: (event): void => followPointer(pointer, event, view),
     release: (): void => {
       const { column, isDragging, start } = pointer.current();
       listeners.stop();

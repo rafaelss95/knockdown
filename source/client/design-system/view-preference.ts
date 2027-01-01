@@ -50,9 +50,7 @@ function listenToSmallScreen(listener: () => void): () => void {
   }
   const query = matchMedia(SMALL_SCREEN_QUERY);
   query.addEventListener('change', listener);
-  return () => {
-    query.removeEventListener('change', listener);
-  };
+  return () => query.removeEventListener('change', listener);
 }
 
 type ChosenListView = { chooseView: (view: ListView) => void; listView: ListView };

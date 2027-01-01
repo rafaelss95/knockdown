@@ -84,12 +84,10 @@ test('edits the amount and the progress status of a bid from the list', async ()
     bidProgressStatusLabel(BidProgressStatus.WON),
   );
   fireEvent.click(within(edit).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(bidRow()).toHaveTextContent('R$ 110.000,00');
-  });
-  await waitFor(() => {
-    expect(bidRow()).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.WON));
-  });
+  await waitFor(() => expect(bidRow()).toHaveTextContent('R$ 110.000,00'));
+  await waitFor(() =>
+    expect(bidRow()).toHaveTextContent(bidProgressStatusLabel(BidProgressStatus.WON)),
+  );
 });
 
 test('removes a withdrawn bid and then the last one', async () => {
@@ -120,9 +118,7 @@ test('removes a withdrawn bid and then the last one', async () => {
       name: copy.action.confirm,
     }),
   );
-  await waitFor(() => {
-    expect(screen.queryByText(withdrawnLabel)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(withdrawnLabel)).toBeNull());
   const current = bidRow();
   fireEvent.click(within(current).getByRole('button', { name: copy.action.remove }));
   const confirm = await screen.findByRole('alertdialog', { name: copy.bid.remove });

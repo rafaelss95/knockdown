@@ -4,18 +4,10 @@ export function useDiscardQuestion(): DiscardQuestion {
   const [isEdited, setIsEdited] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
   return {
-    handleAsk: (): void => {
-      setIsAsking(true);
-    },
-    handleClosed: (): void => {
-      setIsEdited(false);
-    },
-    handleEdit: (): void => {
-      setIsEdited(true);
-    },
-    handleHide: (): void => {
-      setIsAsking(false);
-    },
+    handleAsk: (): void => setIsAsking(true),
+    handleClosed: (): void => setIsEdited(false),
+    handleEdit: (): void => setIsEdited(true),
+    handleHide: (): void => setIsAsking(false),
     isAsking,
     isEdited,
   };

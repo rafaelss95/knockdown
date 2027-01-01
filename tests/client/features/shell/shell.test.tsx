@@ -121,9 +121,7 @@ test('renames the account from the account menu', async () => {
     await screen.findByRole('dialog', { name: copy.account.yourName }),
   );
   fireEvent.click(within(canceled).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  });
+  await waitFor(() => expect(menuButton).toHaveAttribute('aria-expanded', 'false'));
   fireEvent.click(menuButton);
   fireEvent.click(await screen.findByRole('button', { name: copy.action.edit }));
   const naming = await loadedDialog(
@@ -138,9 +136,7 @@ test('renames the account from the account menu', async () => {
   typeInto(within(naming).getByLabelText(copy.account.name), NEW_NAME);
   fireEvent.click(within(naming).getByRole('button', { name: copy.action.save }));
   await expect(screen.findByText(copy.account.nameSaved)).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(within(appBar()).getByText(initialsOf(NEW_NAME))).toBeVisible();
-  });
+  await waitFor(() => expect(within(appBar()).getByText(initialsOf(NEW_NAME))).toBeVisible());
   const initials = within(appBar()).getByText(initialsOf(NEW_NAME));
   expect(roleAround(initials, 'button')).toHaveAttribute('aria-expanded', 'false');
   const saved = await worker.ports.people.findByEmail('owner@example.test');
@@ -168,9 +164,7 @@ test('shows the terms and privacy page', async () => {
     screen.getByRole('heading', { level: 2, name: required(dataSection?.title) }),
   ).toBeVisible();
   expect(screen.getByText(copy.terms.contact)).toHaveAttribute('data-example', 'true');
-  await waitFor(() => {
-    expect(document.title).toBe(pageTitle(copy.terms.title));
-  });
+  await waitFor(() => expect(document.title).toBe(pageTitle(copy.terms.title)));
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -179,13 +173,11 @@ test('restarts the onboarding from the account menu', async () => {
   localStorage.setItem('onboarding', 'finished');
   await openAccountMenu();
   fireEvent.click(await screen.findByRole('link', { name: copy.account.restartOnboarding }));
-  await waitFor(() => {
-    expect(location.pathname).toBe('/onboarding');
-  });
+  await waitFor(() => expect(location.pathname).toBe('/onboarding'));
   expect(localStorage.getItem('onboarding')).toBeNull();
-  await waitFor(() => {
-    expect(screen.queryByRole('link', { name: copy.account.restartOnboarding })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('link', { name: copy.account.restartOnboarding })).toBeNull(),
+  );
 });
 
 test('marks the link of the screen the page shows', async () => {
@@ -193,9 +185,7 @@ test('marks the link of the screen the page shows', async () => {
   open('/groups/group-one/funnel');
   const navigation = within(appBar()).getByRole('navigation');
   const funnel = within(navigation).getByRole('link', { name: copy.funnel.title });
-  await waitFor(() => {
-    expect(funnel).toHaveAttribute('aria-current', 'page');
-  });
+  await waitFor(() => expect(funnel).toHaveAttribute('aria-current', 'page'));
   expect(within(navigation).getByRole('link', { name: copy.lot.title })).not.toHaveAttribute(
     'aria-current',
   );
@@ -205,12 +195,12 @@ test('marks the lots link on the list, filtered or not, and on a lot', async () 
   serveLocalWorker();
   open('/groups/group-one?verdict=worthwhile');
   const navigation = within(appBar()).getByRole('navigation');
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(navigation).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
       'aria-current',
       'page',
-    );
-  });
+    ),
+  );
   expect(within(navigation).getByRole('link', { name: copy.funnel.title })).not.toHaveAttribute(
     'aria-current',
   );
@@ -228,12 +218,12 @@ test('repeats the main screens in the tab bar for a small screen', async () => {
     copy.group.title,
     copy.import.title,
   ]);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(tabBar).getByRole('link', { name: copy.bid.title })).toHaveAttribute(
       'aria-current',
       'page',
-    );
-  });
+    ),
+  );
   expect(within(tabBar).getByRole('link', { name: copy.group.title })).toHaveAttribute(
     'href',
     '/groups',
@@ -260,9 +250,9 @@ test('switches the group from the selector beside the brand and keeps the screen
   );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.keyDown(current, { key: 'Escape' });
-  await waitFor(() => {
-    expect(screen.queryByRole('menuitem', { name: FAMILY_GROUP_NAME })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('menuitem', { name: FAMILY_GROUP_NAME })).toBeNull(),
+  );
 });
 
 test('switches to the lots of another group from a lot page', async () => {
@@ -292,18 +282,14 @@ test('shows a strip while the device is offline', async () => {
   await expect(screen.findByText(copy.app.offlineText)).resolves.toBeVisible();
   online.mockReturnValue(true);
   fireEvent(required(document.defaultView), new Event('online'));
-  await waitFor(() => {
-    expect(screen.queryByText(copy.app.offlineText)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(copy.app.offlineText)).toBeNull());
 });
 
 test('keeps the page when the logo points to the page already shown', async () => {
   serveLocalWorker();
   open('/groups/group-one?verdict=worthwhile');
   const brand = within(appBar()).getByRole('link', { name: copy.app.productName });
-  await waitFor(() => {
-    expect(brand).toHaveAttribute('aria-current', 'page');
-  });
+  await waitFor(() => expect(brand).toHaveAttribute('aria-current', 'page'));
   fireEvent.click(brand);
   expect(location.search).toBe('?verdict=worthwhile');
 });

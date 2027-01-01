@@ -88,7 +88,7 @@ test('compares nothing without enough neighbors, a neighborhood, or an appraisal
   expect(compareWithNeighborhood(withoutCity, neighborhoodBenchmarks([withoutCity]))).toBeNull();
 });
 
-test('suggests each neighborhood of the city once, in its most used spelling', () => {
+test('suggests each neighborhood of the city once, in its most used spelling', () =>
   expect(
     neighborhoodNames(
       [
@@ -107,15 +107,14 @@ test('suggests each neighborhood of the city once, in its most used spelling', (
       'to',
       'cidade exemplo',
     ),
-  ).toStrictEqual(['Fênix', 'Girassol', 'Jasmim']);
-});
+  ).toStrictEqual(['Fênix', 'Girassol', 'Jasmim']));
 
 test('suggests no neighborhood for a city no lot is in', () => {
   const places = [{ city: 'Cidade Exemplo', neighborhood: 'Aurora', state: 'TO' }];
   expect(neighborhoodNames(places, 'TO', 'Cidade Vizinha')).toStrictEqual([]);
 });
 
-test('prefers the spelling used most even when it is written in capitals', () => {
+test('prefers the spelling used most even when it is written in capitals', () =>
   expect(
     neighborhoodNames(
       [
@@ -126,10 +125,9 @@ test('prefers the spelling used most even when it is written in capitals', () =>
       'TO',
       'Cidade Exemplo',
     ),
-  ).toStrictEqual(['AURORA']);
-});
+  ).toStrictEqual(['AURORA']));
 
-test('lists each known city once per state, with its neighborhoods in their most used spelling', () => {
+test('lists each known city once per state, with its neighborhoods in their most used spelling', () =>
   expect(
     knownPlaces([
       placeIn('Cidade Exemplo', 'Jasmim'),
@@ -146,8 +144,7 @@ test('lists each known city once per state, with its neighborhoods in their most
     { city: 'Cidade Exemplo', neighborhoods: ['Centro'], state: 'AL' },
     { city: 'Cidade Exemplo', neighborhoods: ['Aurora', 'Jasmim'], state: 'TO' },
     { city: 'Cidade Vizinha', neighborhoods: [], state: 'TO' },
-  ]);
-});
+  ]));
 
 function place(neighborhood: string, city: string | null = 'Cidade Exemplo', state = 'TO'): Place {
   return { city, neighborhood, state };

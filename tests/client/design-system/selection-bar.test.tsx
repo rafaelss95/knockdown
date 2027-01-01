@@ -34,7 +34,7 @@ test('slides in when something is chosen and out when the choice is cleared', as
   rerender(bar(true));
   expect(screen.getByText(selectedLotsText(CHOSEN_COUNT))).toBeVisible();
   rerender(bar(false));
-  await waitFor(() => {
-    expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).not.toBeInTheDocument();
-  });
+  await waitFor(() =>
+    expect(screen.queryByText(selectedLotsText(CHOSEN_COUNT))).not.toBeInTheDocument(),
+  );
 });

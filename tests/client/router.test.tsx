@@ -20,18 +20,14 @@ test('drops a parameter that no page reads', async () => {
   const { groupId } = await workerGroupWithHouse();
   openApplication(`/groups/${groupId}?foo=bar`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
-  await waitFor(() => {
-    expect(location.search).toBe('');
-  });
+  await waitFor(() => expect(location.search).toBe(''));
 });
 
 test('drops a dialog route that no dialog of the page answers to', async () => {
   const { groupId } = await workerGroupWithHouse();
   openApplication(`/groups/${groupId}?dialog=nonexistent&dialog=edit-lot`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
-  await waitFor(() => {
-    expect(location.search).toBe('');
-  });
+  await waitFor(() => expect(location.search).toBe(''));
   expect(screen.queryByRole('dialog', { name: startingWith(copy.lot.edit) })).toBeNull();
 });
 
@@ -41,9 +37,7 @@ test('keeps a dialog route on the page that has the dialog', async () => {
   await expect(
     screen.findByRole('dialog', { name: startingWith(copy.lot.edit) }),
   ).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(location.search).toBe('?dialog=edit-lot');
-  });
+  await waitFor(() => expect(location.search).toBe('?dialog=edit-lot'));
 });
 
 test('writes the lot filters back in their canonical form', async () => {
@@ -52,9 +46,7 @@ test('writes the lot filters back in their canonical form', async () => {
   await expect(
     screen.findByRole('dialog', { name: screenCopy.filter.title }),
   ).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(location.search).toBe('?neighborhood=Centro&dialog=filters');
-  });
+  await waitFor(() => expect(location.search).toBe('?neighborhood=Centro&dialog=filters'));
 });
 
 test('opens a dialog of the check tab from a direct link', async () => {
@@ -63,22 +55,16 @@ test('opens a dialog of the check tab from a direct link', async () => {
   await expect(
     screen.findByRole('dialog', { name: startingWith(screenCopy.debt.add) }),
   ).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(location.search).toBe(`?${CHECK_TAB_SEARCH}&dialog=new-debt`);
-  });
+  await waitFor(() => expect(location.search).toBe(`?${CHECK_TAB_SEARCH}&dialog=new-debt`));
 });
 
 test('keeps the chosen lot tab in the address', async () => {
   const { opportunityId } = await workerGroupWithHouse();
   openApplication(`/opportunities/${opportunityId}`);
   fireEvent.click(await screen.findByRole('tab', { name: copy.lot.tabCheck }));
-  await waitFor(() => {
-    expect(location.search).toBe(`?${CHECK_TAB_SEARCH}`);
-  });
+  await waitFor(() => expect(location.search).toBe(`?${CHECK_TAB_SEARCH}`));
   fireEvent.click(screen.getByRole('tab', { name: copy.lot.tabDecide }));
-  await waitFor(() => {
-    expect(location.search).toBe('');
-  });
+  await waitFor(() => expect(location.search).toBe(''));
 });
 
 const ROUTE_PATTERN = /<Route\s+element=\{<(?<screen>\w+) \/>\}\s+path="(?<path>[^"*]+)"/gu;

@@ -48,9 +48,7 @@ test('closes on Escape and on a press', async () => {
 
 test('opens for the keyboard focus at once and closes when the focus leaves', async () => {
   const button = await focusedButton();
-  onKey(button, () => {
-    button.blur();
-  });
+  onKey(button, () => button.blur());
   await tooltipClosed();
   expect(button).not.toHaveFocus();
 });
@@ -137,9 +135,7 @@ function leaveAndReturn(button: HTMLElement): void {
 
 async function focusedButton(): Promise<HTMLElement> {
   const button = shownButton();
-  onKey(button, () => {
-    button.focus();
-  });
+  onKey(button, () => button.focus());
   await expect(screen.findByText(copy.action.remove)).resolves.toHaveClass('tooltip');
   return button;
 }
@@ -161,9 +157,7 @@ function SampleButton(props: SampleButtonProps): ReactNode {
 }
 
 async function tooltipClosed(): Promise<void> {
-  await waitFor(() => {
-    expect(screen.queryByText(copy.action.remove)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(copy.action.remove)).toBeNull());
 }
 
 type SampleButtonProps = { icon: IconComponent; label: string };

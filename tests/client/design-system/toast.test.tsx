@@ -35,9 +35,7 @@ test('shows a done notice with the success tone and closes it from the named cor
   expect(within(close).getByTestId('toast-timer')).toBeInTheDocument();
   await shownTooltip(close, designText().close);
   fireEvent.click(close);
-  await waitFor(() => {
-    expect(screen.queryByText(copy.funnel.rulesSaved)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(copy.funnel.rulesSaved)).toBeNull());
 });
 
 test('marks a failure with the danger tone and a warning icon', async () => {
@@ -61,15 +59,7 @@ test('runs the close button timer for as long as the notice stays up', () => {
 
 function Notifier(props: NotifierProps): ReactNode {
   const notify = useNotify();
-  return (
-    <Button
-      onClick={() => {
-        notify(props.text, props.tone);
-      }}
-    >
-      {copy.action.save}
-    </Button>
-  );
+  return <Button onClick={() => notify(props.text, props.tone)}>{copy.action.save}</Button>;
 }
 
 type NotifierProps = { text: string; tone?: Tone | undefined };

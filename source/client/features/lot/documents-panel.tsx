@@ -22,9 +22,7 @@ export function DocumentsPanel(props: DocumentsPanelProps): ReactNode {
   const action = useViewAction<LotPageView>(props.onView);
   const [isEditing, setIsEditing] = useState(false);
   const { opportunity } = props.view;
-  const openForm = (): void => {
-    setIsEditing(true);
-  };
+  const openForm = (): void => setIsEditing(true);
   const documents = [
     { label: copy.lot.sourceLink, link: opportunity.lot.link, name: 'sourceLink' },
     { label: screenCopy.reading.noticeLink, link: opportunity.noticeLink, name: 'noticeLink' },

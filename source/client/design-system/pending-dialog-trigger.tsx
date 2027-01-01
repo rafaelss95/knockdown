@@ -9,9 +9,7 @@ export function PendingDialogTrigger(props: PendingDialogTriggerProps): ReactNod
     <IconButton
       icon={props.icon}
       label={props.label}
-      onClick={() => {
-        open.setOpen(true);
-      }}
+      onClick={() => open.setOpen(true)}
       shape={IconButtonShape.SQUARE}
     />
   );

@@ -128,29 +128,29 @@ test('joins the deal, sets the shares, and changes a member', async () => {
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   fireEvent.click(within(form).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(panelSection(screenCopy.deal.title)).getByRole('listitem')).toHaveTextContent(
       `${OWNER_NAME} · ${roleLabel(MemberRole.BIDDER)}`,
-    );
-  });
+    ),
+  );
   await chooseOption(
     within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
     shareModeLabel(ShareMode.PROPORTIONAL),
   );
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
-    ).toHaveTextContent(shareModeLabel(ShareMode.PROPORTIONAL));
-  });
+    ).toHaveTextContent(shareModeLabel(ShareMode.PROPORTIONAL)),
+  );
   await chooseOption(
     within(panelSection(screenCopy.deal.title)).getByLabelText(screenCopy.deal.shareMode),
     shareModeLabel(ShareMode.TYPED),
   );
-  await waitFor(() => {
+  await waitFor(() =>
     expect(panelSection(screenCopy.deal.title)).toHaveTextContent(
       groupProblemLabel(GroupProblem.TYPED_SHARES_TOTAL),
-    );
-  });
+    ),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -164,9 +164,7 @@ test('records the purchase structure and a vote to enter the auction', async () 
   typeInto(within(terms).getByLabelText(screenCopy.deal.exitRule), EXIT_RULE);
   fireEvent.click(within(terms).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  await waitFor(() => {
-    expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(EXIT_RULE);
-  });
+  await waitFor(() => expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(EXIT_RULE));
   expect(panelSection(screenCopy.deal.terms)).toHaveTextContent(
     purchaseStructureLabel(PurchaseStructure.COMPANY),
   );
@@ -210,11 +208,11 @@ test('asks to confirm a placed bid and records it', async () => {
     within(await within(bids).findByRole('group')).getByRole('button', { name: copy.bid.confirm }),
   );
   await dialogClosed();
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(panelSection(copy.bid.lotTitle)).getByRole('listitem')).toHaveTextContent(
       bidProgressStatusLabel(BidProgressStatus.PLACED),
-    );
-  });
+    ),
+  );
 });
 
 async function placeBid(): Promise<void> {
@@ -235,11 +233,11 @@ test('changes the progress status of a placed bid and removes it', async () => {
       name: bidProgressStatusLabel(BidProgressStatus.OUTBID),
     }),
   );
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(panelSection(copy.bid.lotTitle)).getByRole('listitem')).toHaveTextContent(
       bidProgressStatusLabel(BidProgressStatus.OUTBID),
-    );
-  });
+    ),
+  );
   fireEvent.click(
     within(panelSection(copy.bid.lotTitle)).getByRole('button', { name: copy.action.remove }),
   );
@@ -247,13 +245,11 @@ test('changes the progress status of a placed bid and removes it', async () => {
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   expect(removal).toHaveTextContent(copy.bid.removeText);
   const confirmRemoval = within(removal).getByRole('button', { name: copy.action.confirm });
-  await waitFor(() => {
-    expect(confirmRemoval).toBeEnabled();
-  });
+  await waitFor(() => expect(confirmRemoval).toBeEnabled());
   fireEvent.click(confirmRemoval);
-  await waitFor(() => {
-    expect(within(panelSection(copy.bid.lotTitle)).queryByRole('listitem')).toBeNull();
-  });
+  await waitFor(() =>
+    expect(within(panelSection(copy.bid.lotTitle)).queryByRole('listitem')).toBeNull(),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
 });
 
@@ -263,11 +259,11 @@ test('records a planned bid and moves the card by hand', async () => {
   typeInto(within(bids).getByLabelText(moneyLabel(copy.bid.amount)), '85.000,00');
   fireEvent.click(within(bids).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(panelSection(copy.bid.lotTitle)).getByRole('listitem')).toHaveTextContent(
       `R$ 85.000,00 · ${bidProgressStatusLabel(BidProgressStatus.PLANNED)}`,
-    );
-  });
+    ),
+  );
   const move = await openDialog(panelSection(copy.funnel.stage), moveLotsTitle(1));
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await expect(within(move).findByRole('alert')).resolves.toHaveTextContent(
@@ -276,9 +272,9 @@ test('records a planned bid and moves the card by hand', async () => {
   await chooseOption(within(move).getByLabelText(copy.funnel.stage), copy.funnel.laneAnalysis);
   fireEvent.click(within(move).getByRole('button', { name: copy.action.save }));
   await dialogClosed();
-  await waitFor(() => {
-    expect(partWithText(document.body, 'pill', copy.funnel.laneAnalysis)).toBeVisible();
-  });
+  await waitFor(() =>
+    expect(partWithText(document.body, 'pill', copy.funnel.laneAnalysis)).toBeVisible(),
+  );
 });
 
 test('votes on the group ceiling and shows it frozen once everyone approves', async () => {

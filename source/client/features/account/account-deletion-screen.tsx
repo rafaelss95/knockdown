@@ -60,22 +60,14 @@ function DeletionContent(props: DeletionContentProps): ReactNode {
       <DeletionEffect view={props.view} />
       <ProblemList problems={problems} />
       <ActionGroup label={copy.account.deleteAccount}>
-        <Button
-          icon={TrashIcon}
-          look={ButtonLook.DANGER}
-          onClick={() => {
-            setIsAsking(true);
-          }}
-        >
+        <Button icon={TrashIcon} look={ButtonLook.DANGER} onClick={() => setIsAsking(true)}>
           {copy.account.deleteAccount}
         </Button>
       </ActionGroup>
       <AlertDialog
         isBusy={isDeleting}
         isOpen={isAsking}
-        onCancel={() => {
-          setIsAsking(false);
-        }}
+        onCancel={() => setIsAsking(false)}
         onConfirm={confirm}
         text={screenCopy.accountDeletion.confirm}
         title={copy.account.deleteAccount}

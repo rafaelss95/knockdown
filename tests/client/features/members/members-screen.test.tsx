@@ -110,9 +110,7 @@ test('invites a person, shows the invitation as pending, and cancels it', async 
   );
   expect(within(confirm).getByText(cancelInvitationText('partner@example.test'))).toBeVisible();
   fireEvent.click(within(confirm).getByRole('button', { name: copy.action.confirm }));
-  await waitFor(() => {
-    expect(screen.queryByRole('heading', { name: PENDING_TITLE })).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByRole('heading', { name: PENDING_TITLE })).toBeNull());
 });
 
 async function refusedAsInvited(address: string): Promise<void> {
@@ -216,9 +214,7 @@ test('opens the admin action of a link and tells a partner the link is for admin
   await joinGroup(worker.ports, groupPath, PARTNER_EMAIL);
   const settingsPath = `${groupPath.replace('/api', '')}/settings`;
   openApplication(`${settingsPath}${dialogSearch(AdminAction.ASSUMPTIONS)}`);
-  await waitFor(() => {
-    expect(screen.getByText(screenCopy.member.adminLinkTitle)).toBeVisible();
-  });
+  await waitFor(() => expect(screen.getByText(screenCopy.member.adminLinkTitle)).toBeVisible());
   expect(screen.getByText(adminLinkText(OWNER_NAME))).toBeVisible();
   expect(screen.queryByRole('button', { name: screenCopy.assumption.edit })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -247,9 +243,7 @@ test('warns when the invitation e-mail came back and sends it again', async () =
   await expect(screen.findByText(bouncedInvitationText(BOUNCED_EMAIL))).resolves.toBeVisible();
   delivery = InvitationDeliveryStatus.DELIVERED;
   fireEvent.click(screen.getByRole('button', { name: screenCopy.invitation.resend }));
-  await waitFor(() => {
-    expect(screen.queryByText(bouncedInvitationText(BOUNCED_EMAIL))).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(bouncedInvitationText(BOUNCED_EMAIL))).toBeNull());
   expect(panelSection(pendingInvitationsTitle(1))).toHaveTextContent(BOUNCED_EMAIL);
 });
 

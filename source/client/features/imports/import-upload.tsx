@@ -69,9 +69,7 @@ function useListUpload(props: UploadFormProps): ListUpload {
     const ended = await importListInParts({
       bytes: new Uint8Array(await file.arrayBuffer()),
       groupId: props.groupId,
-      onProgress: (sentLineCount, lineCount) => {
-        setProgress({ lineCount, sentLineCount });
-      },
+      onProgress: (sentLineCount, lineCount) => setProgress({ lineCount, sentLineCount }),
       origin: file.name,
       pause: async (milliseconds) => {
         await new Promise((resolve) => {

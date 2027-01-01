@@ -14,9 +14,7 @@ function DialogFormRoot(props: DialogFormProps): ReactNode {
   const submitting = useRef(false);
   const lock = useContext(DialogLock);
   const isBusy = isSubmitting || props.isBusy === true;
-  useEffect(() => {
-    lock?.(isBusy);
-  }, [isBusy, lock]);
+  useEffect(() => lock?.(isBusy), [isBusy, lock]);
   const edit = (event: SyntheticEvent<HTMLFormElement>): void => {
     const { target } = event;
     if (target instanceof Node && event.currentTarget.contains(target)) {

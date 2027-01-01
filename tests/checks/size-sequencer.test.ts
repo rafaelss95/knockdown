@@ -12,15 +12,16 @@ const files = [
 
 test('gives each file to one share and keeps the sizes even', () => {
   const shares = evenShares(files, SHARE_COUNT);
-  expect(shares.map((share) => share.map(({ path }) => path))).toStrictEqual([
+  expect(shares.map((shareFiles) => shareFiles.map(({ path }) => path))).toStrictEqual([
     ['b.test.ts'],
     ['c.test.ts', 'd.test.ts', 'a.test.ts'],
   ]);
 });
 
-test('makes the same shares from another order of the files', () => {
-  expect(evenShares(files.toReversed(), SHARE_COUNT)).toStrictEqual(evenShares(files, SHARE_COUNT));
-});
+test('makes the same shares from another order of the files', () =>
+  expect(evenShares(files.toReversed(), SHARE_COUNT)).toStrictEqual(
+    evenShares(files, SHARE_COUNT),
+  ));
 
 test('counts a screen test as heavier than another test of the same size', () => {
   expect(weightedSize('worker', FILE_LENGTH_IN_BYTES)).toBe(FILE_LENGTH_IN_BYTES);

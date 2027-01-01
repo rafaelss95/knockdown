@@ -73,14 +73,7 @@ export function BidsScreen(): ReactNode {
   usePageTitle(copy.bid.title);
   return (
     <LoadedScreen loaded={loaded}>
-      {(view) => (
-        <BidsContent
-          onChanged={() => {
-            loaded.reload();
-          }}
-          view={view}
-        />
-      )}
+      {(view) => <BidsContent onChanged={() => loaded.reload()} view={view} />}
     </LoadedScreen>
   );
 }

@@ -55,12 +55,9 @@ async function openedLongList(): Promise<void> {
   const groupId = await longListGroup();
   vi.stubGlobal('IntersectionObserver', ReachedObserver);
   openApplication(`/groups/${groupId}`);
-  await waitFor(
-    () => {
-      expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
-    },
-    { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
-  );
+  await waitFor(() => expect(lotRows()).toHaveLength(LONG_LIST_COUNT), {
+    timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS,
+  });
 }
 
 async function longListGroup(): Promise<string> {
@@ -169,22 +166,16 @@ test(
     answerCalls({ method: HttpMethod.GET, path: 'page=2' }, refused);
     vi.stubGlobal('IntersectionObserver', ReachedObserver);
     openApplication(`/groups/${groupId}`);
-    await waitFor(
-      () => {
-        expect(refused).toHaveBeenCalledWith();
-      },
-      { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
-    );
+    await waitFor(() => expect(refused).toHaveBeenCalledWith(), {
+      timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS,
+    });
     expect(screen.getByText(copy.lot.loadingMore)).toBeVisible();
     expect(screen.queryByRole('button', { name: copy.action.tryAgain })).toBeNull();
     vi.stubGlobal('fetch', workerFetch);
     await vi.advanceTimersByTimeAsync(RETRY_DELAY_IN_MILLISECONDS);
-    await waitFor(
-      () => {
-        expect(lotRows()).toHaveLength(LONG_LIST_COUNT);
-      },
-      { timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS },
-    );
+    await waitFor(() => expect(lotRows()).toHaveLength(LONG_LIST_COUNT), {
+      timeout: NEXT_PAGE_TIMEOUT_IN_MILLISECONDS,
+    });
   },
   RETRY_TEST_TIMEOUT_IN_MILLISECONDS,
 );
@@ -226,9 +217,9 @@ test('undoes an automatic move from the notifications', async () => {
   const movedItem = roleAround(undo, 'listitem');
   expect(within(movedItem).getByText(notificationTitle(null, movedLabel))).toBeVisible();
   fireEvent.click(undo);
-  await waitFor(() => {
-    expect(within(sheet).queryByRole('button', { name: copy.action.undo })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(within(sheet).queryByRole('button', { name: copy.action.undo })).toBeNull(),
+  );
   const [opportunity] = await worker.ports.opportunities.forGroup(groupId);
   expect(opportunity?.isHeld).toBe(true);
 });
@@ -274,9 +265,7 @@ test('shows on the imports page whether the CAIXA list could be downloaded', asy
   });
   openApplication(importPath(groupId));
   const panel = await screen.findByRole('region', { name: copy.import.listDownload });
-  await waitFor(() => {
-    expect(panel).toHaveTextContent(copy.import.listRefused);
-  });
+  await waitFor(() => expect(panel).toHaveTextContent(copy.import.listRefused));
 });
 
 test('shows the CAIXA photo of a lot, hides it when it fails, and links the map', async () => {

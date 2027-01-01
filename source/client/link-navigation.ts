@@ -16,9 +16,7 @@ export function useLinkNavigation(): void {
       navigate(target);
     };
     document.addEventListener('click', follow);
-    return (): void => {
-      document.removeEventListener('click', follow);
-    };
+    return (): void => document.removeEventListener('click', follow);
   }, [navigate]);
 }
 

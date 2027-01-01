@@ -29,15 +29,8 @@ export function useLoadedView<T>(load: () => Promise<T>, key: string): LoadedVie
       isCurrent = false;
     };
   }, [latestLoad, request]);
-  const show = useCallback(
-    (view: T): void => {
-      setLoaded({ error: null, key, view });
-    },
-    [key],
-  );
-  const reload = useCallback((): void => {
-    setRound((current) => current + 1);
-  }, []);
+  const show = useCallback((view: T): void => setLoaded({ error: null, key, view }), [key]);
+  const reload = useCallback((): void => setRound((current) => current + 1), []);
   const refresh = useCallback((): void => {
     setIsRefreshing(true);
     setRound((current) => current + 1);
@@ -67,9 +60,7 @@ async function settledState<T>(load: () => Promise<T>, key: string): Promise<Loa
 function useReloadOfEveryView(reload: () => void): void {
   useEffect(() => {
     reloads.addEventListener(RELOAD_EVENT, reload);
-    return (): void => {
-      reloads.removeEventListener(RELOAD_EVENT, reload);
-    };
+    return (): void => reloads.removeEventListener(RELOAD_EVENT, reload);
   }, [reload]);
 }
 

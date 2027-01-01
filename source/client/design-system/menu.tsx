@@ -126,9 +126,7 @@ function MenuLink(props: MenuLinkProps): ReactNode {
         <BaseMenu.Item
           aria-label={secondaryAction.label}
           className="menu-row-action"
-          onClick={() => {
-            secondaryAction.onClick();
-          }}
+          onClick={() => secondaryAction.onClick()}
         >
           <secondaryAction.icon />
         </BaseMenu.Item>

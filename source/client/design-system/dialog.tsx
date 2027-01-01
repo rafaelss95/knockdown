@@ -71,9 +71,7 @@ function frameActions(frame: DialogProps, open: DialogOpen, isLocked: boolean): 
     }
   };
   return {
-    close: (): void => {
-      changeOpen(false);
-    },
+    close: (): void => changeOpen(false),
     requestOpen: (isNowOpen): void => {
       if (!isNowOpen && isLocked) {
         return;

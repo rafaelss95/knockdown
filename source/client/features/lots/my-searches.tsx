@@ -27,9 +27,7 @@ export function MySearches(props: MySearchesProps): ReactNode {
     <>
       <SearchMenu
         listPath={props.listPath}
-        onAdd={() => {
-          setIsSaving(true);
-        }}
+        onAdd={() => setIsSaving(true)}
         onRemove={setRemoving}
         searches={searches}
       />
@@ -42,9 +40,7 @@ export function MySearches(props: MySearchesProps): ReactNode {
       <AlertDialog
         isBusy={isBusy}
         isOpen={removing != null}
-        onCancel={() => {
-          setRemoving(null);
-        }}
+        onCancel={() => setRemoving(null)}
         onConfirm={async () => {
           if (removing != null && (await entry.remove(removing))) {
             setRemoving(null);
@@ -71,11 +67,7 @@ function SaveSearchDialog(props: SaveSearchDialogProps): ReactNode {
       <DialogForm.Root
         actions={
           <>
-            <DialogForm.Cancel
-              onClick={() => {
-                props.onOpenChange(false);
-              }}
-            />
+            <DialogForm.Cancel onClick={() => props.onOpenChange(false)} />
             <Button isBusy={props.isBusy} isSubmit>
               {copy.action.save}
             </Button>
@@ -153,9 +145,7 @@ function SearchMenu({ listPath, onAdd, onRemove, searches }: SearchMenuProps): R
             secondaryAction={{
               icon: TrashIcon,
               label: copy.action.remove,
-              onClick: () => {
-                onRemove(search);
-              },
+              onClick: () => onRemove(search),
             }}
           >
             {search.name}

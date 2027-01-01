@@ -33,20 +33,13 @@ export function CardMenu(props: CardMenuProps): ReactNode {
       isOpen={card != null}
       key={opportunityId}
       label={copy.action.moveTo}
-      onClose={() => {
-        board.closeChooser(opportunityId);
-      }}
+      onClose={() => board.closeChooser(opportunityId)}
     >
       {funnelColumns.flatMap((column) =>
         column === shown.column
           ? []
           : [
-              <Menu.Action
-                key={column}
-                onClick={() => {
-                  board.request(shown, column);
-                }}
-              >
+              <Menu.Action key={column} onClick={() => board.request(shown, column)}>
                 {funnelColumnLabel(column)}
               </Menu.Action>,
             ],

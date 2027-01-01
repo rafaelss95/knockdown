@@ -109,12 +109,7 @@ function BidConfirmation(props: BidConfirmationProps): ReactNode {
       ) : null}
       <ProblemList problems={props.problems} />
       <DialogForm.Actions>
-        <Button
-          look={ButtonLook.SECONDARY}
-          onClick={() => {
-            props.onCancel();
-          }}
-        >
+        <Button look={ButtonLook.SECONDARY} onClick={() => props.onCancel()}>
           {copy.bid.cancel}
         </Button>
         <Button
@@ -179,9 +174,7 @@ function BidDialog(props: BidsPanelProps): ReactNode {
   return (
     <Dialog
       isOpen={props.isRecording}
-      onClose={() => {
-        entry.clear();
-      }}
+      onClose={() => entry.clear()}
       onOpenChange={props.onRecordingChange}
       route="new-bid"
       title={copy.bid.record}
@@ -207,9 +200,7 @@ function BidDialog(props: BidsPanelProps): ReactNode {
           <BidConfirmation
             bid={pending}
             isSaving={entry.isSaving}
-            onCancel={() => {
-              entry.clear();
-            }}
+            onCancel={() => entry.clear()}
             onConfirm={async () => {
               if (await entry.confirm(pending)) {
                 close();
@@ -286,9 +277,7 @@ function useBidEntry({ onView, view }: BidsPanelProps): BidEntry {
     return isSaved;
   };
   return {
-    clear: (): void => {
-      setPending(null);
-    },
+    clear: (): void => setPending(null),
     confirm,
     isSaving: action.isSaving(),
     pending,

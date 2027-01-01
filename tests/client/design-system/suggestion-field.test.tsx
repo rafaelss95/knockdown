@@ -76,9 +76,7 @@ test('lists the first suggestions, narrows them without case or accents, and fil
   fireEvent.click(screen.getByRole('option', { name: ACCENTED_SUGGESTION }));
   expect(onChange).toHaveBeenLastCalledWith(ACCENTED_SUGGESTION);
   expect(field).toHaveValue(ACCENTED_SUGGESTION);
-  await waitFor(() => {
-    expect(shownSuggestions()).toStrictEqual([]);
-  });
+  await waitFor(() => expect(shownSuggestions()).toStrictEqual([]));
   fireEvent.input(field, { target: { value: UNKNOWN_NEIGHBORHOOD } });
   openSuggestions(field);
   expect(shownSuggestions()).toStrictEqual([]);

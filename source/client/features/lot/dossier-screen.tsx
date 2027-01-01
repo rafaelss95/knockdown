@@ -63,14 +63,7 @@ export function DossierScreen(): ReactNode {
   useCurrentGroup(loaded.view?.lot.opportunity.groupId ?? null);
   return (
     <LoadedScreen loaded={loaded}>
-      {(view) => (
-        <DossierContent
-          onLot={(lot) => {
-            loaded.show({ ...view, lot });
-          }}
-          view={view}
-        />
-      )}
+      {(view) => <DossierContent onLot={(lot) => loaded.show({ ...view, lot })} view={view} />}
     </LoadedScreen>
   );
 }

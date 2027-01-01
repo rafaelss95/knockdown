@@ -116,13 +116,13 @@ async function boundedText(response: Response): Promise<string | null> {
 }
 
 export function pageText(html: string): string {
-  const meta = [...html.matchAll(META_CONTENT)].map(([, content = '']) => content);
+  const metaTexts = [...html.matchAll(META_CONTENT)].map(([, content = '']) => content);
   const body = html
     .replaceAll(HIDDEN_BLOCKS, ' ')
     .replaceAll(BLOCK_TAGS, '\n')
     .replaceAll(TAG_PATTERN, ' ');
   const lines: string[] = [];
-  for (const text of decoded([...meta, body].join('\n')).split('\n')) {
+  for (const text of decoded([...metaTexts, body].join('\n')).split('\n')) {
     const line = text.replaceAll(INLINE_SPACE_PATTERN, ' ').trim();
     if (line.length > 0) {
       lines.push(line);

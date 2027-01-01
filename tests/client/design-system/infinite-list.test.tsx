@@ -15,9 +15,7 @@ test('adds the next page to the items and stops at the last page', async () => {
   const list = renderHook(useInfiniteList<string>, { initialProps: source });
   expect(list.result.current.hasMore).toBe(true);
   await list.result.current.handleReached();
-  await waitFor(() => {
-    expect(list.result.current.items).toStrictEqual(['first', 'second']);
-  });
+  await waitFor(() => expect(list.result.current.items).toStrictEqual(['first', 'second']));
   expect(list.result.current.hasMore).toBe(false);
   expect(list.result.current.isLoading).toBe(false);
 });
@@ -31,9 +29,7 @@ test('drops a page that arrives after the first items changed', async () => {
   list.rerender(sourceOf(['new'], () => Promise.resolve(['next'])));
   late.resolve(['late']);
   await reached;
-  await waitFor(() => {
-    expect(list.result.current.isLoading).toBe(false);
-  });
+  await waitFor(() => expect(list.result.current.isLoading).toBe(false));
   expect(list.result.current.items).toStrictEqual(['new']);
   expect(list.result.current.hasMore).toBe(true);
 });

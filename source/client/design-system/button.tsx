@@ -86,13 +86,7 @@ function flag(isOn: boolean): 'true' | undefined {
 
 export function RowButton(props: RowButtonProps): ReactNode {
   return (
-    <button
-      className="row-button"
-      onClick={() => {
-        props.onClick();
-      }}
-      type="button"
-    >
+    <button className="row-button" onClick={() => props.onClick()} type="button">
       <RowContent
         icon={props.icon}
         label={props.label}
@@ -157,9 +151,7 @@ export function HandleButton(props: HandleButtonProps): ReactNode {
         aria-expanded={props.isExpanded ? 'true' : 'false'}
         aria-label={props.label}
         className="card-handle"
-        onClick={() => {
-          props.onClick();
-        }}
+        onClick={() => props.onClick()}
         onPointerDown={props.onPointerDown}
         type="button"
       >
@@ -191,9 +183,7 @@ export function IconButton(props: IconButtonProps): ReactNode {
         className={iconButtonClass(props.shape)}
         data-shape={props.shape}
         disabled={pending.isPending}
-        onClick={() => {
-          pending.click();
-        }}
+        onClick={() => pending.click()}
         type="button"
       >
         {pending.isPending ? (
@@ -245,9 +235,7 @@ export function ZoomButton(props: ZoomButtonProps): ReactNode {
     <button
       aria-label={props.label}
       className="zoom-button"
-      onClick={() => {
-        props.onClick();
-      }}
+      onClick={() => props.onClick()}
       type="button"
     >
       {props.children}

@@ -11,9 +11,7 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
       <ToggleButton
         isPressed={props.view === ListView.TABLE}
         look={ToggleLook.VIEW}
-        onClick={() => {
-          props.onChoose(ListView.TABLE);
-        }}
+        onClick={() => props.onChoose(ListView.TABLE)}
       >
         <ListIcon />
         {designText().viewTable}
@@ -21,9 +19,7 @@ export function ViewToggle(props: ViewToggleProps): ReactNode {
       <ToggleButton
         isPressed={props.view === ListView.CARDS}
         look={ToggleLook.VIEW}
-        onClick={() => {
-          props.onChoose(ListView.CARDS);
-        }}
+        onClick={() => props.onChoose(ListView.CARDS)}
       >
         <GridIcon />
         {designText().viewCards}

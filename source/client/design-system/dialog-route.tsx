@@ -89,9 +89,9 @@ function useControlledRoute(router: DialogRouter | null, options: DialogOpenOpti
   const isFirstRun = useRef(true);
   const register = router?.register;
   useEffect(() => register?.(route), [register, route]);
-  const changeOpen = useLatestCallback((isNowOpen: boolean): void => {
-    options.onOpenChange?.(isNowOpen);
-  });
+  const changeOpen = useLatestCallback((isNowOpen: boolean): void =>
+    options.onOpenChange?.(isNowOpen),
+  );
   useEffect(() => {
     if (router == null || isOpen == null) {
       return;

@@ -149,7 +149,7 @@ export type DealMember = InferOutput<typeof dealMemberSchema>;
 export type Digest = {
   auctions: ReadonlyArray<DigestAuction>;
   belowTargetCount: number;
-  worthwhile: ReadonlyArray<DigestLot>;
+  worthwhileLots: ReadonlyArray<DigestLot>;
 };
 
 export type DigestAuction = {

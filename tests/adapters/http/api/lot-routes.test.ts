@@ -323,7 +323,7 @@ test('imports a list through the API and ends it with the result', async () => {
   const groupPath = await newGroupPath(client);
   const file = readFileSync(join(repositoryRoot(), 'tests', 'fixtures', 'caixa-list-to.csv'));
   const lines = decodeListFile(file).split(/\r?\n/u);
-  const head = lines.slice(0, HEAD_LINE_COUNT);
+  const headLines = lines.slice(0, HEAD_LINE_COUNT);
   const parts: ImportPartView[] = [];
   for (let start = 0; start < lines.length; start += PART_LINE_COUNT) {
     const partLines = lines.slice(start, start + PART_LINE_COUNT);
@@ -332,7 +332,7 @@ test('imports a list through the API and ends it with the result', async () => {
         importPartViewSchema,
         client.post(`${groupPath}/import/parts`, {
           firstLineNumber: start + 1,
-          head,
+          headLines,
           lines: partLines,
           origin: 'list-to.csv',
         }),

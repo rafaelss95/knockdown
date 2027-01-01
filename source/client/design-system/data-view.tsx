@@ -45,9 +45,9 @@ export function DataView<T>(props: DataViewProps<T>): ReactNode {
   const isCardsOnly = !isTableOnly && (isSmallScreen || props.isCardsOnly === true);
   const shown = shownView(isTableOnly, isCardsOnly, listView);
   const { columns, selection } = props;
-  const chooseRow = useLatestCallback((key: string, isChosen: boolean): void => {
-    selection?.onChange(toggled(selection.chosenKeys, key, isChosen));
-  });
+  const chooseRow = useLatestCallback((key: string, isChosen: boolean): void =>
+    selection?.onChange(toggled(selection.chosenKeys, key, isChosen)),
+  );
   if (columns.length === 0) {
     return null;
   }
@@ -108,9 +108,7 @@ function SheetHead<T>({ columns, rowKeys, selection }: SheetHeadProps<T>): React
             <SelectCheck
               isChecked={isEveryRowChosen(selection, rowKeys)}
               label={selection.allLabel}
-              onChange={(isChecked) => {
-                selection.onChange(new Set(isChecked ? rowKeys : []));
-              }}
+              onChange={(isChecked) => selection.onChange(new Set(isChecked ? rowKeys : []))}
             />
           </th>
         )}
@@ -188,9 +186,7 @@ function SheetRow<T>(props: SheetRowProps<T>): ReactNode {
               isChecked={isChosen}
               label={checkLabel}
               look={StretchedCheckboxLook.ROW}
-              onChange={(isChecked) => {
-                onChoose(rowKey, isChecked);
-              }}
+              onChange={(isChecked) => onChoose(rowKey, isChecked)}
             />
           </td>
         )}

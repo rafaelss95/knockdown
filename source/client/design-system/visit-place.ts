@@ -95,9 +95,7 @@ function watchSize(content: Element | null, onChange: () => void): () => void {
   }
   const observer = new ResizeObserver(onChange);
   observer.observe(content);
-  return () => {
-    observer.unobserve(content);
-  };
+  return () => observer.unobserve(content);
 }
 
 function hasLeft(element: Element, { shownPlace }: AwaitedPlace): boolean {

@@ -30,13 +30,13 @@ export function listPartFrom(body: string): ImportPartRequest {
   }
   const values = new Map<string, unknown>(Object.entries(parsedObject(body)));
   const firstLineNumber = lineNumberFrom(values.get('firstLineNumber'));
-  const head = textLines(values.get('head'), HEAD_LINE_COUNT);
+  const headLines = textLines(values.get('headLines'), HEAD_LINE_COUNT);
   const lines = textLines(values.get('lines'), MAXIMUM_PART_LINE_COUNT);
   const origin = originFrom(values.get('origin'));
-  if (firstLineNumber == null || head == null || lines == null || origin == null) {
+  if (firstLineNumber == null || headLines == null || lines == null || origin == null) {
     throw new ValidationError([PART_PROBLEM]);
   }
-  return { firstLineNumber, head, lines, origin };
+  return { firstLineNumber, headLines, lines, origin };
 }
 
 function lineNumberFrom(value: unknown): number | null {

@@ -28,7 +28,7 @@ function digest(overrides: Partial<Digest> = {}): Digest {
   return {
     auctions: [auction],
     belowTargetCount: 1,
-    worthwhile: [
+    worthwhileLots: [
       {
         address: SAMPLE_STREET_ADDRESS,
         bidInCents: BID_IN_CENTS,
@@ -47,7 +47,7 @@ test('writes the subject and the text of the daily summary', () => {
   expect(
     digestSubject(SAMPLE_GROUP_NAME, digest()).startsWith(`Knockdown · ${SAMPLE_GROUP_NAME}: 1 `),
   ).toBe(true);
-  expect(digestSubject(SAMPLE_GROUP_NAME, digest({ worthwhile: [] }))).toMatch(/: 0 /u);
+  expect(digestSubject(SAMPLE_GROUP_NAME, digest({ worthwhileLots: [] }))).toMatch(/: 0 /u);
   const text = digestText(digest(), APPLICATION_URL);
   expect(text).toContain(`${SAMPLE_STREET_ADDRESS}, ${SAMPLE_CITY}`);
   expect(text).toContain('20,40%');
@@ -61,7 +61,7 @@ test('writes the subject and the text of the daily summary', () => {
     digest({
       auctions: [],
       belowTargetCount: 0,
-      worthwhile: [
+      worthwhileLots: [
         {
           address: 'Rua C, 3',
           bidInCents: null,

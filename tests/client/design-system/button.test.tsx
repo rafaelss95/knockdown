@@ -21,9 +21,7 @@ test('shows a button as busy while the work its click started is running', async
   expect(button).toHaveAttribute('aria-busy', 'true');
   expect(button).toBeDisabled();
   resolve(true);
-  await waitFor(() => {
-    expect(button).toBeEnabled();
-  });
+  await waitFor(() => expect(button).toBeEnabled());
   expect(button).toHaveAttribute('aria-busy', 'false');
 });
 
@@ -48,9 +46,7 @@ test('shows an icon button as busy while its click is running', async () => {
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-busy', 'true');
   resolve(true);
-  await waitFor(() => {
-    expect(button).toBeEnabled();
-  });
+  await waitFor(() => expect(button).toBeEnabled());
 });
 
 test('shows the triggers as busy until their menus arrive', () => {

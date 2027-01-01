@@ -56,12 +56,12 @@ export function useFunnelMoves(
   items: ReadonlyArray<FunnelLot>,
   onMoved: () => void,
 ): FunnelMoves {
-  const [loaded, setLoaded] = useState<LoadedLots>({ lots: items, source: items });
+  const [loaded, setLoaded] = useState<LoadedLots>({ lots: items, sourceLots: items });
   const [placements, setPlacements] = useState<Placements>(new Map());
   const [announcement, setAnnouncement] = useState('');
   const view = useMemo(() => new Store(restingBoard), []);
-  if (loaded.source !== items) {
-    setLoaded({ lots: keptLots(loaded.lots, items), source: items });
+  if (loaded.sourceLots !== items) {
+    setLoaded({ lots: keptLots(loaded.lots, items), sourceLots: items });
     setPlacements(waitingPlacements);
   }
   const lanes = useMemo(() => cardsByLane(loaded.lots, placements), [loaded.lots, placements]);
@@ -87,9 +87,7 @@ export function useFunnelMoves(
 
 function funnelBoard(context: BoardContext): FunnelBoard {
   const { groupId, view } = context;
-  const change = (changed: Partial<BoardView>): void => {
-    changeBoard(view, changed);
-  };
+  const change = (changed: Partial<BoardView>): void => changeBoard(view, changed);
   const move: FunnelBoard['move'] = (card, to, reason) =>
     moveOnBoard(context, { card, to }, reason);
   return {
@@ -102,9 +100,7 @@ function funnelBoard(context: BoardContext): FunnelBoard {
         change({ chooserId: null });
       }
     },
-    closeReason: (): void => {
-      change({ pending: null, problems: null });
-    },
+    closeReason: (): void => change({ pending: null, problems: null }),
     groupId,
     move,
     request: (card, to): void => {
@@ -277,7 +273,7 @@ export type FunnelMoves = {
 
 export type LaneCard = { column: FunnelColumn; item: FunnelLot };
 
-type LoadedLots = { lots: ReadonlyArray<FunnelLot>; source: ReadonlyArray<FunnelLot> };
+type LoadedLots = { lots: ReadonlyArray<FunnelLot>; sourceLots: ReadonlyArray<FunnelLot> };
 
 type MoveAnswer = { column: FunnelColumn; waiting: Placement };
 

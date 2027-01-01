@@ -23,7 +23,7 @@ export async function imports(context: ApiContext): Promise<Response> {
 
 export async function importPart(context: ApiContext): Promise<Response> {
   const part = listPartFrom(await boundedText(context.request, MAXIMUM_PART_BYTE_COUNT));
-  const list = readCaixaRows(part.head, part.lines, part.firstLineNumber);
+  const list = readCaixaRows(part.headLines, part.lines, part.firstLineNumber);
   const summary = await importListPart(
     context.ports,
     context.actor,

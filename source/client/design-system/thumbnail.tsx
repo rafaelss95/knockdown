@@ -16,9 +16,7 @@ export function Thumbnail(props: ThumbnailProps): ReactNode {
       className="thumbnail"
       data-part="thumbnail"
       loading="lazy"
-      onError={() => {
-        setIsBroken(true);
-      }}
+      onError={() => setIsBroken(true)}
       referrerPolicy="no-referrer"
       src={source}
     />

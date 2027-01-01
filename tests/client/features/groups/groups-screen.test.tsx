@@ -136,9 +136,7 @@ test('asks before discarding a typed form and shows the save in progress', async
   const release = holdCalls((_path, options) => options?.method === 'POST');
   const save = within(again).getByRole('button', { name: copy.action.save });
   fireEvent.click(save);
-  await waitFor(() => {
-    expect(save).toBeDisabled();
-  });
+  await waitFor(() => expect(save).toBeDisabled());
   expect(save).toHaveAttribute('aria-busy', 'true');
   expect(within(save).getByTestId('button-spinner')).toBeInTheDocument();
   release();
@@ -183,9 +181,7 @@ test('joins a group with an invitation and declines another', async () => {
   const lagarto = roleAround(within(join).getByText(COAST_CITY), 'listitem');
   fireEvent.click(within(lagarto).getByRole('button', { name: screenCopy.invitation.decline }));
   await expect(screen.findByText(screenCopy.invitation.declined)).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(within(join).queryByText(COAST_CITY)).toBeNull();
-  });
+  await waitFor(() => expect(within(join).queryByText(COAST_CITY)).toBeNull());
   fireEvent.click(within(join).getByRole('button', { name: screenCopy.invitation.accept }));
   await expect(screen.findByText(joinedToastText(SAMPLE_GROUP_NAME))).resolves.toBeVisible();
   await expect(

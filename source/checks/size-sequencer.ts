@@ -16,8 +16,8 @@ export class SizeSequencer extends BaseSequencer {
       path: file.moduleId,
       size: weightedSize(file.project.name, statSync(file.moduleId).size),
     }));
-    const share = evenShares(sizedFiles, shard.count)[shard.index - 1] ?? [];
-    return Promise.resolve(share.map(({ file }) => file));
+    const shareFiles = evenShares(sizedFiles, shard.count)[shard.index - 1] ?? [];
+    return Promise.resolve(shareFiles.map(({ file }) => file));
   }
 }
 

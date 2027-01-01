@@ -50,19 +50,10 @@ export function useFailureRetry(): FailureRetry {
     if (!hasFailed) {
       return;
     }
-    const timer = setTimeout(() => {
-      setHasFailed(false);
-    }, RETRY_DELAY_IN_MILLISECONDS);
-    return (): void => {
-      clearTimeout(timer);
-    };
+    const timer = setTimeout(() => setHasFailed(false), RETRY_DELAY_IN_MILLISECONDS);
+    return (): void => clearTimeout(timer);
   }, [hasFailed]);
-  return {
-    fail: (): void => {
-      setHasFailed(true);
-    },
-    hasFailed,
-  };
+  return { fail: (): void => setHasFailed(true), hasFailed };
 }
 
 type FailureRetry = { fail: () => void; hasFailed: boolean };

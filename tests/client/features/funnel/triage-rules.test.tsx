@@ -64,11 +64,11 @@ test('shows the rules of each column and edits the saved search', async () => {
     within(rules).getByRole('button', { name: funnelColumnLabel(FunnelColumn.DISCOVERED) }),
   );
   await editSavedSearch(rules);
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       within(rules).getByRole('button', { name: startingWith(screenCopy.search.label) }),
-    ).toHaveTextContent(`TO, PI, ${SAMPLE_CITY}, ${OTHER_CITY}`);
-  });
+    ).toHaveTextContent(`TO, PI, ${SAMPLE_CITY}, ${OTHER_CITY}`),
+  );
   expect(screen.getByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeVisible();
 });
 
@@ -87,9 +87,9 @@ test('changes the group vote and asks before it drops another change', async () 
   const third = await openDialog(document.body, copy.funnel.rulesAndAutomation);
   await within(third).findAllByRole('combobox');
   fireEvent.click(within(third).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeNull(),
+  );
 });
 
 async function discardedAfterAsking(rules: HTMLElement): Promise<void> {
@@ -103,9 +103,9 @@ async function discardedAfterAsking(rules: HTMLElement): Promise<void> {
       { name: copy.action.confirm },
     ),
   );
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: copy.funnel.rulesAndAutomation })).toBeNull(),
+  );
 }
 
 async function editSavedSearch(rules: HTMLElement): Promise<void> {
@@ -124,7 +124,7 @@ async function editSavedSearch(rules: HTMLElement): Promise<void> {
   );
   typeInto(within(search).getByLabelText(moneyLabel(screenCopy.filter.maximumPrice)), '150.000,00');
   fireEvent.click(within(search).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog', { name: screenCopy.search.edit })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: screenCopy.search.edit })).toBeNull(),
+  );
 }

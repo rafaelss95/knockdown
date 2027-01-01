@@ -10,21 +10,19 @@ import {
 
 const LOSING_BID_IN_CENTS = 11_000_000;
 
-test('finds the return ceiling and the bid limit of the reference example', () => {
+test('finds the return ceiling and the bid limit of the reference example', () =>
   expect({
     limit: bidLimit(referenceScenario()),
     target: returnCeiling(referenceScenario({ targetProfitInCents: 1_000_000 })),
     zero: returnCeiling(referenceScenario()),
-  }).toStrictEqual({ limit: 10_142_589, target: 9_142_589, zero: 10_142_589 });
-});
+  }).toStrictEqual({ limit: 10_142_589, target: 9_142_589, zero: 10_142_589 }));
 
-test('shows the break-even points of the reference example', () => {
+test('shows the break-even points of the reference example', () =>
   expect(breakEvenPoints(referenceScenario(), REFERENCE_BID_IN_CENTS)).toStrictEqual({
     bidLimitInCents: 10_142_589,
     costRiseInBasisPoints: 6812,
     saleDropInBasisPoints: 1694,
-  });
-});
+  }));
 
 test('keeps the commission inside the ceiling to the cent', () => {
   const scenario = referenceScenario({
@@ -44,10 +42,9 @@ test('returns no ceiling when the inputs are missing or the target cannot be rea
   ).toBeNull();
 });
 
-test('returns no sale drop or cost rise for a bid that already loses money', () => {
+test('returns no sale drop or cost rise for a bid that already loses money', () =>
   expect(breakEvenPoints(referenceScenario(), LOSING_BID_IN_CENTS)).toStrictEqual({
     bidLimitInCents: 10_142_589,
     costRiseInBasisPoints: null,
     saleDropInBasisPoints: null,
-  });
-});
+  }));

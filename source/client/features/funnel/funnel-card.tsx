@@ -64,9 +64,7 @@ export function FunnelCard(props: FunnelCardProps): ReactNode {
           }
           board.choose(opportunityId);
         }}
-        onPointerDown={(event) => {
-          drag.press(opportunityId, event);
-        }}
+        onPointerDown={(event) => drag.press(opportunityId, event)}
         tooltip={copy.action.move}
       />
     </KanbanCard>

@@ -23,9 +23,7 @@ test('keeps the page when the file of the tooltip fails to load', async () => {
   );
   const button = screen.getByRole('button', { name: copy.action.remove });
   fireEvent.pointerEnter(button, { pointerType: 'mouse' });
-  await vi.waitFor(() => {
-    expect(askedFiles).toStrictEqual(['tooltip-popup']);
-  });
+  await vi.waitFor(() => expect(askedFiles).toStrictEqual(['tooltip-popup']));
   expect(button).toBeVisible();
   expect(screen.queryByText(copy.action.remove)).toBeNull();
 });

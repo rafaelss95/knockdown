@@ -36,12 +36,8 @@ test('opens a dialog as a bottom sheet on a small screen and closes it from insi
   fireEvent.click(screen.getByRole('button', { name: copy.action.move }));
   const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-  await waitFor(() => {
-    expect(closed).toHaveBeenCalledWith();
-  });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(closed).toHaveBeenCalledWith());
 });
 
 test('shows a controlled dialog and a sheet on a small screen', async () => {
@@ -64,9 +60,7 @@ test('shows a controlled dialog and a sheet on a small screen', async () => {
   );
   const dialog = await screen.findByRole('dialog', { name: copy.common.reason });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
-  await waitFor(() => {
-    expect(changed).toHaveBeenCalledWith(false);
-  });
+  await waitFor(() => expect(changed).toHaveBeenCalledWith(false));
 });
 
 test('writes an open dialog into the route and closes it from there', async () => {
@@ -104,9 +98,7 @@ test('writes an open dialog into the route and closes it from there', async () =
   const dialog = await screen.findByRole('dialog', { name: screenCopy.debt.add });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.close }));
   expect(routes).toStrictEqual([]);
-  await waitFor(() => {
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 test('asks a controlled dialog to open when the route names it and mirrors it after', async () => {
@@ -133,9 +125,7 @@ test('asks a controlled dialog to open when the route names it and mirrors it af
       </Sheet>
     </DialogRouterProvider>,
   );
-  await waitFor(() => {
-    expect(changed).toHaveBeenCalledWith(true);
-  });
+  await waitFor(() => expect(changed).toHaveBeenCalledWith(true));
   expect(router.close).not.toHaveBeenCalled();
   rerender(
     <DialogRouterProvider value={router}>
@@ -177,9 +167,7 @@ test('locks a dialog form while it saves', async () => {
   fireEvent.submit(form);
   fireEvent.submit(form);
   expect(saved).toHaveBeenCalledOnce();
-  await waitFor(() => {
-    expect(form).toHaveAttribute('aria-busy', 'true');
-  });
+  await waitFor(() => expect(form).toHaveAttribute('aria-busy', 'true'));
   expect(within(dialog).getByRole('button', { name: copy.action.cancel })).toHaveAttribute(
     'aria-disabled',
     'true',
@@ -191,8 +179,6 @@ test('locks a dialog form while it saves', async () => {
   fireEvent.keyDown(dialog, { key: 'Escape' });
   expect(screen.getByRole('dialog', { name: screenCopy.debt.add })).toBeVisible();
   saving.resolve(null);
-  await waitFor(() => {
-    expect(form).not.toHaveAttribute('aria-busy');
-  });
+  await waitFor(() => expect(form).not.toHaveAttribute('aria-busy'));
   expect(within(dialog).getByRole('button', { name: copy.action.cancel })).toBeEnabled();
 });

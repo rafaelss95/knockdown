@@ -17,7 +17,7 @@ const AMOUNT_IN_CENTS = 2_286_911;
 const RATE_IN_BASIS_POINTS = 2040;
 const NEGATIVE_AMOUNT_IN_CENTS = -105;
 
-test('formats money, percentages, areas, and dates for the interface', () => {
+test('formats money, percentages, areas, and dates for the interface', () =>
   expect({
     area: formatArea(AREA_IN_SQUARE_DECIMETERS),
     date: formatDateTime('2026-12-09T09:00:00.000Z'),
@@ -34,10 +34,9 @@ test('formats money, percentages, areas, and dates for the interface', () => {
     localDate: '31/12/2026',
     money: 'R$\u00A022.869,11',
     percent: '20,40%',
-  });
-});
+  }));
 
-test('reads and writes the amounts typed in forms', () => {
+test('reads and writes the amounts typed in forms', () =>
   expect({
     comma: parseCents('1234,5'),
     empty: centsToInput(null),
@@ -62,5 +61,4 @@ test('reads and writes the amounts typed in forms', () => {
     thousands: 1_234_500,
     whole: 12,
     wrongWhole: null,
-  });
-});
+  }));

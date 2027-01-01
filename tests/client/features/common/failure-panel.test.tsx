@@ -21,9 +21,7 @@ test('shows the failure and tries the call again when the person asks', async ()
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Offline.')));
   openApplication('/groups');
   await expect(screen.findByRole('alert')).resolves.toHaveTextContent(copy.app.failedTitle);
-  await waitFor(() => {
-    expect(reported).toStrictEqual([expect.any(ApiCallError)]);
-  });
+  await waitFor(() => expect(reported).toStrictEqual([expect.any(ApiCallError)]));
   expect(within(appBar()).getByRole('navigation')).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   vi.stubGlobal('fetch', working);

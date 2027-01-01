@@ -71,10 +71,12 @@ test('reads rooms, floor, parking, and private area from an ad', () => {
 });
 
 test('reads the ground floor and finds nothing in an unrelated text', () => {
-  const ground = listingSuggestions('Casa térrea? Não: apartamento no térreo, venda direta.');
-  expect(ground.find((entry) => entry.field === ListingField.FLOOR)?.value).toBe(0);
-  expect(ground.find((entry) => entry.field === ListingField.KIND)?.value).toBe(PropertyKind.HOUSE);
-  expect(ground.find((entry) => entry.field === ListingField.SALE_TYPE)?.value).toBe(
+  const suggestions = listingSuggestions('Casa térrea? Não: apartamento no térreo, venda direta.');
+  expect(suggestions.find((entry) => entry.field === ListingField.FLOOR)?.value).toBe(0);
+  expect(suggestions.find((entry) => entry.field === ListingField.KIND)?.value).toBe(
+    PropertyKind.HOUSE,
+  );
+  expect(suggestions.find((entry) => entry.field === ListingField.SALE_TYPE)?.value).toBe(
     SaleType.DIRECT_SALE,
   );
   expect(listingSuggestions('Página não encontrada')).toStrictEqual([]);

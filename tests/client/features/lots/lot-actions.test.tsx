@@ -65,9 +65,7 @@ async function archivePair(first: string, second: string): Promise<void> {
   });
   fireEvent.click(within(confirmation).getByRole('button', { name: copy.action.confirm }));
   await expect(screen.findByText(archivedDoneText(ARCHIVED_COUNT))).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT);
-  });
+  await waitFor(() => expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT));
 }
 
 function checkMixedChoice(archived: string, active: string): void {
@@ -87,12 +85,8 @@ function checkMixedChoice(archived: string, active: string): void {
 async function restoreShown(): Promise<void> {
   await startSelecting();
   await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ACTIVE)]);
-  await waitFor(() => {
-    expect(location.search).toBe('?status=archived');
-  });
-  await waitFor(() => {
-    expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT + 1);
-  });
+  await waitFor(() => expect(location.search).toBe('?status=archived'));
+  await waitFor(() => expect(screen.queryAllByRole('row')).toHaveLength(ROWS_LEFT_COUNT + 1));
   expect(within(selectionBar()).getByRole('button', { name: copy.action.restore })).toHaveAttribute(
     'aria-disabled',
     'true',
@@ -120,21 +114,19 @@ test('archives the chosen lots, shows them with the status filter, and restores 
   expect(lotCheck(third)).toBeVisible();
   expect(statusChip().textContent).toBe(copy.common.status);
   await toggleOptions(statusChip(), [lotStatusLabel(LotStatus.ARCHIVED)]);
-  await waitFor(() => {
-    expect(location.search).toBe('?status=active&status=archived');
-  });
+  await waitFor(() => expect(location.search).toBe('?status=active&status=archived'));
   expect(statusChip().textContent).toBe(`${copy.common.status}${String(BOTH_STATUS_COUNT)}`);
-  await waitFor(() => {
-    expect(screen.getAllByText(copy.lot.archivedBadge)).toHaveLength(ARCHIVED_COUNT);
-  });
+  await waitFor(() =>
+    expect(screen.getAllByText(copy.lot.archivedBadge)).toHaveLength(ARCHIVED_COUNT),
+  );
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
   checkMixedChoice(first, third);
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
+  await waitFor(() =>
     expect(
       screen.getAllByText(withAnyShortDate((date) => archivedLineText(date, OWNER_NAME))),
-    ).toHaveLength(ARCHIVED_COUNT);
-  });
+    ).toHaveLength(ARCHIVED_COUNT),
+  );
   await restoreShown();
   const opportunities = await ports.opportunities.forGroup(groupId);
   expect(opportunities.map((opportunity) => opportunity.archive)).toStrictEqual([null, null, null]);
@@ -159,9 +151,7 @@ test('shows a restore that fails in a toast and not in the dialog of another lot
 test('opens the old address of the archived lots as the list with the archived filter', async () => {
   const { groupId } = await groupWithThreeLots();
   openApplication(`/groups/${groupId}/archived`);
-  await waitFor(() => {
-    expect(location.pathname).toBe(`/groups/${groupId}`);
-  });
+  await waitFor(() => expect(location.pathname).toBe(`/groups/${groupId}`));
   expect(location.search).toBe('?status=archived');
   await expect(screen.findByText(screenCopy.filter.empty)).resolves.toBeVisible();
 });
@@ -191,9 +181,7 @@ test('marks an archived lot on its page and restores it from there', async () =>
   openApplication(`/opportunities/${lotId}`);
   await expect(screen.findByText(archivedLotText('10/12'))).resolves.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: copy.action.restore }));
-  await waitFor(() => {
-    expect(screen.queryByText(withAnyShortDate(archivedLotText))).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(withAnyShortDate(archivedLotText))).toBeNull());
   await expect(ports.opportunities.find(lotId)).resolves.toMatchObject({ archive: null });
 });
 

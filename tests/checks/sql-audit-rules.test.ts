@@ -10,7 +10,7 @@ function problemsOf(...queries: ReadonlyArray<string>): ReadonlyArray<string> {
   return sqlAuditProblems(FILE_PATH, queries.map((query) => `run(${query});`).join('\n'));
 }
 
-test('accepts stamped writes and reads that skip deleted rows', () => {
+test('accepts stamped writes and reads that skip deleted rows', () =>
   expect(
     problemsOf(
       FULL_INSERT,
@@ -22,10 +22,9 @@ test('accepts stamped writes and reads that skip deleted rows', () => {
       `\`SELECT * FROM bids WHERE opportunity_id IN (\${GROUP}) AND is_deleted = 0\``,
       "'SELECT * FROM people WHERE id = ?'",
     ),
-  ).toStrictEqual([]);
-});
+  ).toStrictEqual([]));
 
-test('refuses deletes, unstamped writes, and reads that show deleted rows', () => {
+test('refuses deletes, unstamped writes, and reads that show deleted rows', () =>
   expect(
     problemsOf(
       "'DELETE FROM debts WHERE id = ?'",
@@ -40,14 +39,12 @@ test('refuses deletes, unstamped writes, and reads that show deleted rows', () =
     `${FILE_PATH} updates purchase_groups without setting updated_at and updated_by`,
     `${FILE_PATH} reads comparables without skipping deleted rows`,
     `${FILE_PATH} reads memberships without skipping deleted rows`,
-  ]);
-});
+  ]));
 
-test('reads only the database adapters', () => {
+test('reads only the database adapters', () =>
   expect(
     sqlAuditProblems('/repository/source/application/sample.ts', "run('DELETE FROM debts');"),
-  ).toStrictEqual([]);
-});
+  ).toStrictEqual([]));
 
 const auditColumns = ['created_at', 'created_by', 'updated_at', 'updated_by'];
 const DELETED_COLUMN = 'is_deleted';
@@ -63,9 +60,8 @@ test('gives every table who created and who last changed each row, and when', ()
   }
 });
 
-test('marks deleted rows instead of removing them in the tables people delete from', () => {
-  expect(markedTables()).toStrictEqual(softDeletedTables);
-});
+test('marks deleted rows instead of removing them in the tables people delete from', () =>
+  expect(markedTables()).toStrictEqual(softDeletedTables));
 
 function markedTables(): ReadonlyArray<string> {
   return [...migratedColumns()].flatMap(([table, names]) =>

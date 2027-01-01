@@ -192,7 +192,7 @@ function useLotTab(): LotTabState {
       Object.values(LotTab),
       new URLSearchParams(location.search).get(LOT_TAB_PARAMETER) ?? '',
     ) ?? LotTab.DECIDE;
-  const setTab = (next: LotTab): void => {
+  const setTab = (next: LotTab): void =>
     navigate(
       {
         hash: location.hash,
@@ -201,7 +201,6 @@ function useLotTab(): LotTabState {
       },
       { replace: true },
     );
-  };
   const awaitedAnchor = useRef<LotAnchor | null>(null);
   const check = (anchor: LotAnchor): void => {
     awaitedAnchor.current = anchor;

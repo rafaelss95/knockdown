@@ -109,7 +109,7 @@ test('e-mails the summary only when the binding and the sender exist', async () 
     },
   };
   const mail = {
-    digest: { auctions: [], belowTargetCount: 0, worthwhile: [] },
+    digest: { auctions: [], belowTargetCount: 0, worthwhileLots: [] },
     groupName: SAMPLE_GROUP_NAME,
     recipients: ['owner@example.test'],
   };

@@ -102,12 +102,16 @@ test('lets only the admin rename the group, with a name of 1 to 60 characters', 
   ).rejects.toStrictEqual(nameError);
   await renameGroup(ports, owner, group.id, ' Grupo Teste ');
   await expect(ports.groups.find(group.id)).resolves.toMatchObject({ name: 'Grupo Teste' });
-  const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
-  expect(feed.map((activity) => activity.detail.part)).toContain(SettingsPart.NAME);
+  const feedEntries = await ports.activities.feed(
+    group.id,
+    [ActivityKind.SETTINGS_CHANGED],
+    FEED_LENGTH,
+  );
+  expect(feedEntries.map((activity) => activity.detail.part)).toContain(SettingsPart.NAME);
   await renameGroup(ports, owner, group.id, 'Grupo Teste');
   await expect(
     ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH),
-  ).resolves.toHaveLength(feed.length);
+  ).resolves.toHaveLength(feedEntries.length);
   const stranger = await signIn(ports, 'stranger@example.test');
   await expect(renameGroup(ports, stranger, group.id, 'Outro')).rejects.toThrow(
     AbsentResourceError,
@@ -146,8 +150,12 @@ test('lets an admin change roles and remove members but never leave the group wi
   await expect(removeMember(ports, partner, group.id, third.id)).rejects.toThrow(
     AbsentResourceError,
   );
-  const feed = await ports.activities.feed(group.id, [ActivityKind.SETTINGS_CHANGED], FEED_LENGTH);
-  expect(feed.map((activity) => activity.detail.part)).toStrictEqual(
+  const feedEntries = await ports.activities.feed(
+    group.id,
+    [ActivityKind.SETTINGS_CHANGED],
+    FEED_LENGTH,
+  );
+  expect(feedEntries.map((activity) => activity.detail.part)).toStrictEqual(
     expect.arrayContaining([SettingsPart.REMOVAL, SettingsPart.ROLE]),
   );
 });

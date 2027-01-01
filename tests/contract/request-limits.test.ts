@@ -11,9 +11,8 @@ test('limits every field of every request by its kind', () => {
   expect(gaps).toStrictEqual([]);
 });
 
-test('reads every request through a schema but the empty and the file ones', () => {
-  expect(namesWithoutSchema()).toStrictEqual(['parseEmptyRequest', 'parseFileRequest']);
-});
+test('reads every request through a schema but the empty and the file ones', () =>
+  expect(namesWithoutSchema()).toStrictEqual(['parseEmptyRequest', 'parseFileRequest']));
 
 test('names each field that has no limit', () => {
   const shortText = pipe(string(), maxLength(1));

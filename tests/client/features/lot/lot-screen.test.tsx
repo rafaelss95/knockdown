@@ -57,12 +57,12 @@ test('shows the summary, the ruler, the results, and the break-even points of a 
     'href',
     `/api/opportunities/${lot.opportunityId}/costs.csv`,
   );
-  await waitFor(() => {
+  await waitFor(() =>
     expect(within(appBar()).getByRole('link', { name: copy.lot.title })).toHaveAttribute(
       'href',
       `/groups/${lot.groupId}`,
-    );
-  });
+    ),
+  );
   const ruler = sectionNamed(screenCopy.verdict.ruler);
   expect(thinMarksOf(ruler)).toHaveLength(TICK_COUNT);
   expect(within(ruler).getByRole('slider', { name: copy.bid.amount })).toHaveValue('78556.78');
@@ -98,22 +98,22 @@ test('tests another bid on the ruler and uses it in the scenario', async () => {
   const ruler = sectionNamed(screenCopy.verdict.ruler);
   const hammer = within(ruler).getByRole('slider', { name: copy.bid.amount });
   fireEvent.change(hammer, { target: { value: '100000' } });
-  await waitFor(() => {
-    expect(figureValue(ruler, copy.bid.amount)).toHaveTextContent('R$ 100.000,00');
-  });
+  await waitFor(() =>
+    expect(figureValue(ruler, copy.bid.amount)).toHaveTextContent('R$ 100.000,00'),
+  );
   expect(lot.requests).toContain(
     `GET /api/opportunities/${lot.opportunityId}/simulation?bid=10000000`,
   );
   fireEvent.keyDown(hammer, { key: 'PageDown' });
-  await waitFor(() => {
-    expect(figureValue(ruler, copy.bid.amount)).toHaveTextContent('R$ 99.000,00');
-  });
+  await waitFor(() =>
+    expect(figureValue(ruler, copy.bid.amount)).toHaveTextContent('R$ 99.000,00'),
+  );
   fireEvent.keyDown(hammer, { key: 'ArrowLeft' });
-  await waitFor(() => {
+  await waitFor(() =>
     expect(lot.requests.filter((request) => request.includes('simulation'))).toHaveLength(
       TICK_COUNT,
-    );
-  });
+    ),
+  );
   fireEvent.click(within(ruler).getByRole('button', { name: copy.bid.applyToScenario }));
   await expect(screen.findByText(copy.bid.usedInScenario)).resolves.toBeVisible();
   expect(sectionNamed(screenCopy.scenario.title)).toHaveTextContent('R$ 98.900,00');
@@ -164,9 +164,9 @@ test('adds, edits, and removes a cost line', async () => {
   fireEvent.click(within(removal).getByRole('button', { name: copy.action.remove }));
   fireEvent.keyDown(removal, { key: 'Escape' });
   await dialogClosed();
-  await waitFor(() => {
-    expect(within(sectionNamed(screenCopy.cost.sheet)).queryByText('Pintura')).toBeNull();
-  });
+  await waitFor(() =>
+    expect(within(sectionNamed(screenCopy.cost.sheet)).queryByText('Pintura')).toBeNull(),
+  );
   const blank = await openDialog(sectionNamed(screenCopy.cost.sheet), screenCopy.cost.addLine);
   fireEvent.submit(formAround(within(blank).getByRole('button', { name: copy.action.save })));
   await expect(within(blank).findByRole('alert')).resolves.toHaveTextContent(
@@ -190,9 +190,9 @@ test('resumes the automatic moves of a held lot and waits for a scenario', async
   expect(screen.getByText(startingWith(screenCopy.scenario.missingInput))).toBeVisible();
   expect(screen.queryByRole('heading', { name: screenCopy.verdict.ruler })).toBeNull();
   fireEvent.click(resume);
-  await waitFor(() => {
-    expect(screen.queryByRole('button', { name: copy.funnel.resumeMoves })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: copy.funnel.resumeMoves })).toBeNull(),
+  );
   expect(
     partWithText(document.body, 'pill', funnelColumnLabel(FunnelColumn.DILIGENCE)),
   ).toBeVisible();

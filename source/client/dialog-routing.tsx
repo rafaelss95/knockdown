@@ -21,13 +21,11 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
   const pendingCount = useStore(pendingWork);
   const router = useMemo<DialogRouter>(
     () => ({
-      close: (route): void => {
-        changeDialogs(navigate, (routes) => routes.filter((each) => each !== route));
-      },
+      close: (route): void =>
+        changeDialogs(navigate, (routes) => routes.filter((each) => each !== route)),
       hold: holdAddress,
-      open: (route): void => {
-        changeDialogs(navigate, (routes) => (routes.includes(route) ? routes : [...routes, route]));
-      },
+      open: (route): void =>
+        changeDialogs(navigate, (routes) => (routes.includes(route) ? routes : [...routes, route])),
       openRoutes: openDialogRoutes(location.search),
       register: registerRoute,
     }),
@@ -37,12 +35,11 @@ export function DialogRouting(props: DialogRoutingProps): ReactNode {
     if (pendingCount > 0) {
       return;
     }
-    const timer = setTimeout(() => {
-      keepKnownAddress(navigate, location.pathname, location.search);
-    }, SETTLE_DELAY_IN_MILLISECONDS);
-    return (): void => {
-      clearTimeout(timer);
-    };
+    const timer = setTimeout(
+      () => keepKnownAddress(navigate, location.pathname, location.search),
+      SETTLE_DELAY_IN_MILLISECONDS,
+    );
+    return (): void => clearTimeout(timer);
   }, [location.pathname, location.search, navigate, pendingCount]);
   return <DialogRouterProvider value={router}>{props.children}</DialogRouterProvider>;
 }
@@ -73,16 +70,12 @@ export function usePendingWork(isPending: boolean): void {
 
 function holdAddress(): () => void {
   pendingWork.change(pendingWork.current() + 1);
-  return () => {
-    pendingWork.change(pendingWork.current() - 1);
-  };
+  return () => pendingWork.change(pendingWork.current() - 1);
 }
 
 function registerRoute(route: string): () => void {
   address.routes.set(route, (address.routes.get(route) ?? 0) + 1);
-  return () => {
-    countDown(address.routes, route);
-  };
+  return () => countDown(address.routes, route);
 }
 
 function countDown(counts: Map<string, number>, name: string): void {
@@ -138,9 +131,7 @@ export function openDialogRoutes(search: string): ReadonlyArray<string> {
 
 export function useCloseEveryDialog(): () => void {
   const navigate = useNavigate();
-  return useCallback(() => {
-    changeDialogs(navigate, () => []);
-  }, [navigate]);
+  return useCallback(() => changeDialogs(navigate, () => []), [navigate]);
 }
 
 function changeDialogs(

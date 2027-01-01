@@ -49,10 +49,10 @@ async function importInParts(
 ): Promise<ImportSummary> {
   let summary: ImportSummary = { changed: 0, created: 0, delisted: 0, skipped: 0, unchanged: 0 };
   for (let start = 0; start < lots.length; start += PART_LOT_COUNT) {
-    const part = lots.slice(start, start + PART_LOT_COUNT);
+    const partLots = lots.slice(start, start + PART_LOT_COUNT);
     summary = addedSummaries(
       summary,
-      await importListPart(ports, owner, group.id, { lots: part, origin }),
+      await importListPart(ports, owner, group.id, { lots: partLots, origin }),
     );
   }
   return finishListImport(ports, owner, group.id, {

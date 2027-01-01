@@ -21,7 +21,7 @@ const shareholders = [
   { personId: 'third', weight: 2000 },
 ];
 
-test('uses the default rules of the decisions record', () => {
+test('uses the default rules of the decisions record', () =>
   expect(
     Object.values(DecisionSubject).map((subject) => [subject, defaultRule(subject)]),
   ).toStrictEqual([
@@ -30,8 +30,7 @@ test('uses the default rules of the decisions record', () => {
     [DecisionSubject.RENOVATION_OVER_BUDGET, DecisionRule.MAJORITY_OF_SHARES],
     [DecisionSubject.SET_CEILING, DecisionRule.EVERYONE],
     [DecisionSubject.TRIAGE, DecisionRule.MAJORITY_OF_PEOPLE],
-  ]);
-});
+  ]));
 
 test('needs every member for a decision that needs everyone', () => {
   const forAll = people.map((person) => ({ choice: VoteChoice.FOR, personId: person.personId }));
@@ -73,7 +72,7 @@ test('decides by a majority of people and leaves a tie open', () => {
   ).toStrictEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: [] });
 });
 
-test('decides by a majority of shares', () => {
+test('decides by a majority of shares', () =>
   expect({
     half: tally([VoteChoice.FOR]),
     halfAgainst: tally([VoteChoice.AGAINST]),
@@ -84,17 +83,15 @@ test('decides by a majority of shares', () => {
     halfAgainst: DecisionOutcome.OPEN,
     majority: DecisionOutcome.APPROVED,
     rejected: DecisionOutcome.REJECTED,
-  });
-});
+  }));
 
-test('ignores votes from people outside the group', () => {
+test('ignores votes from people outside the group', () =>
   expect(
     tallyVotes(DecisionRule.MAJORITY_OF_PEOPLE, people, [
       { choice: VoteChoice.FOR, personId: 'stranger' },
       { choice: VoteChoice.FOR, personId: 'first' },
     ]),
-  ).toStrictEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ['second', 'third'] });
-});
+  ).toStrictEqual({ outcome: DecisionOutcome.OPEN, pendingPersonIds: ['second', 'third'] }));
 
 test('lists the decision subjects in the order a lot meets them', () => {
   expect(decisionSubjects()).toStrictEqual([

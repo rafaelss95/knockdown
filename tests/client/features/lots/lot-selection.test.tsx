@@ -60,9 +60,7 @@ test('moves the chosen lots to a column and asks why before a move that goes bac
   await expect(
     screen.findByText(movedLotsText(FunnelColumn.DILIGENCE, CHOSEN_COUNT)),
   ).resolves.toBeVisible();
-  await waitFor(() => {
-    expect(screen.queryByText(SELECTION_PATTERN)).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(SELECTION_PATTERN)).toBeNull());
   await expect(columnOf(ports, groupId, second)).resolves.toBe(FunnelColumn.DILIGENCE);
   await expect(columnOf(ports, groupId, third)).resolves.not.toBe(FunnelColumn.DILIGENCE);
   await startSelecting();
@@ -108,9 +106,7 @@ test('opens the selection bar at once and blocks its actions until a lot is chos
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(screen.queryByRole('menu')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(screen.queryByText(selectedLotsText(0))).toBeNull();
-  });
+  await waitFor(() => expect(screen.queryByText(selectedLotsText(0))).toBeNull());
 });
 
 test('keeps the move dialog of a lot in the address until it closes', async () => {
@@ -123,9 +119,7 @@ test('keeps the move dialog of a lot in the address until it closes', async () =
   fireEvent.keyDown(dialog, { key: 'Escape' });
   await dialogClosed();
   expect(location.search).toBe('');
-  await waitFor(() => {
-    expect(menu).toHaveFocus();
-  });
+  await waitFor(() => expect(menu).toHaveFocus());
 });
 
 test('acts on the lot whose menu opened the dialog and gives the focus back to that menu', async () => {
@@ -138,16 +132,12 @@ test('acts on the lot whose menu opened the dialog and gives the focus back to t
   expect(within(dialog).getByRole('listitem')).toHaveTextContent(firstTitle);
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await dialogClosed();
-  await waitFor(() => {
-    expect(firstMenu).toHaveFocus();
-  });
+  await waitFor(() => expect(firstMenu).toHaveFocus());
   const thirdMenu = await pressLotMenu(third, archiveTitle(1));
   const dropped = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
   expect(within(dropped).getByRole('listitem')).toHaveTextContent(apartmentTitle(third));
   fireEvent.click(within(dropped).getByRole('button', { name: copy.action.cancel }));
-  await waitFor(() => {
-    expect(thirdMenu).toHaveFocus();
-  });
+  await waitFor(() => expect(thirdMenu).toHaveFocus());
   await pressLotMenu(second, archiveTitle(1));
   const confirmed = await screen.findByRole('alertdialog', { name: archiveTitle(1) });
   const secondTitle = apartmentTitle(second);
@@ -167,9 +157,9 @@ test('closes the dialog of a lot when the person goes back to another list', asy
   await screen.findByRole('button', { name: lotActionsLabel(secondTitle) });
   history.pushState(null, '', `/groups/${groupId}?search=${identifierAt(0)}`);
   dispatchEvent(new PopStateEvent('popstate'));
-  await waitFor(() => {
-    expect(screen.queryByRole('button', { name: lotActionsLabel(secondTitle) })).toBeNull();
-  });
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: lotActionsLabel(secondTitle) })).toBeNull(),
+  );
   await pressLotMenu(first, moveLotsTitle(1));
   await shownMoveDialog();
   history.back();
