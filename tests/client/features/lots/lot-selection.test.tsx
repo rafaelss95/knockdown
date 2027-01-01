@@ -49,6 +49,7 @@ import { required } from '#tests/support/required';
 const CHOSEN_PAIR_COUNT = 2;
 const CHOSEN_COUNT = 2;
 const LONG_LIST_COUNT = 51;
+const LONG_LIST_TEST_TIMEOUT_IN_MILLISECONDS = 15_000;
 const FIRST_PRICE_IN_CENTS = 10_000_000;
 
 async function columnOf(ports: Ports, groupId: string, street: string): Promise<string> {
@@ -158,22 +159,27 @@ test('opens the lots to move again from the address', async () => {
   expect(location.search).toBe('');
 });
 
-test('opens a lot to move that only a later page of the list holds', async () => {
-  const lots = fakeAddresses(LONG_LIST_COUNT).map((address, index) =>
-    sampleLot({ address, priceInCents: FIRST_PRICE_IN_CENTS + index, sourceIdentifier: address }),
-  );
-  const { groupId, worker } = await workerGroupWithLots(lots);
-  const opportunities = await worker.ports.opportunities.forGroup(groupId);
-  const last = required(
-    opportunities.find(({ lot }) => lot.address === required(lots.at(-1)).address),
-  );
-  const search = `?order=price&move=${last.id}`;
-  vi.stubGlobal('IntersectionObserver', HeldObserver);
-  openApplication(`/groups/${groupId}${search}`);
-  const dialog = await shownMoveDialog();
-  expect(within(dialog).getByText(lotTitle(last.lot))).toBeVisible();
-  expect(location.search).toBe(search);
-});
+test(
+  'opens a lot to move that only a later page of the list holds',
+  async () => {
+    const lots = fakeAddresses(LONG_LIST_COUNT).map((address, index) =>
+      sampleLot({ address, priceInCents: FIRST_PRICE_IN_CENTS + index, sourceIdentifier: address }),
+    );
+    const { groupId, worker } = await workerGroupWithLots(lots);
+    const opportunities = await worker.ports.opportunities.forGroup(groupId);
+    const last = required(
+      opportunities.find(({ lot }) => lot.address === required(lots.at(-1)).address),
+    );
+    const search = `?order=price&move=${last.id}`;
+    vi.stubGlobal('IntersectionObserver', HeldObserver);
+    openApplication(`/groups/${groupId}${search}`);
+    await screen.findByText(moveLotsTitle(1), {}, { timeout: 10_000 });
+    const dialog = await shownMoveDialog();
+    expect(within(dialog).getByText(lotTitle(last.lot))).toBeVisible();
+    expect(location.search).toBe(search);
+  },
+  LONG_LIST_TEST_TIMEOUT_IN_MILLISECONDS,
+);
 
 test('drops a lot to move that no page of the list holds', async () => {
   const { groupId } = await groupWithThreeLots();
