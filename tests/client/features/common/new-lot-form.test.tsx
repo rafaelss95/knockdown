@@ -41,7 +41,7 @@ async function openManualEntry(path: string): Promise<void> {
 
 test('adds a lot by hand and opens it', async () => {
   const { groupId, worker } = await workerGroup();
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  openApplication(`/groups/${groupId}?new-lot`);
   await screen.findByLabelText(copy.lot.link);
   expect(screen.getByText(copy.lot.addHelp)).toBeVisible();
   expect(screen.getByRole('heading', { name: copy.lot.add })).toBeVisible();
@@ -77,7 +77,7 @@ test('adds a lot by hand and opens it', async () => {
 
 test('asks for the link when save is pressed before the lot has data', async () => {
   const { groupId, worker } = await workerGroup();
-  openApplication(`/groups/${groupId}?dialog=new-lot`);
+  openApplication(`/groups/${groupId}?new-lot`);
   await screen.findByLabelText(copy.lot.link);
   expect(screen.queryByLabelText(screenCopy.address.street)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.action.save }));
@@ -92,7 +92,7 @@ test('asks for the link when save is pressed before the lot has data', async () 
 
 test('registers a parking space and a lot whose kind is not identified', async () => {
   const { groupId, worker } = await workerGroup();
-  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
+  await openManualEntry(`/groups/${groupId}?new-lot`);
   type(screenCopy.address.street, 'Rua da Garagem');
   type(screenCopy.address.number, '1');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
@@ -106,7 +106,7 @@ test('registers a parking space and a lot whose kind is not identified', async (
   ).resolves.toBeVisible();
   const [parking] = await worker.ports.opportunities.forGroup(groupId);
   expect(parking?.lot.kind).toBe(PropertyKind.PARKING_SPACE);
-  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
+  await openManualEntry(`/groups/${groupId}?new-lot`);
   type(screenCopy.address.street, 'Rua Sem Nome');
   type(screenCopy.address.number, '2');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
@@ -130,7 +130,7 @@ test('suggests the neighborhoods the group already knows in the chosen city', as
     groupId,
     sampleLot({ city, neighborhood: KNOWN_NEIGHBORHOOD }),
   );
-  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
+  await openManualEntry(`/groups/${groupId}?new-lot`);
   type(screenCopy.address.street, 'Rua Nova');
   type(screenCopy.address.number, '9');
   await chooseOption(screen.getByLabelText(screenCopy.address.state), stateNameOf('TO'));
@@ -163,7 +163,7 @@ test('fills the address from the postal code and locks what it brought', async (
       cities: () => Promise.resolve([FOUND_CITY, OTHER_FOUND_CITY]),
     },
   });
-  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
+  await openManualEntry(`/groups/${groupId}?new-lot`);
   expect(screen.getByLabelText(screenCopy.address.city)).toBeDisabled();
   type(screenCopy.address.neighborhood, 'Siqueira Campos');
   type(screenCopy.address.postalCode, '4900');
@@ -209,7 +209,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
       cities: () => Promise.resolve([]),
     },
   });
-  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
+  await openManualEntry(`/groups/${groupId}?new-lot`);
   type(screenCopy.address.postalCode, '49000000');
   await waitFor(() =>
     expect(screen.getByLabelText(screenCopy.address.neighborhood)).toBeDisabled(),
@@ -228,7 +228,7 @@ test('clears the city and the neighborhood when the state changes and unlocks on
 
 test('keeps only digits in number fields and shapes the postal code as it is typed', async () => {
   const { groupId } = await workerGroup();
-  await openManualEntry(`/groups/${groupId}?dialog=new-lot`);
+  await openManualEntry(`/groups/${groupId}?new-lot`);
   type(screenCopy.property.floor, '1a2º');
   expect(screen.getByLabelText(screenCopy.property.floor)).toHaveValue('12');
   type(screenCopy.property.floor, '123');

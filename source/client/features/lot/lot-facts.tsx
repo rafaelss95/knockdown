@@ -6,7 +6,6 @@ import type { FieldView } from '#source/domain/lot-evidence';
 import { recordField } from '#source/client/api/lots';
 import { copy } from '#source/client/copy';
 import { DecimalField } from '#source/client/design-system/decimal-field';
-import { dialogRoute } from '#source/client/design-system/dialog-route';
 import { FormDialog } from '#source/client/design-system/form-dialog';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
@@ -16,6 +15,7 @@ import { Panel, PanelLook } from '#source/client/design-system/panel';
 import { SelectField } from '#source/client/design-system/select-field';
 import { Emphasis } from '#source/client/design-system/tone';
 import { Text, TextSize } from '#source/client/design-system/typography';
+import { windowRoute } from '#source/client/design-system/window-route';
 import { enumValue } from '#source/client/enums';
 import { evidenceFill } from '#source/client/features/common/evidence-fill';
 import { saleTypeOptions } from '#source/client/features/common/select-options';
@@ -36,6 +36,7 @@ import { contentKey } from '#source/client/keys';
 import { evidenceLabel, lotFieldLabel, saleTypeLabel } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { floorText } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 import { SaleType } from '#source/domain/diligence';
 import { EvidenceClass } from '#source/domain/evidence';
 import { FLOOR_DIGIT_COUNT, LotField } from '#source/domain/lot';
@@ -126,7 +127,7 @@ function FactItem(props: FactItemProps): ReactNode {
           )
         }
         problems={action.problems()}
-        route={dialogRoute('field', props.entry.field)}
+        route={windowRoute(WindowName.FIELD, props.entry.field)}
         title={label}
         triggerLabel={label}
         triggerRow={{

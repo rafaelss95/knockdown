@@ -13,7 +13,6 @@ import { useInfiniteList } from '#source/client/design-system/infinite-list';
 import { useLatestCallback } from '#source/client/design-system/latest-callback';
 import { SearchBox } from '#source/client/design-system/search-box';
 import { ListView } from '#source/client/design-system/view-preference';
-import { pageSearch } from '#source/client/dialog-routing';
 import { useLotActions } from '#source/client/features/lots/lot-actions';
 import { FilterBar } from '#source/client/features/lots/lot-filters';
 import { LotResults } from '#source/client/features/lots/lot-results';
@@ -23,6 +22,7 @@ import { TodaySummary } from '#source/client/features/lots/today-summary';
 import { useNavigate } from '#source/client/navigate';
 import { groupLotsPath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
+import { pageParameters } from '#source/client/window-routing';
 import { listFilterFrom, listQuery, withActiveDefault } from '#source/contract/list-query';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 
@@ -31,7 +31,7 @@ export function LotsBoard(props: LotsBoardProps): ReactNode {
   const { filter, page } = view.list;
   const { changeSelecting, chosenIds, clearChoice, isSelecting, setChosenIds } = useLotChoice();
   const list = useLotPages(groupId, view);
-  const actions = useLotActions(groupId, pageSearch(useLocation().search));
+  const actions = useLotActions({ groupId, list, onRefresh: props.onRefresh });
   const startOnLot = useLatestCallback((action: LotAction, item: ListedLot): void =>
     actions.start({ action, items: [item], onDone: props.onRefresh }),
   );
@@ -79,7 +79,7 @@ function LotsFilterBar(props: LotsFilterBarProps): ReactNode {
   const { groupId, isSelecting, view } = props;
   const { digest, group, list } = view;
   const location = useLocation();
-  const shownParameters = new URLSearchParams(pageSearch(location.search));
+  const shownParameters = pageParameters(location.search);
   const listPath = (query: URLSearchParams): string => groupLotsPath(groupId, query);
   return (
     <>

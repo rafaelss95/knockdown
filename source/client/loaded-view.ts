@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLatestCallback } from '#source/client/design-system/latest-callback';
-import { usePendingWork } from '#source/client/dialog-routing';
+import { usePendingWork } from '#source/client/window-routing';
 
 const RELOAD_EVENT = 'reload';
 const reloads = new EventTarget();

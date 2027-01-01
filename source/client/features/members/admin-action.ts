@@ -1,12 +1,13 @@
-import { openDialogRoutes } from '#source/client/dialog-routing';
+import { openWindowRoutes } from '#source/client/window-routing';
+import { WindowName } from '#source/contract/app-addresses';
 
-export enum AdminAction {
-  ASSUMPTIONS = 'assumptions',
-  EDIT = 'edit-group',
-  INVITE = 'invite-member',
-}
+const adminWindows = [
+  WindowName.ASSUMPTIONS,
+  WindowName.EDIT_GROUP,
+  WindowName.INVITE_MEMBER,
+] as const;
 
-export function askedAdminAction(search: string): AdminAction | null {
-  const asked = openDialogRoutes(search);
-  return Object.values(AdminAction).find((action) => asked.includes(action)) ?? null;
+export function isAdminWindowAsked(search: string): boolean {
+  const asked = openWindowRoutes(search);
+  return adminWindows.some((name) => asked.includes(name));
 }

@@ -4,10 +4,10 @@ import { matchPath, Route, Routes, useLocation } from 'react-router';
 import type { SkeletonShape } from '#source/client/design-system/skeleton';
 import type { RouteShape } from '#source/client/features/common/route-skeleton';
 import { SkeletonSection, SkeletonVariant } from '#source/client/design-system/skeleton';
-import { usePendingWork } from '#source/client/dialog-routing';
 import { ListScreen } from '#source/client/features/common/list-screen';
 import { MissingScreen } from '#source/client/features/common/missing-screen';
 import { RouteShapeContext, RouteSkeleton } from '#source/client/features/common/route-skeleton';
+import { usePendingWork } from '#source/client/window-routing';
 
 const formShape: SkeletonShape = { columnCount: 2, rowCount: 6, variant: SkeletonVariant.FORM };
 const lotShape: SkeletonShape = {

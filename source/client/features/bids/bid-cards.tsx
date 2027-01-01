@@ -9,6 +9,7 @@ import { Paragraph, TextSize, TextWeight } from '#source/client/design-system/ty
 import { BidRowActions } from '#source/client/features/bids/bid-row-actions';
 import { bidTone, myShareText } from '#source/client/features/bids/bid-text';
 import { bidTermsText } from '#source/client/features/common/bid-form';
+import { HammerMark } from '#source/client/features/common/brand-mark';
 import { LotCardHead } from '#source/client/features/common/lot-card-head';
 import { formatCalendarDate, formatMoney, moneyOrDash } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
@@ -46,6 +47,7 @@ function BidCard(props: BidCardProps): ReactNode {
         alt: `${screenCopy.photo.caption} ${lotTitle(opportunity.lot)}`,
         missingText: screenCopy.photo.missing,
         source: opportunity.lot.photoLink,
+        waitMark: <HammerMark />,
       }}
     >
       <LotCardHead

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ImageOffIcon } from '#source/client/design-system/icon';
+import { Photo, PhotoLook } from '#source/client/design-system/photo';
 import '#source/client/design-system/thumbnail.css';
 
 export function Thumbnail(props: ThumbnailProps): ReactNode {
@@ -11,16 +12,17 @@ export function Thumbnail(props: ThumbnailProps): ReactNode {
       <ImageOffIcon />
     </span>
   ) : (
-    <img
-      alt={props.alt}
-      className="thumbnail"
-      data-part="thumbnail"
-      loading="lazy"
-      onError={() => setIsBroken(true)}
-      referrerPolicy="no-referrer"
-      src={source}
-    />
+    <span className="thumbnail" data-part="thumbnail">
+      <Photo
+        alt={props.alt}
+        isLazy
+        look={PhotoLook.FILL}
+        onError={() => setIsBroken(true)}
+        source={source}
+        waitMark={props.waitMark}
+      />
+    </span>
   );
 }
 
-type ThumbnailProps = { alt: string; source: string | null };
+type ThumbnailProps = { alt: string; source: string | null; waitMark: ReactNode };

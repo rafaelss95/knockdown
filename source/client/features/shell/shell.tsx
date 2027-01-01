@@ -27,7 +27,6 @@ import {
 import { BookIcon, MoonIcon, SunIcon } from '#source/client/design-system/icon';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
 import { Arrival } from '#source/client/design-system/visit-place';
-import { useCloseEveryDialog } from '#source/client/dialog-routing';
 import { BrandMark } from '#source/client/features/common/brand-mark';
 import { SessionExpiredPage } from '#source/client/features/common/failure-panel';
 import { NotificationBell } from '#source/client/features/shell/notifications';
@@ -43,6 +42,7 @@ import {
 } from '#source/client/paths';
 import { useSessionExpired, useSignedOut } from '#source/client/session';
 import { chooseTheme, isDarkShown, toggledTheme, useCurrentTheme } from '#source/client/theme';
+import { useCloseEveryWindow } from '#source/client/window-routing';
 
 const KEY_OF_KEYLESS_ENTRIES = 'default';
 const arrivals = {
@@ -64,7 +64,7 @@ export function Shell(props: ShellProps): ReactNode {
   const isOnboarding = useMatch(onboardingPath()) != null;
   const isSignedOut = useSignedOut();
   const isSessionExpired = useSessionExpired();
-  const closeEveryDialog = useCloseEveryDialog();
+  const closeEveryDialog = useCloseEveryWindow();
   const navigationType = useNavigationType();
   const location = useLocation();
   useEffect(() => {

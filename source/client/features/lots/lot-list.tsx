@@ -27,6 +27,7 @@ import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
+import { HammerMark } from '#source/client/features/common/brand-mark';
 import { LotCardHead } from '#source/client/features/common/lot-card-head';
 import { MiniRuler } from '#source/client/features/common/mini-ruler';
 import {
@@ -136,7 +137,11 @@ function LotIdentity(props: LotIdentityProps): ReactNode {
         <StretchedLink href={lotPath(props.item.opportunity.id)} label={lotHeadline(lot)} />
       )}
       <Stack align={Alignment.CENTER} direction={Direction.ROW} gap={Space.MEDIUM}>
-        <Thumbnail alt={`${screenCopy.photo.caption} ${lotTitle(lot)}`} source={lot.photoLink} />
+        <Thumbnail
+          alt={`${screenCopy.photo.caption} ${lotTitle(lot)}`}
+          source={lot.photoLink}
+          waitMark={<HammerMark />}
+        />
         <Stack gap={Space.XXSMALL}>
           <Stack align={Alignment.BASELINE} direction={Direction.ROW} gap={Space.SMALL}>
             <Text isSingleLine size={TextSize.TINY} tone={Emphasis.SOFT}>
@@ -235,6 +240,7 @@ function LotCardContent(props: LotCardProps): ReactNode {
         alt: `${screenCopy.photo.caption} ${lotTitle(lot)}`,
         missingText: screenCopy.photo.missing,
         source: lot.photoLink,
+        waitMark: <HammerMark />,
       }}
       selection={
         props.isSelecting

@@ -4,12 +4,15 @@ import type { FunnelLot } from '#source/contract/shared';
 import { moveCard } from '#source/client/api/lots';
 import { problemsOf } from '#source/client/api/transport';
 import { copy } from '#source/client/copy';
+import { useAskedValues } from '#source/client/design-system/window-route';
+import { enumValue } from '#source/client/enums';
 import { useCardDrag } from '#source/client/features/funnel/card-drag';
 import { contentKey } from '#source/client/keys';
 import { lotTitle } from '#source/client/lot-summary';
 import { Store } from '#source/client/store';
 import { funnelRuleLabel } from '#source/client/texts/group-labels';
 import { movedText } from '#source/client/texts/selection-texts';
+import { WindowName } from '#source/contract/app-addresses';
 import { movesAskingReason, FunnelColumn } from '#source/domain/funnel';
 
 export const funnelLanes = [
@@ -59,7 +62,8 @@ export function useFunnelMoves(
   const [loaded, setLoaded] = useState<LoadedLots>({ lots: items, sourceLots: items });
   const [placements, setPlacements] = useState<Placements>(new Map());
   const [announcement, setAnnouncement] = useState('');
-  const view = useMemo(() => new Store(restingBoard), []);
+  const asked = useAskedValues(WindowName.MOVE_REASON);
+  const [view] = useState(() => new Store({ ...restingBoard, pending: askedMove(asked, items) }));
   if (loaded.sourceLots !== items) {
     setLoaded({ lots: keptLots(loaded.lots, items), sourceLots: items });
     setPlacements(waitingPlacements);
@@ -83,6 +87,21 @@ export function useFunnelMoves(
     }
   }, [drag, lanes]);
   return { announcement, board, drag, lanes };
+}
+
+function askedMove(
+  asked: ReadonlyArray<string> | null,
+  items: ReadonlyArray<FunnelLot>,
+): PendingMove | null {
+  const [opportunityId, column = ''] = asked ?? [];
+  const item = items.find(({ opportunity }) => opportunity.id === opportunityId);
+  const to = enumValue(Object.values(FunnelColumn), column);
+  if (item == null || to == null) {
+    return null;
+  }
+  const from = item.opportunity.funnelColumn;
+  const isAsking = movesAskingReason[from].some((each) => each === to);
+  return isAsking ? { card: { column: from, item }, to } : null;
 }
 
 function funnelBoard(context: BoardContext): FunnelBoard {

@@ -85,6 +85,7 @@ const primitiveFiles = [
   'media-card.tsx',
   'menu.tsx',
   'photo-gallery.tsx',
+  'photo.tsx',
   'pill.tsx',
   'progress-bar.tsx',
   'reveal.tsx',

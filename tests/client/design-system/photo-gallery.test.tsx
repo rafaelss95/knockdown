@@ -1,10 +1,14 @@
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import type { WindowRouter } from '#source/client/design-system/window-route';
 import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
+import { WindowRouterProvider } from '#source/client/design-system/window-route';
 import { galleryLabels } from '#source/client/features/lot/lot-photos';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { openPhotosText } from '#source/client/texts/sentences';
+import { addressRouter } from '#tests/client/address-router';
 import { markupProblems } from '#tests/client/clean-markup';
 import { containing } from '#tests/client/controls';
 import { required } from '#tests/support/required';
@@ -24,6 +28,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
       originalHref="https://example.test/lote"
       photos={photos}
       route={PLAIN_ROUTE}
+      waitMark={null}
     />,
   );
   expect(screen.getByText('1 / 3')).toBeVisible();
@@ -34,7 +39,7 @@ test('opens the photos over the page, moves with the arrows, and skips a photo t
   const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
   expect(within(viewer).getByText(captionOf('living-room'))).toBeVisible();
   expect(markupProblems(document.body.innerHTML)).toStrictEqual([]);
-  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  fireEvent.keyDown(viewer, { key: 'ArrowRight' });
   expect(within(viewer).getByText(captionOf('kitchen'))).toBeVisible();
   expect(within(viewer).getByRole('button', { name: '2 / 3' })).toHaveAttribute(
     'aria-pressed',
@@ -69,6 +74,7 @@ test('shows one photo without arrows and nothing when every photo fails', async 
       originalHref=""
       photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
+      waitMark={null}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: openPhotosText(1) }));
@@ -87,6 +93,7 @@ test('adds the next photos while their addresses load and stops at the first tha
       originalHref=""
       photos={photos.slice(0, 1)}
       route={PLAIN_ROUTE}
+      waitMark={null}
     />,
   );
   expect(screen.getByText('1 / 1')).toBeVisible();
@@ -97,6 +104,68 @@ test('adds the next photos while their addresses load and stops at the first tha
   expect(probe()).toBeNull();
   expect(screen.getByText('1 / 2')).toBeVisible();
 });
+
+test('opens on the photo the address names and keeps the shown one there', async () => {
+  const router = addressRouter('photos=2');
+  render(<WindowRouterProvider value={router}>{everyPhoto()}</WindowRouterProvider>);
+  const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
+  expect(within(viewer).getByText(captionOf('kitchen'))).toBeVisible();
+  expect(router.open).toHaveBeenLastCalledWith('photos=2');
+  fireEvent.click(within(viewer).getByRole('button', { name: screenCopy.photo.next }));
+  expect(router.open).toHaveBeenLastCalledWith('photos=3');
+  fireEvent.click(within(viewer).getByRole('button', { name: '1 / 3' }));
+  expect(router.open).toHaveBeenLastCalledWith('photos');
+});
+
+test.each(['photos=first', 'photos=9'])('opens no photo for %s', (route) => {
+  const router = addressRouter(route);
+  render(<WindowRouterProvider value={router}>{everyPhoto()}</WindowRouterProvider>);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(router.open).not.toHaveBeenCalled();
+});
+
+test('waits for the photo the address names while the next ones load', async () => {
+  const { release, router } = awaitingThirdPhoto();
+  fireEvent.load(required(probe()));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(router.hold).toHaveBeenCalledOnce();
+  expect(release).not.toHaveBeenCalled();
+  fireEvent.load(required(probe()));
+  const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
+  expect(within(viewer).getByText(captionOf('bedroom'))).toBeVisible();
+  expect(release).toHaveBeenCalledOnce();
+});
+
+test('lets the address go when the search ends before the photo it names', () => {
+  const { release, router } = awaitingThirdPhoto();
+  fireEvent.error(required(probe()));
+  expect(release).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(router.open).not.toHaveBeenCalled();
+});
+
+function awaitingThirdPhoto(): AwaitedPhoto {
+  const router = addressRouter('photos=3');
+  const release = vi.fn<() => void>();
+  vi.mocked(router.hold).mockReturnValue(release);
+  render(
+    <WindowRouterProvider value={router}>{everyPhoto({ knownCount: 1 })}</WindowRouterProvider>,
+  );
+  return { release, router };
+}
+
+function everyPhoto({ knownCount = photos.length } = {}): ReactNode {
+  return (
+    <PhotoGallery
+      candidates={photos.slice(knownCount)}
+      labels={galleryLabels}
+      originalHref=""
+      photos={photos.slice(0, knownCount)}
+      route="photos"
+      waitMark={null}
+    />
+  );
+}
 
 function altOf(room: string): string {
   return `${room} photo`;
@@ -109,3 +178,5 @@ function captionOf(room: string): string {
 function probe(): Element | null {
   return screen.queryByTestId('photo-probe');
 }
+
+type AwaitedPhoto = { release: () => void; router: WindowRouter };
