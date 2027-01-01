@@ -136,9 +136,9 @@ Agnostic components live in `design-system` and know nothing of auctions. A feat
 
 The controls in `design-system` build on Base UI, which brings the behavior without styles, and Motion animates what CSS cannot, such as a list that reorders. Each screen reads its view through `api`, and each action answers the new view, so a screen needs no second request. All visible text comes from `copy.ts` and the `texts` folder, in Brazilian Portuguese (D-61), and `format.ts` writes money, dates, and percentages.
 
-The address is the source of truth of the app (D-102). The route, the filters, the order, and an open dialog live in the address, and a screen reads them from it. A change of filter or a click that opens a dialog changes the address, and the screen follows.
+The address is the source of truth of the app (D-102). The route, the filters, the order, and an open window live in the address, and a screen reads them from it. A change of filter or a click that opens a window changes the address, and the screen follows.
 
-A component keeps state of its own only for what is not worth a link, such as the choices of a list before it closes or the text being typed. So a person can copy the address and send it, and whoever opens it sees the same screen with the same dialog open.
+A component keeps state of its own only for what is not worth a link, such as the choices of a list before it closes or the text being typed. So a person can copy the address and send it, and whoever opens it sees the same screen with the same window open.
 
 The lots screen and the funnel draw as little as they can (D-109). A card or a table row takes plain values and callbacks that stay the same, so it is drawn again only when its own lot or its own choice changes. The first lots of a result show before the rest, and the rest follows without blocking the screen. The list that waits lives in a component that mounts with the loaded result, so a lot of the old filter never stays on the screen.
 

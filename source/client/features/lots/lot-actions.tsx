@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazy, useState } from 'react';
+import { useLocation } from 'react-router';
 import type { FormSubmit } from '#source/client/forms';
 import type { SelectionResultView } from '#source/contract/api';
 import type { ListedLot } from '#source/contract/shared';
@@ -14,6 +15,7 @@ import { noop } from '#source/client/design-system/noop';
 import { ProblemList } from '#source/client/design-system/problem-list';
 import { useNotify } from '#source/client/design-system/toast';
 import { Tone } from '#source/client/design-system/tone';
+import { useAskedValues, windowRoute } from '#source/client/design-system/window-route';
 import { enumValue } from '#source/client/enums';
 import { LotNames } from '#source/client/features/common/moved-lots';
 import { formText, submittedForm } from '#source/client/forms';
@@ -28,6 +30,8 @@ import {
   movedLotsText,
   restoredDoneText,
 } from '#source/client/texts/selection-texts';
+import { pageSearch } from '#source/client/window-routing';
+import { WindowName } from '#source/contract/app-addresses';
 import { FunnelColumn } from '#source/domain/funnel';
 import { MAXIMUM_SELECTED_COUNT, SelectionProblem } from '#source/domain/lot-selection';
 
@@ -52,8 +56,9 @@ const moveColumns = [
 const emptyRequest: LotActionRequest = { action: LotAction.MOVE, items: [], onDone: noop };
 const emptyRefusal: Refusal = { problems: [], request: emptyRequest };
 
-export function useLotActions(groupId: string, listSearch: string): LotActions {
-  const flow = useActionFlow(listSearch);
+export function useLotActions(options: LotActionOptions): LotActions {
+  const { groupId } = options;
+  const flow = useActionFlow(options);
   return {
     feedback: <ActionFeedback flow={flow} groupId={groupId} />,
     isRestoring: flow.busyRequest?.action === LotAction.RESTORE,
@@ -80,9 +85,11 @@ export function useLotActions(groupId: string, listSearch: string): LotActions {
   };
 }
 
-function useActionFlow(listSearch: string): ActionFlow {
+function useActionFlow({ items, onRefresh }: LotActionOptions): ActionFlow {
+  const listSearch = pageSearch(useLocation().search);
   const notify = useNotify();
-  const [asked, setAsked] = useState<AskedAction>({ isOpen: false, request: emptyRequest });
+  const askedIds = useAskedValues(WindowName.MOVE);
+  const [asked, setAsked] = useState(() => askedMove(askedIds ?? [], items, onRefresh));
   const [busyRequest, setBusyRequest] = useState<LotActionRequest | null>(null);
   const [refusal, setRefusal] = useState<Refusal>(emptyRefusal);
   const [shownSearch, setShownSearch] = useState(listSearch);
@@ -119,6 +126,20 @@ function useActionFlow(listSearch: string): ActionFlow {
     refuse: setRefusal,
     run,
   };
+}
+
+function askedMove(
+  opportunityIds: ReadonlyArray<string>,
+  items: ReadonlyArray<ListedLot>,
+  onDone: () => void,
+): AskedAction {
+  const chosen = items.filter(
+    ({ archive, opportunity }) => archive == null && opportunityIds.includes(opportunity.id),
+  );
+  const isOpen = chosen.length > 0 && chosen.length === opportunityIds.length;
+  return isOpen
+    ? { isOpen, request: { action: LotAction.MOVE, items: chosen, onDone } }
+    : { isOpen, request: emptyRequest };
 }
 
 function ActionFeedback({ flow, groupId }: ActionFeedbackProps): ReactNode {
@@ -188,7 +209,7 @@ function MoveDialog({ flow, groupId, isOpen, problems }: MoveDialogProps): React
           flow.refuse(emptyRefusal);
         }
       }}
-      route="move"
+      route={windowRoute(WindowName.MOVE, ...lots.map((lot) => lot.id))}
       title={moveLotsTitle(lots.length)}
     >
       <MoveForm
@@ -262,6 +283,8 @@ type ArchiveDialogProps = { flow: ActionFlow; groupId: string; isOpen: boolean }
 type AskedAction = { isOpen: boolean; request: LotActionRequest };
 
 export type LotActionHandler = (action: LotAction, item: ListedLot) => void;
+
+type LotActionOptions = { groupId: string; items: ReadonlyArray<ListedLot>; onRefresh: () => void };
 
 type LotActionRequest = { action: LotAction; items: ReadonlyArray<ListedLot>; onDone: () => void };
 

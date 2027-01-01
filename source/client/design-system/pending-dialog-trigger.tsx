@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import { IconButton, IconButtonShape } from '#source/client/design-system/button';
-import { useDialogOpen } from '#source/client/design-system/dialog-route';
+import { useWindowOpen } from '#source/client/design-system/window-route';
 
 export function PendingDialogTrigger(props: PendingDialogTriggerProps): ReactNode {
-  const open = useDialogOpen({ route: props.route });
+  const open = useWindowOpen({ route: props.route });
   return (
     <IconButton
       icon={props.icon}

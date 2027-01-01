@@ -1,14 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { copy, pageTitle } from '#source/client/copy';
-import { dialogSearch } from '#source/client/dialog-routing';
-import { EDIT_LOT_ROUTE } from '#source/client/features/lot/edit-lot-dialog';
 import { formatShortMoment } from '#source/client/format';
 import { lotTitle } from '#source/client/lot-summary';
 import { lotPath } from '#source/client/paths';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { lastModifiedText } from '#source/client/texts/sentences';
+import { windowSearch } from '#source/client/window-routing';
 import { createdLotSchema } from '#source/contract/api';
+import { WindowName } from '#source/contract/app-addresses';
 import { markupProblems } from '#tests/client/clean-markup';
 import { loadedDialog, moneyLabel, typeInto } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
@@ -42,7 +42,7 @@ test('edits a lot registered by hand from its page and saves who changed it', as
   );
   await waitFor(() =>
     expect(`${location.pathname}${location.search}`).toBe(
-      `${lotPath(opportunityId)}${dialogSearch(EDIT_LOT_ROUTE)}`,
+      `${lotPath(opportunityId)}${windowSearch(WindowName.EDIT_LOT)}`,
     ),
   );
   expect(within(dialog).getByText(copy.lot.editNote)).toBeVisible();
@@ -96,7 +96,7 @@ test('closes the edit dialog back to the lot page without saving', async () => {
   const opportunityId = required(imported?.id);
   openApplication(`/opportunities/${opportunityId}/edit`);
   const dialog = await loadedDialog(await loadedDialog(await screen.findByRole('dialog')));
-  expect(location.search).toBe(dialogSearch(EDIT_LOT_ROUTE));
+  expect(location.search).toBe(windowSearch(WindowName.EDIT_LOT));
   fireEvent.click(within(dialog).getByRole('button', { name: copy.action.cancel }));
   await waitFor(() =>
     expect(`${location.pathname}${location.search}`).toBe(lotPath(opportunityId)),

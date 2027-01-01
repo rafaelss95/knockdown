@@ -5,7 +5,8 @@ import { array, object, parse, string } from 'valibot';
 import { expect, test } from 'vitest';
 import { copy } from '#source/client/copy';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
+import { WindowName, LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
+import { ListQueryName } from '#source/contract/list-query';
 import { startingWith } from '#tests/client/controls';
 import { openApplication } from '#tests/client/local-worker';
 import { workerGroupWithHouse } from '#tests/client/worker-lots';
@@ -23,39 +24,69 @@ test('drops a parameter that no page reads', async () => {
   await waitFor(() => expect(location.search).toBe(''));
 });
 
-test('drops a dialog route that no dialog of the page answers to', async () => {
+test('drops an invalid tab and keeps the valid one', async () => {
+  const { opportunityId } = await workerGroupWithHouse();
+  openApplication(`/opportunities/${opportunityId}?tab=nowhere&${CHECK_TAB_SEARCH}`);
+  await waitFor(() => expect(location.search).toBe(`?${CHECK_TAB_SEARCH}`));
+  await expect(
+    screen.findByRole('tab', { name: copy.lot.tabCheck, selected: true }),
+  ).resolves.toBeVisible();
+});
+
+test('drops a window whose value names no lot of the list', async () => {
   const { groupId } = await workerGroupWithHouse();
-  openApplication(`/groups/${groupId}?dialog=nonexistent&dialog=edit-lot`);
+  openApplication(`/groups/${groupId}?bedrooms=1&move=nowhere`);
+  await screen.findByRole('heading', { level: 1, name: copy.lot.title });
+  await waitFor(() => expect(location.search).toBe('?bedrooms=1'));
+});
+
+test('opens the window of one item from its value and drops a value no item has', async () => {
+  const { opportunityId } = await workerGroupWithHouse();
+  openApplication(
+    `/opportunities/${opportunityId}?${CHECK_TAB_SEARCH}&field=nowhere&field=floor&new-debt=nowhere`,
+  );
+  await expect(screen.findByRole('dialog')).resolves.toBeVisible();
+  await waitFor(() => expect(location.search).toBe(`?${CHECK_TAB_SEARCH}&field=floor`));
+});
+
+test('no window shares its name with a filter or with the tab', () => {
+  const pageNames = new Set<string>([LOT_TAB_PARAMETER, ...Object.values(ListQueryName)]);
+  expect(Object.values(WindowName).filter((name) => pageNames.has(name))).toStrictEqual([]);
+});
+
+test('drops a window that the page does not have', async () => {
+  const { groupId } = await workerGroupWithHouse();
+  openApplication(`/groups/${groupId}?nonexistent&edit-lot`);
   await screen.findByRole('heading', { level: 1, name: copy.lot.title });
   await waitFor(() => expect(location.search).toBe(''));
   expect(screen.queryByRole('dialog', { name: startingWith(copy.lot.edit) })).toBeNull();
 });
 
-test('keeps a dialog route on the page that has the dialog', async () => {
+test('keeps a window on the page that has it', async () => {
   const { opportunityId } = await workerGroupWithHouse();
-  openApplication(`/opportunities/${opportunityId}?dialog=edit-lot&dialog=nonexistent`);
+  openApplication(`/opportunities/${opportunityId}?edit-lot&nonexistent`);
   await expect(
     screen.findByRole('dialog', { name: startingWith(copy.lot.edit) }),
   ).resolves.toBeVisible();
-  await waitFor(() => expect(location.search).toBe('?dialog=edit-lot'));
+  await waitFor(() => expect(location.search).toBe('?edit-lot'));
 });
 
 test('writes the lot filters back in their canonical form', async () => {
   const { groupId } = await workerGroupWithHouse();
-  openApplication(`/groups/${groupId}?page=abc&bedrooms=-3&district=Centro&dialog=filters`);
+  openApplication(`/groups/${groupId}?page=abc&bedrooms=-3&district=Centro&filters`);
   await expect(
     screen.findByRole('dialog', { name: screenCopy.filter.title }),
   ).resolves.toBeVisible();
-  await waitFor(() => expect(location.search).toBe('?neighborhood=Centro&dialog=filters'));
+  await waitFor(() => expect(location.search).toBe('?neighborhood=Centro&filters'));
 });
 
-test('opens a dialog of the check tab from a direct link', async () => {
+test('opens a window of the check tab from a direct link', async () => {
   const { opportunityId } = await workerGroupWithHouse();
-  openApplication(`/opportunities/${opportunityId}?${CHECK_TAB_SEARCH}&dialog=new-debt`);
+  openApplication(`/opportunities/${opportunityId}?${CHECK_TAB_SEARCH}&new-debt`);
   await expect(
     screen.findByRole('dialog', { name: startingWith(screenCopy.debt.add) }),
   ).resolves.toBeVisible();
-  await waitFor(() => expect(location.search).toBe(`?${CHECK_TAB_SEARCH}&dialog=new-debt`));
+  await waitFor(() => expect(location.search).toBe(`?${CHECK_TAB_SEARCH}&new-debt`));
 });
 
 test('keeps the chosen lot tab in the address', async () => {

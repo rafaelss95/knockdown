@@ -31,6 +31,7 @@
   --color-selected: var(--color-button);
   --color-selected-background: light-dark(#e3efe8, #1b2e25);
   --color-shadow: light-dark(#14171a1f, #0000004d);
+  --color-sheen: light-dark(#fbfcfa99, #ffffff12);
   --color-skeleton: light-dark(#e1e5df, #2a3032);
   --color-success: light-dark(#2e6b4c, #6fbf95);
   --color-success-background: light-dark(#e6f1ea, #16241c);

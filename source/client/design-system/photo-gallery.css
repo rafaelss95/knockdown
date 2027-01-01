@@ -22,23 +22,6 @@
   justify-items: start;
 }
 
-.photo-image {
-  display: block;
-  width: 100%;
-}
-
-.photo-image[data-fit='contain'] {
-  height: auto;
-  max-height: 32rem;
-  object-fit: contain;
-}
-
-.photo-image[data-fit='cover'] {
-  aspect-ratio: 4 / 3;
-  background-color: var(--color-neutral-100);
-  object-fit: cover;
-}
-
 .photo-step {
   position: absolute;
   top: 50%;

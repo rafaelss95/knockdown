@@ -33,7 +33,7 @@ import {
   receivedInvitationText,
 } from '#source/client/texts/group-texts';
 import { screenCopy } from '#source/client/texts/screen-copy';
-import { JOIN_GROUP_ROUTE } from '#source/contract/app-addresses';
+import { WindowName } from '#source/contract/app-addresses';
 
 const INVITATIONS_KEY = 'invitations';
 
@@ -41,7 +41,7 @@ export function JoinDialog(): ReactNode {
   return (
     <Dialog
       description={screenCopy.invitation.joinNote}
-      route={JOIN_GROUP_ROUTE}
+      route={WindowName.JOIN_GROUP}
       title={screenCopy.invitation.join}
       triggerIcon={MailPlusIcon}
       triggerLabel={screenCopy.invitation.join}

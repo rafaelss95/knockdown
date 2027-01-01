@@ -41,6 +41,7 @@ import {
 } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { likelihoodReasonText } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 import {
   DebtKind,
   DebtLikelihood,
@@ -74,7 +75,7 @@ export function DebtsPanel(props: DebtsPanelProps): ReactNode {
         isSaving={action.isSaving()}
         onSubmit={(form) => action.run(() => recordDebt(props.view.opportunity.id, debtFrom(form)))}
         problems={action.problems()}
-        route="new-debt"
+        route={WindowName.NEW_DEBT}
         title={screenCopy.debt.add}
         triggerIcon={PlusIcon}
         triggerLabel={screenCopy.debt.add}

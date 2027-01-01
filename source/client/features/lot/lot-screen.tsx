@@ -8,7 +8,6 @@ import { copy } from '#source/client/copy';
 import { useCurrentGroup } from '#source/client/current-group';
 import { SplitLayout } from '#source/client/design-system/split-layout';
 import { Tabs } from '#source/client/design-system/tabs';
-import { useAcceptedParameters } from '#source/client/dialog-routing';
 import { enumValue } from '#source/client/enums';
 import { LoadedScreen } from '#source/client/features/common/loaded';
 import { AfterAuctionPanel } from '#source/client/features/lot/after-auction-panel';
@@ -39,6 +38,13 @@ import { useLoadedView } from '#source/client/loaded-view';
 import { lotTitle } from '#source/client/lot-summary';
 import { useNavigate } from '#source/client/navigate';
 import { usePageTitle } from '#source/client/page-title';
+import {
+  acceptedValue,
+  addressSearch,
+  openWindowRoutes,
+  pageParameters,
+  useAcceptedParameters,
+} from '#source/client/window-routing';
 import { LOT_TAB_PARAMETER } from '#source/contract/app-addresses';
 
 enum LotTab {
@@ -50,7 +56,7 @@ const lotTabs = [
   { label: copy.lot.tabDecide, value: LotTab.DECIDE },
   { label: copy.lot.tabCheck, value: LotTab.CHECK },
 ] as const;
-const lotTabParameters = [LOT_TAB_PARAMETER] as const;
+const lotTabParameters = [acceptedValue(LOT_TAB_PARAMETER, LotTab.CHECK)] as const;
 
 export function LotScreen(): ReactNode {
   const params = useParams();
@@ -90,7 +96,7 @@ function LotContent(props: LotContentProps): ReactNode {
 }
 
 function tabSearch(search: string, tab: LotTab): string {
-  const parameters = new URLSearchParams(search);
+  const parameters = pageParameters(search);
   switch (tab) {
     case LotTab.CHECK:
       parameters.set(LOT_TAB_PARAMETER, tab);
@@ -99,8 +105,7 @@ function tabSearch(search: string, tab: LotTab): string {
       parameters.delete(LOT_TAB_PARAMETER);
       break;
   }
-  const text = String(parameters);
-  return text.length === 0 ? '' : `?${text}`;
+  return addressSearch(parameters, openWindowRoutes(search));
 }
 
 function TabContent(props: TabContentProps): ReactNode {

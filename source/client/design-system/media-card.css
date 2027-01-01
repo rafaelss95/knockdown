@@ -69,12 +69,9 @@
 }
 
 .media-card-image {
-  height: 100%;
   inset: 0;
-  object-fit: cover;
   pointer-events: none;
   position: absolute;
-  width: 100%;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: transform var(--duration-150) ease-out;
@@ -100,6 +97,7 @@
   color: var(--color-text-soft);
   display: flex;
   justify-content: center;
+  overflow: hidden;
   pointer-events: none;
   position: relative;
 }

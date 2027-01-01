@@ -41,6 +41,7 @@ import {
 } from '#source/client/texts/lot-labels';
 import { screenCopy } from '#source/client/texts/screen-copy';
 import { momentText } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 import { textLimits, TextKind } from '#source/domain/field-limits';
 import { Acceptance, Occupancy, SaleTermsProblem } from '#source/domain/sale-terms';
 
@@ -61,7 +62,7 @@ export function SaleTermsPanel(props: SaleTermsPanelProps): ReactNode {
           action.run(() => saveSaleTerms(props.view.opportunity.id, saleTermsFrom(form)))
         }
         problems={action.problems()}
-        route="sale-terms"
+        route={WindowName.SALE_TERMS}
         title={screenCopy.saleTerms.change}
         triggerIcon={PenIcon}
         triggerLabel={screenCopy.saleTerms.change}

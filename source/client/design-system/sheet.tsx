@@ -6,13 +6,13 @@ import {
   DialogBody,
   DialogPopupContext,
   firstField,
-  useDialogOpen,
-} from '#source/client/design-system/dialog-route';
+} from '#source/client/design-system/dialog-body';
 import { Form, FormLook } from '#source/client/design-system/form';
 import { CloseIcon } from '#source/client/design-system/icon';
-import '#source/client/design-system/dialog.css';
 import { Tooltip } from '#source/client/design-system/tooltip';
+import '#source/client/design-system/dialog.css';
 import { useSmallScreen } from '#source/client/design-system/view-preference';
+import { useWindowOpen } from '#source/client/design-system/window-route';
 
 export enum SheetSide {
   LEFT = 'left',
@@ -23,7 +23,7 @@ export function Sheet(props: SheetProps): ReactNode {
   const sheetReference = useRef<HTMLDivElement>(null);
   const isSmallScreen = useSmallScreen();
   const side = props.side ?? SheetSide.RIGHT;
-  const open = useDialogOpen({
+  const open = useWindowOpen({
     isOpen: props.isOpen,
     onOpenChange: props.onOpenChange,
     route: props.route,

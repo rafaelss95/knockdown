@@ -625,15 +625,26 @@ The Worker decides every business rule: what a lot is worth, which moves, votes,
 
 Why: one place decides, so the phone, the laptop, and the daily job always agree, a rule changes without a new release of the app, and nothing in the browser can be bypassed.
 
-### D-96 Every dialog has an address
+### D-96 Every window has an address
 
-Opening a dialog, a sheet, or a confirmation adds `?dialog=<route>` to the address of the page the person is on, without leaving it, and closing it removes that part. An address with a route opens that dialog, so a dialog can be shared and survives a reload. The route of a dialog about one item carries the id of the item, as in `edit-bid.<id>`.
+Opening a window adds its own name to the address of the page the person is on, as in `?new-debt`, without leaving it, and closing it removes that part. A window with something to say has a value, and the others have none.
 
-A confirmation of a deletion or of discarding changes has no route: it only makes sense right after the click that asked for it. Every other dialog, sheet, and form dialog must name its route, and the old `/opportunities/<id>/edit` address now opens the lot with `?dialog=edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before.
+| Address                             | What it opens                                     |
+| ----------------------------------- | ------------------------------------------------- |
+| `?new-debt`                         | The form of a new debt                            |
+| `?edit-bid=<bid>`                   | One bid                                           |
+| `?field=floor`                      | One field of the lot                              |
+| `?move=<lot>,<lot>`                 | The lots to move                                  |
+| `?move-reason=<lot>,<funnel stage>` | The reason to move one card to that stage         |
+| `?photos=3`                         | The third photo, and `?photos` opens on the first |
 
-When the session expires, every dialog closes and the routes leave the address. Only one dialog on the page may hold a route at a time, because a closed dialog removes its route from the address. A list therefore has one set of action dialogs for all its rows, and the dialog receives the lots it acts on.
+An address with that name opens the window, so it can be shared and survives a reload. `WindowName`, in `source/contract/app-addresses.ts`, lists every name, and a test fails when one is also the name of a filter or of the lot tab. The page takes an unknown name or an invalid value out of the address without a warning, and keeps the valid parts. A lot to move that the list does not show, such as an archived one, is an invalid value.
 
-Why: the owner wants every dialog reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
+A confirmation of a deletion or of discarding changes has no address: it only makes sense right after the click that asked for it. Every other window must name its own, and the old `/opportunities/<id>/edit` address now opens the lot with `?edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before.
+
+When the session expires, every window closes and leaves the address. Only one window on the page may hold a name at a time, because a closed window removes its part of the address. A list therefore has one set of action windows for all its rows, and the window receives the lots it acts on.
+
+Why: the owner wants every window reachable by a link without changing the page under it. Replacing the address keeps a save that moves to another page from bringing the person back.
 
 ### D-97 Notifications in the header, live through a Durable Object
 
@@ -681,9 +692,9 @@ Why: a type and its schema written apart said the same thing twice and could dri
 
 ### D-102 The address is the source of truth of the app
 
-Every state of a screen that a person could want to send lives in the address: the route, the group, the filters, the order, and the dialog that is open (D-96). The screen reads that state from the address, and every change that matters goes through a navigation. A component keeps local state only for what is not worth a link, such as the choices of a dropdown before it closes or the text being typed, and a dropdown of filters applies its choices once it closes.
+Every state of a screen that a person could want to send lives in the address: the route, the group, the filters, the order, and the window that is open (D-96). The screen reads that state from the address, and every change that matters goes through a navigation. A component keeps local state only for what is not worth a link, such as the choices of a dropdown before it closes or the text being typed, and a dropdown of filters applies its choices once it closes.
 
-Why: a member can share a link to a list with filters or to an open dialog, and whoever opens it, or reloads the page, sees the same thing. One place holds the state, so the screen and the address never disagree.
+Why: a member can share a link to a list with filters or to an open window, and whoever opens it, or reloads the page, sees the same thing. One place holds the state, so the screen and the address never disagree.
 
 ### D-103 The first load has a budget for each part
 

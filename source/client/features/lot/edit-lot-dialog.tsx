@@ -10,8 +10,8 @@ import { newLotFrom } from '#source/client/features/common/new-lot-request';
 import { useViewAction } from '#source/client/features/common/view-action';
 import { formatShortMoment } from '#source/client/format';
 import { lastModifiedText } from '#source/client/texts/sentences';
+import { WindowName } from '#source/contract/app-addresses';
 
-export const EDIT_LOT_ROUTE = 'edit-lot';
 const NewLotFields = lazy(async () => {
   const { NewLotFields: shown } = await import('#source/client/features/common/new-lot-fields');
   return { default: shown };
@@ -28,7 +28,7 @@ export function EditLotDialog(props: EditLotDialogProps): ReactNode {
       note={lastModifiedText(formatShortMoment(opportunity.updatedAt))}
       onSubmit={(form) => action.run(() => editLot(opportunity.id, newLotFrom(form)))}
       problems={action.problems()}
-      route={EDIT_LOT_ROUTE}
+      route={WindowName.EDIT_LOT}
       title={copy.lot.edit}
       triggerIcon={PenIcon}
       triggerLabel={copy.lot.edit}

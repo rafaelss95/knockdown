@@ -2,7 +2,7 @@ import { matchPath } from 'react-router';
 import { startFunnel, startGroupLots, startGroups } from '#source/client/api/groups';
 import { startLot } from '#source/client/api/lots';
 import { noop } from '#source/client/design-system/noop';
-import { pageSearch } from '#source/client/dialog-routing';
+import { pageParameters } from '#source/client/window-routing';
 
 const screens = [
   {
@@ -17,8 +17,7 @@ const screens = [
   {
     load: (): Promise<unknown> => import('#source/client/features/lots/lots-screen'),
     path: '/groups/:groupId',
-    read: (groupId, search): void =>
-      startGroupLots(groupId, new URLSearchParams(pageSearch(search))),
+    read: (groupId, search): void => startGroupLots(groupId, pageParameters(search)),
   },
   {
     load: (): Promise<unknown> => import('#source/client/features/funnel/funnel-screen'),

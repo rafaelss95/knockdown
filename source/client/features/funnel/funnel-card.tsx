@@ -18,6 +18,7 @@ import { StretchedLink } from '#source/client/design-system/stretched-link';
 import { Thumbnail } from '#source/client/design-system/thumbnail';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
+import { HammerMark } from '#source/client/features/common/brand-mark';
 import { verdictIcon, verdictTextTone } from '#source/client/features/common/verdict-badge';
 import { StageDeadline } from '#source/client/features/funnel/stage-deadline';
 import { moneyOrDash } from '#source/client/format';
@@ -88,6 +89,7 @@ function CardBody(props: CardBodyProps): ReactNode {
           <Thumbnail
             alt={`${screenCopy.photo.caption} ${lotTitle(props.item.opportunity.lot)}`}
             source={props.item.opportunity.lot.photoLink}
+            waitMark={<HammerMark />}
           />
           <Stack gap={Space.XXSMALL} isGrowing>
             <CardSummary item={props.item} />

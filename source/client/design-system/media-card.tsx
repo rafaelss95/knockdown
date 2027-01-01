@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { CheckChoice } from '#source/client/design-system/stretched-checkbox';
 import { ImageOffIcon } from '#source/client/design-system/icon';
+import { Photo, PhotoLook } from '#source/client/design-system/photo';
 import {
   StretchedCheckbox,
   StretchedCheckboxLook,
@@ -41,14 +42,16 @@ export function MediaCard(props: MediaCardProps): ReactNode {
             </Text>
           </span>
         ) : (
-          <img
-            alt={props.photo.alt}
-            className="media-card-image"
-            loading="lazy"
-            onError={() => setIsBroken(true)}
-            referrerPolicy="no-referrer"
-            src={source}
-          />
+          <span className="media-card-image">
+            <Photo
+              alt={props.photo.alt}
+              isLazy
+              look={PhotoLook.FILL}
+              onError={() => setIsBroken(true)}
+              source={source}
+              waitMark={props.photo.waitMark}
+            />
+          </span>
         )}
         {props.chip == null ? null : <span className="media-card-chip">{props.chip}</span>}
       </div>
@@ -62,7 +65,12 @@ export function MediaCard(props: MediaCardProps): ReactNode {
 
 type CardGridProps = { children: ReactNode };
 
-type MediaCardPhoto = { alt: string; missingText: string; source: string | null };
+type MediaCardPhoto = {
+  alt: string;
+  missingText: string;
+  source: string | null;
+  waitMark: ReactNode;
+};
 
 type MediaCardProps = {
   children: ReactNode;

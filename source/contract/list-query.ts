@@ -9,6 +9,7 @@ import { FunnelColumn } from '#source/domain/funnel';
 import { LotOrder } from '#source/domain/list-order';
 import { isFloorNumber, normalizedPlaceName, PropertyKind } from '#source/domain/lot';
 import { LotStatus, lotStatuses } from '#source/domain/lot-status';
+import { stateCodes } from '#source/domain/place';
 import { Verdict } from '#source/domain/verdict';
 
 const DIGITS_PATTERN = /^\d+$/u;
@@ -155,15 +156,15 @@ export function listFilterFrom(query: URLSearchParams): ListFilter {
     order: memberNamed(Object.values(LotOrder), query.get(ListQueryName.ORDER)) ?? LotOrder.VERDICT,
     saleTypes: membersNamed(Object.values(SaleType), query.getAll(ListQueryName.SALE_TYPE)),
     searchText: limitedText(query.get(ListQueryName.SEARCH) ?? '', TextKind.LINE),
-    state: limitedText(query.get(ListQueryName.STATE) ?? '', TextKind.STATE).toUpperCase(),
+    state: stateFrom(query),
     statuses: statusesFrom(query),
     verdicts: membersNamed(Object.values(Verdict), query.getAll(ListQueryName.VERDICT)),
   };
 }
 
 export function pageNumberFrom(query: URLSearchParams): number {
-  const pageNumber = numberOrNull(query.get(ListQueryName.PAGE)) ?? FIRST_PAGE_NUMBER;
-  return pageNumber === 0 ? FIRST_PAGE_NUMBER : pageNumber;
+  const pageNumber = wholeNumber(query, ListQueryName.PAGE, 1) ?? FIRST_PAGE_NUMBER;
+  return Math.max(pageNumber, FIRST_PAGE_NUMBER);
 }
 
 function appendAll(
@@ -205,6 +206,11 @@ function floorFrom(query: URLSearchParams): number | null {
     return isFloorNumber(floor) ? floor : null;
   }
   return query.get(ListQueryName.GROUND_FLOOR) === CHECKED_VALUE ? 0 : null;
+}
+
+function stateFrom(query: URLSearchParams): string {
+  const code = (query.get(ListQueryName.STATE) ?? '').trim().toUpperCase();
+  return memberNamed(stateCodes, code) ?? '';
 }
 
 function percentNumber(query: URLSearchParams, name: ListQueryName): number | null {
