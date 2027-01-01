@@ -31,7 +31,7 @@ export function LotsBoard(props: LotsBoardProps): ReactNode {
   const { filter, page } = view.list;
   const { changeSelecting, chosenIds, clearChoice, isSelecting, setChosenIds } = useLotChoice();
   const list = useLotPages(groupId, view);
-  const actions = useLotActions({ groupId, items: list.items, onRefresh: props.onRefresh });
+  const actions = useLotActions({ groupId, list, onRefresh: props.onRefresh });
   const startOnLot = useLatestCallback((action: LotAction, item: ListedLot): void => {
     actions.start({ action, items: [item], onDone: props.onRefresh });
   });

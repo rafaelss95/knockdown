@@ -59,13 +59,18 @@ function usePhotoState(source: string): LoadingState {
     }
   }, []);
   const handleLoad = (): void => {
-    const isQuick = performance.now() - startedAt.current < QUICK_LOAD_IN_MILLISECONDS;
+    const isQuick = loadTime(source, startedAt.current) < QUICK_LOAD_IN_MILLISECONDS;
     loadedSources.add(source);
     setState((current) =>
       isQuick || !isWaiting(current) ? PhotoState.READY : PhotoState.REVEALED,
     );
   };
   return { handleLoad, image, state };
+}
+
+function loadTime(source: string, startedAt: number): number {
+  const [entry] = performance.getEntriesByName(source, 'resource').slice(-1);
+  return entry?.duration ?? performance.now() - startedAt;
 }
 
 function isWaiting(state: PhotoState): boolean {

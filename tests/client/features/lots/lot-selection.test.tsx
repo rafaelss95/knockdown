@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Ports } from '#source/application/ports';
 import { copy, problemText } from '#source/client/copy';
 import { lotTitle } from '#source/client/lot-summary';
-import { lotActionsLabel } from '#source/client/texts/group-labels';
+import { funnelColumnLabel, lotActionsLabel } from '#source/client/texts/group-labels';
 import {
   archiveTitle,
   archivedDoneText,
@@ -14,7 +14,14 @@ import {
 } from '#source/client/texts/selection-texts';
 import { FunnelColumn } from '#source/domain/funnel';
 import { markupProblems } from '#tests/client/clean-markup';
-import { dialogClosed, shownTooltip, startingWith, typeInto } from '#tests/client/controls';
+import {
+  chooseOption,
+  dialogClosed,
+  shownTooltip,
+  startingWith,
+  typeInto,
+} from '#tests/client/controls';
+import { HeldObserver } from '#tests/client/held-observer';
 import { openApplication } from '#tests/client/local-worker';
 import {
   LOT_COUNT,
@@ -34,10 +41,16 @@ import {
 } from '#tests/client/lot-choice';
 import { hasPart, roleAround } from '#tests/client/parts';
 import { smallScreen } from '#tests/client/small-screen';
-import { fakeSource } from '#tests/support/fake';
+import { workerGroupWithLots } from '#tests/client/worker-lots';
+import { fakeAddresses, fakeSource } from '#tests/support/fake';
+import { sampleLot } from '#tests/support/ports';
+import { required } from '#tests/support/required';
 
 const CHOSEN_PAIR_COUNT = 2;
 const CHOSEN_COUNT = 2;
+const LONG_LIST_COUNT = 51;
+const FIRST_PRICE_IN_CENTS = 10_000_000;
+
 async function columnOf(ports: Ports, groupId: string, street: string): Promise<string> {
   const opportunities = await ports.opportunities.forGroup(groupId);
   return (
@@ -143,6 +156,48 @@ test('opens the lots to move again from the address', async () => {
   fireEvent.keyDown(dialog, { key: 'Escape' });
   await dialogClosed();
   expect(location.search).toBe('');
+});
+
+test('opens a lot to move that only a later page of the list holds', async () => {
+  const lots = fakeAddresses(LONG_LIST_COUNT).map((address, index) =>
+    sampleLot({ address, priceInCents: FIRST_PRICE_IN_CENTS + index, sourceIdentifier: address }),
+  );
+  const { groupId, worker } = await workerGroupWithLots(lots);
+  const opportunities = await worker.ports.opportunities.forGroup(groupId);
+  const last = required(
+    opportunities.find(({ lot }) => lot.address === required(lots.at(-1)).address),
+  );
+  const search = `?order=price&move=${last.id}`;
+  vi.stubGlobal('IntersectionObserver', HeldObserver);
+  openApplication(`/groups/${groupId}${search}`);
+  const dialog = await shownMoveDialog();
+  expect(within(dialog).getByText(lotTitle(last.lot))).toBeVisible();
+  expect(location.search).toBe(search);
+});
+
+test('drops a lot to move that no page of the list holds', async () => {
+  const { groupId } = await groupWithThreeLots();
+  openApplication(`/groups/${groupId}?move=missing`);
+  await waitFor(() => {
+    expect(location.search).toBe('');
+  });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('keeps the lots to move open while the address drops a filter that is not valid', async () => {
+  const { groupId, ports } = await groupWithThreeLots();
+  const [chosen] = await ports.opportunities.forGroup(groupId);
+  const search = `?move=${required(chosen).id}`;
+  openApplication(`/groups/${groupId}${search}&state=ZZ`);
+  const dialog = await shownMoveDialog();
+  await waitFor(() => {
+    expect(location.search).toBe(search);
+  });
+  const stage = within(dialog).getByLabelText(copy.funnel.stage);
+  await chooseOption(stage, funnelColumnLabel(FunnelColumn.DILIGENCE));
+  expect(location.search).toBe(search);
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.action.save }));
+  await expect(screen.findByText(movedLotsText(FunnelColumn.DILIGENCE, 1))).resolves.toBeVisible();
 });
 
 test('acts on the lot whose menu opened the dialog and gives the focus back to that menu', async () => {

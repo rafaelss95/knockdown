@@ -638,7 +638,9 @@ Opening a window adds its own name to the address of the page the person is on, 
 | `?move-reason=<lot>,<funnel stage>` | The reason to move one card to that stage         |
 | `?photos=3`                         | The third photo, and `?photos` opens on the first |
 
-An address with that name opens the window, so it can be shared and survives a reload. `WindowName`, in `source/contract/app-addresses.ts`, lists every name, and a test fails when one is also the name of a filter or of the lot tab. The page takes an unknown name or an invalid value out of the address without a warning, and keeps the valid parts. A lot to move that the list does not show, such as an archived one, is an invalid value.
+An address with that name opens the window, so it can be shared and survives a reload. `WindowName`, in `source/contract/app-addresses.ts`, lists every name, and a test fails when one is also the name of a filter or of the lot tab. The page takes an unknown name or an invalid value out of the address without a warning, and keeps the valid parts.
+
+The screen loads the next pages of the list until it finds the lots to move, and the gallery waits for the photo while the next ones load. A lot to move that no page of the list shows, such as an archived one, or a photo past the last one is an invalid value.
 
 A confirmation of a deletion or of discarding changes has no address: it only makes sense right after the click that asked for it. Every other window must name its own, and the old `/opportunities/<id>/edit` address now opens the lot with `?edit-lot`. The address is replaced, not pushed, so the back button leaves the page as before.
 

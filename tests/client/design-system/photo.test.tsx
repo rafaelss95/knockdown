@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { noop } from '#source/client/design-system/noop';
 import { Photo, PhotoLook } from '#source/client/design-system/photo';
 import { partAround } from '#tests/client/parts';
 
@@ -38,6 +39,16 @@ test('shows a photo that loads at once, or that already loaded, without the move
   expect(first).toHaveAttribute('data-state', 'ready');
   cleanup();
   expect(show(source)).toHaveAttribute('data-state', 'ready');
+});
+
+test('shows a lazy photo at once when it loads quickly long after the page', () => {
+  const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+  const photo = show('https://example.test/late.jpg');
+  const entry = { duration: 1, entryType: 'resource', name: '', startTime: 0, toJSON: noop };
+  vi.spyOn(performance, 'getEntriesByName').mockReturnValue([entry]);
+  now.mockReturnValue(SLOW_LOAD_IN_MILLISECONDS);
+  fireEvent.load(screen.getByAltText(ALT));
+  expect(photo).toHaveAttribute('data-state', 'ready');
 });
 
 test('shows a photo the browser already holds from the first frame', () => {

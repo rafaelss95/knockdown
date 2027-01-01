@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import type { WindowRouter } from '#source/client/design-system/window-route';
 import { copy } from '#source/client/copy';
 import { PhotoGallery } from '#source/client/design-system/photo-gallery';
 import { WindowRouterProvider } from '#source/client/design-system/window-route';
@@ -122,20 +123,50 @@ test('opens on the photo the address names and keeps the shown one there', async
   expect(router.open).toHaveBeenLastCalledWith('photos');
 });
 
-test('opens no photo for a value that is not a position', () => {
-  const router = addressRouter('photos=first');
+test.each(['photos=first', 'photos=9'])('opens no photo for %s', (route) => {
+  const router = addressRouter(route);
   render(<WindowRouterProvider value={router}>{everyPhoto()}</WindowRouterProvider>);
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(router.open).not.toHaveBeenCalled();
 });
 
-function everyPhoto(): ReactNode {
+test('waits for the photo the address names while the next ones load', async () => {
+  const { release, router } = awaitingThirdPhoto();
+  fireEvent.load(required(probe()));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(router.hold).toHaveBeenCalledOnce();
+  expect(release).not.toHaveBeenCalled();
+  fireEvent.load(required(probe()));
+  const viewer = await screen.findByRole('dialog', { name: screenCopy.photo.title });
+  expect(within(viewer).getByText(captionOf('bedroom'))).toBeVisible();
+  expect(release).toHaveBeenCalledOnce();
+});
+
+test('lets the address go when the search ends before the photo it names', () => {
+  const { release, router } = awaitingThirdPhoto();
+  fireEvent.error(required(probe()));
+  expect(release).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(router.open).not.toHaveBeenCalled();
+});
+
+function awaitingThirdPhoto(): AwaitedPhoto {
+  const router = addressRouter('photos=3');
+  const release = vi.fn<() => void>();
+  vi.mocked(router.hold).mockReturnValue(release);
+  render(
+    <WindowRouterProvider value={router}>{everyPhoto({ knownCount: 1 })}</WindowRouterProvider>,
+  );
+  return { release, router };
+}
+
+function everyPhoto({ knownCount = photos.length } = {}): ReactNode {
   return (
     <PhotoGallery
-      candidates={[]}
+      candidates={photos.slice(knownCount)}
       labels={galleryLabels}
       originalHref=""
-      photos={photos}
+      photos={photos.slice(0, knownCount)}
       route="photos"
       waitMark={null}
     />
@@ -153,3 +184,5 @@ function captionOf(room: string): string {
 function probe(): Element | null {
   return screen.queryByTestId('photo-probe');
 }
+
+type AwaitedPhoto = { release: () => void; router: WindowRouter };

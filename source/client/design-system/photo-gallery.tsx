@@ -22,7 +22,11 @@ import { TextLink } from '#source/client/design-system/text-link';
 import '#source/client/design-system/photo-gallery.css';
 import { Emphasis, Tone } from '#source/client/design-system/tone';
 import { Paragraph, Text, TextSize, TextWeight } from '#source/client/design-system/typography';
-import { useAskedValues, windowRoute } from '#source/client/design-system/window-route';
+import {
+  useAddressHold,
+  useAskedValues,
+  windowRoute,
+} from '#source/client/design-system/window-route';
 
 const FIRST_INDEX = 0;
 const POSITION_PATTERN = /^[1-9]\d?$/u;
@@ -35,9 +39,9 @@ const keyOffsets: ReadonlyMap<string, number> = new Map([
 export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
   const { labels } = props;
   const askedIndex = photoIndexIn(useAskedValues(props.route));
-  const [isOpen, setIsOpen] = useState(askedIndex != null);
   const { forget, photos, probe } = useLoadedPhotos(props);
-  const { index, setShownIndex, step } = useShownIndex(isOpen, photos.length, askedIndex);
+  const viewer = useViewer(photos.length, askedIndex, probe != null);
+  const { index, isOpen, setIsOpen, setShownIndex, step } = viewer;
   const shown = photos[index] ?? null;
   if (shown == null) {
     return null;
@@ -46,6 +50,7 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
   return (
     <div className="photo-gallery">
       {probe}
+      {viewer.isAwaiting ? <AddressHold /> : null}
       <ZoomButton
         label={labels.open(photos.length)}
         onClick={() => {
@@ -79,6 +84,11 @@ export function PhotoGallery(props: PhotoGalleryProps): ReactNode {
       </Dialog>
     </div>
   );
+}
+
+function AddressHold(): ReactNode {
+  useAddressHold();
+  return null;
 }
 
 function PhotoViewer(props: PhotoViewerProps): ReactNode {
@@ -151,6 +161,28 @@ function photoIndexIn(asked: ReadonlyArray<string> | null): number | null {
 
 function photoRoute(name: string, index: number): string {
   return index === FIRST_INDEX ? name : windowRoute(name, String(index + 1));
+}
+
+function useViewer(photoCount: number, askedIndex: number | null, isSearching: boolean): Viewer {
+  const [isOpen, setIsOpen] = useState(askedIndex != null && askedIndex < photoCount);
+  const [awaitedIndex, setAwaitedIndex] = useState(isOpen ? null : askedIndex);
+  const shown = useShownIndex(isOpen, photoCount, isOpen ? askedIndex : null);
+  if (awaitedIndex != null && awaitedIndex < photoCount) {
+    setAwaitedIndex(null);
+    shown.setShownIndex(awaitedIndex);
+    setIsOpen(true);
+  } else if (awaitedIndex != null && !isSearching) {
+    setAwaitedIndex(null);
+  }
+  return {
+    ...shown,
+    isAwaiting: awaitedIndex != null,
+    isOpen,
+    setIsOpen: (isNowOpen): void => {
+      setAwaitedIndex(null);
+      setIsOpen(isNowOpen);
+    },
+  };
 }
 
 function useShownIndex(isOpen: boolean, photoCount: number, askedIndex: number | null): ShownIndex {
@@ -349,4 +381,13 @@ type ShownPhotoProps = {
   onError: (source: string) => void;
   photo: GalleryPhoto;
   waitMark: ReactNode;
+};
+
+type Viewer = {
+  index: number;
+  isAwaiting: boolean;
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+  setShownIndex: (index: number) => void;
+  step: (offset: number) => void;
 };
