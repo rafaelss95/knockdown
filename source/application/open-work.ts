@@ -88,7 +88,7 @@ function opportunityFacts(
   };
 }
 
-export function domainMembers(members: ReadonlyArray<DealMember>): Member[] {
+export function domainMembers(members: ReadonlyArray<DealMember>): ReadonlyArray<Member> {
   return members.map((member) => ({
     maximumContributionInCents: member.maximumContributionInCents,
     role: member.role,

@@ -227,7 +227,7 @@ function wholeNumber(query: URLSearchParams, name: ListQueryName, unit: number):
 function membersNamed<T extends string>(
   members: ReadonlyArray<T>,
   texts: ReadonlyArray<string>,
-): T[] {
+): ReadonlyArray<T> {
   const named: T[] = [];
   for (const text of texts) {
     const member = memberNamed(members, text);

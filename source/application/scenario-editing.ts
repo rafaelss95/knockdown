@@ -193,7 +193,7 @@ async function clashingLots(
   ports: Ports,
   opportunity: Opportunity,
   upcoming: UpcomingStage | null,
-): Promise<ClashingLot[]> {
+): Promise<ReadonlyArray<ClashingLot>> {
   if (upcoming?.startsAt == null) {
     return [];
   }
@@ -306,7 +306,7 @@ function costLineEntries(line: CostLine): DetailEntries {
   };
 }
 
-function inputProblems(inputs: StoredInputs): string[] {
+function inputProblems(inputs: StoredInputs): ReadonlyArray<string> {
   const problems: string[] = [];
   if (evidenceProblem(inputs.salePriceEvidence) != null) {
     problems.push('sale-price-source');
@@ -323,7 +323,7 @@ function inputProblems(inputs: StoredInputs): string[] {
   return problems;
 }
 
-function costLineProblems(line: CostLine): string[] {
+function costLineProblems(line: CostLine): ReadonlyArray<string> {
   const problems: string[] = [];
   if (line.label.trim().length === 0) {
     problems.push('label');

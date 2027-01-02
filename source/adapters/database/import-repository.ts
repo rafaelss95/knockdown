@@ -88,7 +88,7 @@ function chunkStatements(
   database: Database,
   query: string,
   rows: ReadonlyArray<JsonRow>,
-): PreparedStatement[] {
+): ReadonlyArray<PreparedStatement> {
   return jsonChunks(rows).map((chunk) => database.prepare(query).bind(chunk));
 }
 

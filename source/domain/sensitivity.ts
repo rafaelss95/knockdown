@@ -11,7 +11,10 @@ const SALE_PRICE_STEPS_ABOVE_BASE = 1;
 const MONTHS_PER_STEP = 6;
 const MONTH_STEP_COUNT = 3;
 
-export function salePriceSensitivity(scenario: Scenario, bidInCents: number): SensitivityRow[] {
+export function salePriceSensitivity(
+  scenario: Scenario,
+  bidInCents: number,
+): ReadonlyArray<SensitivityRow> {
   const basePriceInCents = scenario.salePriceInCents;
   if (basePriceInCents == null) {
     return [];
@@ -29,7 +32,10 @@ export function salePriceSensitivity(scenario: Scenario, bidInCents: number): Se
   return rows;
 }
 
-export function monthsSensitivity(scenario: Scenario, bidInCents: number): SensitivityRow[] {
+export function monthsSensitivity(
+  scenario: Scenario,
+  bidInCents: number,
+): ReadonlyArray<SensitivityRow> {
   if (!scenario.costLines.some((line) => line.kind === CostLineKind.MONTHLY)) {
     return [];
   }

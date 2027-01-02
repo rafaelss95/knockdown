@@ -107,7 +107,7 @@ export function specificItems(saleType: SaleType): ReadonlyArray<ChecklistItem> 
   }
 }
 
-export function checklist(saleType: SaleType): ChecklistEntry[] {
+export function checklist(saleType: SaleType): ReadonlyArray<ChecklistEntry> {
   return [sharedItems, specificItems(saleType)]
     .flat()
     .map((item) => ({ item, needsLawyer: lawyerItems.has(item) }));
@@ -116,14 +116,14 @@ export function checklist(saleType: SaleType): ChecklistEntry[] {
 export function applicableAnswers(
   answers: ReadonlyArray<ChecklistAnswer>,
   saleType: SaleType | null,
-): ChecklistAnswer[] {
+): ReadonlyArray<ChecklistAnswer> {
   const items = new Set<ChecklistItem>(
     saleType == null ? sharedItems : [sharedItems, specificItems(saleType)].flat(),
   );
   return answers.filter((answer) => items.has(answer.item));
 }
 
-export function concernsOf(answers: ReadonlyArray<ChecklistAnswer>): ChecklistItem[] {
+export function concernsOf(answers: ReadonlyArray<ChecklistAnswer>): ReadonlyArray<ChecklistItem> {
   const concerns: ChecklistItem[] = [];
   for (const answer of answers) {
     switch (answer.answerStatus) {

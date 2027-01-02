@@ -28,7 +28,7 @@ const codePatterns = [
   /new FormError\(\[["']([a-z-]+)["']\]\)/gu,
 ] as const;
 
-function writtenCodes(): string[] {
+function writtenCodes(): ReadonlyArray<string> {
   const folder = nodePath.join(repositoryRoot(), 'source');
   const codes: string[] = [];
   for (const name of readdirSync(folder, { encoding: 'utf8', recursive: true })) {

@@ -92,7 +92,10 @@ function hasStageOutOfOrder(stages: ReadonlyArray<AuctionStage>): boolean {
   });
 }
 
-export function saleTermsChanges(previous: SaleTerms, next: SaleTerms): SaleTermsPart[] {
+export function saleTermsChanges(
+  previous: SaleTerms,
+  next: SaleTerms,
+): ReadonlyArray<SaleTermsPart> {
   return Object.values(SaleTermsPart).filter(
     (part) => partText(previous, part) !== partText(next, part),
   );
@@ -136,7 +139,10 @@ export function nextStage(terms: SaleTerms, today: string): AuctionStage | null 
   return terms.stages.find((stage) => dayCountBetween(today, stage.startsOn) >= 0) ?? null;
 }
 
-export function upcomingStages(stages: ReadonlyArray<AuctionStage>, now: string): UpcomingStage[] {
+export function upcomingStages(
+  stages: ReadonlyArray<AuctionStage>,
+  now: string,
+): ReadonlyArray<UpcomingStage> {
   const nowInstant = instantFrom(now);
   const today = auctionDateOf(now);
   const upcoming: UpcomingStage[] = [];

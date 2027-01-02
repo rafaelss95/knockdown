@@ -110,7 +110,7 @@ const groundFloorPatterns = [
   { field: ListingField.FLOOR, pattern: /\bt[ée]rreo\b/iu },
 ] as const satisfies ReadonlyArray<FieldPattern>;
 
-export function listingSuggestions(text: string): ListingSuggestion[] {
+export function listingSuggestions(text: string): ReadonlyArray<ListingSuggestion> {
   const amounts = [
     patternSuggestions(amountPatterns, text, centsOf),
     patternSuggestions(areaPatterns, text, squareDecimetersOf),
@@ -132,7 +132,7 @@ function patternSuggestions(
   patterns: ReadonlyArray<FieldPattern>,
   text: string,
   valueOf: (captured: string) => number | string | null,
-): ListingSuggestion[] {
+): ReadonlyArray<ListingSuggestion> {
   const suggestions: ListingSuggestion[] = [];
   for (const { field, pattern } of patterns) {
     const match = pattern.exec(text);
@@ -153,7 +153,7 @@ function capturedIn(groups: ReadonlyArray<string | undefined>): string {
   return groups.find((group) => group != null) ?? '';
 }
 
-function kindSuggestions(text: string): ListingSuggestion[] {
+function kindSuggestions(text: string): ReadonlyArray<ListingSuggestion> {
   const found: FoundWord[] = [];
   for (const { kind, pattern } of kindWords) {
     const match = pattern.exec(text);
@@ -169,7 +169,7 @@ function kindSuggestions(text: string): ListingSuggestion[] {
   );
 }
 
-function saleTypeSuggestions(text: string): ListingSuggestion[] {
+function saleTypeSuggestions(text: string): ReadonlyArray<ListingSuggestion> {
   const found: FoundWord[] = [];
   for (const { pattern, saleType } of saleTypeWords) {
     const match = pattern.exec(text);
@@ -182,12 +182,15 @@ function saleTypeSuggestions(text: string): ListingSuggestion[] {
   return firstWord(ListingField.SALE_TYPE, found);
 }
 
-function firstWord(field: ListingField, found: ReadonlyArray<FoundWord>): ListingSuggestion[] {
+function firstWord(
+  field: ListingField,
+  found: ReadonlyArray<FoundWord>,
+): ReadonlyArray<ListingSuggestion> {
   const [first] = found;
   return first == null ? [] : [{ field, quote: quoteOf(first.quote), value: first.value }];
 }
 
-function citySuggestions(text: string): ListingSuggestion[] {
+function citySuggestions(text: string): ReadonlyArray<ListingSuggestion> {
   const city = CITY_PATTERN.exec(text) ?? HEADING_CITY_PATTERN.exec(text);
   if (city == null) {
     return [];

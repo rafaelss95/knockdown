@@ -87,7 +87,7 @@ function termsFrom(row: Row): SaleTerms {
   };
 }
 
-function stagesFrom(text: string): AuctionStage[] {
+function stagesFrom(text: string): ReadonlyArray<AuctionStage> {
   const parsed: unknown = JSON.parse(text);
   if (!Array.isArray(parsed)) {
     throw new TypeError('The stored stages are not a list.');

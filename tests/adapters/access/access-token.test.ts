@@ -52,7 +52,7 @@ test('accepts a token signed by the team key for the application audience', asyn
 test('reads the keys again once when a token names a key it does not know yet', async () => {
   const keys = await signingKeys();
   const rotated = { ...keys.publicKey, kid: ROTATED_KEY };
-  let served: JsonWebKeyWithIdentifier[] = [keys.publicKey];
+  let served: ReadonlyArray<JsonWebKeyWithIdentifier> = [keys.publicKey];
   let fetchCount = 0;
   let now = NOW_IN_MILLISECONDS;
   const verify = accessVerifier(

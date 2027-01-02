@@ -191,7 +191,7 @@ function saleTermsFrom(form: FormData): SaleTermsRequest {
   };
 }
 
-function stagesFrom(form: FormData): AuctionStage[] {
+function stagesFrom(form: FormData): ReadonlyArray<AuctionStage> {
   const prices = formTexts(form, 'stagePrice');
   const times = formTexts(form, 'stageTime');
   const stages: AuctionStage[] = [];

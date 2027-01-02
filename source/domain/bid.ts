@@ -23,7 +23,7 @@ export function openBidTerms(): BidTerms {
   return { depositInCents: null, paymentMethod: null, stageNumber: null };
 }
 
-export function bidTermsProblems(terms: BidTerms): BidProblem[] {
+export function bidTermsProblems(terms: BidTerms): ReadonlyArray<BidProblem> {
   const problems: BidProblem[] = [];
   const deposit = terms.depositInCents;
   if (deposit != null && (!Number.isSafeInteger(deposit) || deposit < 0)) {

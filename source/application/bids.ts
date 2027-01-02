@@ -159,7 +159,11 @@ export async function undoBid(
   );
 }
 
-export async function groupBids(ports: Ports, actor: Person, groupId: string): Promise<GroupBid[]> {
+export async function groupBids(
+  ports: Ports,
+  actor: Person,
+  groupId: string,
+): Promise<ReadonlyArray<GroupBid>> {
   await requireGroup(ports, actor.id, groupId);
   const [bidsByOpportunity, membersByOpportunity, opportunities] = await Promise.all([
     ports.bids.forGroup(groupId),

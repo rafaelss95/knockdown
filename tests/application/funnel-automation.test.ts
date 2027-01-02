@@ -178,4 +178,4 @@ function portsFailingFor(ports: Ports, groupId: string): Ports {
   };
 }
 
-type RecordingNotifier = { mails: DigestMail[]; notifier: Notifier };
+type RecordingNotifier = { mails: ReadonlyArray<DigestMail>; notifier: Notifier };

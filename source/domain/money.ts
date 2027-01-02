@@ -66,7 +66,7 @@ export function splitByWeights(amountInCents: number, weights: ReadonlyArray<num
     throw new RangeError('Weights must be non-negative and add up to more than zero.');
   }
   const amount = BigInt(amountInCents);
-  const parts: SplitPart[] = weights.map((weight, index) => {
+  const parts: ReadonlyArray<SplitPart> = weights.map((weight, index) => {
     const product = amount * BigInt(weight);
     const floor = flooredQuotient(product, total);
     return { floor, index, remainder: product - floor * total };

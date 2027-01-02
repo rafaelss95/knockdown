@@ -26,7 +26,7 @@ export enum ReviewProblem {
   SUBJECTS = 'subjects',
 }
 
-export function allReviewSubjects(): ReviewSubject[] {
+export function allReviewSubjects(): ReadonlyArray<ReviewSubject> {
   return [Object.values(ChecklistItem), Object.values(DealAssumption)].flat();
 }
 
@@ -50,11 +50,11 @@ export function professionFor(subject: ReviewSubject): Profession {
   }
 }
 
-export function reviewSubjects(saleType: SaleType | null): ReviewSubject[] {
+export function reviewSubjects(saleType: SaleType | null): ReadonlyArray<ReviewSubject> {
   return [lawyerItems(saleType), Object.values(DealAssumption)].flat();
 }
 
-export function neededReviews(facts: ReviewFacts): ReviewSubject[] {
+export function neededReviews(facts: ReviewFacts): ReadonlyArray<ReviewSubject> {
   const subjects: ReviewSubject[] = lawyerItems(facts.saleType);
   if (facts.hasDebts) {
     subjects.push(DealAssumption.DEBT_PAYER);
@@ -71,12 +71,14 @@ export function neededReviews(facts: ReviewFacts): ReviewSubject[] {
 export function uncoveredSubjects(
   needed: ReadonlyArray<ReviewSubject>,
   reviews: ReadonlyArray<ProfessionalReview>,
-): ReviewSubject[] {
+): ReadonlyArray<ReviewSubject> {
   const covered = new Set(reviews.flatMap((review) => review.subjects));
   return needed.filter((subject) => !covered.has(subject));
 }
 
-export function professionsToAsk(uncovered: ReadonlyArray<ReviewSubject>): Profession[] {
+export function professionsToAsk(
+  uncovered: ReadonlyArray<ReviewSubject>,
+): ReadonlyArray<Profession> {
   const professions = new Set(uncovered.map((subject) => professionFor(subject)));
   return Object.values(Profession).filter((profession) => professions.has(profession));
 }
@@ -84,7 +86,7 @@ export function professionsToAsk(uncovered: ReadonlyArray<ReviewSubject>): Profe
 export function reviewProblems(
   review: ProfessionalReview,
   allowed: ReadonlyArray<ReviewSubject>,
-): ReviewProblem[] {
+): ReadonlyArray<ReviewProblem> {
   const problems: ReviewProblem[] = [];
   if (review.professionalName.trim().length === 0) {
     problems.push(ReviewProblem.PROFESSIONAL_NAME);

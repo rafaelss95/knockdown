@@ -173,7 +173,7 @@ function judgedStages(
   stages: ReadonlyArray<UpcomingStage>,
   target: number | null,
   depth: AnalysisDepth,
-): StageJudgment[] {
+): ReadonlyArray<StageJudgment> {
   const judged: StageJudgment[] = [];
   for (const stage of stages) {
     if (stage.minimumPriceInCents == null) {

@@ -41,7 +41,7 @@ import { LotField } from '#source/domain/lot';
 import { Profession } from '#source/domain/review';
 import { SaleTermsPart } from '#source/domain/sale-terms';
 
-const partsByKind: Readonly<Record<ActivityKind, (activity: Activity) => string[]>> = {
+const partsByKind: Readonly<Record<ActivityKind, (activity: Activity) => ReadonlyArray<string>>> = {
   [ActivityKind.BID_EDITED]: changeParts,
   [ActivityKind.BID_RECORDED]: changeParts,
   [ActivityKind.BID_UNDONE]: changeParts,
@@ -77,7 +77,7 @@ export function activityDetail(activity: Activity): string {
     .join(' · ');
 }
 
-function checklistParts(activity: Activity): string[] {
+function checklistParts(activity: Activity): ReadonlyArray<string> {
   return [
     labelOf(activity, 'item', Object.values(ChecklistItem), checklistLabel),
     labelOf(
@@ -90,7 +90,7 @@ function checklistParts(activity: Activity): string[] {
   ];
 }
 
-function comparableParts(activity: Activity): string[] {
+function comparableParts(activity: Activity): ReadonlyArray<string> {
   const area = amountOf(activity, 'areaInSquareDecimeters');
   return [
     labelOf(activity, 'reach', Object.values(ComparableReach), comparableReachLabel),
@@ -100,7 +100,7 @@ function comparableParts(activity: Activity): string[] {
   ];
 }
 
-function costLineParts(activity: Activity): string[] {
+function costLineParts(activity: Activity): ReadonlyArray<string> {
   return [
     textOf(activity, 'label'),
     costText(activity),
@@ -109,7 +109,7 @@ function costLineParts(activity: Activity): string[] {
   ];
 }
 
-function dailyRunParts(activity: Activity): string[] {
+function dailyRunParts(activity: Activity): ReadonlyArray<string> {
   return [
     `${copy.import.lotsChecked}: ${String(countOf(activity, 'checked'))}`,
     `${copy.funnel.cardsMoved}: ${String(countOf(activity, 'moved'))}`,
@@ -119,7 +119,7 @@ function dailyRunParts(activity: Activity): string[] {
   ];
 }
 
-function dealParts(activity: Activity): string[] {
+function dealParts(activity: Activity): ReadonlyArray<string> {
   return [
     labelOf(activity, 'change', Object.values(DealChange), dealChangeLabel),
     textOf(activity, 'person'),
@@ -136,7 +136,7 @@ function dealParts(activity: Activity): string[] {
   ];
 }
 
-function debtParts(activity: Activity): string[] {
+function debtParts(activity: Activity): ReadonlyArray<string> {
   return [
     labelOf(activity, 'kind', Object.values(DebtKind), debtKindLabel),
     textOf(activity, 'year'),
@@ -146,7 +146,7 @@ function debtParts(activity: Activity): string[] {
   ];
 }
 
-function listCheckParts(activity: Activity): string[] {
+function listCheckParts(activity: Activity): ReadonlyArray<string> {
   return [
     textOf(activity, 'state'),
     countOf(activity, 'isAvailable') === 1
@@ -155,7 +155,7 @@ function listCheckParts(activity: Activity): string[] {
   ];
 }
 
-function listImportParts(activity: Activity): string[] {
+function listImportParts(activity: Activity): ReadonlyArray<string> {
   return [
     `${copy.import.lotsCreated}: ${String(countOf(activity, 'created'))}`,
     `${copy.import.lotsChanged}: ${String(countOf(activity, 'changed'))}`,
@@ -168,7 +168,7 @@ function listImportParts(activity: Activity): string[] {
   ];
 }
 
-function reviewParts(activity: Activity): string[] {
+function reviewParts(activity: Activity): ReadonlyArray<string> {
   return [
     labelOf(activity, 'profession', Object.values(Profession), professionLabel),
     textOf(activity, 'professionalName'),
@@ -176,7 +176,7 @@ function reviewParts(activity: Activity): string[] {
   ];
 }
 
-function scenarioParts(activity: Activity): string[] {
+function scenarioParts(activity: Activity): ReadonlyArray<string> {
   return [
     labeledMoney(activity, 'salePriceInCents', copy.lot.salePrice),
     labelOf(activity, 'salePriceEvidence', Object.values(EvidenceClass), evidenceLabel),
@@ -186,7 +186,7 @@ function scenarioParts(activity: Activity): string[] {
   ];
 }
 
-function settingsParts(activity: Activity): string[] {
+function settingsParts(activity: Activity): ReadonlyArray<string> {
   return [
     labelOf(activity, 'part', Object.values(SettingsPart), settingsPartLabel),
     labelOf(activity, 'subject', Object.values(DecisionSubject), decisionSubjectLabel),
@@ -195,7 +195,7 @@ function settingsParts(activity: Activity): string[] {
   ];
 }
 
-function changeParts(activity: Activity): string[] {
+function changeParts(activity: Activity): ReadonlyArray<string> {
   const reasonText = textOf(activity, 'reason');
   const reason = enumValue(Object.values(MoveReason), reasonText);
   const destination = enumValue(funnelColumns, textOf(activity, 'to'));

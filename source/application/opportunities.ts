@@ -210,7 +210,7 @@ export function newOpportunity(
   };
 }
 
-function changedLinks(previous: Opportunity, next: Opportunity): LinkKind[] {
+function changedLinks(previous: Opportunity, next: Opportunity): ReadonlyArray<LinkKind> {
   const changed: LinkKind[] = [];
   if (previous.noticeLink !== next.noticeLink) {
     changed.push(LinkKind.NOTICE);

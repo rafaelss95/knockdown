@@ -26,7 +26,7 @@ export enum ComparableProblem {
   PRICE = 'comparable-price',
 }
 
-export function comparableProblems(comparable: Comparable): ComparableProblem[] {
+export function comparableProblems(comparable: Comparable): ReadonlyArray<ComparableProblem> {
   const problems: ComparableProblem[] = [];
   if (!LINK_PATTERN.test(comparable.link)) {
     problems.push(ComparableProblem.LINK);

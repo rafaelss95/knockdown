@@ -44,7 +44,7 @@ export function caseScenario(scenario: Scenario, scenarioCase: ScenarioCase): Sc
   }
 }
 
-export function scenarioCases(scenario: Scenario, bidInCents: number): CaseRow[] {
+export function scenarioCases(scenario: Scenario, bidInCents: number): ReadonlyArray<CaseRow> {
   const rows: CaseRow[] = [];
   for (const scenarioCase of caseOrder) {
     const shifted = caseScenario(scenario, scenarioCase);

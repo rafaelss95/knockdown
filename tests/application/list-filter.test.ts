@@ -56,7 +56,7 @@ async function listedLots(): Promise<ListedLots> {
   return [first, second, third];
 }
 
-function identifiers(items: ReadonlyArray<OpportunityListItem>): string[] {
+function identifiers(items: ReadonlyArray<OpportunityListItem>): ReadonlyArray<string> {
   return items.map((item) => item.opportunity.lot.sourceIdentifier);
 }
 
@@ -89,7 +89,7 @@ test('leaves the archived lots out when no filter is set', async () => {
 test('filters the list by column, kind, cities, and the lots waiting for my vote', async () => {
   const items = await listedLots();
   const emptyFilter = emptyListFilter();
-  const filtered = (filter: Partial<ListFilter>): string[] =>
+  const filtered = (filter: Partial<ListFilter>): ReadonlyArray<string> =>
     identifiers(filterOpportunities(items, { ...emptyFilter, ...filter }));
   expect(filtered({ columns: [FunnelColumn.IN_ANALYSIS] })).toStrictEqual(['land']);
   expect(filtered({ kinds: [PropertyKind.HOUSE] })).toStrictEqual(['house']);
@@ -132,7 +132,7 @@ async function variedLots(): Promise<ReadonlyArray<OpportunityListItem>> {
 test('filters by verdict, sale type, neighborhoods, price, area, discount, rooms, and auction', async () => {
   const lots = await variedLots();
   const emptyFilter = emptyListFilter();
-  const filtered = (filter: Partial<ListFilter>): string[] =>
+  const filtered = (filter: Partial<ListFilter>): ReadonlyArray<string> =>
     identifiers(filterOpportunities(lots, { ...emptyFilter, ...filter }));
   expect(filtered({ verdicts: [Verdict.WORTHWHILE, Verdict.LOSS] })).toStrictEqual([
     'apartment',
@@ -182,7 +182,7 @@ test('keeps only lots on the chosen floor or with an elevator when asked', async
   });
   const lots = [ground, high, unknown, house];
   const emptyFilter = emptyListFilter();
-  const filtered = (filter: Partial<ListFilter>): string[] =>
+  const filtered = (filter: Partial<ListFilter>): ReadonlyArray<string> =>
     identifiers(filterOpportunities(lots, { ...emptyFilter, ...filter }));
   expect(filtered({ floorNumber: 0 })).toStrictEqual(['ground']);
   expect(filtered({ floorNumber: 7 })).toStrictEqual(['high']);

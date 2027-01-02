@@ -10,7 +10,7 @@
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
     "@playwright/test": "1.66.0",
-    "@rafaelss95/toolkit": "github:rafaelss95/toolkit#2402372354868466c3bf285475ff436ae2a761be",
+    "@rafaelss95/toolkit": "github:rafaelss95/toolkit#7db4a30c67b0a818be3db6f85dd114fc416b7c69",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

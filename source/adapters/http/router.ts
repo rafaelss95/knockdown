@@ -47,7 +47,7 @@ function matchPattern(
   return parameters;
 }
 
-function segments(pathname: string): string[] {
+function segments(pathname: string): ReadonlyArray<string> {
   return pathname.split('/').filter((segment) => segment.length > 0);
 }
 

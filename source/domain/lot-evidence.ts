@@ -33,7 +33,11 @@ const fieldLimits: Readonly<Record<LotField, ValueRange | null>> = {
   [LotField.TOTAL_AREA]: numberLimits[NumberKind.AREA],
 };
 
-export function fieldProblems(field: LotField, value: LotFieldValue, evidence: Evidence): string[] {
+export function fieldProblems(
+  field: LotField,
+  value: LotFieldValue,
+  evidence: Evidence,
+): ReadonlyArray<string> {
   const problems: string[] = [];
   const evidenceIssue = evidenceProblem(evidence);
   if (evidenceIssue != null) {
@@ -49,7 +53,7 @@ export function fieldProblems(field: LotField, value: LotFieldValue, evidence: E
   return [problems, valueProblems(field, value)].flat();
 }
 
-function valueProblems(field: LotField, value: LotFieldValue): FieldProblem[] {
+function valueProblems(field: LotField, value: LotFieldValue): ReadonlyArray<FieldProblem> {
   const problems: FieldProblem[] = [];
   if (value != null && (field === LotField.SALE_TYPE) !== (typeof value === 'string')) {
     problems.push(FieldProblem.VALUE_KIND);
@@ -63,7 +67,7 @@ function valueProblems(field: LotField, value: LotFieldValue): FieldProblem[] {
 export function fieldViews(
   reported: ReadonlyArray<ReportedVersion>,
   recorded: ReadonlyArray<FieldVersion>,
-): FieldView[] {
+): ReadonlyArray<FieldView> {
   return Object.values(LotField).map((field) => {
     const history = fieldHistory(field, reported, recorded);
     const confirmation = latestConfirmation(history);
@@ -83,7 +87,7 @@ export function fieldViews(
   });
 }
 
-export function confirmedFields(recorded: ReadonlyArray<FieldVersion>): LotField[] {
+export function confirmedFields(recorded: ReadonlyArray<FieldVersion>): ReadonlyArray<LotField> {
   return Object.values(LotField).filter(
     (field) =>
       recorded.findLast((entry) => entry.field === field)?.evidence.evidenceClass ===
@@ -91,7 +95,7 @@ export function confirmedFields(recorded: ReadonlyArray<FieldVersion>): LotField
   );
 }
 
-export function conflictingFields(views: ReadonlyArray<FieldView>): LotField[] {
+export function conflictingFields(views: ReadonlyArray<FieldView>): ReadonlyArray<LotField> {
   const fields: LotField[] = [];
   for (const view of views) {
     if (!view.hasConflict) {
@@ -106,7 +110,7 @@ export function fieldHistory(
   field: LotField,
   reported: ReadonlyArray<ReportedVersion>,
   recorded: ReadonlyArray<FieldVersion>,
-): FieldVersion[] {
+): ReadonlyArray<FieldVersion> {
   const history: FieldVersion[] = [];
   for (const [index, version] of reported.entries()) {
     if (index > 0 && !version.changedFields.includes(field)) {

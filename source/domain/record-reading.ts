@@ -124,7 +124,7 @@ export function emptyRecordReading(): RecordReading {
   };
 }
 
-export function recordProblems(reading: RecordReading): RecordProblem[] {
+export function recordProblems(reading: RecordReading): ReadonlyArray<RecordProblem> {
   const problems: RecordProblem[] = [];
   if (!Number.isSafeInteger(reading.attachmentCount) || reading.attachmentCount < 0) {
     problems.push(RecordProblem.ATTACHMENT_COUNT);
@@ -139,7 +139,10 @@ export function recordProblems(reading: RecordReading): RecordProblem[] {
   return problems;
 }
 
-export function recordAlerts(reading: RecordReading, context: AlertContext): AlertEntry[] {
+export function recordAlerts(
+  reading: RecordReading,
+  context: AlertContext,
+): ReadonlyArray<AlertEntry> {
   return [
     blockingAlerts(reading),
     attachmentAlerts(reading.attachmentCount),
@@ -149,7 +152,7 @@ export function recordAlerts(reading: RecordReading, context: AlertContext): Ale
   ].flat();
 }
 
-function blockingAlerts(reading: RecordReading): AlertEntry[] {
+function blockingAlerts(reading: RecordReading): ReadonlyArray<AlertEntry> {
   const alerts: AlertEntry[] = [];
   const objectAlert = saleObjectAlert(reading.saleObject);
   if (objectAlert != null) {
@@ -164,7 +167,7 @@ function blockingAlerts(reading: RecordReading): AlertEntry[] {
   return alerts;
 }
 
-function attachmentAlerts(attachmentCount: number): AlertEntry[] {
+function attachmentAlerts(attachmentCount: number): ReadonlyArray<AlertEntry> {
   if (attachmentCount <= 0) {
     return [];
   }
@@ -172,11 +175,11 @@ function attachmentAlerts(attachmentCount: number): AlertEntry[] {
   return [{ alert: RecordAlert.ATTACHMENTS, weight }];
 }
 
-function flagAlerts(flags: ReadonlyArray<RecordFlag>): AlertEntry[] {
+function flagAlerts(flags: ReadonlyArray<RecordFlag>): ReadonlyArray<AlertEntry> {
   return flags.flatMap((flag) => flagAlertEntries[flag] ?? []);
 }
 
-function noticeAlerts(noticeKind: NoticeKind | null): AlertEntry[] {
+function noticeAlerts(noticeKind: NoticeKind | null): ReadonlyArray<AlertEntry> {
   const alert = noticeKind == null ? null : noticeAlertOf(noticeKind);
   return alert == null ? [] : [{ alert, weight: AlertWeight.WARNING }];
 }
@@ -211,7 +214,7 @@ export function recordRiskLevel(alerts: ReadonlyArray<AlertEntry>): RiskLevel {
     : RiskLevel.LOW;
 }
 
-function debtorNoticeAlerts(reading: RecordReading): AlertEntry[] {
+function debtorNoticeAlerts(reading: RecordReading): ReadonlyArray<AlertEntry> {
   const alerts: AlertEntry[] = [];
   if (reading.isDebtorNotified === false) {
     alerts.push({ alert: RecordAlert.DEBTOR_UNNOTIFIED, weight: AlertWeight.BLOCKING });

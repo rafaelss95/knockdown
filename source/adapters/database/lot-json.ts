@@ -60,7 +60,7 @@ export function assumptionsFromJson(text: string): GroupAssumptions {
   };
 }
 
-function cityPricesOf(value: unknown): CityPrice[] {
+function cityPricesOf(value: unknown): ReadonlyArray<CityPrice> {
   if (!Array.isArray(value)) {
     return [];
   }

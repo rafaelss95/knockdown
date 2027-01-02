@@ -37,7 +37,7 @@ test('checks the CEP and the state before asking the providers', async () => {
     ...testPorts(),
     places: {
       address: (): Promise<null> => Promise.resolve(null),
-      cities: (state: string): Promise<string[]> => Promise.resolve([state]),
+      cities: (state: string): Promise<ReadonlyArray<string>> => Promise.resolve([state]),
     },
   };
   await expect(postalAddress(ports, '49000-000')).resolves.toBeNull();

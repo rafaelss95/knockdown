@@ -47,7 +47,10 @@ function updatedMember(members: ReadonlyArray<DealMember>, update: DealMemberUpd
   return member;
 }
 
-function demotedBidders(members: ReadonlyArray<DealMember>, updated: DealMember): DealMember[] {
+function demotedBidders(
+  members: ReadonlyArray<DealMember>,
+  updated: DealMember,
+): ReadonlyArray<DealMember> {
   const demoted: DealMember[] = [];
   for (const other of members) {
     if (!isBidder(updated.role) || !isBidder(other.role) || other.personId === updated.personId) {

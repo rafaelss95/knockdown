@@ -302,14 +302,17 @@ function SearchFields({ search }: SearchFieldsProps): ReactNode {
   );
 }
 
-function listOf(text: string): string[] {
+function listOf(text: string): ReadonlyArray<string> {
   return text.split(',').flatMap((part) => {
     const item = part.trim();
     return item.length > 0 ? [item] : [];
   });
 }
 
-function membersOf<T extends string>(members: ReadonlyArray<T>, texts: ReadonlyArray<string>): T[] {
+function membersOf<T extends string>(
+  members: ReadonlyArray<T>,
+  texts: ReadonlyArray<string>,
+): ReadonlyArray<T> {
   const found: T[] = [];
   for (const text of texts) {
     const member = enumValue(members, text);

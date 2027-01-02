@@ -210,4 +210,4 @@ function figureValue(container: HTMLElement, label: string): Element | null {
   return term?.nextElementSibling ?? null;
 }
 
-type ReferenceLot = { groupId: string; opportunityId: string; requests: string[] };
+type ReferenceLot = { groupId: string; opportunityId: string; requests: ReadonlyArray<string> };
