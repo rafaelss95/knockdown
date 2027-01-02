@@ -73,7 +73,7 @@ export function isActiveOnly(statuses: ReadonlyArray<LotStatus>): boolean {
 export function filterOpportunities(
   items: ReadonlyArray<OpportunityListItem>,
   filter: ListFilter,
-): OpportunityListItem[] {
+): ReadonlyArray<OpportunityListItem> {
   return items.filter(
     (item) =>
       matchesLabels(item, filter) &&
@@ -270,7 +270,7 @@ function isAtMost(value: number | null, maximum: number | null, isUnknownKept: b
 export function sortedLots(
   items: ReadonlyArray<OpportunityListItem>,
   order: LotOrder,
-): OpportunityListItem[] {
+): ReadonlyArray<OpportunityListItem> {
   return items.toSorted(
     (one, other) =>
       firstComparison(one, other, order) ||

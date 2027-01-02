@@ -29,7 +29,10 @@ export function buildDigest(entries: ReadonlyArray<DigestEntry>, today: string):
   };
 }
 
-function withVerdict(entries: ReadonlyArray<DigestEntry>, verdict: Verdict): DigestEntry[] {
+function withVerdict(
+  entries: ReadonlyArray<DigestEntry>,
+  verdict: Verdict,
+): ReadonlyArray<DigestEntry> {
   return entries.filter((entry) => entry.analysis.judgment.verdict === verdict);
 }
 
@@ -46,7 +49,10 @@ function digestLot({ analysis, opportunity }: DigestEntry): DigestLot {
   };
 }
 
-function upcomingAuctions({ analysis, opportunity }: DigestEntry, today: string): DigestAuction[] {
+function upcomingAuctions(
+  { analysis, opportunity }: DigestEntry,
+  today: string,
+): ReadonlyArray<DigestAuction> {
   const auctions: DigestAuction[] = [];
   for (const stage of analysis.stageJudgments) {
     const dayCount = dayCountBetween(today, stage.startsOn);

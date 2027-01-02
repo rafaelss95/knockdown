@@ -4,7 +4,7 @@ const encoder = new TextEncoder();
 export function jsonChunks(
   rows: ReadonlyArray<unknown>,
   maximumBytes: number = MAXIMUM_CHUNK_BYTES,
-): string[] {
+): ReadonlyArray<string> {
   const chunks: string[] = [];
   let texts: string[] = [];
   let byteCount = 0;

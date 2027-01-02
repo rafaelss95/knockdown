@@ -55,5 +55,5 @@ export function openApplication(path: string): void {
 export type LocalWorker = {
   answered: () => Promise<ReadonlyArray<Response>>;
   ports: Ports;
-  requests: string[];
+  requests: ReadonlyArray<string>;
 };

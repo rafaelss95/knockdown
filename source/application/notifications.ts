@@ -69,7 +69,7 @@ export async function notifications(
 function notificationEntries(
   activities: ReadonlyArray<LoggedActivity>,
   { groupNames, isUnread: isStillUnread, opportunities, roster }: EntryFacts,
-): NotificationEntry[] {
+): ReadonlyArray<NotificationEntry> {
   const movedIds = new Set<string>();
   const entries: NotificationEntry[] = [];
   for (const activity of activities) {

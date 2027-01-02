@@ -82,7 +82,7 @@ async function labelTexts(): Promise<ReadonlyArray<string>> {
   const lotLabels: object = await import('#source/client/texts/lot-labels');
   const labelModules = [groupLabels, lotLabels] as const;
   const labels: string[] = stateCodes.map((code) => stateNameOf(code));
-  for (const label of labelModules.flatMap((labelModule): unknown[] =>
+  for (const label of labelModules.flatMap((labelModule): ReadonlyArray<unknown> =>
     Object.values(labelModule),
   )) {
     if (!isLabelFunction(label)) {

@@ -138,7 +138,7 @@ export async function assumedLotCount(ports: Ports, groupId: string): Promise<nu
   ).length;
 }
 
-function defaultCostLines(identifiers: () => string): StoredCostLine[] {
+function defaultCostLines(identifiers: () => string): ReadonlyArray<StoredCostLine> {
   return costTemplate().map((line) => ({
     amountInCents: null,
     evidence: missingEvidence,

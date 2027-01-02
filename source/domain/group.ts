@@ -74,7 +74,10 @@ export function isGroupName(name: string): boolean {
   return trimmed.length > 0 && trimmed.length <= MAXIMUM_GROUP_NAME_LENGTH;
 }
 
-export function groupProblems(members: ReadonlyArray<Member>, mode: ShareMode): GroupProblem[] {
+export function groupProblems(
+  members: ReadonlyArray<Member>,
+  mode: ShareMode,
+): ReadonlyArray<GroupProblem> {
   const problems: GroupProblem[] = [];
   if (members.length < MINIMUM_MEMBER_COUNT) {
     problems.push(GroupProblem.MEMBER_COUNT);
@@ -96,7 +99,10 @@ export function typedShareGap(members: ReadonlyArray<Member>): number {
   return WHOLE_IN_BASIS_POINTS - typedTotal;
 }
 
-export function shareWeights(members: ReadonlyArray<Member>, mode: ShareMode): number[] | null {
+export function shareWeights(
+  members: ReadonlyArray<Member>,
+  mode: ShareMode,
+): ReadonlyArray<number> | null {
   switch (mode) {
     case ShareMode.EQUAL:
       return members.map(() => 1);
@@ -107,7 +113,7 @@ export function shareWeights(members: ReadonlyArray<Member>, mode: ShareMode): n
   }
 }
 
-function sharesInBasisPoints(weights: ReadonlyArray<number>): number[] {
+function sharesInBasisPoints(weights: ReadonlyArray<number>): ReadonlyArray<number> {
   return splitByWeights(WHOLE_IN_BASIS_POINTS, weights);
 }
 
@@ -137,7 +143,7 @@ export function pocketCeiling(
 export function limitingMembers(
   members: ReadonlyArray<Member>,
   weights: ReadonlyArray<number>,
-): number[] {
+): ReadonlyArray<number> {
   const ceiling = pocketCeiling(members, weights);
   if (ceiling == null) {
     return [];
@@ -200,7 +206,7 @@ function memberPlans(
   result: ScenarioResult,
   members: ReadonlyArray<Member>,
   weights: ReadonlyArray<number>,
-): MemberPlan[] {
+): ReadonlyArray<MemberPlan> {
   const bidShares = splitByWeights(result.bidInCents, weights);
   const profitShares = splitByWeights(result.profitInCents, weights);
   const cashShares = [...bidShares];
@@ -260,7 +266,7 @@ function lowerLimit(returnLimit: number | null, pocketLimit: number | null): num
   return Math.min(returnLimit, pocketLimit);
 }
 
-function weightsFrom(values: ReadonlyArray<number | null>): number[] | null {
+function weightsFrom(values: ReadonlyArray<number | null>): ReadonlyArray<number> | null {
   const weights: number[] = [];
   for (const weight of values) {
     if (weight == null || weight < 0) {

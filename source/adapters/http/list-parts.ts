@@ -132,7 +132,7 @@ function parsedObject(body: string): object {
   return parsed;
 }
 
-function textLines(value: unknown, maximumCount: number): string[] | null {
+function textLines(value: unknown, maximumCount: number): ReadonlyArray<string> | null {
   if (!Array.isArray(value) || value.length === 0 || value.length > maximumCount) {
     return null;
   }

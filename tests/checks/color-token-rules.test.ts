@@ -125,7 +125,7 @@ function resolvedColor(raw: ThemeValues, theme: number, value: string): string |
   return referenced == null ? null : resolvedColor(raw, theme, referenced);
 }
 
-function channelsOf(hex: string): number[] {
+function channelsOf(hex: string): ReadonlyArray<number> {
   return Array.from({ length: 3 }, (_item, index) =>
     Number.parseInt(
       hex.slice(1 + index * CHANNEL_DIGIT_COUNT, 1 + (index + 1) * CHANNEL_DIGIT_COUNT),

@@ -87,7 +87,7 @@ function countUntil(cards: ReadonlyArray<LaneCard>, isSought: (id: string) => bo
   return cards.findLastIndex((card) => isSought(card.item.opportunity.id)) + 1;
 }
 
-function idsOf(cards: ReadonlyArray<LaneCard>): Set<string> {
+function idsOf(cards: ReadonlyArray<LaneCard>): ReadonlySet<string> {
   return new Set(cards.map((card) => card.item.opportunity.id));
 }
 

@@ -65,7 +65,10 @@ function medianHours(durationsInMilliseconds: ReadonlyArray<number>): number | n
   return Math.round(median / MILLISECONDS_PER_HOUR);
 }
 
-function weeklyCounts(decisions: ReadonlyArray<TimedEvent>, today: string): WeekCount[] {
+function weeklyCounts(
+  decisions: ReadonlyArray<TimedEvent>,
+  today: string,
+): ReadonlyArray<WeekCount> {
   const currentWeekStart = weekStartOf(today);
   const weeks: WeekCount[] = [];
   for (let index = SHOWN_WEEK_COUNT - 1; index >= 0; index -= 1) {

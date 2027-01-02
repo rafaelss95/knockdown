@@ -69,13 +69,13 @@ function isHeader(line: string): boolean {
   return requiredColumns.every((column) => names.includes(column));
 }
 
-function columnNames(line: string): string[] {
+function columnNames(line: string): ReadonlyArray<string> {
   return cells(line).map((cell) =>
     normalizedPlaceName(cell).replaceAll(PUNCTUATION_PATTERN, '').trim(),
   );
 }
 
-function cells(line: string): string[] {
+function cells(line: string): ReadonlyArray<string> {
   return line.split(SEPARATOR).map((cell) => cell.trim());
 }
 

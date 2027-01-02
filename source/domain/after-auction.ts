@@ -43,7 +43,7 @@ export const resaleChecklist = [
   ResaleDocument.COURT_CERTIFICATES,
 ] as const;
 
-export function afterAuctionSteps(facts: AfterAuctionFacts): AfterAuctionEntry[] {
+export function afterAuctionSteps(facts: AfterAuctionFacts): ReadonlyArray<AfterAuctionEntry> {
   const wonOn = auctionDateOf(facts.wonAt);
   const paymentDue = shiftedDate(wonOn, PAYMENT_DAY_COUNT);
   const isJudicial = facts.saleType === SaleType.JUDICIAL;

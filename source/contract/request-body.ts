@@ -9,7 +9,7 @@ export function bodyText(body: JsonBody, name: string): string {
   return value.trim();
 }
 
-export function bodyTexts(body: JsonBody, name: string): string[] {
+export function bodyTexts(body: JsonBody, name: string): ReadonlyArray<string> {
   const value = body.get(name) ?? [];
   if (!Array.isArray(value)) {
     throw new ValidationError([BODY_PROBLEM]);
@@ -35,7 +35,7 @@ export function bodyInteger(body: JsonBody, name: string): number | null {
   return value;
 }
 
-export function bodyObjects(body: JsonBody, name: string): JsonBody[] {
+export function bodyObjects(body: JsonBody, name: string): ReadonlyArray<JsonBody> {
   const value = body.get(name) ?? [];
   if (!Array.isArray(value)) {
     throw new ValidationError([BODY_PROBLEM]);

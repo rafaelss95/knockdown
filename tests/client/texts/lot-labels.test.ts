@@ -66,7 +66,7 @@ function labelProblems<T extends string>(
   name: string,
   members: Readonly<Record<string, T>>,
   label: (member: T) => string,
-): string[] {
+): ReadonlyArray<string> {
   const problems: string[] = [];
   const seen = new Map<string, T>();
   for (const member of Object.values(members)) {

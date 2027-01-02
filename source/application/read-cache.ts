@@ -72,7 +72,7 @@ function cachedRepository<T extends object>(
         return value;
       }
       if (!reads.includes(property)) {
-        return async (...parameters: unknown[]): Promise<unknown> => {
+        return async (...parameters: ReadonlyArray<unknown>): Promise<unknown> => {
           cache.clear();
           try {
             return await Reflect.apply(value, target, parameters);
@@ -81,7 +81,7 @@ function cachedRepository<T extends object>(
           }
         };
       }
-      return (...parameters: unknown[]): Promise<unknown> => {
+      return (...parameters: ReadonlyArray<unknown>): Promise<unknown> => {
         const key = `${name}.${String(property)}:${JSON.stringify(parameters)}`;
         const known = cache.get(key);
         if (known != null) {

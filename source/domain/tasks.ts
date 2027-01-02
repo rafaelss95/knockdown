@@ -53,11 +53,11 @@ const effectsByKind: Readonly<Record<TaskKind, ReadonlyArray<TaskEffect>>> = {
   [TaskKind.RESOLVE_SOURCE_CONFLICT]: evidenceEffects,
 };
 
-export function derivedTasks(facts: TaskFacts): Task[] {
+export function derivedTasks(facts: TaskFacts): ReadonlyArray<Task> {
   return [criticalTasks(facts), lighterTasks(facts)].flat();
 }
 
-function criticalTasks(facts: TaskFacts): Task[] {
+function criticalTasks(facts: TaskFacts): ReadonlyArray<Task> {
   const tasks: Task[] = [];
   const add = (kind: TaskKind, subject = '', personId = facts.lotOwnerId): void => {
     tasks.push({ isCritical: true, kind, subject, suggestedPersonId: personId });
@@ -86,7 +86,7 @@ function criticalTasks(facts: TaskFacts): Task[] {
   return tasks;
 }
 
-function lighterTasks(facts: TaskFacts): Task[] {
+function lighterTasks(facts: TaskFacts): ReadonlyArray<Task> {
   const tasks: Task[] = [];
   const dealOwnerId = facts.bidderId ?? facts.lotOwnerId;
   const add = (kind: TaskKind, subject = '', personId = dealOwnerId): void => {

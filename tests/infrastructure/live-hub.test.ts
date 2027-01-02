@@ -117,7 +117,7 @@ test('announces no request that changes nothing for the other members', () => {
 
 test('sends a change to every socket of the hub', async () => {
   const sent: string[] = [];
-  const sockets: HubSocket[] = [
+  const sockets = [
     {
       send: (message): void => {
         sent.push(`first ${message}`);
@@ -128,7 +128,7 @@ test('sends a change to every socket of the hub', async () => {
         sent.push(`second ${message}`);
       },
     },
-  ];
+  ] as const satisfies ReadonlyArray<HubSocket>;
   const hub = new LiveHub({
     acceptWebSocket: noop,
     getWebSockets: (): ReadonlyArray<HubSocket> => sockets,
@@ -140,7 +140,7 @@ test('sends a change to every socket of the hub', async () => {
 
 test('goes on to the next socket when one cannot take the change', async () => {
   const sent: string[] = [];
-  const sockets: HubSocket[] = [
+  const sockets = [
     {
       send: (): void => {
         throw new TypeError('Closed.');
@@ -151,7 +151,7 @@ test('goes on to the next socket when one cannot take the change', async () => {
         sent.push(message);
       },
     },
-  ];
+  ] as const satisfies ReadonlyArray<HubSocket>;
   const hub = new LiveHub({
     acceptWebSocket: noop,
     getWebSockets: (): ReadonlyArray<HubSocket> => sockets,

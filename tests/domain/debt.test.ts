@@ -120,7 +120,7 @@ test('rates the chance that a debt falls on the buyer, with the reason', () => {
   }
 });
 
-function rated(kind: DebtKind, payer: DebtPayer, saleType: SaleType | null): string[] {
+function rated(kind: DebtKind, payer: DebtPayer, saleType: SaleType | null): ReadonlyArray<string> {
   const entry = debtLikelihood(sampleDebt({ kind, payer }), saleType);
   return [entry.likelihood, entry.reason];
 }

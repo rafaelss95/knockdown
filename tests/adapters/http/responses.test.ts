@@ -6,7 +6,7 @@ import { repositoryRoot } from '#tests/repository-root';
 
 const HEADER_LINE_PATTERN = /^\s+([A-Za-z-]+): (.+)$/u;
 
-function staticFileHeaders(path: string): Map<string, string> {
+function staticFileHeaders(path: string): ReadonlyMap<string, string> {
   const file = readFileSync(join(repositoryRoot(), 'source/client/public/_headers'), 'utf8');
   const text = file.split(/^(?=\/)/mu).find((rule) => rule.startsWith(`${path}\n`)) ?? '';
   const headers = new Map<string, string>();

@@ -124,7 +124,7 @@ function lotDecisions(
   opportunity: Opportunity,
   counted: ReadonlyArray<ReadonlyArray<StoredVote>>,
   { names, voters }: DecisionPeople,
-): GroupDecision[] {
+): ReadonlyArray<GroupDecision> {
   const decisions: GroupDecision[] = [];
   for (const votes of counted) {
     const latest = votes.at(-1);
@@ -201,7 +201,7 @@ function decisionView({
   voters,
   votes,
 }: CountedDecision): DecisionView {
-  const namesOf = (personIds: ReadonlyArray<string>): string[] =>
+  const namesOf = (personIds: ReadonlyArray<string>): ReadonlyArray<string> =>
     personIds.map((personId) => names.get(personId) ?? '');
   const rule = proposalRule(votes, currentRule);
   const tally = tallyVotes(rule, voters, votes);
@@ -216,7 +216,7 @@ function decisionView({
   };
 }
 
-function votersOf(votes: ReadonlyArray<StoredVote>, choice: VoteChoice): string[] {
+function votersOf(votes: ReadonlyArray<StoredVote>, choice: VoteChoice): ReadonlyArray<string> {
   const personIds: string[] = [];
   for (const vote of votes) {
     if (vote.choice !== choice) {

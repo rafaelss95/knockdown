@@ -67,7 +67,7 @@ function isTriageDecision(activity: Activity): boolean {
 function timedEvents(
   activities: ReadonlyArray<Activity>,
   isWanted: (activity: Activity) => boolean,
-): TimedEvent[] {
+): ReadonlyArray<TimedEvent> {
   const events: TimedEvent[] = [];
   for (const activity of activities) {
     if (activity.opportunityId == null || !isWanted(activity)) {
@@ -78,7 +78,7 @@ function timedEvents(
   return events;
 }
 
-function firstEvents(events: ReadonlyArray<TimedEvent>): TimedEvent[] {
+function firstEvents(events: ReadonlyArray<TimedEvent>): ReadonlyArray<TimedEvent> {
   const first = new Map<string, TimedEvent>();
   for (const event of events.toSorted((one, other) => one.at.localeCompare(other.at))) {
     if (first.has(event.opportunityId)) {

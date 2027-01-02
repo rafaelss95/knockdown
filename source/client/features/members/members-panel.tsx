@@ -152,7 +152,7 @@ export function InviteForm(props: SettingsPartProps): ReactNode {
   );
 }
 
-function invitationProblems(problems: ReadonlyArray<string>): string[] {
+function invitationProblems(problems: ReadonlyArray<string>): ReadonlyArray<string> {
   return problems.map((problem) => invitationProblem(problem));
 }
 

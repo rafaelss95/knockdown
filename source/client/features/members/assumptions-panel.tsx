@@ -135,7 +135,7 @@ export function AssumptionsPanel(props: SettingsPartProps): ReactNode {
   );
 }
 
-function typedCityPrices(form: FormData): CityPrice[] {
+function typedCityPrices(form: FormData): ReadonlyArray<CityPrice> {
   const states = formTexts(form, 'pricedState');
   const neighborhoods = formTexts(form, 'pricedNeighborhood');
   const prices = formTexts(form, 'cityPricePerSquareMeter');

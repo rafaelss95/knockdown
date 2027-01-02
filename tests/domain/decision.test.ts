@@ -50,7 +50,7 @@ test('needs every member for a decision that needs everyone', () => {
 });
 
 test('decides by a majority of people and leaves a tie open', () => {
-  const votes = (choices: ReadonlyArray<VoteChoice>): Vote[] =>
+  const votes = (choices: ReadonlyArray<VoteChoice>): ReadonlyArray<Vote> =>
     choices.map((choice, index) => ({ choice, personId: required(people[index]?.personId) }));
   expect(
     tallyVotes(DecisionRule.MAJORITY_OF_PEOPLE, people, votes([VoteChoice.FOR, VoteChoice.FOR]))

@@ -31,7 +31,7 @@ export async function simulateGroup(
   if (shares.some((share) => share != null && !isShareInBasisPoints(share))) {
     throw new ValidationError(['percentage']);
   }
-  const members: Member[] = contributions.map((amount, index) => ({
+  const members: ReadonlyArray<Member> = contributions.map((amount, index) => ({
     maximumContributionInCents: amount,
     role: index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,
     typedShareInBasisPoints: simulation.typedSharesInBasisPoints[index] ?? null,

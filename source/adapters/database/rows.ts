@@ -30,7 +30,7 @@ export function groupedBy<T>(
   rows: ReadonlyArray<Row>,
   column: string,
   mapper: (row: Row) => T,
-): Map<string, T[]> {
+): ReadonlyMap<string, T[]> {
   const grouped = new Map<string, T[]>();
   for (const row of rows) {
     const key = textColumn(row, column);
@@ -98,11 +98,11 @@ export function enumArray<T extends string>(
   members: ReadonlyArray<T>,
   row: Row,
   column: string,
-): T[] {
+): ReadonlyArray<T> {
   return textArray(row, column).map((item) => enumMember(members, item));
 }
 
-export function parseTextArray(text: string): string[] {
+export function parseTextArray(text: string): ReadonlyArray<string> {
   const parsed: unknown = JSON.parse(text);
   return textArray({ items: parsed }, 'items');
 }

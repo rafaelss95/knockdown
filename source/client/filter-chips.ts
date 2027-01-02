@@ -13,7 +13,7 @@ import {
 } from '#source/client/texts/sentences';
 import { LotStatus } from '#source/domain/lot-status';
 
-export function filterChips(filter: ListFilter): FilterChip[] {
+export function filterChips(filter: ListFilter): ReadonlyArray<FilterChip> {
   const chips: FilterChip[] = [];
   for (const verdict of filter.verdicts) {
     chips.push({
@@ -45,7 +45,7 @@ export function filterChips(filter: ListFilter): FilterChip[] {
   return chips;
 }
 
-function statusChips(filter: ListFilter): FilterChip[] {
+function statusChips(filter: ListFilter): ReadonlyArray<FilterChip> {
   if (!filter.statuses.includes(LotStatus.ARCHIVED)) {
     return [];
   }
@@ -57,7 +57,7 @@ function statusChips(filter: ListFilter): FilterChip[] {
   ];
 }
 
-function textChips(filter: ListFilter): FilterChip[] {
+function textChips(filter: ListFilter): ReadonlyArray<FilterChip> {
   const chips: FilterChip[] = [];
   if (filter.state.length > 0) {
     chips.push({
@@ -89,7 +89,7 @@ function textChips(filter: ListFilter): FilterChip[] {
   return chips;
 }
 
-function rangeChips(filter: ListFilter): FilterChip[] {
+function rangeChips(filter: ListFilter): ReadonlyArray<FilterChip> {
   const chips: FilterChip[] = [];
   if (filter.minimumPriceInCents != null || filter.maximumPriceInCents != null) {
     chips.push({
@@ -119,7 +119,7 @@ function rangeChips(filter: ListFilter): FilterChip[] {
   return [chips, countChips(filter)].flat();
 }
 
-function countChips(filter: ListFilter): FilterChip[] {
+function countChips(filter: ListFilter): ReadonlyArray<FilterChip> {
   const chips: FilterChip[] = [];
   if (filter.minimumBedroomCount != null) {
     chips.push({
@@ -148,7 +148,7 @@ function countChips(filter: ListFilter): FilterChip[] {
   return chips;
 }
 
-function switchChips(filter: ListFilter): FilterChip[] {
+function switchChips(filter: ListFilter): ReadonlyArray<FilterChip> {
   const chips: FilterChip[] = [];
   if (filter.hasElevator) {
     chips.push({

@@ -129,7 +129,7 @@ test('turns a profitable verdict into a risk to weigh and leaves the others', ()
 
 test('checks the notices to the debtor in an extrajudicial sale', () => {
   const extrajudicial = { ...judicial, saleType: SaleType.EXTRAJUDICIAL };
-  const alertsOf = (reading: Partial<RecordReading>): AlertEntry[] =>
+  const alertsOf = (reading: Partial<RecordReading>): ReadonlyArray<AlertEntry> =>
     recordAlerts({ ...emptyRecordReading(), ...reading }, extrajudicial);
   expect(alertsOf({})).toStrictEqual([
     { alert: RecordAlert.DEBTOR_NOTICES_UNKNOWN, weight: AlertWeight.NOTE },
@@ -157,7 +157,9 @@ test('sums up the alerts in one risk level', () => {
   ).toBe(RiskLevel.HIGH);
 });
 
-function blocking(reading: Partial<ReturnType<typeof emptyRecordReading>>): RecordAlert[] {
+function blocking(
+  reading: Partial<ReturnType<typeof emptyRecordReading>>,
+): ReadonlyArray<RecordAlert> {
   const alerts = recordAlerts({ ...emptyRecordReading(), ...reading }, judicial);
   const blockingAlerts = alerts.filter((entry) => hasBlockingAlert([entry]));
   return blockingAlerts.map((entry) => entry.alert);

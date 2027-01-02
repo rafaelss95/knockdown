@@ -134,7 +134,7 @@ function matchesFigures(lot: Lot, search: SavedSearch): boolean {
   );
 }
 
-export function lotChanges(previous: Lot, next: Lot): LotField[] {
+export function lotChanges(previous: Lot, next: Lot): ReadonlyArray<LotField> {
   return Object.values(LotField).filter(
     (field) => lotFieldValue(previous, field) !== lotFieldValue(next, field),
   );

@@ -52,7 +52,7 @@ export function referenceMembers(
     SECOND_CONTRIBUTION_IN_CENTS,
     THIRD_CONTRIBUTION_IN_CENTS,
   ],
-): Member[] {
+): ReadonlyArray<Member> {
   return contributions.map((maximumContributionInCents, index) => ({
     maximumContributionInCents,
     role: index === 0 ? MemberRole.BIDDER : MemberRole.MEMBER,

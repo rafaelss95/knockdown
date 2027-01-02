@@ -130,7 +130,7 @@ export function debtPeriod(debt: Debt, acquisitionYear: number): DebtPeriod {
   return debt.year === acquisitionYear ? DebtPeriod.ACQUISITION_YEAR : DebtPeriod.AFTER_ACQUISITION;
 }
 
-export function debtProblems(debt: Debt): DebtProblem[] {
+export function debtProblems(debt: Debt): ReadonlyArray<DebtProblem> {
   const problems: DebtProblem[] = [];
   const amounts = [debt.principalInCents, debt.fineInCents, debt.interestInCents];
   if (amounts.some((amount) => amount < 0) || debtTotalInCents(debt) === 0) {
