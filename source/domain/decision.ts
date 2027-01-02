@@ -154,15 +154,12 @@ export function approvedAmount(
   voters: ReadonlyArray<Voter>,
   votes: ReadonlyArray<RuledVote>,
 ): ApprovedAmount | null {
-  const amounts: number[] = [];
-  for (const vote of votes.toReversed()) {
-    if (vote.amountInCents == null || amounts.includes(vote.amountInCents)) {
+  const newestFirst = Map.groupBy(votes.toReversed(), (vote) => vote.amountInCents);
+  for (const [amountInCents, amountVotes] of newestFirst) {
+    if (amountInCents == null) {
       continue;
     }
-    amounts.push(vote.amountInCents);
-  }
-  for (const amountInCents of amounts) {
-    const counted = latestByPerson(votes.filter((vote) => vote.amountInCents === amountInCents));
+    const counted = latestByPerson(amountVotes.toReversed());
     const rule = proposalRule(counted, currentRule);
     if (!isApprovedOutcome(tallyVotes(rule, voters, counted).outcome)) {
       continue;
