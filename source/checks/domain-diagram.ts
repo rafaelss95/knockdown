@@ -150,8 +150,9 @@ function typeText(type: string): string {
 function relationLines(database: DatabaseSync, table: string): ReadonlyArray<string> {
   const columns = columnsOf(database, table);
   const [primaryKey, ...otherPrimaryKeys] = columns.filter((column) => column.isPrimaryKey);
+  const columnsByName = new Map(columns.map((column) => [column.name, column]));
   return foreignKeysOf(database, table).map((key) => {
-    const column = columns.find((one) => one.name === key.column);
+    const column = columnsByName.get(key.column);
     const parentSide = column?.isRequired === true || column?.isPrimaryKey === true ? '||' : '|o';
     const isOnlyKey = otherPrimaryKeys.length === 0 && primaryKey?.name === key.column;
     const childSide = isOnlyKey || isUniqueColumn(database, table, key.column) ? 'o|' : 'o{';
